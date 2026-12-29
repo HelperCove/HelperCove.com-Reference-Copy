@@ -27,7 +27,7 @@ Three security profiles:
 |---|---|
 | **P0** | No AI, no network (`connect-src 'none'`). |
 | **P2** | No AI. WASM or workers allowed; still `connect-src 'none'`. |
-| **P1** | Small local AI model loaded from this site only (`connect-src 'self'`). Every AI tool has a no-AI twin. |
+| **P1** | Small local AI model loaded from this site or HelperCove's R2 model host (`connect-src 'self'` plus that host). Every AI tool has a no-AI twin. |
 
 ## What is in this repo
 

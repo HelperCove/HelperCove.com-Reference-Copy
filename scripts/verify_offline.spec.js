@@ -77,6 +77,12 @@ for (const file of files) {
   const html = fs.readFileSync(path.join(distDir, file), 'utf8');
   const ids = modelsOf(html);
   const isAI = ids.length > 0;
+  const mbaseMatch = html.match(/"base":"([^"]+)"/);
+  const modelBase = mbaseMatch ? mbaseMatch[1] : '';
+  const modelBaseAbs = modelBase ? new URL(modelBase, base).href : '';
+  const modelGlob = modelBase.startsWith('http')
+    ? '**/' + modelBase.replace(/^https?:\/\/[^/]+\//, '') + '**'
+    : '**/models/**';
 
   test(`${file}: stamp present, CSP profile ok, requests limited, empty input graceful`, async ({ page }) => {
     expect(html).toMatch(/SHA-256 \(dist\):\s*[0-9a-f]{64}/);
@@ -90,7 +96,7 @@ for (const file of files) {
       const t = (await page.locator('#status-msg').textContent()) || '';
       expect(t).not.toMatch(/NaN|Infinity|undefined/);
     }
-    const outside = reqs.filter((u) => /^https?:/.test(u) && !u.startsWith(base));
+    const outside = reqs.filter((u) => /^https?:/.test(u) && !u.startsWith(base) && !(isAI && modelBaseAbs && u.startsWith(new URL(modelBaseAbs).origin)));
     expect(outside, 'requests leaving this site').toEqual([]);
     const own = reqs.filter((u) => u !== base + file && u.startsWith(base));
     if (!isAI) expect(own, 'no-AI tool must make no requests after load').toEqual([]);
@@ -100,7 +106,7 @@ for (const file of files) {
   // file:// offline load check (every dist page): saved copy opened straight from disk, browser network off.
   // Must load clean: no request (the page file itself aside), no page or console error, no CSP violation.
   // The 2 P1 AI pages (audio-to-text-ai, image-to-text-ai; meta hc-models) fetch model files from the site's
-  // /models/ only when the model-load button is clicked. As a saved file:// copy they cannot load the model
+  // model host only when the model-load button is clicked. As a saved file:// copy they cannot load the model
   // (open decision 3, docs/03-V2-TOP100-SCOPE.md) and must still load clean here.
   test(`${file}: file:// offline load makes no request, error or CSP violation`, async ({}, testInfo) => {
     if (isAI) testInfo.annotations.push({ type: 'note', description: 'P1 AI page: model files load from the site; saved file:// copy cannot load the model' });
@@ -127,7 +133,6 @@ for (const file of files) {
   });
 
   if (isAI) {
-    const mdir = (id) => `/models/${id}/`;
     test(`${file}: model loads, hash verified, runs`, async ({ page }) => {
       test.setTimeout(150000);
       await page.goto(base + file);
@@ -136,7 +141,7 @@ for (const file of files) {
       await runTool(page);
     });
     test(`${file}: FALLBACK model file missing -> clear message, no-AI link works`, async ({ page }) => {
-      await page.route('**/models/**', (r) => r.fulfill({ status: 404, body: 'nf' }));
+      await page.route(modelGlob, (r) => r.fulfill({ status: 404, body: 'nf' }));
       await page.goto(base + file);
       await page.locator('#model-load-btn').click();
       await expect(page.locator('#status-msg')).toContainText(/no-AI version/);
@@ -144,7 +149,7 @@ for (const file of files) {
       expect(fs.existsSync(path.join(distDir, href))).toBe(true);
     });
     test(`${file}: TAMPER one flipped byte -> checksum rejects`, async ({ page }) => {
-      await page.route('**/models/**', async (r) => {
+      await page.route(modelGlob, async (r) => {
         const resp = await r.fetch(); const buf = Buffer.from(await resp.body());
         buf[0] = buf[0] ^ 0xff; r.fulfill({ response: resp, body: buf });
       });
@@ -160,9 +165,8 @@ for (const file of files) {
       await page.goto(base + file);
       await page.locator('#model-load-btn').click();
       await expect(page.locator('#status-msg')).toContainText('Model ready');
-      const allowed = ids.map(mdir);
-      const own = reqs.filter((u) => u.startsWith(base) && u !== base + file);
-      for (const u of own) expect(allowed.some((a) => u.includes(a)), u).toBe(true);
+      const own = reqs.filter((u) => (u.startsWith(base) || (modelBaseAbs && u.startsWith(new URL(modelBaseAbs).origin))) && u !== base + file);
+      for (const u of own) expect(u.startsWith(modelBaseAbs), u).toBe(true);
     });
   }
 }

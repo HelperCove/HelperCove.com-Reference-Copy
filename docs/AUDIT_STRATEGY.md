@@ -84,7 +84,7 @@ Every model scores the page on these seven criteria using only four honest value
 
 | # | Criterion | Standard Required for `PASS` |
 | :-: | :--- | :--- |
-| **1** | **CSP & Zero-Network** | Exact CSP `<meta>` tag equal to profile P0, P1 or P2 in `<head>`. P0/P2: `connect-src 'none'` and zero requests. P1: `connect-src 'self'` only, with `hc-models` and `hc-fallback` metas, and only listed model files are fetched. No CDNs, fonts, ads, trackers, or in-app update pings. |
+| **1** | **CSP & Zero-Network** | Exact CSP `<meta>` tag equal to profile P0, P1 or P2 in `<head>`. P0/P2: `connect-src 'none'` and zero requests. P1: `connect-src 'self'` plus the HelperCove R2 model host only, with `hc-models` and `hc-fallback` metas, and only listed model files are fetched. No CDNs, fonts, ads, trackers, or in-app update pings. |
 | **2** | **Security & DOM Hygiene** | Uses `textContent` / safe DOM APIs (no unsafe `innerHTML`, `outerHTML`, `document.write`, `eval`, or `new Function`). Inputs sanitized against XSS, ReDoS, prototype pollution, and zip-slip. |
 | **3** | **Correctness & Big 5** | Accurate core output plus graceful handling of all **Big 5 bad inputs**: (1) empty/whitespace, (2) massive payload, (3) negative/zero/extreme numbers (no `NaN`/`Infinity`), (4) Unicode/emoji/`<script>` strings, (5) malformed/wrong file type. |
 | **4** | **A11y & Theme Rules** | Full keyboard navigation (`Tab`, `Enter`, `Escape`), proper ARIA labels and live status, skip link target with `tabindex="-1"`, collapsed **Verify Privacy** (`F12 -> Network -> 0 requests`) footer. High-contrast colors only (no purple, no subtle same-hue shading, no light text on light boxes in dark mode). |

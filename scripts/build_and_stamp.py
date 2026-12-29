@@ -18,7 +18,7 @@ from html.parser import HTMLParser
 P0 = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
       "img-src 'self' data: blob:; font-src 'none'; connect-src 'none'")
 P1 = ("default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; "
-      "img-src 'self' data: blob:; font-src 'none'; connect-src 'self'; worker-src blob:; media-src blob:")
+      "img-src 'self' data: blob:; font-src 'none'; connect-src 'self' https://pub-ff93746c8365409593329c96d0e110dc.r2.dev; worker-src blob:; media-src blob:")
 P2 = ("default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; "
       "img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; worker-src blob:; media-src blob:")
 OK_LICENCES = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "CC0-1.0", "CC-BY-4.0", "Unlicense", "MPL-2.0"}
@@ -201,7 +201,7 @@ def browser_table(ids, models):
     t = {}
     for i in ids:
         m = models[i]
-        t[i] = {"name": m["name"], "base": f"models/{i}/", "licence": m["licence_spdx"],
+        t[i] = {"name": m["name"], "base": m.get("hosting_base") or f"models/{i}/", "licence": m["licence_spdx"],
                 "files": [{"path": f["path"], "bytes": f["bytes"], "sha256": f["sha256"]} for f in m["files"]],
                 "min_ram_mb": m["min_ram_mb"], "quality_note": m["quality_note"]}
     return json.dumps(t, separators=(",", ":"))

@@ -21,7 +21,7 @@ Old `helpercove-v2-blueprint` = read-only reference. Local working copies: `v2-w
 - Site pieces: zero-ad homepage with search, status ledger, support box, "Inspect Annotated Source" link next to each Download button (-> /src on the Reference repo), CI.
 
 ## 4. Rules
-- CSP profiles P0 (no-AI, `connect-src 'none'`), P1 (AI, `connect-src 'self'`) and P2 (no-AI engines, `connect-src 'none'`) in doc 01 section 10. No other loosening.
+- CSP profiles P0 (no-AI, `connect-src 'none'`), P1 (AI, `connect-src 'self'` and the HelperCove R2 model host) and P2 (no-AI engines, `connect-src 'none'`) in doc 01 section 10. No other loosening.
 - Models: registry, licence, SHA-256, fallback in doc 01 section 10. Gated / non-commercial / unknown licence = rejected.
 - Big 5 bad inputs pass; keyboard accessible; light/dark contrast; no NaN/Infinity.
 - Honest labelling: each AI tool says model name, size, licence, and what small models are bad at.
@@ -36,7 +36,7 @@ Translations of the site UI; marketing, socials, link building; micro tools (lat
 
 ## 7. Open decisions (owner)
 1. Which tools get an AI twin (first candidates: OCR, speech-to-text, bg-removal, paraphrase, translate).
-2. Model hosting: site `/models/` folder vs GitHub Releases + site copy.
+2. Model hosting (decided): large models use Cloudflare R2; small models stay in the site `/models/` folder.
 3. Offline download of AI tools: zip with model + tiny launcher? (browsers block `file://` fetches).
 4. Push top-10 into the new repos as-is, or re-run them through the new pipeline first.
 

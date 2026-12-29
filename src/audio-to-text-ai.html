@@ -12,7 +12,7 @@ Formula/Source:   OpenAI Whisper tiny.en (MIT) via the Xenova/whisper-tiny.en
                   resampled to 16 kHz mono with the Web Audio API. Transcript
                   timestamps follow the SubRip (.srt) format HH:MM:SS,mmm.
                   Own code (AGPL-3.0, same project). No network except the model files.
-CSP profile:      P1 (local AI: connect-src 'self' for model files only)
+CSP profile:      P1 (local AI: connect-src 'self' and the HelperCove R2 model host for model files only)
 Model(s):         whisper-tiny-en-q8-v1  (registry: manifests/models.json)
 Audit Receipt:
   Builder+Annotator: Freebuff Desktop (claude-sonnet-4-5)  2026-12-24  reports/review/audio-to-text-ai-build.md
@@ -28,7 +28,7 @@ SHA-256 (dist):   PENDING_STAMP
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'self'; worker-src blob:; media-src blob:;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'self' https://pub-ff93746c8365409593329c96d0e110dc.r2.dev; worker-src blob:; media-src blob:;">
   <meta name="hc-models" content="whisper-tiny-en-q8-v1">
   <meta name="hc-fallback" content="audio-to-text">
   <title>Audio to Text - Speech Recognition (Local AI) - HelperCove</title>
@@ -201,18 +201,18 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       </section>
 
       <div class="keep" data-web-only>
-        <div><h2>Keep a copy</h2><p>The AI version needs its model files from this site. You can download the no-AI version.</p><p class="note">Running v2.0.0 — check helpercove.com for updates.</p></div>
+        <div><h2>Keep a copy</h2><p>The AI version needs its model files from the HelperCove model host. You can download the no-AI version.</p><p class="note">Running v2.0.0 — check helpercove.com for updates.</p></div>
         <div class="get">
           <a class="pill" href="audio-to-text.html" data-home download="helpercove-audio-to-text.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download the no-AI version</a>
           <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/audio-to-text-ai.html" rel="noopener noreferrer">Inspect Annotated Source</a>
         </div>
       </div>
       <section class="prose" aria-label="How to use this tool">
-        <p>Load an MP3, WAV, M4A or OGG file, download the model once from this site, then transcribe. English speech only. You get text with timestamps, Copy, Download .txt and Download .srt.</p>
+        <p>Load an MP3, WAV, M4A or OGG file, download the model once from the HelperCove model host, then transcribe. English speech only. You get text with timestamps, Copy, Download .txt and Download .srt.</p>
         <p>No account, no ads, no tracking. Prefer to type the transcript yourself? <a href="audio-to-text.html" data-home>Use the no-AI version</a>, which never loads a model.</p>
         <h2>How to use this tool</h2>
         <ol>
-          <li><strong>Download the model once.</strong> Click <strong>Download model and enable AI</strong>. The page fetches the 60 MB model and engine files from this site, checks each file's checksum, and starts the engine on your device. You can cancel at any time.</li>
+          <li><strong>Download the model once.</strong> Click <strong>Download model and enable AI</strong>. The page fetches the 60 MB model and engine files from the HelperCove model host, checks each file's checksum, and starts the engine on your device. You can cancel at any time.</li>
           <li><strong>Load a recording.</strong> Drop an MP3, WAV, M4A or OGG file in, or choose a file. The browser decodes it locally and resamples it to 16 kHz mono.</li>
           <li><strong>Transcribe.</strong> Click <strong>Transcribe audio</strong>. Long files are processed in 2-minute parts so memory stays flat; the progress bar shows each part. Cancel stops the work right away.</li>
           <li><strong>Check and save.</strong> Fix any wrong words in the text box, then use <strong>Copy text</strong>, <strong>Download .txt</strong> or <strong>Download .srt</strong>.</li>
@@ -261,7 +261,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
     // [SEC:messages]
     // Every user-facing message for the model, the audio file and the transcript lives here.
     var MSG = {
-      LOADING_MODEL: "Downloading model files from this site...",
+      LOADING_MODEL: "Downloading model files from the HelperCove model host...",
       STARTING_ENGINE: "Starting the AI engine on your device...",
       READY_MODEL: "Model ready. Runs only on your device.",
       LOAD_FAIL: "Could not load the model files. The no-AI version still works.",
@@ -306,7 +306,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
 
     // [SEC:model-fetch] [MODEL] [FALLBACK] [LIMIT]
     /**
-     * Fetches every file of a model from 'self', checks byte size and SHA-256, reports bytes done.
+     * Fetches every file of a model from its hosted model base (this site or the HelperCove R2 host), checks byte size and SHA-256, reports bytes done.
      * @param {string} id - key in MODEL_TABLE.
      * @param {AbortSignal} signal - cancel handle from the Cancel button.
      * @param {(done:number,total:number)=>void} onProgress - bytes loaded so far and total bytes.
@@ -349,14 +349,20 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
     function buildWorkerSource(runtimeText) {
       /* The bundle exports pipeline and env as local webpack names; appended code reaches them directly.
        * self.fetch is replaced so any runtime request is answered from the verified bytes, never the network. */
+      const mBase = (MODEL_TABLE[MODEL_ID] && MODEL_TABLE[MODEL_ID].base) || ("models/" + MODEL_ID + "/");
+      const absBase = new URL(mBase, location.href).href;
+      const idPath = "/" + MODEL_ID + "/";
+      const rootBase = absBase.slice(0, absBase.length - idPath.length) + "/";
       const glue = [
         "",
         "const HC_MODEL_ID = " + JSON.stringify(MODEL_ID) + ";",
+        "const HC_MODEL_BASE = " + JSON.stringify(absBase) + ";",
+        "const HC_MODEL_ROOT = " + JSON.stringify(rootBase) + ";",
         "let hcFiles = null;",
         "self.fetch = async function (url, init) {",
         "  let u;",
         "  try { u = new URL(String(url), 'https://local.invalid/'); } catch (e) { throw new Error('blocked request'); }",
-        "  const mark = '/models/' + HC_MODEL_ID + '/';",
+        "  const mark = '/' + HC_MODEL_ID + '/';",
         "  const at = u.pathname.indexOf(mark);",
         "  if (at < 0) throw new Error('blocked request');",
         "  const name = u.pathname.slice(at + mark.length);",
@@ -370,8 +376,8 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         "hcEnv.allowRemoteModels = false;",
         "hcEnv.allowLocalModels = true;",
         "hcEnv.useBrowserCache = false;",
-        "hcEnv.localModelPath = location.origin + '/models/';",
-        "hcEnv.backends.onnx.wasm.wasmPaths = location.origin + '/models/' + HC_MODEL_ID + '/';",
+        "hcEnv.localModelPath = HC_MODEL_ROOT;",
+        "hcEnv.backends.onnx.wasm.wasmPaths = HC_MODEL_BASE;",
         "hcEnv.backends.onnx.wasm.numThreads = 1;",
         "hcEnv.backends.onnx.wasm.proxy = false;",
         "let hcTranscriber = null;",

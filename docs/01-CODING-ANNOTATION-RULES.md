@@ -77,10 +77,10 @@ Builders must not leave a `[TODO-REVIEW]` unanswered at hand-off; list them in t
 ## 10. Local AI model rules (owner 2026-12-24: local, private, free; no size cap)
 **Three CSP profiles. Pick one per file; never loosen further.**
 - **P0 (no-AI tool, default):** `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'`
-- **P1 (local-AI tool):** `default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'self'; worker-src blob:; media-src blob:`
+- **P1 (local-AI tool):** `default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'self' https://pub-ff93746c8365409593329c96d0e110dc.r2.dev; worker-src blob:; media-src blob:`
 - **P2 (no-AI tool that needs an engine; owner 2026-12-24):** `default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; worker-src blob:; media-src blob:`
   Use only when the tool needs WASM, a background worker, or `blob:` video/audio; otherwise P0. Everything is inlined in the one file. Workers are built from a `blob:` URL. Hand each engine its WASM bytes (e.g. `instantiateWasm`): left alone it may try to fetch them, which is blocked. No models and no `hc-models` meta.
-- `connect-src 'self'` exists ONLY to load the model files from the same folder/origin. Never add a domain. Reviewers must confirm the only requests are to the model files listed in the manifest.
+- `connect-src` allows `'self'` and the HelperCove R2 model host (`https://pub-ff93746c8365409593329c96d0e110dc.r2.dev`) ONLY to load model files. Never add another domain. Reviewers must confirm the only requests are to the model files listed in the manifest.
 
 **Every AI tool ships as a PAIR:** `<slug>` (no-AI, P0 or P2) and `<slug>-ai` (P1). Both are public and linked to each other. The no-AI version never loads a model.
 
@@ -96,7 +96,8 @@ Builders must not leave a `[TODO-REVIEW]` unanswered at hand-off; list them in t
 | `runtime` | library + exact version (e.g. onnxruntime-web 1.x, transformers.js 3.x), itself vendored locally, no CDN |
 | `min_ram_mb`, `speed_note` | honest minimum device + rough speed; shown on the tool page |
 | `quality_note` | one plain line: what it is bad at; shown on the tool page |
-| `hosting` | where the files live (site /models/ folder, or Releases asset). Never in git history over 50 MB |
+| `hosting` | where the files live (site /models/ folder, Cloudflare R2 bucket, or Releases asset). Never in git history over 50 MB |
+| `hosting_base` | optional public base URL for the files (e.g. an R2 bucket URL ending in `<model-id>/`); defaults to `models/<id>/` |
 | `fallback_slug` | the no-AI tool to use instead |
 
 **Tool code rules (Zone 3/4):**

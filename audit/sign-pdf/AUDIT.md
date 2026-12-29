@@ -9,7 +9,7 @@
 - **Dist Size:** `2,366,122 B raw / 754,950 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P2`):** `PASS` (exact P2 meta line checked; file:// offline load showed 0 requests and 0 CSP violations in Chromium)
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `7eacf954439de82274c0c993ace5e07a4378d82a9d72d15c05281b0bba6e2d78`
+- **SHA-256 (`dist/`):** `e02872bdb6bf5046d01435dd29fdcdd5953c8d510d304e78dc268316832e768d`
 - **Last Updated:** `2026-12-28`
 
 ---

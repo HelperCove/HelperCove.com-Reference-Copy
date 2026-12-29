@@ -9,7 +9,7 @@
 - **Dist Size:** `227,941 B raw / 63,894 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'self'` + 2 HelperCove R2 model hosts, `P1`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `3325acd710b3ae7e2c5685de11f13f3b2443170c11b90fa322da1cb1af29b2e0` (from `manifests/tools.json`; matches the gate's `2581a9b34147`)
+- **SHA-256 (`dist/`):** `56d71f30ec2b126c722dafd3373adef8a66c28897a66afbd9cd4588a5d2e57f9` (from `manifests/tools.json`; matches the gate's `2581a9b34147`)
 - **Last Updated:** `2026-12-26` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Pass #10)
 
 ---

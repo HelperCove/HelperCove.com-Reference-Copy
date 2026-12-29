@@ -9,7 +9,7 @@
 - **Dist Size:** `60,941 B raw / 17,064 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `6fdb6daa1329e07b79a53fe853ce9ecbc6037152b6273df5a761d3aa699c6a2a`
+- **SHA-256 (`dist/`):** `c93c1dff82614942505bf52ae61e483f26e161ff1b7cc0818b2604564b9aded9`
 - **Last Updated:** `2026-12-26` (Step 9)
 
 ---

@@ -9,7 +9,7 @@
 - **Dist Size:** `187,308 B raw / 51,329 B gzipped` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS` (current router browser requests/storage evidence)
 - **Redesign (Design B "Signs"):** `PASS` (Q5-1 fixed; router theme/skip-link/overflow/saved-copy evidence; prior token contrast retained)
-- **SHA-256 (`dist/`):** `8f13444746a1e47654a8f40c762e4f6317e2a048efb33c09e00ea35038e7498c`
+- **SHA-256 (`dist/`):** `a4c7d4136878ae8c16db7e8ede04dc4f2264ef76203569184bde648db8a3e15f`
 - **Last Updated:** `2026-12-26` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Pass #12)
 
 ---

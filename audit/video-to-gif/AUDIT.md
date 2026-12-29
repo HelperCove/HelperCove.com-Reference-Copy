@@ -9,7 +9,7 @@
 - **Dist Size:** `61,622 B raw / 18,390 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS` (Step 5 QA; gate profile P2)
 - **Redesign (Design B "Signs"):** `PASS` (Q5-1 recheck round 1)
-- **SHA-256 (`dist/`):** `074dd4068993a4761718bee4c8a2aaa1989da490ea62a9289a01737bc0926546`
+- **SHA-256 (`dist/`):** `070551ad467c57e2d305f02eacd30a56d84a9b233c7be70f7f10aa68ba002d77`
 - **Last Updated:** `2026-12-28` (Step 9 FINAL_SIGNOFF / SIGN_OFF)
 
 ---

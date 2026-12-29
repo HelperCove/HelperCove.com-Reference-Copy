@@ -9,7 +9,7 @@
 - **Dist Size:** `259,554 B raw / 70,050 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS` (exact P0; router HTTP/file:// request/storage logs reviewed; browser not rerun by Codex)
 - **Redesign (Design B "Signs"):** `PASS` (shell/footer verified earlier; router themes, widths and file:// hidden elements verified on final dist)
-- **SHA-256 (`dist/`):** `1d5eaba32d72bf4a2c43ab33e8507c46abb1b57edcbedff5b81b7729f7465c06`
+- **SHA-256 (`dist/`):** `fa837cfc2b84141d1f4da51f18b77348179b43dc87aa973702fe599cc56449a8`
 - **Last Updated:** `2026-12-26`
 
 ---

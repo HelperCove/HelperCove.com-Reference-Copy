@@ -80,6 +80,7 @@ SHA-256 (dist):   PENDING_STAMP
     .band p{margin:0;font-size:1.05rem;max-width:70ch}
     .intro{max-width:72ch}
     .note{color:var(--muted);font-size:.92rem}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
     .tablewrap{overflow-x:auto;border:3px solid var(--line);border-radius:var(--r);margin:18px 0 8px}
     table{width:100%;border-collapse:collapse;font-size:.9rem}
     th,td{text-align:left;vertical-align:top;padding:.55rem .7rem;border-bottom:1px solid var(--line)}
@@ -125,6 +126,7 @@ SHA-256 (dist):   PENDING_STAMP
     <p class="note">Status PASSING means the page has a signed audit receipt for this exact build. BUILT-NOT-SIGNED means the build exists but its receipt does not match yet.</p>
   </main>
   <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
     <ul class="sites" aria-label="Site pages">
       <li><a href="about.html">About</a></li>
       <li><a href="privacy.html">Privacy</a></li>
@@ -134,8 +136,8 @@ SHA-256 (dist):   PENDING_STAMP
       <li><a href="sponsors.html">Sponsors</a></li>
     </ul>
     <p class="note">Running v2.0.0 &mdash; check helpercove.com for updates. Last updated @@DATE@@.</p>
-    <details><summary>Verify privacy</summary><p>Press F12, open the Network tab, then reload this page. You will see no requests. This page's security policy blocks every network connection. Tools that load an AI model are the exception: see each tool's own page. No ads, no accounts, no tracking.</p></details>
-    <details><summary>Support HelperCove (optional, no ads)</summary><p>This tool is free public utility software. If it saved you time, you can support ongoing audits on <a href="https://ko-fi.com/helpercove" rel="noopener noreferrer">Ko-fi</a>, <a href="https://github.com/sponsors/HelperCove" rel="noopener noreferrer">GitHub Sponsors</a>, or <a href="https://opencollective.com/helpercove" rel="noopener noreferrer">Open Collective</a>. No popups, no account walls.</p></details>
+    <details><summary>► Verify privacy</summary><p>Press F12, open the Network tab, then reload this page. You will see no requests. This page's security policy blocks every network connection. Tools that load an AI model are the exception: see each tool's own page. No ads, no accounts, no tracking.</p></details>
+    <details><summary>► Support HelperCove (optional, no ads)</summary><p>This tool is free public utility software. If it saved you time, you can support ongoing audits on <a href="https://ko-fi.com/helpercove" rel="noopener noreferrer">Ko-fi</a>, <a href="https://github.com/sponsors/HelperCove" rel="noopener noreferrer">GitHub Sponsors</a>, or <a href="https://opencollective.com/helpercove" rel="noopener noreferrer">Open Collective</a>. No popups, no account walls.</p></details>
   </div></footer>
   <!-- ===== ZONE 2 END ===== -->
   <script>

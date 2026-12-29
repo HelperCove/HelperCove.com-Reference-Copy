@@ -29,9 +29,9 @@ CATS = [
     ("money-tools", "money", "money", "Money", "Money tools",
      "Work out loans, mortgages, tax, savings, retirement, pay and tips. Every tool runs in your browser, so your numbers never leave your device."),
     ("math-time-tools", "math", "work", "Math and time", "Math and time tools",
-     "Solve fractions, factors and ratios, use timers and date tools, and try the scientific and graphing calculator. Every tool runs in your browser, so your numbers never leave your device."),
+     "Solve fractions, factors and ratios, use timers and date tools, try the scientific and graphing calculator, and convert acceleration, angle, energy, flow, force and frequency units. Every tool runs in your browser, so your numbers never leave your device."),
     ("home-health-tools", "home", "home", "Home and health", "Home and health tools",
-     "Health calculators, home project estimators and unit converters. Every tool runs in your browser, so your numbers never leave your device."),
+     "Health calculators and home project estimators. Every tool runs in your browser, so your numbers never leave your device."),
 ]
 
 CSS = r"""
@@ -73,6 +73,7 @@ CSS = r"""
     .prose{max-width:72ch}
     .prose p,.prose li{font-size:1.02rem}
     .note{color:var(--muted);font-size:.92rem}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
     .sites{display:flex;flex-wrap:wrap;gap:.4rem .9rem;margin:0 0 14px;padding:0;list-style:none}
     details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
     summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
@@ -148,6 +149,7 @@ SHA-256 (dist):   PENDING_STAMP
   </main>
   <!-- [SEC:footer] site-links list + two closed details; outside main -->
   <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
     <ul class="sites" aria-label="Site pages">
       <li><a href="about.html">About</a></li>
       <li><a href="privacy.html">Privacy</a></li>
@@ -157,8 +159,8 @@ SHA-256 (dist):   PENDING_STAMP
       <li><a href="sponsors.html">Sponsors</a></li>
     </ul>
     <p class="note">Running v2.0.0 &mdash; Last updated: @@DATE@@. Check helpercove.com for updates.</p>
-    <details><summary>Verify privacy</summary><p>Press F12, open the Network tab, then reload this page. You will see no requests after the page loads, because its security policy blocks network connections. Your files and inputs are never uploaded. No ads, no accounts, no tracking.</p></details>
-    <details><summary>Support HelperCove (optional, no ads)</summary><p>This tool is free public utility software. If it saved you time, you can support ongoing audits on <a href="https://ko-fi.com/helpercove" rel="noopener noreferrer">Ko-fi</a>, <a href="https://github.com/sponsors/HelperCove" rel="noopener noreferrer">GitHub Sponsors</a>, or <a href="https://opencollective.com/helpercove" rel="noopener noreferrer">Open Collective</a>. No popups, no account walls.</p></details>
+    <details><summary>► Verify privacy</summary><p>Press F12, open the Network tab, then reload this page. You will see no requests after the page loads, because its security policy blocks network connections. Your files and inputs are never uploaded. No ads, no accounts, no tracking.</p></details>
+    <details><summary>► Support HelperCove (optional, no ads)</summary><p>This tool is free public utility software. If it saved you time, you can support ongoing audits on <a href="https://ko-fi.com/helpercove" rel="noopener noreferrer">Ko-fi</a>, <a href="https://github.com/sponsors/HelperCove" rel="noopener noreferrer">GitHub Sponsors</a>, or <a href="https://opencollective.com/helpercove" rel="noopener noreferrer">Open Collective</a>. No popups, no account walls.</p></details>
   </div></footer>
   <!-- ===== ZONE 2 END ===== -->
   <script>

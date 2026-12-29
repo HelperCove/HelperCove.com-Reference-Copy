@@ -9,7 +9,7 @@
 - **Dist Size:** `135,568 B raw / 39,730 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS` (exact policy; router: zero outside/extra requests and storage writes)
 - **Redesign (Design B "Signs"):** `PASS` (Q5-4/Q5-5 Fixed; source checks plus router theme/skip/overflow/file:// evidence)
-- **SHA-256 (`dist/`):** `a7359a32ea155dedb7c87e5b3b529abbf139bc4c8ae6c76f5daaa28056cdb713`
+- **SHA-256 (`dist/`):** `1229b5bff6e147bded71e49e97a61e8ae0f0d72d98c5e02319107f995e902177`
 - **Last Updated:** `2026-12-26` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Pass #12)
 
 ---

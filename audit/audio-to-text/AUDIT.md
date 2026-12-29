@@ -9,7 +9,7 @@
 - **Dist Size:** `68,224 B raw / 20,381 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'self'` + 2 HelperCove R2 model hosts, `P1`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `cbc0ace294937992840a378d45cd28ec6f1f1960bc6b784f783f3ff5c447ac39`
+- **SHA-256 (`dist/`):** `d0959dfeafc332601c343bae221985aa4817335cfea57346c6a84172a15d1e98`
 - **Last Updated:** `2026-12-26` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Pass #8)
 
 ---

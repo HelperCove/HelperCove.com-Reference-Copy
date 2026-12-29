@@ -45,6 +45,11 @@ PWA_HEAD = ('<link rel="icon" type="image/png" href="/icon-192.png">'
 PWA_SCRIPT = ("<script>if('serviceWorker' in navigator){addEventListener('load',"
               "function(){navigator.serviceWorker.register('/sw.js').catch(function(){})});}</script>")
 SHELL = ["/", "/manifest.json", "/icon-192.png", "/icon-512.png"]
+# Site pages go in the precache too: the 6 footer pages and the 9 category pages.
+# They are small, so offline home -> category -> footer links works after install.
+SITE_PRECACHE = ["/about", "/privacy", "/contact", "/terms", "/status", "/sponsors",
+                 "/pdf-tools", "/image-tools", "/audio-video-tools", "/writing-tools",
+                 "/code-tools", "/study-tools", "/money-tools", "/math-time-tools", "/home-health-tools"]
 PRECACHE_MAX_PAGE = 150_000
 PRECACHE_MAX_TOTAL = 4_000_000
 
@@ -163,8 +168,12 @@ def main():
         shutil.copyfile(os.path.join(deploy_src, name), os.path.join(out, name))
     make_icons(deploy_src, out)
 
-    # 4. sw.js with precache list: shell + light P0 tools (doc 12 6A.3)
+    # 4. sw.js with precache list: shell + site pages + light P0 tools (doc 12 6A.3)
     precache = list(SHELL)
+    for p in SITE_PRECACHE:
+        if not os.path.isfile(os.path.join(dist_src, p[1:] + ".html")):
+            fail(f"site page for precache missing in dist: {p}")
+        precache.append(p)
     total = 0
     for slug in sorted(tools):
         t = tools[slug]
@@ -198,7 +207,7 @@ def main():
     if bad:
         fail(f"{bad} sealed dist file(s) do not match tools.json")
     print(f"[OK] deploy built: {n_hosted} hosted pages, {len(tools)} sealed downloads, "
-          f"{len(precache)} precache entries ({total} B), sw version {key}")
+          f"{len(precache)} precache entries ({len(SITE_PRECACHE)} site pages, {total} B tools), sw version {key}")
 
 
 if __name__ == "__main__":

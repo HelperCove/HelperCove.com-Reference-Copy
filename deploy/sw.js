@@ -1,5 +1,5 @@
 /* HelperCove v2 offline service worker (Cloudflare Pages deploy).
-   Same-origin only. Caches the app shell and light P0 tools at install;
+   Same-origin only. Caches the app shell, site pages and light P0 tools at install;
    other same-origin pages and assets are cached on first use.
    Never caches model files under /models/ or any cross-origin request. */
 const VERSION = "__VERSION__";
@@ -36,7 +36,9 @@ self.addEventListener("fetch", (event) => {
         }
         return res;
       }).catch(() => {
-        if (req.mode === "navigate") return caches.match("/index.html");
+        if (req.mode === "navigate") {
+          return caches.match("/").then((home) => home || caches.match("/index.html")).then((home) => home || Response.error());
+        }
         return Response.error();
       });
     })

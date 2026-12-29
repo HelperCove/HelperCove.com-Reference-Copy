@@ -10,7 +10,7 @@ Clean, stamped downloads live in the **Download Copy** repo: <https://github.com
 
 All screenshots use the light theme.
 
-**Main menu.** The home page groups all 122 tools by task and has a search box.
+**Main menu.** The home page groups all 122 tools into 9 task groups and has a search box. Each group has its own page (for example `pdf-tools`).
 
 ![HelperCove home page with the tool menu](docs/screenshots/home-light.png)
 
@@ -59,7 +59,7 @@ Three security profiles:
 3. Reviewers that did not build the page check security, quality, and offline use. Their findings and fixes go in `reports/`.
 4. When all checks pass, the page status becomes `PASSING` and the stamp locks the released file.
 
-Current state: 122/122 tools `PASSING`, gate 284/284 passed, and every download stamp matches `manifests/tools.json`. See the [status page](https://helpercove.com/status.html) for the live table.
+Current state: 122/122 tools `PASSING`, gate 304/304 passed on the 138-page build, and every download stamp matches `manifests/tools.json`. See the [status page](https://helpercove.com/status.html) for the live table.
 
 ## Verify a download
 

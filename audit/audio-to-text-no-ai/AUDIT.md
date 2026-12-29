@@ -1,16 +1,16 @@
 # AUDIT REPORT — Audio to Text - Type a Transcript (No AI) (`audio-to-text-no-ai`)
 
 ## Current Snapshot (Update After Each Pass)
-- **Status:** `PASS`
+- **Status:** `PASS` (wave-rebuild-2026-12-29 Step 9 final sign-off PASS)
 - **Version:** `v2.0.0`
-- **Batch:** `batch-01` (plan `todo/batch-01.md`, status `todo/batch-01-STATUS.md`; review only, steps 2-9)
-- **Current Lineage:** Built by `Freebuff Desktop (Claude)` → Reviewed by `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 1)` → Fixed by `Claude Sonnet (Step 3 FIXER; FIXED 1)` → Re-tested by `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN); Codex (Step 7 SECURITY / RE_VERIFY round 1; CLEAN, residual risk Accepted)` → PR Review by `n/a - owner skipped the Copilot review (PR #1; CI passed; Copilot not available for this account)` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
-- **Steps:** `1 Build OK (backfilled from build report; not re-run) · 2 Security FAIL 1 (Pass #2) · 3 Lead+Fix FIXED 1 (Pass #3, #4) · 4 Gate OK (batch-01-gate.txt) · 5 QA CLEAN (Pass #5) · 6 Fix n/a · 7 Security recheck CLEAN (round 1, Pass #6; S2-1 / L3-1 Accepted) · 8 PR n/a · 9 Final PASS (Pass #8) · 10 Close OK`
-- **Dist Size:** `70,916 B raw / 20,894 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
-- **CSP (`connect-src 'none'`, `P0`):** `PASS`
-- **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `941bdfce9689a8ebc2cbff2d6391753e6cd96e84e51c623f2fc2f501864de864`
-- **Last Updated:** `2026-12-26` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Pass #8)
+- **Batch:** `wave-rebuild-2026-12-29` (owner-ordered Wave 1 + Wave 2 rebuild; plan `hc-progress/TOOL-PRIORITY-PLAN.md`)
+- **Current Lineage:** Rebuilt by `Freebuff Desktop (Step 1 BUILDER)` → Security review by `Freebuff Desktop subagent (Step 2 SECURITY; CLEAN)` → Lead review by `Freebuff Desktop subagent (Step 3 REVIEWER; CLEAN)` → Fixed by `Freebuff Desktop (Step 3/6 FIXER; FIXED 3)` → QA by `Freebuff Desktop subagent (Step 5 TESTER; CLEAN)` → PR Review by `n/a (direct push to main)` → Final Sign-off by `Freebuff Desktop auditor (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build OK · 2 Security CLEAN · 3 Lead+Fix CLEAN (FIXED 3; 1 Accepted) · 4 Gate OK (304 passed; GATE EXIT 0; hc-progress/gate-evidence/gate-2026-12-29-wave-rebuild.txt) · 5 QA CLEAN · 6 Fix CLEAN (W-Q1) · 7 Recheck n/a · 8 PR n/a (direct push to main) · 9 Final PASS (Entry #16) · 10 Close OK`
+- **Dist Size:** `72,500 B raw / 21,268 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
+- **CSP (exact `P0`, `audio-to-text-no-ai`):** `PASS` (wave-rebuild QA: exact CSP string, 0 extra requests, 0 storage, 0 CSP violations)
+- **Redesign (Design B "Signs"):** `PASS` (wave-rebuild QA: shell, footer panels, theme, 320/768/1280 layout, saved `file://` copy)
+- **SHA-256 (`dist/`):** `7f2bfa86cd28af432822bb228b35b5d251c1e8c701739f42e99a38b345c4bfd8`
+- **Last Updated:** `2026-12-29` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Entry #16)
 
 ---
 
@@ -30,6 +30,14 @@
 | 7 | 6 | 2026-12-25 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | CLEAN | Entry #6 |
 | 8 | 7 | 2026-12-26 | PR_REVIEWER | PR_REVIEW | GitHub Copilot (skipped by owner; n/a) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #7 |
 | 9 | 8 | 2026-12-26 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | N/A | PASS | PASS | Entry #8 |
+| 1 | 9 | 2026-12-29 | BUILDER | SELF_SMOKE | Freebuff Desktop | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | DRAFT | Entry #9 |
+| 2 | 10 | 2026-12-29 | SECURITY | BLIND_AUDIT | Freebuff Desktop subagent | PASS | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | CLEAN | Entry #10 |
+| 3 | 11 | 2026-12-29 | REVIEWER | BLIND_AUDIT | Freebuff Desktop subagent | PASS | PASS | UNVERIFIED | UNVERIFIED | PASS | PASS | UNVERIFIED | CLEAN | Entry #11 |
+| 3 | 12 | 2026-12-29 | FIXER | DEPENDENT_REVIEW | Freebuff Desktop | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FIXED 3 | Entry #12 |
+| 5 | 13 | 2026-12-29 | TESTER | RE_VERIFY | Freebuff Desktop subagent | PASS | PASS | PASS | PASS | PASS | PASS | PASS | CLEAN | Entry #13 |
+| 6 | 14 | 2026-12-29 | FIXER | DEPENDENT_REVIEW | Freebuff Desktop | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FIXED 1 | Entry #14 |
+| 8 | 15 | 2026-12-29 | PR_REVIEWER | PR_REVIEW | n/a (direct push to main) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #15 |
+| 9 | 16 | 2026-12-29 | FINAL_SIGNOFF | SIGN_OFF | Freebuff Desktop auditor | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #16 |
 
 Next row: Step 10 Close (router; no page row). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
@@ -45,6 +53,10 @@ Next row: Step 10 Close (router; no page row). Rows are appended in step order; 
 | F4 | 3 | L3-4 | Low | [SEC:theme] L1060, [SEC:web-only] L1100 | None; harmless globals | Read | 1 | Accepted |
 | F5 | 3 | L3-5 | Low | Zone 2 CSS L55 | None; wraps, 320 px not run | Read | 1 | Accepted |
 | F6 | 7 | S2-1 / L3-1 | Med | [SEC:controller] L568, L753-L828, L926-L928 | Serialization reverified; remaining single-file PCM allocation risk Accepted as documented by Step 3; no source changes | Codex: extracted-source Node assertions with mocked decoder/DOM plus static stale-result checks | 1 | Accepted |
+| 10 | 3 | W-L3 | Low | [SEC:theme] anchors | Second theme anchor renamed [SEC:theme-init]; anchors unique again | Independent review + rebuild verify (304 passed) | 1 | Fixed |
+| 11 | 3 | W-L6 | Low | reports/review/audio-to-text-no-ai-build.md | Added an Updated figures line with the final src and dist sizes | Independent review + rebuild verify (304 passed) | 1 | Fixed |
+| 12 | 6 | W-Q1 | Low | file input change handler | File input value is cleared after a pick, so the same rejected file shows the message again | Independent review + rebuild verify (304 passed) | 1 | Fixed |
+| 13 | 3 | W-L4 | Low | Zone 1 marker style | Accepted: uses the template-master.html Zone 1 header convention; all 4 zones and [SEC:] anchors present; build verify passes | Independent review + rebuild verify (304 passed) | 1 | Accepted |
 
 ---
 
@@ -107,3 +119,59 @@ Next row: Step 10 Close (router; no page row). Rows are appended in step order; 
 - **Rubric Findings:** The cells were carried forward from the Pass #5 QA and the latest gate; nothing was re-run in this pass.
 - **PASS** — `audio-to-text-no-ai` signed off for batch-01, with the accepted residual memory risk noted.
 - **Handoff Notes for Next Step:** Step 10 Close (summary, close marks, commit, push; owner merges PR #1).
+
+### Entry #9 — Step 1 — `BUILDER` (`SELF_SMOKE`) — `Freebuff Desktop` (`2026-12-29`)
+- **Action Taken:** Rebuilt `src/audio-to-text-no-ai.html` for the wave rebuild (P0 profile, trust copy and features per the Wave plan). Build report: `reports/review/audio-to-text-no-ai-build.md`. Built with `scripts/build_and_stamp.py`; `--verify` exit 0.
+- **Fixes:** none.
+- **Findings:** none.
+- **Rubric Findings:** all rows UNVERIFIED at build time; verified by the later steps.
+- **Handoff Notes for Next Step:** Step 2 SECURITY review.
+
+### Entry #10 — Step 2 — `SECURITY` (`BLIND_AUDIT`) — `Freebuff Desktop subagent` (`2026-12-29`)
+- **Action Taken:** Independent read-only security review of `src/audio-to-text-no-ai.html`, the shared includes, the exact CSP string and the model registry. Report: `reports/review/wave-rebuild-security.md`.
+- **Fixes:** none.
+- **Findings:** none on this page. No High or Med.
+- **Rubric Findings:** CSP/0-Net PASS (exact P0 policy; no network, no storage, no HTML sinks); Security PASS; other rows UNVERIFIED (out of Step 2 scope). Verdict: CLEAN.
+- **Handoff Notes for Next Step:** Step 3 LEAD review and FIX; merge Low items into the fix round.
+
+### Entry #11 — Step 3 — `REVIEWER` (`BLIND_AUDIT`) — `Freebuff Desktop subagent` (`2026-12-29`)
+- **Action Taken:** Independent lead review of claims vs code, trust copy, rules, manifest/index/category match and receipt match. Report: `reports/review/wave-rebuild-lead.md`.
+- **Fixes:** none in this row.
+- **Findings:** Low: W-L3, W-L6, W-L4. Med W-L1 (fun fact contradicts the page) on the two P1 pages only.
+- **Rubric Findings:** CSP/0-Net PASS; Security PASS; Size PASS (dist size, sha and receipt match); Sync PASS (manifest, index and category rows match); Big 5 and A11y/Theme UNVERIFIED (browser QA is Step 5). Verdict: CLEAN.
+- **Handoff Notes for Next Step:** Step 3 FIXER applies the smallest edit per finding.
+
+### Entry #12 — Step 3 — `FIXER` (`DEPENDENT_REVIEW`) — `Freebuff Desktop` (`2026-12-29`)
+- **Action Taken:** Merged the security, lead and QA reports; applied the smallest edit per finding in the named block. Report: `reports/review/wave-rebuild-fixes.md`. Rebuilt; `--verify` exit 0.
+- **Fixes:** W-L3 Low Fixed, W-L6 Low Fixed, W-Q1 Low Fixed, W-L4 Low Accepted (ledger Fix Log rows 10 to 13).
+- **Findings:** none open; accepted items carry their reason in the Fix Log.
+- **Rubric Findings:** all rows UNVERIFIED until Step 5 QA and the gate.
+- **Handoff Notes for Next Step:** Step 4 gate and Step 5 QA.
+
+### Entry #13 — Step 5 — `TESTER` (`RE_VERIFY`) — `Freebuff Desktop subagent` (`2026-12-29`)
+- **Action Taken:** Independent browser QA on the built dist over 127.0.0.1 in Chromium: generic batch 25 checks on this page (load, 0 errors, 0 extra requests, no storage, theme, 6 layouts 320/768/1280 light+dark, tiny controls, focus ring, Tab order, empty input, wrong type, hostile file name), page-specific happy path, extra batch. Full results: `reports/review/wave-rebuild-qa.md`. Full gate: 304 passed; GATE EXIT 0; hc-progress/gate-evidence/gate-2026-12-29-wave-rebuild.txt.
+- **Fixes:** none in this row.
+- **Findings:** Low note: W-Q1 (fixed in Step 6).
+- **Rubric Findings:** CSP/0-Net PASS; Security PASS; Big 5 PASS (main actions ran on the built dist); A11y/Theme PASS (theme, focus, keyboard, 320/768/1280); Size PASS; Sync PASS (stamp matches manifest); Redesign PASS (design B shell, footer panels, saved copy). Verdict: CLEAN.
+- **Handoff Notes for Next Step:** Step 6 fix for the QA Low note where present, then Step 8 PR review.
+
+### Entry #14 — Step 6 — `FIXER` (`DEPENDENT_REVIEW`) — `Freebuff Desktop` (`2026-12-29`)
+- **Action Taken:** Fixed W-Q1 (Low) in the file input change handler: the input value is cleared after a pick, so picking the same rejected file again shows the message again. Rebuilt; `--verify` exit 0; gate log above is from the final dist.
+- **Fixes:** W-Q1 Fixed (ledger Fix Log row 13).
+- **Findings:** none open.
+- **Rubric Findings:** Step 5 QA rows remain the evidence; the change is one line in the change handler.
+- **Handoff Notes for Next Step:** Step 8 PR review, then Step 9 final sign-off.
+
+### Entry #15 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (direct push to main) (`2026-12-29`)
+- **Action Taken:** No pull request. The owner asked to deploy straight from `main` after the rebuild. Report: `reports/review/wave-rebuild-fixes.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a`.
+- **Rubric Findings:** No PR review. Gate and QA results unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF.
+
+### Entry #16 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Freebuff Desktop auditor` (`2026-12-29`)
+- **Action Taken:** Read this ledger (snapshot, rubric rows, Fix Log, Entries), `reports/audio-to-text-no-ai.json`, `reports/review/audio-to-text-no-ai-build.md`, the three independent wave reports (`wave-rebuild-security.md`, `wave-rebuild-lead.md`, `wave-rebuild-qa.md`), `reports/review/wave-rebuild-fixes.md` and the gate log `hc-progress/gate-evidence/gate-2026-12-29-wave-rebuild.txt` (304 passed, GATE EXIT 0). No source read; no finding disputed.
+- **Checks:** Step 2 security CLEAN (0 High, 0 Med); Step 3 lead CLEAN; Step 5 QA CLEAN; every fixed finding has a Fix Log row and a recheck in the gate or QA; accepted Low items carry their reason. No High or Med finding is open. Dist SHA-256 matches the snapshot. Step 8 is `n/a` (direct push to main, as the owner asked).
+- **Fixes:** none. Receipt: `final_signoff` PASS, `signers.final` set, `9_final` PASS, `10_close` OK.
+- **PASS** — `audio-to-text-no-ai` signed off for `wave-rebuild-2026-12-29`.
+- **Handoff Notes for Next Step:** Step 10 Close (done).

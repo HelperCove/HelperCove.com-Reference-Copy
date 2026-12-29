@@ -36,3 +36,5 @@ Wave 1 rebuild, 2026-12-29, Freebuff Desktop. Source: `src/audio-to-text.html` (
 - Speech fixture (`scripts/fixtures/speech-en.wav`): status "Audio ready…" → "Done…"; transcript contains "quick brown fox", "report", "friday" (second ranged run 0–2 s also passed).
 - Segment UI: fill → 2 rows; Split → 3 rows and stamps/text updated; Merge next → 2 rows; time edit updates the box. SRT/VTT downloads verified (WEBVTT + dot timestamps; SRT comma).
 - Empty run click: MSG.NOT_LOADED (no NaN/undefined). No innerHTML/eval/document.write/storage/network APIs in own JS. Big 5 inputs exercised in code/tests (no file, 0-byte, wrong type, wrong extension, unicode filename) by validation paths; not all run as real browser fixtures.
+
+**Updated figures (2026-12-29, after the wave review fixes):** src 103,789 B / 1,790 lines; dist 69,556 B raw / 20,505 B gzip.

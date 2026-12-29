@@ -1,51 +1,34 @@
-# pdf-to-word build report (Freebuff, 2026-12-24)
+# pdf-to-word build report - Wave 2 rebuild (Freebuff, 2026-12-29)
 
-Tool: PDF to Word Converter. Rank 1. Live path: `/file-and-text/pdf-to-word/`. CSP profile: P0. Models: none.
-Source: `src/pdf-to-word.html`, 198,838 B raw / 55,543 B gzip (source, not the minified dist). 3,776 lines. Zones: Zone 1 Y, Zone 2 Y, Zone 3 Y, Zone 4 Y (markers exact). 58 unique `[SEC:]` anchors. Figures refreshed after the Claude fix pass (see `pdf-to-word-fixes.md`).
+Tool: PDF to Word Converter (rank 1). CSP profile: P0. Models: none.
+Source: `src/pdf-to-word.html`, 208,091 B raw / 58,764 B gzip (source, not the minified dist). Zones: 4/4 markers exact. 83 named functions, 59 unique `[SEC:]` anchors (no duplicates). v2.0.0 trust copy from the last commit kept (band trust line, save-row, type note, boundary note, fun-fact, support-note, sign-off, `►` summaries, shared CSS).
 
-## Risk and review tags (line numbers)
+## What changed (Wave 2 item 6: rare compression filters)
+- New `[SEC:lzw]` decoder `lzwDecode` (line 1162, L1162-1218): ISO 32000-1 section 7.4.4 LZW, MSB-first 9-12 bit codes, Clear 256, EOD 257, KwKwK case, EarlyChange 1 default (0 supported), 4,096-entry table, 64 MB sink cap, budget tick + Cancel pause, "parse" error on an invalid code.
+- `[SEC:stream-decode]` `decodeStream` (L2062-2071): handles `/LZWDecode` (and `/LZW`) then applies PNG/TIFF predictors; handles `/Crypt` only when `/Name /Identity` (any other use throws the encrypted message). Unsupported filters still stop with the named-filter message instead of hanging.
+- Page text updated: filter list in "What is simplified" and the Zone 1 Formula/Source line. Reader structure unchanged (already had xref tables/streams, object streams, scan fallback, Flate, ASCIIHex, ASCII85, RunLength, predictors, encrypted-PDF refusal); the shared `pdf-core.js` reader itself came from this page, so switching to it would add no coverage.
+- No change to CSP meta (exact P0), element IDs, extraction, layout or DOCX writer.
+
+## Risk and review tags (new/changed lines)
 | Line | Tag | Note |
 |---|---|---|
-| 388 | [DECISION] | Related tools list links only v2 pages; hidden on file:// |
-| 533 | [SECURITY] | DOCX XML escaping of every text run |
-| 742 | [SECURITY] | PDF reader: numbers, lengths and counts range-checked |
-| 743 | [PERF] | Yield about every 50 ms so Cancel works |
-| 767, 768, 770 | [LIMIT] / [PERF] | Reader caps: 100 MB upload, 64 MB per stream, 256 MB per document, MAX_OPS, MAX_PAGES |
-| 785 | [DECISION] | One frozen MSG object for user-facing errors |
-| 813 | [LIMIT] | MAX_PDF_DEPTH 64 and object-stream limits |
-| 903 | [PERF] | Inflate stops at MAX_DECODED_STREAM (bomb guard) |
-| 1140 | [SECURITY] | PDF lexer token, depth and skip bounds |
-| 1354 | [ASSUME] | MacRoman / StandardEncoding tables per PDF 1.7 Annex D |
-| 1466 | [SECURITY] | CMap blocks found with indexOf (no quadratic regex) |
-| 1920 | [SECURITY] | Stream filters capped per stream and per document |
-| 2317, 2318 | [SECURITY] / [PERF] | Content operators: depth 6, text only via textContent, cooperative chunks |
-| 2992 | [PERF] | Layout analysis is linear in text items |
-| 3069 | [LIMIT] | Preview canvas: 4096 px per side, 16 M pixels |
-| 3199-3201 | [SECURITY] / [PERF] / [LIMIT] | File checks before reading; 100 MB cap |
-| 3504 | [SECURITY] | Editable preview takes plain text only (paste/drop guards) |
+| 759 | [SECURITY] | PDF reader: untrusted bytes range-checked (unchanged) |
+| 760 | [PERF] | Yield about every 50 ms so Cancel works (unchanged) |
+| 780-782 | [LIMIT] | 64 MB per stream, 256 MB per document (filter list now names LZW) |
+| 1162 | [SEC:lzw] [SECURITY] | LZW decoder: table capped at 4,096 entries, output sink capped at 64 MB, budget pauses |
+| 2062-2071 | [SECURITY] | LZW branch reads only bounded parm.EarlyChange; Crypt branch refuses anything not Identity |
 
-No `[TODO-REVIEW]` left open. `[SEC:web-only]` and `[SEC:theme]` logic added from `src/resize-image.html`.
+No `[TODO-REVIEW]` left open. Earlier tag table (2026-12-24 report) line numbers shifted by +3 (Zone 1 note) and +57 (LZW block) below line 1162.
 
-## What changed vs the pilot
-- Zone 1 receipt in the new format (CSP profile, Model(s), Audit Receipt with Builder+Annotator line, PENDING_STAMP).
-- Zone 2 now uses design B "Signs": shared CSS from `todo/signs-1.md` pasted exactly, body `tool hue-pdf`, header `.head`, `.band`, `.controls`, `.keep`, `.prose`, `.foot`. Old look CSS and old variables removed. The white paper areas keep black ink and white paper.
-- Zone 3/4 markers and `[SEC:]` anchors added; one `MSG` object holds the user-facing error sentences (reader budget messages and Zone 4 errors); reader caps named as constants and tagged. `MAX_UPLOAD_BYTES` / `TOO_BIG_MSG` duplicates in Zone 4 removed (reuse `MAX_FILE_BYTES` / `MSG.TOO_BIG`).
-- Related tools section: dropped live-site-only links (no v2 page exists), added link to Merge PDF.
+## Checks run (temp copy in the system temp folder, no repo build script, no repo test files)
+- `node --check` on the inline script: pass. No innerHTML/outerHTML/document.write/eval/new Function/storage/network API in the script.
+- Repo `verify_content.spec.js` copied to temp and run against the temp page: 20/20 pass (all layout, table, list, edit, form-warning, Flate tail, CMap, 5,000-page cut, Cancel, drop-warning and file:// checks).
+- Extra temp Playwright tests, 7/7 pass: LZW short text; LZW long stream (pypdf 7.2 `LzwCodec` reference encoder) crossing 9/10/11-bit codes and a table reset; `[/ASCII85Decode /LZWDecode]` chain; `/Crypt` Identity; `/JBIG2Decode` unsupported -> clear message shown, no page error, export stays off; Flate + filled form field warning; `lzwDecode` rejects an invalid first code with `parse`.
+- `.docx` output of the LZW long test: valid ZIP (`testzip()` clean), `[Content_Types].xml`, `_rels/.rels`, `word/document.xml`, `word/styles.xml`, `word/numbering.xml` all XML well-formed, full 500-word text present.
+- Real test-kit PDFs (`C:/WEBSITES/hc-test-kit/files/pdf`): sample (3 pages) and tables (2 pages, table rows) convert with export enabled; scanned and photo-heavy show the no-text-layer scan notice; password-protected shows the encrypted message; 0 page errors.
+- LibreOffice is not installed on this machine (`soffice` missing), so the .docx was checked with Python zipfile + XML parsing, not opened in Word or LibreOffice Writer. Word fidelity remains unproven in a real word processor; structure follows the existing WordprocessingML writer unchanged.
 
-## Features dropped or changed vs the live tool (from the pilot report)
-- The page preview is a text layout at the original positions, not a picture of the page.
-- Scanned or image-only pages get a notice and a link to the OCR tool; encrypted PDFs are refused.
-- RTL text keeps the order stored in the PDF (noted on the page).
-
-## Self-check
-- CSP meta line is the exact P0 string. No network code, no storage, no innerHTML/outerHTML, no inline handlers.
-- Self-run (Chromium, temp copy served over http and opened over file://, no repo build script run):
-  - `node --check` on the inline script: pass.
-  - Real Word PDF (2 pages): converted, 21 blocks, stats shown; editing a block then Download .docx gave a 10,860 B file whose `word/document.xml` contains the edit; Download .txt / Print buttons wired; theme toggle flips data-theme and label.
-  - Bad inputs: text file renamed `.pdf` -> "does not look like a PDF"; 0-byte `.pdf` -> "This file is empty"; `.png` -> "Please choose a PDF file"; message in `#errorBox`.
-  - Zero requests other than the page; no console errors; no sideways scroll at 1280, 768, 375, 320 px; file:// hides the keep box, nav and brand/category hrefs.
-- Not verified: `scripts/build_and_stamp.py` and the Playwright suite (parent runs them), Firefox/Safari, dark-mode contrast measurement, peak memory, very large PDFs, real Word/LibreOffice opening of the output, Cancel mid-conversion on a big file.
-
-## [DECISION] / [IMPROVE]
-- [DECISION] Related tools list trimmed to v2 pages only (see line 387).
-- [IMPROVE] Large file: the whole PDF is read into memory as a binary string; a streaming reader would lower peak memory.
+## Not done / limits
+- LZW EarlyChange 0 is implemented but only EarlyChange 1 was tested against an external reference encoder (pypdf 7.2).
+- Image-only filters (DCT/JPEG, CCITT, JBIG2, JPX) stay unsupported for text extraction by design: images are not converted, only text streams/CMaps are decoded.
+- No new third-party library added; no PDF.js path taken.

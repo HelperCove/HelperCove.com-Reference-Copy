@@ -187,7 +187,8 @@ SHA-256 (dist):   PENDING_STAMP
     .swatch.active { outline: 3px solid var(--focus); outline-offset: 2px; }
     .tool-hint { margin: .15rem 0 0; font-size: .84rem; color: var(--ink); }
     .text-editor-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .55rem .65rem; border: var(--bw) solid var(--line); border-radius: var(--r); background: var(--bg); }
-    .text-editor-wrap input { flex: 1 1 14rem; min-width: 0; width: auto; }
+    .text-editor-wrap input, .text-editor-wrap textarea { flex: 1 1 14rem; min-width: 0; width: auto; }
+    .preview-notice { margin: 0 0 .5rem; font-size: .84rem; color: var(--muted); max-width: 70ch; }
     .sel-hint { font-size: .8rem; color: var(--muted); }
 
     /* ---------- Workspace grid ---------- */
@@ -296,7 +297,7 @@ SHA-256 (dist):   PENDING_STAMP
               <button type="button" id="chooseBtn" class="btn primary big">Choose PDF</button>
             </div>
             <input id="fileInput" class="sr" type="file" accept="application/pdf,.pdf" aria-label="Choose PDF file">
-            <p class="mini-hint">Existing PDF text cannot be reflowed or edited in place. Add text boxes over it, or cover it with Whiteout (a visual cover only, not secure redaction). No OCR: scanned pages accept overlays. Password-protected PDFs are not supported.</p>
+            <p class="mini-hint">Existing PDF text cannot be reflowed or edited in place. Add text boxes over it, or cover it with Whiteout (saved in the exported PDF as a white box over the page content; it does not erase the text underneath). No OCR: scanned pages accept overlays. Password-protected PDFs are not supported.</p>
           </section>
 
           <section id="workspace" class="workspace" hidden aria-label="PDF editor workspace">
@@ -365,7 +366,7 @@ SHA-256 (dist):   PENDING_STAMP
               <p id="imageName" class="mini-hint" aria-live="polite"></p>
               <div id="textEditorWrap" class="text-editor-wrap" hidden>
                 <label for="textEditor">Text</label>
-                <input id="textEditor" class="input" type="text" maxlength="2000" autocomplete="off" placeholder="Type the text to place (up to 2,000 characters)">
+                <textarea id="textEditor" class="input" rows="2" maxlength="2000" autocomplete="off" placeholder="Type the text to place (up to 2,000 characters). Press Enter for a new line."></textarea>
                 <span id="selHint" class="sel-hint"></span>
               </div>
               <p class="mini-hint">Select an item and drag to move it, or drag its corner handle to resize. Delete removes the selected item. Characters outside the standard Helvetica/Times/Courier set are replaced with ? on export.</p>
@@ -383,6 +384,7 @@ SHA-256 (dist):   PENDING_STAMP
                   <span class="preview-label">Approximate preview</span>
                   <span>Rendering is approximate; exported edits are saved into the PDF.</span>
                 </div>
+                <p id="previewNotice" class="preview-notice" role="status" hidden></p>
                 <div id="pageStage" class="page-stage" hidden>
                   <canvas id="pdfCanvas" aria-label="PDF page, approximate preview"></canvas>
                   <canvas id="overlayCanvas" aria-label="Editable overlay"></canvas>
@@ -414,10 +416,10 @@ SHA-256 (dist):   PENDING_STAMP
         <ul class="notes-list">
           <li><strong>Local only.</strong> Your PDF is opened, previewed, edited, and saved in this browser tab. No file, text, or image is uploaded, and there are no accounts or sign-ups.</li>
           <li><strong>Add content over the page.</strong> Place text boxes, highlights, freehand drawings, rectangles, ellipses, lines, images or signatures, and whiteout covers. Existing PDF text and images stay as they are and are not reflowed or rewritten.</li>
-          <li><strong>Whiteout is visual.</strong> Whiteout paints a white box over content in the exported PDF. It does not remove the text underneath; use a redaction tool when content must truly be removed. No OCR, so scanned pages accept overlays only.</li>
+          <li><strong>Whiteout is a real page overlay.</strong> Whiteout is saved into the exported PDF as a white rectangle drawn over that page's content, so every PDF reader shows it. It does not remove the text underneath; use a redaction tool when content must truly be removed. No OCR, so scanned pages accept overlays only.</li>
           <li><strong>Page tools.</strong> Move pages up or down, drag to reorder, rotate ±90°, duplicate, delete, insert a blank page, merge another local PDF, and extract ticked pages to a new PDF. Limits: 200 pages and 150 MB per file; a warning shows over 50 pages. Each loaded PDF, placed image, and undo snapshot reserves part of one shared 1 GB session memory allowance; if it is full, the message names the file and shows what remains.</li>
-          <li><strong>Saved into the PDF.</strong> Text, shapes, and images are added to each page's content and resources using standard Helvetica, Times, or Courier fonts with WinAnsi characters. Input images are embedded (JPEG passthrough, or Flate RGB plus a soft mask when transparent). Your original file is not changed.</li>
-          <li><strong>Approximate preview.</strong> The built-in canvas preview replaces the old pdf.js viewer. It draws paths, text, JPEG and raw RGB/Gray images, but skips shading, patterns, Type3 fonts, and exotic colour spaces, so the page may look slightly different here or in another app. No third-party library, worker, or WASM is loaded.</li>
+          <li><strong>Saved into the PDF.</strong> Text, shapes, and images are added to each page's content and resources using standard Helvetica, Times, or Courier fonts with WinAnsi characters (standard Western letters, digits and punctuation). Input images are embedded (JPEG passthrough, or Flate RGB plus a soft mask when transparent). Your original file is not changed.</li>
+          <li><strong>Approximate preview.</strong> The built-in canvas preview replaces the earlier pdf.js viewer, a separate PDF viewer library. It draws paths, text, JPEG and raw RGB/Gray images, but skips shading, patterns, Type3 fonts, and exotic colour spaces, so the page may look slightly different here or in another app. No third-party library, worker, or WebAssembly module (WASM) is loaded.</li>
           <li><strong>Undo and redo.</strong> Up to 50 actions per session, including page operations and edits. Delete removes the selected item; Esc deselects; Ctrl/Cmd+Z undoes; Ctrl/Cmd+Shift+Z or Ctrl+Y redoes.</li>
           <li><strong>Files and limits.</strong> Password-protected PDFs are refused (no decryption). Corrupt files show a clear message. Files over 150 MB or pages over 200 are rejected. Output name: <code>helpercove-edited-&lt;name&gt;.pdf</code>; extracted pages: <code>helpercove-extracted-&lt;name&gt;.pdf</code>.</li>
         </ul>
@@ -525,14 +527,14 @@ SHA-256 (dist):   PENDING_STAMP
     const TOOLS = ["select", "text", "highlight", "draw", "rect", "ellipse", "line", "image", "whiteout"];
     const TOOL_HINTS = {
       select: "Click an item to select it. Drag to move. Drag the corner handle to resize. Delete removes it.",
-      text: "Click on the page to place a text box, then type in the Text field above the page.",
+      text: "Click on the page to place a text box, then type in the Text field above the page. Press Enter in the field for a new line.",
       highlight: "Drag across the page to add a highlight area.",
       draw: "Drag to draw freehand. Release to finish the stroke.",
       rect: "Drag to draw a rectangle outline.",
       ellipse: "Drag to draw an ellipse outline.",
       line: "Drag to draw a straight line.",
       image: "Choose a PNG, JPG, or WebP image, then click on the page to place it.",
-      whiteout: "Drag to cover an area with white. This is a visual cover only, not secure redaction."
+      whiteout: "Drag to cover an area with white. The white box is saved over the page content in the exported PDF, so other PDF viewers show it. It does not erase the text underneath."
     };
     const WINANSI_EXTRA = "\u20AC\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\u017D\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u0161\u203A\u0153\u017E\u0178";
     const WINANSI_EXTRA_CODES = [128, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 142, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 158, 159];
@@ -556,7 +558,8 @@ SHA-256 (dist):   PENDING_STAMP
       imageTooBig: "That image is larger than 25 MB. Choose a smaller image.",
       imageEmpty: "That image file is empty.",
       imageBrowser: "This browser cannot decode the chosen image.",
-      extractNone: "Tick the Extract box on at least one page first."
+      extractNone: "Tick the Extract box on at least one page first.",
+      previewSkipped: "Preview note: some page features were skipped in this preview (very large image, nested form, long or damaged content). Your edits still export; check the finished PDF in your PDF reader."
     };
 
     // [SEC:rotation] rotation and coordinate helpers; display origin is top-left, PDF origin is bottom-left
@@ -1229,7 +1232,7 @@ SHA-256 (dist):   PENDING_STAMP
         workspace: $("workspace"), fileName: $("fileName"), pageLabel: $("pageLabel"),
         undoBtn: $("undoBtn"), redoBtn: $("redoBtn"), resetBtn: $("resetBtn"),
         toolButtons: $("toolButtons"), toolHint: $("toolHint"), imageName: $("imageName"),
-        textEditorWrap: $("textEditorWrap"), textEditor: $("textEditor"), selHint: $("selHint"),
+        textEditorWrap: $("textEditorWrap"), textEditor: $("textEditor"), selHint: $("selHint"), previewNotice: $("previewNotice"),
         colorSwatches: $("colorSwatches"), strokeInput: $("strokeInput"), opacityInput: $("opacityInput"),
         fontSizeInput: $("fontSizeInput"), fontSelect: $("fontSelect"), zoomSelect: $("zoomSelect"),
         imageBtn: $("imageBtn"), imageInput: $("imageInput"), mergeBtn: $("mergeBtn"), mergeInput: $("mergeInput"),
@@ -1981,7 +1984,8 @@ SHA-256 (dist):   PENDING_STAMP
           const alpha = clamp(op.opacity == null ? DEFAULT_OPACITY : op.opacity, MIN_OPACITY, MAX_OPACITY) / 100;
           ctx.globalAlpha = alpha;
           ctx.lineCap = "round"; ctx.lineJoin = "round";
-          const color = op.color || "#111827";
+          const rgb = pdfColor(op.color || "#111827");
+          const color = "rgb(" + Math.round(rgb[0] * 255) + "," + Math.round(rgb[1] * 255) + "," + Math.round(rgb[2] * 255) + ")";
           if (op.type === "whiteout") {
             ctx.globalAlpha = 1; ctx.fillStyle = "#ffffff"; ctx.fillRect(op.x * W, op.y * H, op.w * W, op.h * H);
           } else if (op.type === "highlight") {
@@ -2048,6 +2052,19 @@ SHA-256 (dist):   PENDING_STAMP
       }
 
       /**
+       * Show or clear the plain-language preview note under the preview bar.
+       * @param {string} text - note text, or "" to hide the note.
+       * @returns {void}
+       * EDGE: a missing element or empty text hides the note.
+       * WHY: HCRender reports which page features it skipped, so the preview says so instead of only flashing a status line.
+       */
+      function setPreviewNotice(text) {
+        if (!els.previewNotice) return;
+        els.previewNotice.textContent = text || "";
+        els.previewNotice.hidden = !text;
+      }
+
+      /**
        * Render the active page preview for one generation.
        * @param {number} gen - render generation; stale results are dropped.
        * @param {object} job - render job token.
@@ -2076,6 +2093,7 @@ SHA-256 (dist):   PENDING_STAMP
             if (gen !== state.renderGen || job.cancelled) return;
             els.pageStage.hidden = false; els.pageStage.style.width = cssW + "px"; els.pageStage.style.height = cssH + "px";
             state.view = { cssW: cssW, cssH: cssH, eff: eff, zoom: zoom, ptW: cssW / zoom, ptH: cssH / zoom };
+            setPreviewNotice("");
             drawOverlay(); updatePageLabel(); syncTextEditor();
             return;
           }
@@ -2089,7 +2107,7 @@ SHA-256 (dist):   PENDING_STAMP
             isCancelled: function () { return job.cancelled || gen !== state.renderGen; }
           });
           if (gen !== state.renderGen || job.cancelled || state.renderJob !== job) return;
-          if (info.notices && info.notices.length) setStatus("Preview drawn approximately; some complex page features were skipped.", "info");
+          if (info.notices && info.notices.length) { setStatus("Preview drawn approximately; some complex page features were skipped.", "info"); setPreviewNotice(MSG.previewSkipped); } else setPreviewNotice("");
           const eff = setupCanvas(els.overlayCanvas, cssW, cssH, dpr);
           els.pdfCanvas.width = off.width; els.pdfCanvas.height = off.height;
           const pctx = els.pdfCanvas.getContext("2d");
@@ -2099,6 +2117,7 @@ SHA-256 (dist):   PENDING_STAMP
           drawOverlay(); updatePageLabel(); syncTextEditor();
         } catch (err) {
           if (gen !== state.renderGen || job.cancelled || (err && err.code === "cancelled")) return;
+          setPreviewNotice("");
           setStatus(friendlyError(err, "Could not render this page. It may be damaged or use an unsupported feature."), "error");
         }
       }
@@ -2523,7 +2542,7 @@ SHA-256 (dist):   PENDING_STAMP
       }
 
       // [SEC:export] export pipeline: copy pages, embed images, append overlay streams, write the PDF
-    // [DECISION] the preview is approximate (HCRender, no pdf.js) and Whiteout is a visual cover only; edits are appended to page content, not flattened
+    // [DECISION] the preview is approximate (HCRender, no pdf.js); all overlays (including whiteout) are appended to the page content, not flattened
       /**
        * Embed one placed image as a PDF image XObject (JPEG passthrough or Flate RGB plus soft mask).
        * @param {object} rec - image record from state.images.

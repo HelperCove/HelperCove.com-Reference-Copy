@@ -11,6 +11,8 @@ Formula/Source:   Layout analysis (lines, paragraphs, headings, lists, tables,
                   assets/pdf-word-core.js (AGPL-3.0, same project). The PDF reader,
                   the OOXML (DOCX) writer and the ZIP writer were written fresh
                   for v2 in this file; no third-party library is bundled.
+                  Stream filters (Flate, LZW, ASCIIHex, ASCII85, RunLength, and PNG/TIFF
+                  predictors) follow ISO 32000-1 section 7.4; LZW added 2026-12-29.
 CSP profile:      P0 (connect-src 'none')
 Model(s):         none
 Audit Receipt:
@@ -357,7 +359,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         <li>Bold and italic are kept where the PDF's font names or font flags expose that weight or style. Headings are always bold. A PDF whose embedded font has no Unicode map may show garbled or placeholder characters.</li>
         <li>Values typed into form fields are not included. The page tells you when it finds filled fields.</li>
         <li>Scanned or image-only pages have no text layer. The tool detects them and points you to the OCR tool instead of guessing.</li>
-        <li>Encrypted PDFs are refused. Remove the password first in a PDF app you trust. PDFs that use a rare compression filter show an error instead of hanging.</li>
+        <li>Encrypted PDFs are refused. Remove the password first in a PDF app you trust. Text streams compressed with Flate, LZW, ASCIIHex, ASCII85 or RunLength, including PNG and TIFF predictors, are supported; any other filter stops with a clear message instead of hanging.</li>
       </ul>
       <h2>Tips for a cleaner result</h2>
       <ul>
@@ -762,7 +764,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
        - Upload size: a file over 100 MB is refused before it is read into memory;
          the page shows MSG.TOO_BIG and nothing is decoded.
        - Per-stream decode cap: 64 MB of output for one stream, whatever the filter
-         (Flate, RunLength, ASCII85/ASCIIHex, or predictor). The decoder stops and
+         (Flate, LZW, RunLength, ASCII85/ASCIIHex, or predictor). The decoder stops and
          releases its reader, and the page shows MSG.STREAM_BUDGET.
        - Per-document decode cap: 256 MB of decoded stream data in total; the page
          shows MSG.DOC_BUDGET.
@@ -1153,6 +1155,61 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
           const b = u8[i++];
           sink.repeat(b, 257 - len);
         }
+      }
+      return sink.result();
+    }
+
+    // [SEC:lzw]
+    /**
+     * Decode an LZWDecode stream (PDF style: MSB-first 9-12 bit codes, Clear 256, EOD 257, EarlyChange 1 by default).
+     * @param {Uint8Array} u8 - compressed stream bytes.
+     * @param {object} [budget] - shared document budget for work units and Cancel pauses.
+     * @param {number} [earlyChange] - 1 (PDF default) or 0; other values act as 1.
+     * @returns {Uint8Array} decoded bytes; output capped at 64 MB by the sink.
+     * EDGE: missing EOD returns bytes read so far; Clear at any point resets the table; a full table keeps decoding; invalid code or bad first code throws "parse".
+     * WHY: ISO 32000-1 section 7.4.4; some older PDFs compress content streams and CMaps with LZW.
+     */
+    async function lzwDecode(u8, budget, earlyChange) {
+      if (budget) budget.tick(Math.max(1, Math.ceil(u8.length / 1024)));
+      const early = earlyChange === 0 ? 0 : 1;
+      const sink = makeDecodeSink(Math.min(MAX_DECODED_STREAM, u8.length * 3 + 64));
+      const prefix = new Int16Array(4096);
+      const suffix = new Uint8Array(4096);
+      const stack = new Uint8Array(4096);
+      for (let i = 0; i < 256; i++) { prefix[i] = -1; suffix[i] = i; }
+      let nextCode = 258, codeWidth = 9, prev = -1;
+      let bitBuf = 0, bitCount = 0, pos = 0, codes = 0;
+      /**
+       * First byte of a table entry, found by walking its prefix chain to the root.
+       * @param {number} code - table index 0..4095.
+       * @returns {number} the first byte 0..255 of that entry.
+       * EDGE: root entries (0..255) return their own value.
+       * WHY: the new table entry needs the first byte of the current string (LZW KwKwK rule).
+       */
+      function firstByte(code) { while (prefix[code] >= 0) code = prefix[code]; return suffix[code]; }
+      while (true) {
+        while (bitCount < codeWidth && pos < u8.length) { bitBuf = ((bitBuf << 8) | u8[pos++]) & 0xFFFFFF; bitCount += 8; }
+        if (bitCount < codeWidth) break;
+        bitCount -= codeWidth;
+        const code = (bitBuf >>> bitCount) & ((1 << codeWidth) - 1);
+        if ((++codes & 0x3FF) === 0 && budget && budget.due()) await budget.pause();
+        if (code === 256) { nextCode = 258; codeWidth = 9; prev = -1; continue; }
+        if (code === 257) break;
+        if (prev < 0) {
+          if (code > 255) throw pdfError("parse", MSG.DAMAGED);
+          sink.push(code); prev = code; continue;
+        }
+        if (code > nextCode || (code === nextCode && nextCode >= 4096)) throw pdfError("parse", MSG.DAMAGED);
+        let sp = 0, c, curFirst;
+        if (code === nextCode) { curFirst = firstByte(prev); stack[sp++] = curFirst; c = prev; }
+        else { c = code; curFirst = firstByte(c); }
+        while (c >= 0) { stack[sp++] = suffix[c]; c = prefix[c]; }
+        while (sp > 0) sink.push(stack[--sp]);
+        if (nextCode < 4096) {
+          prefix[nextCode] = prev; suffix[nextCode] = curFirst; nextCode++;
+          if (nextCode + early >= (1 << codeWidth) && codeWidth < 12) codeWidth++;
+        }
+        prev = code;
       }
       return sink.result();
     }
@@ -1967,7 +2024,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
        * MAX_DECODED_STREAM (64 MB); the running total for the document is capped at
        * MAX_DECODED_TOTAL (256 MB). Both throw a "budget" error with a user-facing message.
        * Unfiltered streams are charged to the document budget before they are cached; filter
-       * loops (Flate chunk reads, ASCIIHex, ASCII85, RunLength) pause about every 50 ms.
+       * loops (Flate chunk reads, LZW, ASCIIHex, ASCII85, RunLength) pause about every 50 ms.
        * @param {PdfStream} stream
        * @returns {Promise<Uint8Array>}
        */
@@ -2002,6 +2059,15 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
               data = await inflateBytes(data, this.budget);
               data = applyPredictor(data, parm);
               this.budget.tick(Math.max(1, Math.ceil(data.length / 4096)));
+            } else if (name === "LZWDecode" || name === "LZW") {
+              const earlyRaw = parm && parm.EarlyChange !== undefined && parm.EarlyChange !== null ? Number(parm.EarlyChange) : 1;
+              data = await lzwDecode(data, this.budget, earlyRaw === 0 ? 0 : 1);
+              data = applyPredictor(data, parm);
+              this.budget.tick(Math.max(1, Math.ceil(data.length / 4096)));
+            } else if (name === "Crypt") {
+              // A Crypt filter named Identity does no encryption; any other use means real encryption.
+              const cname = parm && parm.Name ? (parm.Name instanceof PdfName ? parm.Name.v : String(parm.Name)) : "";
+              if (cname !== "Identity") throw pdfError("encrypted", MSG.ENCRYPTED);
             } else if (name === "ASCIIHexDecode" || name === "AHx") data = await asciiHexDecode(data, this.budget);
             else if (name === "ASCII85Decode" || name === "A85") data = await ascii85Decode(data, this.budget);
             else if (name === "RunLengthDecode" || name === "RL") data = await runLengthDecode(data, this.budget);

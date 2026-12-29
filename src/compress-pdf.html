@@ -12,12 +12,15 @@ Formula/Source:   Presets, exact-size target parsing, naming and the bounded
                   reader and writer come from the shared HCPdf core
                   (src/_shared/pdf-core.js, written for v2). Image handling uses
                   browser built-ins only: DecompressionStream/CompressionStream,
-                  createImageBitmap and canvas.toBlob("image/jpeg"). No pdf.js,
-                  no pdf-lib, no WASM, no third-party library bundled.
+                  createImageBitmap and canvas.toBlob("image/jpeg"). Raster mode draws
+                  pages with the shared approximate renderer (src/_shared/pdf-render.js,
+                  HCRender) and writes image-only pages with the shared writer
+                  (src/_shared/pdf-make.js, HCMake). No pdf.js, no pdf-lib, no WASM, no
+                  third-party library bundled.
 CSP profile:      P0 (connect-src 'none')
 Model(s):         none
 Audit Receipt:
-  Builder+Annotator: Freebuff Desktop (Claude)  2026-12-24  reports/review/compress-pdf-build.md
+  Builder+Annotator: Freebuff Desktop (Claude)  2026-12-29  reports/review/compress-pdf-build.md
   Lead:      <model>  <date>  <verdict>  findings n / fixed n / accepted n
   Security:  <model>  <date>  <verdict>  rounds n
   QA:        <model>  <date>  <verdict>  Big5 PASS  Fallback n/a
@@ -33,7 +36,7 @@ SHA-256 (dist):   PENDING_STAMP
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
   <title>Compress PDF to a Target Size (50 KB, 100 KB, 200 KB, 500 KB, 1 MB) — HelperCove v2 (Private, Offline)</title>
-  <meta name="description" content="Shrink a PDF under a target size such as 200 KB, 500 KB or 1 MB in your browser. Embedded photos are recompressed, text stays selectable, and the file never leaves your device.">
+  <meta name="description" content="Shrink a PDF under a target size such as 200 KB, 500 KB or 1 MB in your browser. Embedded photos are recompressed, text stays selectable, or rasterise the pages for a much smaller file. The file never leaves your device.">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -41,7 +44,8 @@ SHA-256 (dist):   PENDING_STAMP
     "mainEntity": [
       { "@type": "Question", "name": "How does this tool hit an exact KB limit for a PDF?", "acceptedAnswer": { "@type": "Answer", "text": "It converts your target to bytes using 1 KB = 1,024 bytes, then re-encodes the PDF's embedded photos as JPEG. It runs a bounded binary search over JPEG quality at each of a fixed list of resolution passes and stops at the first result at or under the limit. The exact byte count is shown so you can check it against the portal rule. JPG, PNG, and WebP image files use the same presets: they are redrawn at a smaller size if needed and re-encoded as JPG or WebP, and the original is offered if it is smaller." } },
       { "@type": "Question", "name": "What is the difference between Keep text selectable and Max reduction?", "acceptedAnswer": { "@type": "Answer", "text": "Both modes keep text, fonts, vectors and page layout untouched. Keep text selectable starts with larger image resolutions and higher JPEG quality. Max reduction starts at lower resolutions and lower quality to reach smaller targets. If neither reaches the target after its fixed passes, the smallest result is shown so you can still download it." } },
-      { "@type": "Question", "name": "Why can't my PDF reach a very small target?", "acceptedAnswer": { "@type": "Answer", "text": "Only the embedded photos are recompressed. Text, fonts and vector graphics are never turned into images, so a PDF whose size comes mainly from text, embedded fonts or unsupported images has a floor. Images with transparency masks, stencil masks, CMYK or other unusual colour spaces, or unsupported compression are left as they are and listed in the report. Three-channel ICC RGB photos are handled like ordinary RGB photos." } },
+      { "@type": "Question", "name": "What does Rasterise pages (max reduction) do?", "acceptedAnswer": { "@type": "Answer", "text": "Raster mode draws each page with a built-in approximate renderer and saves the pages as JPEG pictures in a new PDF. That reaches much smaller sizes on text-heavy PDFs, up to 20 pages at a time. Text stops being selectable or searchable, links, form fields and bookmarks are not kept, and the original metadata is not copied. The page preview shows the result before you download." } },
+      { "@type": "Question", "name": "Why can't my PDF reach a very small target?", "acceptedAnswer": { "@type": "Answer", "text": "In the default modes only the embedded photos are recompressed. Text, fonts and vector graphics are never turned into images, so a PDF whose size comes mainly from text, embedded fonts or unsupported images has a floor. Images with transparency masks, stencil masks, CMYK or other unusual colour spaces, or unsupported compression are left as they are and listed in the report. Three-channel ICC RGB photos are handled like ordinary RGB photos. If you do not need selectable text, choose Rasterise pages: it turns the pages into pictures and can reach much smaller sizes, up to 20 pages at a time." } },
       { "@type": "Question", "name": "Are my files uploaded to a server?", "acceptedAnswer": { "@type": "Answer", "text": "No. The PDF is read and rewritten inside this page. Nothing is sent anywhere, and the page's security policy blocks every network connection." } },
       { "@type": "Question", "name": "Which PDFs work best, and what is skipped?", "acceptedAnswer": { "@type": "Answer", "text": "PDFs with JPEG photos or plain RGB/grayscale Flate images get the most savings. Photos already stored as JPEG are decoded, resized and re-encoded. Images with a soft mask, a stencil mask, a custom Decode array, CMYK or other unusual colour spaces, bit depths other than 8, or unknown filters are skipped and counted in the report. The original picture is kept whenever the new JPEG is not smaller. Mask streams are never rewritten as photos." } },
       { "@type": "Question", "name": "What DPI and JPEG quality keep scans readable?", "acceptedAnswer": { "@type": "Answer", "text": "For IDs, receipts and portal forms, about 150 to 200 DPI is often enough to read the main text, while small print may need 200 to 300 DPI. The tool estimates an image's resolution as if it spans a US Letter page, so check the report and the output before uploading an important file. If the result looks soft, raise the target slightly." } },
@@ -203,6 +207,12 @@ SHA-256 (dist):   PENDING_STAMP
     .fun-fact{margin-top:18px}
     .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
     .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .raster-warn{margin-top:10px}
+    .preview-box{margin-top:16px;border:2px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px;max-width:560px}
+    .preview-box h3{margin:0;font-size:1rem}
+    #previewCanvas{display:block;width:100%;height:auto;max-width:100%;border:1px solid var(--line);background:#ffffff}
+    .preview-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .preview-nav span{font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums}
     /* ===== ZONE 2 END ===== */
   </style>
 </head>
@@ -227,7 +237,7 @@ SHA-256 (dist):   PENDING_STAMP
         <p><a href="index.html#pdf">PDF and documents</a></p>
         <h1>Compress PDF to a Target Size</h1>
       <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
-        <p>Shrink a PDF, JPG, PNG, or WebP under a limit such as 200 KB, 500 KB or 1 MB. Embedded photos are recompressed and PDF text stays selectable. Everything runs on your device. Best for PDFs with JPEG photos or plain RGB/grayscale images; text, fonts and vector drawings are never turned into pictures.</p>
+        <p>Shrink a PDF, JPG, PNG, or WebP under a limit such as 200 KB, 500 KB or 1 MB. Embedded photos are recompressed and PDF text stays selectable. Everything runs on your device. Default modes keep text, fonts and vector drawings as text; a separate raster mode can turn pages into pictures when you need a much smaller file and do not need selectable text.</p>
       </div>
     </div>
 
@@ -274,8 +284,11 @@ SHA-256 (dist):   PENDING_STAMP
         <select id="pdfMode">
           <option value="smart" selected>Keep text selectable (default)</option>
           <option value="strong">Max reduction (smaller images, lower quality)</option>
+          <option value="raster">Rasterise pages (max reduction, text becomes images)</option>
         </select>
       </div>
+
+      <p class="notice warn-box raster-warn" id="rasterWarn" hidden>Raster mode turns every page into a JPEG picture. Text stops being selectable or searchable, and links, form fields and bookmarks are not kept. Use it only when a small file matters more than selectable text.</p>
 
       <div class="options-row compact" id="imageFormatRow" hidden>
         <label class="field-label" for="imageFormat">Image output</label>
@@ -300,6 +313,17 @@ SHA-256 (dist):   PENDING_STAMP
 
       <div class="notice error-box" id="errorBox" role="alert" hidden></div>
       <div class="notice warn-box" id="warnBox" hidden></div>
+
+      <section class="preview-box" id="previewBox" hidden aria-labelledby="previewHeading">
+        <h3 id="previewHeading">Page preview</h3>
+        <canvas id="previewCanvas" aria-label="PDF page preview"></canvas>
+        <div class="preview-nav">
+          <button type="button" class="btn-small" id="previewPrev">Previous</button>
+          <span id="previewLabel" role="status" aria-live="polite"></span>
+          <button type="button" class="btn-small" id="previewNext">Next</button>
+        </div>
+        <p class="empty-hint" id="previewNote">Approximate preview of the original page. Raster mode replaces pages with pictures like this one.</p>
+      </section>
 
       <section class="result-card" id="resultCard" hidden aria-labelledby="resultHeading">
         <h3 id="resultHeading">Result</h3>
@@ -351,8 +375,8 @@ SHA-256 (dist):   PENDING_STAMP
       <ol class="steps">
         <li><strong>Drop a PDF or image.</strong> Choose a PDF, JPG, PNG, or WebP up to 200 MB, or drag one onto the box. Images can be saved as JPG or WebP.</li>
         <li><strong>Pick a target.</strong> Use 50 KB, 100 KB, 200 KB, 500 KB, or 1 MB, or enter a custom value in KB or MB. The tool uses 1 KB = 1,024 bytes.</li>
-        <li><strong>Choose a mode.</strong> Keep text selectable for the best quality; Max reduction starts with smaller images if you need a lower size.</li>
-        <li><strong>Compare and download.</strong> Read the before and after sizes, the exact byte count against the limit, and the per-image report, then download.</li>
+        <li><strong>Choose a mode.</strong> Keep text selectable for the best quality; Max reduction starts with smaller images if you need a lower size. Rasterise pages draws each page as a JPEG picture for the smallest size (text stops being selectable; up to 20 pages).</li>
+        <li><strong>Check the preview, compare and download.</strong> The page preview shows the original page (or the rasterised page pictures after a raster run). Then read the before and after sizes, the exact byte count against the limit, and the per-image report, and download.</li>
       </ol>
       <h2>How the exact-size search works</h2>
       <p>The tool reads the PDF, finds its embedded images, and rewrites the file with a compact cross-reference stream and compressed object streams. Each JPEG photo is decoded with the browser's built-in image decoder, redrawn at a smaller size for the current resolution pass, and re-encoded as JPEG at a test quality. Plain RGB or 8-bit grayscale images stored with Flate compression or no compression are converted to JPEG the same way. For each resolution pass the tool tests the top quality first, then runs a bounded binary search over JPEG quality (at most 8 steps) to find the highest quality that still fits the target. If even the lowest quality does not fit, it moves to the next, lower resolution pass, up to five passes.</p>
@@ -363,7 +387,8 @@ SHA-256 (dist):   PENDING_STAMP
         <li><strong>Kept:</strong> all text, fonts, vector graphics, links, page order, page sizes and rotations, form fields. Text stays selectable and sharp.</li>
         <li><strong>Recompressed:</strong> JPEG photos (RGB, including 3-channel ICC-based RGB profiles) and plain 8-bit RGB or grayscale images stored raw or with Flate (1-channel ICC gray profiles included). Soft-mask and mask streams are never touched. An image is replaced only when the new JPEG is smaller than what was there, and the JPEG frame size is checked against the PDF dictionary before decoding.</li>
         <li><strong>Skipped and counted:</strong> images with a soft mask (/SMask) or stencil/colour-key mask, stencil image masks, mask streams, CMYK or other unusual colour spaces, bit depths other than 8, custom Decode arrays, unexpected filter chains, or images whose JPEG frame does not match the PDF dictionary. Skipped images stay exactly as they were.</li>
-        <li><strong>Not done:</strong> pages are never rasterised. A PDF made only of text and fonts has very little to recompress. Compression preserves any PDF actions and links and does no security cleaning. When the file is rebuilt, document-level metadata (/Info and XMP) is removed; metadata stored on individual objects is left alone. When the original is offered, nothing is changed and metadata is retained.</li>
+        <li><strong>Raster mode (optional):</strong> in Keep text selectable and Max reduction, pages are never rasterised, so a PDF made only of text and fonts has very little to recompress there. Rasterise pages draws each page with a built-in approximate renderer (up to 20 pages) and writes the pages as JPEG pictures in a new PDF, which can reach much smaller sizes. In raster mode text is no longer selectable or searchable; links, form fields and bookmarks are not kept; the original metadata and XMP are not copied; and shading, patterns and rare fonts may be skipped by the renderer.</li>
+        <li><strong>Not done:</strong> compression keeps any PDF actions and links in the default modes and does no security cleaning. When the file is rebuilt, document-level metadata (/Info and XMP) is removed; metadata stored on individual objects is left alone. When the original is offered, nothing is changed and metadata is retained.</li>
         <li>Resolution passes aim for an image's long side at the chosen DPI as if it filled a US Letter page (11 inches). For photos placed smaller on the page, the real printed resolution is higher than the target shown.</li>
       </ul>
       <h2>DPI vs. JPEG quality for readable documents</h2>
@@ -404,8 +429,16 @@ SHA-256 (dist):   PENDING_STAMP
         <p>Both modes keep text, fonts, vectors and page layout untouched. Keep text selectable starts with larger image resolutions and higher JPEG quality. Max reduction starts at lower resolutions and lower quality to reach smaller targets. If neither reaches the target after its fixed passes, the smallest result is shown so you can still download it.</p>
       </details>
       <details class="faq">
+        <summary>What does Rasterise pages (max reduction) do?</summary>
+        <p>Raster mode draws every page with a built-in approximate renderer and saves the pages as JPEG pictures in a new PDF. It can reach much smaller sizes on text-heavy PDFs, up to 20 pages at a time. Text stops being selectable or searchable. Links, form fields and bookmarks are not kept, and the original metadata is not copied. The page preview shows the rasterised page pictures before you download, so you can check that the pages are readable.</p>
+      </details>
+      <details class="faq">
+        <summary>What does the page preview show?</summary>
+        <p>The preview draws the current page with the page's built-in approximate renderer. It draws paths, text, JPEG photos and plain RGB or grayscale images, but skips shading, patterns, Type 3 fonts and some rare colour spaces. After a raster run, the preview shows the page pictures that will be saved. The preview is a check aid, not a print engine; open the downloaded file in your PDF reader before you send it.</p>
+      </details>
+      <details class="faq">
         <summary>Why can't my PDF reach a very small target?</summary>
-        <p>Only the embedded photos are recompressed. Text, fonts and vector graphics are never turned into images, so a PDF whose size comes mainly from text, embedded fonts or unsupported images has a floor. Images with transparency masks, stencil masks, CMYK or other unusual colour spaces, or unsupported compression are left as they are and listed in the report. Three-channel ICC RGB photos are handled like ordinary RGB photos.</p>
+        <p>In the default modes only the embedded photos are recompressed. Text, fonts and vector graphics are never turned into images, so a PDF whose size comes mainly from text, embedded fonts or unsupported images has a floor. Images with transparency masks, stencil masks, CMYK or other unusual colour spaces, or unsupported compression are left as they are and listed in the report. Three-channel ICC RGB photos are handled like ordinary RGB photos. If you do not need selectable text, choose Rasterise pages: it turns the pages into pictures and can reach much smaller sizes, up to 20 pages at a time.</p>
       </details>
       <details class="faq">
         <summary>Are my files uploaded to a server?</summary>
@@ -451,6 +484,8 @@ SHA-256 (dist):   PENDING_STAMP
     "use strict";
     /* ===== ZONE 3 START: Pure Logic Engine ===== */
 /*@include _shared/pdf-core.js*/
+/*@include _shared/pdf-render.js*/
+/*@include _shared/pdf-make.js*/
     /* ----------------------------------------------------------------------
      * Tool logic: exact-size target, naming, image classification and the
      * bounded binary search. Presets, naming and search helpers are ported
@@ -490,6 +525,16 @@ SHA-256 (dist):   PENDING_STAMP
       strong: { key: "strong", label: "Max reduction", dpis: [150, 105, 75, 55, 40], qMin: 0.28, qMax: 0.8, iters: 8 }
     };
 
+    // [SEC:raster-limits]
+    // [LIMIT] raster mode: 20 pages, 4 MP per page canvas, 4 DPI passes, 6 quality steps per pass.
+    // [PERF] one reusable canvas; each page is drawn once per trial and released before the next.
+    // [DECISION] raster mode uses the shared approximate renderer HCRender (no pdf.js, no worker, stays P0).
+    const MAX_RASTER_PAGES = 20; // pages: larger PDFs are refused in raster mode before any canvas work
+    const RASTER_MAX_PIXELS = 4000000; // 4 MP per page canvas: keeps one page draw inside the 256 MB job budget
+    const RASTER_MAX_SIDE = 4096; // px per side, same ceiling as HCRender
+    const RASTER_POINTS_PER_INCH = 72; // PDF points per inch: scale = dpi / 72
+    const RASTER_PLAN = { dpis: [140, 100, 72, 50], qMin: 0.35, qMax: 0.85, iters: 6 }; // bounded DPI passes and JPEG quality range for raster mode
+
     /* Every fixed user-facing sentence lives here so reviewers can read them in one place.
      * Dynamic sentences (sizes, counts, file names) are composed in the functions below. */
     // [SEC:msg]
@@ -515,7 +560,11 @@ SHA-256 (dist):   PENDING_STAMP
       downloadFailed: "Could not start the download. Press Download again.",
       cancelPending: "Cancelling at the next safe step\u2026",
       oneFileOnly: "Only one file is compressed at a time. The first file was used.",
-      outputTooBig: "The rebuilt file would be larger than 200 MB, which is more than this tool builds safely in a browser tab. Nothing was uploaded. Split the PDF into smaller files and try each part."
+      outputTooBig: "The rebuilt file would be larger than 200 MB, which is more than this tool builds safely in a browser tab. Nothing was uploaded. Split the PDF into smaller files and try each part.",
+      rasterTooManyPages: "Rasterise pages handles up to 20 pages at a time. This PDF has more pages. Split it first, then rasterise each part. Nothing was uploaded.",
+      rasterPageFailed: "Raster mode could not draw one of the pages. Nothing was uploaded. Try another mode or a different PDF.",
+      rasterNoCanvas: "This browser could not create the canvas raster mode needs. Nothing was uploaded.",
+      rasterEncodeFailed: "Raster mode could not encode a page picture. Try a larger target or another mode. Nothing was uploaded."
     };
 
     // [SEC:parse-target]
@@ -941,6 +990,24 @@ SHA-256 (dist):   PENDING_STAMP
      */
     function buildOriginalDownloadName(originalName) { return sanitizeBaseName(originalName) + "_original.pdf"; }
     /**
+     * Download name for a raster-mode result that meets the target.
+     * @param {string} originalName - user file name.
+     * @param {number} kb - target size in KB.
+     * @returns {string} name such as name_raster_200kb.pdf.
+     * EDGE: same sanitising as every other download name.
+     * WHY: the file name marks the output as rasterised.
+     */
+    function buildRasterDownloadName(originalName, kb) { return sanitizeBaseName(originalName) + "_raster_" + formatKbSlug(kb) + "kb.pdf"; }
+    /**
+     * Download name for the smallest raster-mode result when the target was missed.
+     * @param {string} originalName - user file name.
+     * @param {number} bytes - result size in bytes.
+     * @returns {string} name such as name_raster_smallest_420kb.pdf.
+     * EDGE: sizes under 1 KB round up to 1 KB in the name.
+     * WHY: the name tells the user the target was missed.
+     */
+    function buildRasterSmallestName(originalName, bytes) { const kb = Math.max(1, Math.ceil((Number(bytes) || 0) / BYTES_PER_KB)); return sanitizeBaseName(originalName) + "_raster_smallest_" + kb + "kb.pdf"; }
+    /**
      * Two-decimal JPEG quality text.
      * @param {number} quality - encoder quality between 0 and 1.
      * @returns {string} text such as "0.72".
@@ -956,6 +1023,39 @@ SHA-256 (dist):   PENDING_STAMP
      * WHY: 11 inches is the US Letter long side; the guide states this assumption.
      */
     function maxSideForDpi(dpi) { return Math.max(64, Math.round(Number(dpi) * PAGE_INCHES)); }
+    /**
+     * Scale factor for a raster DPI target: PDF points are 1/72 inch.
+     * @param {number} dpi - target dots per inch.
+     * @returns {number} canvas scale where 1.0 renders 72 DPI.
+     * EDGE: non-finite or values below 12 return the 12 DPI floor scale.
+     * WHY: HCRender takes a scale relative to PDF points, not a DPI number.
+     */
+    function rasterScaleForDpi(dpi) { const d = Number(dpi); return (Number.isFinite(d) && d >= 12 ? d : 12) / RASTER_POINTS_PER_INCH; }
+    /**
+     * Label for a PDF mode value.
+     * @param {string} mode - "smart", "strong" or "raster".
+     * @returns {string} plain label used in status lines.
+     * EDGE: unknown values read as "smart".
+     * WHY: the status line needs one label for any mode value.
+     */
+    function modeLabel(mode) { if (mode === "raster") return "Rasterise pages"; return (SEARCH_PLANS[mode] || SEARCH_PLANS.smart).label; }
+    /**
+     * Plain-language method note for a raster-mode result.
+     * @param {boolean} usedOriginal - true when the original file is offered unchanged.
+     * @param {number} pageCount - pages in the PDF.
+     * @param {number|null} dpi - resolution pass that produced the result.
+     * @param {number|null} quality - JPEG quality 0-1.
+     * @returns {string} note that states text is no longer selectable.
+     * EDGE: null dpi/quality when the original is offered.
+     * WHY: the result card must never suggest raster text stays selectable.
+     */
+    function rasterMethodNote(usedOriginal, pageCount, dpi, quality) {
+      const pagesText = pageCount + " page" + (pageCount === 1 ? "" : "s");
+      if (usedOriginal) return "Original unchanged. Metadata retained. Rasterise pages could not make a smaller file.";
+      let note = "Rasterise pages \u00b7 " + pagesText + " drawn as JPEG pictures";
+      if (dpi) note += " \u00b7 about " + dpi + " DPI \u00b7 JPEG quality " + formatQuality(quality);
+      return note + " \u00b7 text is now pictures (not selectable) \u00b7 original metadata, links and form fields not kept";
+    }
 
     // [SEC:classify-image]
     // [SECURITY] decides which untrusted PDF image objects may be decoded; skips masks and odd colour spaces.
@@ -1064,13 +1164,15 @@ SHA-256 (dist):   PENDING_STAMP
      * @param {number} pageCount - pages in the PDF (0 for an image file).
      * @param {number} totalImages - images that could be recompressed.
      * @param {string} kind - "image" or "pdf".
+     * @param {boolean} [isRaster] - true for a raster-mode PDF result.
      * @returns {string} plain-language explanation with the next step.
-     * EDGE: a PDF with no recompressible images gets its own wording.
+     * EDGE: a PDF with no recompressible images gets its own wording; raster results name the raster floor.
      * WHY: an impossible target must explain why, not just fail.
      */
-    function overLimitMessage(size, targetLabel, pageCount, totalImages, kind) {
+    function overLimitMessage(size, targetLabel, pageCount, totalImages, kind, isRaster) {
       if (kind === "image") return "Smallest achievable size is " + formatSize(size) + " (due to the image dimensions). Try raising the limit slightly or use a smaller image.";
       const pages = Math.max(1, Number(pageCount) || 1);
+      if (isRaster) return "Smallest achievable size in raster mode is " + formatSize(size) + " for " + pages + " page" + (pages === 1 ? "" : "s") + " at the lowest raster settings. Text is already pictures in this mode. Raise the limit, or split the PDF and rasterise each part.";
       if (!totalImages) return "This PDF has no recompressible images, so only the file structure" + " could be optimised. The smallest reached is " + formatSize(size) + " for " + pages + " page" + (pages === 1 ? "" : "s") + ". Raise the limit or try another PDF.";
       return "Smallest achievable size is " + formatSize(size) + " (due to " + pages + " page" + (pages === 1 ? "" : "s") + " and the images this tool can safely recompress). Try Max reduction, raise the limit slightly, or split the PDF.";
     }
@@ -1097,11 +1199,13 @@ SHA-256 (dist):   PENDING_STAMP
         exactBytes: $("exactBytes"), overAlert: $("overAlert"), methodNote: $("methodNote"), savedLine: $("savedLine"),
         downloadBtn: $("downloadBtn"), downloadLabel: $("downloadLabel"), downloadStatus: $("downloadStatus"),
         reportWrap: $("reportWrap"), imageCountLine: $("imageCountLine"), reportBody: $("reportBody"), skippedText: $("skippedText"),
+        rasterWarn: $("rasterWarn"), previewBox: $("previewBox"), previewCanvas: $("previewCanvas"),
+        previewLabel: $("previewLabel"), previewNote: $("previewNote"), previewPrev: $("previewPrev"), previewNext: $("previewNext"),
         themeBtn: $("themeBtn"), themeLabel: $("themeLabel")
       };
 
       const DEFAULT_STATUS = MSG.defaultStatus;
-      const state = { busy: false, cancelled: false, file: null, result: null, activePreset: DEFAULT_TARGET_KB, seq: 0, imageLedger: { decodeUsed: 0 } };
+      const state = { busy: false, cancelled: false, file: null, result: null, activePreset: DEFAULT_TARGET_KB, seq: 0, imageLedger: { decodeUsed: 0 }, previewDoc: null, originalPages: 0, previewPage: 1, previewMode: "original", previewSeq: 0 };
       let themeChoice = null;
 
       /* ---------- tiny helpers ---------- */
@@ -1156,6 +1260,97 @@ SHA-256 (dist):   PENDING_STAMP
         if (!file) return;
         try { if (file.bitmap && file.bitmap.close) file.bitmap.close(); } catch (e) { /* ignore */ }
         if (file.decodeBytes > 0) { releaseDecode(state.imageLedger, file.decodeBytes); file.decodeBytes = 0; }
+      }
+
+      // [SEC:preview-clear]
+      /**
+       * Clear the preview panel and stop any preview draw in flight.
+       * @returns {void}
+       * EDGE: safe when no preview is shown.
+       * WHY: file changes must never show an old page.
+       */
+      function clearPreview() {
+        state.previewSeq += 1;
+        state.previewDoc = null; state.originalPages = 0; state.previewPage = 1; state.previewMode = "original";
+        els.previewBox.hidden = true;
+        els.previewLabel.textContent = ""; els.previewNote.textContent = "";
+        try { els.previewCanvas.width = 1; els.previewCanvas.height = 1; } catch (e) { /* ignore */ }
+      }
+      // [SEC:preview-original]
+      // [PERF] draws one page at 72 DPI (<= 1.6 MP) on the preview canvas; the shared renderer yields during long work.
+      /**
+       * Draw one original PDF page on the preview canvas with the shared approximate renderer.
+       * @param {number} pageNo - 1-based page number.
+       * @returns {Promise<void>} resolves when the page is drawn or the draw is stale/failed.
+       * EDGE: stale draws after a file change are dropped; a damaged page shows a short note instead of an error.
+       * WHY: the preview lets users check a page before compressing without loading a PDF library.
+       */
+      async function renderPreviewOriginal(pageNo) {
+        const doc = state.previewDoc;
+        if (!doc || !(state.originalPages > 0)) return;
+        const seq = ++state.previewSeq;
+        const page = Math.max(1, Math.min(state.originalPages, Math.floor(Number(pageNo)) || 1));
+        state.previewMode = "original"; state.previewPage = page;
+        els.previewBox.hidden = false;
+        els.previewLabel.textContent = "Page " + page + " of " + state.originalPages + " (original)";
+        els.previewNote.textContent = "Approximate preview of the original page. Raster mode replaces pages with pictures like this one.";
+        els.previewPrev.disabled = page <= 1;
+        els.previewNext.disabled = page >= state.originalPages;
+        try {
+          const pages = await doc.getPages();
+          if (seq !== state.previewSeq) return;
+          await HCRender.renderPage(doc, pages[page - 1], els.previewCanvas, { scale: 1, background: "#ffffff", maxSide: 1600, maxPixels: 1600000, isCancelled: function () { return seq !== state.previewSeq; } });
+        } catch (err) {
+          if (seq === state.previewSeq) els.previewNote.textContent = "The preview could not draw page " + page + ". The page may use features the preview skips. Nothing was uploaded.";
+        }
+      }
+      // [SEC:preview-result]
+      /**
+       * Draw one page picture of the raster-mode result on the preview canvas.
+       * @param {number} index - 0-based page index in state.result.rasterPages.
+       * @returns {Promise<void>} resolves when the picture is drawn or skipped.
+       * EDGE: stale draws after a new result are dropped; a broken picture shows a short note.
+       * WHY: users must see the saved raster pages before they download.
+       */
+      async function renderPreviewResult(index) {
+        const r = state.result;
+        if (!r || !r.rasterPages || !r.rasterPages.length) return;
+        const seq = ++state.previewSeq;
+        const total = r.rasterPages.length;
+        const i = Math.max(0, Math.min(total - 1, Math.floor(Number(index)) || 0));
+        state.previewMode = "result"; state.previewPage = i + 1;
+        els.previewBox.hidden = false;
+        els.previewLabel.textContent = "Page " + (i + 1) + " of " + total + " (rasterised result)";
+        els.previewNote.textContent = "This is the page picture that will be saved. Text in it is not selectable.";
+        els.previewPrev.disabled = i <= 0;
+        els.previewNext.disabled = i >= total - 1;
+        let bitmap = null;
+        try {
+          bitmap = await createImageBitmap(new Blob([r.rasterPages[i].bytes], { type: "image/jpeg" }));
+          if (seq !== state.previewSeq) return;
+          els.previewCanvas.width = bitmap.width; els.previewCanvas.height = bitmap.height;
+          const ctx = els.previewCanvas.getContext("2d");
+          if (!ctx) return;
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, bitmap.width, bitmap.height);
+          ctx.drawImage(bitmap, 0, 0);
+        } catch (err) {
+          if (seq === state.previewSeq) els.previewNote.textContent = "The preview could not draw this page picture. Nothing was uploaded.";
+        } finally {
+          try { if (bitmap && bitmap.close) bitmap.close(); } catch (e) { /* ignore */ }
+        }
+      }
+      // [SEC:preview-step]
+      /**
+       * Step the preview by one page, in the original page list or the result page list.
+       * @param {number} delta - -1 for previous, +1 for next.
+       * @returns {void}
+       * EDGE: ignored when no preview is visible.
+       * WHY: one handler keeps both preview modes on the same two buttons.
+       */
+      function stepPreview(delta) {
+        if (els.previewBox.hidden) return;
+        if (state.previewMode === "result" && state.result && state.result.rasterPages && state.result.rasterPages.length) renderPreviewResult(state.previewPage - 1 + delta);
+        else if (state.previewDoc) renderPreviewOriginal(state.previewPage + delta);
       }
 
       // [SEC:error-messages]
@@ -1266,7 +1461,7 @@ SHA-256 (dist):   PENDING_STAMP
        */
       async function handleFile(file) {
         if (!file || state.busy) return;
-        clearError(); hideWarn(); showResult(null);
+        clearPreview(); clearError(); hideWarn(); showResult(null);
         const seq = ++state.seq;
         setBusy(true, "Reading " + (file.name || "file") + "\u2026");
         try {
@@ -1305,13 +1500,17 @@ SHA-256 (dist):   PENDING_STAMP
             if (seq !== state.seq) return;
             closeFileBitmap(state.file);
             state.file = { name: raw.name, kind: "pdf", mime: "application/pdf", bytes: raw.bytes, pageCount: pages.length };
+            state.previewDoc = doc; state.originalPages = pages.length; state.previewPage = 1; state.previewMode = "original";
             els.downloadStatus.textContent = "";
             setStatus("Loaded " + raw.name + " \u2014 " + pages.length + " page" + (pages.length === 1 ? "" : "s") + ", " + formatSize(raw.bytes.length) + ". Pick a target and press Compress PDF.", "ok");
           }
         } catch (err) {
           if (seq === state.seq) { setStatus(err && err.code === "cancelled" ? MSG.readCancelled : MSG.loadFailed, "err"); showError(friendlyError(err)); }
         } finally {
-          if (seq === state.seq) { setBusy(false); els.pdfInput.value = ""; updateUI(); }
+          if (seq === state.seq) {
+            setBusy(false); els.pdfInput.value = ""; updateUI();
+            if (state.previewDoc && state.file && state.file.kind === "pdf") renderPreviewOriginal(1);
+          }
         }
       }
 
@@ -1326,6 +1525,7 @@ SHA-256 (dist):   PENDING_STAMP
         state.seq++;
         closeFileBitmap(state.file);
         state.file = null; state.result = null;
+        clearPreview();
         els.pdfInput.value = "";
         showResult(null); clearError(); hideWarn();
         setStatus(DEFAULT_STATUS, "");
@@ -1363,11 +1563,15 @@ SHA-256 (dist):   PENDING_STAMP
         els.targetValue.disabled = busy;
         els.targetUnit.disabled = busy;
         els.pdfMode.disabled = busy;
+        els.rasterWarn.hidden = busy || isImage || els.pdfMode.value !== "raster";
         els.imageFormat.disabled = busy;
         els.compressBtn.disabled = busy || !has;
         els.resetBtn.disabled = busy;
         els.cancelBtn.disabled = !busy;
         els.downloadBtn.disabled = busy || !state.result;
+        const previewTotal = state.previewMode === "result" && state.result && state.result.rasterPages ? state.result.rasterPages.length : (state.originalPages || 0);
+        els.previewPrev.disabled = busy || state.previewPage <= 1;
+        els.previewNext.disabled = busy || state.previewPage >= previewTotal;
       }
 
       /* ---------- canvas re-encoding (PDF images and image files) ---------- */
@@ -1599,7 +1803,8 @@ SHA-256 (dist):   PENDING_STAMP
         const snap = state.file;
         clearError(); hideWarn(); showResult(null); els.downloadStatus.textContent = "";
         if (snap.kind === "image") { await compressImageFile(snap, tgt); return; }
-        const mode = els.pdfMode.value === "strong" ? "strong" : "smart";
+        const mode = els.pdfMode.value === "raster" ? "raster" : els.pdfMode.value === "strong" ? "strong" : "smart";
+        if (mode === "raster") { await compressRaster(snap, tgt); return; }
         const plan = SEARCH_PLANS[mode];
         setBusy(true, "Reading the PDF\u2026");
         let extracted = null;
@@ -1804,6 +2009,136 @@ SHA-256 (dist):   PENDING_STAMP
         }
       }
 
+      /* ---------- raster mode (pages become JPEG pictures) ---------- */
+      // [SEC:raster-candidate]
+      // [PERF] [LIMIT] one reusable canvas; <= 20 pages; <= 4 MP per page; yields between pages and checks Cancel.
+      /**
+       * Draw every page of the loaded PDF with the shared approximate renderer and write a new
+       * PDF made only of the page JPEG pictures.
+       * @param {object} doc - loaded HCPdf document.
+       * @param {Array} pagesInfo - page records from doc.getPages().
+       * @param {number} dpi - raster resolution target (dots per inch).
+       * @param {number} quality - JPEG quality 0-1.
+       * @returns {Promise<{bytes: Uint8Array, size: number, dpi: number, quality: number, rasterPages: Array<{bytes: Uint8Array, width: number, height: number, pointsW: number, pointsH: number}>}>} new PDF and page pictures.
+       * EDGE: cancellation throws the shared cancelled error; unwritable output throws a coded HCPdf error.
+       * WHY: raster mode is the only path that turns text into pixels, so it is isolated here.
+       */
+      async function rasterizeCandidate(doc, pagesInfo, dpi, quality) {
+        if (pagesInfo.length > MAX_RASTER_PAGES) throw userError(MSG.rasterTooManyPages);
+        const scale = rasterScaleForDpi(dpi);
+        const maker = HCMake.createDoc({ title: "Rasterised PDF", creator: "HelperCove compress-pdf", maxBytes: MAX_FILE_BYTES, isCancelled: function () { return state.cancelled; }, tooBigMessage: MSG.outputTooBig });
+        const canvas = document.createElement("canvas");
+        if (!canvas || typeof canvas.getContext !== "function" || !canvas.getContext("2d")) throw userError(MSG.rasterNoCanvas);
+        const rasterPages = [];
+        try {
+          for (let pi = 0; pi < pagesInfo.length; pi++) {
+            if (state.cancelled) throw cancelledError();
+            let info = null;
+            try {
+              info = await HCRender.renderPage(doc, pagesInfo[pi], canvas, { scale: scale, background: "#ffffff", maxSide: RASTER_MAX_SIDE, maxPixels: RASTER_MAX_PIXELS, isCancelled: function () { return state.cancelled; } });
+            } catch (e) {
+              if (HCPdf.isHardStop(e)) throw e;
+              throw userError(MSG.rasterPageFailed);
+            }
+            if (state.cancelled) throw cancelledError();
+            const blob = await canvasToBlob(canvas, "image/jpeg", quality);
+            if (state.cancelled) throw cancelledError();
+            if (!blob) throw userError(MSG.rasterEncodeFailed);
+            const bytes = new Uint8Array(await blob.arrayBuffer());
+            if (state.cancelled) throw cancelledError();
+            // The page keeps the displayed page size in points; the JPEG fills that whole page.
+            const dispW = Math.max(1, Number(info.displayWidth) || 612);
+            const dispH = Math.max(1, Number(info.displayHeight) || 792);
+            const pxW = Math.max(1, canvas.width), pxH = Math.max(1, canvas.height);
+            const imgId = maker.addImageJpeg(bytes, pxW, pxH);
+            maker.addPage(dispW, dispH);
+            maker.image(imgId, 0, 0, dispW, dispH);
+            rasterPages.push({ bytes: bytes, width: pxW, height: pxH, pointsW: dispW, pointsH: dispH });
+            if (docYieldDue()) await yieldToBrowser();
+          }
+          const out = await maker.save();
+          return { bytes: out, size: out.length, dpi: dpi, quality: quality, rasterPages: rasterPages };
+        } catch (err) {
+          if (err && err.code === "cancelled") throw cancelledError();
+          if (err && err.code === "toobig") throw HCPdf.pdfError("budget", MSG.outputTooBig);
+          if (err && err.code === "bad-image") throw userError(MSG.rasterEncodeFailed);
+          if (err && err.code === "user") throw err;
+          if (HCPdf.isHardStop(err)) throw err;
+          throw userError(MSG.rasterPageFailed);
+        } finally {
+          try { canvas.width = 0; canvas.height = 0; } catch (e) { /* ignore */ }
+        }
+      }
+
+      // [SEC:compress-raster]
+      // [PERF] bounded search: 4 DPI passes, at most 8 quality tests per pass, one page draw per page per trial.
+      // [LIMIT] 20 pages, 4 MP per page canvas; the canvas is released after each trial.
+      /**
+       * Compress the loaded PDF in raster mode: bounded search over page DPI and JPEG quality.
+       * @param {{name: string, bytes: Uint8Array, pageCount: number}} snap - loaded PDF record.
+       * @param {{bytes: number, kb: number, label: string}} tgt - parsed target.
+       * @returns {Promise<void>} resolves when the result card is shown or an error is shown.
+       * EDGE: more than 20 pages is refused; an impossible target offers the smallest result; the original is offered when nothing is smaller.
+       * WHY: page pictures reach small targets on text-only PDFs inside fixed passes.
+       */
+      async function compressRaster(snap, tgt) {
+        setBusy(true, "Reading the PDF\u2026");
+        try {
+          const doc = new HCPdf.PdfDocument(snap.bytes, jobHooks());
+          await doc.load();
+          const pagesInfo = await doc.getPages();
+          if (state.cancelled) throw cancelledError();
+          if (pagesInfo.length > MAX_RASTER_PAGES) throw userError(MSG.rasterTooManyPages);
+          let smallest = null, best = null;
+          const totalPasses = RASTER_PLAN.dpis.length;
+          for (let passIdx = 0; passIdx < totalPasses && !best; passIdx++) {
+            if (state.cancelled) throw cancelledError();
+            const dpi = RASTER_PLAN.dpis[passIdx];
+            const passBase = 10 + Math.round((passIdx / totalPasses) * 80);
+            setStatus("Raster pass " + (passIdx + 1) + " of " + totalPasses + ": drawing pages at about " + dpi + " DPI\u2026", "");
+            const outcome = await findBestUnderTarget({
+              targetBytes: tgt.bytes, minQuality: RASTER_PLAN.qMin, maxQuality: RASTER_PLAN.qMax, maxIterations: RASTER_PLAN.iters,
+              testQuality: async function (quality) {
+                const cand = await rasterizeCandidate(doc, pagesInfo, dpi, quality);
+                return { size: cand.size, payload: cand };
+              },
+              onProgress: function (info) {
+                setProgress(Math.min(94, passBase + Math.round((info.iterations / 10) * (78 / totalPasses))), "Raster pass " + (passIdx + 1) + "/" + totalPasses + " \u00b7 " + dpi + " DPI \u00b7 quality " + formatQuality(info.quality) + " \u2192 " + formatSize(info.size));
+              }
+            });
+            if (outcome.found) { best = outcome.best.payload; break; }
+            const cand = outcome.smallest.payload;
+            if (cand && (!smallest || cand.size < smallest.size)) smallest = cand;
+          }
+          let final = best || smallest;
+          let usedOriginal = false;
+          if (!final || final.size >= snap.bytes.length) {
+            usedOriginal = true;
+            final = { bytes: snap.bytes, size: snap.bytes.length, dpi: null, quality: null, rasterPages: null };
+          }
+          const found = final.size <= tgt.bytes;
+          const filename = usedOriginal ? buildOriginalDownloadName(snap.name) : (found ? buildRasterDownloadName(snap.name, tgt.kb) : buildRasterSmallestName(snap.name, final.size));
+          const result = {
+            kind: "pdf", raster: true, bytes: final.bytes, size: final.size, originalSize: snap.bytes.length, found: found, usedOriginal: usedOriginal,
+            metadataRemoved: !usedOriginal, filename: filename, target: tgt, mode: "raster", dpi: final.dpi || null, quality: final.quality || null,
+            changed: new Map(), entries: [], items: [], skipped: [], pageCount: pagesInfo.length, searched: true, rasterPages: final.rasterPages || null
+          };
+          state.result = result;
+          setProgress(100, "100%");
+          showResult(result);
+          if (found && usedOriginal) setStatus("This PDF is already under " + tgt.label + " (" + formatSize(result.size) + "). The original is offered unchanged.", "ok");
+          else if (found) setStatus("Ready: " + formatSize(result.size) + " \u2014 under your " + tgt.label + " limit, " + savedPercent(result.originalSize, result.size) + "% smaller. Text is now pictures. Press Download.", "ok");
+          else if (usedOriginal) setStatus("Raster mode could not beat the original (" + formatSize(result.size) + "). The original is offered unchanged.", "err");
+          else setStatus("Smallest reached: " + formatSize(result.size) + " \u2014 over your " + tgt.label + " limit. You can still download it or raise the limit.", "err");
+        } catch (err) {
+          if (err && err.code === "cancelled") setStatus(MSG.compressCancelled, "err");
+          else { setStatus(MSG.compressFailed, "err"); showError(friendlyError(err)); }
+        } finally {
+          setBusy(false);
+          updateUI();
+        }
+      }
+
       // [SEC:evaluate-candidate]
       // [PERF] one (dpi, quality) trial; every candidate image is decoded and released one at a time.
       /**
@@ -1878,6 +2213,8 @@ SHA-256 (dist):   PENDING_STAMP
           els.downloadBtn.disabled = true;
           els.downloadLabel.textContent = "Download";
           els.downloadStatus.textContent = "";
+          if (state.previewDoc) renderPreviewOriginal(state.previewPage || 1);
+          else clearPreview();
           return;
         }
         els.resultCard.hidden = false;
@@ -1887,9 +2224,11 @@ SHA-256 (dist):   PENDING_STAMP
         els.limitText.textContent = (result.found ? "Under " : "Over ") + result.target.label + " limit";
         els.exactBytes.textContent = formatExactBytes(result.size) + " bytes vs " + formatExactBytes(result.target.bytes) + " bytes max";
         els.overAlert.hidden = result.found;
-        els.overAlert.textContent = result.found ? "" : overLimitMessage(result.size, result.target.label, result.pageCount, result.items.length, result.kind);
+        els.overAlert.textContent = result.found ? "" : overLimitMessage(result.size, result.target.label, result.pageCount, result.items.length, result.kind, !!result.raster);
         if (result.kind === "image") {
           els.methodNote.textContent = imageMethodNote(result.image.mime, result.image.width, result.image.height, result.image.origWidth, result.image.origHeight, result.image.quality);
+        } else if (result.raster) {
+          els.methodNote.textContent = rasterMethodNote(result.usedOriginal, result.pageCount, result.dpi, result.quality);
         } else {
           els.methodNote.textContent = pdfMethodNote(result.mode, result.pageCount, result.changed.size, result.items.length, result.skipped.length, result.dpi, result.quality, { usedOriginal: result.usedOriginal, metadataRemoved: result.metadataRemoved });
         }
@@ -1900,6 +2239,7 @@ SHA-256 (dist):   PENDING_STAMP
         els.downloadLabel.textContent = result.usedOriginal ? "Download original (" + formatSize(result.size) + ")" : (result.found ? "Download " + result.filename : "Download smallest (" + formatSize(result.size) + ")");
         els.downloadBtn.disabled = false;
         els.downloadStatus.textContent = "";
+        if (result.raster && result.rasterPages && result.rasterPages.length) renderPreviewResult(0);
 
         // per-image report
         els.reportBody.textContent = "";
@@ -2040,6 +2380,7 @@ SHA-256 (dist):   PENDING_STAMP
         els.pdfMode.value = "smart";
         els.imageFormat.value = "image/jpeg";
         syncPresetButtons(DEFAULT_TARGET_KB);
+        clearPreview();
         showResult(null); clearError(); hideWarn();
         setStatus(DEFAULT_STATUS, "");
         updateUI();
@@ -2047,7 +2388,14 @@ SHA-256 (dist):   PENDING_STAMP
       // downloadBtn click -> downloadResult; a failed start shows a message in #downloadStatus.
       els.downloadBtn.addEventListener("click", function () { downloadResult(); });
       // pdfMode change -> status names the chosen mode (no work starts until Compress is pressed).
-      els.pdfMode.addEventListener("change", function () { if (state.file && !state.busy) setStatus("Mode set to " + SEARCH_PLANS[els.pdfMode.value === "strong" ? "strong" : "smart"].label + ". Press Compress PDF to run it.", ""); });
+      // pdfMode change -> shows or hides the raster warning and names the chosen mode in #status.
+      els.pdfMode.addEventListener("change", function () {
+        updateUI();
+        if (state.file && !state.busy) setStatus("Mode set to " + modeLabel(els.pdfMode.value) + ". Press Compress PDF to run it.", "");
+      });
+      // previewPrev / previewNext click -> stepPreview(-1 / +1); a failed draw shows a note in #previewNote.
+      els.previewPrev.addEventListener("click", function () { stepPreview(-1); });
+      els.previewNext.addEventListener("click", function () { stepPreview(1); });
 
       /* ---------- light / dark theme: follows the system; toggle lives in memory only ---------- */
       // [SEC:theme]

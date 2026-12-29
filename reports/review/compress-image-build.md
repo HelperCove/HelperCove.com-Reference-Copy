@@ -1,45 +1,30 @@
-# compress-image build report (2026-12-24)
+# compress-image build report — Wave 2 rebuild (2026-12-29, Freebuff)
 
-Tool: Compress Image (demand rank 7, live path `/file-and-text/image-to-webp-avif-compressor/`).
-Base: old pilot `v1-site\helpercove-v2-blueprint\src\compress-image.html`, brought to the v2 standard with behaviour unchanged.
-- Source size: 108,432 B raw / 28,143 B gzip (src file; dist size comes from the build script).
-- Zones: Zone 1 Y, Zone 2 Y, Zone 3 Y, Zone 4 Y. Zone 1: Builder+Annotator Freebuff Desktop (Claude) 2026-12-24; `SHA-256 (dist): PENDING_STAMP`.
-- CSP: exact P0 line, unchanged. `/*@include _shared/zip.js*/` and `/*@include _shared/image-io.js*/` unchanged.
-- Counts: 42 `// [SEC:]` anchors (unique), 126 `function` occurrences (tool code plus inlined shared helpers); every tool function has a JSDoc header; all user messages moved into one `MSG` object (wording unchanged).
-- Style: design B "Signs" shared CSS pasted into Zone 2; body `class="tool hue-img"`; header `.head` (brand wave svg, All tools nav, `#themeBtn`), `.band` ("Images and design" + H1), `.controls` box, `.keep` ("Download this tool" + Inspect link), `.prose` guide/FAQ, `.foot` two closed panels. Page CSS uses only signs variables; no gradients, shadows or tints. `[SEC:theme]` and `[SEC:web-only]` added as in `resize-image.html` (brand and category links lose `href` on `file:`).
+- File: `src/compress-image.html` 136,087 B raw / 35,274 B gzip (excl. inlined `_shared/zip.js` + `_shared/image-io.js`).
+- Zones: 4 present, exact markers. Functions: 64 declared in the page script, every function has a JSDoc header. `[SEC:]` anchors: 47 unique. One `MSG` object.
+- CSP profile: **P2** now (meta updated to the exact P2 literal: adds `'wasm-unsafe-eval'`, `worker-src blob:`, `media-src blob:`; `connect-src` stays `'none'`). Reason: the encode pool uses blob Web Workers. No model meta.
+- Zone 1 header: CSP line and Formula/Source updated to match (worker pool, no AVIF WASM codec).
 
-## Tags
-| Tag | Line | Note |
-|---|---|---|
-| SECURITY | 608 | file type gate: real MIME type wins over extension |
-| SECURITY | 951 | row DOM built with createElement/textContent only |
-| SECURITY | 1370 | addFiles: supported types + file/batch caps (HCImg.checkFile) |
-| LIMIT | 485 | `MAX_OUTPUT_DIMENSION` = 12,000 px |
-| LIMIT | 486 | `CANVAS_MAX_PIXELS` = 16,700,000 px (about 4096 x 4096) |
-| LIMIT | 492 | `ZIP_FILE_NAME` = `optimized-images.zip` |
-| LIMIT | 1370 | 300 files / 256 MB per batch / 50 MB per file |
-| LIMIT | 1426 | folder drop depth 8, 400 children per folder, 600 entries per scan |
-| PERF | 487 | preview JPEG capped at 512 px (`PREVIEW_MAX_SIDE`) |
-| PERF | 1163 | preview built from the validated handle; canvas freed in finally |
-| PERF | 1225 | one image at a time in the page, generation token discards stale results |
-| PERF | 1541 | ZIP built in memory, generation token stops it on Clear/new files/new run |
-| DECISION | 489 | AVIF uses only the browser's native canvas encoder; no compiled codec (P0 blocks WASM) |
-| DECISION | 490 | batch caps keep every output in memory for the ZIP; larger batches must be split |
-| ASSUME | 491 | `HCImg.LIMITS.maxBatchFiles` (300) and `maxBatchBytes` (256 MB) are the shared helper's values |
+## What changed
+1. **Worker pool (new):** up to 4 blob Web Workers (`POOL_MAX_WORKERS = 4`) encode images in parallel; pool size = `min(4, CPU count, image count)` (`poolSize`). Each lane owns one worker; the worker source (`WORKER_SRC`) only does `OffscreenCanvas` + `putImageData` + `convertToBlob` on pixels already resized in the page, so messages need no id. Cancel, Clear all, a new run and invalid settings call `terminatePool()`, which terminates every worker at once and rejects pending jobs with code `canceled`. Workers are terminated after every run.
+2. **Memory safety:** decoding, preview and pixel resize stay in the page, serialized by `prepareExclusive` (one decoded image / canvas at a time, so the shared HCImg 256 MB ledger stays exact). Encoded pixels in flight are capped by `POOL_MAX_PIXELS = 16.7 MP` (67 MB); large outputs wait for a free budget and run alone. Finished outputs keep the existing 256 MB cap.
+3. **Fallbacks:** if `Worker` or blob URLs are unavailable the old sequential `HCImg.runQueue` path runs. If a worker is missing or fails (`no-offscreen`, `encode`, `worker`), that row re-runs on the page encoder (`convertRow`). A wrong output MIME from the worker is never accepted.
+4. **Limits on the page:** new visible `#limitsNote` under the controls and updated guide/FAQ/JSON-LD: 50 MB and 64 MP per image, 300 images / 256 MB per batch, output 12,000 px per side and 16.7 MP, 256 MB retained outputs, up to 4 workers, large outputs one at a time, AVIF depends on the browser encoder.
+5. **AVIF:** browser encoder only. When the browser has no AVIF encoder, rows show the clear message and no file is produced (never another format under `.avif`). The `MSG.avifHint` and page text say this.
+6. **Trust copy from the last commit kept intact** (band trust line, save-row, drop-trust, boundary note, fun-fact, support-note, signoff, `►` summaries, shared CSS).
 
-No `[TODO-REVIEW]` left open. No dead code found; the pilot's unused `dialog` close-row div is kept because the markup is unchanged.
+## Tags (line numbers)
+- `[SECURITY]`: 628 (file type gate), 1035 (textContent only), 1824 (add files gate).
+- `[LIMIT]`: 499, 500, 503 POOL_MAX_WORKERS=4, 504 POOL_MAX_PIXELS=16.7 MP, 509, 510, 511, 1824, 1882.
+- `[DECISION]`: 505 (AVIF browser encoder only), 506 (worker pool; decode/prepare serialized), 507 (batch caps).
+- `[ASSUME]`: 508. `[TODO-REVIEW]`: none.
+- New anchors: `[SEC:worker-src]` 800, `[SEC:pool-limits]` 832, `[SEC:pool-worker]` 1327, `[SEC:pool-prepare]` 1427, `[SEC:pool-run]` 1479.
 
-## Features vs the live tool (from the pilot report `reports/compress-image-build.md`)
-Kept 21 features exactly as in the pilot: files/folder pickers, drag-drop folders, 4 presets, quality slider, 4 resize modes, suffix, row sizes/badges/hints, debounced live re-run, stale-result discard, Compare dialog with split slider, row Download, Download All (.ZIP), summary line, Remove/Clear all, progress + Cancel, EXIF orientation and metadata strip, AVIF feature check, transparency/JPEG flatten, theme, guide/table/FAQ + FAQPage JSON-LD, limits, zero network.
-Still dropped (same as pilot, all recorded as `[DECISION]`): compiled AVIF encoder (WASM blocked by P0), background worker pool (single file, no workers), "unlimited" batch (300 files / 256 MB caps).
+## Self-check (inlined temp copy outside the repo, Chromium headless)
+- `node --check` on the inlined script: OK. Static scan: no innerHTML/eval/Function/document.write/storage/fetch/XHR/WebSocket, 0 requests outside the test site.
+- Playwright 34/34: 4 images (PNG/JPG/WebP) -> WebP done; 4 workers created, max 4 active, all stopped after the run; row download `.webp`; ZIP `optimized-images.zip` 42 KB valid PK; JPEG run `.jpg`; PNG run `.png`; compare dialog opens/closes; AVIF run -> clear unsupported message on all 4 rows, no file saved; Cancel during 4 big 3200x2400 images -> "Canceled. 1 of 4 converted, 3 skipped", workers terminated, 0 active; unsupported `.txt` and corrupt `.png` give readable messages; transparent PNG -> JPEG ok; light/dark toggle; no overflow at 320/768/1280 px; no console/page errors; `file://` offline copy converts 2 images with workers and 0 errors.
+- Worker-disabled fallback (`window.Worker = undefined`): 2 images converted, 0 errors.
+- Not run: Firefox/Safari, 300-image stress batch, real 50 MB / 64 MP file, AVIF-success path (no AVIF encoder in this Chromium).
 
-## Self-check
-- CSP meta present and equal to P0: yes (checked by string match).
-- Zero network: no fetch/XHR/WebSocket/beacon in the page or its two includes; **not browser-tested in this run** (parent runs build + Playwright).
-- No `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, inline handlers: yes (user text uses `textContent`).
-- Build script and Playwright: **not run here** (by instruction). Main script extracted and `node --check`: pass. Every `getElementById` id exists in the markup.
-- Big 5 inputs, 320 px layout, light/dark contrast, keyboard and the 142 pilot tests: **not re-run in this run**; the pilot's own suite covered them before the restyle.
-
-## [IMPROVE] ideas (not done)
-- Pilot lead F1 (low): over 300 files / 256 MB, offer per-file download or ZIP parts instead of skipping.
-- Add an optional no-AI/AI pair later only if the owner asks (rank 7 is not an AI tool in the 100-tool plan).
+## Residual / owner decision
+- **AVIF WASM encoder not added:** no vetted AVIF codec binary exists in the repo (only unrelated Whisper ONNX `.wasm` files exist). Implemented instead: worker pool + browser encoder + explicit limits + clear AVIF fallback message. AVIF output still depends on the browser encoder (as before). If the owner wants AVIF everywhere, a vetted encoder + licence must be approved and added first.

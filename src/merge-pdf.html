@@ -11,9 +11,11 @@ Formula/Source:   Merge, split/extract, reorder/rotate, and text-stamp modes are
                   (AGPL-3.0, same project). Pure helpers in Zone 3 (page ranges,
                   stamp geometry, file names) are ported from its calc.js.
                   PDF reading and writing use the shared HCPdf core
-                  (src/_shared/pdf-core.js, written for v2). No third-party
-                  library is bundled; pdf.js thumbnails are replaced by page
-                  cards (number, size, rotation, first text line).
+                  (src/_shared/pdf-core.js, written for v2). Page thumbnails
+                  use the shared approximate renderer
+                  (src/_shared/pdf-render.js, pure JS, no pdf.js, no worker):
+                  the first 200 pages get a small preview, later pages keep
+                  the text card with a paper-sheet icon.
 CSP profile:      P0 (connect-src 'none')
 Model(s):         none
 Audit Receipt:
@@ -179,14 +181,15 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
     .range-row .field { flex:1 1 200px; max-width:280px; }
     .field-error { margin:8px 0 0; color:var(--err); font-weight:700; font-size:.9rem; }
 
-    /* Page cards: number, size, rotation and first text line (no picture thumbnails) */
+    /* Page cards: small lazy preview (first 200 pages), number, size, rotation and first text line */
     .page-grid { margin-top:14px; display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
     .page-card { display:flex; flex-direction:column; gap:6px; text-align:left; border:var(--bw) solid var(--line); border-radius:var(--r); padding:10px; min-width:0; min-height:0; background:var(--bg); color:var(--ink); }
     button.page-card { cursor:pointer; }
     .page-card[aria-pressed="true"] { border-color:var(--hue); outline:3px solid var(--hue); outline-offset:-3px; }
     .page-card.is-removed { opacity:.55; }
     .page-card.drag-over { border-color:var(--hue); outline:3px solid var(--hue); outline-offset:-3px; }
-    .page-thumb { height:70px; display:flex; align-items:center; justify-content:center; border:var(--bw) dashed var(--line); border-radius:10px; }
+    .page-thumb { height:150px; display:flex; align-items:center; justify-content:center; border:var(--bw) dashed var(--line); border-radius:10px; overflow:hidden; }
+    .thumb-canvas { max-width:100%; max-height:100%; width:auto; height:auto; display:block; background:#fff; border:1px solid var(--line); border-radius:2px; }
     .page-sheet { background:var(--bg); border:1px solid var(--line); border-radius:2px; position:relative; overflow:hidden; }
     .page-sheet::after { content:""; position:absolute; left:12%; right:12%; top:45%; height:2px; background:var(--line); }
     .page-num { font-weight:800; font-size:.9rem; }
@@ -252,7 +255,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       <section class="stage" aria-label="PDF workspace">
         <div class="controls" id="toolCard" aria-labelledby="toolHeading">
           <h2 id="toolHeading" class="sr-only">PDF merge, split, reorder, rotate and stamp workspace</h2>
-          <p class="note">Page cards replace image thumbnails: each card shows the page number, size, rotation, and first line of text.</p>
+          <p class="note">Page cards show a small page preview (the first 200 pages), the page number, size, rotation, and the first line of text.</p>
           <div class="mode-tabs" role="tablist" aria-label="PDF tool mode">
             <button type="button" class="mode-tab" role="tab" id="tab-merge" data-mode="merge" aria-selected="true" aria-controls="panel-merge">Merge PDFs</button>
             <button type="button" class="mode-tab" role="tab" id="tab-split" data-mode="split" aria-selected="false" aria-controls="panel-split" tabindex="-1">Split / Extract Pages</button>
@@ -396,7 +399,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       <ul>
         <li>Password-protected or encrypted PDFs cannot be edited here. Unlock the file in your PDF reader and save a copy first.</li>
         <li>Range examples that work: <code>4</code>, <code>1-3</code>, <code>1-3, 5, 8-10</code>. Repeated pages are listed once.</li>
-        <li>Page cards show the page number, size in points, rotation, and the first line of text found on the page. Picture thumbnails are not drawn; page operations never depend on a preview.</li>
+        <li>Page cards show a small approximate page preview for the first 200 pages, plus the page number, size in points, rotation, and the first line of text found on the page. Pages after 200 show a paper-sheet icon. The preview is approximate and page operations never depend on it.</li>
         <li>The tool adds no HelperCove name, logo, or watermark to output files. Only stamp mode adds the text you enter.</li>
         <li>PDF processing rewrites the file structure. Text pages usually stay sharp, but file size can change slightly after a merge or split.</li>
       </ul>
@@ -466,11 +469,14 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
     "use strict";
     /* ===== ZONE 3 START: Pure Logic Engine ===== */
 /*@include _shared/pdf-core.js*/
+/*@include _shared/pdf-render.js*/
     /* Tool logic: page ranges, names, stamp geometry, ZIP, renumbering.
        Pure helpers ported from HelperCove's original PDFSplitterMergerStamper
-       assets/calc.js (AGPL-3.0, same project); HCPdf is inlined above.
+       assets/calc.js (AGPL-3.0, same project); HCPdf and HCRender are inlined above.
        [PERF] MAX_LINE_PAGES caps the first-text-line scan per file; every page card still lists.
-       [DECISION] Page cards replace picture thumbnails: no pdf.js renderer, so the page stays one P0 file. */
+       [DECISION] Page previews use the shared pure-JS approximate renderer HCRender for the first
+       200 pages only (no pdf.js, no worker, no WASM), so the page stays one P0 file; a failed or
+       skipped preview keeps the paper-sheet icon and never blocks page operations. */
     // [SEC:file-names]
     const DASH_RE = /[\u2010-\u2015\u2212]/g;
 
@@ -486,7 +492,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       let raw = String(name == null ? "" : name).trim();
       raw = raw.replace(/^.*[\\/]/, "");
       raw = raw.replace(/\.pdf$/i, "");
-      raw = raw.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "_");
+      raw = raw.replace(/[\\/:*?"<>|\u0000-\u001f\u061c\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]+/g, "_");
       raw = raw.replace(/\s+/g, " ").replace(/^[.\s]+|[.\s]+$/g, "");
       if (raw.length > 80) raw = raw.slice(0, 80).replace(/[.\s]+$/g, "");
       return raw || "document";
@@ -735,7 +741,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
     // [ASSUME] Card text is the first text line only; scanned pages with no text layer show an empty line.
     /**
      * Extract a readable "first text line" for a page card from positioned text items
-     * (the honest substitute for the original's rendered page thumbnails).
+     * (shown under the page thumbnail; helps tell text pages apart when a preview is skipped).
      * @param {Array<{str: string, x: number, y: number, width: number, fontSize: number}>} items
      * @returns {string} first line, spaces joined, at most 140 characters ("" when the page has no text)
      */
@@ -878,6 +884,12 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       const MAX_ZIP_BYTES = 200 * 1024 * 1024;
       // [LIMIT] 256 MB shared writer scratch (strings, packed buffers, compression output, xref rows).
       const MAX_WRITER_SCRATCH = 256 * 1024 * 1024;
+      // [LIMIT] 200 page previews per loaded PDF (MAX_THUMB_PAGES); later cards keep the sheet icon.
+      const MAX_THUMB_PAGES = 200;
+      // [LIMIT] Thumbnail canvas is at most 200 px on its longest side and 40,000 pixels in total.
+      const THUMB_MAX_SIDE = 200;
+      // [LIMIT] Thumbnail canvas pixel cap (200 x 200).
+      const THUMB_MAX_PIXELS = 40000;
 
       // [SEC:messages]
       /* Every fixed user-facing error sentence lives here so reviewers read them together. */
@@ -970,7 +982,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
        */
       function setBusy(busy, label) {
         state.busy = busy;
-        if (busy) state.cancelled = false;
+        if (busy) { state.cancelled = false; cancelThumbs(); }
         els.progressRow.hidden = !busy;
         els.cancelBtn.disabled = !busy;
         if (busy) {
@@ -1262,6 +1274,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
           els.rangeInput.value = "";
           els.rangeError.hidden = true; els.rangeError.textContent = "";
           hideStampError();
+          cancelThumbs();
           renderSplitGrid();
           renderReorderGrid();
           let msg = "Loaded " + info.name + " (" + formatPageCount(info.pageCount) + ", " + formatBytes(info.bytes.length) + ").";
@@ -1287,6 +1300,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         state.pages = []; state.selected = [];
         els.pdfInput.value = "";
         hideStampError(); hideWarn(); showStats("");
+        cancelThumbs();
         renderSplitGrid(); renderReorderGrid();
         setStatus("Removed the PDF from this workspace.", "");
         updateUI();
@@ -1308,16 +1322,168 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         return { w: Math.max(14, Math.round((vw || 1) * scale)), h: Math.max(14, Math.round((vh || 1) * scale)) };
       }
       /**
-       * Build the paper-sheet icon node for a page card.
+       * Build the paper-sheet fallback icon for a page card.
        * @param {{w: number, h: number}} meta - page size. @param {number} rotation - page rotation.
-       * @returns {HTMLElement} sheet element. EDGE: uses CSS only, no image data. WHY: no thumbnails are rendered.
+       * @returns {HTMLElement} sheet element. EDGE: uses CSS only, no image data. WHY: pages past the preview cap keep a simple card.
        */
-      function makeThumb(meta, rotation) {
-        const box = el("div", "page-thumb");
+      function sheetNode(meta, rotation) {
         const sheet = el("div", "page-sheet");
         const sz = sheetSizes(meta.w, meta.h, rotation);
         sheet.style.width = sz.w + "px"; sheet.style.height = sz.h + "px";
-        box.appendChild(sheet);
+        return sheet;
+      }
+
+      // [SEC:thumbnails]
+      /* Lazy page previews: the shared approximate renderer (HCRender, pure JS) draws visible
+         cards one at a time. [LIMIT] 200 previews per loaded PDF; later pages keep the sheet icon. */
+      const thumb = { job: 0, queue: [], running: false, doc: null, docSnap: null, scrollTimer: 0, items: new WeakMap() };
+      /**
+       * Stop the current thumbnail pass and forget queued cards.
+       * @returns {void}
+       * EDGE: safe when idle. WHY: one job token stops stale renders after a new file, an unload or a busy job.
+       */
+      function cancelThumbs() {
+        thumb.job++;
+        thumb.queue = [];
+        thumb.items = new WeakMap();
+        if (thumb.scrollTimer) { clearTimeout(thumb.scrollTimer); thumb.scrollTimer = 0; }
+        closeThumbDoc();
+      }
+      /**
+       * Close the private reader copy used for thumbnails so its bytes can be freed.
+       * @returns {void}
+       * EDGE: safe when no thumbnail reader is open. WHY: a loaded reader holds decoded streams.
+       */
+      function closeThumbDoc() { thumb.doc = null; thumb.docSnap = null; }
+      /**
+       * Reader hooks for the thumbnail copy: stops with the job, a busy page or Cancel.
+       * @param {number} job - thumbnail job token captured when the pass started.
+       * @returns {object} hooks for HCPdf.PdfDocument. EDGE: none. WHY: previews must yield and stop cleanly.
+       */
+      function thumbHooks(job) {
+        return { isCancelled: function () { return job !== thumb.job || state.busy || state.cancelled; }, yieldTo: yieldToBrowser, job: HCPdf.makeJobLedger() };
+      }
+      /**
+       * Replace one thumbnail canvas with the plain paper-sheet icon.
+       * @param {HTMLCanvasElement} canvas - card canvas that failed or was skipped.
+       * @returns {void}
+       * EDGE: a canvas no longer in the page is left alone. WHY: a failed preview must never blank a card.
+       */
+      function thumbFallback(canvas) {
+        const box = canvas && canvas.parentNode;
+        if (!box || !state.single) return;
+        const item = thumb.items.get(canvas);
+        const pageIndex = item ? item.pageIndex : 0;
+        const meta = state.single.pages[pageIndex] || { w: 612, h: 792 };
+        box.textContent = "";
+        box.appendChild(sheetNode(meta, item ? item.rotation : meta.rot));
+      }
+      /**
+       * Tell whether a thumbnail canvas is on or near the visible page area.
+       * @param {HTMLCanvasElement} canvas - card canvas to test.
+       * @returns {boolean} true when the canvas is attached and within 200 px of the viewport.
+       * EDGE: a zero-size hidden panel returns false. WHY: [PERF] off-screen cards are not drawn yet.
+       */
+      function thumbVisible(canvas) {
+        if (!canvas || !canvas.isConnected) return false;
+        const r = canvas.getBoundingClientRect();
+        const h = window.innerHeight || document.documentElement.clientHeight || 800;
+        const w = window.innerWidth || document.documentElement.clientWidth || 1200;
+        return r.width > 0 && r.height > 0 && r.bottom >= -200 && r.top <= h + 200 && r.right >= 0 && r.left <= w;
+      }
+      /**
+       * Queue one card canvas; it is drawn only when it is near the viewport.
+       * @param {HTMLCanvasElement} canvas - thumbnail canvas in a card. @param {number} pageIndex - 0-based source page. @param {number} rotation - displayed rotation (0/90/180/270).
+       * @returns {void}
+       * EDGE: ignored while a job is busy, when no PDF is loaded, or past the preview cap. WHY: [PERF] only visible cards are drawn.
+       */
+      function queueThumb(canvas, pageIndex, rotation) {
+        if (state.busy || !state.single || !Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= MAX_THUMB_PAGES || pageIndex >= state.single.pages.length) return;
+        const item = { canvas: canvas, pageIndex: pageIndex, rotation: normalizeRotation(rotation), job: thumb.job };
+        thumb.items.set(canvas, item);
+        thumb.queue.push(item);
+        scheduleThumbs(0);
+      }
+      /**
+       * Schedule one thumbnail pump after the page layout settles.
+       * @param {number} delay - milliseconds; 0 after new cards, 120 on scroll.
+       * @returns {void}
+       * EDGE: at most one timer runs at a time. WHY: canvases must be in the page before visibility is measured.
+       */
+      function scheduleThumbs(delay) {
+        if (thumb.scrollTimer) return;
+        thumb.scrollTimer = setTimeout(function () { thumb.scrollTimer = 0; pumpThumbs(); }, delay);
+      }
+      /**
+       * Render queued thumbnails that are near the viewport, one at a time with HCRender.
+       * @returns {Promise<void>} resolves when nothing visible is left or the job changed; never rejects.
+       * EDGE: a failed page falls back to the sheet icon; 3 failures in a row stop the pass.
+       * WHY: [PERF] sequential small canvases keep the tab responsive and memory flat.
+       */
+      async function pumpThumbs() {
+        if (thumb.running) return;
+        thumb.running = true;
+        const job = thumb.job;
+        let failures = 0;
+        try {
+          while (job === thumb.job && !state.busy && state.single) {
+            let at = -1;
+            for (let i = 0; i < thumb.queue.length; i++) {
+              const it = thumb.queue[i];
+              if (it.job !== job || !it.canvas || !it.canvas.isConnected) { thumb.queue.splice(i, 1); i--; continue; }
+              if (thumbVisible(it.canvas)) { at = i; break; }
+            }
+            if (at < 0) break;
+            const item = thumb.queue.splice(at, 1)[0];
+            const canvas = item.canvas;
+            try {
+              if (!thumb.doc || thumb.docSnap !== state.single) {
+                closeThumbDoc();
+                const doc = new HCPdf.PdfDocument(state.single.bytes, thumbHooks(job));
+                await doc.load();
+                if (job !== thumb.job || state.busy) break;
+                thumb.doc = doc; thumb.docSnap = state.single;
+              }
+              const pages = await thumb.doc.getPages();
+              const info = pages[item.pageIndex];
+              if (!info) throw HCPdf.pdfError("parse", "Page " + (item.pageIndex + 1) + " is not in this PDF.");
+              await HCRender.renderPage(thumb.doc, info, canvas, { rotation: item.rotation, maxSide: THUMB_MAX_SIDE, maxPixels: THUMB_MAX_PIXELS, isCancelled: function () { return job !== thumb.job || state.busy || state.cancelled; } });
+              failures = 0;
+            } catch (e) {
+              if (job !== thumb.job) break;
+              thumbFallback(canvas);
+              failures++;
+              if (failures >= 3) break;
+            }
+            await yieldToBrowser();
+          }
+        } finally {
+          thumb.running = false;
+          if (job !== thumb.job || state.busy || !state.single) closeThumbDoc();
+        }
+      }
+      /**
+       * Scroll and resize handler: wake the thumbnail pump when cards come into view.
+       * @returns {void}
+       * EDGE: at most one timer runs at a time. WHY: [PERF] redraws only cards that scrolled into view.
+       */
+      function onThumbScroll() { scheduleThumbs(120); }
+      /**
+       * Build the picture area of a page card: a lazy canvas for the first 200 pages, else a sheet icon.
+       * @param {{w: number, h: number}} meta - page size. @param {number} rotation - displayed rotation. @param {number} pageIndex - 0-based source page.
+       * @returns {HTMLElement} thumbnail box. EDGE: a missing index or a page past the cap shows the sheet icon. WHY: cards never block on a preview.
+       */
+      function makeThumb(meta, rotation, pageIndex) {
+        const box = el("div", "page-thumb");
+        const canRender = typeof HCRender !== "undefined" && Number.isInteger(pageIndex) && pageIndex >= 0 && pageIndex < MAX_THUMB_PAGES;
+        if (canRender) {
+          const canvas = el("canvas", "thumb-canvas");
+          canvas.setAttribute("aria-hidden", "true");
+          box.appendChild(canvas);
+          queueThumb(canvas, pageIndex, rotation);
+          return box;
+        }
+        box.appendChild(sheetNode(meta, rotation));
         return box;
       }
       /**
@@ -1371,7 +1537,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
           card.setAttribute("data-page", String(n));
           card.setAttribute("aria-pressed", "false");
           card.setAttribute("aria-label", "Page " + n + " of " + s.pageCount + (meta.line ? ": " + meta.line : ""));
-          card.appendChild(makeThumb(meta, meta.rot));
+          card.appendChild(makeThumb(meta, meta.rot, i));
           card.appendChild(el("span", "page-num", "Page " + n));
           card.appendChild(el("span", "page-sub", pageSub(meta)));
           card.appendChild(el("span", "page-line", meta.line || "(no text found on this page)"));
@@ -1569,7 +1735,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
             card.addEventListener("dragend", function () { state.dragFrom = -1; card.classList.remove("drag-over"); });
           }
           const totalRot = normalizeRotation(meta.rot + entry.rotation);
-          card.appendChild(makeThumb(meta, totalRot));
+          card.appendChild(makeThumb(meta, totalRot, entry.src));
           const head = el("div", "page-num", "Page " + (entry.src + 1) + (entry.rotation ? " \u00b7 +" + entry.rotation + "\u00b0" : ""));
           card.appendChild(head);
           card.appendChild(el("div", "page-sub", pageSub(meta) + (entry.rotation ? " \u2192 " + totalRot + "\u00b0" : "")));
@@ -1885,6 +2051,8 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       });
       els.changeBtn.addEventListener("click", function () { if (!state.busy) els.pdfInput.click(); });
       els.removeBtn.addEventListener("click", function () { removeSingleFile(); });
+      window.addEventListener("scroll", onThumbScroll, { passive: true });
+      window.addEventListener("resize", onThumbScroll);
 
       els.mergeBtn.addEventListener("click", function () { mergeAndDownload(); });
       els.clearAllBtn.addEventListener("click", function () {

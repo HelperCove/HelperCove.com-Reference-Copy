@@ -37,3 +37,5 @@ Tool: Movie Maker - Video Editor (`movie-maker`, P2, no AI, no storage, no netwo
   - ffprobe on the exported WebM: video vp9 854x480, audio opus 48 kHz, duration 8.04 s, size 1,242,252 B.
   - 4/4 checks in a second run: MP4 request at 480p finished "Done: 631 KB." with `helpercove-movie-20261229-1438.mp4`; starting a 60 fps export then pressing Cancel showed "Export canceled. No file was downloaded."; 0 console/page errors.
 - Not run: independent Steps 2-9 pipeline for this rebuild (no separate security, lead, QA, or final reviewer on the new page); 1080p / 60 fps / near-10-minute exports; real-device browser checks (Firefox, Safari, mobile); 320/768/1280 px layout and keyboard-focus checks on the new editor. The prior batch-11 PASS sign-off and ledger entries refer to the old planner.
+
+**Updated figures (2026-12-29, after the wave review fixes):** src 901,588 B / 2,402 lines; dist 861,031 B raw / 225,603 B gzip.

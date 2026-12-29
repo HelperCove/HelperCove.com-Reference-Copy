@@ -1,16 +1,16 @@
 # AUDIT REPORT — PDF Editor (`pdf-editor`)
 
 ## Current Snapshot (Update After Each Pass)
-- **Status:** `PASS` (Step 9 final sign-off PASS at pass 26; first Step 9 FAIL 3 preserved)
+- **Status:** `PASS` (wave-rebuild-2026-12-29 Step 9 final sign-off PASS)
 - **Version:** `v2.0.0`
-- **Batch:** `batch-03` (plan `todo/batch-03.md`, status `todo/batch-03-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff Desktop (Claude)` → Reviewed by `Antigravity (Gemini) (Step 2 SECURITY / BLIND_AUDIT; FAIL 5)` → Lead review by `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FAIL 4)` → Fixed by `Claude Sonnet (Step 3 FIXER; FIXED 4, shared S2-1/S2-3 open)` → Re-tested by `Codex (Step 5 TESTER / RE_VERIFY; FAIL 7)` → Security recheck R1 by `Antigravity (Gemini) (Step 7 SECURITY / RE_VERIFY; FAIL 3)` → Fixed R2 by `Claude Sonnet (Step 6 FIXER; FIXED 4)` → Security recheck R2 by `Antigravity (Gemini) (Step 7 SECURITY / RE_VERIFY; FAIL 2)` → QA recheck R1 by `Codex (Step 6 TESTER / RE_VERIFY; FAIL 3)` → Fixed R3 by `Claude Sonnet (Step 6 FIXER; FAIL 3, shared blocked)` → Security recheck R3 by `Antigravity (Gemini) (Step 7 SECURITY / RE_VERIFY; FAIL 2)` → QA recheck R2 by `Codex (Step 6 TESTER / RE_VERIFY; FAIL 3)` → Shared fixes applied by `Freebuff Desktop (Claude) (router, owner-approved shared fix; Step 6 FIXER; Entry #20)` → Security recheck R4 by `Antigravity (Gemini) (Step 7 SECURITY / RE_VERIFY; CLEAN)` → QA recheck R3 by `Codex (Step 6 TESTER / RE_VERIFY; FAIL 2)` → QA recheck R4 by `Codex (Step 6 TESTER / RE_VERIFY; CLEAN)` → PR Review by `n/a - owner skipped the Copilot review (PR #3; CI passed; Copilot not available for this account)` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; FAIL 3)` → Security recheck R5 by `Antigravity (Gemini) (Step 7 SECURITY / RE_VERIFY; FAIL 1)` → QA recheck R5 by `Codex (Step 6 TESTER / RE_VERIFY; FAIL 1; router final-source browser evidence reviewed)` → Fixed R5 by `Freebuff Desktop (Claude) (router; owner-approved shared fix; Step 6 FIXER; Entry #23; S7-1)` → Security recheck R6 by `Antigravity (Gemini) (Step 7 SECURITY / RE_VERIFY; CLEAN)` → QA recheck R6 by `Codex (Step 6 TESTER / RE_VERIFY; CLEAN; S7-1 verified on final source/dist)` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
-- **Steps:** `1 Build OK (backfilled from build report; not re-run) · 2 Security FAIL 5 · 3 Lead+Fix FAIL 2 (FIXED 4; shared S2-1, S2-3 open) · 4 Gate OK (re-run 10:31 after S7-1 fix; batch-03-gate.txt; 49 passed; GATE EXIT 0) · 5 QA FAIL 7 · 6 Fix FIXED 1 (Tester R5: S7-1/Q5-4 Reopened; router shared fix round 5 F66/Entry #23; QA recheck round 6 CLEAN) · 7 Recheck CLEAN (round 6; S7-1 fix verified; Security R6 CLEAN) · 8 PR n/a · 9 Final PASS (pass 26; first Step 9 FAIL 3 at pass 19 resolved) · 10 Close OK`
-- **Dist Size:** `259,554 B raw / 70,050 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
-- **CSP (`connect-src 'none'`, `P0`):** `PASS` (exact P0; router HTTP/file:// request/storage logs reviewed; browser not rerun by Codex)
-- **Redesign (Design B "Signs"):** `PASS` (shell/footer verified earlier; router themes, widths and file:// hidden elements verified on final dist)
-- **SHA-256 (`dist/`):** `fa837cfc2b84141d1f4da51f18b77348179b43dc87aa973702fe599cc56449a8`
-- **Last Updated:** `2026-12-26`
+- **Batch:** `wave-rebuild-2026-12-29` (owner-ordered Wave 1 + Wave 2 rebuild; plan `hc-progress/TOOL-PRIORITY-PLAN.md`)
+- **Current Lineage:** Rebuilt by `Freebuff Desktop (Step 1 BUILDER)` → Security review by `Freebuff Desktop subagent (Step 2 SECURITY; CLEAN)` → Lead review by `Freebuff Desktop subagent (Step 3 REVIEWER; CLEAN)` → Fixed by `Freebuff Desktop (Step 3/6 FIXER; FIXED 1)` → QA by `Freebuff Desktop subagent (Step 5 TESTER; CLEAN)` → PR Review by `n/a (direct push to main)` → Final Sign-off by `Freebuff Desktop auditor (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build OK · 2 Security CLEAN · 3 Lead+Fix CLEAN (FIXED 1; 0 Accepted) · 4 Gate OK (304 passed; GATE EXIT 0; hc-progress/gate-evidence/gate-2026-12-29-wave-rebuild.txt) · 5 QA CLEAN · 6 Fix n/a · 7 Recheck n/a · 8 PR n/a (direct push to main) · 9 Final PASS (Entry #33) · 10 Close OK`
+- **Dist Size:** `262,315 B raw / 70,290 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
+- **CSP (exact `P0`, `pdf-editor`):** `PASS` (wave-rebuild QA: exact CSP string, 0 extra requests, 0 storage, 0 CSP violations)
+- **Redesign (Design B "Signs"):** `PASS` (wave-rebuild QA: shell, footer panels, theme, 320/768/1280 layout, saved `file://` copy)
+- **SHA-256 (`dist/`):** `32d13aa647325deef493bad73e3dc23f7c0d11867f9a9b662cb67f347f260c93`
+- **Last Updated:** `2026-12-29` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Entry #33)
 
 ---
 
@@ -44,6 +44,13 @@
 | 7 | 24 | 2026-12-26 | SECURITY | RE_VERIFY | Antigravity (Gemini) | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | CLEAN | Entry #24 |
 | 6 | 25 | 2026-12-26 | TESTER | RE_VERIFY | Codex | PASS | PASS | PASS | PASS | PASS | PASS | PASS | CLEAN | Entry #25 |
 | 9 | 26 | 2026-12-26 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #26 |
+| 1 | 27 | 2026-12-29 | BUILDER | SELF_SMOKE | Freebuff Desktop | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | DRAFT | Entry #27 |
+| 2 | 28 | 2026-12-29 | SECURITY | BLIND_AUDIT | Freebuff Desktop subagent | PASS | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | CLEAN | Entry #28 |
+| 3 | 29 | 2026-12-29 | REVIEWER | BLIND_AUDIT | Freebuff Desktop subagent | PASS | PASS | UNVERIFIED | UNVERIFIED | PASS | PASS | UNVERIFIED | CLEAN | Entry #29 |
+| 3 | 30 | 2026-12-29 | FIXER | DEPENDENT_REVIEW | Freebuff Desktop | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FIXED 1 | Entry #30 |
+| 5 | 31 | 2026-12-29 | TESTER | RE_VERIFY | Freebuff Desktop subagent | PASS | PASS | PASS | PASS | PASS | PASS | PASS | CLEAN | Entry #31 |
+| 8 | 32 | 2026-12-29 | PR_REVIEWER | PR_REVIEW | n/a (direct push to main) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #32 |
+| 9 | 33 | 2026-12-29 | FINAL_SIGNOFF | SIGN_OFF | Freebuff Desktop auditor | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #33 |
 
 Next row: Step 10 close (runner). First Step 9 FAIL 3 (pass 19) remains historical.
 
@@ -121,6 +128,7 @@ Next row: Step 10 close (runner). First Step 9 FAIL 3 (pass 19) remains historic
 | F66 | 6 | Q5-4 / R4 (`S7-1`) | Med | `[SEC:copy-annotation]` shared pdf-core.js:2708-2765 | Router-applied shared fix round 5 (editor: Freebuff Desktop router FIXER Entry #23, owner approval pdf-editor-shared-fix-2026-12-26): `MAX_FIELD_NAME_CHARS = 4096`; parent `/T` parts are collected under a `nameRoom` budget (each part sliced, join dot charged) and the joined qualified `T` is sliced to 4096 chars (local `T` kept, parent prefix sliced to fit, result <= 4096) | Router node test test_s7_1.cjs (3 passed, 0 failed: 64-parent shared 4096-char T -> max cloned T 4096 chars; `customer.name.local` kept) and test_round4.mjs (14 passed, 0 failed); Step 7 security recheck round 6 and QA recheck round 6 pending | 5 | Fixed |
 | F67 | 7 | Q5-4 / R4 (`S7-1`) | Med | `[SEC:copy-annotation]` shared `pdf-core.js:2708-2765` | Recheck R6: verified `MAX_FIELD_NAME_CHARS = 4096` and `nameRoom` budget bound collected parent `/T` parts (join dot charged) and joined qualified `T` (`<= 4096` chars) across 64x2 MB/8 MB shared `/T`, empty `/T`, local `4094`/`4095`/`4096`/8 MB, non-string local, and normal `customer.name.local`; allowlists, cycle guard, depth 64, and `budget.tick(1)` intact | Step 7 security recheck R6 (Antigravity (Gemini); code read + node edge-case check) | 6 | Fixed |
 | F68 | 6 | Q5-4 / R4 (`S7-1`) | Med | [SEC:copy-annotation] shared pdf-core.js:2708-2765 | Tester R6 confirms MAX_FIELD_NAME_CHARS 4096/nameRoom cap: original 1356-byte, 64-parent, two-widget fixture now produces T lengths 4096/4096 instead of 262207/262207; local 4094/4095/4096/8192, 64 empty parents and customer.name.local cases remain bounded and correct | Codex Step 6 RE_VERIFY R6; seven actual source cases plus seven current stamped-dist cases; independent Antigravity security R6 CLEAN (Entry #24/F67) | 6 | Fixed |
+| 10 | 3 | W-L8 | Low | Zone 2 saved/preview notes | Added plain-word glosses: WinAnsi characters (standard Western letters, digits and punctuation); pdf.js viewer (a separate PDF viewer library); WebAssembly module (WASM) | Independent review + rebuild verify (304 passed) | 1 | Fixed |
 
 
 ---
@@ -320,3 +328,52 @@ Next row: Step 10 close (runner). First Step 9 FAIL 3 (pass 19) remains historic
 - **Rubric Findings:** All 7 columns PASS (Entry #25 Codex QA; Entry #24 Antigravity security R6; neither fixed the page).
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 close (runner): commit and push the S7-1 shared fix to PR #3 and confirm CI passes.
+
+### Entry #27 — Step 1 — `BUILDER` (`SELF_SMOKE`) — `Freebuff Desktop` (`2026-12-29`)
+- **Action Taken:** Rebuilt `src/pdf-editor.html` for the wave rebuild (P0 profile, trust copy and features per the Wave plan). Build report: `reports/review/pdf-editor-build.md`. Built with `scripts/build_and_stamp.py`; `--verify` exit 0.
+- **Fixes:** none.
+- **Findings:** none.
+- **Rubric Findings:** all rows UNVERIFIED at build time; verified by the later steps.
+- **Handoff Notes for Next Step:** Step 2 SECURITY review.
+
+### Entry #28 — Step 2 — `SECURITY` (`BLIND_AUDIT`) — `Freebuff Desktop subagent` (`2026-12-29`)
+- **Action Taken:** Independent read-only security review of `src/pdf-editor.html`, the shared includes, the exact CSP string and the model registry. Report: `reports/review/wave-rebuild-security.md`.
+- **Fixes:** none.
+- **Findings:** none on this page. No High or Med.
+- **Rubric Findings:** CSP/0-Net PASS (exact P0 policy; no network, no storage, no HTML sinks); Security PASS; other rows UNVERIFIED (out of Step 2 scope). Verdict: CLEAN.
+- **Handoff Notes for Next Step:** Step 3 LEAD review and FIX; merge Low items into the fix round.
+
+### Entry #29 — Step 3 — `REVIEWER` (`BLIND_AUDIT`) — `Freebuff Desktop subagent` (`2026-12-29`)
+- **Action Taken:** Independent lead review of claims vs code, trust copy, rules, manifest/index/category match and receipt match. Report: `reports/review/wave-rebuild-lead.md`.
+- **Fixes:** none in this row.
+- **Findings:** Low: W-L8. Med W-L1 (fun fact contradicts the page) on the two P1 pages only.
+- **Rubric Findings:** CSP/0-Net PASS; Security PASS; Size PASS (dist size, sha and receipt match); Sync PASS (manifest, index and category rows match); Big 5 and A11y/Theme UNVERIFIED (browser QA is Step 5). Verdict: CLEAN.
+- **Handoff Notes for Next Step:** Step 3 FIXER applies the smallest edit per finding.
+
+### Entry #30 — Step 3 — `FIXER` (`DEPENDENT_REVIEW`) — `Freebuff Desktop` (`2026-12-29`)
+- **Action Taken:** Merged the security, lead and QA reports; applied the smallest edit per finding in the named block. Report: `reports/review/wave-rebuild-fixes.md`. Rebuilt; `--verify` exit 0.
+- **Fixes:** W-L8 Low Fixed (ledger Fix Log rows 10 to 10).
+- **Findings:** none open; accepted items carry their reason in the Fix Log.
+- **Rubric Findings:** all rows UNVERIFIED until Step 5 QA and the gate.
+- **Handoff Notes for Next Step:** Step 4 gate and Step 5 QA.
+
+### Entry #31 — Step 5 — `TESTER` (`RE_VERIFY`) — `Freebuff Desktop subagent` (`2026-12-29`)
+- **Action Taken:** Independent browser QA on the built dist over 127.0.0.1 in Chromium: generic batch 25 checks on this page (load, 0 errors, 0 extra requests, no storage, theme, 6 layouts 320/768/1280 light+dark, tiny controls, focus ring, Tab order, empty input, wrong type, hostile file name), page-specific happy path, extra batch. Full results: `reports/review/wave-rebuild-qa.md`. Full gate: 304 passed; GATE EXIT 0; hc-progress/gate-evidence/gate-2026-12-29-wave-rebuild.txt.
+- **Fixes:** none in this row.
+- **Findings:** none on this page.
+- **Rubric Findings:** CSP/0-Net PASS; Security PASS; Big 5 PASS (main actions ran on the built dist); A11y/Theme PASS (theme, focus, keyboard, 320/768/1280); Size PASS; Sync PASS (stamp matches manifest); Redesign PASS (design B shell, footer panels, saved copy). Verdict: CLEAN.
+- **Handoff Notes for Next Step:** Step 6 fix for the QA Low note where present, then Step 8 PR review.
+
+### Entry #32 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (direct push to main) (`2026-12-29`)
+- **Action Taken:** No pull request. The owner asked to deploy straight from `main` after the rebuild. Report: `reports/review/wave-rebuild-fixes.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a`.
+- **Rubric Findings:** No PR review. Gate and QA results unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF.
+
+### Entry #33 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Freebuff Desktop auditor` (`2026-12-29`)
+- **Action Taken:** Read this ledger (snapshot, rubric rows, Fix Log, Entries), `reports/pdf-editor.json`, `reports/review/pdf-editor-build.md`, the three independent wave reports (`wave-rebuild-security.md`, `wave-rebuild-lead.md`, `wave-rebuild-qa.md`), `reports/review/wave-rebuild-fixes.md` and the gate log `hc-progress/gate-evidence/gate-2026-12-29-wave-rebuild.txt` (304 passed, GATE EXIT 0). No source read; no finding disputed.
+- **Checks:** Step 2 security CLEAN (0 High, 0 Med); Step 3 lead CLEAN; Step 5 QA CLEAN; every fixed finding has a Fix Log row and a recheck in the gate or QA; accepted Low items carry their reason. No High or Med finding is open. Dist SHA-256 matches the snapshot. Step 8 is `n/a` (direct push to main, as the owner asked).
+- **Fixes:** none. Receipt: `final_signoff` PASS, `signers.final` set, `9_final` PASS, `10_close` OK.
+- **PASS** — `pdf-editor` signed off for `wave-rebuild-2026-12-29`.
+- **Handoff Notes for Next Step:** Step 10 Close (done).

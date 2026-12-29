@@ -9,12 +9,12 @@ License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
 Formula/Source:   Presets, resize math, savings badges and queue rules are
                   adapted from HelperCove's own ImageWebPAVIFCompressor
                   assets/calc.js and assets/app.js (AGPL-3.0, same project). Every
-                  image is redrawn on a canvas and re-encoded in the page with
-                  the browser's built-in encoders. AVIF is used only when the
-                  browser encodes it natively through canvas.toBlob; the
-                  original compiled AVIF codec module is not included.
-                  No library or network is used.
-CSP profile:      P0 (connect-src 'none')
+                  image is redrawn on a canvas in the page and encoded by a
+                  pool of up to 4 blob Web Workers with the browser's built-in
+                  encoders. AVIF is used only when the browser encodes it
+                  natively; no AVIF WASM codec is included (no vetted encoder
+                  in the repo). No library or network is used.
+CSP profile:      P2 (connect-src 'none'; wasm-unsafe-eval, worker-src blob:, media-src blob:)
 Model(s):         none
 Audit Receipt:
   Builder+Annotator: Freebuff Desktop (Claude)  2026-12-24  reports/review/compress-image-build.md
@@ -31,7 +31,7 @@ SHA-256 (dist):   PENDING_STAMP
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; worker-src blob:; media-src blob:">
   <title>Compress Image - Convert WebP, AVIF, JPEG, PNG - HelperCove v2 (Private, Offline)</title>
   <meta name="description" content="Bulk compress and resize JPG, PNG, WebP, and AVIF images to WebP, AVIF, JPEG, or PNG in your browser. Presets, live savings, before/after compare, and ZIP download. Nothing is uploaded; zero ads.">
   <script type="application/ld+json">
@@ -40,7 +40,7 @@ SHA-256 (dist):   PENDING_STAMP
     "@type": "FAQPage",
     "mainEntity": [
       { "@type": "Question", "name": "Are my images uploaded anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. All decoding, resizing, metadata stripping, and encoding run in your browser. Files never leave your device, and the page makes no external requests." } },
-      { "@type": "Question", "name": "How many images can I convert at once?", "acceptedAnswer": { "@type": "Answer", "text": "There is no paywall or daily limit. This version converts up to 300 images or 256 MB of input per batch, one at a time in the page, so large folders stay within your device's memory. You can cancel at any time." } },
+      { "@type": "Question", "name": "How many images can I convert at once?", "acceptedAnswer": { "@type": "Answer", "text": "There is no paywall or daily limit. This version converts up to 300 images or 256 MB of input per batch. Up to 4 background workers encode images in parallel, capped by your device's CPU count and the number of images. Large outputs run one at a time to stay within memory. You can cancel at any time." } },
       { "@type": "Question", "name": "Does the converter strip EXIF and GPS metadata?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Each image is redrawn onto a canvas and re-encoded, which removes EXIF, GPS, camera, and date metadata. Modern browsers also apply EXIF orientation before stripping it." } },
       { "@type": "Question", "name": "Should I use WebP or AVIF?", "acceptedAnswer": { "@type": "Answer", "text": "WebP is fast and widely supported with good compression. AVIF often makes smaller files at similar quality, especially for photos, but it is only available here when your browser has its own AVIF encoder. If it does not, the tool tells you and suggests WebP, JPEG, or PNG." } },
       { "@type": "Question", "name": "Why is my output file larger than the original?", "acceptedAnswer": { "@type": "Answer", "text": "Re-encoding an already optimized small PNG can produce a larger file at high quality. The size badge turns amber and the row suggests lowering quality to 80% or trying WebP or AVIF instead." } },
@@ -306,6 +306,8 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
             </div>
           </div>
           <p class="format-hint" id="formatHint" hidden></p>
+          <p class="note" id="limitsNote"><strong>Limits:</strong> up to 50 MB and 64 megapixels per image; 300 images or 256 MB per batch; each output up to 12,000 px on a side and 16.7 megapixels (about 4096 &times; 4096); finished outputs up to 256 MB in memory for the ZIP. Up to 4 background workers encode in parallel, capped by your CPU core count and the number of images; large outputs run one at a time. AVIF works only when your browser has its own AVIF encoder; if it does not, the page says so and never switches format for you.</p>
+          <p class="note boundary">Tip: For very large files, a desktop browser with more memory handles them best.</p>
 
           <div class="action-row">
             <button type="button" class="btn" id="downloadZipBtn" disabled>Download All (.ZIP)</button>
@@ -368,11 +370,11 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         <h2>Privacy, EXIF, and browser limits</h2>
         <ul>
           <li><strong>No upload, no accounts:</strong> this converter does not send image data over the network. It does not use accounts, daily limits, or watermarks.</li>
-          <li><strong>One image at a time in the page:</strong> images are converted one after another in this tab and the page shows progress with a Cancel button. You can keep working and cancel at any time; finished images stay available.</li>
+          <li><strong>Parallel background workers:</strong> up to 4 blob Web Workers encode images at the same time (the pool is capped by your CPU core count and the number of images). Decoding, previews and resizing stay in the page one image at a time, so the 256 MB memory budget stays exact. Large outputs run one at a time. Cancel stops every worker at once; finished images stay available.</li>
           <li><strong>Output size limits:</strong> each output can be up to 12,000 px on a side and 16.7 megapixels (about 4096 &times; 4096), the safe canvas limit for phones. Larger targets are refused with a message before any pixels are made.</li>
           <li><strong>Input limits:</strong> up to 50 MB per image, 64 megapixels per image, 300 images, and 256 MB total per batch. Extra files over a limit are skipped with a message.</li>
           <li><strong>Already optimized files:</strong> if a tiny, already-optimized image grows when converted at high quality, its badge turns amber and suggests lowering quality to 80% or trying a different format. Re-encoding a very small file can add container overhead.</li>
-          <li><strong>AVIF note:</strong> the original site encoded AVIF with a compiled codec module. HelperCove v2's strict security policy blocks compiled modules, so AVIF output here relies on your browser's own encoder. If your browser has none, the tool tells you plainly.</li>
+          <li><strong>AVIF note:</strong> the original site encoded AVIF with a compiled codec module. No vetted AVIF codec binary is bundled in this version, so AVIF output relies on your browser's own encoder. If your browser has none, the tool tells you plainly and never saves another format under an AVIF name.</li>
           <li><strong>Large batches:</strong> very large batches still use memory on your device. Convert in smaller groups or close other heavy tabs if a large folder feels slow.</li>
         </ul>
 
@@ -383,7 +385,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         </details>
         <details>
           <summary>How many images can I convert at once?</summary>
-          <p>There is no paywall or daily limit. This version converts up to 300 images or 256 MB of input per batch, one at a time in the page, so large folders stay within your device's memory. You can cancel at any time.</p>
+          <p>There is no paywall or daily limit. This version converts up to 300 images or 256 MB of input per batch. Up to 4 background workers encode images in parallel, capped by your device's CPU count and the number of images. Large outputs run one at a time to stay within memory. You can cancel at any time.</p>
         </details>
         <details>
           <summary>Does the converter strip EXIF and GPS metadata?</summary>
@@ -499,7 +501,10 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
     var CANVAS_MAX_PIXELS = 16700000; // [LIMIT] px^2, safe canvas area for phones (about 4096 x 4096)
     var PREVIEW_MAX_SIDE = 512; // [PERF] px, longest side of the capped row / Compare preview JPEG
     var ACCEPTED_FORMATS = ["jpeg", "png", "webp", "avif"]; // re-checked by HCImg.load against the file signature
-    // [DECISION] AVIF output uses only the browser's native canvas encoder: the P0 CSP blocks compiled WASM codecs and no codec is bundled.
+    var POOL_MAX_WORKERS = 4; // [LIMIT] most blob Web Workers in the encode pool
+    var POOL_MAX_PIXELS = 16700000; // [LIMIT] px^2 of target pixels in flight across workers (67 MB of ImageData bytes)
+    // [DECISION] AVIF output uses only the browser's native canvas encoder: no vetted AVIF WASM codec is bundled in the repo, so AVIF works only where the browser encodes it. Other formats use the worker pool.
+    // [DECISION] Encodes run in up to 4 blob workers (P2 worker-src blob:); decoding, previews and pixel resize stay in the page one image at a time so the shared 256 MB HCImg memory ledger stays exact.
     // [DECISION] Batch caps keep every output in memory for the ZIP download; larger batches must be split by the user.
     // [ASSUME] HCImg.LIMITS.maxBatchFiles (300) and maxBatchBytes (256 MB) hold the shared helper's batch caps.
     var ZIP_FILE_NAME = "optimized-images.zip"; // [LIMIT] single download name for the whole finished queue
@@ -524,7 +529,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       outputTooManyPixels: function (width, height) { return "Output " + width + " x " + height + " is over the 16.7 megapixel canvas limit. Lower the size or scale."; },
       largerHint: "Larger than original. Try 80% quality or a lower setting.",
       pngHint: "PNG is lossless and keeps transparency. The quality slider is ignored.",
-      avifHint: "AVIF is encoded by your browser's own encoder. It can take a moment for the first image.",
+      avifHint: "AVIF is encoded by your browser's own AVIF encoder. If your browser has none, this page tells you and never switches format for you.",
       emptyStatus: "Add images to convert.",
       ready: "Ready.",
       starting: "Starting...",
@@ -793,6 +798,69 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       });
       return found ? found.id : "";
     }
+    // [SEC:worker-src]
+    /**
+     * Source text of the blob Web Worker that encodes one prepared image.
+     * @type {string}
+     * WHY: the worker only encodes pixels already resized in the page, so its contract is small and easy to check.
+     */
+    var WORKER_SRC = [
+      "self.onmessage = function (e) {",
+      "  var d = e && e.data;",
+      "  if (!d || !d.pixels || !(d.width > 0) || !(d.height > 0) || !d.mime) { self.postMessage({ ok: false, error: \"bad-request\" }); return; }",
+      "  try {",
+      "    if (typeof OffscreenCanvas !== \"function\" || typeof ImageData !== \"function\") { self.postMessage({ ok: false, error: \"no-offscreen\" }); return; }",
+      "    var pixels = new Uint8ClampedArray(d.pixels);",
+      "    var image = new ImageData(pixels, d.width, d.height);",
+      "    var canvas = new OffscreenCanvas(d.width, d.height);",
+      "    var ctx = canvas.getContext(\"2d\");",
+      "    if (!ctx) { self.postMessage({ ok: false, error: \"no-context\" }); return; }",
+      "    ctx.putImageData(image, 0, 0);",
+      "    var opts = { type: d.mime };",
+      "    if (d.quality !== undefined && d.quality !== null) opts.quality = d.quality;",
+      "    canvas.convertToBlob(opts).then(function (blob) {",
+      "      if (!blob || !blob.size) { self.postMessage({ ok: false, error: \"encode\" }); return; }",
+      "      if (blob.type !== d.mime) { self.postMessage({ ok: false, error: \"unsupported\" }); return; }",
+      "      blob.arrayBuffer().then(function (buf) {",
+      "        if (!buf || !buf.byteLength) { self.postMessage({ ok: false, error: \"encode\" }); return; }",
+      "        self.postMessage({ ok: true, buffer: buf, bytes: buf.byteLength }, [buf]);",
+      "      }, function () { self.postMessage({ ok: false, error: \"encode\" }); });",
+      "    }, function () { self.postMessage({ ok: false, error: \"encode\" }); });",
+      "  } catch (err) { self.postMessage({ ok: false, error: \"worker\" }); }",
+      "};"
+    ].join("\n");
+
+    // [SEC:pool-limits]
+    /**
+     * Worker pool size from the CPU count and the number of queued images.
+     * @param {*} cpuCount - navigator.hardwareConcurrency or any value.
+     * @param {*} totalImages - number of rows in this run.
+     * @returns {number} 1 to POOL_MAX_WORKERS (4); capped by CPU count and image count.
+     * EDGE: missing or non-finite CPU count is read as 2; zero images still returns at least 1.
+     * WHY: more workers than cores or images wastes memory, and a pool never exceeds 4.
+     */
+    function poolSize(cpuCount, totalImages) {
+      var cpu = Number(cpuCount);
+      if (!isFinite(cpu) || cpu < 1) cpu = 2;
+      var n = Math.min(POOL_MAX_WORKERS, Math.floor(cpu));
+      var total = Number(totalImages);
+      if (isFinite(total) && total > 0) n = Math.min(n, Math.floor(total));
+      return Math.max(1, n);
+    }
+
+    /**
+     * Encoder quality as a 0.01..1 fraction.
+     * @param {*} value - quality percent (10..100) or a 0..1 fraction.
+     * @returns {number} fraction for canvas convertToBlob / toBlob.
+     * EDGE: non-numeric input returns 0.82; values over 1 are read as percent.
+     * WHY: the worker gets the same fraction rule as HCImg.encode.
+     */
+    function qualityFraction(value) {
+      var n = Number(value);
+      if (!isFinite(n)) n = 82;
+      if (n > 1) n = n / 100;
+      return Math.min(1, Math.max(0.01, n));
+    }
     /* ===== ZONE 3 END ===== */
 
     /* ===== ZONE 4 START: DOM Controller ===== */
@@ -833,6 +901,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       var state = {
         rows: [], rowSeq: 0, gen: 0, running: false, cancelRequested: false, pending: false,
         debounceTimer: 0, zipBusy: false, zipSeq: 0, avifSupported: true, compareRow: null,
+        pool: null, inFlightPixels: 0,
         skipNote: "", themeChoice: "", settings: { format: "webp", quality: 82, resizeMode: "maxWidth", resizeValue: 1600, suffix: "", allowUpscaling: false }
       };
       var FORMAT_LABELS = { webp: "WebP", avif: "AVIF", jpeg: "JPEG", png: "PNG" };
@@ -1256,6 +1325,287 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         }
       }
 
+      // [SEC:pool-worker]
+      // [PERF] up to POOL_MAX_WORKERS (4) blob workers; each lane owns one worker and one job at a time.
+      /**
+       * Create a pool of blob Web Workers for one run.
+       * @param {number} size - number of slots (1..POOL_MAX_WORKERS).
+       * @returns {{url: string, slots: Array<{worker: Worker|null}>}|null} pool, or null when a blob URL cannot be made.
+       * EDGE: a worker that fails to start leaves a null worker and its lane falls back to the page encoder.
+       * WHY: the worker script lives in one blob URL, so nothing is fetched and P2 worker-src blob: covers it.
+       */
+      function createPool(size) {
+        var url;
+        try { url = URL.createObjectURL(new Blob([WORKER_SRC], { type: "text/javascript" })); }
+        catch (e) { return null; }
+        var count = Math.max(1, Math.min(POOL_MAX_WORKERS, Math.floor(Number(size) || 1)));
+        var slots = [];
+        for (var i = 0; i < count; i++) {
+          var worker = null;
+          try { worker = new Worker(url); } catch (e2) { worker = null; }
+          slots.push({ worker: worker });
+        }
+        return { url: url, slots: slots };
+      }
+
+      /**
+       * Stop every worker of the current pool and reject their pending jobs with code canceled.
+       * @returns {void}
+       * EDGE: safe when no pool exists or a worker already finished; each slot is cleared once.
+       * WHY: Cancel, Clear all, a new run and settings changes must stop all workers at once.
+       */
+      function terminatePool() {
+        var pool = state.pool;
+        state.pool = null;
+        state.inFlightPixels = 0;
+        if (!pool) return;
+        pool.slots.forEach(function (slot) {
+          if (slot.cancel) { var cancel = slot.cancel; slot.cancel = null; cancel(); }
+          if (slot.worker) { try { slot.worker.terminate(); } catch (e) { /* ignore */ } }
+        });
+        if (pool.url) { try { URL.revokeObjectURL(pool.url); } catch (e2) { /* ignore */ } }
+      }
+
+      /**
+       * Encode one prepared image on a worker slot and return its encoded blob.
+       * @param {{worker: Worker|null, cancel?: function()}} slot - one pool slot.
+       * @param {{width: number, height: number, mime: string, quality: number, format: string, limited: boolean, srcWidth: number, srcHeight: number, pixels: number, imageData: ImageData}} prepared - target pixels from prepareRow.
+       * @param {number} token - run generation; a stale token rejects as canceled.
+       * @returns {Promise<{blob: Blob, width: number, height: number, format: string, limited: boolean, srcWidth: number, srcHeight: number}>} encoded result.
+       * EDGE: a missing worker rejects with code no-worker; a wrong output MIME rejects with code unsupported-format; terminate rejects with code canceled.
+       * WHY: the worker only encodes pixels already resized in the page, so its contract stays tiny.
+       */
+      function encodeOnWorker(slot, prepared, token) {
+        return new Promise(function (resolve, reject) {
+          if (!slot || !slot.worker) { reject(HCImg.fail(MSG.couldNotConvert, "no-worker")); return; }
+          var done = false;
+          var worker = slot.worker;
+          /**
+           * Settle this job once and unhook the worker handlers.
+           * @param {Error|null} err - rejection reason, or null on success.
+           * @param {Object} [value] - encoded result on success.
+           * @returns {void}
+           * EDGE: later calls are ignored; a canceled token is reported as code canceled.
+           * WHY: onmessage, onerror, onmessageerror and Cancel all end in one place.
+           */
+          function finish(err, value) {
+            if (done) return;
+            done = true;
+            if (slot.cancel === cancelJob) slot.cancel = null;
+            try { worker.onmessage = null; worker.onerror = null; worker.onmessageerror = null; } catch (e) { /* ignore */ }
+            if (token !== state.gen && !err) { reject(HCImg.fail("Canceled.", "canceled")); return; }
+            if (err) reject(err); else resolve(value);
+          }
+          /**
+           * Cancel hook stored on the slot; terminatePool calls it to stop this job.
+           * @returns {void}
+           * WHY: a terminated worker never posts a message, so the promise must be settled here.
+           */
+          function cancelJob() { finish(HCImg.fail("Canceled.", "canceled")); }
+          slot.cancel = cancelJob;
+          worker.onmessage = function (ev) {
+            var d = ev && ev.data;
+            if (!d || typeof d !== "object" || typeof d.ok !== "boolean") { finish(HCImg.fail(MSG.couldNotConvert, "worker")); return; }
+            if (!d.ok) {
+              if (d.error === "unsupported") finish(HCImg.fail(HCImg.unsupportedHint(prepared.format), "unsupported-format"));
+              else finish(HCImg.fail(MSG.couldNotConvert, String(d.error || "worker")));
+              return;
+            }
+            if (!d.buffer || !d.buffer.byteLength) { finish(HCImg.fail(MSG.couldNotConvert, "worker")); return; }
+            finish(null, {
+              blob: new Blob([d.buffer], { type: prepared.mime }), width: prepared.width, height: prepared.height,
+              format: prepared.format, limited: prepared.limited, srcWidth: prepared.srcWidth, srcHeight: prepared.srcHeight
+            });
+          };
+          worker.onerror = function () { finish(HCImg.fail(MSG.couldNotConvert, "worker")); };
+          worker.onmessageerror = function () { finish(HCImg.fail(MSG.couldNotConvert, "worker")); };
+          try {
+            worker.postMessage({ width: prepared.width, height: prepared.height, pixels: prepared.imageData.data.buffer, mime: prepared.mime, quality: prepared.quality }, [prepared.imageData.data.buffer]);
+          } catch (e3) { finish(HCImg.fail(MSG.couldNotConvert, "worker")); }
+        });
+      }
+
+      // [SEC:pool-prepare]
+      /**
+       * Validate, decode, preview, resize and read the target pixels of one row (page thread, one row at a time).
+       * @param {Object} row - queue row with the source File.
+       * @param {Object} settings - validated settings snapshot.
+       * @param {number} token - run generation; a stale token returns null.
+       * @returns {Promise<Object|null>} prepared job for a worker, or null when the run became stale.
+       * EDGE: bad files and over-limit sizes throw a readable error; AVIF without a native encoder throws the unsupported hint.
+       * WHY: HCImg keeps its own decode checks and 256 MB ledger; pixels are read here once and then sent to a worker.
+       */
+      async function prepareRow(row, settings, token) {
+        var handle = await HCImg.load(row.file, { allowed: ACCEPTED_FORMATS });
+        try {
+          var srcW = handle.width;
+          var srcH = handle.height;
+          if (token !== state.gen) return null;
+          row.srcWidth = srcW; row.srcHeight = srcH;
+          if (!row.previewBlob) {
+            try {
+              var pv = await makeRowPreview(handle);
+              if (token !== state.gen || state.rows.indexOf(row) === -1) return null;
+              HCImg.memory.reserve(pv.size);
+              row.previewReserved = pv.size;
+              row.previewBlob = pv;
+              row.previewUrl = URL.createObjectURL(pv);
+              paintRowPreview(row);
+            } catch (previewError) { /* preview is optional: the placeholder simply stays */ }
+          }
+          var target = computeTargetSize({ srcWidth: srcW, srcHeight: srcH, mode: settings.resizeMode, value: settings.resizeValue, allowUpscaling: settings.allowUpscaling });
+          if (target.error) throw HCImg.fail(target.error);
+          if (settings.format === "avif" && !(await HCImg.supports("avif"))) throw HCImg.fail(HCImg.unsupportedHint("avif"));
+          if (token !== state.gen) return null;
+          var fmt = getFormat(settings.format);
+          var canvas = HCImg.renderRegion(handle.image, 0, 0, srcW, srcH, target.width, target.height, { background: fmt.id === "jpeg" ? "#ffffff" : null });
+          var imageData;
+          try {
+            var ctx = canvas.getContext("2d");
+            if (!ctx) throw HCImg.fail(MSG.couldNotConvert, "no-canvas");
+            imageData = ctx.getImageData(0, 0, target.width, target.height);
+          } finally {
+            HCImg.freeCanvas(canvas);
+          }
+          return {
+            imageData: imageData, pixels: target.width * target.height, width: target.width, height: target.height,
+            format: fmt.id, mime: fmt.mime, quality: qualityFraction(settings.quality),
+            limited: Boolean(target.limited), srcWidth: srcW, srcHeight: srcH
+          };
+        } finally {
+          handle.close();
+        }
+      }
+
+      // [SEC:pool-run]
+      /**
+       * Run the queue with a worker pool: lanes claim rows in order, prepare one row at a time
+       * (serialized so the HCImg memory ledger stays exact), then encode in parallel.
+       * @param {Object[]} rows - queue rows for this run.
+       * @param {Object} settings - validated settings snapshot.
+       * @param {number} token - run generation.
+       * @param {{onStart: function(number, number, Object): void, onDone: function(number, number, Object, Object): void}} hooks - shared progress callbacks.
+       * @returns {Promise<void>} resolves when every row finished or the run became stale.
+       * EDGE: Cancel, Clear all and a newer run stop all workers; a worker failure falls back to the page encoder for that row.
+       * WHY: encoding is the slow step, so it runs in parallel while memory-heavy decoding stays one image at a time.
+       */
+      async function runWithPool(rows, settings, token, hooks) {
+        var total = rows.length;
+        var size = poolSize(typeof navigator !== "undefined" ? navigator.hardwareConcurrency : 2, total);
+        var pool = createPool(size);
+        state.pool = pool;
+        state.inFlightPixels = 0;
+        var nextIndex = 0;
+        var finishedCount = 0;
+        var waiters = [];
+        var prepareLock = Promise.resolve();
+        /**
+         * Run prepareRow for one row after the previous row's prepare step has fully ended.
+         * @param {Object} row - queue row to prepare.
+         * @returns {Promise<Object|null>} prepareRow result, or a rejected promise when that row fails.
+         * EDGE: a failed prepare still releases the lock for the next row.
+         * WHY: one decoded image and one canvas at a time keeps the shared 256 MB HCImg memory ledger exact.
+         */
+        function prepareExclusive(row) {
+          var started = prepareLock.then(function () { return prepareRow(row, settings, token); }, function () { return prepareRow(row, settings, token); });
+          prepareLock = started.then(function () { return null; }, function () { return null; });
+          return started;
+        }
+        /**
+         * Wake every lane waiting for pixel budget.
+         * @returns {void}
+         * WHY: lanes wait on this promise instead of polling with a timer.
+         */
+        function wakeBudget() {
+          var list = waiters;
+          waiters = [];
+          list.forEach(function (fn) { fn(); });
+        }
+        /**
+         * Wait until a lane is woken (budget freed, job finished or pool terminated).
+         * @returns {Promise<void>} resolves on the next wakeBudget call.
+         * WHY: a large output must wait for the lanes ahead of it to release their pixels.
+         */
+        function waitBudget() { return new Promise(function (resolve) { waiters.push(resolve); }); }
+        if (!pool) {
+          await HCImg.runQueue(rows, function (row) { return convertRow(row, settings, token); }, {
+            isCancelled: function () { return state.cancelRequested || token !== state.gen; },
+            onStart: hooks.onStart,
+            onDone: function (n, count, row, outcome) { finishedCount += 1; hooks.onDone(finishedCount, total, row, outcome); }
+          });
+          return;
+        }
+        /**
+         * One lane: take the next row, prepare it under the locked step, encode on this lane's worker and report.
+         * @param {{worker: Worker|null, cancel?: function()}} slot - one pool slot.
+         * @returns {Promise<void>} resolves when no rows remain or the run became stale.
+         * EDGE: missing rows, canceled runs, prepare errors and worker errors all end in one onDone call per row.
+         * WHY: each lane owns one worker, so messages never need an id.
+         */
+        async function runLane(slot) {
+          while (token === state.gen) {
+            if (state.cancelRequested) {
+              if (nextIndex >= rows.length) break;
+              var skipped = rows[nextIndex];
+              nextIndex += 1;
+              finishedCount += 1;
+              hooks.onDone(finishedCount, total, skipped, { cancelled: true, before: true });
+              continue;
+            }
+            if (nextIndex >= rows.length) break;
+            var idx = nextIndex;
+            nextIndex += 1;
+            var row = rows[idx];
+            hooks.onStart(idx + 1, total, row);
+            var prepared;
+            try {
+              prepared = await prepareExclusive(row);
+            } catch (err) {
+              if (token !== state.gen) return;
+              finishedCount += 1;
+              hooks.onDone(finishedCount, total, row, { error: HCImg.messageOf(err, MSG.couldNotConvert) });
+              continue;
+            }
+            if (token !== state.gen) return;
+            if (!prepared) {
+              finishedCount += 1;
+              hooks.onDone(finishedCount, total, row, { cancelled: true, mid: true });
+              continue;
+            }
+            while (token === state.gen && state.inFlightPixels > 0 && state.inFlightPixels + prepared.pixels > POOL_MAX_PIXELS) await waitBudget();
+            if (token !== state.gen) return;
+            if (state.cancelRequested) {
+              finishedCount += 1;
+              hooks.onDone(finishedCount, total, row, { cancelled: true, mid: true });
+              continue;
+            }
+            state.inFlightPixels += prepared.pixels;
+            var outcome;
+            try {
+              var value = await encodeOnWorker(slot, prepared, token);
+              outcome = { ok: true, value: value };
+            } catch (err2) {
+              if (err2 && err2.code === "canceled") outcome = { cancelled: true, mid: true };
+              else if (err2 && err2.code === "unsupported-format") outcome = { error: HCImg.messageOf(err2, MSG.couldNotConvert) };
+              else {
+                try {
+                  var alt = token === state.gen ? await convertRow(row, settings, token) : null;
+                  outcome = alt ? { ok: true, value: alt } : { cancelled: true, mid: true };
+                } catch (err3) { outcome = { error: HCImg.messageOf(err3, MSG.couldNotConvert) }; }
+              }
+            } finally {
+              state.inFlightPixels = Math.max(0, state.inFlightPixels - prepared.pixels);
+              wakeBudget();
+            }
+            if (token !== state.gen) return;
+            finishedCount += 1;
+            hooks.onDone(finishedCount, total, row, outcome);
+          }
+        }
+        await Promise.all(pool.slots.map(runLane));
+        if (state.pool === pool) terminatePool();
+      }
+
       /**
        * Total bytes of finished output blobs currently kept in memory.
        * @returns {number} sum of outSize over rows that hold an output blob.
@@ -1282,12 +1632,12 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       }
 
       // [SEC:run-queue]
-      // [PERF] one image at a time in the page (no worker); a generation token discards stale results.
+      // [PERF] encode in up to POOL_MAX_WORKERS (4) blob workers; prepare stays one image at a time; a generation token discards stale results.
       /**
        * Run the whole queue for the current settings under a new generation token.
-       * A newer run (or Cancel) makes this run's late results be discarded.
+       * A newer run (or Cancel) makes this run's late results be discarded and stops every worker.
        * @returns {Promise<void>} resolves when the queue ends or becomes stale.
-       * EDGE: invalid settings, an empty queue and a mid-run Cancel are handled.
+       * EDGE: invalid settings, an empty queue, a mid-run Cancel and a missing Worker API are handled.
        * WHY: the token plus per-row status keep results, progress and buttons consistent.
        */
       async function runAll() {
@@ -1295,6 +1645,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         if (!settings) { refreshSummary(); updateAllRows(); return; }
         state.settings = settings;
         var token = ++state.gen;
+        terminatePool();
         /* A new run replaces every output, so any ZIP still being built is stale. */
         state.zipSeq += 1;
         state.zipBusy = false;
@@ -1310,12 +1661,12 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         if (!rows.length) { state.running = false; refreshSummary(); return; }
         var total = rows.length;
         var doneCount = 0;
-        await HCImg.runQueue(rows, function (row) {
-          return convertRow(row, settings, token);
-        }, {
-          isCancelled: function () { return state.cancelRequested || token !== state.gen; },
+        var hooks = {
           /**
            * Queue callback: row n of count starts converting.
+           * @param {number} n - 1-based row number.
+           * @param {number} count - total rows.
+           * @param {Object} row - queue row.
            * @returns {void}
            * EDGE: ignored when the run became stale.
            * WHY: the progress line names the current file.
@@ -1327,17 +1678,21 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
             updateRow(row);
           },
           /**
-           * Queue callback: row n of count finished (converted, failed or canceled).
+           * Queue callback: a row finished (converted, failed or canceled).
+           * @param {number} n - 1-based finished count (progress numerator).
+           * @param {number} count - total rows.
+           * @param {Object} row - queue row.
+           * @param {{ok?: boolean, value?: Object, error?: string, cancelled?: boolean, before?: boolean}} outcome - row result.
            * @returns {void}
            * EDGE: ignored when the run became stale or the row was removed during the run.
-           * WHY: results are stored on the row and the progress bar is updated here.
+           * WHY: results are stored on the row and the progress bar is updated here; pool and fallback share it.
            */
           onDone: function (n, count, row, outcome) {
             if (token !== state.gen || state.rows.indexOf(row) === -1) return;
             doneCount = n;
             if (outcome.cancelled) {
               row.status = "canceled";
-              row.error = MSG.cancelBefore;
+              row.error = outcome.before ? MSG.cancelBefore : MSG.cancelMid;
             } else if (outcome.ok && outcome.value && !reserveOutput(row, outcome.value.blob.size)) {
               row.status = "error";
               row.error = MSG.outputBudget;
@@ -1366,8 +1721,20 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
             updateRow(row);
             refreshSummary();
           }
-        });
+        };
+        if (typeof Worker === "function" && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+          await runWithPool(rows, settings, token, hooks);
+        } else {
+          await HCImg.runQueue(rows, function (row) {
+            return convertRow(row, settings, token);
+          }, {
+            isCancelled: function () { return state.cancelRequested || token !== state.gen; },
+            onStart: hooks.onStart,
+            onDone: hooks.onDone
+          });
+        }
         if (token !== state.gen) return;
+        terminatePool();
         state.running = false;
         var done = state.rows.filter(function (row) { return row.status === "done"; }).length;
         var errors = state.rows.filter(function (row) { return row.status === "error"; }).length;
@@ -1417,6 +1784,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         if (!settings) {
           state.gen += 1;
           state.running = false;
+          terminatePool();
           refreshSummary();
           updateAllRows();
           E.progressText.textContent = MSG.fixField;
@@ -1578,6 +1946,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         if (!state.rows.length) {
           state.gen += 1;
           state.running = false;
+          terminatePool();
           E.jobProgress.value = 0;
           E.progressText.textContent = MSG.ready;
           setStatus(MSG.emptyStatus, "");
@@ -1596,6 +1965,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
        */
       function clearAll() {
         state.gen += 1;
+        terminatePool();
         state.zipSeq += 1;
         state.zipBusy = false;
         state.running = false;
@@ -1892,15 +2262,16 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
        */
       E.downloadZipBtn.addEventListener("click", downloadZip);
       /**
-       * Event handler for #cancelBtn click -> marks the running queue to stop after the current step; progress line shows the cancel note.
+       * Event handler for #cancelBtn click -> marks the queue canceled and stops every worker at once; progress line shows the cancel note.
        * @returns {void}
-       * EDGE: ignored when nothing is running.
-       * WHY: a running image finishes first, then the rest are marked canceled.
+       * EDGE: ignored when nothing is running; finished rows keep their output.
+       * WHY: terminatePool rejects pending jobs with code canceled, so no worker keeps encoding after Cancel.
        */
       E.cancelBtn.addEventListener("click", function () {
         if (!state.running) return;
         state.cancelRequested = true;
         E.progressText.textContent = MSG.canceling;
+        terminatePool();
       });
       /**
        * Event handler for #clearAllBtn click -> clearAll; resets rows, progress and status.

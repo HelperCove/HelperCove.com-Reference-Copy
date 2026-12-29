@@ -5,7 +5,7 @@ Tool Name:        Split PDF
 Tool Slug:        split-pdf
 Version:          2.0.0
 License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
-Formula/Source:   pdf-lib 1.17.1 PDFDocument.copyPages (MIT, inlined); fflate 0.8.2 zipSync (MIT, inlined); range parser from the live PDF Splitter, Merger & Stamper (assets/calc.js)
+Formula/Source:   pdf-lib 1.17.1 PDFDocument.copyPages (MIT, inlined); fflate 0.8.2 zipSync (MIT, inlined); range parser from the live PDF Splitter, Merger & Stamper (assets/calc.js); thumbnails use HelperCove's shared HCPdf reader and HCRender preview (MIT, same project, inlined)
 CSP profile:      P2 (connect-src 'none'; wasm-unsafe-eval, worker-src blob:, media-src blob:)
 Model(s):         none
 Audit Receipt:
@@ -119,6 +119,9 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
     .page-card{min-height:56px;padding:.35rem .3rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:10px;font-weight:700}
     .page-card .pg-num{font-size:1rem;line-height:1.1}
     .page-card .pg-mark{font-size:.78rem;line-height:1;font-weight:700}
+    .page-card .pg-thumb{display:block;width:100%;max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#ffffff}
+    .page-card .pg-thumb[hidden]{display:none}
+    .page-card.has-thumb{justify-content:flex-start;min-height:0;padding:.3rem}
     .status{margin-top:.75rem;min-height:1.4em}
     .status.busy{color:var(--warn)}
     .prose ul{padding-left:1.2rem}
@@ -184,6 +187,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
             </div>
             <p class="field-error" id="rangeError" role="alert" hidden></p>
             <p class="note" id="splitHint">Click pages to select them, or type a range such as 1-3, 5.</p>
+            <p class="note" id="thumbNote" hidden></p>
             <div class="page-grid" id="splitGrid" aria-label="Select pages"></div>
             <div class="actions">
               <button type="button" id="splitPdfBtn" class="btn-main" disabled>Download Selected Pages (1 PDF)</button>
@@ -222,6 +226,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
           <li>Files stay on your device: the PDF is read and rewritten in this browser tab. No file is uploaded.</li>
           <li>One PDF at a time. If you drop several files, only the first one is loaded.</li>
           <li>Maximum file size: 150 MB. PDFs with more than 5000 pages still work through the page range box (the page grid is not drawn for them).</li>
+          <li>Picture thumbnails are small approximate previews for the first 60 pages. Complex pages (shading, patterns, some fonts) can look simplified. The pages you save are always your original pages.</li>
           <li>Password-protected PDFs cannot be opened here. Remove the password in your PDF reader, save a copy, then try again.</li>
           <li>Output keeps your original pages and adds no HelperCove name or watermark. The PDF structure is rewritten, so the file size can change slightly.</li>
         </ul>
@@ -285,11 +290,16 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
   <script>
     "use strict";
     /* ===== ZONE 3 START: Pure Logic Engine ===== */
+/*@include _shared/pdf-core.js*/
+/*@include _shared/pdf-render.js*/
     // [SEC:constants]
     /* [LIMIT] Hard caps and named limits for this tool. */
     const PDF_HEADER_SCAN_BYTES = 1024;        // bytes scanned for the "%PDF-" signature
     const MAX_FILE_BYTES = 150 * 1024 * 1024;  // 150 MB: larger files are refused before their bytes are read
     const MAX_PAGE_BUTTONS = 5000;             // page buttons drawn in the grid; larger PDFs use the range box only
+    const MAX_THUMB_PAGES = 60;                // pages 1..60 get a picture thumbnail; later pages keep the number card only
+    const THUMB_WIDTH = 132;                   // px: target width of a thumbnail canvas
+    const THUMB_MARGIN = "200px";              // px: thumbnails start drawing before they scroll into view
     const REVOKE_DELAY_MS = 15000;             // ms before a download URL is released
     const ZIP_LEVEL = 0;                       // fflate store level: PDFs are already compressed
     const MAX_NAME_BASE = 80;                  // characters kept from the input file name
@@ -305,6 +315,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       hintCount: function (n, total) { return n + " of " + total + " pages selected. Click a page to toggle it."; },
       hintFixRange: "Fix the page range to export pages.",
       hintTooMany: function (limit) { return "This PDF has more than " + limit + " pages, so the page grid is not drawn. Type the pages you want in the range box, such as 1-3, 5."; },
+      thumbNote: function (limit) { return "Picture thumbnails are drawn for the first " + limit + " pages to keep scrolling fast. Every page still has a numbered button."; },
       gridLabel: function (p, on) { return "Page " + p + (on ? " selected" : " not selected"); },
       errPickFirst: "Choose a PDF file first.",
       errWaitBusy: "Wait for the current operation to finish before adding more files.",
@@ -382,7 +393,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       let raw = String(name == null ? "" : name).trim();
       raw = raw.replace(/^.*[\\/]/, "");
       raw = raw.replace(/\.pdf$/i, "");
-      raw = raw.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "_");
+      raw = raw.replace(/[\\/:*?"<>|\u0000-\u001f\u061c\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]+/g, "_");
       raw = raw.replace(/\s+/g, " ").replace(/^[.\s]+|[.\s]+$/g, "");
       if (raw.length > MAX_NAME_BASE) raw = raw.slice(0, MAX_NAME_BASE).replace(/[.\s]+$/g, "");
       return raw || "document";
@@ -627,6 +638,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         rangeInput: $("rangeInput"),
         rangeError: $("rangeError"),
         splitHint: $("splitHint"),
+        thumbNote: $("thumbNote"),
         splitGrid: $("splitGrid"),
         selectAllBtn: $("selectAllBtn"),
         clearSelectionBtn: $("clearSelectionBtn"),
@@ -638,6 +650,9 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         statusMessage: $("statusMessage")
       };
       const state = { single: null, selected: [], rangeError: "", busy: false };
+      // [SEC:thumb-state]
+      /* Lazy page-thumbnail state: one shared HCPdf reader, one IntersectionObserver and one render queue per loaded file. */
+      const thumbs = { gen: 0, observer: null, queue: [], busy: false, doc: null, pages: null, source: null, failed: false };
 
       /**
        * Show a status line and set its colour class.
@@ -685,6 +700,9 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         els.removeSingleBtn.disabled = busy;
         els.resetBtn.disabled = busy;
         els.resetBtnEmpty.disabled = busy;
+        const manyPages = has && state.single.pageCount > MAX_THUMB_PAGES;
+        els.thumbNote.hidden = !manyPages;
+        if (manyPages) els.thumbNote.textContent = MSG.thumbNote(MAX_THUMB_PAGES);
         if (!has) return;
         els.singleFileName.textContent = state.single.name;
         els.singleFileInfo.textContent = formatPageCount(state.single.pageCount) + " · " + formatBytes(state.single.size);
@@ -699,15 +717,152 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         els.rangeInput.disabled = busy;
       }
 
-      // [SEC:render-grid]
-      // [DECISION] No page thumbnails: pdf.js and its 1.1 MB worker are not loaded; the grid shows page numbers and the range box accepts very large PDFs.
+      // [SEC:thumb-queue]
+      /* [PERF] [LIMIT] Thumbnails draw one at a time, only when a card scrolls near the viewport, and only for pages 1..MAX_THUMB_PAGES (60). */
       /**
-       * Draw one toggle button per page (number only; no previews) for the loaded PDF.
+       * Stop pending thumbnails and drop the shared reader for the current file.
        * @returns {void}
-       * EDGE: PDFs over MAX_PAGE_BUTTONS get a note instead of buttons; the range box still works.
-       * WHY: textContent and createElement only, and the cap keeps the tab responsive on very large PDFs.
+       * EDGE: an in-flight render stops through the new generation number; safe when none is running.
+       * WHY: a new file, a grid rebuild or Remove must not paint old pages into new cards.
+       */
+      function stopThumbs() {
+        thumbs.gen += 1;
+        if (thumbs.observer) { thumbs.observer.disconnect(); thumbs.observer = null; }
+        thumbs.queue = [];
+        thumbs.doc = null;
+        thumbs.pages = null;
+        thumbs.source = null;
+        thumbs.failed = false;
+      }
+
+      /**
+       * Add one visible page card to the thumbnail queue.
+       * @param {HTMLCanvasElement} canvas - thumbnail canvas inside the card.
+       * @param {number} pageNo - 1-based page number.
+       * @param {number} gen - thumbnail generation of the grid that owns the card.
+       * @returns {void}
+       * EDGE: stale generation, a page past MAX_THUMB_PAGES or an already queued canvas are ignored.
+       * WHY: IntersectionObserver and the no-observer fallback both feed this one queue.
+       */
+      function queueThumb(canvas, pageNo, gen) {
+        if (gen !== thumbs.gen) return;
+        if (!(pageNo >= 1 && pageNo <= MAX_THUMB_PAGES)) return;
+        if (canvas.getAttribute("data-queued") === "1") return;
+        canvas.setAttribute("data-queued", "1");
+        thumbs.queue.push({ canvas: canvas, page: pageNo, gen: gen });
+        pumpThumbs();
+      }
+
+      /**
+       * Read the PDF with the shared HCPdf reader once per loaded file (best effort).
+       * @param {object} source - state.single snapshot {bytes}.
+       * @param {number} gen - active thumbnail generation.
+       * @returns {Promise<object[]|null>} page info list, or null when the file changed while reading.
+       * EDGE: throws on encrypted or damaged PDFs; the caller hides the canvas and keeps the number card.
+       * WHY: pdf-lib stays the split engine; HCPdf feeds the approximate preview renderer.
+       */
+      async function ensureThumbPages(source, gen) {
+        if (thumbs.pages && thumbs.source === source) return thumbs.pages;
+        const doc = new HCPdf.PdfDocument(source.bytes, { maxFileBytes: MAX_FILE_BYTES, isCancelled: function () { return gen !== thumbs.gen; } });
+        await doc.load();
+        if (gen !== thumbs.gen) return null;
+        const pages = await doc.getPages();
+        if (gen !== thumbs.gen) return null;
+        thumbs.doc = doc;
+        thumbs.pages = pages;
+        thumbs.source = source;
+        return pages;
+      }
+
+      // [SEC:thumb-doc-view]
+      /* [DECISION] HCRender takes raw images only with a single filter; this view reports one filter name for a decodable chain (e.g. ASCII85 + Flate, common in generated scans) so the image still draws. HCPdf.decodeStream applies the real chain and keeps its byte caps. */
+      const THUMB_FILTER_RE = /^(ASCII85Decode|A85|ASCIIHexDecode|AHx|FlateDecode|Fl|RunLengthDecode|RL)$/;
+      /**
+       * Build the thin reader view that HCRender uses for one thumbnail pass.
+       * @param {object} doc - loaded HCPdf.PdfDocument.
+       * @returns {object} object with resolve, readContents, getFont, defaultFont, decodeStream and budget.
+       * EDGE: arrays that are not all decodable filter names pass through unchanged.
+       * WHY: lets scanned pages with filter chains draw without editing the shared renderer.
+       */
+      function makeThumbDocView(doc) {
+        return {
+          budget: doc.budget,
+          resolve: function (ref) {
+            return Promise.resolve(doc.resolve(ref)).then(function (value) {
+              if (Array.isArray(value) && value.length > 1 && value.every(function (v) { return v instanceof HCPdf.PdfName && THUMB_FILTER_RE.test(String(v.v)); })) {
+                return new HCPdf.PdfName("FlateDecode");
+              }
+              return value;
+            });
+          },
+          readContents: function (contents) { return doc.readContents(contents); },
+          getFont: function (res, name) { return doc.getFont(res, name); },
+          defaultFont: function () { return doc.defaultFont(); },
+          decodeStream: function (stream) { return doc.decodeStream(stream); }
+        };
+      }
+
+      /**
+       * Draw one page thumbnail on its canvas.
+       * @param {{canvas: HTMLCanvasElement, page: number, gen: number}} job - queued page.
+       * @returns {Promise<void>} resolves when the canvas is painted or skipped.
+       * EDGE: a missing page or a changed file stops without error; the card keeps its number.
+       * WHY: HCRender draws paths, text, JPEG and raw RGB/Gray images, so scanned pages show a picture.
+       */
+      async function drawThumb(job) {
+        const source = state.single;
+        if (!source) return;
+        const pages = await ensureThumbPages(source, job.gen);
+        if (!pages || job.gen !== thumbs.gen || !job.canvas.isConnected) return;
+        if (job.page < 1 || job.page > pages.length) return;
+        const info = pages[job.page - 1];
+        const box = await HCRender.getPageBox(thumbs.doc, info);
+        const rot = await HCRender.getPageRotation(thumbs.doc, info);
+        const disp = HCRender.displaySize(box, rot);
+        const scale = THUMB_WIDTH / Math.max(1, disp.width);
+        const view = makeThumbDocView(thumbs.doc);
+        await HCRender.renderPage(view, info, job.canvas, { scale: scale, rotation: rot, isCancelled: function () { return job.gen !== thumbs.gen; } });
+        if (job.gen !== thumbs.gen) return;
+        job.canvas.hidden = false;
+        const card = job.canvas.closest(".page-card");
+        if (card) card.classList.add("has-thumb");
+      }
+
+      /**
+       * Run queued thumbnails one at a time.
+       * @returns {Promise<void>} resolves when the queue is empty or the grid changed.
+       * EDGE: a reader error marks the grid failed and hides the remaining canvases; no message is shown.
+       * WHY: one render at a time keeps scrolling smooth and lets Cancel stop at the next pause.
+       */
+      async function pumpThumbs() {
+        if (thumbs.busy) return;
+        thumbs.busy = true;
+        try {
+          while (thumbs.queue.length) {
+            const job = thumbs.queue.shift();
+            if (job.gen !== thumbs.gen) continue;
+            if (thumbs.failed) { job.canvas.hidden = true; continue; }
+            if (!job.canvas.isConnected) continue;
+            try { await drawThumb(job); }
+            catch (err) {
+              job.canvas.hidden = true;
+              if (!err || err.code !== "cancelled") thumbs.failed = true;
+            }
+          }
+        } finally { thumbs.busy = false; }
+      }
+
+      // [SEC:render-grid]
+      // [DECISION] Thumbnails use the shared HCRender/HCPdf code (no pdf.js, no worker): the first MAX_THUMB_PAGES pages get a picture, later pages keep number buttons so the tab stays fast.
+      /**
+       * Draw one toggle button per page with a lazy thumbnail canvas, page number and check mark.
+       * @returns {void}
+       * EDGE: PDFs over MAX_PAGE_BUTTONS get a note instead of buttons; pages after MAX_THUMB_PAGES keep the number card only.
+       * WHY: textContent and createElement only; thumbnails draw later, one at a time, when a card nears the viewport.
        */
       function renderGrid() {
+        stopThumbs();
+        const gen = thumbs.gen;
         els.splitGrid.textContent = "";
         if (!state.single) return;
         const total = state.single.pageCount;
@@ -719,6 +874,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
           return;
         }
         const frag = document.createDocumentFragment();
+        const thumbCards = [];
         for (let p = 1; p <= total; p++) {
           const btn = document.createElement("button");
           btn.type = "button";
@@ -726,6 +882,16 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
           btn.setAttribute("data-page", String(p));
           btn.setAttribute("aria-pressed", "false");
           btn.setAttribute("aria-label", MSG.gridLabel(p, false));
+          if (p <= MAX_THUMB_PAGES) {
+            const cv = document.createElement("canvas");
+            cv.className = "pg-thumb";
+            cv.hidden = true;
+            cv.width = 1;
+            cv.height = 1;
+            cv.setAttribute("aria-hidden", "true");
+            btn.appendChild(cv);
+            thumbCards.push(btn);
+          }
           const num = document.createElement("span");
           num.className = "pg-num";
           num.textContent = String(p);
@@ -738,6 +904,24 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
           frag.appendChild(btn);
         }
         els.splitGrid.appendChild(frag);
+        if (!thumbCards.length) return;
+        if (typeof IntersectionObserver === "function") {
+          thumbs.observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              if (thumbs.observer) thumbs.observer.unobserve(entry.target);
+              const cv = entry.target.querySelector(".pg-thumb");
+              if (!cv) return;
+              queueThumb(cv, Number(entry.target.getAttribute("data-page")), gen);
+            });
+          }, { rootMargin: THUMB_MARGIN });
+          thumbCards.forEach(function (card) { thumbs.observer.observe(card); });
+        } else {
+          thumbCards.forEach(function (card) {
+            const cv = card.querySelector(".pg-thumb");
+            if (cv) queueThumb(cv, Number(card.getAttribute("data-page")), gen);
+          });
+        }
       }
 
       // [SEC:render-selection]
@@ -830,6 +1014,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
        * WHY: Remove, Reset and the Change PDF failure path all need the same clean state.
        */
       function clearWorkspace() {
+        stopThumbs();
         state.single = null;
         state.selected = [];
         els.rangeInput.value = "";

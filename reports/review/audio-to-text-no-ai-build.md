@@ -25,3 +25,5 @@ Wave 1 relabel, 2026-12-29, Freebuff Desktop. Source: `src/audio-to-text-no-ai.h
 ## Self-check
 - `node --check` on extracted script with the shared include: OK.
 - Browser (built/minified page, temp harness): h1 shows "Audio to Text - Type a Transcript (No AI)"; no page/console errors; 2 links to `audio-to-text.html`; file load of `scripts/fixtures/speech-en.wav` → "Audio ready. Typing aid only: this page does not transcribe speech…"; file:// offline load: no request, error or CSP violation; no network requests after load; only local request is the page itself. Empty download click → "There is no transcript text yet…" (no NaN/undefined).
+
+**Updated figures (2026-12-29, after the wave review fixes):** src 66,835 B / 1,160 lines; dist 72,500 B raw / 21,162 B gzip.

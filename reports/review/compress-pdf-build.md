@@ -1,29 +1,30 @@
-# compress-pdf build report (rank 4, P0, Upgraded pilot)
+# compress-pdf build report (Wave 2 item 5: raster mode + page preview, P0)
 
-**File:** `src/compress-pdf.html` — 141,285 B raw, 37,600 B gzip (source, includes not inlined; dist size comes from the build).
-**Zones:** 1 Y, 2 Y, 3 Y, 4 Y (2/26, 53/191, 195/424, 428/1051, 1053/2069). **Named functions:** 72 (68 JSDoc blocks). **`[SEC:]` anchors:** 38, unique. **Includes:** `_shared/pdf-core.js` unchanged.
-**Upgrade from:** pilot `helpercove-v2-blueprint/src/compress-pdf.html` + its build report. No tool behaviour changed.
-
-## Risk and review tags (line numbers)
-- [DECISION] 407: live-site "Related tools" links removed (v2 has no live pages yet); disclaimer stays.
-- [DECISION] 1561: metadata (/Info + XMP) removed only when the file is rebuilt; original keeps it.
-- [LIMIT] 438, 1213, 1233, 1451, 1482, 1560: 200 MB file, 100 MB target, 300 images, 100 MP JPEG, 256 MB decoded per job, 500,000 objects; [PERF] on 439, 1127, 1367, 1482, 1559, 1701, 1781 (one image at a time, released in finally; bounded search; yields).
-- [SECURITY] 802 (image headers before any decoder), 936 (classifyImage), 1212 (readFileBytes checks), 1366 (discoverImages reads dictionaries only), 1481 (encodeCandidate), 1838 (showResult textContent), 1917 (downloadResult), 1945 (file events).
-No `[ASSUME]` or open `[TODO-REVIEW]` left.
+**File:** `src/compress-pdf.html` — 171,230 B raw / 44,907 B gzip (source, includes not inlined; dist size comes from the build).
+**Zones:** 1 Y, 2 Y, 3 Y, 4 Y. **Named functions:** 81 (79 JSDoc blocks; 2 tiny closures covered by parents). **`[SEC:]` anchors:** 45 unique.
+**Includes:** `_shared/pdf-core.js` (unchanged), `_shared/pdf-render.js` and `_shared/pdf-make.js` (shared, unchanged). **CSP:** P0 exact, unchanged.
 
 ## What changed
-- Zone 1 receipt in the new format (Freebuff line, P0, `PENDING_STAMP`).
-- Zone 2 and markup restyled to design B "Signs": shared CSS verbatim, `body.tool.hue-pdf`, header/band/controls/keep/prose/footer; all old ids kept; page CSS on signs variables only. Dead editor/DOCX-preview CSS removed.
-- Added `MSG` object, named `MAX_PDF_OBJECTS` and `YIELD_INTERVAL_MS`, `[SEC:theme]`, `[SEC:web-only]` (reused from `src/resize-image.html`).
+- **Raster mode** (new option in `#pdfMode`): draws each page with the shared HCRender approximation at a DPI pass, encodes the page to JPEG, and writes a new PDF made only of those page JPEGs with HCMake. Bounded search over 4 DPI passes (140/100/72/50) and JPEG quality 0.35-0.85 (6 steps per pass). More than 20 pages is refused with a clear message. Original is offered if raster output is not smaller; a missed target offers the smallest raster result.
+- **Honest warning** (`#rasterWarn`) shown only for raster mode: text stops being selectable/searchable; links, form fields and bookmarks are not kept.
+- **Page preview** (`#previewBox`): draws the original page with HCRender (72 DPI, <= 1.6 MP), Previous/Next page buttons. After a raster result it switches to the saved page pictures (`_raster_<kb>kb.pdf` / `_raster_smallest_<kb>kb.pdf`; method note says text is now pictures). Reset/remove/new file clears it.
+- Result note and over-limit message have raster wording; default smart/strong modes, image-file mode, IDs and behaviour unchanged.
+- Copy: band, steps, "What is kept/skipped" (raster bullet), 2 new FAQs + FAQ JSON-LD entry, meta description updated. Trust copy from the last commit kept.
 
-## Features vs the live tool (from pilot report)
-Kept all 22 pilot features. Still lost (unchanged from pilot): page rasterisation max mode, zoomable PDF preview, metadata-only fast path. Live-site related links removed (see [DECISION] 407).
+## Risk/review tags (new/changed lines)
+- [LIMIT] 496, 529, 1434, 1454, 1681, 1790, 2014, 2075; [PERF] 497, 530, 1280, 1454, 1597, 1712, 1789, 2014, 2074, 2143.
+- [SECURITY] 876, 1061, 1433, 1596, 1711, 2201, 2295, 2325 (existing) — new parsing/rendering uses the shared reader/renderer only; raster output goes through HCMake checks.
+- [DECISION] 461 (old), 531 (raster uses HCRender, no pdf.js/worker, stays P0), 1791 (old). [SEC:] new: 528, 1265, 1279, 1307, 1342, 2013, 2073.
+- No `[ASSUME]`, no open `[TODO-REVIEW]`.
 
-## Self-check
-- CSP meta: exact P0 line, unchanged. No network or storage APIs; no `innerHTML` use (one comment mentions it). `node --check` on the inlined script: OK.
-- Browser smoke (Chromium, temp copy with includes inlined, http + file://): 25/25 checks pass. PDF with a Flate RGB image, target 100 KB -> 41 KB (85.8% smaller), `photo_100kb.pdf` downloaded, report row listed. PNG image compressed, format picker shown. Empty PDF, text renamed `.pdf`, `.txt`, target 0 gave clear messages. Preset highlight, reset, theme toggle, no sideways scroll at 320 px, zero outside requests, no console/page errors, keep box hidden and brand without href on `file://`.
-- Not checked here: repo build script and Playwright suite (parent runs them), split/reorder/stamp flows (untouched), Firefox/Safari, dark-mode contrast, 200 MB refusal in a real browser.
+## Self-check (temp inlined copy outside the repo, Chromium Playwright)
+- `node --check`: OK. 36/36 checks pass. Requests: 1 (the page); 0 console/page errors; 0 outside requests.
+- Preview: original page draws text; Next moves to page 2; scanned image PDF preview draws the photo.
+- Raster: 2-page dense text PDF (167 KB) hit 60 KB target (59.3 KB, pass 50 DPI q0.72, 63.7% smaller), preview shows rasterised pages, download name `text2big_raster_60kb.pdf`, output reopens in the tool as 2 pages. A 9 KB text PDF with a 3 KB target honestly offers the original unchanged.
+- 21-page PDF refused in raster mode ("up to 20 pages"); empty file and `.txt` give clear messages.
+- Default smart mode on the scanned PDF still reports "text kept selectable". Light + dark at 320/768/1280: no horizontal overflow. Reset hides preview and returns mode to smart.
+- Not run here: repo build/stamp and full gate (parent runs them); Firefox/Safari; a real 200 MB file; Cancel mid-raster in a browser; timing on a 20-page photo PDF.
 
-## Open notes for review
-- Tiny closures (`skip`, `bad`, `fail`, `evaluate`, `render`, `followSystem`, inline listeners) have a comment or are covered by their parent's JSDoc, not their own full block. Flag if strict per-closure headers are required.
-- `_shared/pdf-core.js` was annotated by another agent; this report covers the page only.
+## Limits / residuals
+- Raster mode is an approximate renderer (HCRender): shading, patterns, Type 3 fonts and rare colour spaces are skipped, and pages above 20 are refused. Small text PDFs can grow with raster output; the original is then offered.
+- No new third-party library; the default modes keep everything they did before (report, binary search, image files).

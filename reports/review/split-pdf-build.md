@@ -1,48 +1,33 @@
-# Split PDF — build report (Step 1 BUILDER / SELF_SMOKE, Freebuff, 2026-12-27)
+# Build report: split-pdf (Wave 2 rebuild: page thumbnails), 2026-12-29
 
-Builder: Freebuff (Step 1 BUILDER / SELF_SMOKE)
-File: `src/split-pdf.html` — 1,086 lines; 616,014 B raw / 237,990 B gzip (budget: <= 10 MB raw / <= 3 MB gzip)
-Zones: Z1 Y (1-20) · Z2 Y (CSS 28-125, markup 129-227) · Z3 Y (273-578) · Z4 Y (580-1083). CSP: P2 exact (line 25).
-Functions: 32 named functions, 33 JSDoc headers (Zone 3 + Zone 4). Anchors: 24 unique `[SEC:]` anchors.
-Vendored code (inlined, unmodified; MIT licence text in the HTML comment at lines 228-248):
-- pdf-lib 1.17.1: lines 249-266 (source-map comment line removed)
-- fflate 0.8.2: lines 267-270
+- File: `src/split-pdf.html`, 628,905 B raw / 240,995 B gzip (excl. build minify). Zones 4/4 present. 36 named functions (7 new).
+- CSP: unchanged P2 literal (`connect-src 'none'; wasm-unsafe-eval; worker-src blob:; media-src blob:`); no new network, storage, worker or WASM.
+- New code: `_shared/pdf-core.js` + `_shared/pdf-render.js` inlined via `/*@include*/` (HelperCove shared code, MIT; no pdf.js). Thumbnails draw lazily through one IntersectionObserver on the visible page cards and one-at-a-time queue; the split engine stays pdf-lib/fflate.
+- New limits: `MAX_THUMB_PAGES = 60` (pages 1..60 get a picture; later pages keep the number button and a note), `THUMB_WIDTH = 132 px`, `THUMB_MARGIN = 200 px` pre-draw margin. Existing 150 MB, 5000-page button cap, range caps unchanged.
+- On-page copy updated: new prose bullet (approximate thumbnails, first 60 pages, saved pages are original) and a note when a PDF has more than 60 pages.
 
-## Risk tag table
-| Tag | Line | Note |
+## Risk tags (line numbers)
+| Tag | Line | Meaning |
 | --- | --- | --- |
-| `[LIMIT]` | 275 | constants: 150 MB file cap, 5000 page-button cap, 1024 header scan, 15 s URL revoke, ZIP level 0, 80-char name base |
-| `[DECISION]` | 671 | no page thumbnails (pdf.js not loaded); grid shows page numbers; range box works for very large PDFs |
-| `[SECURITY]` | 747 | file bytes reach pdf-lib only after type, size, empty and %PDF- header checks |
-| `[LIMIT]` | 748 | 150 MB cap checked on file.size before arrayBuffer() reads the bytes |
-| `[SECURITY]` | 809 | blob URL from output bytes only; output names sanitized; URL revoked after 15 s |
-| `[DECISION]` | 852 | selected pages are always saved in ascending page order (same as the live tool) |
-| `[SECURITY]` | 893 | drop, picker and Change PDF share one path; first file only; busy guard |
+| [LIMIT] | 296, 299-301 | existing caps plus the 3 thumbnail limits (60 pages / 132 px / 200 px margin) |
+| [PERF] [LIMIT] | 721 | thumbnail queue: one at a time, visible cards only, 60-page cap |
+| [DECISION] | 778 | reader view reports one filter name for a decodable chain (e.g. ASCII85+Flate) so raw images draw; HCPdf.decodeStream still applies the real chain and byte caps |
+| [DECISION] | 856 | shared HCRender/HCPdf preview, no pdf.js; first 60 pages pictures, rest number cards |
+| [SECURITY] | 963, 1026, 1110 | unchanged: file checks before parse, blob URL from own output, one add-files path |
+| [LIMIT] | 964 | unchanged 150 MB file cap |
 
-`[ASSUME]`: none. `[TODO-REVIEW]`: none.
+## Features changed vs the live tool
+- Added small page thumbnails on the page grid (lazy, cancel-aware, bounded to 60 pages); numbering, selection, range sync, single-PDF and per-page ZIP downloads are unchanged.
+- Thumbnails are approximate (paths, text, JPEG and raw RGB/Gray images). Scanned-style pages with ASCII85+Flate image chains now draw through the reader view. Still not drawn (shared renderer limits): JPEG 2000/CCITT/LZW images, shading, patterns, Type3 fonts, inline images, soft masks.
+- Thumbnail failures are silent (the numbered card stays). Best effort only; the export path is not involved.
 
-## `[SEC:]` anchor table (line)
-274 constants · 284 messages · 323 format · 354 file-name · 417 file-check · 432 errors · 449 range-parse · 486 range-format · 518 selection · 539 compute-split · 556 compute-zip · 581 controller · 670 render-grid · 711 render-selection · 746 file-load · 808 download · 832 render-queue · 851 split-one · 872 split-zip · 892 events-file · 960 events-select · 1021 events-split · 1026 theme · 1068 web-only
+## Checks run (temp inlined copy outside the repo; Chromium via repo node_modules)
+- `node --check` on the Zone 3/4 script: OK. 27 unique `[SEC:]` anchors (no duplicates). No innerHTML/outerHTML/document.write/eval/new Function, no storage, no fetch/XHR/WebSocket in own code.
+- Playwright (20 checks, all PASS): bad-file message; `scanned.pdf` (image-only) thumbnail drawn (498 non-white px, 132x171 canvas); `sample.pdf` 3/3 thumbnails drawn; typed range 1-2 selects 2 cards; single-PDF download is a valid 2-page PDF (read back with pdf-lib); ZIP download is a ZIP with a PDF; Reset clears; `photo-heavy.pdf` thumbnail drawn (15,444 px); no overflow at 320/768/1280 px; dark theme toggle and label; 0 console/page errors.
+- Playwright second run (11 checks, all PASS): `file://` offline load, scanned thumbnail drawn (498 px), save row and support note hidden, no visible html links, 0 errors, 0 CSP violations; 65-page PDF gives 65 cards, exactly 60 thumbnail canvases, cap note shown, range still selects pages 62-65.
+- Not run: full repo gate, cross-browser (Firefox/WebKit), screen reader pass. The thumbnail canvas is a small white page on the card in both themes.
 
-## Features kept vs live (split side of PDFSplitterMergerStamper)
-- One PDF at a time: drop zone / file picker, Change PDF, Remove; file bar shows name, page count and size.
-- Page range box with the live parse rules (unicode dashes, spaces around "-", "1-3, 5, 8-10", repeats listed once, 1-based, errors for bad token / reversed / past end shown under the field, buttons disabled).
-- Page grid: one toggle button per page (number + check mark, `aria-pressed`); click toggles and rewrites the range box; Select all, Clear; hint shows "n of total pages selected".
-- Download Selected Pages (1 PDF): pdf-lib `copyPages` keeps original content, rotation and boxes; name `<base>_selected-pages.pdf`.
-- Download Each Page Separately (.ZIP): one single-page PDF per selected page, stored ZIP (fflate, level 0); name `<base>_pages.zip`, entries `<base>_page-<n>.pdf`.
-- Errors: not a PDF, empty, missing %PDF- header, password-protected (`EncryptedPDFError`), damaged, zero pages; busy line while working; success line with the file name.
-- Kept ids: `pdfInput`, `dropZone`, `dropTitle`, `dropHint`, `singleFileBar`, `singleFileName`, `singleFileInfo`, `changeSingleBtn`, `removeSingleBtn`, `splitEmpty`, `splitControls`, `rangeInput`, `rangeError`, `splitHint`, `splitGrid`, `selectAllBtn`, `clearSelectionBtn`, `splitPdfBtn`, `splitZipBtn`, `statusMessage`, `workspaceCard`.
-
-## Dropped / added vs live
-- Dropped: Merge, Reorder & Rotate and Stamp modes with their tabs (separate v2 tools; this page is Split PDF only); page thumbnails (pdf.js + worker, Apache-2.0, ~1.4 MB, not loaded — see `[DECISION]` 671); shared site header/footer, ads, service worker, offline manifest.
-- Added: 150 MB size cap checked before reading; page grid capped at 5000 buttons (larger PDFs use the range box); Escape clears the selection; Reset button clears the workspace; theme button (memory only); `[data-web-only]` hidden on `file://`.
-
-## Self-check (temp files outside the repo, deleted after)
-- `node --check` on all 3 inline scripts: OK.
-- Playwright Chromium, `file://`: 49/49 checks passed; 0 outside requests, 0 console errors, 0 CSP violations. Covers: initial state, 2 closed details, 1 H1, no sideways scroll at 320/768/1280, bad-file message, load sample-3page.pdf (3 cards, info line), range errors (past end, reversed, bad token, aria-invalid), "1-2, 2" -> 2 selected, card click -> 3 selected and range "1-3", PDF download (name, %PDF- header, status), ZIP download for pages 1 and 3 (name, PK header, status), Clear / Select all / Escape, theme toggle, Remove, Reset, 2-page load.
-- Output check (Python): one.pdf has 3 pages; two.zip entries `sample-3page_page-1.pdf` and `sample-3page_page-3.pdf` are 1-page PDFs with the original page text (PyMuPDF).
-- Not run: `scripts/build_and_stamp.py`, the gate, Firefox/Safari, contrast measurement, a 5000+ page PDF, a 150 MB file, an encrypted PDF.
-
-## Notes for review
-- `[IMPROVE]` `[SEC:file-load]` parses the PDF once to count pages and again inside `buildSelectedPdf` / `buildZipEntries`; the source bytes stay immutable and each job gets a fresh document. Memory use on very large PDFs was not measured.
-- P2 CSP is used as the brief states; the inlined engine is pure JS (no wasm, no worker, no media), so the extra P2 allowances are not used.
+## Residuals / notes for the reviewer
+- `_shared/pdf-render.js` was not edited (not owned by this build). Its raw-image branch still rejects multi-filter chains; the local `makeThumbDocView` works around it for this page only. A shared fix would remove the wrapper here and help merge-pdf/pdf-editor.
+- No text-line summary on cards (the previous build never had it); cards show picture + page number + check mark.
+- No owner decision needed.

@@ -1,46 +1,27 @@
-# pdf-editor build report (rank 9, live /file-and-text/pdf-editor/)
+# pdf-editor rebuild (Wave 2 item 7) — build report
 
-- Source size: 187,336 B raw / 49,761 B gzip (src file before minify); 3,081 lines.
-- Zones: Zone 1 Y (new receipt, PENDING_STAMP), Zone 2 Y (CSS + Markup markers, design B "Signs"), Zone 3 Y, Zone 4 Y.
-- Annotations: 29 unique `[SEC:]` anchors in the page, JSDoc header on every named function (112 declarations), MSG object for fixed messages, limits named at the top of Zone 3.
-- CSP profile: P0, exact meta line unchanged. Models: none. Includes `_shared/pdf-core.js` and `_shared/pdf-render.js` unchanged.
+- File: `src/pdf-editor.html` — 197,486 B raw source (was 195,892 B). Zones 1-4 present; 28 unique `[SEC:]` anchors; every function has a JSDoc header; one MSG object.
+- CSP meta unchanged: exact P0 (`connect-src 'none'`). P0-safe: no worker, wasm, storage or network API added.
 
-## Tag table (line numbers in src/pdf-editor.html)
-| Tag | Line |
-|---|---:|
-| [ASSUME] text box 0.6 em width / 1.2 em line height | 778 |
-| [SECURITY] op values and user text become PDF content-stream syntax | 971 |
-| [LIMIT] text 2,000 chars, stroke 1-24 pt, font 4-144 pt | 972 |
-| [LIMIT] session memory 1 GB per tab; 256 MB decode per source | 1390 |
-| [SECURITY] page list rows use createElement/textContent only | 1743 |
-| [LIMIT] overlay canvas 4096 px / 16 MP | 1926 |
-| [SECURITY] overlay drawing uses clamped numbers only | 1951 |
-| [PERF] preview canvas cap and cancelled render work | 2033 |
-| [SECURITY] colour swatches use fixed values only | 2135 |
-| [LIMIT] image file 25 MB, 100 MP, 16,384 px per side, preview <= 2048 px | 2405 |
-| [DECISION] approximate preview, Whiteout visual only, edits appended not flattened | 2501 |
-| [LIMIT] embedded image downscaled to 4096 px / 8 MP | 2514 |
-| [LIMIT] 200 pages, object and decoded-byte caps | 2702 |
-| [PERF] output PDF held in memory once, budget pauses per page | 2703 |
-| [TODO-REVIEW] | none |
+## What changed
+1. **Whiteout as a real page overlay — verified, already wired, now tested and reworded.** The export path (`[SEC:overlay-stream]` + `[SEC:export]`) appends a content stream to each page that draws `1 1 1 rg ... re f` for every whiteout. A fresh end-to-end test (below) confirms the white rect lands in the exported page content, covers the text in every rotation (0/90/180/270), and the exported PDF renders white there. On-page copy, tool hint, mini-hint and the `[DECISION]` note now say this plainly: saved as a real white overlay in the exported PDF; it does not erase the text underneath.
+2. **Preview uses HCRender's `notices` better.** `doRenderStage` now shows a persistent `#previewNotice` caption under the preview bar (new MSG string `previewSkipped`) when HCRender reports skipped content (image decode/budget, nested forms, long or damaged content), clears it on clean/blank pages, and keeps the short status line.
+3. **Preview colour matches export.** `drawOps` now resolves op colours through `pdfColor()` (same helper as export), so an invalid/missing colour previews black like the exported stream instead of inheriting the previous fill style.
+4. **Multi-line text overlay.** `#textEditor` is now a `<textarea rows="2">`; preview metrics and export already split `\r?\n` into lines. Tool hint and placeholder mention Enter for a new line.
+5. _shared/pdf-core.js and _shared/pdf-render.js were not edited (not owned here).
 
-## Changed vs the pilot
-- Receipt updated to the new Audit Receipt format with the Freebuff Builder+Annotator line.
-- Restyled to design B "Signs" (shared CSS, header with wave brand + All tools + theme button, colour band, `.controls`, `.keep`, `.prose`, footer panels). All original element ids, hooks, messages, limits and shortcuts kept.
-- Added `[SEC:theme]` (same behaviour: remembers for the visit, label shows next theme) and `[SEC:web-only]` (file:// hides web-only blocks and drops brand/category hrefs).
-- Added missing JSDoc headers, `[SEC:]` anchors, risk tags and the MSG object (fixed messages moved into it with the same wording).
-- Removed two unused pure helpers from the pilot (`pushHistory`, `duplicatePage`) as dead code; nothing called them.
+## Risk tags (key lines)
+- `[SECURITY]` `drawOps` (canvas preview, clamped numbers only / textContent), `buildOverlayStream` (only clamped numbers + WinAnsi-encoded strings written to PDF syntax).
+- `[LIMIT]` overlay canvas 4096 px / 16 MP; text 2,000 chars/box; 200 pages; 150 MB source; output 1 GB cap.
 
-## Features vs the live tool (as recorded by the pilot, unchanged)
-- 39 kept, 2 lost: the preview is approximate (not a pixel picture of the page) and edits are written into the PDF instead of as a flattened overlay. Whiteout is a visual cover only.
+## Checks run (Chromium 1.66, inlined temp copy outside the repo, `file://`)
+- `node --check` on the page script: OK.
+- `hc-scratch/pdf_editor_test.mjs`: 2-page text PDF -> whiteout, text, rect, ellipse, highlight, line, freehand, image placed via the real UI; export downloaded; output parsed with HCPdf: page 1 content has whiteout `re f`, the added text, stroke ops and `/HCIm1 Do`; HCRender render of the output is white where the whiteout covers the text; 0 console/page errors; no horizontal overflow at 320 px light, 768 px dark, 1280 px dark. 11/11 PASS.
+- `hc-scratch/pdf_editor_rotate_test.mjs`: black-page PDF rotated 0/90/180/270; whiteout dragged at a display rect; exported page renders white inside that rect and black outside. 8/8 PASS.
+- `hc-scratch/pdf_editor_notice_test.mjs`: broken DCT image page shows `#previewNotice` ("Preview note: ..."); clean page hides it; two-line text overlay exports both `(Line one) Tj` and `(Line two) Tj`. 5/5 PASS.
+- Trust-copy and footer markers from v2.0.0 kept (band trust, save row, drop-trust, boundary, fun-fact, support-note, signoff, ► summaries).
 
-## Self-check
-- CSP meta present and exact P0; zero network code; no innerHTML, no eval; no storage.
-- `node --check` on the inlined script passes; includes inline cleanly.
-- Temp Chromium smoke test over http (26 checks, all pass): loads with no page errors and only the page request; band colour; theme toggle; 320 px no sideways scroll; open a real PDF (status, page row, preview); place a text op and edit it; rotate + undo; download `helpercove-edited-my-test.pdf` (1101 B, valid %PDF, larger than input); extract-without-tick warning; Clear with confirm; Big 5 (0-byte, corrupt, emoji/`<script>` file name shown as text); file:// hides keep box and nav and drops brand href; no page errors.
-- Not verified: dist build / repo Playwright suite (parent runs them), Firefox/Safari, dark-mode contrast, merged PDF flow, image/signature placement, 200-page and memory-full refusals, real print/reader rendering of the exported PDF.
-
-## Decisions / improvements
-- [DECISION] AI/neural editing is out of scope for this no-AI tool; no model is loaded.
-- [IMPROVE] the approximate preview could one day cover shading and Type3 fonts; today it tells the user when features were skipped.
-- [TODO-REVIEW] none.
+## Left undone / limits
+- Preview is still approximate: shading, patterns, Type 3 fonts, soft masks, inline images and exotic colour spaces are skipped by the shared HCRender (on-page text says so).
+- Whiteout covers content in every viewer but the underlying text keeps existing in the file (stated on the page; true redaction needs a redaction tool).
+- Not run here: build/stamp/gate (main agent), Firefox/Safari, 768 px light / 320 px dark combos.

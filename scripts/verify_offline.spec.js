@@ -79,10 +79,8 @@ for (const file of files) {
   const isAI = ids.length > 0;
   const mbaseMatch = html.match(/"base":"([^"]+)"/);
   const modelBase = mbaseMatch ? mbaseMatch[1] : '';
-  const modelBaseAbs = modelBase ? new URL(modelBase, base).href : '';
-  const modelGlob = modelBase.startsWith('http')
-    ? '**/' + modelBase.replace(/^https?:\/\/[^/]+\//, '') + '**'
-    : '**/models/**';
+  const modelAbs = () => (modelBase ? new URL(modelBase, base).href : '');
+  const modelRoute = (url) => { const mb = modelAbs(); return mb ? url.href.startsWith(mb) : url.href.includes('/models/'); };
 
   test(`${file}: stamp present, CSP profile ok, requests limited, empty input graceful`, async ({ page }) => {
     expect(html).toMatch(/SHA-256 \(dist\):\s*[0-9a-f]{64}/);
@@ -96,7 +94,7 @@ for (const file of files) {
       const t = (await page.locator('#status-msg').textContent()) || '';
       expect(t).not.toMatch(/NaN|Infinity|undefined/);
     }
-    const outside = reqs.filter((u) => /^https?:/.test(u) && !u.startsWith(base) && !(isAI && modelBaseAbs && u.startsWith(new URL(modelBaseAbs).origin)));
+    const outside = reqs.filter((u) => /^https?:/.test(u) && !u.startsWith(base) && !(isAI && modelAbs() && u.startsWith(new URL(modelAbs()).origin)));
     expect(outside, 'requests leaving this site').toEqual([]);
     const own = reqs.filter((u) => u !== base + file && u.startsWith(base));
     if (!isAI) expect(own, 'no-AI tool must make no requests after load').toEqual([]);
@@ -141,7 +139,7 @@ for (const file of files) {
       await runTool(page);
     });
     test(`${file}: FALLBACK model file missing -> clear message, no-AI link works`, async ({ page }) => {
-      await page.route(modelGlob, (r) => r.fulfill({ status: 404, body: 'nf' }));
+      await page.route(modelRoute, (r) => r.fulfill({ status: 404, body: 'nf' }));
       await page.goto(base + file);
       await page.locator('#model-load-btn').click();
       await expect(page.locator('#status-msg')).toContainText(/no-AI version/);
@@ -149,7 +147,7 @@ for (const file of files) {
       expect(fs.existsSync(path.join(distDir, href))).toBe(true);
     });
     test(`${file}: TAMPER one flipped byte -> checksum rejects`, async ({ page }) => {
-      await page.route(modelGlob, async (r) => {
+      await page.route(modelRoute, async (r) => {
         const resp = await r.fetch(); const buf = Buffer.from(await resp.body());
         buf[0] = buf[0] ^ 0xff; r.fulfill({ response: resp, body: buf });
       });
@@ -165,8 +163,8 @@ for (const file of files) {
       await page.goto(base + file);
       await page.locator('#model-load-btn').click();
       await expect(page.locator('#status-msg')).toContainText('Model ready');
-      const own = reqs.filter((u) => (u.startsWith(base) || (modelBaseAbs && u.startsWith(new URL(modelBaseAbs).origin))) && u !== base + file);
-      for (const u of own) expect(u.startsWith(modelBaseAbs), u).toBe(true);
+      const own = reqs.filter((u) => (u.startsWith(base) || (modelAbs() && u.startsWith(new URL(modelAbs()).origin))) && u !== base + file);
+      for (const u of own) expect(u.startsWith(modelAbs()), u).toBe(true);
     });
   }
 }

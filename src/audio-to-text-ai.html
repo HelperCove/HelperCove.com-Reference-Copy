@@ -28,7 +28,7 @@ SHA-256 (dist):   PENDING_STAMP
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'self' https://pub-ff93746c8365409593329c96d0e110dc.r2.dev; worker-src blob:; media-src blob:;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'self' https://pub-5d3dfa4a6dfa419cbe8f46b3ed601a97.r2.dev; worker-src blob:; media-src blob:;">
   <meta name="hc-models" content="whisper-tiny-en-q8-v1">
   <meta name="hc-fallback" content="audio-to-text">
   <title>Audio to Text - Speech Recognition (Local AI) - HelperCove</title>
@@ -352,7 +352,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       const mBase = (MODEL_TABLE[MODEL_ID] && MODEL_TABLE[MODEL_ID].base) || ("models/" + MODEL_ID + "/");
       const absBase = new URL(mBase, location.href).href;
       const idPath = "/" + MODEL_ID + "/";
-      const rootBase = absBase.slice(0, absBase.length - idPath.length) + "/";
+      const rootBase = absBase.endsWith(idPath) ? absBase.slice(0, absBase.length - idPath.length) + "/" : absBase;
       const glue = [
         "",
         "const HC_MODEL_ID = " + JSON.stringify(MODEL_ID) + ";",
@@ -364,9 +364,8 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         "  try { u = new URL(String(url), 'https://local.invalid/'); } catch (e) { throw new Error('blocked request'); }",
         "  const mark = '/' + HC_MODEL_ID + '/';",
         "  const at = u.pathname.indexOf(mark);",
-        "  if (at < 0) throw new Error('blocked request');",
-        "  const name = u.pathname.slice(at + mark.length);",
-        "  if (!hcFiles || !Object.prototype.hasOwnProperty.call(hcFiles, name)) throw new Error('blocked request: ' + name);",
+        "  const name = at >= 0 ? u.pathname.slice(at + mark.length) : u.pathname.split('/').pop();",
+        "  if (!hcFiles || !name || !Object.prototype.hasOwnProperty.call(hcFiles, name)) throw new Error('blocked request: ' + name);",
         "  const bytes = new Uint8Array(hcFiles[name]);",
         "  const ct = name.endsWith('.wasm') ? 'application/wasm' : name.endsWith('.json') ? 'application/json' : 'application/octet-stream';",
         "  return new Response(bytes, { headers: { 'Content-Type': ct } });",

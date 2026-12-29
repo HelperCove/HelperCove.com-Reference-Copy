@@ -18,7 +18,7 @@ from html.parser import HTMLParser
 P0 = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
       "img-src 'self' data: blob:; font-src 'none'; connect-src 'none'")
 P1 = ("default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; "
-      "img-src 'self' data: blob:; font-src 'none'; connect-src 'self' https://pub-ff93746c8365409593329c96d0e110dc.r2.dev; worker-src blob:; media-src blob:")
+      "img-src 'self' data: blob:; font-src 'none'; connect-src 'self' https://pub-5d3dfa4a6dfa419cbe8f46b3ed601a97.r2.dev; worker-src blob:; media-src blob:")
 P2 = ("default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; "
       "img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; worker-src blob:; media-src blob:")
 OK_LICENCES = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "CC0-1.0", "CC-BY-4.0", "Unlicense", "MPL-2.0"}

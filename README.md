@@ -1,6 +1,6 @@
 # HelperCove.com — Reference Copy
 
-HelperCove is a free website with **122 tools that run fully in your browser**. This repository holds the annotated source, audit ledgers and review reports behind [helpercove.com](https://helpercove.com). Your files and inputs stay on your device: no uploads, no accounts, no ads, no trackers.
+HelperCove is a free website with **122 tools that run fully in your browser**. This repository holds the annotated source, audit ledgers and review reports behind [helpercove.com](https://helpercove.com). Your files and inputs stay on your device: no uploads, no accounts, no ads, no trackers. No tool or main page shows sponsor content.
 
 [![Tools](https://img.shields.io/badge/tools-122%20published-brightgreen)](https://helpercove.com/status.html) [![Gate](https://img.shields.io/badge/gate-284%2F284%20passed-brightgreen)](#build-and-test) [![Licence](https://img.shields.io/badge/licence-AGPL--3.0-blue)](LICENSE)
 
@@ -27,8 +27,8 @@ Each tool page shows what the tool does, the input area, and a "Download this to
 ## What HelperCove is
 
 - **Local:** every tool runs in your browser. Nothing is uploaded. Files stay on your device.
-- **Private:** no ads, no accounts, no trackers, no analytics. Each page has a strict Content Security Policy (CSP). 120 of the 122 pages block all network connections (`connect-src 'none'`). The 2 AI tools load one small model from this site or HelperCove's own model host, and each has a no-AI twin that blocks the network.
-- **Free:** no paywalls, no sign-up, no limits on free use. Donations only.
+- **Private:** no ads, no accounts, no trackers, no analytics. No tool, the home page or any other main page shows ads or sponsor content. Sponsor logos appear only at the end of the About page and on a separate Sponsors page. Each page has a strict Content Security Policy (CSP). 120 of the 122 pages block all network connections (`connect-src 'none'`). The 2 AI tools load one small model from this site or HelperCove's own model host, and each has a no-AI twin that blocks the network.
+- **Free:** no paywalls, no sign-up, no limits on free use. Funded by donations and a small number of sponsors.
 - **Open to check:** each tool has an annotated source file, a clean stamped download, and an append-only audit ledger. Every page is reviewed by models that did not build it, then signed off.
 
 Three security profiles:
@@ -91,7 +91,7 @@ Every page must build, pass `--verify`, and open from `file://` with the network
 
 ## Funding
 
-HelperCove is funded by donations only. No paid sponsors, no affiliate links, no ads.
+HelperCove is funded by donations and by a small number of sponsors. There are no ads anywhere, and there are no affiliate links. Sponsor logos appear only at the end of the About page and on a separate Sponsors page. They never appear on a tool or in the main areas of the site. Sponsors have no say over the tools, results or content.
 
 - Ko-fi: <https://ko-fi.com/helpercove>
 - GitHub Sponsors: <https://github.com/sponsors/HelperCove>

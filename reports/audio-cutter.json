@@ -1,0 +1,191 @@
+{
+  "slug": "audio-cutter",
+  "name": "Audio Cutter / Trimmer",
+  "version": "v2.0.0",
+  "csp_profile": "P2",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-28",
+      "report": "reports/review/audio-cutter-build.md",
+      "verdict": "DRAFT"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-28",
+      "report": "reports/review/audio-cutter-lead.md",
+      "verdict": "FIXED 2"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-28",
+      "report": "reports/review/audio-cutter-security.md",
+      "verdict": "CLEAN"
+    },
+    "qa": {
+      "model": "Codex (QA fallback; Antigravity quota)",
+      "date": "2026-12-28",
+      "report": "reports/review/audio-cutter-qa.md",
+      "verdict": "CLEAN"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2026-12-28",
+      "report": "reports/review/batch-27-pr.md",
+      "verdict": "n/a"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-28",
+      "report": "audit/audio-cutter/AUDIT.md",
+      "verdict": "PASS"
+    }
+  },
+  "findings": {
+    "total": 5,
+    "fixed": 1,
+    "accepted": 4,
+    "fix_rounds": 3
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "PASS",
+  "sha256_dist": "0153315ef44e15d9a52a16bb9185e2f2c0880c88024c5b0139846148334e7904",
+  "final_signoff": "PASS",
+  "batch": "batch-27",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 2",
+    "3_lead_fix": "OK (FIXED 2)",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "CLEAN QA recheck round 1; S2-1 Accepted (owner decision 2026-12-28); fixer round 3 complete",
+    "7_recheck": "CLEAN security round 4; S2-1 Accepted; S2-2 Fixed",
+    "8_pr": "n/a (no PR review; PR #23 open, CI passed)",
+    "9_final": "PASS (pass 15)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:file-load]+1170-1174",
+      "change": "Added MAX_SOURCE_SAMPLES budget (2 h stereo 44.1 kHz) over all held buffers and MSG.tooMuchAudio",
+      "verified_by": "Code read only; not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:playback]+1692-1712",
+      "change": "Added preview.rendering guard and stale-render discard by token in startPreview",
+      "verified_by": "Code read only; not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:file-load]+1155-1169",
+      "change": "None: decode-before-reject is inherent; bounded by 100 MB limit and the S2-1 budget",
+      "verified_by": "Code read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:file-load]+1149",
+      "change": "None: sequential queue keeps the clip limit safe",
+      "verified_by": "Code read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "build report tag table",
+      "change": "None: table lacks the 19 [SEC:] anchors; builder report not edited",
+      "verified_by": "Grep `\\[SEC:`",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "6",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:file-load]+1168-1172",
+      "change": "Verified MAX_SOURCE_SAMPLES budget across all held clip buffers and MSG.tooMuchAudio",
+      "verified_by": "Antigravity (Gemini) code read + browser QA",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:playback]+1692-1712",
+      "change": "Verified preview.rendering guard and stale-token discard with rapid Preview clicks + Stop",
+      "verified_by": "Antigravity (Gemini) headless Chromium",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:file-load]+1155-1169",
+      "change": "Confirmed Accepted: decode-before-reject inherent; bounded by 100 MB limit and S2-1 budget",
+      "verified_by": "Antigravity (Gemini) review",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "9",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:file-load]+1149",
+      "change": "Confirmed Accepted: sequential queue keeps 10-clip limit safe",
+      "verified_by": "Antigravity (Gemini) review",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "10",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "build report tag table",
+      "change": "Confirmed Accepted: builder report not edited; 19 [SEC:] anchors present in source",
+      "verified_by": "Antigravity (Gemini) review",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "23",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:constants]+369-393; [SEC:file-load]+1077-1184",
+      "change": "Accepted (owner decision 2026-12-28): full PCM allocation precedes duration/channel inspection; transient oversized or multichannel compressed-file decode memory spike remains. Verified round 3 acceptance and Fix #21; 100 MB, 10 clips, 3600 s/file, 7200 s/output, post-decode retained-source sample budget and sequential queue remain. Follow-up: browser decode-size preflight API or trusted container header length check.",
+      "verified_by": "Codex (QA fallback; Antigravity quota) targeted static acceptance/guard review; no browser run",
+      "round": 1,
+      "status": "Accepted"
+    }
+  ]
+}

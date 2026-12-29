@@ -1,0 +1,202 @@
+{
+  "slug": "body-fat-calculator",
+  "name": "Body Fat Calculator",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-26",
+      "report": "reports/review/body-fat-calculator-build.md",
+      "verdict": "DRAFT"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-26",
+      "report": "reports/review/body-fat-calculator-lead.md",
+      "verdict": "FIXED 3"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-26",
+      "report": "reports/review/body-fat-calculator-security.md",
+      "verdict": "FAIL 3"
+    },
+    "qa": {
+      "model": "Antigravity (Gemini)",
+      "date": "2026-12-26",
+      "report": "reports/review/body-fat-calculator-qa.md",
+      "verdict": "CLEAN"
+    },
+    "pr_reviewer": {
+      "model": "GitHub Copilot (skipped by owner)",
+      "date": "2026-12-26",
+      "report": "reports/review/batch-09-pr.md",
+      "verdict": "n/a"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-26",
+      "report": "audit/body-fat-calculator/AUDIT.md",
+      "verdict": "PASS"
+    }
+  },
+  "findings": {
+    "total": 6,
+    "fixed": 3,
+    "accepted": 3,
+    "fix_rounds": 2
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "04db96876da647fde79f3f241e4369b43d0272530b4fcf981ab92e3b4e62aff8",
+  "final_signoff": "PASS",
+  "batch": "batch-09",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 3",
+    "3_lead_fix": "OK (FIXED 3)",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "OK FIXED 1 (S2-3)",
+    "7_recheck": "CLEAN (round 2)",
+    "8_pr": "n/a (owner skip: Copilot review not available for this account; PR #4 open, CI passed)",
+    "9_final": "PASS (pass 9)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:parse-number] 404-411",
+      "change": "Added MAX_INPUT_LEN (24) cap before any regex; replaced pattern with linear ^\\+?(?:\\d+(?:\\.\\d*)?|\\.\\d+)$",
+      "verified_by": "Code read; not run (Step 5 QA)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:format] 477; [SEC:compute-model] 612-620",
+      "change": "round1 returns NaN for non-finite and skips x10 at >= ROUND_SAFE_MAX (1e15); compute() re-checks all four rounded values and returns errOutOfRange",
+      "verified_by": "Code read; not run (Step 5 QA)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:read-form] 799-807",
+      "change": "ft (1-8, whole) and in (0-11) each checked before combining; bad part gives NaN so the height error shows",
+      "verified_by": "Code read; not run (Step 5 QA)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:convert] 465",
+      "change": "none: kgToLb kept for parity with live engine",
+      "verified_by": "Reason recorded",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:compute-model] 611",
+      "change": "none: lean mass in user's unit is correct and labeled",
+      "verified_by": "Code read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "6",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:compute-model] 578",
+      "change": "none: imperial no cap matches live; finite guard covers it",
+      "verified_by": "Code read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:parse-number] 404-411",
+      "change": "Re-verified: 16k digits + 'a' rejected in ~24 ms with weight error",
+      "verified_by": "Playwright Chromium (Step 5 QA)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:format] 477; [SEC:compute-model] 612-620",
+      "change": "Re-verified: 1e308 rejected; 24-digit weight stays finite with no Infinity/NaN",
+      "verified_by": "Playwright Chromium (Step 5 QA)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "9",
+      "step": 5,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:read-form] 799-807",
+      "change": "Re-verified: ft=5/in=24 and ft=5.5 rejected with height error and aria-invalid",
+      "verified_by": "Playwright Chromium (Step 5 QA)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "10",
+      "step": 5,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:convert] 465",
+      "change": "Agreed: kgToLb kept for parity with live engine",
+      "verified_by": "Antigravity (Gemini) (Step 5 QA)",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "11",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:compute-model] 611",
+      "change": "Agreed: lean mass in user's unit is correct and labeled",
+      "verified_by": "Antigravity (Gemini) (Step 5 QA)",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "12",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:compute-model] 578",
+      "change": "Agreed: imperial no cap matches live; finite guard covers extremes",
+      "verified_by": "Antigravity (Gemini) (Step 5 QA)",
+      "round": 1,
+      "status": "Accepted"
+    }
+  ]
+}

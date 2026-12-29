@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HelperCoveToolAuditReceipt",
+  "type": "object",
+  "required": ["slug", "name", "version", "csp_profile", "models_used", "signers", "findings", "big_5_tests", "fallback_tests", "sha256_dist", "final_signoff", "batch", "steps", "fix_log"],
+  "properties": {
+    "slug": { "type": "string" },
+    "name": { "type": "string" },
+    "version": { "type": "string" },
+    "csp_profile": { "enum": ["P0", "P1", "P2"] },
+    "models_used": { "type": "array", "items": { "type": "string" }, "description": "registry ids; empty for P0" },
+    "signers": {
+      "type": "object",
+      "required": ["builder_annotator", "lead", "security", "qa"],
+      "description": "pr_reviewer and final are filled at Steps 8 and 9, so the Step 5 QA draft validates with final_signoff PENDING. When final_signoff is PASS or FAIL both pr_reviewer and final are required (see allOf).",
+      "properties": {
+        "builder_annotator": { "$ref": "#/$defs/sig" },
+        "lead": { "$ref": "#/$defs/sig" },
+        "security": { "$ref": "#/$defs/sig" },
+        "qa": { "$ref": "#/$defs/sig" },
+        "pr_reviewer": { "$ref": "#/$defs/sig" },
+        "final": { "$ref": "#/$defs/sig" }
+      }
+    },
+    "findings": {
+      "type": "object",
+      "required": ["total", "fixed", "accepted", "fix_rounds"],
+      "properties": { "total": { "type": "integer" }, "fixed": { "type": "integer" }, "accepted": { "type": "integer" }, "fix_rounds": { "type": "integer" } }
+    },
+    "big_5_tests": { "enum": ["PASS", "FAIL", "PENDING", "n/a"] },
+    "fallback_tests": { "enum": ["PASS", "FAIL", "PENDING", "n/a"] },
+    "sha256_dist": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "final_signoff": { "enum": ["PASS", "FAIL", "PENDING"] },
+    "batch": { "type": "string", "description": "batch id, e.g. batch-01 (from the ledger Batch line)" },
+    "steps": {
+      "type": "object",
+      "description": "one status per batch step, copied from the ledger Steps line: pending, OK, n/a, CLEAN, FAIL n, or PASS (9_final only), optionally followed by a note",
+      "required": ["1_build", "2_security", "3_lead_fix", "4_gate", "5_qa", "6_fix", "7_recheck", "8_pr", "9_final", "10_close"],
+      "properties": {
+        "1_build": { "$ref": "#/$defs/mark" }, "2_security": { "$ref": "#/$defs/mark" }, "3_lead_fix": { "$ref": "#/$defs/mark" }, "4_gate": { "$ref": "#/$defs/mark" }, "5_qa": { "$ref": "#/$defs/mark" }, "6_fix": { "$ref": "#/$defs/mark" }, "7_recheck": { "$ref": "#/$defs/mark" }, "8_pr": { "$ref": "#/$defs/mark" }, "9_final": { "$ref": "#/$defs/markFinal" }, "10_close": { "$ref": "#/$defs/mark" }
+      }
+    },
+    "fix_log": {
+      "type": "array",
+      "description": "one entry per Fix Log row, copied from the ledger (a recheck adds a new row for the same finding_id; the last one is current)",
+      "items": {
+        "type": "object",
+        "required": ["fix_id", "step", "finding_id", "severity", "where", "change", "verified_by", "round", "status"],
+        "properties": {
+          "fix_id": { "type": "string", "minLength": 1 },
+          "step": { "anyOf": [{ "type": "integer" }, { "const": "pre" }], "description": "batch step number, or 'pre' for a fix from an earlier review before the ledger existed" },
+          "finding_id": { "type": "string", "minLength": 1 },
+          "severity": { "enum": ["High", "Med", "Low"] },
+          "where": { "type": "string", "minLength": 1 },
+          "change": { "type": "string", "minLength": 1, "description": "what changed; for Accepted, the reason" },
+          "verified_by": { "type": "string", "minLength": 1 },
+          "round": { "anyOf": [{ "type": "integer" }, { "const": "pre" }], "description": "fix round number, or 'pre' for a pre-batch row" },
+          "status": { "enum": ["Fixed", "Accepted", "Reopened"] }
+        }
+      }
+    },
+    "improve_list": { "type": "array", "items": { "type": "string" }, "description": "[IMPROVE] ideas from the final peer review, for owner choice" }
+  },
+  "allOf": [
+    {
+      "if": { "type": "object", "required": ["final_signoff"], "properties": { "final_signoff": { "enum": ["PASS", "FAIL"] } } },
+      "then": { "type": "object", "required": ["signers"], "properties": { "signers": { "type": "object", "required": ["pr_reviewer", "final"] } } }
+    }
+  ],
+  "$defs": {
+    "sig": {
+      "type": "object",
+      "required": ["model", "date", "report"],
+      "properties": { "model": { "type": "string", "minLength": 1 }, "date": { "type": "string", "format": "date" }, "report": { "type": "string", "minLength": 1 }, "verdict": { "type": "string" } }
+    },
+    "mark": {
+      "type": "string",
+      "description": "Steps 1-8 and 10: PASS is not allowed (Step 9 only)",
+      "pattern": "^(pending|OK|n/a|CLEAN|FAIL [0-9]+)( .*)?$"
+    },
+    "markFinal": {
+      "type": "string",
+      "description": "Step 9 only: may also be PASS",
+      "pattern": "^(pending|OK|n/a|CLEAN|PASS|FAIL [0-9]+)( .*)?$"
+    }
+  }
+}

@@ -1,0 +1,423 @@
+{
+  "slug": "word-to-pdf",
+  "name": "Word to PDF Converter",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff Desktop (Claude)",
+      "date": "2026-12-24",
+      "report": "reports/review/word-to-pdf-build.md"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-26",
+      "report": "reports/review/word-to-pdf-lead.md"
+    },
+    "security": {
+      "model": "Antigravity (Gemini)",
+      "date": "2026-12-26",
+      "report": "reports/review/word-to-pdf-security.md"
+    },
+    "qa": {
+      "model": "Codex",
+      "date": "2026-12-26",
+      "report": "reports/review/word-to-pdf-qa.md",
+      "verdict": "CLEAN (Step 6 recheck round 2; Q5-1/Q5-2 verified; router browser runtime rows closed)"
+    },
+    "pr_reviewer": {
+      "model": "GitHub Copilot (skipped by owner)",
+      "date": "2026-12-26",
+      "report": "reports/review/batch-02-pr.md",
+      "verdict": "n/a"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-26",
+      "report": "audit/word-to-pdf/AUDIT.md",
+      "verdict": "PASS"
+    }
+  },
+  "findings": {
+    "total": 11,
+    "fixed": 7,
+    "accepted": 4,
+    "fix_rounds": 2,
+    "reopened": 0
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "4a8aaf92bb179fc6f8153ab187bfea20c71db31b8c95423a35e9faabad2e1abe",
+  "final_signoff": "PASS",
+  "batch": "batch-02",
+  "steps": {
+    "1_build": "OK (backfilled from build report; not re-run)",
+    "2_security": "FAIL 4",
+    "3_lead_fix": "OK (FIXED 5; static, not run; 3 Accepted)",
+    "4_gate": "OK (current rebuilt dist; logged 49 tests, exit 0; router browser QA verified)",
+    "5_qa": "FAIL 2",
+    "6_fix": "CLEAN (FIXED 2; TESTER recheck round 2; Q5-1/Q5-2 verified in current dist)",
+    "7_recheck": "CLEAN (Security r2 CLEAN; router runtime QA closes request, Big 5, theme/keyboard/overflow and saved-copy gaps)",
+    "8_pr": "n/a (owner skip: Copilot review not available for this account; PR #2 open, CI passed)",
+    "9_final": "PASS (Pass #12)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "F1",
+      "step": "pre",
+      "finding_id": "R3",
+      "severity": "Med",
+      "where": "`[SEC:style-kind]` / `[SEC:parse-paragraph]`",
+      "change": "numbering inherited from the style chain (`basedOn`, loop guard); the paragraph's own `numPr` wins",
+      "verified_by": "`todo/top10-fixes.md` tick + gate; Step 5 QA recheck pending",
+      "round": "pre",
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F2",
+      "step": "pre",
+      "finding_id": "R7",
+      "severity": "Low",
+      "where": "`[SEC:parse-table]` / `[SEC:layout-table]`",
+      "change": "horizontal merge (`gridSpan`) spanned in preview and PDF; Simplified notice updated",
+      "verified_by": "`todo/top10-fixes.md` tick + gate; Step 5 QA recheck pending",
+      "round": "pre",
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F3",
+      "step": 3,
+      "finding_id": "S2-1 / L3-2",
+      "severity": "High",
+      "where": "`[SEC:parse-docx-files-gen]` L642-735",
+      "change": "`rels`, `numbering`, `abstracts`, `levels`, `styles`, `counters`, `simplified` use `Object.create(null)`",
+      "verified_by": "re-read of edited block; not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F4",
+      "step": 3,
+      "finding_id": "S2-2 / L3-1",
+      "severity": "High",
+      "where": "`[SEC:parse-table]`, `[SEC:count-unit]`, `[SEC:layout-table]`",
+      "change": "rows and cells count against the 20,000 limit; 64-column cap; text width and image scale clamped to >= 1 pt",
+      "verified_by": "re-read of edited blocks; not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F5",
+      "step": 3,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "`[SEC:walk]`",
+      "change": "own sdt nesting guard (max 8) so `depth` still means table depth",
+      "verified_by": "re-read; not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F6",
+      "step": 3,
+      "finding_id": "L3-3, L3-4",
+      "severity": "Low",
+      "where": "`[SEC:walk]`, `[SEC:new-page]`",
+      "change": "JSDoc EDGE notes made true",
+      "verified_by": "re-read",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F7",
+      "step": 3,
+      "finding_id": "S2-4",
+      "severity": "Low",
+      "where": "`[SEC:wrap-runs]`",
+      "change": "one paragraph is bounded by the 16 MB part cap and the page limit; no change",
+      "verified_by": "reasoning only",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "F8",
+      "step": 3,
+      "finding_id": "L3-5",
+      "severity": "Low",
+      "where": "`[SEC:layout-table]`",
+      "change": "row taller than a page draws past the margin; rare, no small safe change",
+      "verified_by": "reasoning only",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "F9",
+      "step": 3,
+      "finding_id": "L3-6",
+      "severity": "Med",
+      "where": "ledger F1/F2 vs source",
+      "change": "`basedOn` numbering and `gridSpan` spanning are not in `src/word-to-pdf.html`; not re-added (feature work). Step 5 QA to check; F1/F2 count as UNVERIFIED",
+      "verified_by": "Grep `basedOn` / `gridSpan`",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "F10",
+      "step": 5,
+      "finding_id": "S2-1 / L3-2",
+      "severity": "High",
+      "where": "[SEC:parse-docx-files-gen] L642-735",
+      "change": "Null-prototype maps confirmed; __proto__ and constructor numbering produce independent 1. markers without prototype writes",
+      "verified_by": "Codex: production parser with fixture DOM; browser XML parsing not tested",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F11",
+      "step": 5,
+      "finding_id": "S2-2 / L3-1",
+      "severity": "High",
+      "where": "[SEC:count-unit] L853; [SEC:parse-table] L988; [SEC:layout-table] L1463",
+      "change": "65 columns, 20001 rows and >20000 cells reject; 64-column image layout keeps widths positive",
+      "verified_by": "Codex: targeted Node parser/layout checks; browser integration unverified",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F12",
+      "step": 5,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:walk] L1040-1073",
+      "change": "100 nested sdt controls do not overflow; outer paragraph retained, over-depth content skipped",
+      "verified_by": "Codex: production parser with fixture DOM",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F13",
+      "step": 5,
+      "finding_id": "L3-3, L3-4",
+      "severity": "Low",
+      "where": "[SEC:walk] L1040; [SEC:new-page] L1240",
+      "change": "Corrected JSDoc agrees with guards; reduced page-cap probe throws toomanypages",
+      "verified_by": "Codex: source read and targeted Node guard checks",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F14",
+      "step": 5,
+      "finding_id": "S2-4 / Q5-1",
+      "severity": "Med",
+      "where": "[SEC:wrap-runs] L1283-1395",
+      "change": "Reopen acceptance: 2 MB / 400000-word paragraph exceeds 1000 ms VM deadline before first yield; XML/page caps do not bound synchronous wrap work",
+      "verified_by": "Codex: bounded production layout generator probe; no browser timing claimed",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "F15",
+      "step": 5,
+      "finding_id": "L3-5",
+      "severity": "Low",
+      "where": "[SEC:layout-table] L1463-1551",
+      "change": "Accept tall-row clipping as a complex-layout limitation; row splitting requires a wider change than this safety fix pass",
+      "verified_by": "Codex: source ensure(rowH) and row draw inspection; documented layout limits",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "F16",
+      "step": 5,
+      "finding_id": "L3-6",
+      "severity": "Med",
+      "where": "[SEC:style-kind] L699; [SEC:parse-paragraph] L863; [SEC:parse-table] L988",
+      "change": "Accept scoped feature deferral only; basedOn numbering and gridSpan layout are absent; F1/F2 remain UNVERIFIED and superseding rows reopen their historical claims",
+      "verified_by": "Codex: fixture-DOM feature probes plus source inspection",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "F17",
+      "step": 5,
+      "finding_id": "R3",
+      "severity": "Med",
+      "where": "[SEC:style-kind] L699; [SEC:parse-paragraph] L863",
+      "change": "F1 historical Fixed claim UNVERIFIED: inherited style numbering probe has no marker; restoration deferred under L3-6",
+      "verified_by": "Codex: production parser with fixture styles/numbering DOM",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "F18",
+      "step": 5,
+      "finding_id": "R7",
+      "severity": "Low",
+      "where": "[SEC:parse-table] L988; [SEC:layout-table] L1463",
+      "change": "F2 historical Fixed claim UNVERIFIED: gridSpan=2 produces equal-width cells; restoration deferred under L3-6 and merged-cell limits",
+      "verified_by": "Codex: fixture-DOM parser plus production layout probe",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "F19",
+      "step": 5,
+      "finding_id": "Q5-2",
+      "severity": "Med",
+      "where": "Zone 2 footer L358-369 (no SEC anchor)",
+      "change": "New QA finding: add required page ledger link; currently absent from footer",
+      "verified_by": "Codex: complete source footer inspection",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "F20",
+      "step": 7,
+      "finding_id": "S2-1 / L3-2",
+      "severity": "High",
+      "where": "`[SEC:parse-docx-files-gen]` L632-737",
+      "change": "Verified `Object.create(null)` maps on `simplified`, `rels`, `numbering`, `abstracts`, `levels`, `styles`, `counters`; `__proto__`/`constructor` cannot pollute `Object.prototype` or `Object`",
+      "verified_by": "Antigravity (Gemini): static recheck of fixed blocks",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F21",
+      "step": 7,
+      "finding_id": "S2-2 / L3-1",
+      "severity": "High",
+      "where": "`[SEC:constants]` L387; `[SEC:count-unit]` L853; `[SEC:parse-table]` L1013-1016; `[SEC:layout-table]` L1492, L1515",
+      "change": "Verified `MAX_TABLE_COLS = 64`, per-row/cell `countUnit()` against `MAX_DOCX_BLOCKS`, and `Math.max(1, ...)` clamps for text width and image scale",
+      "verified_by": "Antigravity (Gemini): static recheck of fixed blocks",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F22",
+      "step": 7,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "`[SEC:walk]` L1039-1064",
+      "change": "Verified independent `sdtLevel < 8` guard with `try/finally` decrement preserving table `depth` and updated JSDoc",
+      "verified_by": "Antigravity (Gemini): static recheck of fixed blocks",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F23",
+      "step": 7,
+      "finding_id": "S2-4 / Q5-1",
+      "severity": "Med",
+      "where": "`[SEC:wrap-runs]` L1283-1395",
+      "change": "Confirmed unfixed: Step 3 accepted without edit and Step 5 QA (F14) disproved premise (2 MB paragraph exceeds 1000 ms before first yield); still needs a synchronous line/work bound",
+      "verified_by": "Antigravity (Gemini): static recheck of `[SEC:wrap-runs]`",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "F24",
+      "step": 6,
+      "finding_id": "S2-4 / Q5-1",
+      "severity": "Med",
+      "where": "`[SEC:constants]` L387; `[SEC:wrap-runs]` L1285-1400 (`addWord`)",
+      "change": "new `MAX_WRAP_WORK = 150000`; each `wrapRuns` call counts words and per-character splits and throws `toobig` past the cap, so one huge paragraph fails fast (handled by the existing `toobig` message path); JSDoc EDGE/WHY and `[LIMIT]` note updated",
+      "verified_by": "re-read of edited blocks; not run",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F25",
+      "step": 6,
+      "finding_id": "Q5-2",
+      "severity": "Med",
+      "where": "Zone 2 footer L358-360",
+      "change": "added `<p data-web-only>` \"View Audit Ledger\" link to `audit/word-to-pdf/AUDIT.md` before the two closed panels (same form as `pdf-to-word`)",
+      "verified_by": "re-read; not run",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F26",
+      "step": 7,
+      "finding_id": "S2-4 / Q5-1",
+      "severity": "Med",
+      "where": "`[SEC:constants]` L389; `[SEC:wrap-runs]` L1295, L1337, L1350",
+      "change": "Verified `MAX_WRAP_WORK = 150000` caps words and char-splits per paragraph and throws `toobig` cleanly (Node V8 probes: 2 MB/400k words ~617 ms, 2M unbroken chars ~452 ms, 15 MB ~2.9 s, normal 5k words OK); Step 6 footer ledger link (`Q5-2`, L359) also checked for `data-web-only` and `rel=\"noopener noreferrer\"`",
+      "verified_by": "Antigravity (Gemini): diff inspection + Node layout probe",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F27",
+      "step": 6,
+      "finding_id": "S2-4 / Q5-1",
+      "severity": "Med",
+      "where": "[SEC:constants] L389; [SEC:wrap-runs] L1285-1403",
+      "change": "Verified MAX_WRAP_WORK=150000 word/character budget: oversized words and paragraphs throw toobig; exact word/character boundaries, cumulative runs, independent paragraphs and normal 5000-word layout behave correctly; message preserved",
+      "verified_by": "Codex: 10 production-core/message Node checks; 2 MB and 2M-char probes ~3.15/3.49 s; browser responsiveness unverified",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F28",
+      "step": 6,
+      "finding_id": "Q5-2",
+      "severity": "Med",
+      "where": "Zone 2 footer L358-360; [SEC:web-only] L2966",
+      "change": "Verified canonical GitHub page-ledger URL, noopener noreferrer, data-web-only wrapper and two closed panels; production hideWebOnly keeps wrapper on https and hides it on file using DOM stubs",
+      "verified_by": "Codex: footer inspection and 4 metadata/visibility checks; no external link request or browser rendering",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F29",
+      "step": 6,
+      "finding_id": "S2-4 / Q5-1",
+      "severity": "Med",
+      "where": "[SEC:constants] L389; [SEC:wrap-runs] L1285-1403",
+      "change": "Reverified MAX_WRAP_WORK=150000 in current source and rebuilt dist; 2 MB/400k words and 2M-character word return toobig, normal 5000 words succeed; router normal DOCX converts and downloads 858-byte PDF",
+      "verified_by": "Codex Node production-core probes (~3064/3457 ms; normal ~70 ms), source/dist block match and router browser supplement for normal conversion",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F30",
+      "step": 6,
+      "finding_id": "Q5-2",
+      "severity": "Med",
+      "where": "Zone 2 footer L358-360; [SEC:web-only] L2966",
+      "change": "Reverified canonical ledger link and web-only wrapper in rebuilt dist; router saved copy hides all 3 web-only elements; theme, skip-link focus, 320/768/1280 overflow and runtime request/input/download gaps closed by supplied page evidence",
+      "verified_by": "Codex fixed-block inspection and hash match; reports/review/batch-02-browser-qa.txt word-to-pdf 16 records (also in gate)",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F31",
+      "step": 9,
+      "finding_id": "R3",
+      "severity": "Med",
+      "where": "[SEC:style-kind] L699; [SEC:parse-paragraph] L863",
+      "change": "No code change. Accepted under L3-6 (F9, F16): numbering inherited through basedOn styles is not in source. Restoring it is feature work outside this safety batch. The historical F1 Fixed claim is withdrawn. A list numbered only through its style prints without markers. Revisit in a feature batch",
+      "verified_by": "Step 9 disposition by Claude Opus; based on Codex F16/F17 fixture probes and the L3-6 acceptance by Claude Sonnet (F9)",
+      "round": 2,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "F32",
+      "step": 9,
+      "finding_id": "R7",
+      "severity": "Low",
+      "where": "[SEC:parse-table] L988; [SEC:layout-table] L1463",
+      "change": "No code change. Accepted under L3-6 (F9, F16): gridSpan cells are laid out at equal width, and the page shows a 'merged cells' simplified notice (L1021-1023). The historical F2 Fixed claim is withdrawn",
+      "verified_by": "Step 9 disposition by Claude Opus; based on Codex F16/F18 fixture probes and a source read of the notice",
+      "round": 2,
+      "status": "Accepted"
+    }
+  ],
+  "improve_list": [
+    "word-to-pdf: restore list numbering inherited through basedOn styles (with a visited-set loop guard) and gridSpan column widths in a feature batch; until then, a style-numbered list loses its markers without any notice (R3/R7, F31/F32)"
+  ]
+}

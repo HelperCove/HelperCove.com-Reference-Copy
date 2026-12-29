@@ -1,0 +1,1221 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Body Fat Calculator
+Tool Slug:        body-fat-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   US Navy circumference method (Hodgdon & Beckett, 1984); BMI-based estimate (Deurenberg et al., 1991); ACE general body-fat chart; NIST SP 811 unit factors
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff (Step 1 BUILDER / SELF_SMOKE)  2026-12-26  reports/review/body-fat-calculator-build.md
+  Lead:      pending  2026-12-26  pending
+  Security:  pending  2026-12-26  pending
+  QA:        pending  2026-12-26  pending
+  Fix rounds: 0    Final sign-off: pending 2026-12-26
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Body Fat Calculator - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    fieldset{border:0;padding:0;margin:0 0 12px;min-width:0}
+    legend{font-weight:700;padding:0;margin-bottom:.25rem}
+    .radios{display:flex;flex-wrap:wrap;gap:8px}
+    .radios label{display:inline-flex;align-items:center;gap:.45rem;border:var(--bw) solid var(--line);border-radius:28px;padding:.35rem .85rem;margin:0;font-weight:600;min-height:44px;cursor:pointer}
+    .radios label:has(input:checked){background:var(--ink);color:var(--bg)}
+    .radios label:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+    .err{color:var(--err);font-weight:700;font-size:.92rem;margin:.25rem 0 0;min-height:0}
+    .err:empty{display:none}
+    .hint{color:var(--muted);font-size:.9rem;margin:.35rem 0 0}
+    .half{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}
+    .half>*{min-width:0}
+    @media(max-width:420px){.half{grid-template-columns:minmax(0,1fr)}}
+    .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+    .unit{position:relative}
+    .unit input{padding-right:2.2rem}
+    .unit span{position:absolute;right:.55rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.9rem;pointer-events:none}
+    .block{margin-bottom:12px}
+    .results{border:3px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-top:20px;background:var(--bg)}
+    .results h2{font-size:1.15rem;margin-bottom:.4rem}
+    .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 14px;padding-block:6px;border-bottom:1px solid var(--line)}
+    .row:last-of-type{border-bottom:0}
+    .row .lab{display:block;margin:0;font-weight:600}
+    .val{font:800 1.15rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+    .row.big .val{font-size:2rem;line-height:1.1}
+    .chip{display:inline-block;border:var(--bw) solid var(--line);border-radius:28px;padding:.1rem .7rem;font-weight:700}
+    .chip:empty{display:none}
+    .notes{margin:8px 0 0;padding-left:1.2rem;color:var(--warn);font-weight:600}
+    .notes:empty{display:none}
+    .disclaimer{margin:12px 0 0;font-size:.9rem;color:var(--muted)}
+    .prose h2{margin-top:1.6em}
+    .prose h2:first-child{margin-top:0}
+    .prose ul,.prose ol{padding-left:1.3rem;margin:.4em 0 1em}
+    .prose li{margin-bottom:.35em}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-home">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#home" data-category>Home and health</a></p>
+      <h1>Body Fat Calculator</h1>
+      <p>Estimate body fat from tape measurements (US Navy method) and from BMI and age (Deurenberg method).</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage" aria-label="Tool workspace">
+        <div class="controls">
+          <fieldset>
+            <legend>Units</legend>
+            <div class="radios">
+              <label><input type="radio" name="units" value="imperial" checked> Imperial (in/lb)</label>
+              <label><input type="radio" name="units" value="metric"> Metric (cm/kg)</label>
+            </div>
+          </fieldset>
+          <fieldset aria-describedby="sexError">
+            <legend>Sex</legend>
+            <div class="radios">
+              <label><input type="radio" name="sex" value="male"> Male</label>
+              <label><input type="radio" name="sex" value="female"> Female</label>
+            </div>
+            <p class="err" id="sexError" role="alert"></p>
+          </fieldset>
+          <div class="half">
+            <div>
+              <label for="age">Age (years)</label>
+              <input type="number" id="age" inputmode="numeric" min="15" max="100" step="1" value="30" aria-describedby="ageError">
+              <p class="err" id="ageError" role="alert"></p>
+            </div>
+            <div>
+              <label for="weight" id="weightLabel">Weight (lb)</label>
+              <input type="text" id="weight" inputmode="decimal" autocomplete="off" aria-describedby="weightError">
+              <p class="err" id="weightError" role="alert"></p>
+            </div>
+          </div>
+          <div class="block">
+            <div id="heightImperial">
+              <label for="heightFt">Height (ft and in)</label>
+              <div class="split">
+                <div class="unit">
+                  <label class="sr" for="heightFt">Height feet</label>
+                  <input type="number" id="heightFt" inputmode="numeric" min="1" max="8" step="1" placeholder="ft" aria-describedby="heightError">
+                  <span aria-hidden="true">ft</span>
+                </div>
+                <div class="unit">
+                  <label class="sr" for="heightIn">Height inches</label>
+                  <input type="number" id="heightIn" inputmode="numeric" min="0" max="11" step="0.5" placeholder="in" aria-describedby="heightError">
+                  <span aria-hidden="true">in</span>
+                </div>
+              </div>
+            </div>
+            <div id="heightMetric" hidden>
+              <label for="heightCm">Height (cm)</label>
+              <input type="text" id="heightCm" inputmode="decimal" autocomplete="off" aria-describedby="heightError">
+            </div>
+            <p class="err" id="heightError" role="alert"></p>
+          </div>
+          <div class="half">
+            <div>
+              <label for="neck" id="neckLabel">Neck (in)</label>
+              <input type="text" id="neck" inputmode="decimal" autocomplete="off" aria-describedby="neckError">
+              <p class="err" id="neckError" role="alert"></p>
+            </div>
+            <div>
+              <label for="waist" id="waistLabel">Waist (in)</label>
+              <input type="text" id="waist" inputmode="decimal" autocomplete="off" aria-describedby="waistError waistHint">
+              <p class="err" id="waistError" role="alert"></p>
+            </div>
+          </div>
+          <div class="block" id="hipField" hidden>
+            <label for="hip" id="hipLabel">Hip (in)</label>
+            <input type="text" id="hip" inputmode="decimal" autocomplete="off" aria-describedby="hipError">
+            <p class="err" id="hipError" role="alert"></p>
+          </div>
+          <p class="hint" id="waistHint">Men: measure at the navel. Women: measure at the narrowest point.</p>
+          <p class="hint">Measure snugly without compressing the skin, with a soft tape: neck below the larynx, waist at the stated site, hip at its widest point.</p>
+
+          <div class="results" role="region" aria-label="Result">
+            <h2>Your result</h2>
+            <div class="row big"><span class="lab">US Navy body fat (tape)</span><strong class="val" id="navyValue" aria-live="polite">&mdash;</strong></div>
+            <div class="row"><span class="lab">Category</span><span class="chip" id="categoryValue"></span></div>
+            <div class="row"><span class="lab">BMI</span><strong class="val" id="bmiValue" aria-live="polite">&mdash;</strong></div>
+            <div class="row"><span class="lab">BMI-based estimate (Deurenberg)</span><strong class="val" id="deurenbergValue" aria-live="polite">&mdash;</strong></div>
+            <div class="row"><span class="lab">Lean body mass</span><strong class="val" id="leanValue" aria-live="polite">&mdash;</strong></div>
+            <ul class="notes" id="notesList"></ul>
+            <p class="disclaimer">Estimates only for general information &mdash; not a medical measurement or medical advice; body fat varies with age, genetics, and health. Category ranges follow the American Council on Exercise (ACE) general chart and do not diagnose health.</p>
+          </div>
+          <div class="actions">
+            <button type="button" id="copyBtn" class="btn-main" disabled>Copy results</button>
+            <button type="button" id="downloadBtn">Download summary (.txt)</button>
+            <button type="button" id="resetBtn">Reset</button>
+          </div>
+          <div id="statusMsg" class="status" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 &mdash; check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="body-fat-calculator.html" download="helpercove-body-fat-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/body-fat-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+
+      <section class="prose" aria-label="How to use and limits">
+        <h2>How to use</h2>
+        <ol>
+          <li>Choose your units and your sex, then enter your age and weight.</li>
+          <li>Enter your height, neck, and waist measurements. Women also enter a hip measurement at the widest point.</li>
+          <li>Read the US Navy tape estimate, its general category, your BMI, the BMI-based estimate, and lean body mass.</li>
+          <li>Use <strong>Copy results</strong> or <strong>Download summary</strong> to keep the numbers.</li>
+        </ol>
+        <h2>How the math works</h2>
+        <ul>
+          <li><strong>US Navy tape method:</strong> men use neck, waist, and height; women also use hip. The formula is <code>86.010 &times; log10(waist &minus; neck) &minus; 70.041 &times; log10(height) + 36.76</code> for men and <code>163.205 &times; log10(waist + hip &minus; neck) &minus; 97.684 &times; log10(height) &minus; 78.387</code> for women, measured in inches. Measurements are converted to inches when needed (1 in = 2.54 cm).</li>
+          <li><strong>Deurenberg BMI method:</strong> body fat % = 1.20 &times; BMI + 0.23 &times; age &minus; 10.8 (men) or 0 (women) &minus; 5.4.</li>
+          <li><strong>Lean body mass:</strong> weight &times; (1 &minus; Navy body fat % &divide; 100).</li>
+          <li><strong>Categories</strong> come from the American Council on Exercise general chart and use the unrounded Navy result.</li>
+        </ul>
+        <table>
+          <caption class="sr">Measurement limits</caption>
+          <thead><tr><th scope="col">Measure</th><th scope="col">Allowed range</th></tr></thead>
+          <tbody>
+            <tr><td>Age</td><td>Whole number from 15 to 100</td></tr>
+            <tr><td>Height</td><td>50 to 250 cm (1.64 to 8.2 ft)</td></tr>
+            <tr><td>Neck</td><td>20 to 80 cm (7.9 to 31.5 in)</td></tr>
+            <tr><td>Waist</td><td>40 to 200 cm (15.7 to 78.7 in), and larger than neck</td></tr>
+            <tr><td>Hip (women)</td><td>50 to 220 cm (19.7 to 86.6 in)</td></tr>
+            <tr><td>Weight</td><td>Greater than 0; up to 1,000 kg in metric</td></tr>
+          </tbody>
+        </table>
+        <h2>Frequently asked questions</h2>
+        <details>
+          <summary>How does the US Navy body fat formula work?</summary>
+          <p>It estimates body fat from neck, waist (and hip for women), and height measurements using equations fit by Hodgdon and Beckett (1984); enter measurements in inches or centimeters.</p>
+        </details>
+        <details>
+          <summary>Why do the two estimates differ?</summary>
+          <p>The tape method uses body circumferences while the BMI method uses height, weight, age, and sex; both are statistical estimates, so small differences are expected.</p>
+        </details>
+        <details>
+          <summary>Is this a medical diagnosis?</summary>
+          <p>No. It is a general estimate for information only and not medical advice; a clinician can measure body composition more accurately.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/body-fat-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    const CM_PER_IN = 2.54;            // centimetres per inch (NIST SP 811)
+    const KG_PER_LB = 0.45359237;      // kilograms per pound (NIST SP 811)
+    const LB_PER_KG = 2.20462262;      // pounds per kilogram (NIST SP 811)
+    // [LIMIT] adult input ranges, in years and centimetres (same as the live tool)
+    const RANGES = Object.freeze({
+      ageMin: 15,
+      ageMax: 100,
+      heightCmMin: 50,
+      heightCmMax: 250,
+      neckCmMin: 20,
+      neckCmMax: 80,
+      waistCmMin: 40,
+      waistCmMax: 200,
+      hipCmMin: 50,
+      hipCmMax: 220,
+      weightKgMax: 1000
+    });
+    const DEU_MIN = 2;                 // BMI-based estimate below this gets a note (%)
+    const DEU_MAX = 70;                // BMI-based estimate above this gets a note (%)
+    const MAX_INPUT_LEN = 24;          // longest raw number text accepted (characters)
+    const INCH_STEP = 0.5;             // declared step of the inches field (half-inch increments)
+    const ROUND_SAFE_MAX = 1e15;      // at or above this a double has no decimals, so rounding is skipped
+    const STATUS_MS = 4000;           // copy status message stays on screen this long (ms)
+    // [LIMIT] ACE general body-fat chart cut-offs in percent; the first max above the value wins
+    // [ASSUME] categories use the unrounded US Navy value, same as the live tool
+    const CATEGORIES = Object.freeze({
+      male: Object.freeze([
+        Object.freeze({ max: 6, label: "Essential fat" }),
+        Object.freeze({ max: 14, label: "Athletes" }),
+        Object.freeze({ max: 18, label: "Fitness" }),
+        Object.freeze({ max: 25, label: "Average" }),
+        Object.freeze({ max: Infinity, label: "Obese" })
+      ]),
+      female: Object.freeze([
+        Object.freeze({ max: 14, label: "Essential fat" }),
+        Object.freeze({ max: 21, label: "Athletes" }),
+        Object.freeze({ max: 25, label: "Fitness" }),
+        Object.freeze({ max: 32, label: "Average" }),
+        Object.freeze({ max: Infinity, label: "Obese" })
+      ])
+    });
+    // [SEC:messages] every user-facing text lives in one frozen object
+    const MSG = Object.freeze({
+      errSex: "Choose male or female",
+      errAge: "Age must be a whole number from 15 to 100",
+      errWeight: "Enter a weight greater than 0",
+      errWeightBig: "Weight is too large",
+      errHeight: "Enter a height between 50 and 250 cm (1.64 to 8.2 ft)",
+      errNeck: "Enter a neck from 20 to 80 cm (7.9 to 31.5 in)",
+      errWaist: "Enter a waist from 40 to 200 cm (15.7 to 78.7 in)",
+      errHip: "Enter a hip from 50 to 220 cm (19.7 to 86.6 in)",
+      errWaistNeck: "Waist must be larger than neck",
+      errWaistHipNeck: "Waist + hip must be larger than neck",
+      errOutOfRange: "Measurements give no valid result — check the inputs",
+      noteYoung: "Adult body-fat categories are general ranges; children and teens need clinical assessment.",
+      noteDeuRange: "BMI-based estimate is outside the typical range — check inputs.",
+      labelWeightLb: "Weight (lb)",
+      labelWeightKg: "Weight (kg)",
+      labelNeckIn: "Neck (in)",
+      labelNeckCm: "Neck (cm)",
+      labelWaistIn: "Waist (in)",
+      labelWaistCm: "Waist (cm)",
+      labelHipIn: "Hip (in)",
+      labelHipCm: "Hip (cm)",
+      dash: "—",
+      pct: "%",
+      unitKg: " kg",
+      unitLb: " lb",
+      copied: "Results copied.",
+      copyFailed: "Could not copy. Select the results and copy them manually.",
+      downloaded: "Summary downloaded as a text file.",
+      downloadFailed: "Could not create the download. Use Copy results instead.",
+      resetDone: "Reset to defaults.",
+      summaryTitle: "Body Fat Estimate",
+      summaryNavy: "US Navy tape method: ",
+      summaryCatOpen: " (",
+      summaryCatClose: ")",
+      summaryBmi: "BMI: ",
+      summaryDeu: "BMI-based estimate (Deurenberg): ",
+      summaryLean: "Lean body mass: ",
+      summaryFoot: "Estimates only for general information - not a medical measurement or medical advice.",
+      downloadName: "helpercove-body-fat-calculator.txt"
+    });
+
+    // [SEC:parse-number]
+    /**
+     * Read one number from a form value; commas are ignored, blank is NaN.
+     * @param {string|number} value - raw form text or number.
+     * @returns {number} finite number or NaN when blank/bad.
+     * EDGE: empty, spaces, commas, text, Infinity, hex strings that Number() would accept are rejected.
+     * WHY: every input goes through this one check so no value reaches the formulas unchecked.
+     */
+    function toNumber(value) {
+      if (typeof value === "number") return isFinite(value) ? value : NaN;
+      const text = String(value == null ? "" : value);
+      // [SECURITY] length cap before any regex work; the pattern below is linear (no repeated adjacent digit groups)
+      if (text.length > MAX_INPUT_LEN) return NaN;
+      const raw = text.replace(/,/g, "").trim();
+      if (raw === "" || !/^\+?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) return NaN;
+      return Number(raw);
+    }
+
+    /**
+     * True when a value is a finite number inside the closed range.
+     * @param {number} value - number to test.
+     * @param {number} min - lowest allowed value.
+     * @param {number} max - highest allowed value.
+     * @returns {boolean} true when min <= value <= max.
+     * EDGE: NaN and Infinity return false.
+     * WHY: one range test keeps every limit check identical.
+     */
+    function inRange(value, min, max) {
+      return isFinite(value) && value >= min && value <= max;
+    }
+
+    // [SEC:convert]
+    /**
+     * Convert centimetres to inches.
+     * @param {number} cm - length in centimetres.
+     * @returns {number} length in inches.
+     * EDGE: NaN in gives NaN out.
+     * WHY: the Navy formula is defined in inches; 1 in = 2.54 cm (NIST SP 811).
+     */
+    function cmToInches(cm) {
+      return cm / CM_PER_IN;
+    }
+
+    /**
+     * Convert inches to centimetres.
+     * @param {number} inches - length in inches.
+     * @returns {number} length in centimetres.
+     * EDGE: NaN in gives NaN out.
+     * WHY: ranges are checked in centimetres for both unit systems.
+     */
+    function inchesToCm(inches) {
+      return inches * CM_PER_IN;
+    }
+
+    /**
+     * Convert pounds to kilograms.
+     * @param {number} lb - mass in pounds.
+     * @returns {number} mass in kilograms.
+     * EDGE: NaN in gives NaN out.
+     * WHY: BMI is defined with kilograms and metres (1 lb = 0.45359237 kg, NIST SP 811).
+     */
+    function lbToKg(lb) {
+      return lb * KG_PER_LB;
+    }
+
+    /**
+     * Convert kilograms to pounds.
+     * @param {number} kg - mass in kilograms.
+     * @returns {number} mass in pounds.
+     * EDGE: NaN in gives NaN out.
+     * WHY: only used to show the pound limit in the docs; kept for parity with the live engine.
+     */
+    function kgToLb(kg) {
+      return kg * LB_PER_KG;
+    }
+
+    // [SEC:format]
+    /**
+     * Round to one decimal place (half up).
+     * @param {number} value - finite number.
+     * @returns {number} value rounded to 0.1.
+     * EDGE: non-finite input gives NaN.
+     * WHY: the page shows one decimal everywhere, same as the live tool.
+     */
+    function round1(value) {
+      if (!isFinite(value)) return NaN;
+      if (Math.abs(value) >= ROUND_SAFE_MAX) return value; // [SECURITY] no x10 overflow on huge values
+      return Math.round((value + Number.EPSILON) * 10) / 10;
+    }
+
+    /**
+     * Format a number with exactly one decimal place.
+     * @param {number} value - finite number.
+     * @returns {string} text such as "17.5".
+     * EDGE: non-finite input gives "NaN" (compute rejects such results first).
+     * WHY: screen text, copy text and download text all use one formatter.
+     */
+    function format1(value) {
+      return round1(value).toFixed(1);
+    }
+
+    // [SEC:compute-navy]
+    /**
+     * US Navy circumference body-fat percentage (Hodgdon & Beckett, 1984).
+     * @param {{sex:string,heightIn:number,neckIn:number,waistIn:number,hipIn?:number}} input - inches, valid ranges.
+     * @returns {number} body fat percent (unrounded) or NaN for an unknown sex.
+     * EDGE: undefined sex gives NaN; waist + hip - neck <= 0 is blocked before this call.
+     * WHY: formula and constants are the live tool's exact equation (log base 10, inches).
+     */
+    function navyBodyFat(input) {
+      const sex = input.sex;
+      const height = input.heightIn;
+      const neck = input.neckIn;
+      const waist = input.waistIn;
+      if (sex === "male") {
+        return 86.010 * Math.log10(waist - neck) - 70.041 * Math.log10(height) + 36.76;
+      }
+      if (sex === "female") {
+        return 163.205 * Math.log10(waist + input.hipIn - neck) - 97.684 * Math.log10(height) - 78.387;
+      }
+      return NaN;
+    }
+
+    // [SEC:compute-bmi]
+    /**
+     * BMI-based body-fat estimate (Deurenberg, Weststrate & Seidell, 1991).
+     * @param {string} sex - "male" or "female".
+     * @param {number} bmi - body mass index in kg/m2.
+     * @param {number} age - age in years.
+     * @returns {number} body fat percent (unrounded); NaN when bmi or age is NaN.
+     * EDGE: any sex other than "male" counts as female (same as live).
+     * WHY: published formula: 1.20 x BMI + 0.23 x age - 10.8 x sex - 5.4 (sex male = 1).
+     */
+    function deurenbergBodyFat(sex, bmi, age) {
+      const sexValue = sex === "male" ? 1 : 0;
+      return 1.20 * bmi + 0.23 * age - 10.8 * sexValue - 5.4;
+    }
+
+    /**
+     * Body mass index from kilograms and centimetres.
+     * @param {number} weightKg - weight in kilograms, > 0.
+     * @param {number} heightCm - height in centimetres, > 0.
+     * @returns {number} BMI in kg/m2; NaN on bad input.
+     * EDGE: zero height (blocked earlier) gives Infinity or NaN, never shown.
+     * WHY: BMI = kg / m^2, the input Deurenberg's estimate needs.
+     */
+    function bmiFrom(weightKg, heightCm) {
+      const m = heightCm / 100;
+      return weightKg / (m * m);
+    }
+
+    /**
+     * ACE general body-fat category label for an unrounded percent.
+     * @param {string} sex - "male" or "female".
+     * @param {number} bf - body fat percent (unrounded).
+     * @returns {string} category label, or "" when the sex or value is bad.
+     * EDGE: value below the first cut-off is Essential fat; above the last is Obese.
+     * WHY: categories follow the live tool's ACE chart and use the unrounded value.
+     */
+    function bodyFatCategory(sex, bf) {
+      const list = CATEGORIES[sex];
+      if (!list || typeof bf !== "number" || !isFinite(bf)) return "";
+      for (let i = 0; i < list.length; i++) {
+        if (bf < list[i].max) return list[i].label;
+      }
+      return list[list.length - 1].label;
+    }
+
+    // [SEC:compute-model]
+    /**
+     * Validate raw inputs and compute all five outputs.
+     * @param {{sex:string,units?:string,age:string|number,weight:string|number,height?:string|number,heightCm?:string|number,neck:string|number,waist:string|number,hip?:string|number}} input - form values.
+     * @returns {{ok:boolean,errors?:Object,notes:Array,units?:string,sex?:string,navyRaw?:number,navyPercent?:number,category?:string,bmiRaw?:number,bmi?:number,deurenbergRaw?:number,deurenbergPercent?:number,leanMassRaw?:number,leanMass?:number}} result; never throws.
+     * EDGE: empty, text, commas, negative, huge, non-finite, out-of-range and waist <= neck are errors; under-20 and far-out BMI-based values add notes.
+     * WHY: the live engine's checks and messages are kept one-for-one so both versions give the same numbers.
+     */
+    function compute(input) {
+      const o = input || {};
+      const units = o.units === "metric" ? "metric" : "imperial";
+      const errors = {};
+      const notes = [];
+      const sex = o.sex;
+      if (sex !== "male" && sex !== "female") errors.sex = MSG.errSex;
+      const age = toNumber(o.age);
+      if (!inRange(age, RANGES.ageMin, RANGES.ageMax) || Math.floor(age) !== age) errors.age = MSG.errAge;
+      const weight = toNumber(o.weight);
+      if (!isFinite(weight) || weight <= 0) errors.weight = MSG.errWeight;
+      // [DECISION] the 1,000 kg cap applies in metric only, same as the live tool (imperial has no cap)
+      else if (units === "metric" && weight > RANGES.weightKgMax) errors.weight = MSG.errWeightBig;
+      let heightCm;
+      let weightKg;
+      if (units === "metric") {
+        heightCm = toNumber(o.heightCm !== undefined ? o.heightCm : o.height);
+        weightKg = weight;
+      } else {
+        const heightInRaw = toNumber(o.height);
+        heightCm = isFinite(heightInRaw) ? inchesToCm(heightInRaw) : NaN;
+        weightKg = isFinite(weight) ? lbToKg(weight) : NaN;
+      }
+      if (!inRange(heightCm, RANGES.heightCmMin, RANGES.heightCmMax)) errors.height = MSG.errHeight;
+      const neck = toNumber(o.neck);
+      const waist = toNumber(o.waist);
+      const hip = toNumber(o.hip);
+      const neckCm = units === "metric" ? neck : inchesToCm(neck);
+      const waistCm = units === "metric" ? waist : inchesToCm(waist);
+      const hipCm = units === "metric" ? hip : inchesToCm(hip);
+      if (!inRange(neckCm, RANGES.neckCmMin, RANGES.neckCmMax)) errors.neck = MSG.errNeck;
+      if (!inRange(waistCm, RANGES.waistCmMin, RANGES.waistCmMax)) errors.waist = MSG.errWaist;
+      if (sex === "female" && !inRange(hipCm, RANGES.hipCmMin, RANGES.hipCmMax)) errors.hip = MSG.errHip;
+      if (!errors.waist && !errors.neck) {
+        if (sex === "male" && waistCm - neckCm <= 0) errors.waist = MSG.errWaistNeck;
+        if (sex === "female" && !errors.hip && waistCm + hipCm - neckCm <= 0) errors.waist = MSG.errWaistHipNeck;
+      }
+      if (Object.keys(errors).length) return { ok: false, errors: errors, notes: [] };
+      const heightIn = cmToInches(heightCm);
+      const navyRaw = sex === "male"
+        ? navyBodyFat({ sex: "male", heightIn: heightIn, neckIn: cmToInches(neckCm), waistIn: cmToInches(waistCm) })
+        : navyBodyFat({ sex: "female", heightIn: heightIn, neckIn: cmToInches(neckCm), waistIn: cmToInches(waistCm), hipIn: cmToInches(hipCm) });
+      const bmiRaw = bmiFrom(weightKg, heightCm);
+      const deuRaw = deurenbergBodyFat(sex, bmiRaw, age);
+      const leanRaw = weight * (1 - navyRaw / 100);
+      if (!isFinite(navyRaw) || !isFinite(bmiRaw) || !isFinite(deuRaw) || !isFinite(leanRaw)) {
+        // [SECURITY] final finite guard: an extreme accepted value must give a message, never Infinity/NaN on screen
+        return { ok: false, errors: { waist: MSG.errOutOfRange }, notes: [] };
+      }
+      if (!isFinite(round1(navyRaw)) || !isFinite(round1(bmiRaw)) || !isFinite(round1(deuRaw)) || !isFinite(round1(leanRaw))) {
+        return { ok: false, errors: { waist: MSG.errOutOfRange }, notes: [] };
+      }
+      if (age < 20) notes.push(MSG.noteYoung);
+      if (deuRaw < DEU_MIN || deuRaw > DEU_MAX) notes.push(MSG.noteDeuRange);
+      return {
+        ok: true,
+        units: units,
+        sex: sex,
+        navyRaw: navyRaw,
+        navyPercent: round1(navyRaw),
+        category: bodyFatCategory(sex, navyRaw),
+        bmiRaw: bmiRaw,
+        bmi: round1(bmiRaw),
+        deurenbergRaw: deuRaw,
+        deurenbergPercent: round1(deuRaw),
+        leanMassRaw: leanRaw,
+        leanMass: round1(leanRaw),
+        notes: notes
+      };
+    }
+
+    /**
+     * Build the plain-text summary that Copy and Download use.
+     * @param {Object} result - a successful compute() result.
+     * @returns {string} five lines of text joined by newlines; "" when the result is missing or not ok.
+     * EDGE: a non-ok or null result gives an empty string.
+     * WHY: one text builder keeps copy, download and on-screen numbers the same.
+     */
+    function buildSummary(result) {
+      if (!result || !result.ok) return "";
+      const unit = result.units === "metric" ? MSG.unitKg : MSG.unitLb;
+      return [
+        MSG.summaryTitle,
+        MSG.summaryNavy + format1(result.navyPercent) + MSG.pct + MSG.summaryCatOpen + result.category + MSG.summaryCatClose,
+        MSG.summaryBmi + format1(result.bmi),
+        MSG.summaryDeu + format1(result.deurenbergPercent) + MSG.pct,
+        MSG.summaryLean + format1(result.leanMass) + unit,
+        MSG.summaryFoot
+      ].join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    // [DECISION] state is kept in memory only (no storage API): nothing is saved on the device
+    const state = { result: null, statusTimer: 0, frame: 0 };
+    const els = {};
+
+    // [SEC:dom-helpers]
+    /**
+     * Short lookup for one element by id.
+     * @param {string} id - element id in this page.
+     * @returns {HTMLElement|null} the element or null.
+     * EDGE: an unknown id gives null; callers guard before use.
+     * WHY: one lookup helper keeps the controller short and easy to read.
+     */
+    function byId(id) {
+      return document.getElementById(id);
+    }
+
+    /**
+     * Set the text of an element when it exists.
+     * @param {HTMLElement|null} node - target element.
+     * @param {string} text - plain text to show.
+     * @returns {void}
+     * EDGE: a missing node is ignored.
+     * WHY: textContent only, so no value can ever become markup.
+     */
+    function setText(node, text) {
+      if (node) node.textContent = text;
+    }
+
+    /**
+     * Show or clear one field error and its aria-invalid flag.
+     * @param {HTMLElement|null} input - the field, or null for a group.
+     * @param {HTMLElement|null} errorNode - the error paragraph.
+     * @param {string} message - error text, or "" to clear.
+     * @returns {void}
+     * EDGE: null input still sets the group message (sex radio group).
+     * WHY: the message and the invalid flag always change together.
+     */
+    function setError(input, errorNode, message) {
+      setText(errorNode, message || "");
+      if (input) {
+        if (message) input.setAttribute("aria-invalid", "true");
+        else input.removeAttribute("aria-invalid");
+      }
+    }
+
+    /**
+     * Show one status line under the action buttons.
+     * @param {string} message - text to show, or "" to clear.
+     * @param {string} kind - "ok", "err" or "".
+     * @returns {void}
+     * EDGE: a new message replaces the old one at once.
+     * WHY: #statusMsg has aria-live, so screen readers hear the result of copy/download/reset.
+     */
+    function setStatus(message, kind) {
+      if (!els.statusMsg) return;
+      els.statusMsg.textContent = message || "";
+      els.statusMsg.className = "status" + (kind ? " " + kind : "");
+    }
+
+    /**
+     * Read the checked value of a radio group by name.
+     * @param {string} name - "sex" or "units" (fixed strings).
+     * @returns {string} the checked value, or "" when nothing is checked.
+     * EDGE: nothing checked gives "" so the caller can show the sex error.
+     * WHY: both radio groups read their value the same way.
+     */
+    function radioValue(name) {
+      const checked = document.querySelector('input[name="' + name + '"]:checked');
+      return checked ? checked.value : "";
+    }
+
+    /**
+     * Current unit system from the radio group.
+     * @returns {"metric"|"imperial"} metric only when "metric" is checked.
+     * EDGE: missing radios fall back to imperial.
+     * WHY: one function decides units for labels, height fields, limits and output.
+     */
+    function currentUnits() {
+      return radioValue("units") === "metric" ? "metric" : "imperial";
+    }
+
+    // [SEC:render]
+    /**
+     * Update labels, hints and the visible height fields for the active unit system.
+     * @returns {void}
+     * EDGE: missing nodes are skipped; only the matching height block is shown.
+     * WHY: unit names and visible fields must never disagree with the values being read.
+     */
+    function applyUnitLabels() {
+      const metric = currentUnits() === "metric";
+      setText(els.weightLabel, metric ? MSG.labelWeightKg : MSG.labelWeightLb);
+      setText(els.neckLabel, metric ? MSG.labelNeckCm : MSG.labelNeckIn);
+      setText(els.waistLabel, metric ? MSG.labelWaistCm : MSG.labelWaistIn);
+      setText(els.hipLabel, metric ? MSG.labelHipCm : MSG.labelHipIn);
+      if (els.heightImperial) els.heightImperial.hidden = metric;
+      if (els.heightMetric) els.heightMetric.hidden = !metric;
+    }
+
+    /**
+     * Show the hip field only for female (the Navy formula uses hip for women only).
+     * @returns {void}
+     * EDGE: with no sex picked the hip field stays hidden.
+     * WHY: hip is an error for male; hiding it avoids asking for a value that is not used.
+     */
+    function applySexVisibility() {
+      const sex = radioValue("sex");
+      if (els.hipField) els.hipField.hidden = sex !== "female";
+    }
+
+    /**
+     * Put the result panel in its empty state (dash values, buttons off).
+     * @returns {void}
+     * EDGE: clears notes and sets state.result to null.
+     * WHY: after bad or missing input no old number may stay on screen.
+     */
+    function clearResults() {
+      state.result = null;
+      setText(els.navyValue, MSG.dash);
+      setText(els.categoryValue, "");
+      setText(els.bmiValue, MSG.dash);
+      setText(els.deurenbergValue, MSG.dash);
+      setText(els.leanValue, MSG.dash);
+      if (els.notesList) els.notesList.textContent = "";
+      if (els.copyBtn) els.copyBtn.disabled = true;
+      if (els.downloadBtn) els.downloadBtn.disabled = true;
+    }
+
+    // [SEC:read-form]
+    /**
+     * Read all form values into one plain object for compute().
+     * @returns {{sex:string,units:string,age:string,weight:string,height:(string|number),heightCm:(string|undefined),neck:string,waist:string,hip:string}} raw form values.
+     * EDGE: imperial height with both boxes empty is passed as "" (height error); ft only or in only still counts.
+     * WHY: height ft+in becomes one inch value here so compute() gets the same shape in both unit systems.
+     */
+    function gatherInput() {
+      const units = currentUnits();
+      const sex = radioValue("sex");
+      let height;
+      if (units === "metric") {
+        height = els.heightCm ? els.heightCm.value : "";
+      } else {
+        const ft = els.heightFt ? Number(els.heightFt.value || 0) : 0;
+        const inch = els.heightIn ? Number(els.heightIn.value || 0) : 0;
+        const hasFt = els.heightFt && String(els.heightFt.value).trim() !== "";
+        const hasIn = els.heightIn && String(els.heightIn.value).trim() !== "";
+        // [SECURITY] each part must be finite and inside its own limits (ft 1-8 whole, in 0-11) before combining
+        const ftOk = !hasFt || (isFinite(ft) && ft >= 1 && ft <= 8 && Math.floor(ft) === ft);
+        const inOk = !hasIn || (isFinite(inch) && inch >= 0 && inch <= 11 && Math.round(inch / INCH_STEP) * INCH_STEP === inch);
+        height = hasFt || hasIn ? (ftOk && inOk ? ft * 12 + inch : NaN) : "";
+      }
+      return {
+        sex: sex,
+        units: units,
+        age: els.age ? els.age.value : "",
+        weight: els.weight ? els.weight.value : "",
+        height: height,
+        heightCm: units === "metric" ? height : undefined,
+        neck: els.neck ? els.neck.value : "",
+        waist: els.waist ? els.waist.value : "",
+        hip: els.hip ? els.hip.value : ""
+      };
+    }
+
+    /**
+     * Paint one compute() result (or the empty state) into the result panel.
+     * @param {Object|null} result - compute() result.
+     * @returns {void}
+     * EDGE: not-ok or null result clears every value and disables Copy and Download.
+     * WHY: screen values, notes and button states all come from one result object.
+     */
+    function renderResult(result) {
+      if (!result || !result.ok) {
+        clearResults();
+        return;
+      }
+      state.result = result;
+      const unit = result.units === "metric" ? MSG.unitKg : MSG.unitLb;
+      setText(els.navyValue, format1(result.navyPercent) + MSG.pct);
+      setText(els.categoryValue, result.category);
+      setText(els.bmiValue, format1(result.bmi));
+      setText(els.deurenbergValue, format1(result.deurenbergPercent) + MSG.pct);
+      setText(els.leanValue, format1(result.leanMass) + unit);
+      if (els.notesList) {
+        els.notesList.textContent = "";
+        result.notes.forEach(function (note) {
+          const li = document.createElement("li");
+          li.textContent = note;
+          els.notesList.appendChild(li);
+        });
+      }
+      if (els.copyBtn) els.copyBtn.disabled = false;
+      if (els.downloadBtn) els.downloadBtn.disabled = false;
+    }
+
+    /**
+     * Run validation and show errors and results for the current form values.
+     * @returns {void}
+     * EDGE: errors clear old numbers; copy status is left to the copy/download actions.
+     * WHY: one update function is used by every input event, unit/sex change and Reset.
+     */
+    function update() {
+      applyUnitLabels();
+      applySexVisibility();
+      const input = gatherInput();
+      const result = compute(input);
+      const errors = result.ok ? {} : result.errors;
+      setError(null, els.sexError, errors.sex || "");
+      setError(els.age, els.ageError, errors.age || "");
+      setError(els.weight, els.weightError, errors.weight || "");
+      setText(els.heightError, errors.height || "");
+      [els.heightFt, els.heightIn, els.heightCm].forEach(function (node) {
+        if (!node) return;
+        if (errors.height) node.setAttribute("aria-invalid", "true");
+        else node.removeAttribute("aria-invalid");
+      });
+      setError(els.neck, els.neckError, errors.neck || "");
+      setError(els.waist, els.waistError, errors.waist || "");
+      setError(els.hip, els.hipError, errors.hip || "");
+      renderResult(result);
+    }
+
+    // [SEC:render-queue]
+    /**
+     * Queue one update for the next animation frame (several keystrokes make one render).
+     * @returns {void}
+     * EDGE: without requestAnimationFrame it updates at once; repeated calls before the frame coalesce.
+     * WHY: keeps typing smooth and avoids one full recompute per keystroke.
+     */
+    function scheduleUpdate() {
+      if (state.frame) return;
+      const raf = window.requestAnimationFrame || function (fn) { return window.setTimeout(fn, 16); };
+      state.frame = raf(function () {
+        state.frame = 0;
+        update();
+      });
+    }
+
+    // [SEC:busy-ui]
+    /**
+     * Mark a button busy while a short async action runs (copy).
+     * @param {HTMLElement|null} button - the button to mark.
+     * @param {boolean} busy - true while pending.
+     * @returns {void}
+     * EDGE: null button is ignored.
+     * WHY: aria-busy tells assistive tech that the copy is still in progress.
+     */
+    function setBusy(button, busy) {
+      if (!button) return;
+      if (busy) button.setAttribute("aria-busy", "true");
+      else button.removeAttribute("aria-busy");
+    }
+
+    // [SEC:copy]
+    /**
+     * Copy text with a hidden textarea when the async clipboard API is missing or blocked.
+     * @param {string} text - plain text to copy.
+     * @returns {boolean} true when the browser reports the copy worked.
+     * EDGE: a blocked or failed execCommand returns false; the textarea is always removed.
+     * WHY: works from file:// where navigator.clipboard may be unavailable.
+     */
+    function fallbackCopy(text) {
+      // [SECURITY] user input only goes in as .value, never as markup; the node is removed right after
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.setAttribute("aria-hidden", "true");
+      area.style.position = "fixed";
+      area.style.left = "-9999px";
+      area.style.top = "0";
+      document.body.appendChild(area);
+      let ok = false;
+      try {
+        area.focus();
+        area.select();
+        area.setSelectionRange(0, area.value.length);
+        ok = document.execCommand("copy");
+      } catch (error) {
+        ok = false;
+      }
+      document.body.removeChild(area);
+      return ok;
+    }
+
+    /**
+     * Copy text with the async clipboard API, else the textarea fallback.
+     * @param {string} text - plain text to copy.
+     * @returns {Promise<boolean>} true when the copy worked.
+     * EDGE: a rejected clipboard promise falls back to fallbackCopy.
+     * WHY: one copy path for both copy buttons and all browsers.
+     */
+    function copyText(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        return navigator.clipboard.writeText(text).then(function () {
+          return true;
+        }).catch(function () {
+          return fallbackCopy(text);
+        });
+      }
+      return Promise.resolve(fallbackCopy(text));
+    }
+
+    /**
+     * Show a copy status message for a few seconds, then clear it.
+     * @param {string} message - text to show.
+     * @param {boolean} isError - true for the error style.
+     * @returns {void}
+     * EDGE: a new message replaces the old timer so timers never stack.
+     * WHY: the status is polite and temporary so it does not clutter the result panel.
+     */
+    function showCopyStatus(message, isError) {
+      setStatus(message, isError ? "err" : "ok");
+      if (state.statusTimer) clearTimeout(state.statusTimer);
+      state.statusTimer = setTimeout(function () {
+        state.statusTimer = 0;
+        setStatus("", "");
+      }, STATUS_MS);
+    }
+
+    /**
+     * Event handler for #copyBtn click -> copyText(buildSummary(result)) -> shows copied or failed text.
+     * @returns {void}
+     * EDGE: with no result nothing happens; a failed copy shows a manual-copy hint.
+     * WHY: the button copies exactly the text the user sees, built by one function.
+     */
+    function copyResults() {
+      if (!state.result) return;
+      const text = buildSummary(state.result);
+      setBusy(els.copyBtn, true);
+      copyText(text).then(function (ok) {
+        setBusy(els.copyBtn, false);
+        showCopyStatus(ok ? MSG.copied : MSG.copyFailed, !ok);
+      });
+    }
+
+    // [SEC:export]
+    /**
+     * Event handler for #downloadBtn click -> Blob + object URL -> downloads the summary text.
+     * @returns {void}
+     * EDGE: no result does nothing; a Blob/URL error shows the failed status; the URL is revoked right after.
+     * WHY: a plain .txt copy works offline and needs no network at all.
+     */
+    function downloadSummary() {
+      if (!state.result) return;
+      const text = buildSummary(state.result);
+      let url = "";
+      try {
+        // [SECURITY] fixed file name and plain text only; the object URL lives in memory and is revoked
+        const blob = new Blob([text + "\n"], { type: "text/plain;charset=utf-8" });
+        url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = MSG.downloadName;
+        link.rel = "noopener";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setStatus(MSG.downloaded, "ok");
+      } catch (error) {
+        setStatus(MSG.downloadFailed, "err");
+      } finally {
+        if (url) {
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 1000);
+        }
+      }
+    }
+
+    // [SEC:events-actions]
+    /**
+     * Event handler for #resetBtn click and the Escape key -> reset().
+     * Resets the form to defaults and replaces the results with the empty state.
+     * @returns {void}
+     * EDGE: focus moves to #age after a reset; a pending copy status is cleared.
+     * WHY: Reset restores Imperial, age 30, no sex, blank measures, same as the live tool.
+     */
+    function reset() {
+      document.querySelectorAll('input[name="sex"]').forEach(function (radio) {
+        radio.checked = false;
+      });
+      const imperial = document.querySelector('input[name="units"][value="imperial"]');
+      if (imperial) imperial.checked = true;
+      if (els.age) els.age.value = "30";
+      ["weight", "heightFt", "heightIn", "heightCm", "neck", "waist", "hip"].forEach(function (key) {
+        if (els[key]) els[key].value = "";
+      });
+      if (state.statusTimer) {
+        clearTimeout(state.statusTimer);
+        state.statusTimer = 0;
+      }
+      setStatus(MSG.resetDone, "");
+      update();
+      if (els.age) els.age.focus();
+    }
+
+    // [SEC:events-input]
+    /**
+     * Wire every input and radio to the queued update.
+     * #age, #weight, #heightFt, #heightIn, #heightCm, #neck, #waist, #hip input -> scheduleUpdate.
+     * input[name=sex], input[name=units] change -> scheduleUpdate.
+     * Shows field errors in the error paragraphs under each field.
+     * @returns {void}
+     * EDGE: missing nodes are skipped; no key handler is attached here.
+     * WHY: live update with one queued render keeps typing smooth.
+     */
+    function bindInputs() {
+      [els.age, els.weight, els.heightFt, els.heightIn, els.heightCm, els.neck, els.waist, els.hip].forEach(function (input) {
+        if (input) input.addEventListener("input", scheduleUpdate);
+      });
+      document.querySelectorAll('input[name="sex"], input[name="units"]').forEach(function (radio) {
+        radio.addEventListener("change", scheduleUpdate);
+      });
+    }
+
+    // [SEC:events-buttons]
+    /**
+     * Wire the action buttons.
+     * #copyBtn click -> copyResults; #downloadBtn click -> downloadSummary; #resetBtn click -> reset.
+     * Failures show in #statusMsg (error style).
+     * @returns {void}
+     * EDGE: missing buttons are skipped.
+     * WHY: the three actions are separate functions and easy to test on their own.
+     */
+    function bindActions() {
+      if (els.copyBtn) els.copyBtn.addEventListener("click", copyResults);
+      if (els.downloadBtn) els.downloadBtn.addEventListener("click", downloadSummary);
+      if (els.resetBtn) els.resetBtn.addEventListener("click", reset);
+    }
+
+    // [SEC:events-keyboard]
+    /**
+     * Event handler for document keydown -> Escape calls reset().
+     * @param {KeyboardEvent} event - key event.
+     * @returns {void}
+     * EDGE: other keys and IME composition are ignored; Escape clears the form from anywhere on the page.
+     * WHY: keyboard users can clear the measurements and start over without reaching the button.
+     */
+    function onKeydown(event) {
+      if (event.isComposing) return;
+      if (event.key === "Escape") reset();
+    }
+
+    /**
+     * Wire document keydown to onKeydown.
+     * @returns {void}
+     * EDGE: attached once at start-up.
+     * WHY: one named handler is easier to read and remove than an inline function.
+     */
+    function bindKeyboard() {
+      document.addEventListener("keydown", onKeydown);
+    }
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      let choice = null;
+      const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        const followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+
+    // [SEC:init]
+    /**
+     * Cache every element the controller uses.
+     * @returns {void}
+     * EDGE: if the form is missing from the page, start() stops quietly.
+     * WHY: one lookup per element keeps the update path fast and the controller readable.
+     */
+    function collectElements() {
+      ["sexError", "age", "weight", "heightFt", "heightIn", "heightCm", "heightImperial", "heightMetric",
+        "neck", "waist", "hip", "hipField", "weightLabel", "neckLabel", "waistLabel", "hipLabel",
+        "ageError", "weightError", "heightError", "neckError", "waistError", "hipError",
+        "navyValue", "categoryValue", "bmiValue", "deurenbergValue", "leanValue", "notesList",
+        "copyBtn", "downloadBtn", "resetBtn", "statusMsg"].forEach(function (id) {
+        els[id] = byId(id);
+      });
+    }
+
+    /**
+     * Start the tool: cache elements, wire events and draw the first (empty) state.
+     * @returns {void}
+     * EDGE: without #age or #neck the page stays static and nothing throws.
+     * WHY: one start-up function makes the order of wiring and first render clear.
+     */
+    function start() {
+      collectElements();
+      if (!els.age || !els.neck) return;
+      bindInputs();
+      bindActions();
+      bindKeyboard();
+      update();
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+    else start();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

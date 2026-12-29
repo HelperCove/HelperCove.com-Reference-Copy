@@ -1,0 +1,2099 @@
+<!--
+/* ===== ZONE 1 START: Metadata & Audit Receipt ===== */
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Compress PDF to a Target Size
+Tool Slug:        compress-pdf
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility — Zero Ads, Zero Tracking)
+Formula/Source:   Presets, exact-size target parsing, naming and the bounded
+                  binary-search helper are ported from HelperCove's original
+                  PDFPhotoSqueezer assets/calc.js (AGPL-3.0, same project). The PDF
+                  reader and writer come from the shared HCPdf core
+                  (src/_shared/pdf-core.js, written for v2). Image handling uses
+                  browser built-ins only: DecompressionStream/CompressionStream,
+                  createImageBitmap and canvas.toBlob("image/jpeg"). No pdf.js,
+                  no pdf-lib, no WASM, no third-party library bundled.
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Claude)  2026-12-24  reports/review/compress-pdf-build.md
+  Lead:      <model>  <date>  <verdict>  findings n / fixed n / accepted n
+  Security:  <model>  <date>  <verdict>  rounds n
+  QA:        <model>  <date>  <verdict>  Big5 PASS  Fallback n/a
+  Fix rounds: n    Final sign-off: <model> <date>
+SHA-256 (dist):   PENDING_STAMP
+/* ===== ZONE 1 END ===== */
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Compress PDF to a Target Size (50 KB, 100 KB, 200 KB, 500 KB, 1 MB) — HelperCove v2 (Private, Offline)</title>
+  <meta name="description" content="Shrink a PDF under a target size such as 200 KB, 500 KB or 1 MB in your browser. Embedded photos are recompressed, text stays selectable, and the file never leaves your device.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "How does this tool hit an exact KB limit for a PDF?", "acceptedAnswer": { "@type": "Answer", "text": "It converts your target to bytes using 1 KB = 1,024 bytes, then re-encodes the PDF's embedded photos as JPEG. It runs a bounded binary search over JPEG quality at each of a fixed list of resolution passes and stops at the first result at or under the limit. The exact byte count is shown so you can check it against the portal rule. JPG, PNG, and WebP image files use the same presets: they are redrawn at a smaller size if needed and re-encoded as JPG or WebP, and the original is offered if it is smaller." } },
+      { "@type": "Question", "name": "What is the difference between Keep text selectable and Max reduction?", "acceptedAnswer": { "@type": "Answer", "text": "Both modes keep text, fonts, vectors and page layout untouched. Keep text selectable starts with larger image resolutions and higher JPEG quality. Max reduction starts at lower resolutions and lower quality to reach smaller targets. If neither reaches the target after its fixed passes, the smallest result is shown so you can still download it." } },
+      { "@type": "Question", "name": "Why can't my PDF reach a very small target?", "acceptedAnswer": { "@type": "Answer", "text": "Only the embedded photos are recompressed. Text, fonts and vector graphics are never turned into images, so a PDF whose size comes mainly from text, embedded fonts or unsupported images has a floor. Images with transparency masks, stencil masks, CMYK or other unusual colour spaces, or unsupported compression are left as they are and listed in the report. Three-channel ICC RGB photos are handled like ordinary RGB photos." } },
+      { "@type": "Question", "name": "Are my files uploaded to a server?", "acceptedAnswer": { "@type": "Answer", "text": "No. The PDF is read and rewritten inside this page. Nothing is sent anywhere, and the page's security policy blocks every network connection." } },
+      { "@type": "Question", "name": "Which PDFs work best, and what is skipped?", "acceptedAnswer": { "@type": "Answer", "text": "PDFs with JPEG photos or plain RGB/grayscale Flate images get the most savings. Photos already stored as JPEG are decoded, resized and re-encoded. Images with a soft mask, a stencil mask, a custom Decode array, CMYK or other unusual colour spaces, bit depths other than 8, or unknown filters are skipped and counted in the report. The original picture is kept whenever the new JPEG is not smaller. Mask streams are never rewritten as photos." } },
+      { "@type": "Question", "name": "What DPI and JPEG quality keep scans readable?", "acceptedAnswer": { "@type": "Answer", "text": "For IDs, receipts and portal forms, about 150 to 200 DPI is often enough to read the main text, while small print may need 200 to 300 DPI. The tool estimates an image's resolution as if it spans a US Letter page, so check the report and the output before uploading an important file. If the result looks soft, raise the target slightly." } },
+      { "@type": "Question", "name": "Is this tool free to use?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is free with no monthly fee, no account, no ads in the workspace and no upload. Everything runs in your browser." } }
+    ]
+  }
+  </script>
+  <style>
+    /* ===== ZONE 2 START: CSS ===== */
+    /* Signs shared CSS (design B), identical on every v2 page. Source: todo/signs-1.md. */
+    :root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+    @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+    :root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+    :root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+    .hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+    .hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+    .hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+    .hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+    .hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+    .hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+    .hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+    *,*::before,*::after{box-sizing:border-box}
+    [hidden]{display:none!important}
+    html{-webkit-text-size-adjust:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+    a{color:var(--link);text-underline-offset:.18em}
+    h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+    h1{font-weight:900;letter-spacing:-.02em}
+    h2{font-weight:800}
+    button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+    input,select,textarea{padding:.45rem .7rem;width:100%}
+    input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+    input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+    input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+    button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+    button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+    .pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+    .btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+    .actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+    .hue-money .actions .btn-main{border-color:var(--line)}
+    .actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+    button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+    :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+    .skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+    .skip:focus{top:8px}
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    .wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+    .head{border-bottom:2px solid var(--line)}
+    .head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+    .brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+    .head nav a{color:inherit;font-weight:600}
+    @media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+    .band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+    .band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+    .band p{margin:0;font-size:1.1rem}
+    .band a{color:inherit;font-weight:700}
+    .band :focus-visible{outline-color:var(--on-hue)}
+    .controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+    .stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+    @media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+    .fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .fields>*{min-width:0}
+    .fields .full{grid-column:1/-1}
+    label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chips button{min-width:56px;padding-inline:.6rem}
+    button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+    .note{color:var(--muted);font-size:.92rem}
+    .status.ok{color:var(--ok)}
+    .status.err{color:var(--err);font-weight:700}
+    .warn{color:var(--warn);font-weight:700}
+    .keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+    .keep p{margin:0}
+    .keep h2{margin:0;font-size:1.2rem}
+    .get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+    .inspect{font-size:.85rem}
+    .prose{max-width:68ch;margin-top:32px}
+    .prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+    th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+    details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+    summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+    details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+    .foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+    /* ---------- Page CSS: Compress PDF (signs variables only) ---------- */
+    .drop-zone{border:3px dashed var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:8px}
+    .drop-zone.dragover{border-style:solid;border-color:var(--hue);outline:3px solid var(--hue);outline-offset:2px}
+    .file-label{font-weight:700}
+    .file-input{max-width:100%;cursor:pointer}
+    .file-input::file-selector-button{font:inherit;font-weight:700;margin-right:.75rem;padding:.5rem 1rem;border-radius:28px;border:2px solid var(--hue);background:var(--hue);color:var(--on-hue);cursor:pointer}
+    .drop-hint{margin:0;font-size:.86rem;color:var(--muted)}
+    .loaded-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 0;font-size:.92rem}
+    .loaded-name{font-weight:700;overflow-wrap:anywhere}
+    .file-meta{font-weight:500;color:var(--muted);font-size:.85rem}
+    .btn-small{min-height:36px;padding:.3rem .7rem;font-size:.85rem}
+    .target-block{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+    .chips .preset{min-width:64px}
+    .target-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;max-width:360px}
+    .target-row input{flex:1 1 140px;min-width:0;width:auto}
+    .target-row select{flex:0 0 96px;width:auto}
+    .options-row{margin-top:14px;display:flex;flex-direction:column;gap:4px;max-width:460px}
+    .options-row.compact{margin-top:14px}
+    .field-label{font-weight:700;font-size:.92rem}
+    .empty-hint{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+    .status-line{margin-top:14px;font-size:.93rem;color:var(--muted);min-height:1.4em;overflow-wrap:anywhere}
+    .status-line.ok{color:var(--ok);font-weight:700}
+    .status-line.err{color:var(--err);font-weight:700}
+    .progress-row{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .progress-row progress{flex:1 1 160px;height:16px;accent-color:var(--hue)}
+    .progress-row span{font-variant-numeric:tabular-nums;font-size:.88rem;min-width:3.2em}
+    .notice{margin-top:12px;padding:.7rem .85rem;border:2px solid var(--line);border-left-width:6px;border-radius:8px;font-size:.92rem}
+    .error-box{border-color:var(--err);color:var(--err);font-weight:700}
+    .warn-box{border-color:var(--warn);color:var(--warn)}
+    .result-card{margin-top:16px;border:3px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px}
+    .result-card h3{margin:0;font-size:1.15rem}
+    .size-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+    .size-box{display:flex;flex-direction:column;min-width:104px}
+    .size-label{font-size:.76rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+    .size-value{font-size:1.45rem;font-weight:800;line-height:1.2}
+    .size-arrow{font-size:1.3rem;color:var(--muted)}
+    .limit-badge{display:inline-flex;align-items:center;min-height:30px;padding:.2rem .7rem;border-radius:999px;font-size:.82rem;font-weight:800;border:2px solid var(--line);color:var(--ink)}
+    .limit-badge.under{color:var(--ok);border-color:var(--ok)}
+    .limit-badge.over{color:var(--warn);border-color:var(--warn)}
+    .exact-bytes{margin:0;font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums}
+    .method-note,.saved-line{margin:0;font-size:.9rem}
+    .saved-line{color:var(--muted)}
+    .report-head{margin:4px 0 0;font-size:1rem}
+    .table-scroll{overflow-x:auto;max-width:100%;margin-top:4px}
+    .report-table{width:100%;border-collapse:collapse;font-size:.82rem}
+    .report-table th,.report-table td{border:1px solid var(--line);padding:.35rem .45rem;text-align:left;vertical-align:top}
+    .report-table th{font-weight:700}
+    .report-table td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+    @media(max-width:520px){.report-table th,.report-table td{padding:.28rem .25rem;font-size:.76rem}
+      #reportWrap .table-scroll{overflow-x:visible}
+      #reportWrap .report-table,#reportWrap .report-table tbody,#reportWrap .report-table tr,#reportWrap .report-table td{display:block;width:100%}
+      #reportWrap .report-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+      #reportWrap .report-table tr{border:1px solid var(--line);border-radius:8px;padding:.35rem .45rem;margin:0 0 .45rem}
+      #reportWrap .report-table td{border:0;padding:.12rem 0;font-size:.8rem;white-space:normal}
+      #reportWrap .report-table td::before{content:attr(data-label) ": ";font-weight:700}
+    }
+    .status-pill{font-weight:700}
+    .status-pill.ok{color:var(--ok)}
+    .status-pill.kept{color:var(--muted)}
+    .status-pill.skip{color:var(--warn)}
+    .steps{margin:.3rem 0 .6rem;padding-left:1.25rem}
+    .steps li{margin-bottom:.3rem}
+    .privacy-note{margin:14px 0 0;font-size:.88rem;color:var(--muted)}
+    .prose h2{margin-top:28px;font-size:1.25rem}
+    .prose h2:first-child{margin-top:0}
+    .prose p,.prose li{font-size:.96rem}
+    .prose a{overflow-wrap:anywhere}
+    @media(max-width:460px){.loaded-bar .btn-small{flex:1 1 auto}.target-row{max-width:none}.options-row{max-width:none}}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-pdf">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="head">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"></rect><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"></path></svg>
+        <span>HelperCove</span>
+      </a>
+      <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+      <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="band">
+      <div class="wrap">
+        <p><a href="index.html#pdf">PDF and documents</a></p>
+        <h1>Compress PDF to a Target Size</h1>
+        <p>Shrink a PDF, JPG, PNG, or WebP under a limit such as 200 KB, 500 KB or 1 MB. Embedded photos are recompressed and PDF text stays selectable. Everything runs on your device. Best for PDFs with JPEG photos or plain RGB/grayscale images; text, fonts and vector drawings are never turned into pictures.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <section class="controls" id="toolCard" aria-labelledby="toolHeading">
+        <h2 id="toolHeading" class="sr">Compress PDF workspace</h2>
+
+      <div class="drop-zone" id="dropZone">
+        <label class="file-label" for="pdfInput">Drop a PDF or image here, or choose a file</label>
+        <input type="file" class="file-input" id="pdfInput" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+        <p class="drop-hint" id="dropHint">PDF, JPG, PNG, or WebP, up to 200 MB. Files never leave your device.</p>
+      </div>
+
+      <div class="loaded-bar" id="singleBar" hidden>
+        <span class="loaded-name" id="singleName"></span>
+        <button type="button" class="btn-small" id="changeBtn">Change file</button>
+        <button type="button" class="btn-small" id="removeBtn">Remove</button>
+      </div>
+
+      <div class="target-block">
+        <span class="field-label" id="presetLabel">Target size</span>
+        <div class="chips" id="presetRow" role="group" aria-labelledby="presetLabel">
+          <button type="button" class="preset" data-kb="50" aria-pressed="false">50 KB</button>
+          <button type="button" class="preset" data-kb="100" aria-pressed="false">100 KB</button>
+          <button type="button" class="preset" data-kb="200" aria-pressed="true">200 KB</button>
+          <button type="button" class="preset" data-kb="500" aria-pressed="false">500 KB</button>
+          <button type="button" class="preset" data-kb="1024" aria-pressed="false">1 MB</button>
+          <button type="button" class="preset" data-kb="custom" aria-pressed="false">Custom</button>
+        </div>
+        <div class="target-row">
+          <label class="sr" for="targetValue">Custom target size</label>
+          <input type="text" id="targetValue" value="200" inputmode="decimal" autocomplete="off" aria-describedby="targetNote">
+          <label class="sr" for="targetUnit">Unit</label>
+          <select id="targetUnit"><option value="KB" selected>KB</option><option value="MB">MB</option></select>
+        </div>
+        <p class="empty-hint" id="targetNote">Uses 1 KB = 1,024 bytes and 1 MB = 1,024 KB. Pick a preset or type your own target.</p>
+      </div>
+
+      <div class="options-row compact" id="pdfModeRow">
+        <label class="field-label" for="pdfMode">PDF mode</label>
+        <select id="pdfMode">
+          <option value="smart" selected>Keep text selectable (default)</option>
+          <option value="strong">Max reduction (smaller images, lower quality)</option>
+        </select>
+      </div>
+
+      <div class="options-row compact" id="imageFormatRow" hidden>
+        <label class="field-label" for="imageFormat">Image output</label>
+        <select id="imageFormat">
+          <option value="image/jpeg" selected>JPG (fills transparent pixels with white)</option>
+          <option value="image/webp">WebP (keeps transparency)</option>
+        </select>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-main" id="compressBtn" disabled>Compress PDF</button>
+        <button type="button" id="resetBtn">Reset</button>
+      </div>
+
+      <div class="status-line" id="status" role="status" aria-live="polite">Choose a PDF or an image, pick a target size, then press Compress. Nothing is uploaded.</div>
+
+      <div class="progress-row" id="progressRow" hidden>
+        <progress id="progress" max="100" value="0" aria-label="Compression progress"></progress>
+        <span id="progressText">0%</span>
+        <button type="button" class="btn-small" id="cancelBtn">Cancel</button>
+      </div>
+
+      <div class="notice error-box" id="errorBox" role="alert" hidden></div>
+      <div class="notice warn-box" id="warnBox" hidden></div>
+
+      <section class="result-card" id="resultCard" hidden aria-labelledby="resultHeading">
+        <h3 id="resultHeading">Result</h3>
+        <div class="size-row">
+          <div class="size-box"><span class="size-label">Original</span><span class="size-value" id="origSize">—</span></div>
+          <span class="size-arrow" aria-hidden="true">&rarr;</span>
+          <div class="size-box"><span class="size-label">Final</span><span class="size-value" id="finalSize">—</span></div>
+          <span class="limit-badge" id="limitBadge"><span id="limitText">—</span></span>
+        </div>
+        <p class="exact-bytes" id="exactBytes"></p>
+        <div class="notice warn-box" id="overAlert" hidden></div>
+        <p class="method-note" id="methodNote"></p>
+        <p class="saved-line" id="savedLine"></p>
+        <p class="empty-hint" id="securityNote">Note: compression does not clean security. Any PDF actions and links are preserved, or kept unchanged when the original is offered.</p>
+        <div class="actions">
+          <button type="button" class="btn-main" id="downloadBtn" disabled><span id="downloadLabel">Download</span></button>
+        </div>
+        <p class="empty-hint" id="downloadStatus" role="status" aria-live="polite"></p>
+        <div id="reportWrap" hidden>
+          <h4 class="report-head">Per-image report</h4>
+          <p class="empty-hint" id="imageCountLine"></p>
+          <div class="table-scroll">
+            <table class="report-table">
+              <caption class="sr">Every embedded image found in the PDF and what the compressor did with it</caption>
+              <thead><tr><th scope="col">Image</th><th scope="col">Page(s)</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Status</th></tr></thead>
+              <tbody id="reportBody"></tbody>
+            </table>
+          </div>
+          <p class="empty-hint" id="skippedText" hidden></p>
+        </div>
+      </section>
+
+      <p class="privacy-note"><strong>Local only.</strong> The PDF reader, the JPEG re-encoder, and the PDF writer all live in this page. No file, image, or target leaves your device.</p>
+      </section>
+
+      <div class="keep" data-web-only>
+        <div><h2>Keep a copy</h2><p>One file. Works without internet.</p></div>
+        <div class="get">
+          <a class="pill" href="compress-pdf.html" download="helpercove-compress-pdf.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/compress-pdf.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+
+      <section class="prose" aria-label="Compress PDF guide">
+      <h2>How to compress a PDF under an exact KB limit</h2>
+      <p>Portals often reject a file for being a few kilobytes too large. This tool converges on a target size in your browser, shows the exact byte count, and keeps your file on your device.</p>
+      <ol class="steps">
+        <li><strong>Drop a PDF or image.</strong> Choose a PDF, JPG, PNG, or WebP up to 200 MB, or drag one onto the box. Images can be saved as JPG or WebP.</li>
+        <li><strong>Pick a target.</strong> Use 50 KB, 100 KB, 200 KB, 500 KB, or 1 MB, or enter a custom value in KB or MB. The tool uses 1 KB = 1,024 bytes.</li>
+        <li><strong>Choose a mode.</strong> Keep text selectable for the best quality; Max reduction starts with smaller images if you need a lower size.</li>
+        <li><strong>Compare and download.</strong> Read the before and after sizes, the exact byte count against the limit, and the per-image report, then download.</li>
+      </ol>
+      <h2>How the exact-size search works</h2>
+      <p>The tool reads the PDF, finds its embedded images, and rewrites the file with a compact cross-reference stream and compressed object streams. Each JPEG photo is decoded with the browser's built-in image decoder, redrawn at a smaller size for the current resolution pass, and re-encoded as JPEG at a test quality. Plain RGB or 8-bit grayscale images stored with Flate compression or no compression are converted to JPEG the same way. For each resolution pass the tool tests the top quality first, then runs a bounded binary search over JPEG quality (at most 8 steps) to find the highest quality that still fits the target. If even the lowest quality does not fit, it moves to the next, lower resolution pass, up to five passes.</p>
+      <p>Every loop has a fixed limit. If the target is impossible within those limits, the tool stops and shows the smallest size it reached, so it never loops forever. You can still inspect and download that smallest result, or raise the limit and try again. The output is never allowed to be larger than your original file: if recompression cannot beat the original, the original is offered unchanged and the method note says &ldquo;Original unchanged. Metadata retained&rdquo;.</p>
+      <p>For a JPG, PNG, or WebP image file, the same target presets drive a bounded search: the image is redrawn at a scale of up to 100% (shrinking by 0.8 per pass, never below a 300 px short side), encoded as JPG or WebP, and searched from quality 0.92 down to 0.10 in at most 8 steps per pass, with at most 5 passes. JPG fills transparent pixels with white; WebP keeps transparency.</p>
+      <h2>What is kept and what is skipped</h2>
+      <ul>
+        <li><strong>Kept:</strong> all text, fonts, vector graphics, links, page order, page sizes and rotations, form fields. Text stays selectable and sharp.</li>
+        <li><strong>Recompressed:</strong> JPEG photos (RGB, including 3-channel ICC-based RGB profiles) and plain 8-bit RGB or grayscale images stored raw or with Flate (1-channel ICC gray profiles included). Soft-mask and mask streams are never touched. An image is replaced only when the new JPEG is smaller than what was there, and the JPEG frame size is checked against the PDF dictionary before decoding.</li>
+        <li><strong>Skipped and counted:</strong> images with a soft mask (/SMask) or stencil/colour-key mask, stencil image masks, mask streams, CMYK or other unusual colour spaces, bit depths other than 8, custom Decode arrays, unexpected filter chains, or images whose JPEG frame does not match the PDF dictionary. Skipped images stay exactly as they were.</li>
+        <li><strong>Not done:</strong> pages are never rasterised. A PDF made only of text and fonts has very little to recompress. Compression preserves any PDF actions and links and does no security cleaning. When the file is rebuilt, document-level metadata (/Info and XMP) is removed; metadata stored on individual objects is left alone. When the original is offered, nothing is changed and metadata is retained.</li>
+        <li>Resolution passes aim for an image's long side at the chosen DPI as if it filled a US Letter page (11 inches). For photos placed smaller on the page, the real printed resolution is higher than the target shown.</li>
+      </ul>
+      <h2>DPI vs. JPEG quality for readable documents</h2>
+      <p>Resolution and quality do different jobs. DPI describes how many pixels represent an inch when an image is placed on a page. JPEG quality describes how much fine detail the encoder keeps at that resolution. Lowering quality reduces file size without changing dimensions; lowering resolution shrinks the pixel grid, which can blur small print. For IDs, receipts, and portal forms, 150 to 200 DPI is often enough to read the main text, while very small print may need 200 to 300 DPI. After compressing, open the downloaded PDF in your PDF reader and zoom in on names, dates, ID numbers, and stamps before you upload it. If the result looks soft, raise the target slightly or try the other mode.</p>
+      <h2>Quick target guide</h2>
+      <div class="table-scroll">
+        <table class="report-table">
+          <caption class="sr">Typical target sizes and when to use them</caption>
+          <thead><tr><th scope="col">Target</th><th scope="col">Typical use</th><th scope="col">Tip</th></tr></thead>
+          <tbody>
+            <tr><td>Under 50 KB</td><td>Small avatars, or a single short form</td><td>Check fine print closely; photos may look soft.</td></tr>
+            <tr><td>Under 100 KB</td><td>ID photos, one-page forms, small certificates</td><td>Good for mostly-text pages with one photo.</td></tr>
+            <tr><td>Under 200 KB</td><td>Resumes, cover letters, ID scans, most portal uploads</td><td>The default balance between size and clarity.</td></tr>
+            <tr><td>Under 500 KB</td><td>Multi-page text PDFs or detailed one-page scans</td><td>Start with Keep text selectable.</td></tr>
+            <tr><td>Under 1 MB</td><td>Longer documents or photos where detail matters</td><td>Use when a lower limit makes small print unreadable.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>Privacy and browser support</h2>
+      <p>This page has no backend. The reader, the image recompressor and the writer run inside the page, and the file never leaves your browser. It needs a modern browser with CompressionStream, DecompressionStream, createImageBitmap and canvas support (recent Chrome, Edge, Firefox or Safari). Files larger than 200 MB are rejected before they are read, and one compression job is limited to 256 MB of decoded streams. Very large photos or PDFs with dozens of large images can be slower because everything uses your device's memory and processor; images are decoded one at a time and released straight away.</p>
+      <h2>Sources</h2>
+      <ul>
+        <li>MDN: <a href="https://developer.mozilla.org/en-US/docs/Web/API/CompressionStream" target="_blank" rel="noopener noreferrer">CompressionStream</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/API/DecompressionStream" target="_blank" rel="noopener noreferrer">DecompressionStream</a></li>
+        <li>MDN: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/createImageBitmap" target="_blank" rel="noopener noreferrer">createImageBitmap()</a></li>
+        <li>MDN: <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob" target="_blank" rel="noopener noreferrer">HTMLCanvasElement.toBlob()</a></li>
+        <li>PDF 1.7 specification (ISO 32000-1): cross-reference streams, object streams, image XObjects</li>
+      </ul>
+    </section>
+
+    <section class="prose" aria-labelledby="faqHeading">
+      <h2 id="faqHeading">Frequently asked questions</h2>
+      <details class="faq">
+        <summary>How does this tool hit an exact KB limit for a PDF?</summary>
+        <p>It converts your target to bytes using 1 KB = 1,024 bytes, then re-encodes the PDF's embedded photos as JPEG. It runs a bounded binary search over JPEG quality at each of a fixed list of resolution passes and stops at the first result at or under the limit. The exact byte count is shown so you can check it against the portal rule. JPG, PNG, and WebP image files use the same presets: they are redrawn at a smaller size if needed and re-encoded as JPG or WebP, and the original is offered if it is smaller.</p>
+      </details>
+      <details class="faq">
+        <summary>What is the difference between Keep text selectable and Max reduction?</summary>
+        <p>Both modes keep text, fonts, vectors and page layout untouched. Keep text selectable starts with larger image resolutions and higher JPEG quality. Max reduction starts at lower resolutions and lower quality to reach smaller targets. If neither reaches the target after its fixed passes, the smallest result is shown so you can still download it.</p>
+      </details>
+      <details class="faq">
+        <summary>Why can't my PDF reach a very small target?</summary>
+        <p>Only the embedded photos are recompressed. Text, fonts and vector graphics are never turned into images, so a PDF whose size comes mainly from text, embedded fonts or unsupported images has a floor. Images with transparency masks, stencil masks, CMYK or other unusual colour spaces, or unsupported compression are left as they are and listed in the report. Three-channel ICC RGB photos are handled like ordinary RGB photos.</p>
+      </details>
+      <details class="faq">
+        <summary>Are my files uploaded to a server?</summary>
+        <p>No. The PDF is read and rewritten inside this page. Nothing is sent anywhere, and the page's security policy blocks every network connection.</p>
+      </details>
+      <details class="faq">
+        <summary>Which PDFs work best, and what is skipped?</summary>
+        <p>PDFs with JPEG photos or plain RGB/grayscale Flate images get the most savings. Photos already stored as JPEG are decoded, resized and re-encoded. Images with a soft mask, a stencil mask, a custom Decode array, CMYK or other unusual colour spaces, bit depths other than 8, or unknown filters are skipped and counted in the report. The original picture is kept whenever the new JPEG is not smaller. Mask streams are never rewritten as photos.</p>
+      </details>
+      <details class="faq">
+        <summary>What DPI and JPEG quality keep scans readable?</summary>
+        <p>For IDs, receipts and portal forms, about 150 to 200 DPI is often enough to read the main text, while small print may need 200 to 300 DPI. The tool estimates an image's resolution as if it spans a US Letter page, so check the report and the output before uploading an important file. If the result looks soft, raise the target slightly.</p>
+      </details>
+      <details class="faq">
+        <summary>Is this tool free to use?</summary>
+        <p>Yes. It is free with no monthly fee, no account, no ads in the workspace and no upload. Everything runs in your browser.</p>
+      </details>
+    </section>
+
+    <!-- [DECISION] Live-site "Related tools" links removed: v2 has no live tool pages yet. The disclaimer text stays. -->
+    <section class="prose" aria-labelledby="relatedHeading">
+        <h2 id="relatedHeading">Disclaimer</h2>
+        <p>For general information only. Not professional advice. Verify important files before you rely on them.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot"><div class="wrap">
+    <p data-web-only><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/compress-pdf/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details>
+      <summary>Verify privacy</summary>
+      <p>Press <strong>F12</strong> &rarr; open the <strong>Network</strong> tab &rarr; run this tool &rarr; confirm <strong>0 requests</strong> are made. This file enforces <code>connect-src 'none'</code> in its Content Security Policy, so the browser itself blocks any external network call. You can also disconnect Wi-Fi and run this file offline.</p>
+    </details>
+    <details>
+      <summary>Support HelperCove</summary>
+      <p>This tool is free public utility software. If it saved you time, you can support ongoing audits on GitHub Sponsors or Ko-fi. No popups, no account walls, no ads.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+/*@include _shared/pdf-core.js*/
+    /* ----------------------------------------------------------------------
+     * Tool logic: exact-size target, naming, image classification and the
+     * bounded binary search. Presets, naming and search helpers are ported
+     * from HelperCove's original PDFPhotoSqueezer assets/calc.js (MIT, same
+     * project).
+     * ---------------------------------------------------------------------- */
+    // [SEC:limits]
+    // [LIMIT] 200 MB file, 100 MB target, 300 images per PDF, 100 MP per JPEG, 256 MB decoded per job.
+    // [PERF] decoded bitmaps and canvases are released after each image (Zone 4 encodeCandidate).
+    const BYTES_PER_KB = 1024;
+    const BYTES_PER_MB = 1024 * 1024;
+    const TARGET_PRESETS_KB = [50, 100, 200, 500, 1024]; // preset buttons, KB
+    const DEFAULT_TARGET_KB = 200; // default target, KB
+    const MAX_TARGET_KB = 102400; // 100 MB target ceiling, KB
+    const MAX_FILE_BYTES = 200 * 1024 * 1024; // 200 MB per file: matches the original squeezer's upload cap
+    const MAX_IMAGES_TO_RECOMPRESS = 300; // bound the number of images decoded per job
+    const MAX_JPEG_PIXELS = 100 * 1024 * 1024; // 100 MP: largest JPEG frame this tool decodes
+    const MAX_CANVAS_SIDE = 16384; // px: largest canvas side for raw/Flate images
+    const MAX_CANVAS_AREA = 16777216; // 16.7 MP: iOS canvas backing-store limit
+    const PAGE_INCHES = 11; // long side of a US Letter page, used to turn a DPI target into a max pixel side
+    const MAX_IMAGE_DECODE_BYTES = 256 * 1024 * 1024; // one job's ceiling for decoded bitmaps + canvases (freed after each image)
+    const MAX_PDF_OBJECTS = 500000; // objects: larger files are refused before a rewrite
+    const YIELD_INTERVAL_MS = 40; // ms: longest gap between browser yields inside the image loop
+    /* Image-file search presets, ported unchanged from the original PDF & Photo Squeezer. */
+    const IMAGE_QUALITY_MIN = 0.1;
+    const IMAGE_QUALITY_MAX = 0.92;
+    const IMAGE_MAX_ITERATIONS = 8;
+    const IMAGE_SCALE_FACTOR = 0.8;
+    const IMAGE_MAX_PASSES = 5;
+    const IMAGE_MIN_SIDE = 300;
+    const IMAGE_MAX_DIMENSION = 12000;
+    const IMAGE_MAX_PIXELS = 40000000;
+
+    /* Two honest recompression plans; both keep text, fonts and vectors untouched. */
+    const SEARCH_PLANS = {
+      smart: { key: "smart", label: "Keep text selectable", dpis: [220, 150, 110, 80, 60], qMin: 0.38, qMax: 0.86, iters: 8 },
+      strong: { key: "strong", label: "Max reduction", dpis: [150, 105, 75, 55, 40], qMin: 0.28, qMax: 0.8, iters: 8 }
+    };
+
+    /* Every fixed user-facing sentence lives here so reviewers can read them in one place.
+     * Dynamic sentences (sizes, counts, file names) are composed in the functions below. */
+    // [SEC:msg]
+    const MSG = {
+      defaultStatus: "Choose a PDF or an image, pick a target size, then press Compress. Nothing is uploaded.",
+      tooBig: "This file is larger than 200 MB, which is more than this tool reads safely in a browser tab. Nothing was uploaded. Split it into smaller files and try each part.",
+      cancelled: "Cancelled.",
+      fixTarget: "Fix the target size first.",
+      notSupportedFile: "This file is not a PDF, JPG, PNG, or WebP. Choose one of those files. Nothing was uploaded.",
+      emptyFile: "This file is empty. Choose a file with content.",
+      loadFailed: "Could not load that file.",
+      readCancelled: "Reading cancelled.",
+      encryptError: "This PDF is password-protected or encrypted. Unlock it in your PDF reader, save an unlocked copy, then try again.",
+      notPdfError: "This does not look like a PDF file. Choose a PDF document (.pdf).",
+      compressFallback: "Could not compress this file. The file may be damaged. Nothing was changed or uploaded.",
+      compressCancelled: "Compression cancelled. Nothing was downloaded.",
+      compressFailed: "Compression did not finish.",
+      imageUnreadable: "Could not read this image. Try a different JPG, PNG, or WebP file. Nothing was uploaded.",
+      canvasFailed: "Could not prepare the image canvas.",
+      encodeFailed: "Could not encode this image. Try a smaller file.",
+      noWebpExport: "WebP export is not supported in this browser. Choose JPG.",
+      noJpgExport: "JPG export is not supported in this browser.",
+      downloadFailed: "Could not start the download. Press Download again.",
+      cancelPending: "Cancelling at the next safe step\u2026",
+      oneFileOnly: "Only one file is compressed at a time. The first file was used.",
+      outputTooBig: "The rebuilt file would be larger than 200 MB, which is more than this tool builds safely in a browser tab. Nothing was uploaded. Split the PDF into smaller files and try each part."
+    };
+
+    // [SEC:parse-target]
+    /**
+     * Trim trailing zeros of a fixed-decimal number.
+     * @param {number} value - number to format.
+     * @param {number} decimals - digits after the decimal point (0-10).
+     * @returns {string} shortest decimal text, e.g. "200" or "1.5".
+     * EDGE: non-finite input gives "NaN" or "Infinity" text (callers pass checked numbers).
+     * WHY: labels and file names must not show "200.000".
+     */
+    function trimNumber(value, decimals) { return Number(value).toFixed(decimals).replace(/\.?0+$/, ""); }
+    /**
+     * Format a target value in KB as a label.
+     * @param {number} kb - target size in KB (>= 0).
+     * @returns {string} label such as "200 KB" or "1 MB".
+     * EDGE: values of 1024 KB and up switch to MB.
+     * WHY: matches the original squeezer's preset labels.
+     */
+    function formatTargetLabel(kb) { return kb >= 1024 ? trimNumber(kb / 1024, 3) + " MB" : trimNumber(kb, 3) + " KB"; }
+    /**
+     * Filename slug for a target in KB.
+     * @param {number} kb - target size in KB.
+     * @returns {string} number text used in download names, e.g. "200".
+     * EDGE: same trimming as trimNumber.
+     * WHY: names like base_200kb.pdf come from this value.
+     */
+    function formatKbSlug(kb) { return trimNumber(kb, 3); }
+
+    // [SEC:parse-target-input]
+    /**
+     * Parse a custom target size and unit into exact bytes (1 KB = 1,024 bytes).
+     * @param {string} value @param {string} unit @returns {{ok: boolean, values?: {kb: number, bytes: number, label: string}, errors: Array<{message: string}>}}
+     */
+    function parseTarget(value, unit) {
+      const fail = function (message) { return { ok: false, errors: [{ message: message }] }; };
+      const raw = value === null || value === undefined ? "" : String(value).trim().replace(/,/g, "");
+      if (!raw) return fail("Enter a target size.");
+      const number = Number(raw);
+      if (!Number.isFinite(number)) return fail("Enter the target size as a number.");
+      if (number <= 0) return fail("Target size must be greater than 0.");
+      const normalizedUnit = String(unit || "KB").trim().toUpperCase();
+      if (normalizedUnit !== "KB" && normalizedUnit !== "MB") return fail("Choose KB or MB.");
+      const kb = normalizedUnit === "MB" ? number * BYTES_PER_KB : number;
+      if (kb > MAX_TARGET_KB) return fail("Target size must be 100 MB or less.");
+      const bytes = Math.floor(kb * BYTES_PER_KB);
+      if (kb < 0.01 || bytes < 1) return fail("Target size is too small. Use at least 0.01 KB.");
+      return { ok: true, errors: [], values: { value: number, unit: normalizedUnit, kb: kb, bytes: bytes, label: formatTargetLabel(kb), slug: formatKbSlug(kb) } };
+    }
+
+    /** Detect the kind of a chosen file: "pdf", "image" (JPG/PNG/WebP) or "" (unsupported). @param {string} name @param {string} mime @returns {string} */
+    function detectFileKind(name, mime) {
+      const n = String(name || "").toLowerCase();
+      const t = String(mime || "").toLowerCase();
+      if (/\.pdf$/.test(n)) return "pdf";
+      if (/\.(jpe?g|png|webp)$/.test(n)) return "image";
+      if (t === "application/pdf") return "pdf";
+      if (t === "image/jpeg" || t === "image/png" || t === "image/webp") return "image";
+      return "";
+    }
+    /** MIME type for an image file name/mime pair. @param {string} name @param {string} mime @returns {string} */
+    function imageMimeOf(name, mime) {
+      const n = String(name || "").toLowerCase();
+      if (/\.png$/.test(n)) return "image/png";
+      if (/\.webp$/.test(n)) return "image/webp";
+      if (/\.jpe?g$/.test(n)) return "image/jpeg";
+      const t = String(mime || "").toLowerCase();
+      if (t === "image/jpeg" || t === "image/png" || t === "image/webp") return t;
+      return "image/jpeg";
+    }
+    /** File extension (no dot) for an output MIME type: jpg or webp. @param {string} mime @returns {string} */
+    function imageExtensionForMime(mime) { return imageMimeOf("", mime) === "image/webp" ? "webp" : "jpg"; }
+    /** Original file's extension for the "offer the original" download name. @param {string} mime @returns {string} */
+    function imageOriginalExtension(mime) { const m = imageMimeOf("", mime); return m === "image/png" ? "png" : m === "image/webp" ? "webp" : "jpg"; }
+    // [SEC:image-names]
+    /**
+     * Download name for an image result.
+     * @param {string} originalName - user file name.
+     * @param {number} kb - target size in KB.
+     * @param {string} mime - output MIME type.
+     * @returns {string} name such as name_200kb.jpg.
+     * EDGE: control characters and path parts are removed by sanitizeBaseName.
+     * WHY: matches the original squeezer's naming rule.
+     */
+    function buildImageDownloadName(originalName, kb, mime) { return sanitizeBaseName(originalName) + "_" + formatKbSlug(kb) + "kb." + imageExtensionForMime(mime); }
+    /**
+     * Download name for the smallest image result when the target was missed.
+     * @param {string} originalName - user file name.
+     * @param {number} bytes - result size in bytes.
+     * @param {string} mime - output MIME type.
+     * @returns {string} name such as name_smallest_420kb.webp.
+     * EDGE: sizes under 1 KB round up to 1 KB in the name.
+     * WHY: the small name tells the user the target was missed.
+     */
+    function buildImageSmallestName(originalName, bytes, mime) { const kb = Math.max(1, Math.ceil((Number(bytes) || 0) / BYTES_PER_KB)); return sanitizeBaseName(originalName) + "_smallest_" + kb + "kb." + imageExtensionForMime(mime); }
+    /**
+     * Download name when the original image is offered unchanged.
+     * @param {string} originalName - user file name.
+     * @param {string} mime - original image MIME type.
+     * @returns {string} name such as name_original.png.
+     * EDGE: keeps the original extension (jpg, png or webp).
+     * WHY: the offered file is the untouched original.
+     */
+    function buildImageOriginalName(originalName, mime) { return sanitizeBaseName(originalName) + "_original." + imageOriginalExtension(mime); }
+
+    // [SEC:image-scale]
+    /**
+     * Initial scale for the image search so the longest side is <= 12,000 px and pixels <= 40 MP.
+     * @param {number} width - source width in px.
+     * @param {number} height - source height in px.
+     * @returns {number} scale between 0.05 and 1.
+     * EDGE: zero or negative sizes return 1 (callers reject them first).
+     * WHY: keeps the canvas inside browser limits before any drawing.
+     */
+    function getInitialImageScale(width, height) {
+      const w = Number(width), h = Number(height);
+      if (!(w > 0 && h > 0)) return 1;
+      let scale = 1;
+      const longest = Math.max(w, h);
+      if (longest > IMAGE_MAX_DIMENSION) scale = Math.min(scale, IMAGE_MAX_DIMENSION / longest);
+      const pixels = w * h;
+      if (pixels * scale * scale > IMAGE_MAX_PIXELS) scale = Math.min(scale, Math.sqrt(IMAGE_MAX_PIXELS / pixels));
+      return Math.min(1, Math.max(scale, 0.05));
+    }
+    /**
+     * Smallest scale the image search may fall to (shortest side stays at least 300 px).
+     * @param {number} width - source width in px.
+     * @param {number} height - source height in px.
+     * @returns {number} scale between 0 and 1.
+     * EDGE: zero or negative sizes return 1.
+     * WHY: stops the passes before a thumbnail becomes useless.
+     */
+    function getImageMinScale(width, height) {
+      const w = Number(width), h = Number(height);
+      if (!(w > 0 && h > 0)) return 1;
+      return Math.min(1, Math.max(IMAGE_MIN_SIDE / w, IMAGE_MIN_SIDE / h));
+    }
+
+    // [SEC:image-search]
+    /**
+     * Bounded search for the highest quality / largest scale of an image that fits a target
+     * (ported unchanged from the original squeezer): quality 0.10-0.92, up to 8 binary-search
+     * steps per pass, up to 5 scale passes shrinking by x0.8, never below a 300 px short side.
+     * @param {{targetBytes: number, origWidth: number, origHeight: number, render: function(number, number, number): Promise<Blob>, onProgress?: function(object): void}} options
+     * @returns {Promise<{found: boolean, blob: Blob, quality: number, size: number, scale: number, width: number, height: number, passes: number}>}
+     */
+    function runImageSearch(options) {
+      const opts = options || {};
+      const originalWidth = Math.round(Number(opts.origWidth));
+      const originalHeight = Math.round(Number(opts.origHeight));
+      if (!(originalWidth > 0 && originalHeight > 0)) return Promise.reject(new Error("Invalid image dimensions."));
+      const targetBytes = opts.targetBytes;
+      const render = opts.render;
+      return (async function () {
+        const initialScale = getInitialImageScale(originalWidth, originalHeight);
+        const minScale = Math.min(initialScale, getImageMinScale(originalWidth, originalHeight));
+        let scale = initialScale, smallest = null, passes = 0;
+        for (let pass = 0; pass < IMAGE_MAX_PASSES; pass++) {
+          if (pass > 0) {
+            const reduced = Math.max(minScale, scale * IMAGE_SCALE_FACTOR);
+            if (reduced >= scale - 0.000001) break;
+            scale = reduced;
+          }
+          passes = pass + 1;
+          const width = Math.max(1, Math.round(originalWidth * scale));
+          const height = Math.max(1, Math.round(originalHeight * scale));
+          const outcome = await findBestUnderTarget({
+            targetBytes: targetBytes, minQuality: IMAGE_QUALITY_MIN, maxQuality: IMAGE_QUALITY_MAX, maxIterations: IMAGE_MAX_ITERATIONS,
+            testQuality: function (quality) {
+              return Promise.resolve(render(width, height, quality)).then(function (blob) { return { size: blob.size, payload: blob }; });
+            },
+            onProgress: function (info) {
+              if (opts.onProgress) opts.onProgress({ pass: passes, maxPasses: IMAGE_MAX_PASSES, quality: info.quality, size: info.size, targetBytes: targetBytes, iterations: info.iterations, scale: scale, width: width, height: height });
+            }
+          });
+          if (outcome.found) return { found: true, blob: outcome.best.payload, quality: outcome.best.quality, size: outcome.best.size, scale: scale, width: width, height: height, passes: passes, iterations: outcome.iterations };
+          if (!smallest || outcome.smallest.size < smallest.size) smallest = { blob: outcome.smallest.payload, quality: outcome.smallest.quality, size: outcome.smallest.size, scale: scale, width: width, height: height };
+          if (scale <= minScale + 0.000001) break;
+        }
+        return { found: false, blob: smallest.blob, quality: smallest.quality, size: smallest.size, scale: smallest.scale, width: smallest.width, height: smallest.height, passes: passes, iterations: 0 };
+      })();
+    }
+
+    // [SEC:image-method-note]
+    /**
+     * Plain-language note for a compressed image result (original wording).
+     * @param {string} mime @param {number} width @param {number} height @param {number} originalWidth @param {number} originalHeight @param {number} quality @returns {string}
+     */
+    function imageMethodNote(mime, width, height, originalWidth, originalHeight, quality) {
+      const format = mime === "image/webp" ? "WebP" : "JPG";
+      let dims = width + " \u00d7 " + height;
+      if (width !== originalWidth || height !== originalHeight) dims += " (scaled from " + originalWidth + " \u00d7 " + originalHeight + ")";
+      return format + " \u00b7 " + dims + " \u00b7 quality " + formatQuality(quality);
+    }
+
+    // [SEC:jpeg-header]
+    /**
+     * Only markers up to the first SOF are inspected (at most 256 markers). Never throws.
+     * @param {Uint8Array} data @returns {{ok: boolean, width?: number, height?: number, reason?: string}}
+     */
+    function jpegFrameSize(data) {
+      const skip = function (reason) { return { ok: false, reason: reason }; };
+      if (!data || data.length < 4 || data[0] !== 0xFF || data[1] !== 0xD8) return skip("JPEG data does not start with the SOI marker");
+      let pos = 2, markers = 0;
+      while (pos + 3 < data.length && markers++ < 256) {
+        if (data[pos] !== 0xFF) return skip("JPEG marker is malformed");
+        while (pos < data.length && data[pos] === 0xFF) pos++;
+        if (pos >= data.length) break;
+        const marker = data[pos++];
+        if (marker === 0x00 || (marker >= 0x02 && marker <= 0xBF)) return skip("JPEG marker is malformed");
+        if (marker === 0xD8 || (marker >= 0xD0 && marker <= 0xD7) || marker === 0x01) continue;
+        if (marker === 0xD9 || marker === 0xDA) break;
+        if (pos + 1 >= data.length) break;
+        const len = (data[pos] << 8) | data[pos + 1];
+        if (len < 2 || pos + len > data.length) return skip("JPEG segment is truncated");
+        const isSOF = (marker >= 0xC0 && marker <= 0xC3) || (marker >= 0xC5 && marker <= 0xC7) || (marker >= 0xC9 && marker <= 0xCB) || (marker >= 0xCD && marker <= 0xCF);
+        if (isSOF) {
+          if (len < 7) return skip("JPEG frame header is too short");
+          const height = (data[pos + 3] << 8) | data[pos + 4];
+          const width = (data[pos + 5] << 8) | data[pos + 6];
+          if (!(width > 0 && height > 0)) return skip("JPEG frame header has zero dimensions");
+          return { ok: true, width: width, height: height };
+        }
+        pos += len;
+      }
+      return skip("no JPEG frame header found before the image data");
+    }
+
+    // [SEC:png-header]
+    /**
+     * Read PNG pixel dimensions from the fixed IHDR header only (no decoding, no chunk walk).
+     * Requires the 8-byte signature, a first chunk of length 13 named IHDR, and positive
+     * 31-bit width/height. Never throws.
+     * @param {Uint8Array} data @returns {{ok: boolean, width?: number, height?: number, reason?: string}}
+     */
+    function pngHeaderSize(data) {
+      const skip = function (reason) { return { ok: false, reason: reason }; };
+      if (!data || data.length < 24) return skip("PNG data is shorter than its header");
+      const sig = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+      for (let i = 0; i < 8; i++) if (data[i] !== sig[i]) return skip("PNG data does not start with the PNG signature");
+      const chunkLen = ((data[8] << 24) | (data[9] << 16) | (data[10] << 8) | data[11]) >>> 0;
+      if (chunkLen !== 13 || data[12] !== 0x49 || data[13] !== 0x48 || data[14] !== 0x44 || data[15] !== 0x52) return skip("PNG header chunk is missing or malformed");
+      const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+      const width = view.getUint32(16, false), height = view.getUint32(20, false);
+      if (!(width > 0 && height > 0)) return skip("PNG header has zero dimensions");
+      if (width > 0x7FFFFFFF || height > 0x7FFFFFFF) return skip("PNG header dimensions are out of range");
+      return { ok: true, width: width, height: height };
+    }
+
+    // [SEC:webp-header]
+    /**
+     * Read WebP canvas dimensions from a bounded header check of the first chunk (VP8X, VP8 or
+     * VP8L) inside a RIFF WEBP container. Never throws.
+     * @param {Uint8Array} data @returns {{ok: boolean, width?: number, height?: number, reason?: string}}
+     */
+    function webpHeaderSize(data) {
+      const skip = function (reason) { return { ok: false, reason: reason }; };
+      if (!data || data.length < 30) return skip("WebP data is shorter than its header");
+      if (!(data[0] === 0x52 && data[1] === 0x49 && data[2] === 0x46 && data[3] === 0x46 && data[8] === 0x57 && data[9] === 0x45 && data[10] === 0x42 && data[11] === 0x50)) return skip("WebP data does not start with the RIFF WEBP signature");
+      const fourcc = String.fromCharCode(data[12], data[13], data[14], data[15]);
+      const chunkSize = (data[16] | (data[17] << 8) | (data[18] << 16) | (data[19] << 24)) >>> 0;
+      if (fourcc === "VP8X") {
+        if (chunkSize < 10) return skip("WebP VP8X chunk is too short");
+        const width = 1 + (data[24] | (data[25] << 8) | (data[26] << 16));
+        const height = 1 + (data[27] | (data[28] << 8) | (data[29] << 16));
+        return { ok: true, width: width, height: height };
+      }
+      if (fourcc === "VP8 ") {
+        if (chunkSize < 10) return skip("WebP VP8 chunk is too short");
+        if (data[23] !== 0x9D || data[24] !== 0x01 || data[25] !== 0x2A) return skip("WebP VP8 frame header is missing its start code");
+        const width = (data[26] | (data[27] << 8)) & 0x3FFF;
+        const height = (data[28] | (data[29] << 8)) & 0x3FFF;
+        if (!(width > 0 && height > 0)) return skip("WebP VP8 frame header has zero dimensions");
+        return { ok: true, width: width, height: height };
+      }
+      if (fourcc === "VP8L") {
+        if (chunkSize < 5) return skip("WebP VP8L chunk is too short");
+        if (data[20] !== 0x2F) return skip("WebP VP8L frame header is missing its signature byte");
+        const bits = (data[21] | (data[22] << 8) | (data[23] << 16) | (data[24] << 24)) >>> 0;
+        return { ok: true, width: (bits & 0x3FFF) + 1, height: ((bits >>> 14) & 0x3FFF) + 1 };
+      }
+      return skip("WebP container does not start with a VP8, VP8L or VP8X frame");
+    }
+
+    // [SEC:image-header]
+    /**
+     * Identify a JPEG/PNG/WebP from its magic bytes and read its pixel size with the bounded
+     * header checks above, without touching any bitmap decoder. Never throws.
+     * @param {Uint8Array} data @returns {{ok: boolean, format?: string, width?: number, height?: number, reason?: string}}
+     */
+    function imageHeaderSize(data) {
+      if (!data || data.length < 4) return { ok: false, reason: "the file is too short to hold an image header" };
+      if (data[0] === 0xFF && data[1] === 0xD8) {
+        const frame = jpegFrameSize(data);
+        return frame.ok ? { ok: true, format: "jpeg", width: frame.width, height: frame.height } : { ok: false, reason: frame.reason };
+      }
+      if (data[0] === 0x89 && data[1] === 0x50 && data[2] === 0x4E && data[3] === 0x47) {
+        const png = pngHeaderSize(data);
+        return png.ok ? { ok: true, format: "png", width: png.width, height: png.height } : { ok: false, reason: png.reason };
+      }
+      if (data[0] === 0x52 && data[1] === 0x49 && data[2] === 0x46 && data[3] === 0x46) {
+        const webp = webpHeaderSize(data);
+        return webp.ok ? { ok: true, format: "webp", width: webp.width, height: webp.height } : { ok: false, reason: webp.reason };
+      }
+      return { ok: false, reason: "it is not a JPEG, PNG or WebP image" };
+    }
+
+    // [SEC:inspect-image]
+    // [SECURITY] reads untrusted file headers before any decoder sees the bytes.
+    /**
+     * Gate for a standalone JPG/PNG/WebP image BEFORE createImageBitmap: verify the header
+     * dimensions, enforce the same per-side and megapixel limits the image search uses, and
+     * work out the bytes to reserve (decoded RGBA bitmap + the largest canvas the search can
+     * draw) so an oversized photo cannot reach the decoder. Pure; never throws.
+     * @param {Uint8Array} data @returns {{ok: boolean, error?: string, format?: string, mime?: string, width?: number, height?: number, canvasWidth?: number, canvasHeight?: number, needBytes?: number}}
+     */
+    function inspectStandaloneImage(data) {
+      const bad = function (error) { return { ok: false, error: error }; };
+      const head = imageHeaderSize(data);
+      if (!head.ok) return bad("Could not read this image's header (" + head.reason + "). Try a different JPG, PNG, or WebP file. Nothing was uploaded.");
+      const width = head.width, height = head.height;
+      const mime = head.format === "png" ? "image/png" : head.format === "webp" ? "image/webp" : "image/jpeg";
+      if (!Number.isFinite(width) || !Number.isFinite(height) || width < 1 || height < 1) return bad("Could not read this image's dimensions. Try a different JPG, PNG, or WebP file. Nothing was uploaded.");
+      const pixels = width * height;
+      if (width > IMAGE_MAX_DIMENSION || height > IMAGE_MAX_DIMENSION || pixels > IMAGE_MAX_PIXELS) {
+        const mp = Math.round(pixels / 1e5) / 10;
+        return bad("This image is " + width + " \u00d7 " + height + " px (" + mp + " megapixels), larger than the 40-megapixel / 12,000-px-per-side limit this tool decodes safely in a browser tab. Nothing was uploaded. Resize or re-save the image smaller, then try again.");
+      }
+      const scale = getInitialImageScale(width, height);
+      const canvasWidth = Math.max(1, Math.round(width * scale)), canvasHeight = Math.max(1, Math.round(height * scale));
+      const needBytes = pixels * 4 + canvasWidth * canvasHeight * 4;
+      if (!Number.isFinite(needBytes) || needBytes <= 0 || needBytes > MAX_IMAGE_DECODE_BYTES) {
+        return bad("This image is " + width + " \u00d7 " + height + " px and needs " + formatSize(needBytes) + " of working memory to decode, over the " + formatSize(MAX_IMAGE_DECODE_BYTES) + " one-job ceiling. Nothing was uploaded. Resize or re-save the image smaller, then try again.");
+      }
+      return { ok: true, format: head.format, mime: mime, width: width, height: height, canvasWidth: canvasWidth, canvasHeight: canvasHeight, needBytes: needBytes };
+    }
+
+    // [SEC:format-bytes]
+    /**
+     * Format an exact integer byte count with thousands separators.
+     * @param {number} bytes - byte count.
+     * @returns {string} digits with commas, e.g. "204,800".
+     * EDGE: negative or non-number input shows 0.
+     * WHY: portal limits are stated in exact bytes.
+     */
+    function formatExactBytes(bytes) { return String(Math.max(0, Math.round(Number(bytes) || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+    /**
+     * Human-readable file size with the original tool's rounding rules.
+     * @param {number} bytes - size in bytes.
+     * @returns {string} text such as "820 B", "200 KB" or "1.50 MB"; an em dash for bad input.
+     * EDGE: negative or non-finite values give "\u2014".
+     * WHY: matches the sizes users saw on the live squeezer.
+     */
+    function formatSize(bytes) {
+      const value = Number(bytes);
+      if (!Number.isFinite(value) || value < 0) return "\u2014";
+      if (value < 1024) return Math.round(value) + " B";
+      const kb = value / 1024;
+      if (kb < 1024) {
+        if (kb < 10) return trimNumber(kb, 2) + " KB";
+        if (kb < 100) return trimNumber(kb, 1) + " KB";
+        return Math.round(kb) + " KB";
+      }
+      const mb = value / BYTES_PER_MB;
+      if (mb < 10) return mb.toFixed(2) + " MB";
+      return mb.toFixed(1) + " MB";
+    }
+
+    /**
+     * Percent saved from original to final.
+     * @param {number} original - original size in bytes.
+     * @param {number} finalSize - result size in bytes.
+     * @returns {number} percent saved, one decimal, or 0 when nothing was saved.
+     * EDGE: non-positive original or no gain returns 0.
+     * WHY: the result card shows one plain savings number.
+     */
+    function savedPercent(original, finalSize) {
+      if (!(original > 0) || !(finalSize >= 0) || finalSize >= original) return 0;
+      return Math.round((1 - finalSize / original) * 1000) / 10;
+    }
+
+    // [SEC:sanitize-name]
+    /**
+     * Safe base name for download files (no path, no extension, no control characters).
+     * @param {string} name - user file name.
+     * @returns {string} at most 64 characters; "file" when nothing is left.
+     * EDGE: path parts, control characters and reserved Windows characters become underscores.
+     * WHY: prevents unsafe or hidden download names from untrusted file names.
+     */
+    function sanitizeBaseName(name) {
+      let base = String(name || "file").replace(/^.*[\\/]/, "");
+      base = base.replace(/\.[^.]+$/, "");
+      base = base.replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\\/:*?"<>|]+/g, "_").replace(/\s+/g, "_").replace(/_+/g, "_").replace(/^[._ ]+|[._ ]+$/g, "");
+      if (base.length > 64) base = base.slice(0, 64).replace(/[._ ]+$/g, "");
+      return base || "file";
+    }
+    // [SEC:pdf-names]
+    /**
+     * Download name when the target was met.
+     * @param {string} originalName - user file name.
+     * @param {number} kb - target size in KB.
+     * @returns {string} name such as name_200kb.pdf.
+     * EDGE: path parts and control characters are removed.
+     * WHY: the name states the target that was reached.
+     */
+    function buildDownloadName(originalName, kb) { return sanitizeBaseName(originalName) + "_" + formatKbSlug(kb) + "kb.pdf"; }
+    /**
+     * Download name for the smallest result when the target was missed.
+     * @param {string} originalName - user file name.
+     * @param {number} bytes - result size in bytes.
+     * @returns {string} name such as name_smallest_420kb.pdf.
+     * EDGE: sizes under 1 KB round up to 1 KB in the name.
+     * WHY: the name tells the user the target was missed.
+     */
+    function buildSmallestDownloadName(originalName, bytes) { const kb = Math.max(1, Math.ceil((Number(bytes) || 0) / BYTES_PER_KB)); return sanitizeBaseName(originalName) + "_smallest_" + kb + "kb.pdf"; }
+    /**
+     * Download name when the original file is offered unchanged.
+     * @param {string} originalName - user file name.
+     * @returns {string} name such as name_original.pdf.
+     * EDGE: same sanitising as every other download name.
+     * WHY: the offered file is the untouched original.
+     */
+    function buildOriginalDownloadName(originalName) { return sanitizeBaseName(originalName) + "_original.pdf"; }
+    /**
+     * Two-decimal JPEG quality text.
+     * @param {number} quality - encoder quality between 0 and 1.
+     * @returns {string} text such as "0.72".
+     * EDGE: non-numeric input gives "NaN" (callers pass search results only).
+     * WHY: the report and status show the same two-decimal quality.
+     */
+    function formatQuality(quality) { return Number(quality).toFixed(2); }
+    /**
+     * Max pixel side for a target DPI, assuming the image spans the long side of a US Letter page.
+     * @param {number} dpi - target dots per inch.
+     * @returns {number} pixel side, at least 64 px.
+     * EDGE: very low DPI values stop at the 64 px floor.
+     * WHY: 11 inches is the US Letter long side; the guide states this assumption.
+     */
+    function maxSideForDpi(dpi) { return Math.max(64, Math.round(Number(dpi) * PAGE_INCHES)); }
+
+    // [SEC:classify-image]
+    // [SECURITY] decides which untrusted PDF image objects may be decoded; skips masks and odd colour spaces.
+    /**
+     * Decide whether an image XObject can be recompressed and by which route.
+     * Skips soft masks, stencil/colour-key masks, stencil image masks, custom /Decode
+     * arrays, unusual colour spaces (anything but DeviceRGB / DeviceGray), bit depths
+     * other than 8 for raw/Flate images, oversize images, and unknown filter chains.
+     * @param {{filters: string[], colorSpace: (string|null), bpc: number, width: number, height: number, hasSMask: boolean, hasMask: boolean, imageMask: boolean, hasDecode: boolean}} info
+     * @returns {{ok: boolean, kind?: ("jpeg"|"raw"), comps?: number, reason?: string}}
+     */
+    function classifyImage(info) {
+      const skip = function (reason) { return { ok: false, reason: reason }; };
+      if (!info || typeof info !== "object") return skip("unreadable image dictionary");
+      if (info.hasSMask) return skip("soft mask (/SMask)");
+      if (info.hasMask) return skip("stencil or colour-key mask (/Mask)");
+      if (info.imageMask) return skip("stencil image mask");
+      const w = Number(info.width), h = Number(info.height);
+      if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1) return skip("invalid image dimensions");
+      if (w * h > MAX_JPEG_PIXELS) return skip("larger than 100 megapixels");
+      const filters = Array.isArray(info.filters) ? info.filters : [];
+      const last = filters.length ? filters[filters.length - 1] : null;
+      if (filters.length > 3) return skip("multi-step filter chain (" + filters.length + " filters)");
+      const prefixOk = filters.slice(0, -1).every(function (f) { return f === "ASCII85Decode" || f === "A85" || f === "ASCIIHexDecode" || f === "AHx"; });
+      if (!prefixOk) return skip("multi-step filter chain (" + filters.join(" + ") + ")");
+      if (last === "DCTDecode" || last === "DCT") {
+        if (info.colorSpace !== "DeviceRGB") return skip("unusual colour space (" + (info.colorSpace || "array/ICC") + ")");
+        if (info.hasDecode) return skip("custom /Decode array");
+        if (w < 8 || h < 8) return skip("image is too small to gain");
+        return { ok: true, kind: "jpeg" };
+      }
+      if (last === null || last === "FlateDecode" || last === "Fl") {
+        if (info.colorSpace !== "DeviceRGB" && info.colorSpace !== "DeviceGray") return skip("unusual colour space (" + (info.colorSpace || "array/ICC") + ")");
+        if (info.bpc !== 8) return skip("bit depth is not 8 (" + info.bpc + ")");
+        if (info.hasDecode) return skip("custom /Decode array");
+        if (w > MAX_CANVAS_SIDE || h > MAX_CANVAS_SIDE || w * h > MAX_CANVAS_AREA) return skip("too large for the browser canvas limit");
+        if (w < 8 || h < 8) return skip("image is too small to gain");
+        return { ok: true, kind: "raw", comps: info.colorSpace === "DeviceGray" ? 1 : 3 };
+      }
+      return skip("unsupported filter (" + last + ")");
+    }
+
+    // [SEC:binary-search]
+    /**
+     * Bounded binary search for the highest quality that fits a target (ported from the
+     * original squeezer). Tests maxQuality, then minQuality; if minQuality already fits,
+     * searches between them for at most maxIterations steps. Never loops forever.
+     * @param {{targetBytes: number, minQuality: number, maxQuality: number, maxIterations: number, testQuality: function(number): Promise<{size: number, payload: *}>, onProgress?: function(object): void}} options
+     * @returns {Promise<{found: boolean, best: (null|{quality: number, size: number, payload: *}), smallest: {quality: number, size: number, payload: *}, iterations: number}>}
+     */
+    function findBestUnderTarget(options) {
+      const opts = options || {};
+      const targetBytes = opts.targetBytes;
+      const minQuality = opts.minQuality, maxQuality = opts.maxQuality, maxIterations = opts.maxIterations;
+      const onProgress = opts.onProgress || function () {};
+      let iterations = 0;
+      function evaluate(quality) {
+        return Promise.resolve(opts.testQuality(quality)).then(function (result) {
+          iterations += 1;
+          const item = { quality: quality, size: result.size, payload: result.payload };
+          onProgress({ quality: quality, size: result.size, targetBytes: targetBytes, iterations: iterations });
+          return item;
+        });
+      }
+      return (async function () {
+        const maxTest = await evaluate(maxQuality);
+        if (maxTest.size <= targetBytes) return { found: true, best: maxTest, smallest: maxTest, iterations: iterations };
+        const minTest = await evaluate(minQuality);
+        if (minTest.size > targetBytes) return { found: false, best: null, smallest: minTest, iterations: iterations };
+        let best = minTest, low = minQuality, high = maxQuality;
+        for (let step = 0; step < maxIterations; step++) {
+          const mid = (low + high) / 2;
+          if (mid <= low + 0.000001 || mid >= high - 0.000001) break;
+          const trial = await evaluate(mid);
+          if (trial.size <= targetBytes) { best = trial; low = mid; } else { high = mid; }
+        }
+        return { found: true, best: best, smallest: minTest, iterations: iterations };
+      })();
+    }
+
+    // [SEC:pdf-method-note]
+    /**
+     * Plain-language method note for the PDF result card. Describes only metadata that was
+     * actually removed (document-level /Info and XMP), and says plainly when the original is offered.
+     * @param {string} mode @param {number} pageCount @param {number} changedCount @param {number} totalImages @param {number} skippedCount @param {number} dpi @param {number} quality
+     * @param {{usedOriginal?: boolean, metadataRemoved?: boolean}} [metaState]
+     */
+    function pdfMethodNote(mode, pageCount, changedCount, totalImages, skippedCount, dpi, quality, metaState) {
+      const pagesText = pageCount + " page" + (pageCount === 1 ? "" : "s");
+      const plan = SEARCH_PLANS[mode] || SEARCH_PLANS.smart;
+      const state = metaState || {};
+      if (state.usedOriginal) return "Original unchanged. Metadata retained. " + plan.label + " could not make a smaller file.";
+      const metaText = state.metadataRemoved ? "document metadata (/Info and XMP) removed" : "no document metadata found to remove";
+      if (!totalImages) return plan.label + " \u00b7 " + pagesText + " \u00b7 no embedded photos to recompress; file rebuilt \u00b7 " + metaText;
+      let note = plan.label + " \u00b7 " + pagesText + " \u00b7 " + changedCount + " of " + totalImages + " image" + (totalImages === 1 ? "" : "s") + " recompressed as JPEG";
+      if (changedCount && dpi) note += " \u00b7 resolution pass about " + dpi + " DPI \u00b7 JPEG quality " + formatQuality(quality);
+      if (skippedCount) note += " \u00b7 " + skippedCount + " skipped";
+      note += " \u00b7 text kept selectable \u00b7 " + metaText;
+      return note;
+    }
+
+    /**
+     * Honest message when the smallest reachable size is still over the target.
+     * @param {number} size - smallest size reached, in bytes.
+     * @param {string} targetLabel - target label, e.g. "200 KB".
+     * @param {number} pageCount - pages in the PDF (0 for an image file).
+     * @param {number} totalImages - images that could be recompressed.
+     * @param {string} kind - "image" or "pdf".
+     * @returns {string} plain-language explanation with the next step.
+     * EDGE: a PDF with no recompressible images gets its own wording.
+     * WHY: an impossible target must explain why, not just fail.
+     */
+    function overLimitMessage(size, targetLabel, pageCount, totalImages, kind) {
+      if (kind === "image") return "Smallest achievable size is " + formatSize(size) + " (due to the image dimensions). Try raising the limit slightly or use a smaller image.";
+      const pages = Math.max(1, Number(pageCount) || 1);
+      if (!totalImages) return "This PDF has no recompressible images, so only the file structure" + " could be optimised. The smallest reached is " + formatSize(size) + " for " + pages + " page" + (pages === 1 ? "" : "s") + ". Raise the limit or try another PDF.";
+      return "Smallest achievable size is " + formatSize(size) + " (due to " + pages + " page" + (pages === 1 ? "" : "s") + " and the images this tool can safely recompress). Try Max reduction, raise the limit slightly, or split the PDF.";
+    }
+
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    /* Thin DOM layer. Canvas/image work happens here; all PDF parsing and writing goes
+     * through the shared HCPdf core. Text enters the page only via textContent. */
+    // [SEC:dom-refs]
+    (function initCompressPdf() {
+      "use strict";
+      const $ = function (id) { return document.getElementById(id); };
+      const els = {
+        dropZone: $("dropZone"), pdfInput: $("pdfInput"), dropHint: $("dropHint"),
+        singleBar: $("singleBar"), singleName: $("singleName"), changeBtn: $("changeBtn"), removeBtn: $("removeBtn"),
+        presets: Array.prototype.slice.call(document.querySelectorAll(".preset")),
+        targetValue: $("targetValue"), targetUnit: $("targetUnit"), pdfMode: $("pdfMode"),
+        pdfModeRow: $("pdfModeRow"), imageFormatRow: $("imageFormatRow"), imageFormat: $("imageFormat"),
+        compressBtn: $("compressBtn"), resetBtn: $("resetBtn"),
+        status: $("status"), progressRow: $("progressRow"), progress: $("progress"), progressText: $("progressText"), cancelBtn: $("cancelBtn"),
+        errorBox: $("errorBox"), warnBox: $("warnBox"),
+        resultCard: $("resultCard"), origSize: $("origSize"), finalSize: $("finalSize"), limitBadge: $("limitBadge"), limitText: $("limitText"),
+        exactBytes: $("exactBytes"), overAlert: $("overAlert"), methodNote: $("methodNote"), savedLine: $("savedLine"),
+        downloadBtn: $("downloadBtn"), downloadLabel: $("downloadLabel"), downloadStatus: $("downloadStatus"),
+        reportWrap: $("reportWrap"), imageCountLine: $("imageCountLine"), reportBody: $("reportBody"), skippedText: $("skippedText"),
+        themeBtn: $("themeBtn"), themeLabel: $("themeLabel")
+      };
+
+      const DEFAULT_STATUS = MSG.defaultStatus;
+      const state = { busy: false, cancelled: false, file: null, result: null, activePreset: DEFAULT_TARGET_KB, seq: 0, imageLedger: { decodeUsed: 0 } };
+      let themeChoice = null;
+
+      /* ---------- tiny helpers ---------- */
+      // [SEC:dom-helpers]
+      /**
+       * Create an element with optional class and text.
+       * @param {string} tag - element name.
+       * @param {string} [className] - class attribute.
+       * @param {string} [text] - text set with textContent.
+       * @returns {HTMLElement} new, detached element.
+       * EDGE: text is set with textContent, so file names cannot inject markup.
+       * WHY: one safe builder keeps all dynamic DOM text out of innerHTML.
+       */
+      function el(tag, className, text) { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined && text !== null) node.textContent = text; return node; }
+      /**
+       * Set the status line text and tone.
+       * @param {string} text - message to show.
+       * @param {string} kind - "ok", "err" or "" for neutral.
+       * @returns {void}
+       * EDGE: any other kind is shown as neutral.
+       * WHY: one place owns the status class names.
+       */
+      function setStatus(text, kind) { els.status.textContent = text; els.status.className = "status-line" + (kind === "ok" ? " ok" : kind === "err" ? " err" : ""); }
+      /** Show or clear the error box. @param {string} text - error text; empty hides the box. @returns {void} EDGE: textContent only. WHY: one error box for all failures. */
+      function showError(text) { els.errorBox.textContent = text; els.errorBox.hidden = !text; }
+      /** Clear the error box. @returns {void} EDGE: safe when already empty. WHY: every new action starts clean. */
+      function clearError() { els.errorBox.textContent = ""; els.errorBox.hidden = true; }
+      /** Show or clear the warning box. @param {string} text - warning text; empty hides the box. @returns {void} EDGE: textContent only. WHY: one warning box for all notices. */
+      function showWarn(text) { els.warnBox.textContent = text; els.warnBox.hidden = !text; }
+      /** Clear the warning box. @returns {void} EDGE: safe when already empty. WHY: warnings must not stick after a new file. */
+      function hideWarn() { els.warnBox.textContent = ""; els.warnBox.hidden = true; }
+      /**
+       * Set the progress bar value and label.
+       * @param {number} pct - percent 0-100.
+       * @param {string} [text] - label; defaults to the rounded percent.
+       * @returns {void}
+       * EDGE: called after indeterminate mode only when a numeric value is known.
+       * WHY: progress text and bar always show the same step.
+       */
+      function setProgress(pct, text) { els.progress.value = pct; els.progressText.textContent = text !== undefined ? text : Math.round(pct) + "%"; }
+      /** Let the browser paint and handle input between heavy steps. @returns {Promise<void>} resolves on the next timer tick. EDGE: none. WHY: keeps the page responsive during image work. */
+      function yieldToBrowser() { return new Promise(function (resolve) { setTimeout(resolve, 0); }); }
+      /** Cancellation, yield and size hooks the shared HCPdf core asks for. @returns {{isCancelled: function(): boolean, yieldTo: function(): Promise<void>, maxFileBytes: number}} EDGE: none. WHY: one object connects the public core to the page state. */
+      function jobHooks() { return { isCancelled: function () { return state.cancelled; }, yieldTo: yieldToBrowser, maxFileBytes: MAX_FILE_BYTES }; }
+      /** Cancellation error in the shared core's format. @returns {Error} error with code "cancelled". EDGE: none. WHY: the core and the page share one cancel signal. */
+      function cancelledError() { return HCPdf.pdfError("cancelled", MSG.cancelled); }
+      /** Error carrying a message that is already safe to show the user. @param {string} message - user-facing sentence. @returns {Error} error with code "user". EDGE: none. WHY: friendlyError passes user messages through unchanged. */
+      function userError(message) { const e = new Error(message); e.code = "user"; return e; }
+      // [PERF] [LIMIT] frees the decoded bitmap and its share of the 256 MB job ledger.
+      /** Release a loaded standalone image's bitmap and its decode reservation. */
+      function closeFileBitmap(file) {
+        if (!file) return;
+        try { if (file.bitmap && file.bitmap.close) file.bitmap.close(); } catch (e) { /* ignore */ }
+        if (file.decodeBytes > 0) { releaseDecode(state.imageLedger, file.decodeBytes); file.decodeBytes = 0; }
+      }
+
+      // [SEC:error-messages]
+      /**
+       * Turn a reader/writer error into a plain-language sentence.
+       * @param {Error} error - error from the shared core or a userError.
+       * @returns {string} sentence safe to show in the error box.
+       * EDGE: unknown errors fall back to a generic damaged-file sentence.
+       * WHY: internal error codes must never reach the user.
+       */
+      function friendlyError(error) {
+        if (error && error.code === "encrypted") return MSG.encryptError;
+        if (error && error.code === "notpdf") return MSG.notPdfError;
+        if (error && error.code === "cancelled") return MSG.cancelled;
+        if (error && (error.code === "unsupported" || error.code === "parse" || error.code === "budget" || error.code === "user") && error.message) return error.message;
+        return MSG.compressFallback;
+      }
+
+      /**
+       * Lock or unlock the controls for one running job.
+       * @param {boolean} busy - true while reading or compressing.
+       * @param {string} [label] - indeterminate progress label.
+       * @returns {void}
+       * EDGE: starting a job clears the cancel flag; ending it resets the bar to 0.
+       * WHY: one switch disables every control during work so state stays consistent.
+       */
+      function setBusy(busy, label) {
+        state.busy = busy;
+        if (busy) state.cancelled = false;
+        els.progressRow.hidden = !busy;
+        els.cancelBtn.disabled = !busy;
+        if (busy) { els.progress.removeAttribute("value"); els.progressText.textContent = label || "Working\u2026"; }
+        else els.progress.value = 0;
+        updateUI();
+      }
+
+      /* ---------- target presets ---------- */
+      // [SEC:preset-sync]
+      /**
+       * Mark one preset button as pressed.
+       * @param {number|string} active - preset KB value or "custom".
+       * @returns {void}
+       * EDGE: an unknown value leaves every preset unpressed.
+       * WHY: the typed value and the buttons must never disagree.
+       */
+      function syncPresetButtons(active) {
+        state.activePreset = active;
+        for (const btn of els.presets) btn.setAttribute("aria-pressed", String(btn.getAttribute("data-kb")) === String(active) ? "true" : "false");
+      }
+      /**
+       * Work out which preset matches the typed target.
+       * @returns {number|string} matching preset in KB, or "custom".
+       * EDGE: invalid input counts as "custom".
+       * WHY: typing 0.195625 MB should still highlight 200 KB.
+       */
+      function presetFromInputs() {
+        const parsed = parseTarget(els.targetValue.value, els.targetUnit.value);
+        if (!parsed.ok) return "custom";
+        for (const kb of TARGET_PRESETS_KB) if (Math.abs(parsed.values.kb - kb) < 1e-9) return kb;
+        return "custom";
+      }
+      // Preset button click -> copy the preset into the inputs and highlight it; clears the error box.
+      for (const btn of els.presets) {
+        btn.addEventListener("click", function () {
+          const raw = btn.getAttribute("data-kb");
+          clearError();
+          if (raw === "custom") { syncPresetButtons("custom"); els.targetValue.focus(); els.targetValue.select(); return; }
+          const kb = Number(raw);
+          if (kb >= 1024) { els.targetValue.value = trimNumber(kb / 1024, 3); els.targetUnit.value = "MB"; }
+          else { els.targetValue.value = String(kb); els.targetUnit.value = "KB"; }
+          syncPresetButtons(kb);
+          if (state.file) setStatus("Target set to " + formatTargetLabel(kb) + ". Press Compress PDF to run it.", "");
+        });
+      }
+      els.targetValue.addEventListener("input", function () { clearError(); syncPresetButtons(presetFromInputs()); });
+      els.targetUnit.addEventListener("change", function () { clearError(); syncPresetButtons(presetFromInputs()); });
+
+      /* ---------- reading a chosen file ---------- */
+      // [SEC:file-read]
+      // [SECURITY] reads untrusted file bytes; type, emptiness and the 200 MB cap are checked first.
+      // [LIMIT] files over 200 MB are refused before arrayBuffer reads them.
+      /**
+       * Read a chosen file into bytes after the type, empty and size checks.
+       * @param {File} file - user-chosen PDF or image file.
+       * @returns {Promise<{name: string, kind: string, mime: string, bytes: Uint8Array}>} file data.
+       * EDGE: wrong type, 0 bytes and over 200 MB throw a coded HCPdf error.
+       * WHY: nothing is read into memory before the cheap checks pass.
+       */
+      function readFileBytes(file) {
+        return (async function () {
+          const name = (file && file.name) || "document.pdf";
+          const kind = detectFileKind(name, file.type);
+          if (!kind) throw HCPdf.pdfError("unsupported", MSG.notSupportedFile);
+          if (file.size === 0) throw HCPdf.pdfError("parse", MSG.emptyFile);
+          if (file.size > MAX_FILE_BYTES) throw HCPdf.pdfError("budget", MSG.tooBig);
+          const buf = await file.arrayBuffer();
+          return { name: name, kind: kind, mime: kind === "image" ? imageMimeOf(name, file.type) : "application/pdf", bytes: new Uint8Array(buf) };
+        })();
+      }
+
+      // [PERF] [LIMIT] image decode reserves against the 256 MB job ledger before createImageBitmap.
+      /**
+       * Load a chosen file: decode an image header-checked, or parse a PDF page tree.
+       * @param {File} file - file from the picker or a drop.
+       * @returns {Promise<void>} resolves when the file is loaded or the error is shown.
+       * EDGE: stale loads (newer choice, reset) are dropped by the seq check.
+       * WHY: one loader keeps the busy state, status and error box in step.
+       */
+      async function handleFile(file) {
+        if (!file || state.busy) return;
+        clearError(); hideWarn(); showResult(null);
+        const seq = ++state.seq;
+        setBusy(true, "Reading " + (file.name || "file") + "\u2026");
+        try {
+          const raw = await readFileBytes(file);
+          if (raw.kind === "image") {
+            // Bounded header checks + working-memory reservation BEFORE any bitmap decoder runs.
+            const plan = inspectStandaloneImage(raw.bytes);
+            if (!plan.ok) throw userError(plan.error);
+            const reserved = reserveDecode(state.imageLedger, plan.width, plan.height, plan.canvasWidth, plan.canvasHeight);
+            if (reserved < 0) throw userError("This image needs more decoded-image memory than one job allows (" + formatSize(MAX_IMAGE_DECODE_BYTES) + " ceiling). Resize it smaller, then try again. Nothing was uploaded.");
+            let bitmap = null, kept = false;
+            try {
+              try { bitmap = await createImageBitmap(new Blob([raw.bytes], { type: plan.mime })); }
+              catch (e) { throw userError(MSG.imageUnreadable); }
+              if (!bitmap || !(bitmap.width > 0 && bitmap.height > 0)) throw userError(MSG.imageUnreadable);
+              // The decoded bitmap must match the checked header size (EXIF rotation may swap width and height).
+              const sameDims = bitmap.width === plan.width && bitmap.height === plan.height;
+              const swappedDims = bitmap.width === plan.height && bitmap.height === plan.width;
+              if (!sameDims && !swappedDims) throw userError("The decoded image size (" + bitmap.width + " \u00d7 " + bitmap.height + " px) does not match the size in its file header (" + plan.width + " \u00d7 " + plan.height + " px). Nothing was uploaded. Try a different JPG, PNG, or WebP file.");
+              if (seq !== state.seq) { return; }
+              closeFileBitmap(state.file);
+              state.file = { name: raw.name, kind: "image", mime: plan.mime, bytes: raw.bytes, width: bitmap.width, height: bitmap.height, bitmap: bitmap, pageCount: 0, decodeBytes: reserved };
+              kept = true;
+              els.downloadStatus.textContent = "";
+              setStatus("Loaded " + raw.name + " \u2014 image " + bitmap.width + " \u00d7 " + bitmap.height + " px, " + formatSize(raw.bytes.length) + ". Pick a target and press Compress image.", "ok");
+            } finally {
+              if (!kept) {
+                try { if (bitmap && bitmap.close) bitmap.close(); } catch (e) { /* ignore */ }
+                releaseDecode(state.imageLedger, reserved);
+              }
+            }
+          } else {
+            const doc = new HCPdf.PdfDocument(raw.bytes, jobHooks());
+            await doc.load();
+            const pages = await doc.getPages();
+            if (seq !== state.seq) return;
+            closeFileBitmap(state.file);
+            state.file = { name: raw.name, kind: "pdf", mime: "application/pdf", bytes: raw.bytes, pageCount: pages.length };
+            els.downloadStatus.textContent = "";
+            setStatus("Loaded " + raw.name + " \u2014 " + pages.length + " page" + (pages.length === 1 ? "" : "s") + ", " + formatSize(raw.bytes.length) + ". Pick a target and press Compress PDF.", "ok");
+          }
+        } catch (err) {
+          if (seq === state.seq) { setStatus(err && err.code === "cancelled" ? MSG.readCancelled : MSG.loadFailed, "err"); showError(friendlyError(err)); }
+        } finally {
+          if (seq === state.seq) { setBusy(false); els.pdfInput.value = ""; updateUI(); }
+        }
+      }
+
+      /**
+       * Remove the loaded file and clear the result card.
+       * @returns {void}
+       * EDGE: ignored while a job is running.
+       * WHY: Change/Remove must free the decoded bitmap and reset the status.
+       */
+      function removeFile() {
+        if (state.busy) return;
+        state.seq++;
+        closeFileBitmap(state.file);
+        state.file = null; state.result = null;
+        els.pdfInput.value = "";
+        showResult(null); clearError(); hideWarn();
+        setStatus(DEFAULT_STATUS, "");
+        updateUI();
+      }
+
+      // [SEC:update-ui]
+      /**
+       * Sync every control with the busy, loaded-file and result state.
+       * @returns {void}
+       * EDGE: shows the mode picker for PDFs and the format picker for images only.
+       * WHY: one function decides which controls are enabled so they never disagree.
+       */
+      function updateUI() {
+        const busy = state.busy;
+        const has = !!state.file;
+        const isImage = has && state.file.kind === "image";
+        els.pdfInput.disabled = busy;
+        els.dropZone.hidden = has;
+        els.singleBar.hidden = !has;
+        if (has) {
+          els.singleName.textContent = "";
+          els.singleName.appendChild(document.createTextNode(state.file.name + " "));
+          const metaText = isImage
+            ? "(" + state.file.width + " \u00d7 " + state.file.height + " px \u00b7 " + formatSize(state.file.bytes.length) + ")"
+            : "(" + state.file.pageCount + " page" + (state.file.pageCount === 1 ? "" : "s") + " \u00b7 " + formatSize(state.file.bytes.length) + ")";
+          els.singleName.appendChild(el("span", "file-meta", metaText));
+        }
+        els.pdfModeRow.hidden = isImage;
+        els.imageFormatRow.hidden = !isImage;
+        els.compressBtn.textContent = isImage ? "Compress image" : "Compress PDF";
+        els.changeBtn.disabled = busy;
+        els.removeBtn.disabled = busy;
+        for (const btn of els.presets) btn.disabled = busy;
+        els.targetValue.disabled = busy;
+        els.targetUnit.disabled = busy;
+        els.pdfMode.disabled = busy;
+        els.imageFormat.disabled = busy;
+        els.compressBtn.disabled = busy || !has;
+        els.resetBtn.disabled = busy;
+        els.cancelBtn.disabled = !busy;
+        els.downloadBtn.disabled = busy || !state.result;
+      }
+
+      /* ---------- canvas re-encoding (PDF images and image files) ---------- */
+      // [SEC:canvas-blob]
+      /**
+       * Encode a canvas as a Blob, resolving null on any failure.
+       * @param {HTMLCanvasElement} canvas - drawn canvas.
+       * @param {string} type - output MIME type.
+       * @param {number} quality - encoder quality 0-1.
+       * @returns {Promise<Blob|null>} encoded blob or null; never rejects.
+       * EDGE: a browser that cannot encode the type gives null.
+       * WHY: callers already handle a null blob as "could not encode".
+       */
+      function canvasToBlob(canvas, type, quality) {
+        return new Promise(function (resolve) {
+          try { canvas.toBlob(function (blob) { resolve(blob || null); }, type, quality); }
+          catch (e) { resolve(null); }
+        });
+      }
+
+      // [SEC:discover-images]
+      // [SECURITY] walks untrusted object dictionaries only; no bitmap or canvas is created here.
+      // [PERF] yields through the shared budget every few thousand objects; stops at 300 candidates.
+      /**
+       * Find every image XObject in the document, classify it, and record a decode recipe
+       * for the ones that can be recompressed. Nothing is decoded here: bitmaps and canvases
+       * are created one at a time inside encodeCandidate and released immediately.
+       * Every indirect target of an /SMask or /Mask is a mask stream and is never recompressed.
+       * ICCBased colour spaces with 3 channels map to DeviceRGB (1 channel to DeviceGray).
+       */
+      async function discoverImages(doc, pagesInfo) {
+        const skipped = [], entries = [], candidates = [];
+        const entryByNum = new Map();
+        const nums = Array.from(doc.xref.keys()).filter(function (n) { return n > 0; }).sort(function (a, b) { return a - b; });
+        const images = [];
+        for (const num of nums) {
+          if (state.cancelled) throw cancelledError();
+          let val = null;
+          try { val = await doc.getObj(num); } catch (e) { if (HCPdf.isHardStop(e)) throw e; continue; }
+          if (!(val instanceof HCPdf.PdfStream)) continue;
+          const dict = val.dict;
+          if (!(dict.Subtype instanceof HCPdf.PdfName) || dict.Subtype.v !== "Image") continue;
+          images.push({ num: num, val: val, dict: dict });
+          if (doc.budget.due()) await doc.budget.pause();
+        }
+        // Every indirect image target of an /SMask or /Mask is a mask stream, never a photo.
+        const maskNums = new Set();
+        for (const im of images) {
+          if (im.dict.SMask instanceof HCPdf.PdfRef) maskNums.add(im.dict.SMask.n);
+          if (im.dict.Mask instanceof HCPdf.PdfRef) maskNums.add(im.dict.Mask.n);
+        }
+        for (const im of images) {
+          if (state.cancelled) throw cancelledError();
+          const num = im.num, dict = im.dict;
+          const filtersRaw = await doc.resolve(dict.Filter !== undefined ? dict.Filter : dict.F);
+          const filters = [];
+          if (filtersRaw instanceof HCPdf.PdfName) filters.push(filtersRaw.v);
+          else if (Array.isArray(filtersRaw)) for (const f of filtersRaw) { const r = await doc.resolve(f); if (r instanceof HCPdf.PdfName) filters.push(r.v); }
+          const csRaw = await doc.resolve(dict.ColorSpace);
+          let csName = csRaw instanceof HCPdf.PdfName ? csRaw.v : null;
+          // ICCBased profiles: use the stated channel count (N) to pick the standard space.
+          if (Array.isArray(csRaw) && csRaw[0] instanceof HCPdf.PdfName && csRaw[0].v === "ICCBased") {
+            let icc = null;
+            try { icc = await doc.resolve(csRaw[1]); } catch (e) { if (HCPdf.isHardStop(e)) throw e; icc = null; }
+            // An ICCBased profile is a stream whose dictionary carries /N (1 = gray, 3 = RGB, 4 = CMYK).
+            const iccDict = icc instanceof HCPdf.PdfStream ? icc.dict : (icc && typeof icc === "object" ? icc : null);
+            const n = iccDict ? Number(await doc.resolve(iccDict.N)) : NaN;
+            if (n === 3) csName = "DeviceRGB";
+            else if (n === 1) csName = "DeviceGray";
+            else csName = "ICC profile with " + (Number.isFinite(n) ? n + " channels" : "unknown channels");
+          }
+          const w = Number(await doc.resolve(dict.Width)), h = Number(await doc.resolve(dict.Height));
+          const bpc = dict.BitsPerComponent === undefined ? 8 : Number(await doc.resolve(dict.BitsPerComponent));
+          const info = {
+            filters: filters, colorSpace: csName, bpc: bpc, width: w, height: h,
+            hasSMask: dict.SMask !== undefined && dict.SMask !== null, hasMask: dict.Mask !== undefined && dict.Mask !== null,
+            imageMask: dict.ImageMask === true, hasDecode: dict.Decode !== undefined
+          };
+          const entry = { objNum: num, width: w, height: h, filters: filters, pages: [], recompressible: false, reason: "" };
+          entries.push(entry); entryByNum.set(num, entry);
+          if (maskNums.has(num)) { entry.reason = "soft or stencil mask stream"; skipped.push(entry); continue; }
+          const cls = classifyImage(info);
+          if (!cls.ok) { entry.reason = cls.reason; skipped.push(entry); continue; }
+          if (candidates.length >= MAX_IMAGES_TO_RECOMPRESS) { entry.reason = "more than " + MAX_IMAGES_TO_RECOMPRESS + " images in one PDF"; skipped.push(entry); continue; }
+          entry.recompressible = true;
+          candidates.push({ objNum: num, kind: cls.kind, comps: cls.comps || 0, w: w, h: h, filters: filters.slice(), colorSpace: csName, origStreamBytes: im.val.raw.length, pages: entry.pages });
+        }
+        // Map each image object to the pages whose /Resources /XObject dictionaries name it.
+        for (let pi = 0; pi < pagesInfo.length; pi++) {
+          const info = pagesInfo[pi];
+          try {
+            const resRaw = await doc.resolve(info.dict.Resources !== undefined ? info.dict.Resources : (info.inherited ? info.inherited.Resources : undefined));
+            if (!resRaw || typeof resRaw !== "object" || resRaw instanceof HCPdf.PdfStream) continue;
+            const xo = await doc.resolve(resRaw.XObject);
+            if (!xo || typeof xo !== "object" || xo instanceof HCPdf.PdfStream) continue;
+            for (const key of Object.keys(xo)) {
+              const ref = xo[key];
+              if (ref instanceof HCPdf.PdfRef) { const entry = entryByNum.get(ref.n); if (entry && entry.pages.indexOf(pi + 1) < 0) entry.pages.push(pi + 1); }
+            }
+          } catch (e) { if (HCPdf.isHardStop(e)) throw e; }
+          if (doc.budget.due()) await doc.budget.pause();
+        }
+        return { candidates: candidates, skipped: skipped, entries: entries, decodeUsed: 0 };
+      }
+
+      // [SEC:decode-ledger]
+      // [LIMIT] reserveDecode refuses a request that would pass the 256 MB decoded-image ceiling.
+      /**
+       * Reserve decoded-pixel memory for one image (RGBA bitmap plus RGBA canvas) against the job's decode ceiling.
+       * @param {{decodeUsed: number}} extracted - job ledger shared by every image.
+       * @param {number} w - source width in px.
+       * @param {number} h - source height in px.
+       * @param {number} tw - target canvas width in px.
+       * @param {number} th - target canvas height in px.
+       * @returns {number} bytes reserved, 0 for bad sizes, or -1 when over the ceiling.
+       * EDGE: non-finite or non-positive needs return 0 without reserving.
+       * WHY: keeps peak memory under the one-job ceiling stated in the guide.
+       */
+      function reserveDecode(extracted, w, h, tw, th) {
+        const need = w * h * 4 + tw * th * 4;
+        if (!Number.isFinite(need) || need <= 0) return 0;
+        if (extracted.decodeUsed + need > MAX_IMAGE_DECODE_BYTES) return -1;
+        extracted.decodeUsed += need;
+        return need;
+      }
+      /**
+       * Return a reservation to the job ledger.
+       * @param {{decodeUsed: number}} extracted - job ledger.
+       * @param {number} reserved - value returned by reserveDecode.
+       * @returns {void}
+       * EDGE: never drops below 0.
+       * WHY: images are released one at a time in a finally block.
+       */
+      function releaseDecode(extracted, reserved) { if (reserved > 0) extracted.decodeUsed = Math.max(0, extracted.decodeUsed - reserved); }
+
+      // [SEC:encode-candidate]
+      // [SECURITY] decodes untrusted image streams only after header and frame checks.
+      // [PERF] [LIMIT] one image at a time; bitmap and canvases are released in finally; 256 MB job ceiling.
+      /**
+       * Decode ONE image, draw it at `maxSide`, encode it at `quality`, and release the bitmap
+       * and canvas in finally (success, error or cancellation). Returns {bytes, tw, th},
+       * {skip: reason} when the image cannot be handled safely, or null when nothing was gained.
+       */
+      async function encodeCandidate(doc, extracted, item, maxSide, quality) {
+        if (state.cancelled) throw cancelledError();
+        const scale = Math.min(1, maxSide / Math.max(item.w, item.h));
+        const tw = Math.max(1, Math.round(item.w * scale)), th = Math.max(1, Math.round(item.h * scale));
+        const reserved = reserveDecode(extracted, item.w, item.h, tw, th);
+        if (reserved < 0) return { skip: "needs more decoded-image memory than one job allows (" + formatSize(MAX_IMAGE_DECODE_BYTES) + " ceiling)" };
+        let bitmap = null, source = null, canvas = null;
+        try {
+          const val = await doc.getObj(item.objNum);
+          if (!(val instanceof HCPdf.PdfStream)) return { skip: "image object could not be read" };
+          canvas = document.createElement("canvas");
+          if (item.kind === "jpeg") {
+            let data = val.raw;
+            for (const f of item.filters.slice(0, -1)) {
+              if (f === "ASCII85Decode" || f === "A85") data = await HCPdf.ascii85Decode(data, doc.budget, MAX_FILE_BYTES);
+              else if (f === "ASCIIHexDecode" || f === "AHx") data = await HCPdf.asciiHexDecode(data, doc.budget, MAX_FILE_BYTES);
+            }
+            // Verify the actual JPEG frame before Blob/createImageBitmap sees any bytes.
+            const frame = jpegFrameSize(data);
+            if (!frame.ok) return { skip: "JPEG frame could not be verified (" + frame.reason + ")" };
+            if (frame.width !== item.w || frame.height !== item.h) return { skip: "JPEG frame dimensions " + frame.width + " \u00d7 " + frame.height + " do not match the PDF dictionary " + item.w + " \u00d7 " + item.h };
+            if (frame.width * frame.height > MAX_JPEG_PIXELS) return { skip: "larger than 100 megapixels" };
+            try { bitmap = await createImageBitmap(new Blob([data], { type: "image/jpeg" })); }
+            catch (e) { if (HCPdf.isHardStop(e)) throw e; return { skip: "could not decode image (" + (e && e.name ? e.name : "error") + ")" }; }
+            if (!bitmap || bitmap.width < 8 || bitmap.height < 8) return { skip: "image is too small to gain" };
+            if (!Number.isFinite(bitmap.width) || !Number.isFinite(bitmap.height) || bitmap.width * bitmap.height > MAX_JPEG_PIXELS) return { skip: "larger than 100 megapixels" };
+            if (bitmap.width !== frame.width || bitmap.height !== frame.height) return { skip: "decoded bitmap size does not match the JPEG frame header" };
+          } else {
+            const samples = await doc.decodeStream(val);
+            if (state.cancelled) throw cancelledError();
+            const comps = item.comps;
+            if (!(item.w >= 1 && item.h >= 1) || samples.length < item.w * item.h * comps) return { skip: "image data is shorter than its dimensions" };
+            const rgba = new Uint8ClampedArray(item.w * item.h * 4);
+            for (let i = 0, j = 0, k = 0; i < item.w * item.h; i++, j += comps, k += 4) {
+              if (comps === 3) { rgba[k] = samples[j]; rgba[k + 1] = samples[j + 1]; rgba[k + 2] = samples[j + 2]; }
+              else { const g = samples[j]; rgba[k] = g; rgba[k + 1] = g; rgba[k + 2] = g; }
+              rgba[k + 3] = 255;
+            }
+            source = document.createElement("canvas");
+            source.width = item.w; source.height = item.h;
+            const sctx = source.getContext("2d");
+            if (!sctx) return { skip: "canvas unavailable" };
+            sctx.putImageData(new ImageData(rgba, item.w, item.h), 0, 0);
+          }
+          if (state.cancelled) throw cancelledError();
+          canvas.width = tw; canvas.height = th;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return { skip: "canvas unavailable" };
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, tw, th);
+          ctx.drawImage(bitmap || source, 0, 0, tw, th);
+          const blob = await canvasToBlob(canvas, "image/jpeg", quality);
+          if (state.cancelled) throw cancelledError();
+          if (!blob) return { skip: "the browser could not encode this image" };
+          const bytes = new Uint8Array(await blob.arrayBuffer());
+          return { bytes: bytes, tw: tw, th: th };
+        } catch (err) {
+          if (HCPdf.isHardStop(err)) throw err;
+          return { skip: "could not decode image (" + (err && err.name ? err.name : "error") + ")" };
+        } finally {
+          try { if (bitmap && bitmap.close) bitmap.close(); } catch (e) { /* ignore */ }
+          try { if (source) { source.width = 0; source.height = 0; } } catch (e) { /* ignore */ }
+          try { if (canvas) { canvas.width = 0; canvas.height = 0; } } catch (e) { /* ignore */ }
+          releaseDecode(extracted, reserved);
+        }
+      }
+
+      /* ---------- the compression job ---------- */
+      // [SEC:compress-pdf]
+      // [PERF] bounded binary search: at most 5 DPI passes and 8 quality tests per pass; yields between images.
+      // [LIMIT] MAX_PDF_OBJECTS objects, 300 recompressed images, 256 MB decoded per job.
+      // [DECISION] metadata (/Info and XMP) is removed only when the file is rebuilt; the original keeps it.
+      /**
+       * Compress the loaded PDF under the typed target: base rebuild, then bounded image search.
+       * @returns {Promise<void>} resolves when the result card is shown or an error is shown.
+       * EDGE: impossible target offers the smallest result; original is offered when nothing is smaller.
+       * WHY: the target loop is bounded by fixed passes so the page never loops forever.
+       */
+      async function compressCurrent() {
+        if (state.busy || !state.file) return;
+        const target = parseTarget(els.targetValue.value, els.targetUnit.value);
+        if (!target.ok) { showError(target.errors[0].message); setStatus(MSG.fixTarget, "err"); return; }
+        const tgt = target.values;
+        const snap = state.file;
+        clearError(); hideWarn(); showResult(null); els.downloadStatus.textContent = "";
+        if (snap.kind === "image") { await compressImageFile(snap, tgt); return; }
+        const mode = els.pdfMode.value === "strong" ? "strong" : "smart";
+        const plan = SEARCH_PLANS[mode];
+        setBusy(true, "Reading the PDF\u2026");
+        let extracted = null;
+        try {
+          const doc = new HCPdf.PdfDocument(snap.bytes, jobHooks());
+          await doc.load();
+          const pagesInfo = await doc.getPages();
+          if (state.cancelled) throw cancelledError();
+          setProgress(5, "Loading objects\u2026");
+          const baseObjects = new Map();
+          const rootRaw = doc.trailer ? doc.trailer.Root : null;
+          // Document metadata is removed when the file is rebuilt: /Info and the XMP /Metadata stream objects are left out.
+          const dropNums = new Set();
+          let metadataRemoved = false;
+          if (doc.trailer && doc.trailer.Info instanceof HCPdf.PdfRef) { dropNums.add(doc.trailer.Info.n); metadataRemoved = true; }
+          else if (doc.trailer && doc.trailer.Info && typeof doc.trailer.Info === "object") metadataRemoved = true;
+          const catalogRaw = rootRaw instanceof HCPdf.PdfRef ? await doc.getObj(rootRaw.n) : null;
+          if (catalogRaw && typeof catalogRaw === "object" && !(catalogRaw instanceof HCPdf.PdfStream) && !Array.isArray(catalogRaw) && catalogRaw.Metadata instanceof HCPdf.PdfRef) { dropNums.add(catalogRaw.Metadata.n); metadataRemoved = true; }
+          if (catalogRaw && typeof catalogRaw === "object" && !(catalogRaw instanceof HCPdf.PdfStream) && !Array.isArray(catalogRaw) && catalogRaw.Info instanceof HCPdf.PdfRef) { dropNums.add(catalogRaw.Info.n); metadataRemoved = true; }
+          const allNums = Array.from(doc.xref.keys()).filter(function (n) { return n > 0 && !dropNums.has(n); }).sort(function (a, b) { return a - b; });
+          if (allNums.length > MAX_PDF_OBJECTS) throw HCPdf.pdfError("budget", "This PDF has more than 500,000 objects, which is more than this tool rewrites safely in a browser tab. Nothing was uploaded. Split the PDF into smaller files and try each part.");
+          for (const n of allNums) {
+            const val = await doc.getObj(n);
+            // Skip legacy object streams and cross-reference streams: dead duplicate structure in a rewritten file.
+            if (val instanceof HCPdf.PdfStream && val.dict.Type instanceof HCPdf.PdfName && (val.dict.Type.v === "ObjStm" || val.dict.Type.v === "XRef")) continue;
+            if (val !== null && val !== undefined) baseObjects.set(n, val);
+            if (doc.budget.due()) await doc.budget.pause();
+          }
+          if (!(rootRaw instanceof HCPdf.PdfRef) || !baseObjects.has(rootRaw.n)) throw HCPdf.pdfError("parse", "Could not find the document catalog in this PDF. The file may be damaged.");
+          const rootRef = rootRaw;
+          // Strip XMP metadata from the catalog copy; /Info is dropped by not passing it to writePdf.
+          const catalog = baseObjects.get(rootRef.n);
+          if (catalog && typeof catalog === "object" && !(catalog instanceof HCPdf.PdfStream) && !Array.isArray(catalog) && (catalog.Metadata !== undefined || catalog.Info !== undefined)) {
+            const cleanCatalog = Object.assign(Object.create(null), catalog);
+            delete cleanCatalog.Metadata;
+            delete cleanCatalog.Info; // MuPDF-made PDFs can carry an /Info dictionary inside the catalog
+            baseObjects.set(rootRef.n, cleanCatalog);
+            metadataRemoved = true;
+          }
+          if (state.cancelled) throw cancelledError();
+          setProgress(10, "Rebuilding the file structure\u2026");
+          // Base rewrite first: no image is decoded when the stripped/compacted file already fits.
+          const rebuilt = await HCPdf.writePdf(baseObjects, { root: rootRef, objectStreams: true, compressStreams: false, budget: HCPdf.makeBudget(jobHooks()), maxBytes: MAX_FILE_BYTES, maxBytesMessage: MSG.outputTooBig });
+          if (state.cancelled) throw cancelledError();
+          const rebuiltWon = rebuilt.length < snap.bytes.length;
+          const baseCand = rebuiltWon
+            ? { bytes: rebuilt, size: rebuilt.length, changed: new Map(), dpi: null, quality: null, baseOnly: true, metadataRemoved: metadataRemoved }
+            : { bytes: snap.bytes, size: snap.bytes.length, changed: new Map(), dpi: null, quality: null, baseOnly: true, metadataRemoved: false };
+          let smallest = baseCand;
+          let best = null;
+          // Image discovery only reads dictionaries and classifies (no bitmap or canvas is created).
+          setProgress(14, "Inspecting images\u2026");
+          extracted = await discoverImages(doc, pagesInfo);
+          if (state.cancelled) throw cancelledError();
+          if (baseCand.size <= tgt.bytes) {
+            best = baseCand; // file already fits (possibly after metadata strip + rebuild): no image is decoded
+          } else if (extracted.candidates.length) {
+            {
+              const totalPasses = plan.dpis.length;
+              for (let passIdx = 0; passIdx < totalPasses && !best; passIdx++) {
+                if (state.cancelled) throw cancelledError();
+                const dpi = plan.dpis[passIdx];
+                const maxSide = maxSideForDpi(dpi);
+                const passBase = 18 + Math.round((passIdx / totalPasses) * 74);
+                setStatus("Pass " + (passIdx + 1) + " of " + totalPasses + ": testing about " + dpi + " DPI\u2026", "");
+                const outcome = await findBestUnderTarget({
+                  targetBytes: tgt.bytes, minQuality: plan.qMin, maxQuality: plan.qMax, maxIterations: plan.iters,
+                  testQuality: async function (quality) {
+                    const cand = await evaluateCandidate(doc, baseObjects, rootRef, extracted, dpi, maxSide, quality, smallest, metadataRemoved);
+                    return { size: cand.size, payload: cand };
+                  },
+                  onProgress: function (info) {
+                    setProgress(Math.min(94, passBase + Math.round((info.iterations / 10) * (78 / totalPasses))), "Pass " + (passIdx + 1) + "/" + totalPasses + " \u00b7 " + dpi + " DPI \u00b7 quality " + formatQuality(info.quality) + " \u2192 " + formatSize(info.size));
+                  }
+                });
+                if (outcome.found) { best = outcome.best.payload; break; }
+                const cand = outcome.smallest.payload;
+                if (cand.bytes && cand.size < smallest.size) smallest = cand;
+              }
+            }
+          }
+
+          let final = (best && best.bytes) ? best : smallest;
+          let usedOriginal = false;
+          if (!final.bytes || final.size >= snap.bytes.length) {
+            usedOriginal = true;
+            final = { bytes: snap.bytes, size: snap.bytes.length, changed: new Map(), dpi: null, quality: null, baseOnly: true, metadataRemoved: false };
+          }
+          const found = final.size <= tgt.bytes;
+          const filename = usedOriginal ? buildOriginalDownloadName(snap.name) : (found ? buildDownloadName(snap.name, tgt.kb) : buildSmallestDownloadName(snap.name, final.size));
+          const candidates = extracted ? extracted.candidates : [];
+          const result = {
+            kind: "pdf",
+            bytes: final.bytes, size: final.size, originalSize: snap.bytes.length, found: found, usedOriginal: usedOriginal,
+            metadataRemoved: !!final.metadataRemoved,
+            filename: filename, target: tgt, mode: mode, dpi: final.dpi || null, quality: final.quality || null,
+            changed: final.changed || new Map(),
+            entries: extracted ? extracted.entries : [],
+            items: candidates.map(function (c) { return { objNum: c.objNum, w: c.w, h: c.h, origStreamBytes: c.origStreamBytes }; }),
+            skipped: extracted ? extracted.skipped : [],
+            pageCount: pagesInfo.length, searched: !(best === baseCand)
+          };
+          state.result = result;
+          setProgress(100, "100%");
+          showResult(result);
+          if (found && usedOriginal) {
+            setStatus("This PDF is already under " + tgt.label + " (" + formatSize(result.size) + "). The original is offered unchanged.", "ok");
+          } else if (found) {
+            setStatus("Ready: " + formatSize(result.size) + " \u2014 under your " + tgt.label + " limit, " + savedPercent(result.originalSize, result.size) + "% smaller. Press Download.", "ok");
+          } else if (usedOriginal) {
+            setStatus("Recompression could not beat the original (" + formatSize(result.size) + "). The original is offered unchanged.", "err");
+          } else {
+            setStatus("Smallest reached: " + formatSize(result.size) + " \u2014 over your " + tgt.label + " limit. You can still download it or raise the limit.", "err");
+          }
+        } catch (err) {
+          if (err && err.code === "cancelled") setStatus(MSG.compressCancelled, "err");
+          else { setStatus(MSG.compressFailed, "err"); showError(friendlyError(err)); }
+        } finally {
+          setBusy(false);
+          updateUI();
+        }
+      }
+
+      /* ---------- image-file compression (JPG / PNG / WebP in, JPG / WebP out) ---------- */
+      // [SEC:compress-image]
+      // [PERF] bounded search: 5 scale passes, 8 quality tests per pass, one reusable canvas.
+      /**
+       * Compress a loaded JPG/PNG/WebP image file under the typed target.
+       * @param {object} snap - loaded image record with bitmap and byte array.
+       * @param {{bytes: number, kb: number, label: string}} tgt - parsed target.
+       * @returns {Promise<void>} resolves when the result card is shown or an error is shown.
+       * EDGE: never returns a bigger file; the original is offered instead.
+       * WHY: image files use the same bounded search as the live squeezer.
+       */
+      async function compressImageFile(snap, tgt) {
+        const mime = els.imageFormat.value === "image/webp" ? "image/webp" : "image/jpeg";
+        setBusy(true, "Reading the image\u2026");
+        let canvas = null;
+        try {
+          if (!snap.bitmap || !(snap.width > 0 && snap.height > 0)) throw userError(MSG.imageUnreadable);
+          const origWidth = snap.width, origHeight = snap.height;
+          let drawnW = 0, drawnH = 0;
+          canvas = document.createElement("canvas");
+          // render(width, height, quality) -> draws the bitmap on the one reusable canvas and encodes it; called by runImageSearch.
+          const render = async function (width, height, quality) {
+            if (state.cancelled) throw cancelledError();
+            if (drawnW !== width || drawnH !== height) { canvas.width = width; canvas.height = height; drawnW = width; drawnH = height; }
+            const ctx = canvas.getContext("2d");
+            if (!ctx) throw userError(MSG.canvasFailed);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.clearRect(0, 0, width, height);
+            if (mime === "image/jpeg") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, width, height); } // JPG fills transparent pixels with white
+            ctx.drawImage(snap.bitmap, 0, 0, width, height);
+            const blob = await canvasToBlob(canvas, mime, quality);
+            if (state.cancelled) throw cancelledError();
+            if (!blob) throw userError(MSG.encodeFailed);
+            if (blob.type && blob.type !== mime) {
+              if (mime === "image/webp") throw userError(MSG.noWebpExport);
+              throw userError(MSG.noJpgExport);
+            }
+            await yieldToBrowser();
+            if (state.cancelled) throw cancelledError();
+            return blob;
+          };
+          const outcome = await runImageSearch({
+            targetBytes: tgt.bytes, origWidth: origWidth, origHeight: origHeight, render: render,
+            onProgress: function (info) {
+              setProgress(Math.min(94, 10 + (info.iterations || 1) * 6), "Pass " + info.pass + " of " + info.maxPasses + " \u00b7 quality " + formatQuality(info.quality) + " at " + Math.round(info.scale * 100) + "% \u2192 " + formatSize(info.size));
+            }
+          });
+          if (state.cancelled) throw cancelledError();
+          const outBytes = new Uint8Array(await outcome.blob.arrayBuffer());
+          let finalBytes = outBytes, finalSize = outBytes.length, usedOriginal = false, finalQuality = outcome.quality;
+          if (finalSize >= snap.bytes.length) { usedOriginal = true; finalBytes = snap.bytes; finalSize = snap.bytes.length; finalQuality = null; } // never return a bigger file: offer the original
+          const found = finalSize <= tgt.bytes;
+          const filename = usedOriginal ? buildImageOriginalName(snap.name, snap.mime) : (found ? buildImageDownloadName(snap.name, tgt.kb, mime) : buildImageSmallestName(snap.name, finalSize, mime));
+          const result = {
+            kind: "image", bytes: finalBytes, size: finalSize, originalSize: snap.bytes.length, found: found, usedOriginal: usedOriginal,
+            filename: filename, target: tgt, mode: "image", dpi: null, quality: finalQuality,
+            changed: new Map(), entries: [], items: [], skipped: [], pageCount: 0, searched: true,
+            image: { mime: mime, width: outcome.width, height: outcome.height, origWidth: origWidth, origHeight: origHeight, quality: outcome.quality, passes: outcome.passes }
+          };
+          state.result = result;
+          setProgress(100, "100%");
+          showResult(result);
+          if (usedOriginal) {
+            if (found) setStatus("This image is already under " + tgt.label + " (" + formatSize(result.size) + "). The original is offered unchanged.", "ok");
+            else setStatus("Recompression could not beat the original (" + formatSize(result.size) + "). The original is offered unchanged.", "err");
+          } else if (found) {
+            setStatus("Ready: " + formatSize(result.size) + " \u2014 under your " + tgt.label + " limit, " + savedPercent(result.originalSize, result.size) + "% smaller. Press Download.", "ok");
+          } else {
+            setStatus("Smallest reached: " + formatSize(result.size) + " \u2014 over your " + tgt.label + " limit. You can still download it or raise the limit.", "err");
+          }
+        } catch (err) {
+          if (err && err.code === "cancelled") setStatus(MSG.compressCancelled, "err");
+          else { setStatus(MSG.compressFailed, "err"); showError(friendlyError(err)); }
+        } finally {
+          try { if (canvas) { canvas.width = 0; canvas.height = 0; } } catch (e) { /* ignore */ }
+          setBusy(false);
+          updateUI();
+        }
+      }
+
+      // [SEC:evaluate-candidate]
+      // [PERF] one (dpi, quality) trial; every candidate image is decoded and released one at a time.
+      /**
+       * Try one (dpi, quality) candidate: decode and re-encode images one at a time, then rebuild the PDF.
+       * @param {object} doc - loaded HCPdf document.
+       * @param {Map} baseObjects - object number to object map of the base file.
+       * @param {object} rootRef - reference to the document catalog.
+       * @param {{candidates: Array, entries: Array, skipped: Array}} extracted - image discovery result.
+       * @param {number} dpi - resolution pass target.
+       * @param {number} maxSide - max pixel side for this pass.
+       * @param {number} quality - JPEG quality 0-1.
+       * @param {{size: number}} smallest - smallest candidate so far.
+       * @param {boolean} metadataRemoved - true when the base rebuild left out /Info or XMP metadata.
+       * @returns {Promise<{bytes: (Uint8Array|null), size: number, changed: Map, dpi: number, quality: number, noGain?: boolean, metadataRemoved?: boolean}>} candidate file.
+       * EDGE: images that fail verification are marked skipped and removed from later tries.
+       * WHY: returned bytes are handed straight to the shared binary search.
+       */
+      async function evaluateCandidate(doc, baseObjects, rootRef, extracted, dpi, maxSide, quality, smallest, metadataRemoved) {
+        if (state.cancelled) throw cancelledError();
+        const objects = new Map(baseObjects);
+        const changed = new Map();
+        for (let ci = 0; ci < extracted.candidates.length; ci++) {
+          const item = extracted.candidates[ci];
+          if (state.cancelled) throw cancelledError();
+          const enc = await encodeCandidate(doc, extracted, item, maxSide, quality);
+          if (state.cancelled) throw cancelledError();
+          if (!enc) continue;
+          if (enc.skip) {
+            // Report an image that failed verification / memory reservation by object number, then stop retrying it.
+            const entry = extracted.entries.find(function (e) { return e.objNum === item.objNum; });
+            if (entry && !entry.finalSkip) { entry.finalSkip = true; entry.recompressible = false; entry.reason = enc.skip; extracted.skipped.push(entry); }
+            extracted.candidates.splice(ci, 1); ci--;
+            continue;
+          }
+          if (enc.bytes.length < item.origStreamBytes) {
+            const dict = Object.create(null);
+            dict.Type = new HCPdf.PdfName("XObject"); dict.Subtype = new HCPdf.PdfName("Image");
+            dict.Width = enc.tw; dict.Height = enc.th; dict.ColorSpace = new HCPdf.PdfName("DeviceRGB");
+            dict.BitsPerComponent = 8; dict.Filter = new HCPdf.PdfName("DCTDecode");
+            objects.set(item.objNum, new HCPdf.PdfStream(dict, enc.bytes, item.objNum));
+            changed.set(item.objNum, { tw: enc.tw, th: enc.th, bytes: enc.bytes.length, quality: quality, dpi: dpi });
+          }
+          if (docYieldDue()) await yieldToBrowser();
+        }
+        if (!changed.size) return { bytes: null, size: smallest.size, changed: changed, dpi: dpi, quality: quality, noGain: true };
+        const out = await HCPdf.writePdf(objects, { root: rootRef, objectStreams: true, compressStreams: false, budget: HCPdf.makeBudget(jobHooks()), maxBytes: MAX_FILE_BYTES, maxBytesMessage: MSG.outputTooBig });
+        return { bytes: out, size: out.length, changed: changed, dpi: dpi, quality: quality, metadataRemoved: !!metadataRemoved };
+      }
+      let lastYield = 0;
+      /**
+       * Rate limiter for browser yields inside the image loop.
+       * @returns {boolean} true when at least YIELD_INTERVAL_MS has passed since the last yield.
+       * EDGE: first call after a long gap returns true.
+       * WHY: keeps the page responsive without yielding on every image.
+       */
+      function docYieldDue() { const now = Date.now(); if (now - lastYield >= YIELD_INTERVAL_MS) { lastYield = now; return true; } return false; }
+
+      /* ---------- result rendering ---------- */
+      // [SEC:show-result]
+      // [SECURITY] every dynamic value (file names, reasons, numbers) enters the page via textContent or el().
+      /**
+       * Fill the result card from a result object, or hide it for null.
+       * @param {object|null} result - result from compressCurrent or compressImageFile.
+       * @returns {void}
+       * EDGE: the report table is rebuilt from scratch on each call.
+       * WHY: one renderer keeps the card, badge, report and download label in step.
+       */
+      function showResult(result) {
+        state.result = result || null;
+        if (!result) {
+          els.resultCard.hidden = true;
+          els.downloadBtn.disabled = true;
+          els.downloadLabel.textContent = "Download";
+          els.downloadStatus.textContent = "";
+          return;
+        }
+        els.resultCard.hidden = false;
+        els.origSize.textContent = formatSize(result.originalSize);
+        els.finalSize.textContent = formatSize(result.size);
+        els.limitBadge.className = "limit-badge " + (result.found ? "under" : "over");
+        els.limitText.textContent = (result.found ? "Under " : "Over ") + result.target.label + " limit";
+        els.exactBytes.textContent = formatExactBytes(result.size) + " bytes vs " + formatExactBytes(result.target.bytes) + " bytes max";
+        els.overAlert.hidden = result.found;
+        els.overAlert.textContent = result.found ? "" : overLimitMessage(result.size, result.target.label, result.pageCount, result.items.length, result.kind);
+        if (result.kind === "image") {
+          els.methodNote.textContent = imageMethodNote(result.image.mime, result.image.width, result.image.height, result.image.origWidth, result.image.origHeight, result.image.quality);
+        } else {
+          els.methodNote.textContent = pdfMethodNote(result.mode, result.pageCount, result.changed.size, result.items.length, result.skipped.length, result.dpi, result.quality, { usedOriginal: result.usedOriginal, metadataRemoved: result.metadataRemoved });
+        }
+        const pct = savedPercent(result.originalSize, result.size);
+        if (result.usedOriginal) els.savedLine.textContent = result.kind === "image" ? "Original file kept: the recompressed image was not smaller." : "Original file kept: nothing smaller was found that still improves the file.";
+        else if (pct > 0) els.savedLine.textContent = "Saved " + pct + "% (" + formatSize(Math.max(0, result.originalSize - result.size)) + " smaller than the original).";
+        else els.savedLine.textContent = "Same size as the original.";
+        els.downloadLabel.textContent = result.usedOriginal ? "Download original (" + formatSize(result.size) + ")" : (result.found ? "Download " + result.filename : "Download smallest (" + formatSize(result.size) + ")");
+        els.downloadBtn.disabled = false;
+        els.downloadStatus.textContent = "";
+
+        // per-image report
+        els.reportBody.textContent = "";
+        const rows = result.entries.slice().sort(function (a, b) { return a.objNum - b.objNum; });
+        els.reportWrap.hidden = rows.length === 0;
+        els.imageCountLine.textContent = rows.length + " image object" + (rows.length === 1 ? "" : "s") + " found \u00b7 " + result.items.length + " recompressible \u00b7 " + result.changed.size + " replaced in the file \u00b7 " + result.skipped.length + " skipped";
+        for (const entry of rows) {
+          const tr = el("tr");
+          const tdObj = el("td", "num", "#" + entry.objNum);
+          tdObj.setAttribute("data-label", "Image");
+          tr.appendChild(tdObj);
+          const tdPages = el("td", "num", entry.pages.length ? entry.pages.join(", ") : "\u2014");
+          tdPages.setAttribute("data-label", "Page(s)");
+          tr.appendChild(tdPages);
+          const item = result.items.find(function (it) { return it.objNum === entry.objNum; });
+          const before = item ? item.w + " \u00d7 " + item.h + " \u00b7 " + formatSize(item.origStreamBytes) : entry.width + " \u00d7 " + entry.height + " px";
+          const tdBefore = el("td", "num", before);
+          tdBefore.setAttribute("data-label", "Before");
+          tr.appendChild(tdBefore);
+          const ch = result.changed.get(entry.objNum);
+          let afterText = "\u2014", statusText = "", statusCls = "kept";
+          if (ch) {
+            afterText = ch.tw + " \u00d7 " + ch.th + " \u00b7 JPEG q" + formatQuality(ch.quality) + " \u00b7 " + formatSize(ch.bytes);
+            statusText = "Compressed (saved " + Math.round((1 - ch.bytes / item.origStreamBytes) * 100) + "%)";
+            statusCls = "ok";
+          } else if (entry.recompressible) {
+            if (result.searched) { statusText = "Kept original (new JPEG was not smaller)"; statusCls = "kept"; }
+            else { statusText = "Not changed (not needed for this result)"; statusCls = "kept"; }
+          } else {
+            statusText = "Skipped: " + entry.reason; statusCls = "skip";
+          }
+          const tdAfter = el("td", "num", afterText);
+          tdAfter.setAttribute("data-label", "After");
+          tr.appendChild(tdAfter);
+          const tdStatus = el("td", "status-pill " + statusCls, statusText);
+          tdStatus.setAttribute("data-label", "Status");
+          tr.appendChild(tdStatus);
+          els.reportBody.appendChild(tr);
+        }
+        if (result.skipped.length) {
+          const counts = new Map();
+          for (const s of result.skipped) counts.set(s.reason, (counts.get(s.reason) || 0) + 1);
+          const parts = [];
+          for (const pair of counts) parts.push(pair[1] + " \u00d7 " + pair[0]);
+          els.skippedText.textContent = "Skipped and left unchanged: " + parts.join("; ") + ".";
+          els.skippedText.hidden = false;
+        } else {
+          els.skippedText.hidden = true; els.skippedText.textContent = "";
+        }
+      }
+
+      // [SEC:download]
+      // [SECURITY] the download name is sanitised before it reaches the anchor; the URL is revoked after 2 s.
+      /**
+       * Save the current result bytes as a file via a temporary object URL.
+       * @returns {void}
+       * EDGE: ignored when there is no result or a job is running.
+       * WHY: the Blob never leaves the device; the URL is revoked so memory is freed.
+       */
+      function downloadResult() {
+        const r = state.result;
+        if (!r || state.busy) return;
+        els.downloadBtn.disabled = true;
+        try {
+          const ext = /\.([a-z0-9]+)$/i.exec(r.filename || "");
+          const type = ext && /^(png)$/i.test(ext[1]) ? "image/png" : ext && /^(webp)$/i.test(ext[1]) ? "image/webp" : ext && /^jpe?g$/i.test(ext[1]) ? "image/jpeg" : "application/pdf";
+          const blob = new Blob([r.bytes], { type: type });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = r.filename;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+          els.downloadStatus.textContent = "Downloaded " + r.filename + " (" + formatSize(r.size) + ").";
+        } catch (error) {
+          els.downloadStatus.textContent = MSG.downloadFailed;
+        } finally {
+          els.downloadBtn.disabled = false;
+        }
+      }
+
+      /* ---------- event wiring ---------- */
+      // [SEC:file-events]
+      // [SECURITY] file picker, drag-drop and the document-level drop guard; every file goes through handleFile.
+      // #pdfInput change -> handleFile(first file); shows load errors in #errorBox.
+      els.pdfInput.addEventListener("change", function () {
+        const f = els.pdfInput.files && els.pdfInput.files[0];
+        if (f) handleFile(f);
+      });
+      /**
+       * Use the first dropped file and warn when several were dropped.
+       * @param {FileList} files - dropped files (at least one).
+       * @returns {void}
+       * EDGE: only the first file is used; the rest are ignored.
+       * WHY: the tool compresses one file at a time.
+       */
+      function dropHintForCount(files) {
+        if (files.length > 1) showWarn(MSG.oneFileOnly);
+        handleFile(files[0]);
+      }
+      // dropZone dragenter/dragover -> highlight; dragleave/dragend -> remove highlight; drop -> dropHintForCount.
+      ["dragenter", "dragover"].forEach(function (evType) { els.dropZone.addEventListener(evType, function (ev) { ev.preventDefault(); els.dropZone.classList.add("dragover"); }); });
+      ["dragleave", "dragend"].forEach(function (evType) { els.dropZone.addEventListener(evType, function () { els.dropZone.classList.remove("dragover"); }); });
+      els.dropZone.addEventListener("drop", function (ev) {
+        ev.preventDefault(); ev.stopPropagation(); els.dropZone.classList.remove("dragover");
+        const files = ev.dataTransfer && ev.dataTransfer.files;
+        if (!files || !files.length) return;
+        dropHintForCount(files);
+      });
+      // Document-level drop guard: when a file is already loaded the drop zone is hidden, so a
+      // replacement file dropped anywhere on the page must be handled here instead of navigating away.
+      document.addEventListener("dragover", function (ev) {
+        if (ev.dataTransfer && Array.prototype.indexOf.call(ev.dataTransfer.types || [], "Files") >= 0) ev.preventDefault();
+      });
+      // Document drop -> dropHintForCount; ignored while a job is running.
+      document.addEventListener("drop", function (ev) {
+        const files = ev.dataTransfer && ev.dataTransfer.files;
+        if (!files || !files.length) return;
+        ev.preventDefault();
+        els.dropZone.classList.remove("dragover");
+        if (state.busy) return;
+        dropHintForCount(files);
+      });
+      // [SEC:control-events]
+      // changeBtn click -> opens the file picker (only when not busy).
+      els.changeBtn.addEventListener("click", function () { if (!state.busy) els.pdfInput.click(); });
+      // removeBtn click -> removeFile; shows the default status.
+      els.removeBtn.addEventListener("click", function () { removeFile(); });
+      // compressBtn click -> compressCurrent; errors appear in #status and #errorBox.
+      els.compressBtn.addEventListener("click", function () { compressCurrent(); });
+      // cancelBtn click -> sets the cancel flag; the job stops at its next safe step and shows a cancelled status.
+      els.cancelBtn.addEventListener("click", function () { if (state.busy) { state.cancelled = true; setStatus(MSG.cancelPending, ""); } });
+      // resetBtn click -> resets the file, target, mode and format to defaults and clears the result.
+      els.resetBtn.addEventListener("click", function () {
+        if (state.busy) return;
+        state.seq++; closeFileBitmap(state.file); state.file = null; state.result = null;
+        els.pdfInput.value = "";
+        els.targetValue.value = String(DEFAULT_TARGET_KB); els.targetUnit.value = "KB";
+        els.pdfMode.value = "smart";
+        els.imageFormat.value = "image/jpeg";
+        syncPresetButtons(DEFAULT_TARGET_KB);
+        showResult(null); clearError(); hideWarn();
+        setStatus(DEFAULT_STATUS, "");
+        updateUI();
+      });
+      // downloadBtn click -> downloadResult; a failed start shows a message in #downloadStatus.
+      els.downloadBtn.addEventListener("click", function () { downloadResult(); });
+      // pdfMode change -> status names the chosen mode (no work starts until Compress is pressed).
+      els.pdfMode.addEventListener("change", function () { if (state.file && !state.busy) setStatus("Mode set to " + SEARCH_PLANS[els.pdfMode.value === "strong" ? "strong" : "smart"].label + ". Press Compress PDF to run it.", ""); });
+
+      /* ---------- light / dark theme: follows the system; toggle lives in memory only ---------- */
+      // [SEC:theme]
+      /**
+       * Apply a theme and sync the toggle label.
+       * @param {"light"|"dark"} theme - theme to apply.
+       * @returns {void}
+       * EDGE: any value other than "dark" is treated as light for the label.
+       * WHY: one function sets the attribute and label so they never disagree.
+       */
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        els.themeBtn.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+        els.themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+      }
+      /**
+       * Pick the theme from the system setting and follow later system changes until the user toggles.
+       * @returns {void}
+       * EDGE: without matchMedia the page starts dark; old browsers use addListener.
+       * WHY: the theme stays in memory only, so the page stores nothing on the device.
+       */
+      (function initTheme() {
+        const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+        applyTheme(mq && mq.matches ? "light" : "dark");
+        if (mq) {
+          const followSystem = function (ev) { if (!themeChoice) applyTheme(ev.matches ? "light" : "dark"); };
+          if (mq.addEventListener) mq.addEventListener("change", followSystem);
+          else if (mq.addListener) mq.addListener(followSystem);
+        }
+      })();
+      // themeBtn click -> flips light/dark for this page view only; nothing is saved.
+      els.themeBtn.addEventListener("click", function () {
+        const current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+        const next = current === "dark" ? "light" : "dark";
+        themeChoice = next; // memory only: nothing is stored on the device
+        applyTheme(next);
+      });
+
+      /* ---------- saved-copy behaviour: hide links that need the website ---------- */
+      // [SEC:web-only]
+      /**
+       * From file:// the "All tools" page and the download box do not exist; hide them and drop brand/category links.
+       * @returns {void}
+       * EDGE: http(s) pages are left unchanged.
+       * WHY: a saved single-file copy has no home page to link to.
+       */
+      function applyWebOnly() {
+        if (location.protocol !== "file:") return;
+        const webOnly = document.querySelectorAll("[data-web-only]");
+        for (const node of webOnly) node.hidden = true;
+        const links = document.querySelectorAll("a.brand, .band a");
+        for (const link of links) link.removeAttribute("href");
+      }
+      applyWebOnly();
+
+      /* ---------- start clean ---------- */
+      syncPresetButtons(DEFAULT_TARGET_KB);
+      updateUI();
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

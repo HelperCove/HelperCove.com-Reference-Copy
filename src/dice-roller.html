@@ -1,0 +1,878 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Dice Roller
+Tool Slug:        dice-roller
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Uniform random integer 1..sides with crypto.getRandomValues and rejection sampling (ported from the live HelperCove Dice Roller assets/app.js)
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Step 1 builder subagent)  2026-12-27  reports/review/dice-roller-build.md
+  Lead:      pending  2026-12-27  -  findings 0 / fixed 0 / accepted 0
+  Security:  pending  2026-12-27  -  rounds 0
+  QA:        pending  2026-12-27  -  Big5 -  Fallback n/a
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Dice Roller - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .control-group{border:0;padding:0;margin:0 0 14px;min-width:0}
+    .control-group legend{font-weight:700;padding:0;margin-bottom:4px}
+    .seg{display:flex;flex-wrap:wrap;gap:8px}
+    .seg input{position:absolute;width:1px;height:1px;clip-path:inset(50%);min-height:0;padding:0;border:0}
+    .seg label{min-width:52px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--line);border-radius:24px;padding:.35rem .8rem;font-weight:700;cursor:pointer;margin:0}
+    .seg input:checked+label{background:var(--hue);color:var(--on-hue);border-color:var(--hue)}
+    .seg input:focus-visible+label{outline:3px solid var(--focus);outline-offset:2px}
+    .tray{border:3px solid var(--line);border-radius:var(--r);padding:16px;min-height:180px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-top:4px}
+    .dice{display:flex;flex-wrap:wrap;gap:var(--die-gap,14px);justify-content:center;align-items:center;width:100%}
+    .die{position:relative;width:var(--die-size,96px);height:var(--die-size,96px);flex:0 0 auto}
+    .die svg{width:100%;height:100%;display:block}
+    .die-face{width:100%;height:100%;border:3px solid var(--ink);border-radius:16%;background:var(--bg);color:var(--ink)}
+    .die-face svg{width:100%;height:100%}
+    .die--shape .die-face{border:0;border-radius:0;background:transparent}
+    .die-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(var(--die-size,96px) * .3);line-height:1;color:var(--ink);pointer-events:none}
+    .die.is-rolling{animation:die-tumble .28s linear infinite alternate}
+    .die.is-settled{animation:die-settle .18s ease-out 1}
+    @keyframes die-tumble{from{transform:rotate(-7deg) scale(.97)}to{transform:rotate(7deg) scale(1.03)}}
+    @keyframes die-settle{from{transform:scale(1.08)}to{transform:scale(1)}}
+    @media(prefers-reduced-motion:reduce){.die.is-rolling,.die.is-settled{animation:none}}
+    .result-row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-top:14px}
+    .total-readout{display:flex;align-items:baseline;gap:8px}
+    .total-caption{font-weight:700}
+    .total-value{font-weight:900;font-size:1.8rem;line-height:1}
+    .total-value.is-updated{animation:total-pop .22s ease-out 1}
+    @keyframes total-pop{from{transform:scale(1.18)}to{transform:scale(1)}}
+    @media(prefers-reduced-motion:reduce){.total-value.is-updated{animation:none}}
+    .switch{display:inline-flex;align-items:center;gap:8px;font-weight:700;margin:0;min-height:44px}
+    .switch input{width:1.25rem;height:1.25rem;min-height:0;padding:0;accent-color:var(--accent)}
+    .status{margin-top:.75rem;min-height:1.4em}
+    #stageWrap:fullscreen{background:var(--bg);padding:20px;display:flex;flex-direction:column;justify-content:center;overflow:auto;gap:14px}
+    #stageWrap:fullscreen .tray{min-height:46vh}
+    .kbd-hint{display:inline-block;border:2px solid var(--line);border-radius:6px;padding:0 .4rem;font-size:.85rem;font-weight:700}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-work">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#math" data-category>Math and time</a></p>
+      <h1>Dice Roller</h1>
+      <p>Roll 1 to 6 big, clear dice for games and classrooms. Nothing is saved or sent.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage" aria-label="Dice roller workspace">
+        <div id="stageWrap">
+          <div class="controls" id="controls">
+            <fieldset class="control-group">
+              <legend>Number of dice</legend>
+              <div class="seg">
+                <input type="radio" name="diceCount" id="count-1" value="1"><label for="count-1">1</label>
+                <input type="radio" name="diceCount" id="count-2" value="2" checked><label for="count-2">2</label>
+                <input type="radio" name="diceCount" id="count-3" value="3"><label for="count-3">3</label>
+                <input type="radio" name="diceCount" id="count-4" value="4"><label for="count-4">4</label>
+                <input type="radio" name="diceCount" id="count-5" value="5"><label for="count-5">5</label>
+                <input type="radio" name="diceCount" id="count-6" value="6"><label for="count-6">6</label>
+              </div>
+            </fieldset>
+            <fieldset class="control-group">
+              <legend>Die type</legend>
+              <div class="seg">
+                <input type="radio" name="dieType" id="type-4" value="4"><label for="type-4">d4</label>
+                <input type="radio" name="dieType" id="type-6" value="6" checked><label for="type-6">d6</label>
+                <input type="radio" name="dieType" id="type-8" value="8"><label for="type-8">d8</label>
+                <input type="radio" name="dieType" id="type-10" value="10"><label for="type-10">d10</label>
+                <input type="radio" name="dieType" id="type-12" value="12"><label for="type-12">d12</label>
+                <input type="radio" name="dieType" id="type-20" value="20"><label for="type-20">d20</label>
+              </div>
+            </fieldset>
+          </div>
+          <div class="tray" id="tray" aria-label="Dice stage">
+            <div class="dice" id="dice"></div>
+          </div>
+          <div class="result-row">
+            <div class="total-readout" id="totalReadout">
+              <span class="total-caption">Total</span>
+              <output class="total-value" id="totalValue" aria-live="off">0</output>
+            </div>
+            <label class="switch" for="showTotal">
+              <input type="checkbox" id="showTotal" role="switch" checked>
+              <span>Show total</span>
+            </label>
+          </div>
+          <div class="actions">
+            <button type="button" id="rollBtn" class="btn-main" aria-keyshortcuts="Space"><span id="rollLabel">Roll dice</span></button>
+            <button type="button" id="fsBtn" aria-pressed="false"><span id="fsLabel">Full screen</span></button>
+            <button type="button" id="resetBtn">Reset</button>
+          </div>
+          <p id="status-msg" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
+          <p class="note"><span class="kbd-hint">Space</span> rolls the dice. <span class="kbd-hint">Esc</span> leaves full screen.</p>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="dice-roller.html" download="helpercove-dice-roller.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/dice-roller.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <div class="prose">
+        <h2>How to use the dice roller</h2>
+        <ol>
+          <li><strong>Pick the number of dice.</strong> Choose 1 to 6 dice. Two d6 dice are ready when the page opens.</li>
+          <li><strong>Pick the die type.</strong> Use d6 for classic cube dice with dots. Pick d4, d8, d10, d12 or d20 for other games.</li>
+          <li><strong>Press Roll dice, or press Space.</strong> The dice turn for a moment, then settle on the final numbers.</li>
+          <li><strong>Go full screen when you project.</strong> The dice grow to fill the screen. Press Esc or Exit full screen to return.</li>
+        </ol>
+        <h2>What each die returns</h2>
+        <table>
+          <thead><tr><th>Die</th><th>Result range</th><th>Common use</th></tr></thead>
+          <tbody>
+            <tr><td>d4</td><td>1 to 4</td><td>Small moves and quick picks</td></tr>
+            <tr><td>d6</td><td>1 to 6</td><td>Counting, addition and board games</td></tr>
+            <tr><td>d8</td><td>1 to 8</td><td>Movement breaks and tabletop games</td></tr>
+            <tr><td>d10</td><td>1 to 10</td><td>Percent steps and scores</td></tr>
+            <tr><td>d12</td><td>1 to 12</td><td>Months, dozens and tabletop games</td></tr>
+            <tr><td>d20</td><td>1 to 20</td><td>Team scores, challenges and role-play games</td></tr>
+          </tbody>
+        </table>
+        <h2>Fair rolls and privacy</h2>
+        <p>Each face has the same chance on every roll, and each roll is independent. The dice use the secure random number generator in your browser. Turn off Show total when you want students to add the dice themselves. No roll is saved or sent to a server, and the tool never asks for a name.</p>
+      </div>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/dice-roller/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; roll the dice &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [LIMIT] 1 to 6 dice per roll, fixed set of six die types (same range as the live tool).
+    const MIN_DICE = 1;
+    const MAX_DICE = 6;
+    const DEFAULT_DICE = 2;
+    const DEFAULT_SIDES = 6;
+    const DIE_TYPES = [4, 6, 8, 10, 12, 20];
+    const ROLL_BASE_MS = 560;      // roll animation length before the dice settle (ms)
+    const ROLL_STAGGER_MS = 30;    // extra delay per die in the roll (ms)
+    const ROLL_TICK_MS = 75;       // how fast the faces change during a roll (ms)
+    const SETTLE_STAGGER_MS = 24;  // extra delay per die when the dice settle (ms)
+    const UINT32_RANGE = 4294967296;
+    const PIP_RADIUS = 8.5;        // pip circle radius on the 100 x 100 d6 face
+    // Die outlines on a 120 x 120 viewBox (same shapes as the live tool).
+    const DIE_SHAPES = {
+      4: { points: "60,10 110,103 10,103" },
+      8: { points: "60,8 110,60 60,112 10,60" },
+      10: { points: "60,5 108,40 60,115 12,40" },
+      12: { points: "60,8 110,46 92,108 28,108 10,46" },
+      20: { points: "60,8 105,34 105,86 60,112 15,86 15,34", facets: "60,23 91,41 91,79 60,97 29,79 29,41" }
+    };
+    // Pip positions on a 100 x 100 d6 face, keyed by face value 1 to 6.
+    const DIE_PIPS = {
+      1: [[50, 50]],
+      2: [[27, 27], [73, 73]],
+      3: [[27, 27], [50, 50], [73, 73]],
+      4: [[27, 27], [73, 27], [27, 73], [73, 73]],
+      5: [[27, 27], [73, 27], [50, 50], [27, 73], [73, 73]],
+      6: [[27, 27], [73, 27], [27, 50], [73, 50], [27, 73], [73, 73]]
+    };
+    // Base die edge on screen in px for 1 to 6 dice (normal view).
+    const DIE_SIZES = [150, 124, 108, 96, 86, 80];
+    const DIE_GAP = 14;            // gap between dice (px)
+
+    // [SEC:messages]
+    // All user-facing text lives here so reviewers see it in one block.
+    const MSG = {
+      secureRandomMissing: "Secure random numbers are not available in this browser. The dice cannot roll.",
+      fullscreenUnsupported: "Full screen is not available in this browser. Use your browser zoom instead.",
+      fullscreenFail: "Full screen was blocked by the browser.",
+      rolling: "Rolling\u2026",
+      rollBtn: "Roll dice",
+      enterFs: "Full screen",
+      exitFs: "Exit full screen",
+      resetDone: "Reset to 2 d6 dice. Press Roll dice or Space to roll again.",
+      rolled: (n, sides, vals, total, showTotal) => "Rolled " + n + " d" + sides + ": " + vals.join(", ") + "." + (showTotal ? " Total: " + total + "." : ""),
+      rolledTotalHidden: "Show total is off. Turn it on to see the sum."
+    };
+
+    // [SEC:normalize-count]
+    /**
+     * Clamp a dice count to the allowed range.
+     * @param {number|string} raw - requested count (1 to 6).
+     * @returns {number} whole number from MIN_DICE to MAX_DICE; bad input gives DEFAULT_DICE.
+     * EDGE: NaN, 0, negative, 99 and text all fall back or clamp inside the range.
+     * WHY: the roll loop uses this value for the timer and for the array length.
+     */
+    function normalizeCount(raw) {
+      const n = typeof raw === "string" && raw.trim() === "" ? NaN : Number(raw);
+      if (!Number.isFinite(n) || Math.floor(n) !== n) return DEFAULT_DICE;
+      return Math.min(MAX_DICE, Math.max(MIN_DICE, n));
+    }
+
+    // [SEC:normalize-sides]
+    /**
+     * Clamp a die type to the allowed set.
+     * @param {number|string} raw - requested sides (4, 6, 8, 10, 12 or 20).
+     * @returns {number} one of DIE_TYPES; any other value gives DEFAULT_SIDES.
+     * EDGE: text, 0, 7 and NaN give DEFAULT_SIDES.
+     * WHY: only the shapes in DIE_SHAPES and DIE_PIPS can be drawn.
+     */
+    function normalizeSides(raw) {
+      const n = typeof raw === "string" && raw.trim() === "" ? NaN : Number(raw);
+      return DIE_TYPES.indexOf(n) === -1 ? DEFAULT_SIDES : n;
+    }
+
+    // [SEC:random-die]
+    // [SECURITY] the die type bounds the rejection loop; the random buffer is one fixed Uint32.
+    /**
+     * Draw one fair die value with rejection sampling over 32-bit random numbers.
+     * @param {number} sides - die type from DIE_TYPES.
+     * @param {{getRandomValues:Function}} cryptoObj - browser crypto object.
+     * @returns {{ok:boolean,value?:number,error?:string}} value is 1..sides, or an error message.
+     * EDGE: a missing crypto object returns an error; values above the last full multiple of sides are rejected so every face has the same chance.
+     * WHY: same rejection-sampling method as the live tool (crypto.getRandomValues, not Math.random).
+     */
+    function uniformDie(sides, cryptoObj) {
+      const n = normalizeSides(sides);
+      if (!cryptoObj || typeof cryptoObj.getRandomValues !== "function") {
+        return { ok: false, error: MSG.secureRandomMissing };
+      }
+      const limit = Math.floor(UINT32_RANGE / n) * n;
+      const buf = new Uint32Array(1);
+      let x;
+      do {
+        cryptoObj.getRandomValues(buf);
+        x = buf[0];
+      } while (x >= limit);
+      return { ok: true, value: (x % n) + 1 };
+    }
+
+    // [SEC:random-set]
+    /**
+     * Draw a full set of dice values in one call.
+     * @param {number} count - number of dice, clamped by normalizeCount.
+     * @param {number} sides - die type, clamped by normalizeSides.
+     * @param {{getRandomValues:Function}} cryptoObj - browser crypto object.
+     * @returns {{ok:boolean,values?:number[],error?:string}} values array, or an error message.
+     * EDGE: returns the first error and no partial values.
+     * WHY: controls and the roll timer both need a whole set with one call.
+     */
+    function rollValues(count, sides, cryptoObj) {
+      const n = normalizeCount(count);
+      const s = normalizeSides(sides);
+      const values = [];
+      for (let i = 0; i < n; i += 1) {
+        const r = uniformDie(s, cryptoObj);
+        if (!r.ok) return { ok: false, error: r.error };
+        values.push(r.value);
+      }
+      return { ok: true, values };
+    }
+
+    // [SEC:compute-sum]
+    /**
+     * Add up a list of die values.
+     * @param {number[]} list - die values (1 to 6 whole numbers).
+     * @returns {number} sum; an empty list gives 0.
+     * EDGE: non-array input gives 0; the sum is at most 6 x 20 = 120.
+     * WHY: the total readout and the spoken status both use one sum function.
+     */
+    function sumOf(list) {
+      if (!Array.isArray(list)) return 0;
+      let total = 0;
+      for (const v of list) total += Number.isFinite(v) ? v : 0;
+      return total;
+    }
+
+    // [SEC:compute-message]
+    /**
+     * Build the status sentence for a roll.
+     * @param {number[]} values - die values.
+     * @param {number} sides - die type.
+     * @param {boolean} showTotal - true to add "Total: n".
+     * @returns {string} plain sentence; a hidden total leaves the sum out on purpose.
+     * EDGE: an empty values list gives "Rolled 0 d6: ." only if called directly; the UI never passes an empty list.
+     * WHY: screen readers and the status line get the same words.
+     */
+    function rollMessage(values, sides, showTotal) {
+      const vals = Array.isArray(values) ? values : [];
+      return MSG.rolled(vals.length, normalizeSides(sides), vals, sumOf(vals), !!showTotal);
+    }
+
+    // [SEC:layout]
+    // [DECISION] one fit function replaces the live tool's multi-breakpoint layout; dice still wrap at 320 px.
+    /**
+     * Work out the die edge size and how many dice fit per row.
+     * @param {number} availW - inner width of the dice tray in px.
+     * @param {number} count - number of dice (1 to 6).
+     * @param {boolean} big - true in full screen, where dice get 50 percent larger.
+     * @returns {{size:number,gap:number,cols:number}} die edge px (56 to 300), gap px and dice per row.
+     * EDGE: narrow trays wrap to 3 per row (or fewer); a tiny width still gives the 56 px minimum.
+     * WHY: dice stay readable at 320 px and grow on a projector without a sideways scroll.
+     */
+    function computeDieLayout(availW, count, big) {
+      const n = normalizeCount(count);
+      const gap = DIE_GAP;
+      const width = Math.max(120, Number.isFinite(availW) ? availW : 120);
+      const cap = Math.floor(DIE_SIZES[n - 1] * (big ? 1.5 : 1));
+      const cols = width >= 560 ? n : Math.min(n, 3);
+      const fit = Math.floor((width - gap * (cols - 1)) / cols);
+      return { size: Math.max(56, Math.min(cap, fit)), gap, cols };
+    }
+
+    // [SEC:render-spec]
+    /**
+     * Build the drawing data for one die face.
+     * @param {number} sides - die type from DIE_TYPES.
+     * @param {number} value - rolled value from 1 to sides.
+     * @returns {{kind:string,pips?:number[][],radius?:number,points?:string,facets?:string}} spec for Zone 4 to draw as DOM nodes.
+     * EDGE: out-of-range values show face 1; unknown sides draw d6.
+     * WHY: keeps shape data in Zone 3 so Zone 4 only makes nodes with textContent.
+     */
+    function dieFaceSpec(sides, value) {
+      const s = normalizeSides(sides);
+      const v = Math.min(s, Math.max(1, parseInt(value, 10) || 1));
+      if (s === 6) {
+        return { kind: "pips", pips: DIE_PIPS[v] || DIE_PIPS[1], radius: PIP_RADIUS };
+      }
+      const shape = DIE_SHAPES[s] || DIE_SHAPES[20];
+      return { kind: "shape", points: shape.points, facets: shape.facets || "" };
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    // [DECISION] memory only (P0, no storage): a reload starts a fresh roll, like the live tool which saved nothing.
+    const state = {
+      count: DEFAULT_DICE,
+      sides: DEFAULT_SIDES,
+      values: [],
+      rolling: false,
+      seq: 0,
+      rollTimeout: 0,
+      rollInterval: 0
+    };
+
+    // [SEC:dom-get]
+    /**
+     * Shorthand for document.getElementById.
+     * @param {string} id - element id.
+     * @returns {HTMLElement|null} the element or null.
+     * EDGE: a missing id gives null.
+     * WHY: the controller reads every control by id.
+     */
+    function $(id) { return document.getElementById(id); }
+
+    // [SEC:dom-svg]
+    /**
+     * Create one SVG element with attributes.
+     * @param {string} tag - SVG tag name.
+     * @param {Object<string,string|number>} attrs - attribute names and values.
+     * @returns {SVGElement} the new node.
+     * EDGE: attribute values are set as strings only; no markup parsing.
+     * WHY: SVG needs createElementNS, and attributes keep all drawing data as plain text.
+     */
+    function svgEl(tag, attrs) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const k of Object.keys(attrs || {})) node.setAttribute(k, String(attrs[k]));
+      return node;
+    }
+
+    // [SEC:status]
+    // [SECURITY] message text is set with textContent only.
+    /**
+     * Write text into the status line with a style class.
+     * @param {string} text - message for the user.
+     * @param {string} [kind] - "", "ok" or "err".
+     * @returns {void}
+     * EDGE: text is set with textContent, never as HTML.
+     * WHY: one status line shows every message.
+     */
+    function setStatus(text, kind) {
+      const el = $("status-msg");
+      el.textContent = text;
+      el.className = "status " + (kind || "");
+    }
+
+    // [SEC:render-dice]
+    // [SECURITY] every die face is built as a DOM or SVG node with textContent; no HTML string sinks.
+    /**
+     * Draw the dice faces in the tray.
+     * @param {number[]} values - values to show.
+     * @param {"static"|"rolling"|"settled"} mode - animation state per die.
+     * @returns {void}
+     * EDGE: an empty list clears the tray; all labels use textContent or attributes.
+     * WHY: the live tool built dice as HTML strings; this version builds DOM nodes so no value can become markup.
+     */
+    function renderDice(values, mode) {
+      const box = $("dice");
+      while (box.firstChild) box.removeChild(box.firstChild);
+      (values || []).forEach((value, i) => {
+        const die = document.createElement("div");
+        die.className = "die " + (state.sides === 6 ? "die--d6" : "die--shape");
+        if (mode === "rolling") die.classList.add("is-rolling");
+        else if (mode === "settled") die.classList.add("is-settled");
+        die.style.animationDelay = (i * (mode === "rolling" ? ROLL_STAGGER_MS : SETTLE_STAGGER_MS)) + "ms";
+        die.setAttribute("role", "img");
+        die.setAttribute("aria-label", "Die " + (i + 1) + ": " + value);
+        const spec = dieFaceSpec(state.sides, value);
+        const face = document.createElement("div");
+        face.className = "die-face";
+        if (spec.kind === "pips") {
+          const svg = svgEl("svg", { viewBox: "0 0 100 100", "aria-hidden": "true", focusable: "false" });
+          spec.pips.forEach((p) => svg.appendChild(svgEl("circle", { cx: p[0], cy: p[1], r: spec.radius, fill: "currentColor" })));
+          face.appendChild(svg);
+          die.appendChild(face);
+        } else {
+          const svg = svgEl("svg", { viewBox: "0 0 120 120", "aria-hidden": "true", focusable: "false" });
+          svg.appendChild(svgEl("polygon", { points: spec.points, fill: "var(--bg)", stroke: "var(--ink)", "stroke-width": "2.4", "stroke-linejoin": "round" }));
+          if (spec.facets) svg.appendChild(svgEl("polygon", { points: spec.facets, fill: "none", stroke: "var(--ink)", "stroke-opacity": "0.18", "stroke-width": "1.6" }));
+          face.appendChild(svg);
+          die.appendChild(face);
+          const num = document.createElement("span");
+          num.className = "die-num";
+          num.textContent = String(value);
+          die.appendChild(num);
+        }
+        box.appendChild(die);
+      });
+      layoutDice();
+    }
+
+    // [SEC:layout-dice]
+    /**
+     * Size the dice to fit the tray and the dice count.
+     * @returns {void}
+     * EDGE: runs after every render, on resize and in full screen; tiny trays keep the 56 px minimum.
+     * WHY: big dice on a projector and no sideways scroll at 320 px.
+     */
+    function layoutDice() {
+      const tray = $("tray");
+      const box = $("dice");
+      const big = !!document.fullscreenElement;
+      const layout = computeDieLayout(tray.clientWidth - 38, state.values.length || state.count, big);
+      box.style.setProperty("--die-size", layout.size + "px");
+      box.style.setProperty("--die-gap", layout.gap + "px");
+    }
+
+    // [SEC:render-total]
+    /**
+     * Show the total and apply the total visibility switch.
+     * @param {boolean} animate - true to play the short pop animation.
+     * @returns {void}
+     * EDGE: animation is skipped when the user prefers reduced motion.
+     * WHY: the total stays in the same spot when it is hidden, so the Roll button does not move.
+     */
+    function refreshTotal(animate) {
+      const el = $("totalValue");
+      el.textContent = String(sumOf(state.values));
+      el.classList.remove("is-updated");
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (animate && !reduce) {
+        void el.offsetWidth;
+        el.classList.add("is-updated");
+      }
+    }
+
+    // [SEC:toggle-total]
+    /**
+     * Read the show-total switch and hide or show the total readout.
+     * @returns {void}
+     * EDGE: hiding the total never deletes the values.
+     * WHY: teachers can hide the sum so students add the dice themselves.
+     */
+    function applyTotalVisibility() {
+      $("totalReadout").hidden = !$("showTotal").checked;
+    }
+
+    // [SEC:read-config]
+    /**
+     * Read the checked count and die-type radios into state.
+     * @returns {void}
+     * EDGE: bad or missing radios fall back to 2 d6.
+     * WHY: one place reads the controls before every render or roll.
+     */
+    function readConfig() {
+      const c = document.querySelector('input[name="diceCount"]:checked');
+      const t = document.querySelector('input[name="dieType"]:checked');
+      state.count = normalizeCount(c ? c.value : DEFAULT_DICE);
+      state.sides = normalizeSides(t ? t.value : DEFAULT_SIDES);
+    }
+
+    // [SEC:cancel-roll]
+    /**
+     * Stop any roll in progress and restore the Roll button.
+     * @returns {void}
+     * EDGE: safe to call when no roll is running.
+     * WHY: a config change or reset must not let an old timer settle over new dice.
+     */
+    function cancelRoll() {
+      state.seq += 1;
+      window.clearTimeout(state.rollTimeout);
+      window.clearInterval(state.rollInterval);
+      state.rollTimeout = 0;
+      state.rollInterval = 0;
+      if (state.rolling) {
+        state.rolling = false;
+        const btn = $("rollBtn");
+        btn.classList.remove("is-rolling");
+        btn.removeAttribute("aria-disabled");
+        btn.removeAttribute("aria-busy");
+        $("rollLabel").textContent = MSG.rollBtn;
+      }
+    }
+
+    // [SEC:reset-dice]
+    /**
+     * Show fresh static dice after a count, die-type or reset change.
+     * @returns {void}
+     * EDGE: a random error clears the dice and shows the message.
+     * WHY: the dice on screen always match the selected controls.
+     */
+    function resetDice() {
+      cancelRoll();
+      readConfig();
+      const r = rollValues(state.count, state.sides, window.crypto);
+      if (!r.ok) { state.values = []; renderDice([], "static"); refreshTotal(false); setStatus(r.error, "err"); return; }
+      state.values = r.values;
+      renderDice(state.values, "static");
+      refreshTotal(false);
+      applyTotalVisibility();
+    }
+
+    // [SEC:roll]
+    /**
+     * Roll the dice, animate for a moment, then settle on the final values.
+     * @returns {void}
+     * EDGE: ignored while a roll runs; reduced-motion users get the final values at once; a random error shows a message.
+     * WHY: same flow as the live tool: final values are drawn first so the shown result is never delayed or lost.
+     */
+    function rollDice() {
+      if (state.rolling) return;
+      readConfig();
+      const finalRoll = rollValues(state.count, state.sides, window.crypto);
+      if (!finalRoll.ok) { setStatus(finalRoll.error, "err"); return; }
+      const finalValues = finalRoll.values;
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce) {
+        cancelRoll();
+        state.values = finalValues;
+        renderDice(finalValues, "static");
+        refreshTotal(true);
+        setStatus(rollMessage(finalValues, state.sides, $("showTotal").checked), "ok");
+        return;
+      }
+      cancelRoll();
+      const seq = state.seq;
+      state.rolling = true;
+      const startRoll = rollValues(state.count, state.sides, window.crypto);
+      if (!startRoll.ok) { state.rolling = false; setStatus(startRoll.error, "err"); return; }
+      state.values = startRoll.values;
+      renderDice(state.values, "rolling");
+      const btn = $("rollBtn");
+      btn.classList.add("is-rolling");
+      btn.setAttribute("aria-disabled", "true");
+      btn.setAttribute("aria-busy", "true");
+      $("rollLabel").textContent = MSG.rolling;
+      state.rollInterval = window.setInterval(() => {
+        if (seq !== state.seq) return;
+        const tick = rollValues(state.count, state.sides, window.crypto);
+        if (!tick.ok) return;
+        state.values = tick.values;
+        renderDice(state.values, "rolling");
+      }, ROLL_TICK_MS);
+      const totalMs = ROLL_BASE_MS + ROLL_STAGGER_MS * (state.count - 1) + 20;
+      state.rollTimeout = window.setTimeout(() => {
+        if (seq !== state.seq) return;
+        window.clearInterval(state.rollInterval);
+        state.rollInterval = 0;
+        state.rollTimeout = 0;
+        state.rolling = false;
+        btn.classList.remove("is-rolling");
+        btn.removeAttribute("aria-disabled");
+        btn.removeAttribute("aria-busy");
+        $("rollLabel").textContent = MSG.rollBtn;
+        state.values = finalValues;
+        renderDice(finalValues, "settled");
+        refreshTotal(true);
+        setStatus(rollMessage(finalValues, state.sides, $("showTotal").checked), "ok");
+      }, totalMs);
+    }
+
+    // [SEC:fullscreen-sync]
+    /**
+     * Sync the Full screen button label and dice size with the browser full-screen state.
+     * @returns {void}
+     * EDGE: called on load and on every fullscreenchange event.
+     * WHY: the button must say what the next press will do, and dice must re-fit the new size.
+     */
+    function syncFullscreen() {
+      const active = !!document.fullscreenElement;
+      const btn = $("fsBtn");
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+      btn.setAttribute("aria-label", active ? MSG.exitFs : MSG.enterFs);
+      $("fsLabel").textContent = active ? MSG.exitFs : MSG.enterFs;
+      layoutDice();
+    }
+
+    // [SEC:fullscreen-toggle]
+    // [SECURITY] the full screen request can be rejected; the error is shown and page state stays the same.
+    // [DECISION] no focus-overlay fallback (the live tool had one); browsers without the API show a message.
+    /**
+     * Enter or leave full screen for the dice workspace.
+     * @returns {void}
+     * EDGE: a missing API or a rejected request shows a message and leaves the page as it is.
+     * WHY: projecting on a smartboard is the main classroom use.
+     */
+    function toggleFullscreen() {
+      const wrap = $("stageWrap");
+      if (document.fullscreenElement) {
+        const exit = document.exitFullscreen;
+        if (exit) {
+          const r = exit.call(document);
+          if (r && typeof r.catch === "function") r.catch(() => {});
+        }
+        return;
+      }
+      const request = wrap.requestFullscreen;
+      if (!request) { setStatus(MSG.fullscreenUnsupported, "err"); return; }
+      try {
+        const r = request.call(wrap);
+        if (r && typeof r.catch === "function") r.catch(() => setStatus(MSG.fullscreenFail, "err"));
+      } catch (e) {
+        setStatus(MSG.fullscreenFail, "err");
+      }
+    }
+
+    // [SEC:events-bind]
+    // [DECISION] the live tool has no copy or download of results; this page adds only Reset.
+    /**
+     * Event handler for control change -> resetDice; Reset click -> defaults; Roll click and Full screen click.
+     * @returns {void}
+     * EDGE: changing a control cancels a roll in progress.
+     * WHY: one listener on the controls card covers all six count and six type radios.
+     */
+    (function bindControls() {
+      $("controls").addEventListener("change", resetDice);
+      $("showTotal").addEventListener("change", () => {
+        applyTotalVisibility();
+        const msg = $("showTotal").checked && state.values.length ? rollMessage(state.values, state.sides, true) : MSG.rolledTotalHidden;
+        setStatus(msg, "");
+      });
+      $("rollBtn").addEventListener("click", rollDice);
+      $("fsBtn").addEventListener("click", toggleFullscreen);
+      $("resetBtn").addEventListener("click", () => {
+        $("count-2").checked = true;
+        $("type-6").checked = true;
+        $("showTotal").checked = true;
+        resetDice();
+        setStatus(MSG.resetDone, "ok");
+        $("rollBtn").focus();
+      });
+      document.addEventListener("fullscreenchange", syncFullscreen);
+      window.addEventListener("resize", () => {
+        if (!state.rolling) layoutDice();
+      });
+    })();
+
+    // [SEC:events-keys]
+    // [DECISION] Escape is left to the browser to leave full screen and never deletes die values.
+    /**
+     * Event handler for document keydown -> Space rolls the dice, Escape is left to the browser (it exits full screen).
+     * @param {KeyboardEvent} event - key event.
+     * @returns {void}
+     * EDGE: Space is ignored on inputs, buttons, links and other controls, and while a roll runs.
+     * WHY: Space to roll is the live tool's main classroom shortcut.
+     */
+    document.addEventListener("keydown", (event) => {
+      if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.code !== "Space" && event.key !== " ") return;
+      const target = event.target;
+      if (target && target.closest && target.closest("input, select, textarea, button, a, summary, [contenteditable=\"true\"], [role=\"button\"]")) return;
+      event.preventDefault();
+      if (!state.rolling) rollDice();
+    });
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+
+    // [SEC:init]
+    // [ASSUME] window.crypto.getRandomValues exists in modern browsers; when it is missing MSG.secureRandomMissing shows.
+    /**
+     * Start the page: read the default controls and show ready-to-read dice at once.
+     * @returns {void}
+     * EDGE: on a random error the tray stays empty and the message shows.
+     * WHY: the live tool shows 2 d6 values on load, not an empty stage.
+     */
+    (function initDice() {
+      resetDice();
+      syncFullscreen();
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

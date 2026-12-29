@@ -1,0 +1,224 @@
+{
+  "slug": "excel-to-pdf",
+  "name": "Excel / Spreadsheet to PDF",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-28",
+      "report": "reports/review/excel-to-pdf-build.md",
+      "verdict": "DRAFT"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-27",
+      "report": "reports/review/excel-to-pdf-lead.md",
+      "verdict": "FIXED 3"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-27",
+      "report": "reports/review/excel-to-pdf-security.md",
+      "verdict": "FAIL 2"
+    },
+    "qa": {
+      "model": "Antigravity (Gemini)",
+      "date": "2026-12-27",
+      "report": "reports/review/excel-to-pdf-qa.md",
+      "verdict": "CLEAN"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-27",
+      "report": "audit/excel-to-pdf/AUDIT.md",
+      "verdict": "PASS"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2026-12-27",
+      "report": "reports/review/batch-23-pr.md",
+      "verdict": "n/a"
+    }
+  },
+  "findings": {
+    "total": 7,
+    "fixed": 3,
+    "accepted": 4,
+    "fix_rounds": 1
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "69d269767593673e117d692b0985e955ea89097f5b4f9008640895e17653b3bc",
+  "final_signoff": "PASS",
+  "batch": "batch-23",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 2",
+    "3_lead_fix": "OK (FIXED 3, 4 Low accepted)",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "OK FIXED 1 (rounds 2-6, S2-2)",
+    "7_recheck": "CLEAN (round 6)",
+    "8_pr": "n/a (no PR review; PR #19 open, CI passed)",
+    "9_final": "PASS (pass 19)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "L3-1 + S2-1",
+      "severity": "Med",
+      "where": "[SEC:parse-csv] 734, [SEC:delimiter] 655",
+      "change": "Parser keeps 5,000 rows and 31 fields per row, counts extra rows; delimiter sniff scans one line, no full split",
+      "verified_by": "Static read of edited blocks; no run (no shell)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "L3-2 + S2-2",
+      "severity": "Med",
+      "where": "[SEC:file-check] declaredZipSize, [SEC:file-load] handleFile",
+      "change": "Refuse XLSX declaring over 200 MB unpacked or 2,000 entries before XLSX.read; worker with time limit not added (needs worker-src, breaks P0)",
+      "verified_by": "Static read; no run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Med",
+      "where": "[SEC:events-keys] onKeyDown",
+      "change": "Escape ignored while focus is in input, select or textarea",
+      "verified_by": "Static read; no run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-4",
+      "severity": "Low",
+      "where": "[SEC:winansi] UNICODE_MAP",
+      "change": "Dead map entries are harmless; left",
+      "verified_by": "Reason in fixes report",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 3,
+      "finding_id": "L3-5",
+      "severity": "Low",
+      "where": "[SEC:file-load] handleFile",
+      "change": "UTF-8 only decode matches live; user warned by \"?\" count",
+      "verified_by": "Reason in fixes report",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "6",
+      "step": 3,
+      "finding_id": "L3-6",
+      "severity": "Low",
+      "where": "[SEC:events-file] onDrop",
+      "change": "Drop outside zone opens file, same as live",
+      "verified_by": "Reason in fixes report",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "7",
+      "step": 3,
+      "finding_id": "L3-7",
+      "severity": "Low",
+      "where": "[SEC:events-file] onSheetChange",
+      "change": "Export uses its own copy; PDF stays correct",
+      "verified_by": "Reason in fixes report",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "L3-1 + S2-1",
+      "severity": "Med",
+      "where": "[SEC:parse-csv], [SEC:delimiter]",
+      "change": "Confirmed 5,051-row CSV capped with 51-row warning, 35-col CSV warned at 30 cols, 100k-comma sparse CSV loaded in 172 ms",
+      "verified_by": "Antigravity (Gemini) (Step 5 QA, Playwright Chromium)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "9",
+      "step": 5,
+      "finding_id": "L3-2 + S2-2",
+      "severity": "Med",
+      "where": "[SEC:file-check] declaredZipSize, [SEC:file-load] handleFile",
+      "change": "Confirmed 250 MB zip-bomb XLSX refused before XLSX.read; normal multi-sheet XLSX loads; worker-src omission accepted for P0",
+      "verified_by": "Antigravity (Gemini) (Step 5 QA, Playwright Chromium)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "10",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Med",
+      "where": "[SEC:events-keys] onKeyDown",
+      "change": "Confirmed Escape in #titleInput keeps file and Escape on body clears it",
+      "verified_by": "Antigravity (Gemini) (Step 5 QA, Playwright Chromium)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "11",
+      "step": 5,
+      "finding_id": "L3-4",
+      "severity": "Low",
+      "where": "[SEC:winansi] UNICODE_MAP",
+      "change": "Agreed with stated reason (harmless dead map entries)",
+      "verified_by": "Antigravity (Gemini) (Step 5 QA)",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "12",
+      "step": 5,
+      "finding_id": "L3-5",
+      "severity": "Low",
+      "where": "[SEC:file-load] handleFile",
+      "change": "Agreed with stated reason (UTF-8 decode matches live; user warned)",
+      "verified_by": "Antigravity (Gemini) (Step 5 QA)",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "13",
+      "step": 5,
+      "finding_id": "L3-6",
+      "severity": "Low",
+      "where": "[SEC:events-file] onDrop",
+      "change": "Agreed with stated reason (matches live tool)",
+      "verified_by": "Antigravity (Gemini) (Step 5 QA)",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "14",
+      "step": 5,
+      "finding_id": "L3-7",
+      "severity": "Low",
+      "where": "[SEC:events-file] onSheetChange",
+      "change": "Agreed with stated reason (export uses its own copy)",
+      "verified_by": "Antigravity (Gemini) (Step 5 QA)",
+      "round": 1,
+      "status": "Accepted"
+    }
+  ]
+}

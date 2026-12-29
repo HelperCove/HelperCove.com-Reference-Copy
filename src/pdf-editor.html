@@ -1,0 +1,3172 @@
+<!--
+/* ===== ZONE 1 START: Metadata & Audit Receipt ===== */
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        PDF Editor
+Tool Slug:        pdf-editor
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Editing features and guide text are adapted from HelperCove's
+                  own original PDF Editor (assets/core.js, assets/app.js and
+                  index.html; AGPL-3.0, same project). The preview engine (HCRender)
+                  and PDF reader/writer (HCPdf, pdf-core.js) were written fresh
+                  for HelperCove v2; no third-party library (pdf.js or pdf-lib)
+                  is bundled or loaded. No eval, no WASM, no workers.
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Claude)  2026-12-24  reports/review/pdf-editor-build.md
+  Lead:      <model>  <date>  <verdict>  findings n / fixed n / accepted n
+  Security:  <model>  <date>  <verdict>  rounds n
+  QA:        <model>  <date>  <verdict>  Big5 PASS  Fallback n/a
+  Fix rounds: n    Final sign-off: <model> <date>
+SHA-256 (dist):   PENDING_STAMP
+/* ===== ZONE 1 END ===== */
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>PDF Editor — HelperCove v2 (Private, Offline)</title>
+  <meta name="description" content="Add text, highlights, drawings, shapes, and images or signatures to a PDF local-only. Rotate, reorder, duplicate, delete, extract, and merge pages, then download the edited PDF. No upload, signup, watermark, ads, or tracking.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is my PDF uploaded to edit it?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. Opening, previewing, editing, and exporting all happen in your browser; the file never leaves your device." }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I change text that is already in the PDF?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Existing text is not reflowed or rewritten. You can place new text boxes over the page, cover old content with Whiteout, or use a redaction tool when content must actually be removed." }
+      },
+      {
+        "@type": "Question",
+        "name": "Are my edits editable in other PDF apps?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Exported edits are added to the page content so they display in other PDF readers; the original file on your device stays unchanged." }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I merge another PDF or pull out a few pages?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Use Merge PDF to append another local PDF file, and tick Extract on the pages you want, then choose Extract selected pages to save them as a new PDF. Merged files stay in this browser tab only." }
+      },
+      {
+        "@type": "Question",
+        "name": "Does Whiteout or highlighting work on scanned PDFs?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Overlays are drawn on top of the page, so scanned pages accept text, highlights, shapes, drawings, images, and whiteout. Scanning text recognition (OCR) is not included." }
+      }
+    ]
+  }
+  </script>
+  <style>
+    /* ===== ZONE 2 START: CSS ===== */
+    :root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+    @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+    :root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+    :root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+    .hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+    .hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+    .hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+    .hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+    .hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+    .hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+    .hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+    *,*::before,*::after{box-sizing:border-box}
+    [hidden]{display:none!important}
+    html{-webkit-text-size-adjust:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+    a{color:var(--link);text-underline-offset:.18em}
+    h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+    h1{font-weight:900;letter-spacing:-.02em}
+    h2{font-weight:800}
+    button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+    input,select,textarea{padding:.45rem .7rem;width:100%}
+    input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+    input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+    input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+    button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+    button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+    .pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+    .btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+    .actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+    .hue-money .actions .btn-main{border-color:var(--line)}
+    .actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+    button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+    :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+    .skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+    .skip:focus{top:8px}
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    .wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+    .head{border-bottom:2px solid var(--line)}
+    .head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+    .brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+    .head nav a{color:inherit;font-weight:600}
+    @media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+    .band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+    .band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+    .band p{margin:0;font-size:1.1rem}
+    .band a{color:inherit;font-weight:700}
+    .band :focus-visible{outline-color:var(--on-hue)}
+    .controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+    .stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+    @media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+    .fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .fields>*{min-width:0}
+    .fields .full{grid-column:1/-1}
+    label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chips button{min-width:56px;padding-inline:.6rem}
+    button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+    .note{color:var(--muted);font-size:.92rem}
+    .status.ok{color:var(--ok)}
+    .status.err{color:var(--err);font-weight:700}
+    .warn{color:var(--warn);font-weight:700}
+    .keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+    .keep p{margin:0}
+    .keep h2{margin:0;font-size:1.2rem}
+    .get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+    .inspect{font-size:.85rem}
+    .prose{max-width:68ch;margin-top:32px}
+    .prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+    th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+    details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+    summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+    details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+    .foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+    /* ---------- Page shell (PDF editor) ---------- */
+    .band p + p { margin-top: .35em; }
+    .status-line { margin: 0 0 .75rem; min-height: 1.5rem; font-size: .93rem; color: var(--muted); }
+    .status-line.ok { color: var(--ok); }
+    .status-line.warn { color: var(--warn); border: var(--bw) solid var(--warn); padding: .5rem .7rem; border-radius: var(--r); }
+    .status-line.err, .status-line.error { color: var(--err); border: var(--bw) solid var(--err); padding: .5rem .7rem; border-radius: var(--r); }
+    .progress-row { display: flex; align-items: center; gap: .6rem; min-height: 0; margin: -.25rem 0 .75rem; font-size: .86rem; color: var(--muted); }
+    .progress-row:empty { display: none; }
+    .progress-row span { flex: 1 1 auto; overflow-wrap: anywhere; }
+
+    /* ---------- Buttons and fields ---------- */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; padding: .45rem .85rem; border: var(--bw) solid var(--line); border-radius: 28px; background: var(--bg); color: var(--ink); font-weight: 600; font-size: .9rem; min-height: 44px; }
+    .btn.primary { background: var(--hue); color: var(--on-hue); border-color: var(--hue); }
+    .btn.big { padding: .7rem 1.2rem; font-size: 1rem; }
+    .btn.small { padding: .35rem .65rem; font-size: .82rem; min-height: 44px; }
+    .input { width: 100%; padding: .45rem .6rem; border: var(--bw) solid var(--line); border-radius: var(--r); background: var(--bg); color: var(--ink); min-height: 44px; }
+    .input.num { width: 5.5rem; }
+    select.input { min-width: 6rem; }
+    .mini-hint { margin: .45rem 0 0; font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; }
+    .inline { display: inline; }
+
+    /* ---------- Drop zone ---------- */
+    .drop-zone { border: 3px dashed var(--line); border-radius: var(--r); padding: 2rem 1.25rem; text-align: center; background: var(--bg); }
+    .drop-zone.dragover { border-color: var(--hue); }
+    .drop-icon { width: 52px; height: 52px; margin: 0 auto .5rem; color: var(--hue); }
+    .drop-icon svg { width: 100%; height: 100%; }
+    .drop-zone h2 { margin: 0 0 .35rem; font-size: 1.22rem; }
+    .drop-note { margin: .25rem auto .9rem; max-width: 62ch; color: var(--muted); font-size: .93rem; }
+    .drop-zone .actions { justify-content: center; }
+
+    /* ---------- File bar, tools ---------- */
+    .file-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .75rem; padding: .65rem .8rem; border: var(--bw) solid var(--line); border-radius: var(--r); }
+    .file-info { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .55rem; }
+    .file-info strong { overflow-wrap: anywhere; }
+    .page-count { font-size: .84rem; color: var(--muted); }
+    .file-actions { display: flex; gap: .4rem; flex-wrap: wrap; }
+    .tools { display: flex; flex-direction: column; gap: .6rem; padding: .75rem; border: 3px solid var(--line); border-radius: var(--r); background: var(--bg); }
+    .tool-group { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+    .inline-field { display: inline-flex; align-items: center; gap: .35rem; font-size: .82rem; font-weight: 700; color: var(--muted); }
+    .swatches { display: inline-flex; flex-wrap: wrap; gap: .25rem; }
+    .swatch { width: 28px; height: 28px; min-height: 28px; padding: 0; border-radius: 50%; border: var(--bw) solid var(--line); }
+    .swatch.active { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .tool-hint { margin: .15rem 0 0; font-size: .84rem; color: var(--ink); }
+    .text-editor-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .55rem .65rem; border: var(--bw) solid var(--line); border-radius: var(--r); background: var(--bg); }
+    .text-editor-wrap input { flex: 1 1 14rem; min-width: 0; width: auto; }
+    .sel-hint { font-size: .8rem; color: var(--muted); }
+
+    /* ---------- Workspace grid ---------- */
+    .workspace-grid { display: grid; grid-template-columns: 238px minmax(0, 1fr); gap: .9rem; margin-top: .9rem; align-items: start; }
+    .side-panel { border: var(--bw) solid var(--line); border-radius: var(--r); padding: .65rem; min-width: 0; }
+    .side-panel h2 { margin: 0 0 .5rem; font-size: .95rem; }
+    .page-list { display: flex; flex-direction: column; gap: .55rem; max-height: 70vh; overflow-y: auto; padding: .1rem; }
+    .page-item { border: var(--bw) solid var(--line); border-radius: var(--r); padding: .5rem; display: flex; flex-direction: column; gap: .4rem; }
+    .page-item.active { border-color: var(--hue); outline: 2px solid var(--hue); outline-offset: -2px; }
+    .page-item.dragging { opacity: .5; }
+    .page-item.dragover { border-style: dashed; border-color: var(--hue); }
+    .page-thumb-btn { display: flex; justify-content: center; align-items: center; padding: .35rem; border: var(--bw) solid var(--line); border-radius: 6px; background: #ffffff; min-height: 60px; width: 100%; }
+    .page-thumb-btn canvas { display: block; max-width: 100%; height: auto; }
+    .page-meta { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; }
+    .page-title { font-weight: 700; font-size: .86rem; }
+    .page-sub { font-size: .74rem; color: var(--muted); overflow-wrap: anywhere; text-align: right; }
+    .extract-check { display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; color: var(--muted); }
+    .page-ops { display: flex; flex-wrap: wrap; gap: .25rem; }
+    .mini-btn { width: 36px; height: 36px; min-height: 36px; padding: 0; border: var(--bw) solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font-size: .82rem; line-height: 1; }
+
+    .viewer { min-width: 0; border: 3px solid var(--line); border-radius: var(--r); padding: .7rem; overflow: auto; max-height: 78vh; background: var(--bg); }
+    .preview-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; margin-bottom: .5rem; font-size: .8rem; color: var(--muted); }
+    .preview-label { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .55rem; border: var(--bw) solid var(--line); border-radius: 999px; color: var(--ink); font-weight: 600; }
+    .page-stage { position: relative; margin: 0 auto; background: #ffffff; border: 1px solid var(--line); line-height: 0; }
+    .page-stage canvas { display: block; }
+    #pdfCanvas { width: 100%; height: 100%; }
+    #overlayCanvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: default; }
+    .page-stage.draw-mode #overlayCanvas { cursor: crosshair; }
+
+    .export-row { margin-top: 18px; }
+
+    /* ---------- Notes, FAQ ---------- */
+    .notes-card, .faq { margin-top: 28px; }
+    .notes-card h2, .faq h2 { margin: 0 0 .5rem; font-size: 1.2rem; }
+    .notes-list { margin: 0; padding-left: 1.15rem; display: grid; gap: .45rem; font-size: .92rem; color: var(--muted); }
+    .notes-list strong { color: var(--ink); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; overflow-wrap: anywhere; }
+    .faq details p { margin: 0; padding: 0 .9rem .9rem; max-width: 68ch; }
+    .foot p { margin: .6rem 0 0; font-size: .86rem; color: var(--muted); }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 780px) {
+      .workspace-grid { grid-template-columns: minmax(0, 1fr); }
+      .page-list { flex-direction: row; overflow-x: auto; overflow-y: hidden; max-height: none; padding-bottom: .35rem; }
+      .page-item { flex: 0 0 154px; }
+      .viewer { max-height: 72vh; }
+      .swatch { width: 32px; height: 32px; min-height: 32px; }
+    }
+    @media (max-width: 520px) {
+      .controls { padding: .85rem; }
+      .drop-zone { padding: 1.35rem .75rem; }
+      .tools { padding: .6rem; }
+      .input.num { width: 4.7rem; }
+      .file-actions { width: 100%; }
+    }
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-pdf">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="head">
+    <div class="wrap">
+      <a class="brand" href="index.html"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+      <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+      <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#pdf">PDF and documents</a></p>
+      <h1 id="toolTitle">PDF Editor</h1>
+      <p>Add text, highlights, drawings, shapes, and images or signatures to a PDF. Rotate, reorder, duplicate, delete, extract, and merge pages, then download the edited PDF. Everything stays in your browser.</p>
+      <p>No upload, no account, no watermark. The preview is approximate, so complex PDFs may look slightly different from another reader.</p>
+    </div></div>
+
+    <div class="wrap">
+      <section class="stage" aria-label="PDF editor workspace">
+        <div class="controls" id="toolCard" aria-label="PDF editor tool">
+          <div id="status" class="status-line" role="status" aria-live="polite">Choose a PDF to start. Nothing is uploaded.</div>
+          <div class="progress-row" id="progressRow">
+            <span id="progressText"></span>
+            <button type="button" id="cancelBtn" class="btn small" disabled>Cancel</button>
+          </div>
+
+          <section id="dropZone" class="drop-zone" aria-labelledby="dropTitle">
+            <div class="drop-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+            </div>
+            <h2 id="dropTitle">Drop a PDF here or choose a file</h2>
+            <p class="drop-note">One PDF at a time, up to 150 MB and 200 pages. Files stay on your device and are never uploaded. No account, no signup, no watermark.</p>
+            <div class="actions">
+              <button type="button" id="chooseBtn" class="btn primary big">Choose PDF</button>
+            </div>
+            <input id="fileInput" class="sr" type="file" accept="application/pdf,.pdf" aria-label="Choose PDF file">
+            <p class="mini-hint">Existing PDF text cannot be reflowed or edited in place. Add text boxes over it, or cover it with Whiteout (a visual cover only, not secure redaction). No OCR: scanned pages accept overlays. Password-protected PDFs are not supported.</p>
+          </section>
+
+          <section id="workspace" class="workspace" hidden aria-label="PDF editor workspace">
+            <div class="file-bar">
+              <div class="file-info">
+                <strong id="fileName">No PDF</strong>
+                <span id="pageLabel" class="page-count"></span>
+              </div>
+              <div class="file-actions">
+                <button type="button" id="undoBtn" class="btn small" disabled>Undo</button>
+                <button type="button" id="redoBtn" class="btn small" disabled>Redo</button>
+                <button type="button" id="resetBtn" class="btn small">Clear / New</button>
+              </div>
+            </div>
+
+            <div class="tools" role="toolbar" aria-label="Editing tools">
+              <div class="tool-group" id="toolButtons">
+                <button type="button" class="btn small tool active" data-tool="select" aria-pressed="true">Select</button>
+                <button type="button" class="btn small tool" data-tool="text" aria-pressed="false">Text</button>
+                <button type="button" class="btn small tool" data-tool="highlight" aria-pressed="false">Highlight</button>
+                <button type="button" class="btn small tool" data-tool="draw" aria-pressed="false">Draw</button>
+                <button type="button" class="btn small tool" data-tool="rect" aria-pressed="false">Rectangle</button>
+                <button type="button" class="btn small tool" data-tool="ellipse" aria-pressed="false">Ellipse</button>
+                <button type="button" class="btn small tool" data-tool="line" aria-pressed="false">Line</button>
+                <button type="button" class="btn small tool" data-tool="image" aria-pressed="false">Image/Signature</button>
+                <button type="button" class="btn small tool" data-tool="whiteout" aria-pressed="false">Whiteout</button>
+              </div>
+              <div class="tool-group" aria-label="Tool options">
+                <span class="inline-field" id="colorLabel">Color
+                  <span class="swatches" id="colorSwatches" role="group" aria-labelledby="colorLabel"></span>
+                </span>
+                <label class="inline-field" for="strokeInput">Stroke (pt)
+                  <input id="strokeInput" class="input num" type="number" min="1" max="24" step="1" value="2">
+                </label>
+                <label class="inline-field" for="opacityInput">Opacity (%)
+                  <input id="opacityInput" class="input num" type="number" min="10" max="100" step="5" value="100">
+                </label>
+                <label class="inline-field" for="fontSizeInput">Text size (pt)
+                  <input id="fontSizeInput" class="input num" type="number" min="4" max="144" step="1" value="14">
+                </label>
+                <label class="inline-field" for="fontSelect">Font
+                  <select id="fontSelect" class="input">
+                    <option value="Helvetica" selected>Helvetica</option>
+                    <option value="Times">Times</option>
+                    <option value="Courier">Courier</option>
+                  </select>
+                </label>
+                <label class="inline-field" for="zoomSelect">Zoom
+                  <select id="zoomSelect" class="input">
+                    <option value="50">50%</option>
+                    <option value="75">75%</option>
+                    <option value="100" selected>100%</option>
+                    <option value="125">125%</option>
+                    <option value="150">150%</option>
+                    <option value="200">200%</option>
+                    <option value="300">300%</option>
+                  </select>
+                </label>
+                <button type="button" id="imageBtn" class="btn small">Choose image/signature</button>
+                <input id="imageInput" class="sr" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" aria-label="Choose image or signature file">
+                <button type="button" id="mergeBtn" class="btn small">Merge PDF</button>
+                <input id="mergeInput" class="sr" type="file" accept="application/pdf,.pdf" aria-label="Choose PDF to merge">
+                <button type="button" id="insertBlankBtn" class="btn small">Insert blank page</button>
+              </div>
+              <p id="toolHint" class="tool-hint"></p>
+              <p id="imageName" class="mini-hint" aria-live="polite"></p>
+              <div id="textEditorWrap" class="text-editor-wrap" hidden>
+                <label for="textEditor">Text</label>
+                <input id="textEditor" class="input" type="text" maxlength="2000" autocomplete="off" placeholder="Type the text to place (up to 2,000 characters)">
+                <span id="selHint" class="sel-hint"></span>
+              </div>
+              <p class="mini-hint">Select an item and drag to move it, or drag its corner handle to resize. Delete removes the selected item. Characters outside the standard Helvetica/Times/Courier set are replaced with ? on export.</p>
+            </div>
+
+            <div class="workspace-grid">
+              <aside class="side-panel" aria-label="Pages">
+                <h2>Pages</h2>
+                <div id="pageList" class="page-list"></div>
+                <p class="mini-hint">Drag pages to reorder. Tick Extract on pages to save them as a new PDF.</p>
+              </aside>
+
+              <div class="viewer" id="viewer" aria-label="Page preview">
+                <div class="preview-bar">
+                  <span class="preview-label">Approximate preview</span>
+                  <span>Rendering is approximate; exported edits are saved into the PDF.</span>
+                </div>
+                <div id="pageStage" class="page-stage" hidden>
+                  <canvas id="pdfCanvas" aria-label="PDF page, approximate preview"></canvas>
+                  <canvas id="overlayCanvas" aria-label="Editable overlay"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="actions export-row">
+              <button type="button" id="exportBtn" class="btn-main" disabled>Download edited PDF</button>
+              <button type="button" id="extractBtn" class="btn" disabled>Extract selected pages</button>
+              <span class="mini-hint inline">Edits are added to the page content (not editable comments). No watermark. Your original file is not changed.</span>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <div class="keep" data-web-only>
+        <div><h2>Keep a copy</h2><p>One file. Works without internet.</p></div>
+        <div class="get">
+          <a class="pill" href="pdf-editor.html" download="helpercove-pdf-editor.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/pdf-editor.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+
+      <section class="prose" aria-labelledby="howTitle">
+        <h2 id="howTitle">How this PDF editor works</h2>
+        <ul class="notes-list">
+          <li><strong>Local only.</strong> Your PDF is opened, previewed, edited, and saved in this browser tab. No file, text, or image is uploaded, and there are no accounts or sign-ups.</li>
+          <li><strong>Add content over the page.</strong> Place text boxes, highlights, freehand drawings, rectangles, ellipses, lines, images or signatures, and whiteout covers. Existing PDF text and images stay as they are and are not reflowed or rewritten.</li>
+          <li><strong>Whiteout is visual.</strong> Whiteout paints a white box over content in the exported PDF. It does not remove the text underneath; use a redaction tool when content must truly be removed. No OCR, so scanned pages accept overlays only.</li>
+          <li><strong>Page tools.</strong> Move pages up or down, drag to reorder, rotate ±90°, duplicate, delete, insert a blank page, merge another local PDF, and extract ticked pages to a new PDF. Limits: 200 pages and 150 MB per file; a warning shows over 50 pages. Each loaded PDF, placed image, and undo snapshot reserves part of one shared 1 GB session memory allowance; if it is full, the message names the file and shows what remains.</li>
+          <li><strong>Saved into the PDF.</strong> Text, shapes, and images are added to each page's content and resources using standard Helvetica, Times, or Courier fonts with WinAnsi characters. Input images are embedded (JPEG passthrough, or Flate RGB plus a soft mask when transparent). Your original file is not changed.</li>
+          <li><strong>Approximate preview.</strong> The built-in canvas preview replaces the old pdf.js viewer. It draws paths, text, JPEG and raw RGB/Gray images, but skips shading, patterns, Type3 fonts, and exotic colour spaces, so the page may look slightly different here or in another app. No third-party library, worker, or WASM is loaded.</li>
+          <li><strong>Undo and redo.</strong> Up to 50 actions per session, including page operations and edits. Delete removes the selected item; Esc deselects; Ctrl/Cmd+Z undoes; Ctrl/Cmd+Shift+Z or Ctrl+Y redoes.</li>
+          <li><strong>Files and limits.</strong> Password-protected PDFs are refused (no decryption). Corrupt files show a clear message. Files over 150 MB or pages over 200 are rejected. Output name: <code>helpercove-edited-&lt;name&gt;.pdf</code>; extracted pages: <code>helpercove-extracted-&lt;name&gt;.pdf</code>.</li>
+        </ul>
+      </section>
+
+      <section class="prose faq" aria-labelledby="faqTitle">
+        <h2 id="faqTitle">Frequently asked questions</h2>
+        <details>
+          <summary>Is my PDF uploaded to edit it?</summary>
+          <p>No. Opening, previewing, editing, and exporting all happen in your browser; the file never leaves your device.</p>
+        </details>
+        <details>
+          <summary>Can I change text that is already in the PDF?</summary>
+          <p>Existing text is not reflowed or rewritten. You can place new text boxes over the page, cover old content with Whiteout, or use a redaction tool when content must actually be removed.</p>
+        </details>
+        <details>
+          <summary>Are my edits editable in other PDF apps?</summary>
+          <p>Exported edits are added to the page content so they display in other PDF readers; the original file on your device stays unchanged.</p>
+        </details>
+        <details>
+          <summary>Can I merge another PDF or pull out a few pages?</summary>
+          <p>Yes. Use Merge PDF to append another local PDF file, and tick Extract on the pages you want, then choose Extract selected pages to save them as a new PDF. Merged files stay in this browser tab only.</p>
+        </details>
+        <details>
+          <summary>Does Whiteout or highlighting work on scanned PDFs?</summary>
+          <p>Yes. Overlays are drawn on top of the page, so scanned pages accept text, highlights, shapes, drawings, images, and whiteout. Scanning text recognition (OCR) is not included.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot"><div class="wrap">
+    <details>
+      <summary>Verify privacy</summary>
+      <p>Press <strong>F12</strong> &rarr; open the <strong>Network</strong> tab &rarr; edit and export &rarr; confirm <strong>0 requests</strong> are made. This file enforces <code>connect-src 'none'</code> in its Content Security Policy, so the browser blocks any external network call. You can also disconnect Wi-Fi and use it offline.</p>
+    </details>
+    <details>
+      <summary>Support HelperCove (optional, no ads)</summary>
+      <p>This tool is free public utility software. If it saved you time, you can support ongoing audits on GitHub Sponsors or Ko-fi &mdash; no popups, no account walls.</p>
+    </details>
+    <p>Approximate preview only; always check the exported PDF in your usual reader. Your original file is never modified.</p>
+    <p data-web-only><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/pdf-editor/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+
+  <script>
+    "use strict";
+/*@include _shared/pdf-core.js*/
+/*@include _shared/pdf-render.js*/
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    /*
+       Pure helpers, limits, messages and the overlay content builder. Adapted from HelperCove's own original
+       PDF Editor assets/core.js (MIT). Nothing in this zone touches the DOM. Background: the zone covers constants,
+       rotation and coordinate maths, list helpers, limit checks, WinAnsi encoding, overlay metrics and the export
+       content stream. Each block starts with a [SEC:] anchor so reviewers can find it without reading the rest. */
+    // [SEC:limits] hard caps shown in the page copy and in canOpenPdf/validateModel; 1 MB = 1024 * 1024 bytes
+    const PAGE_CAP = 200;
+    const PAGE_WARN_COUNT = 50;
+    const MAX_PDF_BYTES = 150 * 1024 * 1024; // per-file upload cap (matches the original 150 MB tool)
+    const DOC_DECODE_ALLOWANCE = HCPdf.MAX_DECODED_TOTAL; // 256 MB decoded-stream allowance reserved per loaded source PDF
+    const SESSION_BUDGET = 1024 * 1024 * 1024; // one shared memory reservation for sources, decode, overlays, previews and history
+    const MAX_IMAGE_BYTES = 25 * 1024 * 1024;
+    const MAX_IMAGE_PIXELS = 100 * 1024 * 1024;
+    const PREVIEW_RGBA_MAX = 4 * 1024 * 1024 * 4; // 4 MP preview cap x 4 bytes per pixel
+    const MAX_IMAGE_SIDE = 16384;
+    const EMBED_MAX_SIDE = 4096;
+    const EMBED_MAX_PIXELS = 8 * 1024 * 1024;
+    const TEXT_MAX_CHARS = 2000;
+    const MIN_FONT = 4;
+    const MAX_FONT = 144;
+    const DEFAULT_FONT_SIZE = 14;
+    const MIN_STROKE = 1;
+    const MAX_STROKE = 24;
+    const DEFAULT_STROKE = 2;
+    const MIN_OPACITY = 10;
+    const MAX_OPACITY = 100;
+    const DEFAULT_OPACITY = 100;
+    const ZOOM_MIN = 50;
+    const ZOOM_MAX = 300;
+    const DEFAULT_ZOOM = 100;
+    const HISTORY_LIMIT = 50;
+    const THUMB_WIDTH = 120;
+    const DEFAULT_PAGE = { w: 612, h: 792 };
+    const EXPORT_MIME = "application/pdf";
+    const MAX_DRAW_POINTS = 20000; // [Q5-6] most points in one freehand stroke (UI stops adding; the stream builder ignores the rest)
+    const OUTPUT_MAX_BYTES =1024 * 1024 * 1024; // hard cap on the exported PDF and on page-copy bytes written in one export (same 1 GB as SESSION_BUDGET)
+    // Null-prototype maps so a font name such as "constructor" never resolves to an inherited function.
+    const FONT_RES = Object.assign(Object.create(null), { Helvetica: "HCFont1", Times: "HCFont2", Courier: "HCFont3" });
+    const FONT_PDF = Object.assign(Object.create(null), { Helvetica: "Helvetica", Times: "Times-Roman", Courier: "Courier" });
+    const FONTS = Object.assign(Object.create(null), {
+      Helvetica: "Helvetica, Arial, sans-serif",
+      Times: '"Times New Roman", Times, serif',
+      Courier: '"Courier New", Courier, monospace'
+    });
+    const COLORS = [
+      { label: "Black", hex: "#111827" },
+      { label: "Red", hex: "#dc2626" },
+      { label: "Blue", hex: "#1d4ed8" },
+      { label: "Green", hex: "#15803d" },
+      { label: "Amber", hex: "#d97706" },
+      { label: "Purple", hex: "#7c3aed" },
+      { label: "Yellow", hex: "#facc15" }
+    ];
+    const TOOLS = ["select", "text", "highlight", "draw", "rect", "ellipse", "line", "image", "whiteout"];
+    const TOOL_HINTS = {
+      select: "Click an item to select it. Drag to move. Drag the corner handle to resize. Delete removes it.",
+      text: "Click on the page to place a text box, then type in the Text field above the page.",
+      highlight: "Drag across the page to add a highlight area.",
+      draw: "Drag to draw freehand. Release to finish the stroke.",
+      rect: "Drag to draw a rectangle outline.",
+      ellipse: "Drag to draw an ellipse outline.",
+      line: "Drag to draw a straight line.",
+      image: "Choose a PNG, JPG, or WebP image, then click on the page to place it.",
+      whiteout: "Drag to cover an area with white. This is a visual cover only, not secure redaction."
+    };
+    const WINANSI_EXTRA = "\u20AC\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\u017D\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u0161\u203A\u0153\u017E\u0178";
+    const WINANSI_EXTRA_CODES = [128, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 142, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 158, 159];
+
+    // [SEC:msg-table] every fixed user-facing error message in one object so reviewers read them together
+    const MSG = {
+      pickPdf: "Choose a PDF to start. Nothing is uploaded.",
+      tooBig: "This PDF is larger than 150 MB. Choose a smaller file.",
+      tooBigEditor: "This PDF is larger than 150 MB, the safe limit for this editor. Choose a smaller file.",
+      emptyPdf: "That file is empty. Choose a PDF with at least one page.",
+      encrypted: "Password-protected PDFs can't be edited here. Unlock it in another PDF reader first, then open the unlocked copy.",
+      zeroPages: "This PDF is empty or damaged (zero readable pages).",
+      keepOnePage: "Keep at least one page",
+      notPdf: "This file is not a valid PDF. Choose a .pdf file.",
+      damaged: "This file is not a valid PDF or it is damaged.",
+      canceled: "Canceled.",
+      generic: "Something went wrong. Your edit is still here; try again.",
+      mergeTooBig: "Merge failed: this PDF is larger than 150 MB. Choose a smaller file.",
+      mergeEmpty: "Merge failed: that file is empty.",
+      imageType: "Choose a PNG, JPG, or WebP image.",
+      imageTooBig: "That image is larger than 25 MB. Choose a smaller image.",
+      imageEmpty: "That image file is empty.",
+      imageBrowser: "This browser cannot decode the chosen image.",
+      extractNone: "Tick the Extract box on at least one page first."
+    };
+
+    // [SEC:rotation] rotation and coordinate helpers; display origin is top-left, PDF origin is bottom-left
+    /**
+     * Normalise an angle to 0, 90, 180 or 270.
+     * @param {number} angle - degrees; any finite number.
+     * @returns {number} one of 0, 90, 180, 270.
+     * EDGE: NaN or empty input becomes 0.
+     * WHY: page /Rotate only stores quarter turns.
+     */
+    function normalizeRotation(angle) {
+      const r = Number(angle) || 0;
+      return ((Math.round(r / 90) * 90) % 360 + 360) % 360;
+    }
+
+    /**
+     * Add a quarter-turn delta to a page rotation.
+     * @param {number} current - current rotation in degrees.
+     * @param {number} delta - change in degrees.
+     * @returns {number} normalised rotation.
+     * EDGE: non-numeric values count as 0.
+     * WHY: keeps rotate left/right on the four allowed values.
+     */
+    function rotatePage(current, delta) { return normalizeRotation(normalizeRotation(current) + (Number(delta) || 0)); }
+
+    /**
+     * Displayed page size in points after rotation.
+     * @param {number} baseW - unrotated width in points.
+     * @param {number} baseH - unrotated height in points.
+     * @param {number} rotation - page rotation in degrees.
+     * @returns {{width: number, height: number}} swapped for 90/270.
+     * EDGE: any rotation other than 90/270 keeps the base size.
+     * WHY: overlay maths and canvas sizing need the on-screen width and height.
+     */
+    function displayedSize(baseW, baseH, rotation) {
+      const r = normalizeRotation(rotation);
+      return r === 90 || r === 270 ? { width: baseH, height: baseW } : { width: baseW, height: baseH };
+    }
+
+    /**
+     * Map a displayed point (top-left origin, y down) to PDF points (bottom-left, y up).
+     * @param {number} px @param {number} py @param {number} pageW @param {number} pageH @param {number} pageRotation
+     * @returns {{x: number, y: number}}
+     */
+    function displayToPdfPoint(px, py, pageW, pageH, pageRotation) {
+      const r = normalizeRotation(pageRotation);
+      if (r === 90) return { x: py, y: px };
+      if (r === 180) return { x: pageW - px, y: py };
+      if (r === 270) return { x: pageW - py, y: pageH - px };
+      return { x: px, y: pageH - py };
+    }
+
+    /**
+     * Clamp a number to [min,max].
+     * @param {*} value - candidate number.
+     * @param {number} min - lowest allowed value.
+     * @param {number} max - highest allowed value.
+     * @returns {number} clamped value, or min for non-finite input.
+     * EDGE: NaN, Infinity and text fall back to min.
+     * WHY: one guard keeps positions, sizes and percentages inside their range.
+     */
+    function clamp(value, min, max) {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return min;
+      return Math.min(max, Math.max(min, n));
+    }
+
+    // [SEC:page-list-ops] pure list helpers for reorder, delete and duplicate
+    /**
+     * Move one array item to a new index.
+     * @param {Array} list - page array.
+     * @param {number} from - source index.
+     * @param {number} to - target index.
+     * @returns {Array} new array; invalid indexes return a shallow copy.
+     * EDGE: out-of-range or equal indexes leave the order unchanged.
+     * WHY: returns a copy so history snapshots never share page arrays.
+     */
+    function movePage(list, from, to) {
+      const src = Array.isArray(list) ? list.slice() : [];
+      const a = Number(from), b = Number(to);
+      if (!Number.isInteger(a) || !Number.isInteger(b)) return src;
+      if (a < 0 || a >= src.length || b < 0 || b >= src.length || a === b) return src;
+      const item = src.splice(a, 1)[0];
+      src.splice(b, 0, item);
+      return src;
+    }
+
+    /**
+     * Remove page indexes from a list.
+     * @param {Array} list - page array.
+     * @param {number[]} indices - indexes to drop.
+     * @returns {Array} remaining pages in order.
+     * EDGE: non-array input returns an empty array.
+     * WHY: delete runs on a copy so undo keeps the old list.
+     */
+    function deletePages(list, indices) {
+      const drop = new Set((Array.isArray(indices) ? indices : []).map(Number));
+      return (Array.isArray(list) ? list : []).filter(function (_, i) { return !drop.has(i); });
+    }
+
+    // [SEC:clamps] option values are clamped to the limits shown in the inputs
+    /** Clamp font size to 4..144 pt; non-numeric input returns the 14 pt default. @param {*} value @returns {number} rounded points. WHY: matches the input min/max and keeps PDF text readable. */
+    function clampFontSize(value) { const n = Number(value); return Number.isFinite(n) ? Math.round(Math.min(MAX_FONT, Math.max(MIN_FONT, n))) : DEFAULT_FONT_SIZE; }
+    /** Clamp stroke width to 1..24 pt; non-numeric input returns the 2 pt default. @param {*} value @returns {number} rounded points. WHY: matches the stroke input min/max. */
+    function clampStrokeWidth(value) { const n = Number(value); return Number.isFinite(n) ? Math.min(MAX_STROKE, Math.max(MIN_STROKE, Math.round(n))) : DEFAULT_STROKE; }
+    /** Clamp opacity to 10..100%; non-numeric input returns 100%. @param {*} value @returns {number} whole percent. WHY: matches the opacity input min/max. */
+    function clampOpacity(value) { const n = Number(value); return Number.isFinite(n) ? Math.round(Math.min(MAX_OPACITY, Math.max(MIN_OPACITY, n))) : DEFAULT_OPACITY; }
+    /** Clamp zoom to 50..300%; non-numeric input returns 100%. @param {*} value @returns {number} whole percent. WHY: matches the zoom select options. */
+    function clampZoomPercent(value) { const n = Number(value); return Number.isFinite(n) && n > 0 ? Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, n))) : DEFAULT_ZOOM; }
+    /** Limit text to 2,000 characters. @param {*} text @returns {string} at most TEXT_MAX_CHARS characters. EDGE: null becomes an empty string. WHY: matches the text input maxlength. */
+    function clampText(text) { return String(text == null ? "" : text).slice(0, TEXT_MAX_CHARS); }
+
+    // [SEC:file-names] safe download names built from the source file name
+    /**
+     * Safe base name from a file name.
+     * @param {string} name - original file name.
+     * @returns {string} ASCII letters, digits and single hyphens; empty when nothing is left.
+     * EDGE: strips a .pdf suffix; unicode-only names return an empty string (caller adds "document").
+     * WHY: download names stay portable and safe on every OS.
+     */
+    function sanitizeBaseName(name) {
+      let base = String(name || "").trim().replace(/\.pdf$/i, "");
+      base = base.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      return base;
+    }
+    /** Edited output name: helpercove-edited-<name>.pdf. @param {string} fileName @returns {string} safe download name. EDGE: empty base becomes "document". WHY: predictable name for the exported file. */
+    function pdfExportName(fileName) { return "helpercove-edited-" + (sanitizeBaseName(fileName) || "document") + ".pdf"; }
+    /** Extracted output name: helpercove-extracted-<name>.pdf. @param {string} fileName @returns {string} safe download name. EDGE: empty base becomes "document". WHY: tells extract output apart from the edited PDF. */
+    function extractExportName(fileName) { return "helpercove-extracted-" + (sanitizeBaseName(fileName) || "document") + ".pdf"; }
+
+    // [SEC:open-check] limits checked before a PDF is read into the editor
+    /**
+     * Validate opening a PDF source against the editor's limits.
+     * @param {{encrypted?: boolean, pages?: number, size?: number}} opts - page count, byte size, encryption flag.
+     * @returns {{ok: boolean, error?: string}} refusal reason in plain words.
+     * EDGE: zero or non-finite pages count as an empty PDF; size is in bytes.
+     * WHY: matches the 150 MB and 200-page limits stated on the page.
+     */
+    function canOpenPdf(opts) {
+      const o = opts || {};
+      if (o.encrypted) return { ok: false, error: MSG.encrypted };
+      if (Number(o.size) > MAX_PDF_BYTES) return { ok: false, error: MSG.tooBig };
+      if (!Number.isFinite(Number(o.pages)) || Number(o.pages) < 1) return { ok: false, error: MSG.zeroPages };
+      if (Number(o.pages) > PAGE_CAP) return { ok: false, error: "This PDF has " + Number(o.pages) + " pages, over the " + PAGE_CAP + "-page limit. Split it first." };
+      return { ok: true };
+    }
+
+    /**
+     * Validate a page model before editing or export.
+     * @param {{pages: Array}} model - page model.
+     * @returns {{ok: boolean, error?: string}} refusal reason in plain words.
+     * EDGE: missing or empty pages returns the keep-one-page message.
+     * WHY: blocks edits that would drop every page or pass the 200-page cap.
+     */
+    function validateModel(model) {
+      const pages = model && model.pages;
+      if (!Array.isArray(pages) || pages.length === 0) return { ok: false, error: MSG.keepOnePage };
+      if (pages.length > PAGE_CAP) return { ok: false, error: "This edit would have " + pages.length + " pages, over the " + PAGE_CAP + "-page limit." };
+      return { ok: true };
+    }
+
+    /**
+     * Warning text for large PDFs.
+     * @param {number} size - file size in bytes.
+     * @param {number} pageCount - number of pages.
+     * @returns {string} warning sentence, or an empty string below the limits.
+     * EDGE: flags over 100 MB, more than 50 pages, or both.
+     * WHY: tells the user slow preview and export are expected before they start.
+     */
+    function largePdfWarning(size, pageCount) {
+      const notes = [];
+      if (Number(size) > 100 * 1024 * 1024) notes.push("over 100 MB");
+      if (Number(pageCount) > PAGE_WARN_COUNT) notes.push("more than " + PAGE_WARN_COUNT + " pages");
+      if (!notes.length) return "";
+      return "Large PDF warning: this file is " + notes.join(" and ") + ". Preview and export may be slow.";
+    }
+
+    // [SEC:winansi] standard Type1 fonts only accept WinAnsi characters; others become "?"
+    /**
+     * True if a character is representable in WinAnsi plus tab and line controls.
+     * @param {string} ch - one character.
+     * @returns {boolean} true when encodable.
+     * EDGE: tab (9), LF (10) and CR (13) count as encodable.
+     * WHY: the exported text uses standard fonts with WinAnsiEncoding.
+     */
+    function isWinAnsiChar(ch) {
+      const c = ch.codePointAt(0);
+      if (c === 9 || c === 10 || c === 13) return true;
+      if (c >= 0x20 && c <= 0x7e) return true;
+      if (c >= 0xa0 && c <= 0xff) return true;
+      return WINANSI_EXTRA.indexOf(ch) >= 0;
+    }
+
+    /**
+     * Replace unsupported characters with "?" for the canvas preview.
+     * @param {string} text - user text.
+     * @returns {{text: string, changed: boolean}} preview text and whether anything was replaced.
+     * EDGE: null or undefined becomes an empty string.
+     * WHY: the preview must match what the exported WinAnsi text can show.
+     */
+    function toWinAnsi(text) {
+      let out = "", changed = false;
+      for (const ch of String(text == null ? "" : text)) {
+        if (isWinAnsiChar(ch)) out += ch;
+        else { out += "?"; changed = true; }
+      }
+      return { text: out, changed };
+    }
+
+    /**
+     * Encode text as WinAnsi bytes (binary string, one char per byte) for a PDF literal string.
+     * @param {string} text - user text; tabs become spaces, unsupported characters become "?".
+     * @returns {{bytes: string, changed: boolean}} encoded bytes and whether anything was replaced.
+     * EDGE: bytes 0x80..0x9F map through the WinAnsi table; NUL and other controls are dropped to "?".
+     * WHY: standard Type1 fonts with WinAnsiEncoding cannot show other characters.
+     */
+    function encodeWinAnsi(text) {
+      let bytes = "", changed = false;
+      for (const ch of String(text == null ? "" : text)) {
+        const c = ch.codePointAt(0);
+        if (c === 9) bytes += " ";
+        else if (c >= 0x20 && c <= 0x7e) bytes += ch;
+        else if (c >= 0xa0 && c <= 0xff) bytes += String.fromCharCode(c);
+        else {
+          const idx = WINANSI_EXTRA.indexOf(ch);
+          if (idx >= 0) bytes += String.fromCharCode(WINANSI_EXTRA_CODES[idx]);
+          else { bytes += "?"; changed = true; }
+        }
+      }
+      return { bytes: bytes, changed: changed };
+    }
+
+    // [SEC:op-model] overlay operation metrics, hit tests, move/resize helpers and history (pure)
+    /** Deep clone a JSON-like model. @param {*} model @returns {*} independent copy. EDGE: throws only on cyclic input (page models are plain data). WHY: undo snapshots must not share op objects. */
+    function cloneModel(model) { return JSON.parse(JSON.stringify(model)); }
+
+    // [ASSUME] average glyph width 0.6 em and line height 1.2 em are close enough for selection boxes; a reviewer may verify on wide fonts
+    /**
+     * Estimate a text box size in normalised page units.
+     * @param {string} text - box text.
+     * @param {number} size - font size in points.
+     * @param {number} dispW - displayed page width in points.
+     * @param {number} dispH - displayed page height in points.
+     * @returns {{lines: number, w: number, h: number}} line count and normalised width/height.
+     * EDGE: empty text still measures one line; zero page size falls back to 0.01.
+     * WHY: 0.6 em average glyph width and 1.2 line height are close enough for selection boxes.
+     */
+    function textLineMetrics(text, size, dispW, dispH) {
+      const lines = String(text == null ? "" : text).split(/\r?\n/);
+      let longest = 0;
+      for (const line of lines) longest = Math.max(longest, line.length);
+      return {
+        lines: Math.max(1, lines.length),
+        w: dispW > 0 ? Math.max((longest * 0.6 * size) / dispW, 0.01) : 0.01,
+        h: dispH > 0 ? Math.max((lines.length * size * 1.2) / dispH, 0.01) : 0.01
+      };
+    }
+
+    /**
+     * Bounding box of one op in normalised page coordinates.
+     * @param {object} op - overlay operation.
+     * @param {number} [dispW] - displayed page width in points.
+     * @param {number} [dispH] - displayed page height in points.
+     * @returns {{x:number,y:number,w:number,h:number}} box with a minimum 0.01 size.
+     * EDGE: missing op returns a zero box; an empty freehand stroke returns a zero box.
+     * WHY: selection, hit tests and resizing share one box definition.
+     */
+    function opBounds(op, dispW, dispH) {
+      const W = dispW || 612, H = dispH || 792;
+      if (!op) return { x: 0, y: 0, w: 0, h: 0 };
+      if (op.type === "line") {
+        const x = Math.min(op.x1, op.x2), y = Math.min(op.y1, op.y2);
+        return { x: x, y: y, w: Math.max(Math.abs(op.x2 - op.x1), 0.01), h: Math.max(Math.abs(op.y2 - op.y1), 0.01) };
+      }
+      if (op.type === "draw") {
+        const pts = Array.isArray(op.points) ? op.points : [];
+        if (!pts.length) return { x: 0, y: 0, w: 0, h: 0 };
+        let minX = 1, minY = 1, maxX = 0, maxY = 0;
+        for (const p of pts) { minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y); }
+        return { x: minX, y: minY, w: Math.max(maxX - minX, 0.01), h: Math.max(maxY - minY, 0.01) };
+      }
+      if (op.type === "text") {
+        const m = textLineMetrics(op.text, op.size || DEFAULT_FONT_SIZE, W, H);
+        return { x: op.x, y: op.y, w: m.w, h: m.h };
+      }
+      return { x: op.x || 0, y: op.y || 0, w: Math.max(op.w || 0, 0), h: Math.max(op.h || 0, 0) };
+    }
+
+    /**
+     * Hit-test an op in normalised coordinates.
+     * @param {object} op - overlay operation.
+     * @param {number} nx - pointer x, 0..1.
+     * @param {number} ny - pointer y, 0..1.
+     * @param {number} [pad] - extra margin around the box, 0..1.
+     * @param {number} [dispW] - displayed page width in points.
+     * @param {number} [dispH] - displayed page height in points.
+     * @returns {boolean} true when the point is inside the padded box.
+     * EDGE: negative pad is treated as 0.
+     * WHY: gives thin lines and strokes a few pixels of grab area.
+     */
+    function hitTestOp(op, nx, ny, pad, dispW, dispH) {
+      const b = opBounds(op, dispW, dispH), p = Math.max(0, pad || 0);
+      return nx >= b.x - p && nx <= b.x + b.w + p && ny >= b.y - p && ny <= b.y + b.h + p;
+    }
+
+    /**
+     * Move an op by a normalised delta, clamped to the page.
+     * @param {object} op - overlay operation.
+     * @param {number} dx - normalised x change.
+     * @param {number} dy - normalised y change.
+     * @param {number} [dispW] - displayed page width in points.
+     * @param {number} [dispH] - displayed page height in points.
+     * @returns {object} moved copy; the input op is not changed.
+     * EDGE: a move that would leave the page stops at the page edge.
+     * WHY: the item must never be dragged out of reach.
+     */
+    function moveOp(op, dx, dy, dispW, dispH) {
+      const next = JSON.parse(JSON.stringify(op));
+      const b = opBounds(next, dispW, dispH);
+      const ddx = clamp(dx, -b.x, 1 - (b.x + b.w));
+      const ddy = clamp(dy, -b.y, 1 - (b.y + b.h));
+      if (next.type === "line") { next.x1 += ddx; next.x2 += ddx; next.y1 += ddy; next.y2 += ddy; }
+      else if (next.type === "draw") { for (const p of next.points) { p.x += ddx; p.y += ddy; } }
+      else { next.x += ddx; next.y += ddy; }
+      return next;
+    }
+
+    /**
+     * Resize an op from its corner handle to normalised (nx, ny).
+     * @param {object} op - overlay operation.
+     * @param {number} nx - pointer x, 0..1.
+     * @param {number} ny - pointer y, 0..1.
+     * @param {number} [minSize] - smallest normalised width/height (default 0.02).
+     * @param {number} [dispW] - displayed page width in points.
+     * @param {number} [dispH] - displayed page height in points.
+     * @returns {object} resized copy; lines resize by their end point.
+     * EDGE: scale factors are clamped to 0.05..20; the box stays inside the page.
+     * WHY: keeps handles usable on any page size.
+     */
+    function resizeOp(op, nx, ny, minSize, dispW, dispH) {
+      const next = JSON.parse(JSON.stringify(op));
+      const b = opBounds(next, dispW, dispH);
+      const mn = minSize || 0.02;
+      if (next.type === "line") { next.x2 = clamp(nx, 0, 1); next.y2 = clamp(ny, 0, 1); return next; }
+      if (next.type === "draw" || !("w" in next)) {
+        const sx = b.w > 0 ? clamp((nx - b.x) / b.w, 0.05, 20) : 1;
+        const sy = b.h > 0 ? clamp((ny - b.y) / b.h, 0.05, 20) : 1;
+        if (next.type === "draw") next.points = next.points.map(function (p) { return { x: clamp(b.x + (p.x - b.x) * sx, 0, 1), y: clamp(b.y + (p.y - b.y) * sy, 0, 1) }; });
+        return next;
+      }
+      next.w = clamp(nx, b.x + mn, 1) - b.x;
+      next.h = clamp(ny, b.y + mn, 1) - b.y;
+      return next;
+    }
+
+    /**
+     * Blank page data using the first page size or US Letter.
+     * @param {{w?: number, h?: number}|null} firstPage - size source.
+     * @returns {object} blank page model with no ops.
+     * EDGE: missing or zero size falls back to 612 x 792 pt.
+     * WHY: an inserted blank page should match the document it lands in.
+     */
+    function makeBlankPage(firstPage) {
+      return { sourceIndex: null, blank: true, rotation: 0, w: firstPage && firstPage.w ? firstPage.w : DEFAULT_PAGE.w, h: firstPage && firstPage.h ? firstPage.h : DEFAULT_PAGE.h, ops: [] };
+    }
+
+    // [SEC:overlay-stream] colour formatting and the appended PDF content stream for one page's overlays
+    /**
+     * Parse a "#rrggbb" or "#rgb" colour to 0..1 RGB.
+     * @param {string} hex - colour text.
+     * @returns {number[]} three values 0..1; black for anything unreadable.
+     * EDGE: 3-digit hex expands; other values return [0,0,0].
+     * WHY: PDF colour operators take 0..1 components.
+     */
+    function pdfColor(hex) {
+      let h = String(hex || "").trim();
+      if (/^#[0-9a-f]{3}$/i.test(h)) h = "#" + h[1] + h[1] + h[2] + h[2] + h[3] + h[3];
+      if (!/^#[0-9a-f]{6}$/i.test(h)) return [0, 0, 0];
+      return [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
+    }
+
+    /** Format a finite number for PDF content syntax. @param {number} n @returns {string} plain decimal with at most 6 places. EDGE: non-finite or near-zero returns "0". WHY: keeps the stream small and locale-independent. */
+    function pdfNum(n) {
+      if (!Number.isFinite(n) || Math.abs(n) < 1e-9) return "0";
+      return String(Number(n.toFixed(6)));
+    }
+
+    /**
+     * Matrix mapping overlay display points (top-left, y down) to the page's native PDF user coordinates
+     * before /Rotate is applied by the reader. Origin adds the MediaBox x,y offset.
+     * @param {number} pageW - page width in points.
+     * @param {number} pageH - page height in points.
+     * @param {number} rotation - page rotation in degrees.
+     * @param {number} [originX] - MediaBox left edge in points.
+     * @param {number} [originY] - MediaBox bottom edge in points.
+     * @returns {number[]} six matrix values [a b c d e f].
+     * EDGE: missing origin values count as 0.
+     * WHY: the overlay stream is written in display coordinates and must line up after rotation.
+     */
+    function overlayStreamMatrix(pageW, pageH, rotation, originX, originY) {
+      const ox = Number(originX) || 0, oy = Number(originY) || 0;
+      const W = pageW, H = pageH;
+      switch (normalizeRotation(rotation)) {
+        case 90: return [0, 1, 1, 0, ox, oy];
+        case 180: return [-1, 0, 0, 1, ox + W, oy];
+        case 270: return [0, -1, -1, 0, ox + W, oy + H];
+        default: return [1, 0, 0, -1, ox, oy + H];
+      }
+    }
+
+    /** Opacity percent used when exporting an op; whiteout is always 100%. @param {object} op @returns {number} clamped percent. EDGE: missing opacity uses 100%. WHY: whiteout must fully hide what is under it. */
+    function opOpacityPercent(op) {
+      if (!op || op.type === "whiteout") return 100;
+      return clampOpacity(op.opacity == null ? DEFAULT_OPACITY : op.opacity);
+    }
+
+    /**
+     * Build the appended content stream for one page's overlay ops in display coordinates.
+     * Wraps drawing in q / cm (rotation-aware page mapping) ... Q. Text uses standard font
+     * resources HCFont1/2/3 with WinAnsi bytes; image ops reference names in imageNames;
+     * opacity below 100% references ExtGState names in alphaNames.
+     * @param {object[]} ops - normalized overlay operations
+     * @param {object} item - page model {w,h,rotation,x?,y?}
+     * @param {Map<string,string>} imageNames - imageId -> resource name
+     * @param {Map<number,string>} alphaNames - opacity percent (<100) -> ExtGState resource name
+     * @returns {{stream: string, imagesUsed: string[], alphasUsed: number[], replacedChars: boolean}}
+     * EDGE: invalid ops (NaN, zero or negative size, missing image name) are skipped; text outside WinAnsi is written as "?".
+     * WHY: edits are appended as one content stream so the original page stream is never rewritten.
+     */
+    // [SECURITY] op values and user text become PDF content-stream syntax; only clamped numbers and encoded strings are written
+    // [LIMIT] text is capped at 2,000 characters per box (TEXT_MAX_CHARS), stroke 1..24 pt, font 4..144 pt
+    function buildOverlayStream(ops, item, imageNames, alphaNames) {
+      const rot = normalizeRotation(item.rotation);
+      const disp = displayedSize(item.w || DEFAULT_PAGE.w, item.h || DEFAULT_PAGE.h, rot);
+      const W = disp.width, H = disp.height;
+      const m = overlayStreamMatrix(item.w || DEFAULT_PAGE.w, item.h || DEFAULT_PAGE.h, rot, item.x, item.y);
+      const out = ["q", [m[0], m[1], m[2], m[3], m[4], m[5]].map(pdfNum).join(" ") + " cm"];
+      const imgs = new Set(), alphas = new Set();
+      let replacedChars = false;
+      const alphaGs = function (pct) {
+        if (pct >= 100) return;
+        const nm = alphaNames && alphaNames.get(pct);
+        if (nm) { out.push("/" + nm + " gs"); alphas.add(pct); }
+      };
+      const strokeColor = function (hex) { const c = pdfColor(hex); out.push(pdfNum(c[0]) + " " + pdfNum(c[1]) + " " + pdfNum(c[2]) + " RG"); };
+      const fillColor = function (hex) { const c = pdfColor(hex); out.push(pdfNum(c[0]) + " " + pdfNum(c[1]) + " " + pdfNum(c[2]) + " rg"); };
+      for (const op of (Array.isArray(ops) ? ops : [])) {
+        if (!op || !op.type) continue;
+        // Each op paints inside its own q / Q so transparency, colour, width or dash state from
+        // one op (for example a translucent highlight) never leaks onto later ops or page content.
+        const startLen = out.length;
+        out.push("q");
+        const pct = opOpacityPercent(op);
+        if (op.type === "whiteout") {
+          const x = Number(op.x) * W, y = Number(op.y) * H, w = Number(op.w) * W, h = Number(op.h) * H;
+          if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) { out.length = startLen; continue; }
+          out.push("1 1 1 rg", pdfNum(x) + " " + pdfNum(y) + " " + pdfNum(w) + " " + pdfNum(h) + " re f");
+        } else if (op.type === "highlight") {
+          const x = Number(op.x) * W, y = Number(op.y) * H, w = Number(op.w) * W, h = Number(op.h) * H;
+          if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) { out.length = startLen; continue; }
+          alphaGs(pct); fillColor(op.color); out.push(pdfNum(x) + " " + pdfNum(y) + " " + pdfNum(w) + " " + pdfNum(h) + " re f");
+        } else if (op.type === "rect") {
+          const x = Number(op.x) * W, y = Number(op.y) * H, w = Number(op.w) * W, h = Number(op.h) * H;
+          if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) { out.length = startLen; continue; }
+          alphaGs(pct); strokeColor(op.color); out.push(pdfNum(clampStrokeWidth(op.width)) + " w", pdfNum(x) + " " + pdfNum(y) + " " + pdfNum(w) + " " + pdfNum(h) + " re S");
+        } else if (op.type === "ellipse") {
+          const x = Number(op.x) * W, y = Number(op.y) * H, w = Number(op.w) * W, h = Number(op.h) * H;
+          if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) { out.length = startLen; continue; }
+          const rx = w / 2, ry = h / 2, cx = x + rx, cy = y + ry, k = 0.5522847498;
+          const kx = rx * k, ky = ry * k;
+          alphaGs(pct); strokeColor(op.color);
+          out.push(pdfNum(clampStrokeWidth(op.width)) + " w");
+          out.push(pdfNum(cx - rx) + " " + pdfNum(cy) + " m");
+          out.push(pdfNum(cx - rx) + " " + pdfNum(cy - ky) + " " + pdfNum(cx - kx) + " " + pdfNum(cy - ry) + " " + pdfNum(cx) + " " + pdfNum(cy - ry) + " c");
+          out.push(pdfNum(cx + kx) + " " + pdfNum(cy - ry) + " " + pdfNum(cx + rx) + " " + pdfNum(cy - ky) + " " + pdfNum(cx + rx) + " " + pdfNum(cy) + " c");
+          out.push(pdfNum(cx + rx) + " " + pdfNum(cy + ky) + " " + pdfNum(cx + kx) + " " + pdfNum(cy + ry) + " " + pdfNum(cx) + " " + pdfNum(cy + ry) + " c");
+          out.push(pdfNum(cx - kx) + " " + pdfNum(cy + ry) + " " + pdfNum(cx - rx) + " " + pdfNum(cy + ky) + " " + pdfNum(cx - rx) + " " + pdfNum(cy) + " c h S");
+        } else if (op.type === "line") {
+          const x1 = Number(op.x1) * W, y1 = Number(op.y1) * H, x2 = Number(op.x2) * W, y2 = Number(op.y2) * H;
+          if (![x1, y1, x2, y2].every(Number.isFinite)) { out.length = startLen; continue; }
+          alphaGs(pct); strokeColor(op.color);
+          out.push("1 J 1 j", pdfNum(clampStrokeWidth(op.width)) + " w", pdfNum(x1) + " " + pdfNum(y1) + " m " + pdfNum(x2) + " " + pdfNum(y2) + " l S");
+        } else if (op.type === "draw") {
+          const pts = Array.isArray(op.points) ? op.points : [];
+          if (pts.length < 2) { out.length = startLen; continue; }
+          alphaGs(pct); strokeColor(op.color);
+          out.push("1 J 1 j", pdfNum(clampStrokeWidth(op.width)) + " w");
+          out.push(pdfNum(Number(pts[0].x) * W) + " " + pdfNum(Number(pts[0].y) * H) + " m");
+          for (let i = 1; i < Math.min(pts.length, MAX_DRAW_POINTS); i += 1) out.push(pdfNum(Number(pts[i].x) * W) + " " + pdfNum(Number(pts[i].y) * H) + " l");
+          out.push("S");
+        } else if (op.type === "text") {
+          const size = clampFontSize(op.size);
+          const x = Number(op.x) * W, y = Number(op.y) * H;
+          if (!Number.isFinite(x) || !Number.isFinite(y)) { out.length = startLen; continue; }
+          const fontName = FONT_RES[op.font] || FONT_RES.Helvetica;
+          alphaGs(pct); fillColor(op.color);
+          const lines = clampText(op.text).split(/\r?\n/);
+          out.push("BT", "/" + fontName + " " + pdfNum(size) + " Tf");
+          for (let i = 0; i < lines.length; i += 1) {
+            const enc = encodeWinAnsi(lines[i]);
+            if (enc.changed) replacedChars = true;
+            const baseline = y + i * size * 1.2 + size * 0.8;
+            out.push("1 0 0 -1 " + pdfNum(x) + " " + pdfNum(baseline) + " Tm " + HCPdf.serialiseString(enc.bytes) + " Tj");
+          }
+          out.push("ET");
+        } else if (op.type === "image") {
+          const nm = imageNames && imageNames.get(op.imageId);
+          const x = Number(op.x) * W, y = Number(op.y) * H, w = Number(op.w) * W, h = Number(op.h) * H;
+          if (!nm || ![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) { out.length = startLen; continue; }
+          alphaGs(pct);
+          out.push("q", [w, 0, 0, -h, x, y + h].map(pdfNum).join(" ") + " cm", "/" + nm + " Do", "Q");
+          imgs.add(op.imageId);
+        }
+        out.push("Q");
+      }
+      out.push("Q");
+      return { stream: out.join("\n") + "\n", imagesUsed: Array.from(imgs), alphasUsed: Array.from(alphas), replacedChars: replacedChars };
+    }
+
+    // [SEC:image-sniff] untrusted image bytes; every read is bounds-checked and never throws
+    /**
+     * Read JPEG dimensions and component count from the SOF marker.
+     * @param {Uint8Array} bytes - file bytes.
+     * @returns {{width: number, height: number, components: number}|null} null if not a usable JPEG.
+     * EDGE: truncated or malformed segments stop the scan and return null.
+     * WHY: dimensions and grayscale/RGB type decide JPEG passthrough and the PDF colour space.
+     */
+    function parseJpegInfo(bytes) {
+      if (!(bytes instanceof Uint8Array) || bytes.length < 4 || bytes[0] !== 0xFF || bytes[1] !== 0xD8) return null;
+      let p = 2;
+      while (p + 3 < bytes.length) {
+        while (p < bytes.length && bytes[p] !== 0xFF) p += 1;
+        while (p < bytes.length && bytes[p] === 0xFF) p += 1;
+        if (p >= bytes.length) break;
+        const marker = bytes[p++];
+        if (marker === 0xD8 || marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7)) continue;
+        if (marker === 0xD9 || marker === 0xDA) break;
+        if (p + 1 >= bytes.length) break;
+        const len = (bytes[p] << 8) | bytes[p + 1];
+        if (len < 2 || p + len > bytes.length) break;
+        if (marker >= 0xC0 && marker <= 0xCF && marker !== 0xC4 && marker !== 0xC8 && marker !== 0xCC) {
+          if (len < 8) return null;
+          const height = (bytes[p + 3] << 8) | bytes[p + 4];
+          const width = (bytes[p + 5] << 8) | bytes[p + 6];
+          const components = bytes[p + 7];
+          if (width > 0 && height > 0) return { width: width, height: height, components: components };
+          return null;
+        }
+        p += len;
+      }
+      return null;
+    }
+
+    /**
+     * Read the EXIF orientation tag (0x0112) from a JPEG APP1 segment.
+     * @param {Uint8Array} bytes - file bytes.
+     * @returns {number} 1..8; 1 when the segment or tag is absent (default, unrotated).
+     * EDGE: bad TIFF header or out-of-range value returns 1; both byte orders are read.
+     * WHY: PDF readers ignore EXIF orientation, so rotated phone photos must be detected and rasterised.
+     */
+    function jpegExifOrientation(bytes) {
+      if (!(bytes instanceof Uint8Array) || bytes.length < 4 || bytes[0] !== 0xFF || bytes[1] !== 0xD8) return 1;
+      let p = 2;
+      while (p + 4 <= bytes.length) {
+        if (bytes[p] !== 0xFF) break;
+        while (p < bytes.length && bytes[p] === 0xFF) p += 1;
+        if (p >= bytes.length) break;
+        const marker = bytes[p++];
+        if (marker === 0xD9 || marker === 0xDA) break;
+        if (marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7)) continue;
+        if (p + 1 >= bytes.length) break;
+        const len = (bytes[p] << 8) | bytes[p + 1];
+        if (len < 2 || p + len > bytes.length) break;
+        if (marker === 0xE1 && len >= 16 && bytes[p + 2] === 0x45 && bytes[p + 3] === 0x78 && bytes[p + 4] === 0x69 && bytes[p + 5] === 0x66 && bytes[p + 6] === 0x00) {
+          const t = p + 8; // TIFF header start (after "Exif\0\0" at p+2..p+7)
+          const le = bytes[t] === 0x49 && bytes[t + 1] === 0x49;
+          const be = bytes[t] === 0x4D && bytes[t + 1] === 0x4D;
+          if (!le && !be) return 1;
+          const u16 = function (o) { return le ? (bytes[o] | (bytes[o + 1] << 8)) : ((bytes[o] << 8) | bytes[o + 1]); };
+          const u32 = function (o) { return le ? ((bytes[o] | (bytes[o + 1] << 8) | (bytes[o + 2] << 16) | (bytes[o + 3] << 24)) >>> 0) : (((bytes[o] << 24) | (bytes[o + 1] << 16) | (bytes[o + 2] << 8) | bytes[o + 3]) >>> 0); };
+          const segEnd = p + len;
+          const ifdOff = t + u32(t + 4);
+          if (ifdOff + 2 <= segEnd) {
+            const n = u16(ifdOff);
+            for (let i = 0; i < n; i += 1) {
+              const e = ifdOff + 2 + i * 12;
+              if (e + 12 > segEnd) break;
+              if (u16(e) === 0x0112) {
+                const val = u16(e + 8);
+                return val >= 1 && val <= 8 ? val : 1;
+              }
+            }
+          }
+          return 1;
+        }
+        p += len;
+      }
+      return 1;
+    }
+
+    /**
+     * Identify PNG/JPEG/WebP from the magic bytes and read dimensions when cheaply available.
+     * @param {Uint8Array} bytes - file bytes.
+     * @returns {{kind: string, width?: number, height?: number}|null} null when not PNG, JPEG or WebP.
+     * EDGE: short files return null; WebP VP8X, VP8 and VP8L headers are all read.
+     * WHY: type and pixel limits are checked before a decode is attempted.
+     */
+    function sniffImage(bytes) {
+      if (!(bytes instanceof Uint8Array) || bytes.length < 12) return null;
+      if (bytes[0] === 0xFF && bytes[1] === 0xD8) {
+        const j = parseJpegInfo(bytes);
+        return j ? { kind: "jpeg", width: j.width, height: j.height, components: j.components } : { kind: "jpeg" };
+      }
+      if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47 && bytes[4] === 0x0D && bytes[5] === 0x0A && bytes[6] === 0x1A && bytes[7] === 0x0A) {
+        const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        if (bytes.length >= 24) return { kind: "png", width: dv.getUint32(16, false), height: dv.getUint32(20, false) };
+        return { kind: "png" };
+      }
+      if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) {
+        const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        try {
+          const tag = String.fromCharCode(bytes[12], bytes[13], bytes[14], bytes[15]);
+          if (tag === "VP8X" && bytes.length >= 30) {
+            const w = 1 + (bytes[24] | (bytes[25] << 8) | (bytes[26] << 16));
+            const h = 1 + (bytes[27] | (bytes[28] << 8) | (bytes[29] << 16));
+            return { kind: "webp", width: w, height: h };
+          }
+          if (tag === "VP8 " && bytes.length >= 30) {
+            const w = dv.getUint16(26, true) & 0x3FFF, h = dv.getUint16(28, true) & 0x3FFF;
+            return { kind: "webp", width: w, height: h };
+          }
+          if (tag === "VP8L" && bytes.length >= 25 && bytes[20] === 0x2F) {
+            const b0 = bytes[21], b1 = bytes[22], b2 = bytes[23], b3 = bytes[24];
+            const bits = (b0 | (b1 << 8) | (b2 << 16) | (b3 << 24)) >>> 0;
+            return { kind: "webp", width: (bits & 0x3FFF) + 1, height: ((bits >> 14) & 0x3FFF) + 1 };
+          }
+        } catch (e) { /* fall through */ }
+        return { kind: "webp" };
+      }
+      return null;
+    }
+
+    /**
+     * Encode a string as a PDF text string (UTF-16BE with BOM) for document metadata.
+     * @param {string} text - title text.
+     * @returns {string} binary string, two bytes per UTF-16 code unit.
+     * EDGE: null or undefined becomes an empty title.
+     * WHY: PDF metadata strings with non-ASCII titles need UTF-16BE.
+     */
+    function pdfUnicodeString(text) {
+      const s = String(text == null ? "" : text);
+      let out = "\xFE\xFF";
+      for (let i = 0; i < s.length; i += 1) {
+        const c = s.charCodeAt(i);
+        out += String.fromCharCode((c >> 8) & 255, c & 255);
+      }
+      return out;
+    }
+
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    /* Thin DOM controller. Builds DOM with createElement/textContent only; all jobs are cancellable.
+       The controller owns state, status text, canvas preview, pointer editing, export and the theme toggle. */
+    (function initPDFEditor() {
+      const $ = function (id) { return document.getElementById(id); };
+      const els = {
+        status: $("status"), progressRow: $("progressRow"), progressText: $("progressText"), cancelBtn: $("cancelBtn"),
+        dropZone: $("dropZone"), chooseBtn: $("chooseBtn"), fileInput: $("fileInput"),
+        workspace: $("workspace"), fileName: $("fileName"), pageLabel: $("pageLabel"),
+        undoBtn: $("undoBtn"), redoBtn: $("redoBtn"), resetBtn: $("resetBtn"),
+        toolButtons: $("toolButtons"), toolHint: $("toolHint"), imageName: $("imageName"),
+        textEditorWrap: $("textEditorWrap"), textEditor: $("textEditor"), selHint: $("selHint"),
+        colorSwatches: $("colorSwatches"), strokeInput: $("strokeInput"), opacityInput: $("opacityInput"),
+        fontSizeInput: $("fontSizeInput"), fontSelect: $("fontSelect"), zoomSelect: $("zoomSelect"),
+        imageBtn: $("imageBtn"), imageInput: $("imageInput"), mergeBtn: $("mergeBtn"), mergeInput: $("mergeInput"),
+        insertBlankBtn: $("insertBlankBtn"), pageList: $("pageList"), viewer: $("viewer"), pageStage: $("pageStage"),
+        pdfCanvas: $("pdfCanvas"), overlayCanvas: $("overlayCanvas"),
+        exportBtn: $("exportBtn"), extractBtn: $("extractBtn"), themeBtn: $("themeBtn"), themeLabel: $("themeLabel")
+      };
+      const state = {
+        fileName: "", sources: [],
+        model: null,
+        activePage: 0, selectedOp: -1, tool: "select", color: "#111827",
+        stroke: DEFAULT_STROKE, opacity: DEFAULT_OPACITY, fontSize: DEFAULT_FONT_SIZE, font: "Helvetica", zoom: DEFAULT_ZOOM,
+        extractSel: new Set(), undo: [], redo: [],
+        images: new Map(), imageCounter: 0, pendingImage: null,
+        drag: null, dragPageFrom: null,
+        renderGen: 0, thumbGen: 0,
+        view: null, textUndoPushed: false,
+        pageIdCounter: 0,
+        busy: false, job: null, jobSeq: 0,
+        rendering: false, renderJob: null, stageChain: Promise.resolve(),
+        memUsed: 0, modelCharge: new WeakMap(),
+        editSession: 0, // bumped by resetState so an in-flight image load from a cleared session cannot commit
+        disposed: false
+      };
+      let themeChoice = null;
+
+      // [SEC:status] status line text and class (#status), progress text (#progressRow); textContent only
+      /**
+       * Write a message to #status and set its class.
+       * @param {string} message - plain text message.
+       * @param {string} [kind] - "ok", "warn", "error" or "info".
+       * @returns {void}
+       * EDGE: empty message clears the line.
+       * WHY: one place sets text and class so they never disagree.
+       */
+      function setStatus(message, kind) {
+        els.status.textContent = message || "";
+        els.status.className = "status-line" + (kind ? " " + kind : "");
+      }
+      /**
+       * Show or hide the progress row (#progressRow, #progressText).
+       * @param {string} message - progress text; empty hides the row.
+       * @returns {void}
+       * EDGE: empty message hides the row.
+       * WHY: progress text is shown only while a job reports steps.
+       */
+      function setProgress(message) { els.progressText.textContent = message || ""; els.progressRow.hidden = !message; }
+
+      // [SEC:buttons] enable/disable every control from the busy, rendering and model state
+      /**
+       * Enable or disable controls to match the current job state.
+       * @returns {void}
+       * EDGE: while busy or rendering every edit control is locked; Cancel is enabled while locked.
+       * WHY: stops edits during a job that reads or writes the model.
+       */
+      function updateButtons() {
+        const busy = !!state.busy;
+        const locked = busy || !!state.rendering;
+        const hasModel = !!state.model;
+        els.undoBtn.disabled = locked || !hasModel || state.undo.length === 0;
+        els.redoBtn.disabled = locked || !hasModel || state.redo.length === 0;
+        els.exportBtn.disabled = locked || !hasModel;
+        els.extractBtn.disabled = locked || !hasModel;
+        els.chooseBtn.disabled = locked;
+        els.imageBtn.disabled = locked || !hasModel;
+        els.mergeBtn.disabled = locked || !hasModel;
+        els.insertBlankBtn.disabled = locked || !hasModel;
+        els.cancelBtn.disabled = !locked;
+        for (const el of [els.strokeInput, els.opacityInput, els.fontSizeInput, els.fontSelect, els.zoomSelect]) el.disabled = locked;
+        for (const b of els.toolButtons.querySelectorAll("button")) b.disabled = locked;
+        for (const el of els.pageList.querySelectorAll("button, input[type=checkbox]")) {
+          el.disabled = locked || el.dataset.lock === "1";
+        }
+      }
+
+      /**
+       * Mark the running job, render job and source reads as cancelled.
+       * @returns {void}
+       * EDGE: safe when nothing is running.
+       * WHY: one flag stops PDF parsing, page rendering and exports at their next checkpoint.
+       */
+      function cancelActiveJob() {
+        if (state.job) state.job.cancelled = true;
+        if (state.renderJob) state.renderJob.cancelled = true;
+        for (const src of state.sources) if (src.cancel) src.cancel.value = true;
+        for (const src of state.sourcePool || []) if (src && src.cancel) src.cancel.value = true;
+      }
+
+      // [SEC:jobs] cancellable job tokens; each new job cancels the one before it
+      /**
+       * Start a cancellable job and lock the controls.
+       * @param {string} kind - "open", "merge" or "export".
+       * @param {string} [label] - progress text shown immediately.
+       * @returns {{id: number, kind: string, cancelled: boolean}} the new job token.
+       * EDGE: cancels any job already running.
+       * WHY: a single token lets every step check for Cancel or a newer job.
+       */
+      function beginJob(kind, label) {
+        cancelActiveJob();
+        const job = { id: ++state.jobSeq, kind: kind, cancelled: false };
+        state.job = job; state.busy = true;
+        for (const src of state.sources) if (src.cancel) src.cancel.value = false;
+        setProgress(label || "Working…");
+        updateButtons();
+        return job;
+      }
+
+      /**
+       * Finish a job token and unlock the controls.
+       * @param {object} job - token returned by beginJob.
+       * @returns {void}
+       * EDGE: ignored when a newer job has already replaced it.
+       * WHY: a stale job must not unlock controls owned by the newer job.
+       */
+      function endJob(job) {
+        if (state.job !== job) return;
+        state.busy = false; state.job = null;
+        setProgress(state.rendering ? "Rendering page…" : "");
+        updateButtons();
+      }
+
+      /**
+       * Throw a "cancelled" PDF error when the job or source read was cancelled.
+       * @param {object} job - active job token.
+       * @returns {void}
+       * EDGE: also stops when the source cancel flag is set.
+       * WHY: every async step uses one check so Cancel works during long reads.
+       */
+      function throwIfCancelled(job) {
+        if ((job && job.cancelled) || (state.job && state.job !== job && state.job.cancelled)) throw HCPdf.pdfError("cancelled", "Canceled.");
+      }
+
+      /**
+       * Turn a thrown error into a plain-language message.
+       * @param {*} err - error thrown by the PDF engine or a browser API.
+       * @param {string} [fallback] - message used when no code matches.
+       * @returns {string} plain-language sentence.
+       * EDGE: missing error, AbortError, encrypted, notpdf, budget, unsupported, user and damaged-parse codes are handled.
+       * WHY: users never see raw engine text; every failure stays on the page.
+       */
+      function friendlyError(err, fallback) {
+        if (!err) return fallback || MSG.generic;
+        if (err.code === "cancelled" || err.name === "AbortError") return MSG.canceled;
+        if (err.code === "encrypted") return MSG.encrypted;
+        if (err.code === "notpdf") return MSG.notPdf;
+        if (err.code === "budget") return "This PDF is too large or complex to process safely in one tab. Nothing was uploaded. " + (err.message || "");
+        if (err.code === "unsupported") return err.message || "This PDF uses a feature this offline tool does not support.";
+        if (err.code === "user") return err.message || fallback || "This file cannot be opened.";
+        if (err.code === "parse" && /damaged|valid PDF|no readable pages|empty/i.test(err.message || "")) return MSG.damaged;
+        return fallback || MSG.generic;
+      }
+
+      // [SEC:memory] one session allowance for sources, decode, images and history; bytes are reserved before reads and released on clear
+      /**
+       * Format a byte count for a plain-language status message.
+       * @param {number} bytes - byte count.
+       * @returns {string} text such as "12 MB" or "2.5 MB".
+       * EDGE: negative or non-numeric input shows "0 MB".
+       * WHY: users understand MB, not raw byte counts.
+       */
+      function fmtMB(bytes) {
+        const mb = Math.max(0, Number(bytes) || 0) / (1024 * 1024);
+        const txt = mb >= 100 ? String(Math.round(mb)) : mb >= 10 ? mb.toFixed(1).replace(/\.0$/, "") : mb.toFixed(2).replace(/\.?0+$/, "");
+        return (txt || "0") + " MB";
+      }
+      /** Bytes still free in the one session allowance. @returns {number} */
+      function sessionRemaining() { return Math.max(0, SESSION_BUDGET - state.memUsed); }
+      /**
+       * Reserve bytes against the session allowance before reading or decoding the asset.
+       * @param {string} label - named asset shown in a refusal.
+       * @param {number} bytes - bytes to reserve.
+       * @returns {string} empty when reserved, otherwise a refusal sentence naming the asset and what remains.
+       * EDGE: negative or non-numeric bytes count as 0.
+       * WHY: reserving first means a large file is refused before memory is spent.
+       */
+      // [LIMIT] SESSION_BUDGET = 1 GB per tab; DOC_DECODE_ALLOWANCE = 256 MB per source PDF
+      function reserveMem(label, bytes) {
+        const n = Math.max(0, Math.ceil(Number(bytes) || 0));
+        if (state.memUsed + n > SESSION_BUDGET) {
+          return "Not enough safe memory left for " + label + ": it needs about " + fmtMB(n) + " and only " + fmtMB(sessionRemaining()) + " of the " + fmtMB(SESSION_BUDGET) + " session allowance remains. Clear the editor or choose a smaller file.";
+        }
+        state.memUsed += n;
+        return "";
+      }
+      /** Release an earlier reservation. @param {number} bytes - reserved bytes to free. @returns {void} EDGE: never drops the used count below 0. WHY: keeps the session allowance accurate after eviction or clear. */
+      function releaseMem(bytes) { state.memUsed = Math.max(0, state.memUsed - Math.max(0, Math.ceil(Number(bytes) || 0))); }
+
+      // [SEC:history] undo/redo stacks; each snapshot reserves its overlay bytes and eviction releases them
+      /** Estimated overlay bytes of one model snapshot (UTF-16 op payload). @param {object} model - page model. @returns {number} estimated bytes (at least 0). EDGE: ops that cannot be serialised count as 64 bytes. WHY: history memory comes out of the same session allowance. */
+      function overlayModelBytes(model) {
+        let n = 0;
+        const pages = model && Array.isArray(model.pages) ? model.pages : [];
+        for (const p of pages) {
+          const ops = p && Array.isArray(p.ops) ? p.ops : [];
+          for (const op of ops) { if (!op) continue; try { n += JSON.stringify(op).length * 2 + 16; } catch (e) { n += 64; } }
+        }
+        return n;
+      }
+      /** Clone the active model for one history step and reserve its overlay bytes. @returns {object|null} null when refused. EDGE: shows a warning in #status when the session allowance is full. WHY: a snapshot that cannot be paid for must not be pushed. */
+      function snapshotModel() {
+        const snap = cloneModel(state.model);
+        const bytes = overlayModelBytes(snap);
+        const err = reserveMem("the undo history", bytes);
+        if (err) { setStatus(err, "warn"); return null; }
+        state.modelCharge.set(snap, bytes);
+        return snap;
+      }
+      /** Drop one snapshot and release its reservation. @param {object} snap - snapshot object. @returns {void} EDGE: unknown snapshots are ignored. WHY: evicted undo steps must give their bytes back. */
+      function unchargeModel(snap) {
+        const have = state.modelCharge.get(snap) || 0;
+        if (have) { releaseMem(have); state.modelCharge.delete(snap); }
+      }
+      /** Keep a stack at HISTORY_LIMIT, releasing evicted snapshots. @param {object[]} stack - undo or redo list. @returns {void} EDGE: no-op below the limit. WHY: caps memory and history at 50 steps. */
+      function trimHistory(stack) { while (stack.length > HISTORY_LIMIT) unchargeModel(stack.shift()); }
+      /** Drop the redo stack and release its reservations. @returns {void} WHY: a new edit makes old redo states unreachable. */
+      function clearRedo() { for (const snap of state.redo) unchargeModel(snap); state.redo = []; }
+      /** Push a snapshot onto the undo stack. @param {object|null} snap - snapshot or null. @returns {void} EDGE: null pushes nothing. WHY: one call site keeps the limit and buttons in step. */
+      function pushUndo(snap) { if (!snap) return; state.undo.push(snap); trimHistory(state.undo); }
+      /** Release every history reservation and start fresh (Clear / new file). @returns {void} WHY: clearing must return all reserved bytes. */
+      function releaseAllHistory() {
+        for (const snap of state.undo) unchargeModel(snap);
+        for (const snap of state.redo) unchargeModel(snap);
+        if (state.model) { const have = state.modelCharge.get(state.model) || 0; if (have) releaseMem(have); }
+        state.undo = []; state.redo = []; state.modelCharge = new WeakMap();
+      }
+      /**
+       * Save one clone of the model before a change.
+       * @returns {void}
+       * EDGE: does nothing without a loaded model; drops redo when the snapshot fits.
+       * WHY: every edit and page action calls one helper before it changes the model.
+       */
+      function saveBefore() {
+        if (!state.model) return;
+        const snap = snapshotModel();
+        pushUndo(snap);
+        if (snap) clearRedo();
+        updateButtons();
+      }
+      /**
+       * Undo one step (#undoBtn click or Ctrl/Cmd+Z).
+       * @returns {void}
+       * EDGE: ignored while busy, rendering or with an empty undo stack; shows a warning when memory is full.
+       * WHY: moves the current model onto the redo stack and back.
+       */
+      function undo() {
+        if (!state.undo.length || state.busy || state.rendering) return;
+        const cur = state.model, snap = snapshotModel();
+        if (!snap) return;
+        state.redo.push(snap); trimHistory(state.redo);
+        state.model = state.undo.pop();
+        unchargeModel(cur);
+        afterModelChange();
+        setStatus("Undone.", "info");
+      }
+      /**
+       * Redo one step (#redoBtn click, Ctrl/Cmd+Shift+Z or Ctrl+Y).
+       * @returns {void}
+       * EDGE: ignored while busy, rendering or with an empty redo stack.
+       * WHY: mirror of undo; both keep the memory ledger accurate.
+       */
+      function redo() {
+        if (!state.redo.length || state.busy || state.rendering) return;
+        const cur = state.model, snap = snapshotModel();
+        if (!snap) return;
+        state.undo.push(snap); trimHistory(state.undo);
+        state.model = state.redo.pop();
+        unchargeModel(cur);
+        afterModelChange();
+        setStatus("Redone.", "info");
+      }
+      /**
+       * Refresh the page list, preview and buttons after the model changed.
+       * @returns {void}
+       * EDGE: keeps activePage inside the page list and clears the selection.
+       * WHY: undo, redo and page actions all need the same refresh sequence.
+       */
+      function afterModelChange() {
+        if (!state.model || !state.model.pages.length) return;
+        state.activePage = Math.floor(clamp(state.activePage, 0, state.model.pages.length - 1));
+        state.selectedOp = -1;
+        state.textUndoPushed = false;
+        renderPages();
+        renderStage();
+        updateButtons();
+      }
+
+      // [SEC:source-load] read one PDF source and its page boxes/rotations; cancels through the job token
+      /**
+       * Read one PDF source and collect each page's box and rotation.
+       * @param {Uint8Array} bytes - PDF bytes.
+       * @param {object} job - job token.
+       * @param {string} [progressLabel] - progress text prefix.
+       * @returns {Promise<object>} source record {bytes, doc, cancel, pagesInfo, sizes, job}.
+       * EDGE: throws cancelled, encrypted, budget or parse errors; checks the 150 MB and 200-page limits.
+       * WHY: the editor only keeps page geometry and streams; pages are copied again at export.
+       */
+      async function loadSource(bytes, job, progressLabel) {
+        const cancel = { value: false };
+        const doc = new HCPdf.PdfDocument(bytes, { isCancelled: function () { return cancel.value || job.cancelled; }, maxFileBytes: MAX_PDF_BYTES });
+        const src = { bytes: bytes, doc: doc, cancel: cancel, pagesInfo: null, sizes: [], job: job };
+        const check = canOpenPdf({ encrypted: false, pages: 1, size: bytes.length });
+        if (!check.ok) throw HCPdf.pdfError("budget", check.error);
+        await doc.load();
+        if (job.cancelled || cancel.value) throw HCPdf.pdfError("cancelled", "Canceled.");
+        const pages = await doc.getPages();
+        if (job.cancelled || cancel.value) throw HCPdf.pdfError("cancelled", "Canceled.");
+        const countCheck = canOpenPdf({ encrypted: false, pages: pages.length, size: bytes.length });
+        if (!countCheck.ok) throw HCPdf.pdfError(countCheck.error.indexOf("150 MB") >= 0 ? "budget" : "user", countCheck.error);
+        const sizes = [];
+        for (let i = 0; i < pages.length; i += 1) {
+          if (job.cancelled || cancel.value) throw HCPdf.pdfError("cancelled", "Canceled.");
+          if (progressLabel && (i & 7) === 0) setProgress(progressLabel + " (page " + (i + 1) + " of " + pages.length + ")");
+          const box = await HCRender.getPageBox(doc, pages[i]);
+          const rot = await HCRender.getPageRotation(doc, pages[i]);
+          sizes.push({ w: box.width, h: box.height, x: box.x, y: box.y, rotation: rot });
+          if (doc.budget.due()) await doc.budget.pause();
+        }
+        src.pagesInfo = pages; src.sizes = sizes;
+        return src;
+      }
+
+      /**
+       * Clear the workspace, close previews and free every reservation.
+       * @param {{keepStatus?: boolean}} [opts] - keepStatus leaves the status line as it is.
+       * @returns {void}
+       * EDGE: bumps editSession so an in-flight image load cannot commit after a clear.
+       * WHY: Clear / New and every new file start from one clean state.
+       */
+      function resetState(opts) {
+        opts = opts || {};
+        cancelActiveJob();
+        state.editSession += 1; // invalidate any image load still awaiting its read or decode
+        state.renderGen += 1; state.thumbGen += 1;
+        state.busy = false; state.job = null; state.rendering = false; state.renderJob = null;
+        for (const rec of state.images.values()) {
+          if (rec.preview && rec.preview.close) { try { rec.preview.close(); } catch (e) { /* ignore */ } }
+          if (rec.reserved) releaseMem(rec.reserved);
+        }
+        state.images.clear(); state.imageCounter = 0; state.pendingImage = null;
+        releaseAllHistory();
+        state.model = null; state.sources = []; state.sourcePool = [];
+        state.memUsed = 0; // Clear releases every source, decode, image and history reservation at once
+        state.fileName = ""; state.activePage = 0; state.selectedOp = -1;
+        state.extractSel.clear();
+        state.drag = null; state.dragPageFrom = null; state.view = null; state.textUndoPushed = false;
+        els.pageList.textContent = "";
+        const stage = els.pageStage; if (stage) { stage.hidden = true; stage.style.width = ""; stage.style.height = ""; stage.classList.remove("draw-mode"); }
+        for (const canvas of [els.pdfCanvas, els.overlayCanvas]) {
+          if (!canvas) continue;
+          const ctx = canvas.getContext("2d");
+          if (ctx) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); }
+        }
+        if (els.fileName) els.fileName.textContent = "No PDF";
+        if (els.pageLabel) els.pageLabel.textContent = "";
+        if (els.imageName) els.imageName.textContent = "";
+        if (els.textEditor) els.textEditor.value = "";
+        if (els.textEditorWrap) els.textEditorWrap.hidden = true;
+        if (els.selHint) els.selHint.textContent = "";
+        setProgress("");
+        showWorkspace(false);
+        if (!opts.keepStatus) setStatus("Choose a PDF to start. Nothing is uploaded.", "info");
+        updateButtons();
+      }
+
+      /**
+       * Show the editor workspace and hide the drop zone (or reverse).
+       * @param {boolean} show - true to show the workspace.
+       * @returns {void}
+       * WHY: the drop zone and the workspace never show at the same time.
+       */
+      function showWorkspace(show) {
+        els.dropZone.hidden = !!show;
+        els.workspace.hidden = !show;
+      }
+
+      /**
+       * Open a PDF picked by the user (#chooseBtn click, #fileInput change, drop on #dropZone).
+       * @param {File} file - chosen file.
+       * @returns {Promise<void>}
+       * EDGE: empty, over 150 MB, over 200 pages, encrypted, damaged, memory-full and cancel each show a plain message.
+       * WHY: all entry points (button, picker, drop) share one validated open path.
+       */
+      async function openFile(file) {
+        if (!file) return;
+        if (state.busy || state.rendering) cancelActiveJob();
+        resetState({ keepStatus: true });
+        const name = file.name || "document.pdf";
+        if (file.size > MAX_PDF_BYTES) {
+          setStatus(MSG.tooBigEditor, "error");
+          return;
+        }
+        if (file.size === 0) { setStatus(MSG.emptyPdf, "error"); return; }
+        // Reserve the compressed bytes AND this document's full decode allowance before reading.
+        const srcReserve = DOC_DECODE_ALLOWANCE + file.size;
+        const memErr = reserveMem('"' + name + '"', srcReserve);
+        if (memErr) { setStatus(memErr, "error"); return; }
+        setStatus("Opening " + name + "…", "info");
+        const session = state.editSession; // [S2-4] a Clear or newer open bumps this; a stale load must not touch shared state
+        const job = beginJob("open", "Opening PDF…");
+        try {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          throwIfCancelled(job);
+          if (session !== state.editSession) throw HCPdf.pdfError("cancelled", "Canceled.");
+          if (bytes.length > MAX_PDF_BYTES) throw HCPdf.pdfError("budget", "This PDF is larger than 150 MB.");
+          const src = await loadSource(bytes, job, "Reading PDF…");
+          throwIfCancelled(job);
+          if (session !== state.editSession) throw HCPdf.pdfError("cancelled", "Canceled.");
+          src.reserved = srcReserve;
+          state.sources.push(src);
+          state.sourcePool = state.sources.slice();
+          state.fileName = name;
+          state.model = { pages: src.sizes.map(function (s, i) {
+            return { id: newPageId(), source: 0, sourceIndex: i, blank: false, rotation: s.rotation, w: s.w, h: s.h, x: s.x, y: s.y, ops: [] };
+          }) };
+          state.activePage = 0; state.selectedOp = -1; state.extractSel.clear(); state.undo = []; state.redo = [];
+          showWorkspace(true);
+          els.fileName.textContent = state.fileName;
+          els.imageName.textContent = "";
+          renderPages();
+          renderStage();
+          updateButtons();
+          const warn = largePdfWarning(file.size, state.model.pages.length);
+          if (warn) setStatus(warn + " Opened " + state.model.pages.length + " page(s).", "warn");
+          else setStatus("Opened " + state.fileName + " (" + state.model.pages.length + " page(s)). Your original file is not changed.", "ok");
+        } catch (err) {
+          if (session !== state.editSession) return; // stale load: resetState already freed its reservation; leave the newer workspace alone
+          releaseMem(srcReserve);
+          if (err && err.code === "cancelled") {
+            setStatus("Canceled.", "info");
+          } else {
+            setStatus(friendlyError(err, "Could not open this PDF. It may be damaged or use an unsupported feature."), "error");
+          }
+          state.model = null; state.sources = []; showWorkspace(false);
+        } finally {
+          endJob(job);
+          updateButtons();
+        }
+      }
+
+      /**
+       * Append another local PDF to the open document (#mergeBtn -> #mergeInput change).
+       * @param {File} file - chosen PDF.
+       * @returns {Promise<void>}
+       * EDGE: refuses when no PDF is open, a job is running, the file is empty or too big, or the total would pass 200 pages.
+       * WHY: merged pages join the same model so they can be reordered, rotated, extracted or exported.
+       */
+      async function appendPdfFile(file) {
+        if (!file || !state.model || state.busy) return;
+        const name = file.name || "document.pdf";
+        if (file.size > MAX_PDF_BYTES) { setStatus(MSG.mergeTooBig, "error"); return; }
+        if (file.size === 0) { setStatus(MSG.mergeEmpty, "error"); return; }
+        // Reserve the merged PDF's compressed bytes AND decode allowance from the one session budget.
+        const srcReserve = DOC_DECODE_ALLOWANCE + file.size;
+        const memErr = reserveMem('the merged PDF "' + name + '"', srcReserve);
+        if (memErr) { setStatus("Merge failed: " + memErr, "error"); return; }
+        let srcCommitted = false;
+        setStatus("Merging " + name + "…", "info");
+        const session = state.editSession; // [S2-4] stale-load guard, as in openFile
+        const job = beginJob("merge", "Reading merged PDF…");
+        try {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          throwIfCancelled(job);
+          if (session !== state.editSession) throw HCPdf.pdfError("cancelled", "Canceled.");
+          if (bytes.length > MAX_PDF_BYTES) throw HCPdf.pdfError("budget", "This PDF is larger than 150 MB.");
+          const src = await loadSource(bytes, job, "Reading merged PDF…");
+          throwIfCancelled(job);
+          if (!state.model || state.job !== job || session !== state.editSession) throw HCPdf.pdfError("cancelled", "Canceled.");
+          if (state.model.pages.length + src.sizes.length > PAGE_CAP) {
+            throw HCPdf.pdfError("parse", "Merge failed: this would have " + (state.model.pages.length + src.sizes.length) + " pages, over the " + PAGE_CAP + "-page limit.");
+          }
+          state.sourcePool = state.sourcePool || state.sources.slice();
+          state.sourcePool.push(src);
+          const sourceIdx = state.sources.length;
+          state.sources.push(src);
+          src.reserved = srcReserve; srcCommitted = true;
+          saveBefore();
+          const added = src.sizes.map(function (s, i) {
+            return { id: newPageId(), source: sourceIdx, sourceIndex: i, blank: false, rotation: s.rotation, w: s.w, h: s.h, x: s.x, y: s.y, ops: [] };
+          });
+          state.model.pages.push.apply(state.model.pages, added);
+          afterModelChange();
+          setStatus("Merged " + src.sizes.length + " page(s) from " + name + ". Total: " + state.model.pages.length + " page(s).", "ok");
+        } catch (err) {
+          if (session !== state.editSession) return; // stale merge: resetState already freed every reservation
+          if (!srcCommitted) releaseMem(srcReserve);
+          if (err && err.code === "cancelled") setStatus("Merge canceled.", "info");
+          else setStatus(err && err.code === "parse" && /Merge failed/.test(err.message) ? err.message : "Merge failed: " + friendlyError(err, "could not read that PDF."), "error");
+        } finally {
+          endJob(job);
+          updateButtons();
+        }
+      }
+
+      // [SEC:page-ids] stable ids for page list rows (extract ticks and active row use them)
+      /** Make the next page id. @returns {string} "pg-N". WHY: page rows need an id that survives reordering. */
+      function newPageId() { state.pageIdCounter += 1; return "pg-" + state.pageIdCounter; }
+      /** Current page model item. @returns {object|null} active page, or null when nothing is open. EDGE: out-of-range index returns null. WHY: every edit reads the active page through one accessor. */
+      function activeItem() { return state.model ? state.model.pages[state.activePage] || null : null; }
+      /** Displayed page size in points for a page item. @param {object} item - page model item. @returns {{width: number, height: number}} rotated on-screen size. EDGE: missing size uses US Letter. WHY: overlay maths needs the displayed size, not the raw MediaBox. */
+      function dispPt(item) { return displayedSize(item && item.w ? item.w : DEFAULT_PAGE.w, item && item.h ? item.h : DEFAULT_PAGE.h, item ? item.rotation : 0); }
+
+      // [SEC:page-thumbs] sidebar list: thumbnails render lazily and stop when the list is rebuilt
+      /**
+       * Draw one page thumbnail into a canvas (blank pages get a white sheet).
+       * @param {HTMLCanvasElement} canvas - target thumbnail canvas.
+       * @param {object} item - page model item.
+       * @param {number} gen - thumb generation; stale work stops.
+       * @returns {Promise<void>}
+       * EDGE: missing source or page info leaves the canvas blank; no error is shown.
+       * WHY: lazily painted thumbnails keep large PDFs responsive.
+       */
+      async function renderThumbCanvas(canvas, item, gen) {
+        if (item.blank) {
+          const d = dispPt(item);
+          const scale = THUMB_WIDTH / Math.max(1, d.width);
+          canvas.width = Math.max(1, Math.round(d.width * scale));
+          canvas.height = Math.max(1, Math.round(d.height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(0.5, 0.5, canvas.width - 1, canvas.height - 1);
+          return;
+        }
+        const src = state.sources[item.source];
+        if (!src || !src.pagesInfo || !src.pagesInfo[item.sourceIndex]) return;
+        const d = dispPt(item);
+        const scale = THUMB_WIDTH / Math.max(1, d.width);
+        await HCRender.renderPage(src.doc, src.pagesInfo[item.sourceIndex], canvas, { scale: scale, rotation: item.rotation, isCancelled: function () { return gen !== state.thumbGen; } });
+      }
+
+      /**
+       * Rebuild the page list in #pageList.
+       * @returns {void}
+       * EDGE: clears the list when no model is open; stale thumbnails stop through thumbGen.
+       * WHY: every page action ends with one full list rebuild.
+       */
+      // [SECURITY] page list rows, labels and buttons use createElement and textContent only; file names never become HTML
+      function renderPages() {
+        const box = els.pageList;
+        const gen = ++state.thumbGen;
+        box.textContent = "";
+        if (!state.model) return;
+        const total = state.model.pages.length;
+        state.model.pages.forEach(function (item, i) {
+          const row = document.createElement("div");
+          row.className = "page-item" + (i === state.activePage ? " active" : "");
+          row.dataset.index = String(i);
+          row.draggable = !state.busy;
+
+          const thumbWrap = document.createElement("button");
+          thumbWrap.type = "button"; thumbWrap.className = "page-thumb-btn"; thumbWrap.title = "Show page " + (i + 1);
+          thumbWrap.setAttribute("aria-label", "Show page " + (i + 1));
+          const canvas = document.createElement("canvas");
+          canvas.className = "thumb-canvas";
+          thumbWrap.appendChild(canvas);
+          thumbWrap.addEventListener("click", function () { goToPage(i); });
+
+          const meta = document.createElement("div"); meta.className = "page-meta";
+          const title = document.createElement("div"); title.className = "page-title"; title.textContent = "Page " + (i + 1);
+          const sub = document.createElement("div"); sub.className = "page-sub";
+          sub.textContent = item.blank ? "Blank page" : ("Page " + (item.sourceIndex + 1) + (item.source > 0 ? " · merged" : ""));
+          meta.append(title, sub);
+
+          const extract = document.createElement("label"); extract.className = "extract-check";
+          const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = state.extractSel.has(item.id);
+          cb.setAttribute("aria-label", "Select page " + (i + 1) + " for extraction");
+          cb.addEventListener("change", function () { if (cb.checked) state.extractSel.add(item.id); else state.extractSel.delete(item.id); });
+          extract.append(cb, document.createTextNode(" Extract"));
+
+          const opsRow = document.createElement("div"); opsRow.className = "page-ops";
+          const mk = function (text, titleText, fn, locked) {
+            const b = document.createElement("button");
+            b.type = "button"; b.className = "mini-btn"; b.textContent = text; b.title = titleText; b.setAttribute("aria-label", titleText);
+            if (locked) b.dataset.lock = "1";
+            b.disabled = !!locked || state.busy;
+            b.addEventListener("click", function (e) { e.stopPropagation(); if (!state.busy) fn(); });
+            opsRow.appendChild(b);
+          };
+          mk("↑", "Move page up", function () { movePageBy(i, -1); }, i === 0);
+          mk("↓", "Move page down", function () { movePageBy(i, 1); }, i === total - 1);
+          mk("↺", "Rotate left 90°", function () { rotatePageBy(i, -90); }, false);
+          mk("↻", "Rotate right 90°", function () { rotatePageBy(i, 90); }, false);
+          mk("⧉", "Duplicate page", function () { duplicatePageAt(i); }, false);
+          mk("✕", "Delete page", function () { deletePageAt(i); }, false);
+
+          row.append(thumbWrap, meta, extract, opsRow);
+          row.addEventListener("dragstart", function (e) {
+            if (state.busy) { e.preventDefault(); return; }
+            state.dragPageFrom = i;
+            try { e.dataTransfer.setData("text/plain", String(i)); e.dataTransfer.effectAllowed = "move"; } catch (err) { /* ignore */ }
+            row.classList.add("dragging");
+          });
+          row.addEventListener("dragend", function () { row.classList.remove("dragging"); });
+          row.addEventListener("dragover", function (e) { if (!state.busy) { e.preventDefault(); row.classList.add("dragover"); } });
+          row.addEventListener("dragleave", function () { row.classList.remove("dragover"); });
+          row.addEventListener("drop", function (e) {
+            e.preventDefault(); row.classList.remove("dragover");
+            if (state.busy) return;
+            const from = state.dragPageFrom; state.dragPageFrom = null;
+            if (typeof from !== "number" || from === i) return;
+            reorderPage(from, i);
+          });
+          box.appendChild(row);
+
+          // Lazily render only the thumbnails near the viewport; generation cancels stale work.
+          if (typeof IntersectionObserver === "function") {
+            const io = new IntersectionObserver(function (entries) {
+              for (const ent of entries) {
+                if (!ent.isIntersecting) continue;
+                io.disconnect();
+                renderThumbCanvas(canvas, item, gen).catch(function () { /* leave blank thumb */ });
+                break;
+              }
+            }, { root: box, rootMargin: "120px" });
+            io.observe(row);
+          } else {
+            renderThumbCanvas(canvas, item, gen).catch(function () { /* leave blank thumb */ });
+          }
+        });
+      }
+
+      /** Write the "Page X of Y" label in #pageLabel. @returns {void} EDGE: no-op without a model. WHY: one place formats the position string. */
+      function updatePageLabel() {
+        if (!state.model) return;
+        els.pageLabel.textContent = "Page " + (state.activePage + 1) + " of " + state.model.pages.length;
+      }
+
+      /**
+       * Show one page (#pageList thumbnail button click).
+       * @param {number} i - page index.
+       * @returns {void}
+       * EDGE: clamps out-of-range indexes; ignored while busy.
+       * WHY: jumping pages resets the selection and rebuilds the preview.
+       */
+      function goToPage(i) {
+        if (!state.model || state.busy) return;
+        state.activePage = Math.floor(clamp(i, 0, state.model.pages.length - 1));
+        state.selectedOp = -1; state.textUndoPushed = false;
+        renderPages(); renderStage(); updateButtons();
+      }
+      /** Move a page one step up or down (#pageList up/down buttons). @param {number} i - page index. @param {number} delta - -1 or 1. @returns {void} EDGE: edges and busy state are no-ops. WHY: one action saves history, moves, and follows the page. */
+      function movePageBy(i, delta) {
+        if (!state.model || state.busy) return;
+        const to = i + delta;
+        if (to < 0 || to >= state.model.pages.length) return;
+        saveBefore();
+        state.model.pages = movePage(state.model.pages, i, to);
+        state.activePage = to;
+        afterModelChange();
+      }
+      /** Move a page by drag and drop (#pageList row drop). @param {number} from - source index. @param {number} to - target index. @returns {void} EDGE: busy state is a no-op. WHY: drag reorder uses the same pure movePage as the buttons. */
+      function reorderPage(from, to) {
+        if (!state.model || state.busy) return;
+        saveBefore();
+        state.model.pages = movePage(state.model.pages, from, to);
+        state.activePage = to;
+        afterModelChange();
+      }
+      /** Rotate a page by a quarter turn (#pageList rotate buttons). @param {number} i - page index. @param {number} delta - -90 or 90. @returns {void} EDGE: missing page or busy state is a no-op. WHY: rotation is saved into the PDF /Rotate at export. */
+      function rotatePageBy(i, delta) {
+        const item = state.model && state.model.pages[i];
+        if (!item || state.busy) return;
+        saveBefore();
+        item.rotation = rotatePage(item.rotation, delta);
+        if (i === state.activePage) state.selectedOp = -1;
+        afterModelChange();
+      }
+      /** Duplicate one page after itself (#pageList duplicate button). @param {number} i - page index. @returns {void} EDGE: refuses past 200 pages. WHY: saves history first so undo removes the copy. */
+      function duplicatePageAt(i) {
+        if (!state.model || state.busy) return;
+        if (state.model.pages.length + 1 > PAGE_CAP) { setStatus("This edit would have " + (state.model.pages.length + 1) + " pages, over the " + PAGE_CAP + "-page limit.", "error"); return; }
+        saveBefore();
+        const copy = JSON.parse(JSON.stringify(state.model.pages[i]));
+        copy.id = newPageId();
+        const next = state.model.pages.slice();
+        next.splice(i + 1, 0, copy);
+        state.model.pages = next;
+        state.activePage = i + 1;
+        afterModelChange();
+        setStatus("Page " + (i + 1) + " duplicated.", "info");
+      }
+      /** Delete one page (#pageList delete button). @param {number} i - page index. @returns {void} EDGE: refuses to delete the last page. WHY: the model must always keep at least one page. */
+      function deletePageAt(i) {
+        if (!state.model || state.busy) return;
+        if (state.model.pages.length <= 1) { setStatus(MSG.keepOnePage, "error"); return; }
+        const removedId = state.model.pages[i].id;
+        saveBefore();
+        state.model.pages = deletePages(state.model.pages, [i]);
+        state.extractSel.delete(removedId);
+        if (state.activePage > i) state.activePage -= 1;
+        if (state.activePage >= state.model.pages.length) state.activePage = state.model.pages.length - 1;
+        afterModelChange();
+        setStatus("Page " + (i + 1) + " deleted.", "info");
+      }
+      /** Insert a blank page after the active page (#insertBlankBtn click). @returns {void} EDGE: refuses past 200 pages. WHY: blank pages let users add space without an extra file. */
+      function insertBlankPage() {
+        if (!state.model || state.busy) return;
+        if (state.model.pages.length + 1 > PAGE_CAP) { setStatus("This edit would have " + (state.model.pages.length + 1) + " pages, over the " + PAGE_CAP + "-page limit.", "error"); return; }
+        saveBefore();
+        const first = state.model.pages[0];
+        const blank = makeBlankPage(first ? { w: first.w, h: first.h } : null);
+        const page = { id: newPageId(), source: null, sourceIndex: null, blank: true, rotation: blank.rotation, w: blank.w, h: blank.h, x: 0, y: 0, ops: [] };
+        state.model.pages.splice(state.activePage + 1, 0, page);
+        state.activePage += 1;
+        afterModelChange();
+        setStatus("Inserted a blank page.", "info");
+      }
+
+      // [SEC:stage-render] canvas sizing, overlay drawing and the approximate page preview
+      /**
+       * Size a canvas backing store for a CSS size and device pixel ratio, within safe limits.
+       * @param {HTMLCanvasElement} canvas - target canvas.
+       * @param {number} cssW - CSS width in px.
+       * @param {number} cssH - CSS height in px.
+       * @param {number} dpr - device pixel ratio.
+       * @returns {number} effective scale used.
+       * EDGE: never exceeds 4096 px on the long side or 16 MP; bad ratios fall back to 1.
+       * WHY: keeps the canvas inside browser memory limits on large pages and hidpi screens.
+       */
+      // [LIMIT] overlay canvas at most 4096 px per side and 16 MP
+      function setupCanvas(canvas, cssW, cssH, dpr) {
+        const long = Math.max(cssW, cssH);
+        let eff = dpr || 1;
+        if (long > 0) eff = Math.min(eff, 4096 / long, Math.sqrt((16 * 1024 * 1024) / Math.max(1, cssW * cssH)));
+        if (!Number.isFinite(eff) || eff <= 0) eff = 1;
+        canvas.width = Math.max(1, Math.round(cssW * eff));
+        canvas.height = Math.max(1, Math.round(cssH * eff));
+        return eff;
+      }
+
+      /** CSS font stack for a PDF font key. @param {string} font - "Helvetica", "Times" or "Courier". @returns {string} CSS font-family value. EDGE: unknown keys use Helvetica. WHY: the preview uses the same three standard families as the export. */
+      function fontFamily(font) { return FONTS[font] || FONTS.Helvetica; }
+
+      /**
+       * Draw every overlay op of one page onto a canvas context.
+       * @param {CanvasRenderingContext2D} ctx - target context.
+       * @param {object[]} ops - overlay operations.
+       * @param {number} W - page width in pixels.
+       * @param {number} H - page height in pixels.
+       * @param {number} scale - zoom scale for stroke and font widths.
+       * @returns {void}
+       * EDGE: invalid or unknown ops are skipped; missing images draw a dashed placeholder box.
+       * WHY: the preview must match the exported overlay stream.
+       */
+      // [SECURITY] only clamped numbers and textContent-safe values are drawn here; text is not inserted into the page DOM
+      function drawOps(ctx, ops, W, H, scale) {
+        for (const op of (Array.isArray(ops) ? ops : [])) {
+          if (!op) continue;
+          ctx.save();
+          const alpha = clamp(op.opacity == null ? DEFAULT_OPACITY : op.opacity, MIN_OPACITY, MAX_OPACITY) / 100;
+          ctx.globalAlpha = alpha;
+          ctx.lineCap = "round"; ctx.lineJoin = "round";
+          const color = op.color || "#111827";
+          if (op.type === "whiteout") {
+            ctx.globalAlpha = 1; ctx.fillStyle = "#ffffff"; ctx.fillRect(op.x * W, op.y * H, op.w * W, op.h * H);
+          } else if (op.type === "highlight") {
+            ctx.fillStyle = color; ctx.fillRect(op.x * W, op.y * H, op.w * W, op.h * H);
+          } else if (op.type === "rect") {
+            ctx.strokeStyle = color; ctx.lineWidth = Math.max(0.5, (op.width || DEFAULT_STROKE) * scale);
+            ctx.strokeRect(op.x * W, op.y * H, op.w * W, op.h * H);
+          } else if (op.type === "ellipse") {
+            ctx.strokeStyle = color; ctx.lineWidth = Math.max(0.5, (op.width || DEFAULT_STROKE) * scale);
+            ctx.beginPath();
+            ctx.ellipse((op.x + op.w / 2) * W, (op.y + op.h / 2) * H, Math.max(0.5, (op.w * W) / 2), Math.max(0.5, (op.h * H) / 2), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          } else if (op.type === "line") {
+            ctx.strokeStyle = color; ctx.lineWidth = Math.max(0.5, (op.width || DEFAULT_STROKE) * scale);
+            ctx.beginPath(); ctx.moveTo(op.x1 * W, op.y1 * H); ctx.lineTo(op.x2 * W, op.y2 * H); ctx.stroke();
+          } else if (op.type === "draw") {
+            const pts = Array.isArray(op.points) ? op.points : [];
+            if (pts.length < 2) { ctx.restore(); continue; }
+            ctx.strokeStyle = color; ctx.lineWidth = Math.max(0.5, (op.width || DEFAULT_STROKE) * scale);
+            ctx.beginPath(); ctx.moveTo(pts[0].x * W, pts[0].y * H);
+            for (let i = 1; i < pts.length; i += 1) ctx.lineTo(pts[i].x * W, pts[i].y * H);
+            ctx.stroke();
+          } else if (op.type === "text") {
+            const text = toWinAnsi(op.text).text;
+            const size = clampFontSize(op.size) * scale;
+            ctx.fillStyle = color; ctx.font = size + "px " + fontFamily(op.font); ctx.textBaseline = "top";
+            const lines = text.split(/\r?\n/);
+            let y = op.y * H;
+            for (const line of lines) { ctx.fillText(line, op.x * W, y); y += size * 1.2; }
+          } else if (op.type === "image") {
+            const rec = state.images.get(op.imageId);
+            if (rec && rec.preview) {
+              ctx.globalAlpha = alpha;
+              try { ctx.drawImage(rec.preview, op.x * W, op.y * H, op.w * W, op.h * H); } catch (e) { /* placeholder below */ }
+            } else {
+              ctx.globalAlpha = 1; ctx.strokeStyle = "#94a3b8"; ctx.setLineDash([4, 4]);
+              ctx.strokeRect(op.x * W, op.y * H, op.w * W, op.h * H); ctx.setLineDash([]);
+            }
+          }
+          ctx.restore();
+        }
+      }
+
+      /** Redraw the editable overlay canvas for the active page and selection. @returns {void} EDGE: no-op when no page or view exists. WHY: every edit calls one draw so the canvas never lags the model. */
+      function drawOverlay() {
+        const item = activeItem(), view = state.view, overlay = els.overlayCanvas;
+        if (!item || !view || !overlay) return;
+        const ctx = overlay.getContext("2d");
+        if (!ctx) return;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, overlay.width, overlay.height);
+        ctx.setTransform(view.eff, 0, 0, view.eff, 0, 0);
+        drawOps(ctx, item.ops, view.cssW, view.cssH, view.zoom);
+        const sel = item.ops[state.selectedOp];
+        if (sel) {
+          const b = opBounds(sel, view.ptW, view.ptH);
+          const x = b.x * view.cssW, y = b.y * view.cssH, w = Math.max(2, b.w * view.cssW), h = Math.max(2, b.h * view.cssH);
+          ctx.save(); ctx.globalAlpha = 1; ctx.strokeStyle = "#0b6a7a"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+          ctx.strokeRect(x - 2, y - 2, w + 4, h + 4); ctx.setLineDash([]);
+          ctx.fillStyle = "#ffffff"; ctx.lineWidth = 2; const hs = 9;
+          ctx.fillRect(x + w - hs / 2, y + h - hs / 2, hs, hs); ctx.strokeRect(x + w - hs / 2, y + h - hs / 2, hs, hs);
+          ctx.restore();
+        }
+      }
+
+      /**
+       * Render the active page preview for one generation.
+       * @param {number} gen - render generation; stale results are dropped.
+       * @param {object} job - render job token.
+       * @returns {Promise<void>}
+       * EDGE: a missing source page or damaged page shows a plain error in #status; cancel leaves the old preview.
+       * WHY: the approximate preview is painted to an offscreen canvas and copied when complete.
+       */
+      // [PERF] preview canvas capped at 4096 px per side and 16 MP; render work is cancelled when the page changes
+      async function doRenderStage(gen, job) {
+        const model = state.model;
+        if (!model || !model.pages.length || gen !== state.renderGen || job.cancelled) return;
+        const active = Math.floor(clamp(state.activePage, 0, model.pages.length - 1));
+        const item = model.pages[active];
+        if (!item) return;
+        const zoom = state.zoom / 100;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const d = dispPt(item);
+        const cssW = Math.max(1, d.width * zoom), cssH = Math.max(1, d.height * zoom);
+        try {
+          if (item.blank) {
+            for (const s of state.sources) s.cancel.value = false;
+            const eff = setupCanvas(els.overlayCanvas, cssW, cssH, dpr);
+            setupCanvas(els.pdfCanvas, cssW, cssH, dpr);
+            const pctx = els.pdfCanvas.getContext("2d");
+            pctx.setTransform(1, 0, 0, 1, 0, 0); pctx.fillStyle = "#ffffff"; pctx.fillRect(0, 0, els.pdfCanvas.width, els.pdfCanvas.height);
+            if (gen !== state.renderGen || job.cancelled) return;
+            els.pageStage.hidden = false; els.pageStage.style.width = cssW + "px"; els.pageStage.style.height = cssH + "px";
+            state.view = { cssW: cssW, cssH: cssH, eff: eff, zoom: zoom, ptW: cssW / zoom, ptH: cssH / zoom };
+            drawOverlay(); updatePageLabel(); syncTextEditor();
+            return;
+          }
+          const src = state.sources[item.source];
+          const pageInfo = src && src.pagesInfo ? src.pagesInfo[item.sourceIndex] : null;
+          if (!src || !pageInfo) throw new Error("Missing source page");
+          src.cancel.value = false;
+          const off = document.createElement("canvas");
+          const info = await HCRender.renderPage(src.doc, pageInfo, off, {
+            scale: zoom * dpr, rotation: item.rotation,
+            isCancelled: function () { return job.cancelled || gen !== state.renderGen; }
+          });
+          if (gen !== state.renderGen || job.cancelled || state.renderJob !== job) return;
+          if (info.notices && info.notices.length) setStatus("Preview drawn approximately; some complex page features were skipped.", "info");
+          const eff = setupCanvas(els.overlayCanvas, cssW, cssH, dpr);
+          els.pdfCanvas.width = off.width; els.pdfCanvas.height = off.height;
+          const pctx = els.pdfCanvas.getContext("2d");
+          pctx.setTransform(1, 0, 0, 1, 0, 0); pctx.clearRect(0, 0, els.pdfCanvas.width, els.pdfCanvas.height); pctx.drawImage(off, 0, 0);
+          els.pageStage.hidden = false; els.pageStage.style.width = cssW + "px"; els.pageStage.style.height = cssH + "px";
+          state.view = { cssW: cssW, cssH: cssH, eff: eff, zoom: zoom, ptW: cssW / zoom, ptH: cssH / zoom };
+          drawOverlay(); updatePageLabel(); syncTextEditor();
+        } catch (err) {
+          if (gen !== state.renderGen || job.cancelled || (err && err.code === "cancelled")) return;
+          setStatus(friendlyError(err, "Could not render this page. It may be damaged or use an unsupported feature."), "error");
+        }
+      }
+
+      /**
+       * Start a preview render for the active page, cancelling the one before it.
+       * @returns {Promise<void>|Promise<undefined>} chain that settles when the render ends.
+       * EDGE: without a model nothing starts; errors are reported in doRenderStage.
+       * WHY: renders are chained so two draws never race on the same canvases.
+       */
+      function renderStage() {
+        if (!state.model || !state.model.pages.length) return state.stageChain;
+        const gen = ++state.renderGen;
+        if (state.renderJob) state.renderJob.cancelled = true;
+        for (const s of state.sources) if (s.cancel) s.cancel.value = true;
+        const job = { cancelled: false, id: gen };
+        state.renderJob = job; state.rendering = true;
+        setProgress("Rendering page…");
+        updateButtons();
+        state.stageChain = (state.stageChain || Promise.resolve()).then(function () {
+          return doRenderStage(gen, job);
+        }).catch(function () { /* errors reported in doRenderStage */ }).then(function () {
+          if (state.renderJob === job) {
+            state.rendering = false; state.renderJob = null;
+            if (!state.busy) setProgress("");
+            updateButtons();
+          }
+        });
+        return state.stageChain;
+      }
+
+      // [SEC:tool-controls] editing tool, colour swatches, option inputs and the text field
+      /**
+       * Select the active editing tool and highlight its button in #toolButtons.
+       * @param {string} tool - one of the TOOLS values; unknown values fall back to "select".
+       * @returns {void}
+       * EDGE: switching away from select clears the selection.
+       * WHY: tool buttons keep aria-pressed and the hint line in step with the state.
+       */
+      function setTool(tool) {
+        state.tool = TOOLS.indexOf(tool) >= 0 ? tool : "select";
+        for (const b of els.toolButtons.querySelectorAll("[data-tool]")) {
+          const on = b.dataset.tool === state.tool;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        }
+        els.toolHint.textContent = TOOL_HINTS[state.tool] || "";
+        if (els.pageStage) els.pageStage.classList.toggle("draw-mode", state.tool !== "select");
+        if (state.tool !== "select") state.selectedOp = -1;
+        drawOverlay(); syncTextEditor();
+      }
+
+      /**
+       * Build the colour swatch buttons in #colorSwatches.
+       * @returns {void}
+       * EDGE: rebuild replaces old buttons; whiteout ignores colour changes.
+       * WHY: swatches come from the COLORS list so the palette lives in one place.
+       */
+      // [SECURITY] swatch buttons are built with createElement and fixed label/colour values only
+      function buildColorSwatches() {
+        els.colorSwatches.textContent = "";
+        COLORS.forEach(function (c) {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "swatch"; b.style.background = c.hex; b.title = c.label;
+          b.setAttribute("aria-label", c.label + " color"); b.dataset.color = c.hex;
+          b.addEventListener("click", function () {
+            if (state.busy) return;
+            state.color = c.hex; highlightSwatch();
+            const op = activeItem() && activeItem().ops[state.selectedOp];
+            if (op) {
+              if (op.type === "whiteout") return;
+              state.textUndoPushed = false; saveBefore(); op.color = c.hex; drawOverlay();
+            }
+          });
+          els.colorSwatches.appendChild(b);
+        });
+        highlightSwatch();
+      }
+      /** Mark the active colour swatch in #colorSwatches. @returns {void} EDGE: no swatches is a no-op. WHY: shows the selected colour on the buttons. */
+      function highlightSwatch() {
+        for (const b of els.colorSwatches.querySelectorAll(".swatch")) {
+          const on = b.dataset.color === state.color;
+          b.classList.toggle("active", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+        }
+      }
+      /**
+       * Apply one option (stroke, opacity, fontSize, font) to the selected op.
+       * @param {string} key - option name.
+       * @param {*} value - clamped option value.
+       * @returns {void}
+       * EDGE: ignored when nothing is selected, while busy, or when the op type does not support the option.
+       * WHY: changing a field on a selected item edits that item; with no selection it only sets the next op's value.
+       */
+      function applyOptionToSelected(key, value) {
+        const op = activeItem() && activeItem().ops[state.selectedOp];
+        if (!op || state.busy) return;
+        if (op.type === "whiteout" && key !== "opacity") return;
+        if (key === "font" && op.type !== "text") return;
+        if (key === "fontSize" && op.type !== "text") return;
+        if (key === "stroke" && !["rect", "ellipse", "line", "draw"].includes(op.type)) return;
+        saveBefore();
+        if (key === "stroke") op.width = value;
+        else if (key === "fontSize") op.size = value;
+        else if (key === "font") op.font = value;
+        else if (key === "opacity") op.opacity = value;
+        drawOverlay();
+      }
+      /**
+       * Show the text field for a selected text op and write its text; hide it otherwise.
+       * @returns {void}
+       * EDGE: does not overwrite the field while it has focus.
+       * WHY: one function keeps the text field and the selection hint in step.
+       */
+      function syncTextEditor() {
+        const op = activeItem() && activeItem().ops[state.selectedOp];
+        if (op && op.type === "text") {
+          els.textEditorWrap.hidden = false;
+          if (document.activeElement !== els.textEditor) els.textEditor.value = op.text;
+          els.textEditor.maxLength = TEXT_MAX_CHARS;
+        } else {
+          els.textEditorWrap.hidden = true; els.textEditor.value = "";
+        }
+        els.selHint.textContent = op ? "Selected: " + op.type : "";
+      }
+
+      // [SEC:pointer] pointer editing on #overlayCanvas: select, move, resize, create text/shapes/lines/draw/image
+      /**
+       * Convert a pointer event on #overlayCanvas to normalised page coordinates.
+       * @param {PointerEvent} e - pointer event.
+       * @returns {{nx: number, ny: number}} coordinates clamped to 0..1.
+       * EDGE: a zero-size canvas falls back to a width/height of 1.
+       * WHY: overlay ops are stored in normalised coordinates so they survive zoom changes.
+       */
+      function pointerNorm(e) {
+        const rect = els.overlayCanvas.getBoundingClientRect();
+        return {
+          nx: clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1),
+          ny: clamp((e.clientY - rect.top) / Math.max(1, rect.height), 0, 1)
+        };
+      }
+      /** Find the topmost op under a normalised point. @param {object} item - page item. @param {number} nx - x, 0..1. @param {number} ny - y, 0..1. @param {number} padN - hit padding. @returns {number} op index or -1. WHY: the topmost (last drawn) op wins the click. */
+      function hitOpIndex(item, nx, ny, padN) {
+        for (let i = item.ops.length - 1; i >= 0; i -= 1) if (hitTestOp(item.ops[i], nx, ny, padN, state.view.ptW, state.view.ptH)) return i;
+        return -1;
+      }
+      /**
+       * Pointer down handler on #overlayCanvas: selects or starts moving/resizing, or places a new op.
+       * @param {PointerEvent} e - pointer event.
+       * @returns {void}
+       * EDGE: ignored for non-left buttons, while busy or rendering, or without a page; on failure #status shows a warning.
+       * WHY: one handler covers select, text, image and shape creation.
+       */
+      function onOverlayPointerDown(e) {
+        const item = activeItem(), view = state.view;
+        if (!item || !view || state.busy || state.rendering || e.button !== 0) return;
+        e.preventDefault();
+        const pos = pointerNorm(e), nx = pos.nx, ny = pos.ny, tool = state.tool;
+        if (tool === "select") {
+          const selOp = item.ops[state.selectedOp];
+          if (selOp) {
+            const b = opBounds(selOp, view.ptW, view.ptH);
+            const hx = b.x + b.w, hy = b.y + b.h;
+            if (Math.hypot((nx - hx) * view.cssW, (ny - hy) * view.cssH) <= 14) {
+              state.drag = { mode: "resize", index: state.selectedOp, startOp: JSON.parse(JSON.stringify(selOp)), before: null };
+              try { els.overlayCanvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+              return;
+            }
+          }
+          const padN = 6 / Math.max(1, view.cssW);
+          const hit = hitOpIndex(item, nx, ny, padN);
+          if (hit >= 0) {
+            state.selectedOp = hit; state.textUndoPushed = false;
+            const op = item.ops[hit];
+            state.color = op.color || state.color; highlightSwatch();
+            if (op.type === "text") { state.font = op.font || state.font; els.fontSelect.value = state.font; els.fontSizeInput.value = op.size; }
+            if (op.width && ["rect", "ellipse", "line", "draw"].includes(op.type)) els.strokeInput.value = op.width;
+            state.drag = { mode: "move", index: hit, startOp: JSON.parse(JSON.stringify(op)), startNx: nx, startNy: ny, before: null };
+            try { els.overlayCanvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+            drawOverlay(); syncTextEditor();
+          } else {
+            state.selectedOp = -1; drawOverlay(); syncTextEditor();
+          }
+          return;
+        }
+        if (tool === "text") {
+          saveBefore();
+          const op = { type: "text", x: clamp(nx, 0, 0.99), y: clamp(ny, 0, 0.99), text: "Text", size: state.fontSize, color: state.color, font: state.font, opacity: state.opacity };
+          item.ops.push(op);
+          state.selectedOp = item.ops.length - 1; state.textUndoPushed = false;
+          setTool("select");
+          state.selectedOp = item.ops.length - 1;
+          drawOverlay(); syncTextEditor();
+          els.textEditor.focus(); els.textEditor.select();
+          return;
+        }
+        if (tool === "image") {
+          if (!state.pendingImage) {
+            setStatus("Choose an image or signature first (PNG, JPG, or WebP).", "warn");
+            els.imageInput.click();
+            return;
+          }
+          const rec = state.pendingImage;
+          saveBefore();
+          const wN = 0.3;
+          const hN = clamp(wN * (view.cssW / view.cssH) * (rec.height / rec.width), 0.02, 0.98);
+          const op = { type: "image", imageId: rec.id, x: clamp(nx - wN / 2, 0, 1 - wN), y: clamp(ny - hN / 2, 0, 1 - hN), w: wN, h: hN, opacity: state.opacity };
+          item.ops.push(op);
+          state.selectedOp = item.ops.length - 1;
+          drawOverlay(); syncTextEditor(); setTool("select");
+          state.selectedOp = item.ops.length - 1;
+          drawOverlay(); syncTextEditor();
+          return;
+        }
+        saveBefore();
+        let op;
+        if (tool === "highlight" || tool === "rect" || tool === "ellipse" || tool === "whiteout") {
+          op = { type: tool, x: nx, y: ny, w: 0, h: 0, color: tool === "whiteout" ? "#ffffff" : state.color, width: state.stroke, opacity: state.opacity };
+        } else if (tool === "line") {
+          op = { type: "line", x1: nx, y1: ny, x2: nx, y2: ny, color: state.color, width: state.stroke, opacity: state.opacity };
+        } else if (tool === "draw") {
+          op = { type: "draw", points: [{ x: nx, y: ny }], color: state.color, width: state.stroke, opacity: state.opacity };
+        }
+        if (!op) return;
+        item.ops.push(op);
+        state.drag = { mode: "create", index: item.ops.length - 1, startNx: nx, startNy: ny };
+        try { els.overlayCanvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        drawOverlay();
+      }
+      /**
+       * Pointer move handler on #overlayCanvas: moves, resizes or draws the op being dragged.
+       * @param {PointerEvent} e - pointer event.
+       * @returns {void}
+       * EDGE: no-op without an active drag; the first move saves one history snapshot.
+       * WHY: dragging edits the live op, and history is paid for only once per drag.
+       */
+      function onOverlayPointerMove(e) {
+        const drag = state.drag, item = activeItem(), view = state.view;
+        if (!drag || !item || !view) return;
+        const pos = pointerNorm(e), nx = pos.nx, ny = pos.ny;
+        const op = item.ops[drag.index];
+        if (!op) return;
+        if (drag.mode === "move") {
+          const dx = nx - drag.startNx, dy = ny - drag.startNy;
+          if (!drag.before && (Math.abs(dx) > 0.0005 || Math.abs(dy) > 0.0005)) {
+            drag.before = snapshotModel(); pushUndo(drag.before);
+            if (drag.before) clearRedo();
+            updateButtons();
+          }
+          if (drag.before) { item.ops[drag.index] = moveOp(drag.startOp, dx, dy, view.ptW, view.ptH); drawOverlay(); }
+        } else if (drag.mode === "resize") {
+          if (!drag.before) {
+            drag.before = snapshotModel(); pushUndo(drag.before);
+            if (drag.before) clearRedo();
+            updateButtons();
+          }
+          const resized = resizeOp(drag.startOp, nx, ny, 0.02, view.ptW, view.ptH);
+          if (resized.type === "image") {
+            const aspect = (drag.startOp.h * view.ptH) / Math.max(1e-6, drag.startOp.w * view.ptW);
+            const bw = resized.w * view.ptW;
+            resized.h = clamp((bw * aspect) / view.ptH, 0.02, 1 - resized.y);
+          }
+          item.ops[drag.index] = resized; drawOverlay();
+        } else if (drag.mode === "create") {
+          if (op.type === "line") { op.x2 = nx; op.y2 = ny; }
+          else if (op.type === "draw") {
+            const last = op.points[op.points.length - 1];
+            if (op.points.length < MAX_DRAW_POINTS && (!last || Math.hypot(nx - last.x, ny - last.y) > 0.001)) op.points.push({ x: nx, y: ny });
+          } else {
+            op.x = Math.min(drag.startNx, nx); op.y = Math.min(drag.startNy, ny);
+            op.w = Math.abs(nx - drag.startNx); op.h = Math.abs(ny - drag.startNy);
+          }
+          drawOverlay();
+        }
+      }
+      /**
+       * Pointer up handler on #overlayCanvas: ends a drag and drops accidental tiny new ops.
+       * @param {PointerEvent} e - pointer event.
+       * @returns {void}
+       * EDGE: a click-sized line or shape is removed and its history snapshot released.
+       * WHY: a click with a drawing tool must not leave an invisible op behind.
+       */
+      function onOverlayPointerUp(e) {
+        const drag = state.drag; state.drag = null;
+        const item = activeItem();
+        if (!drag || !item) return;
+        try { els.overlayCanvas.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        if (drag.mode === "create") {
+          const op = item.ops[drag.index];
+          let keep = false;
+          if (op) {
+            if (op.type === "line") keep = Math.hypot(op.x2 - op.x1, op.y2 - op.y1) > 0.004;
+            else if (op.type === "draw") keep = op.points.length >= 2;
+            else keep = op.w > 0.003 && op.h > 0.003;
+          }
+          if (!keep) {
+            item.ops.splice(drag.index, 1); unchargeModel(state.undo.pop()); clearRedo();
+            if (state.selectedOp >= item.ops.length) state.selectedOp = -1;
+            updateButtons();
+          } else {
+            state.selectedOp = drag.index; state.textUndoPushed = false;
+            setTool("select"); state.selectedOp = drag.index;
+          }
+          drawOverlay(); syncTextEditor(); updateButtons();
+        } else { updateButtons(); }
+      }
+
+      /**
+       * Text input handler on #textEditor: writes the selected text op (one history snapshot per editing burst).
+       * @returns {void}
+       * EDGE: ignored without a selected text op or while busy.
+       * WHY: the text op mirrors the field live, capped at 2,000 characters.
+       */
+      function onTextEditorInput() {
+        const item = activeItem();
+        const op = item && item.ops[state.selectedOp];
+        if (!op || op.type !== "text" || state.busy) return;
+        if (!state.textUndoPushed) { saveBefore(); state.textUndoPushed = true; }
+        op.text = clampText(els.textEditor.value); drawOverlay();
+      }
+
+      // [SEC:image-load] image/signature picker: type, size and pixel checks, memory reservation, decode and preview bitmap
+      /**
+       * Load an image or signature file picked in #imageInput, check it and make it ready to place.
+       * @param {File} file - chosen image file.
+       * @returns {Promise<void>}
+       * EDGE: wrong type, empty, over 25 MB, over 100 MP or 16,384 px per side, undecodable, cancelled and cleared-mid-load each show a plain message and reserve nothing.
+       * WHY: the JPEG bytes are passed through only when frame and EXIF match the upright bitmap; otherwise the image is rasterised.
+       */
+      // [LIMIT] image file 25 MB, 100 MP and 16,384 px per side; preview bitmap at most 2048 px on the long side or 4 MP
+      async function onImagePicked(file) {
+        if (!file) return;
+        const okType = ["image/png", "image/jpeg", "image/webp"].includes(file.type) || /\.(png|jpe?g|webp)$/i.test(file.name || "");
+        if (!okType) { setStatus(MSG.imageType, "error"); return; }
+        if (file.size > MAX_IMAGE_BYTES) { setStatus(MSG.imageTooBig, "error"); return; }
+        if (file.size === 0) { setStatus(MSG.imageEmpty, "error"); return; }
+        if (typeof createImageBitmap !== "function" || typeof Blob !== "function") { setStatus(MSG.imageBrowser, "error"); return; }
+        // Session token: Clear / New (resetState) bumps it so an in-flight load cannot commit into the cleared editor.
+        const session = state.editSession;
+        const stale = function () { return session !== state.editSession; };
+        const closeBitmap = function (b) { if (b && b.close) { try { b.close(); } catch (e) { /* ignore */ } } };
+        const imageLabel = 'image "' + (file.name || "image") + '"';
+        // 1) Reserve the compressed file bytes BEFORE reading the file, so a read is never unbudgeted.
+        const readErr = reserveMem(imageLabel, file.size);
+        if (readErr) { setStatus(readErr, "error"); return; }
+        let held = file.size; // bytes this load holds in its originating session's ledger
+        // A stale load's bytes were already cleared with its session, so it must never touch the new ledger.
+        const releaseHeld = function () { if (!stale() && held > 0) releaseMem(held); held = 0; };
+        let bytes;
+        try { bytes = new Uint8Array(await file.arrayBuffer()); } catch (err) {
+          if (stale()) { held = 0; return; }
+          releaseHeld();
+          setStatus("Could not read that image.", "error");
+          return;
+        }
+        if (stale()) { held = 0; return; }
+        if (bytes.length > MAX_IMAGE_BYTES) { releaseHeld(); setStatus(MSG.imageTooBig, "error"); return; }
+        if (bytes.length > held) {
+          // The read produced more bytes than reported: grow the same reservation before continuing.
+          const extraErr = reserveMem(imageLabel, bytes.length - held);
+          if (extraErr) { releaseHeld(); setStatus(extraErr, "error"); return; }
+          held = bytes.length;
+        }
+        const sniff = sniffImage(bytes);
+        const extMime = /\.png$/i.test(file.name || "") ? "image/png" : /\.(jpe?g)$/i.test(file.name || "") ? "image/jpeg" : /\.webp$/i.test(file.name || "") ? "image/webp" : "";
+        const mime = file.type || extMime || (sniff && sniff.kind === "jpeg" ? "image/jpeg" : sniff && sniff.kind === "png" ? "image/png" : sniff && sniff.kind === "webp" ? "image/webp" : "application/octet-stream");
+        if (!sniff || (sniff.kind !== "jpeg" && sniff.kind !== "png" && sniff.kind !== "webp")) { releaseHeld(); setStatus("Could not read that image. Choose a PNG, JPG, or WebP file.", "error"); return; }
+        if (sniff.width && sniff.height && (sniff.width * sniff.height > MAX_IMAGE_PIXELS || Math.max(sniff.width, sniff.height) > MAX_IMAGE_SIDE)) {
+          releaseHeld();
+          setStatus("That image is too large to place safely (over 100 megapixels or 16,384 px per side). Choose a smaller image.", "error"); return;
+        }
+        // 2) Expand the same reservation for the native RGBA decode allowance and the worst-case preview before decoding.
+        const nativeEstimate = sniff.width && sniff.height ? sniff.width * sniff.height * 4 : MAX_IMAGE_PIXELS * 4;
+        const growErr = reserveMem(imageLabel, nativeEstimate + PREVIEW_RGBA_MAX);
+        if (growErr) { releaseHeld(); setStatus(growErr, "error"); return; }
+        held += nativeEstimate + PREVIEW_RGBA_MAX;
+        let bitmap = null, preview = null;
+        try {
+          const blob = new Blob([bytes], { type: mime });
+          bitmap = await createImageBitmap(blob, { imageOrientation: "from-image" });
+          if (stale()) { closeBitmap(bitmap); held = 0; return; }
+          if (!bitmap || !bitmap.width || !bitmap.height) throw new Error("empty image");
+          if (bitmap.width * bitmap.height > MAX_IMAGE_PIXELS || Math.max(bitmap.width, bitmap.height) > MAX_IMAGE_SIDE) throw new Error("too large");
+          const long = Math.max(bitmap.width, bitmap.height);
+          const area = bitmap.width * bitmap.height;
+          const ps = Math.min(1, 2048 / long, Math.sqrt(4 * 1024 * 1024 / area));
+          if (ps < 1) {
+            preview = await createImageBitmap(bitmap, { resizeWidth: Math.max(1, Math.round(bitmap.width * ps)), resizeHeight: Math.max(1, Math.round(bitmap.height * ps)), resizeQuality: "high" });
+            if (stale()) { closeBitmap(preview); closeBitmap(bitmap); held = 0; return; }
+          } else preview = bitmap;
+        } catch (err) {
+          const wasStale = stale();
+          closeBitmap(bitmap);
+          if (preview && preview !== bitmap) closeBitmap(preview);
+          if (wasStale) { held = 0; return; }
+          releaseHeld();
+          setStatus("Could not decode that image, or it is too large to place safely. Try a smaller PNG, JPG, or WebP.", "error");
+          return;
+        }
+        const jpg = parseJpegInfo(bytes);
+        // PDF readers ignore EXIF orientation. Pass raw JPEG bytes through only when the decoded
+        // bitmap matches the JPEG frame exactly and EXIF orientation is 1; otherwise rasterise
+        // the upright bitmap so portrait phone photos/signatures never export sideways.
+        const exifOrientation = jpegExifOrientation(bytes);
+        const frameMatches = !!(jpg && bitmap.width === jpg.width && bitmap.height === jpg.height);
+        const kind = jpg && (jpg.components === 1 || jpg.components === 3) && exifOrientation === 1 && frameMatches ? "jpeg" : "raster";
+        // Keep only the asset bytes + final preview RGBA reserved for the session; release the decode scratch.
+        const finalHold = bytes.length + preview.width * preview.height * 4;
+        releaseMem(Math.max(0, held - finalHold));
+        held = finalHold;
+        state.imageCounter += 1;
+        const rec = {
+          id: "img-" + state.imageCounter, name: file.name || "image", bytes: bytes, mime: mime,
+          kind: kind, width: bitmap.width, height: bitmap.height, jpegInfo: jpg, preview: preview, reserved: finalHold
+        };
+        if (preview !== bitmap && bitmap.close) { try { bitmap.close(); } catch (e) { /* ignore */ } }
+        held = 0; // the reservation now belongs to rec.reserved and is released when the session is cleared
+        state.images.set(rec.id, rec);
+        state.pendingImage = rec;
+        els.imageName.textContent = "Image ready: " + rec.name + " — click the page to place it.";
+        setTool("image");
+        setStatus("Image ready. Click on the page to place it; drag to move, corner handle to resize.", "info");
+      }
+
+      // [SEC:export] export pipeline: copy pages, embed images, append overlay streams, write the PDF
+    // [DECISION] the preview is approximate (HCRender, no pdf.js) and Whiteout is a visual cover only; edits are appended to page content, not flattened
+      /**
+       * Embed one placed image as a PDF image XObject (JPEG passthrough or Flate RGB plus soft mask).
+       * @param {object} rec - image record from state.images.
+       * @param {Map} objects - PDF object map.
+       * @param {function} alloc - object number allocator.
+       * @param {object} budget - HCPdf time/memory budget.
+       * @param {object} job - export job token.
+       * @param {function} reserve - decoded-byte reserve callback.
+       * @returns {Promise<object>} HCPdf.PdfRef of the image XObject.
+       * EDGE: non-JPEG or EXIF-rotated images are rasterised; images over 8 MP or 4096 px are downscaled; cancel stops between steps.
+       * WHY: JPEG passthrough avoids recompression; rasterising keeps transparent and rotated images upright.
+       */
+      // [LIMIT] embedded image downscaled to 4096 px per side and 8 MP
+      async function embedImage(rec, objects, alloc, budget, job, reserve) {
+        throwIfCancelled(job);
+        if (rec.kind === "jpeg" && rec.jpegInfo && (rec.jpegInfo.components === 1 || rec.jpegInfo.components === 3)) {
+          const dict = Object.create(null);
+          dict.Type = new HCPdf.PdfName("XObject"); dict.Subtype = new HCPdf.PdfName("Image");
+          dict.Width = rec.jpegInfo.width; dict.Height = rec.jpegInfo.height;
+          dict.ColorSpace = new HCPdf.PdfName(rec.jpegInfo.components === 1 ? "DeviceGray" : "DeviceRGB");
+          dict.BitsPerComponent = 8; dict.Filter = new HCPdf.PdfName("DCTDecode");
+          const num = alloc();
+          objects.set(num, new HCPdf.PdfStream(dict, rec.bytes, num));
+          return new HCPdf.PdfRef(num, 0);
+        }
+        if (typeof createImageBitmap !== "function" || typeof Blob !== "function" || typeof document === "undefined") throw HCPdf.pdfError("unsupported", "This browser cannot embed images.");
+        let bitmap = null;
+        try {
+          bitmap = await createImageBitmap(new Blob([rec.bytes], { type: rec.mime || "application/octet-stream" }), { imageOrientation: "from-image" });
+          throwIfCancelled(job);
+          const sw = bitmap.width, sh = bitmap.height;
+          if (!sw || !sh || sw * sh > MAX_IMAGE_PIXELS) throw HCPdf.pdfError("parse", "An image in this edit is too large to embed.");
+          const scale = Math.min(1, EMBED_MAX_SIDE / Math.max(sw, sh), Math.sqrt(EMBED_MAX_PIXELS / (sw * sh)));
+          const tw = Math.max(1, Math.round(sw * scale)), th = Math.max(1, Math.round(sh * scale));
+          if (tw * th > EMBED_MAX_PIXELS || tw > 16384 || th > 16384) throw HCPdf.pdfError("parse", "An image in this edit is too large to embed.");
+          reserve(tw * th * 4);
+          const tmp = document.createElement("canvas"); tmp.width = tw; tmp.height = th;
+          const ctx = tmp.getContext("2d");
+          ctx.clearRect(0, 0, tw, th); ctx.drawImage(bitmap, 0, 0, tw, th);
+          if (bitmap.close) { try { bitmap.close(); } catch (e) { /* ignore */ } bitmap = null; }
+          const imageData = ctx.getImageData(0, 0, tw, th).data;
+          throwIfCancelled(job);
+          reserve(tw * th * 4);
+          const rgb = new Uint8Array(tw * th * 3);
+          const alpha = new Uint8Array(tw * th);
+          let hasAlpha = false;
+          for (let i = 0, p = 0, q = 0; i < tw * th; i += 1, p += 4, q += 3) {
+            const a = imageData[p + 3];
+            if (a !== 255) hasAlpha = true;
+            rgb[q] = imageData[p]; rgb[q + 1] = imageData[p + 1]; rgb[q + 2] = imageData[p + 2];
+            alpha[i] = a;
+          }
+          if (rgb.length > HCPdf.MAX_DECODED_STREAM || alpha.length > HCPdf.MAX_DECODED_STREAM) throw HCPdf.pdfError("budget", HCPdf.MSG_STREAM_BUDGET);
+          const zRgb = await HCPdf.deflateBytes(rgb, budget);
+          throwIfCancelled(job);
+          let zAlpha = null;
+          if (hasAlpha) { zAlpha = await HCPdf.deflateBytes(alpha, budget); throwIfCancelled(job); }
+          const imageDict = Object.create(null);
+          imageDict.Type = new HCPdf.PdfName("XObject"); imageDict.Subtype = new HCPdf.PdfName("Image");
+          imageDict.Width = tw; imageDict.Height = th; imageDict.ColorSpace = new HCPdf.PdfName("DeviceRGB");
+          imageDict.BitsPerComponent = 8;
+          let rgbRaw = rgb;
+          if (zRgb) { imageDict.Filter = new HCPdf.PdfName("FlateDecode"); rgbRaw = zRgb; }
+          if (hasAlpha) {
+            const aDict = Object.create(null);
+            aDict.Type = new HCPdf.PdfName("XObject"); aDict.Subtype = new HCPdf.PdfName("Image");
+            aDict.Width = tw; aDict.Height = th; aDict.ColorSpace = new HCPdf.PdfName("DeviceGray");
+            aDict.BitsPerComponent = 8;
+            let aRaw = alpha;
+            if (zAlpha) { aDict.Filter = new HCPdf.PdfName("FlateDecode"); aRaw = zAlpha; }
+            if (aRaw.length > HCPdf.MAX_DECODED_STREAM) throw HCPdf.pdfError("budget", HCPdf.MSG_STREAM_BUDGET);
+            const aNum = alloc();
+            objects.set(aNum, new HCPdf.PdfStream(aDict, aRaw, aNum));
+            imageDict.SMask = new HCPdf.PdfRef(aNum, 0);
+          }
+          if (rgbRaw.length > HCPdf.MAX_DECODED_STREAM) throw HCPdf.pdfError("budget", HCPdf.MSG_STREAM_BUDGET);
+          const imNum = alloc();
+          objects.set(imNum, new HCPdf.PdfStream(imageDict, rgbRaw, imNum));
+          return new HCPdf.PdfRef(imNum, 0);
+        } finally {
+          if (bitmap && bitmap.close) { try { bitmap.close(); } catch (e) { /* ignore */ } }
+        }
+      }
+
+      /**
+       * Rewrite every reference in a copied value through a local-to-global object map.
+       * @param {*} v - copied PDF value.
+       * @param {Map} map - local object number to global reference.
+       * @param {number} newNum - global object number of the value being written.
+       * @param {number} [depth] - nesting depth guard.
+       * @returns {*} remapped value; dangling references become null.
+       * EDGE: depth above 128 throws a plain "nested too deeply" error.
+       * WHY: copied pages bring references to their old object numbers, which must point at the new file.
+       */
+      function remapValue(v, map, newNum, depth) {
+        if (depth === undefined) depth = 0;
+        if (depth > 128) throw HCPdf.pdfError("parse", "This PDF has objects nested too deeply to write.");
+        if (v === null || v === undefined) return v;
+        if (v instanceof HCPdf.PdfRef) {
+          const mapped = map.get(v.n);
+          return mapped || null;
+        }
+        if (v instanceof HCPdf.PdfStream) {
+          const dict = remapValue(v.dict, map, newNum, depth + 1);
+          return new HCPdf.PdfStream(dict, v.raw, newNum);
+        }
+        if (Array.isArray(v)) return v.map(function (x) { return remapValue(x, map, newNum, depth + 1); });
+        if (v instanceof HCPdf.PdfName || typeof v === "number" || typeof v === "boolean" || typeof v === "string") return v;
+        if (typeof v === "object") {
+          const d = Object.create(null);
+          for (const k of Object.keys(v)) d[k] = remapValue(v[k], map, newNum, depth + 1);
+          return d;
+        }
+        return null;
+      }
+
+      /**
+       * Copy the kept pages of one source into the global object map in a single batch.
+       * @param {object} srcDoc - HCPdf.PdfDocument source.
+       * @param {number[]} srcIndexes - source page indexes, in output order (duplicates allowed).
+       * @param {Map} objects - global PDF object map.
+       * @param {function} alloc - object number allocator.
+       * @param {object} budget - HCPdf time/memory budget.
+       * @param {{bytes: number, limit: number}} tally - running total of copied stream bytes and the byte limit for this export.
+       * @returns {Promise<{refs: object[], outlines: ?object, acroForm: ?object}>} copied page refs in srcIndexes order plus the kept /Outlines and /AcroForm refs.
+       * EDGE: a missing page entry throws a parse error; copied stream bytes above tally.limit throw a budget error; the budget pause runs between objects.
+       * WHY: one copy per source shares streams between pages (no repeats) and remaps links between kept pages.
+       */
+      async function importCopiedPages(srcDoc, srcIndexes, objects, alloc, budget, tally) {
+        const copied = await HCPdf.copyPages(srcDoc, srcIndexes, { budget: budget });
+        const local = copied.objects;
+        // [S2-2] shared streams are copied once per source; count their bytes and stop at the export limit
+        for (const obj of local.values()) {
+          if (obj instanceof HCPdf.PdfStream && obj.raw) tally.bytes += obj.raw.length;
+        }
+        if (tally.bytes > tally.limit) throw HCPdf.pdfError("budget", "The edited PDF would be larger than " + fmtMB(tally.limit) + ". Extract fewer pages or choose a smaller file.");
+        const pagesDict = local.get(2);
+        const kids = pagesDict && Array.isArray(pagesDict.Kids) ? pagesDict.Kids : [];
+        if (kids.length !== srcIndexes.length) throw HCPdf.pdfError("parse", "This PDF page could not be copied.");
+        const map = new Map();
+        map.set(1, new HCPdf.PdfRef(1, 0));
+        map.set(2, new HCPdf.PdfRef(2, 0));
+        for (const oldNum of local.keys()) {
+          if (oldNum === 1 || oldNum === 2) continue;
+          map.set(oldNum, new HCPdf.PdfRef(alloc(), 0));
+        }
+        const pageRefs = [];
+        for (const k of kids) {
+          const g = k instanceof HCPdf.PdfRef ? map.get(k.n) : null;
+          if (!g) throw HCPdf.pdfError("parse", "This PDF page could not be copied.");
+          pageRefs.push(g);
+        }
+        for (const oldNum of local.keys()) {
+          if (oldNum === 1 || oldNum === 2) continue;
+          const ref = map.get(oldNum);
+          objects.set(ref.n, remapValue(local.get(oldNum), map, ref.n, 0));
+          if (budget && budget.due()) await budget.pause();
+        }
+        // [Q5-4] kept-page bookmarks and form fields copied by copyPages (catalog object 1 refs remapped).
+        const srcCatalog = local.get(1);
+        const extraRef = function (raw) { return raw instanceof HCPdf.PdfRef ? (map.get(raw.n) || null) : null; };
+        return {
+          refs: pageRefs,
+          outlines: srcCatalog ? extraRef(srcCatalog.Outlines) : null,
+          acroForm: srcCatalog ? extraRef(srcCatalog.AcroForm) : null,
+        };
+      }
+
+      /** Resolve reference chains in the export object map. @param {Map} objects - object map. @param {*} v - value or reference. @returns {*} resolved value. EDGE: chains longer than 64 hops stop. WHY: /Contents or /Resources may be indirect references. */
+      function outVal(objects, v) {
+        let d = 0;
+        while (v instanceof HCPdf.PdfRef && d++ < 64) v = objects.get(v.n);
+        return v;
+      }
+      /** Shallow-copy a dictionary into a null-prototype object for the export writer. @param {*} v - dictionary value. @returns {object} copy; non-object input returns an empty dictionary. WHY: null-prototype dictionaries avoid clashes with keys like "constructor". */
+      function copyOutDict(v) {
+        const d = Object.create(null);
+        if (v && typeof v === "object" && !Array.isArray(v) && !(v instanceof HCPdf.PdfStream)) for (const k of Object.keys(v)) d[k] = v[k];
+        return d;
+      }
+      /** Make sure an exported page has its own Resources dictionary with Font, XObject and ExtGState maps. @param {object} pageDict - page dictionary. @param {Map} objects - export object map. @returns {{font: object, xobj: object, ext: object}} the three writable maps. WHY: overlays add fonts, images and transparency states without touching the original page objects. */
+      function ensurePageResources(pageDict, objects) {
+        const old = outVal(objects, pageDict.Resources);
+        const res = copyOutDict(old);
+        const font = copyOutDict(outVal(objects, old && old.Font));
+        const xobj = copyOutDict(outVal(objects, old && old.XObject));
+        const ext = copyOutDict(outVal(objects, old && old.ExtGState));
+        res.Font = font; res.XObject = xobj; res.ExtGState = ext;
+        pageDict.Resources = res;
+        return { font: font, xobj: xobj, ext: ext };
+      }
+
+      /** Save a Blob through a temporary download link. @param {Blob} blob - data to save. @param {string} filename - safe download name. @returns {void} EDGE: the link is removed at once and the object URL is revoked after 2 seconds. WHY: one helper saves edited and extracted PDFs. */
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      }
+
+      /**
+       * Build the bytes of the exported PDF for a list of pages.
+       * @param {object[]} pages - frozen page models to write.
+       * @param {object} job - export job token.
+       * @param {function} progress - progress text callback.
+       * @param {Map} imageSnap - snapshot of placed images.
+       * @param {object[]} sourcesSnap - snapshot of loaded source PDFs.
+       * @param {string} fileNameSnap - source file name for the title.
+       * @returns {Promise<{bytes: Uint8Array, replacedChars: boolean}>} PDF bytes and whether non-WinAnsi characters were replaced.
+       * EDGE: refuses over 200 pages or object/decoded-byte limits; throws cancelled when the job stops.
+       * WHY: the whole PDF is written in memory and checked with the HCPdf writer, no third-party library.
+       */
+      // [LIMIT] 200 pages, HCPdf.MAX_OBJECT_NUMBER objects, HCPdf.MAX_DECODED_TOTAL decoded bytes
+      // [PERF] entire output PDF held in memory once; pages are copied once per source with budget pauses; output and writer scratch are each capped at half of the remaining session allowance
+      async function buildOutputBytes(pages, job, progress, imageSnap, sourcesSnap, fileNameSnap) {
+        const check = validateModel({ pages: pages });
+        if (!check.ok) throw Object.assign(new Error(check.error), { userMessage: true });
+        const objects = new Map();
+        const catalog = Object.create(null); catalog.Type = new HCPdf.PdfName("Catalog"); catalog.Pages = new HCPdf.PdfRef(2, 0);
+        const pagesDict = Object.create(null); pagesDict.Type = new HCPdf.PdfName("Pages"); pagesDict.Kids = []; pagesDict.Count = 0;
+        objects.set(1, catalog); objects.set(2, pagesDict);
+        let nextNum = 3;
+        const alloc = function () {
+          if (nextNum > HCPdf.MAX_OBJECT_NUMBER) throw HCPdf.pdfError("budget", "This PDF has too many objects to write.");
+          return nextNum++;
+        };
+        const budget = HCPdf.makeBudget({ isCancelled: function () { return job.cancelled; } });
+        let decodedReserved = 0;
+        const reserve = function (n) {
+          const size = Number(n);
+          if (!Number.isFinite(size) || size < 0 || decodedReserved + size > HCPdf.MAX_DECODED_TOTAL) throw HCPdf.pdfError("budget", HCPdf.MSG_DOC_BUDGET);
+          decodedReserved += size;
+        };
+
+        // Standard Type1 fonts (WinAnsi) created once and shared by every page resource.
+        const fontRefs = {};
+        for (const key of Object.keys(FONT_PDF)) {
+          const f = Object.create(null);
+          f.Type = new HCPdf.PdfName("Font"); f.Subtype = new HCPdf.PdfName("Type1");
+          f.BaseFont = new HCPdf.PdfName(FONT_PDF[key]); f.Encoding = new HCPdf.PdfName("WinAnsiEncoding");
+          const n = alloc(); objects.set(n, f); fontRefs[FONT_RES[key]] = new HCPdf.PdfRef(n, 0);
+        }
+
+        // Pre-scan ops for images and transparent opacity keys.
+        const imageNames = new Map();
+        const alphaNames = new Map();
+        let imageCounter = 0;
+        for (const p of pages) {
+          for (const op of (Array.isArray(p.ops) ? p.ops : [])) {
+            if (!op || !op.type) continue;
+            if (op.type === "image" && !imageNames.has(op.imageId)) imageNames.set(op.imageId, "HCIm" + (++imageCounter));
+            const pct = opOpacityPercent(op);
+            if (pct < 100 && !alphaNames.has(pct)) alphaNames.set(pct, "HCG" + pct);
+          }
+        }
+        const imageRefs = new Map();
+        let imgDone = 0;
+        for (const [id, resName] of imageNames) {
+          const rec = imageSnap.get(id);
+          if (!rec) { imageNames.delete(id); continue; }
+          progress("Embedding image " + (++imgDone) + " of " + imageNames.size + "…");
+          imageRefs.set(resName, await embedImage(rec, objects, alloc, budget, job, reserve));
+          throwIfCancelled(job);
+          if (budget.due()) await budget.pause();
+        }
+        const alphaRefs = new Map();
+        for (const [pct, resName] of alphaNames) {
+          const d = Object.create(null); d.Type = new HCPdf.PdfName("ExtGState");
+          d.ca = pct / 100; d.CA = pct / 100; d.BM = new HCPdf.PdfName("Normal");
+          const n = alloc(); objects.set(n, d); alphaRefs.set(resName, new HCPdf.PdfRef(n, 0));
+        }
+
+        // Two tiny shared streams wrap every original page /Contents list in q ... Q, so an
+        // unbalanced CTM or graphics state left by the original content (e.g. Chrome-printed
+        // invoices) is reset before the appended overlay stream runs. Allocated once per export.
+        let wrapQRef = null, wrapQEndRef = null;
+        const ensureWrapStreams = function () {
+          if (wrapQRef) return;
+          const qNum = alloc();
+          objects.set(qNum, new HCPdf.PdfStream(Object.create(null), HCPdf.latin1ToBytes("q\n"), qNum));
+          wrapQRef = new HCPdf.PdfRef(qNum, 0);
+          const eNum = alloc();
+          objects.set(eNum, new HCPdf.PdfStream(Object.create(null), HCPdf.latin1ToBytes("\nQ\n"), eNum));
+          wrapQEndRef = new HCPdf.PdfRef(eNum, 0);
+        };
+
+        const replacedAny = { value: false };
+        // [S2-2] the output and the writer scratch (capped to the same size) must both fit in what is left of the session allowance
+        const outLimit = Math.min(OUTPUT_MAX_BYTES, Math.floor((sessionRemaining() - 65536) / 2));
+        if (!(outLimit >= 1048576)) throw Object.assign(new Error("Not enough safe memory left to build the PDF: only " + fmtMB(sessionRemaining()) + " of the " + fmtMB(SESSION_BUDGET) + " session allowance remains. Clear the editor or extract fewer pages."), { userMessage: true });
+        const copyTally = { bytes: 0, limit: outLimit }; // running total of page-copy stream bytes
+        // Copy the kept pages once per source, so shared streams are not repeated and links between kept pages are remapped.
+        const copiedRefs = new Map(); // page position -> copied PdfRef
+        const copiedOutlines = []; // kept /Outlines roots, one per source
+        const copiedForms = []; // kept /AcroForm dictionaries, one per source
+        for (let si = 0; si < sourcesSnap.length; si += 1) {
+          const positions = [];
+          for (let pi = 0; pi < pages.length; pi += 1) if (!pages[pi].blank && pages[pi].source === si) positions.push(pi);
+          if (!positions.length) continue;
+          throwIfCancelled(job);
+          const src = sourcesSnap[si];
+          if (!src) throw HCPdf.pdfError("parse", "Missing source PDF for page " + (positions[0] + 1) + ".");
+          progress("Copying pages from source " + (si + 1) + "…");
+          src.cancel.value = false;
+          const copied = await importCopiedPages(src.doc, positions.map(function (p) { return pages[p].sourceIndex; }), objects, alloc, budget, copyTally);
+          for (let k = 0; k < positions.length; k += 1) copiedRefs.set(positions[k], copied.refs[k]);
+          if (copied.outlines) copiedOutlines.push(copied.outlines);
+          if (copied.acroForm) copiedForms.push(copied.acroForm);
+        }
+        for (let pi = 0; pi < pages.length; pi += 1) {
+          throwIfCancelled(job);
+          const item = pages[pi];
+          progress("Writing page " + (pi + 1) + " of " + pages.length + "…");
+          let pageRef, pageDict;
+          if (item.blank) {
+            const num = alloc();
+            pageDict = Object.create(null); pageDict.Type = new HCPdf.PdfName("Page"); pageDict.Parent = new HCPdf.PdfRef(2, 0);
+            pageDict.MediaBox = [0, 0, item.w || DEFAULT_PAGE.w, item.h || DEFAULT_PAGE.h]; pageDict.Resources = Object.create(null);
+            pageRef = new HCPdf.PdfRef(num, 0); objects.set(num, pageDict);
+          } else {
+            pageRef = copiedRefs.get(pi);
+            if (!pageRef) throw HCPdf.pdfError("parse", "Missing source PDF for page " + (pi + 1) + ".");
+            pageDict = objects.get(pageRef.n);
+          }
+          pageDict.Rotate = normalizeRotation(item.rotation);
+          pagesDict.Kids.push(pageRef);
+
+          const ops = Array.isArray(item.ops) ? item.ops : [];
+          if (ops.length) {
+            const built = buildOverlayStream(ops, item, imageNames, alphaNames);
+            if (built.replacedChars) replacedAny.value = true;
+            const resources = ensurePageResources(pageDict, objects);
+            for (const key of Object.keys(fontRefs)) resources.font[key] = fontRefs[key];
+            for (const id of built.imagesUsed) {
+              const resName = imageNames.get(id);
+              if (resName && imageRefs.has(resName)) resources.xobj[resName] = imageRefs.get(resName);
+            }
+            for (const pct of built.alphasUsed) {
+              const resName = alphaNames.get(pct);
+              if (resName && alphaRefs.has(resName)) resources.ext[resName] = alphaRefs.get(resName);
+            }
+            const streamNum = alloc();
+            const streamDict = Object.create(null);
+            const streamBytes = HCPdf.latin1ToBytes(built.stream);
+            const stream = new HCPdf.PdfStream(streamDict, streamBytes, streamNum);
+            objects.set(streamNum, stream);
+            // Append the new content stream after every original /Contents stream.
+            const existingRaw = pageDict.Contents;
+            let list = [];
+            if (existingRaw !== undefined && existingRaw !== null) {
+              const existingResolved = outVal(objects, existingRaw);
+              if (Array.isArray(existingResolved)) list = existingResolved.slice();
+              else if (existingResolved !== null && existingResolved !== undefined) {
+                if (existingRaw instanceof HCPdf.PdfRef) list = [existingRaw];
+                else if (existingRaw instanceof HCPdf.PdfStream) {
+                  const copyNum = alloc(); objects.set(copyNum, new HCPdf.PdfStream(copyOutDict(existingRaw.dict), existingRaw.raw, copyNum)); list = [new HCPdf.PdfRef(copyNum, 0)];
+                }
+              }
+            }
+            // Wrap existing original streams in q / Q, then append the overlay stream.
+            if (list.length > 0) { ensureWrapStreams(); list = [wrapQRef].concat(list, [wrapQEndRef]); }
+            list.push(new HCPdf.PdfRef(streamNum, 0));
+            pageDict.Contents = list;
+          }
+          if (budget.due()) await budget.pause();
+        }
+        pagesDict.Count = pagesDict.Kids.length;
+        catalog.Type = new HCPdf.PdfName("Catalog"); catalog.Pages = new HCPdf.PdfRef(2, 0);
+        // [Q5-4] Carry kept-page bookmarks and form fields into the output catalog.
+        if (copiedOutlines.length === 1) {
+          catalog.Outlines = copiedOutlines[0];
+        } else if (copiedOutlines.length > 1) {
+          // Chain the source outline trees under the first root (one /Outlines dictionary per PDF).
+          const rootOutRef = copiedOutlines[0];
+          const rootOut = outVal(objects, rootOutRef);
+          if (rootOut && rootOut.First) {
+            for (let i = 1; i < copiedOutlines.length; i += 1) {
+              const od = outVal(objects, copiedOutlines[i]);
+              if (!od || !od.First || !od.Last) continue;
+              const prevLast = outVal(objects, rootOut.Last);
+              const nextFirst = outVal(objects, od.First);
+              if (prevLast) prevLast.Next = od.First;
+              if (nextFirst) nextFirst.Prev = rootOut.Last;
+              // [Q5-4] spliced siblings point at the kept outline root; the source outline root is dropped.
+              let sibRef = od.First, sibGuard = 0;
+              while (sibRef instanceof HCPdf.PdfRef && sibGuard++ < 5000) {
+                const sib = outVal(objects, sibRef);
+                if (!sib) break;
+                sib.Parent = rootOutRef;
+                sibRef = sib.Next;
+              }
+              rootOut.Last = od.Last;
+              rootOut.Count = (Number(rootOut.Count) || 0) + (Number(od.Count) || 0);
+              if (copiedOutlines[i] instanceof HCPdf.PdfRef) objects.delete(copiedOutlines[i].n);
+            }
+            catalog.Outlines = rootOutRef;
+          }
+        }
+        if (copiedForms.length === 1) {
+          catalog.AcroForm = copiedForms[0];
+        } else if (copiedForms.length > 1) {
+          const fields = [];
+          for (const formRef of copiedForms) {
+            const fd = outVal(objects, formRef);
+            if (fd && Array.isArray(fd.Fields)) for (const fr of fd.Fields) fields.push(fr);
+          }
+          if (fields.length) {
+            const formNum = alloc();
+            const form = Object.create(null);
+            form.Fields = fields;
+            form.NeedAppearances = true;
+            objects.set(formNum, form);
+            catalog.AcroForm = new HCPdf.PdfRef(formNum, 0);
+          }
+        }
+
+        const titleRaw = String(fileNameSnap || "").replace(/\.pdf$/i, "").replace(/[\u0000-\u001f\u007f]/g, " ").trim() || "document";
+        const infoNum = alloc();
+        const info = Object.create(null);
+        info.Title = pdfUnicodeString(titleRaw.slice(0, 240));
+        info.Creator = "PDF Editor";
+        info.Producer = "HCPdf";
+        objects.set(infoNum, info);
+        progress("Compressing PDF…");
+        const bytes = await HCPdf.writePdf(objects, { root: new HCPdf.PdfRef(1, 0), info: new HCPdf.PdfRef(infoNum, 0), objectStreams: true, compressStreams: true, budget: budget, maxBytes: outLimit, maxScratchBytes: outLimit, maxBytesMessage: "The edited PDF would be larger than " + fmtMB(outLimit) + ". Extract fewer pages or choose a smaller file." });
+        throwIfCancelled(job);
+        return { bytes: bytes, replacedChars: replacedAny.value };
+      }
+
+      /**
+       * Run one export (edited PDF or extracted pages) and save the result.
+       * @param {object[]} pickedPages - page models to write.
+       * @param {string} outName - download name.
+       * @param {boolean} isExtract - true for "extract selected pages".
+       * @returns {Promise<void>}
+       * EDGE: failures keep the edit and show a plain message; Cancel stops the export; replaced characters add a warning.
+       * WHY: edited and extracted exports share one job, status and error path.
+       */
+      async function runExport(pickedPages, outName, isExtract) {
+        if (!state.model || state.busy) return;
+        const check = validateModel({ pages: pickedPages });
+        if (!check.ok) { setStatus(check.error, "error"); return; }
+        const frozenPages = cloneModel(pickedPages);
+        const frozenName = outName;
+        const fileNameSnap = state.fileName;
+        const imageSnap = new Map(state.images);
+        const sourcesSnap = state.sources.slice();
+        const job = beginJob("export", isExtract ? "Preparing selected pages…" : "Preparing edited PDF…");
+        setStatus(isExtract ? ("Extracting " + frozenPages.length + " page(s) to a new PDF…") : "Building the edited PDF…", "info");
+        try {
+          const result = await buildOutputBytes(frozenPages, job, function (msg) { if (!job.cancelled) setProgress(msg); }, imageSnap, sourcesSnap, fileNameSnap);
+          if (job.cancelled || state.job !== job) throw HCPdf.pdfError("cancelled", "Canceled.");
+          downloadBlob(new Blob([result.bytes], { type: EXPORT_MIME }), frozenName);
+          if (isExtract) setStatus("Downloaded " + frozenName + " with " + frozenPages.length + " selected page(s).", "ok");
+          else setStatus("Downloaded " + frozenName + ". Your edits are saved into the new PDF; your original file was not changed." + (result.replacedChars ? ' Some characters outside the standard font character set were replaced with "?".' : ""), result.replacedChars ? "warn" : "ok");
+        } catch (err) {
+          if (err && err.code === "cancelled" || (job.cancelled)) setStatus(isExtract ? "Extraction canceled." : "Export canceled.", "info");
+          else if (err && err.userMessage) setStatus(err.message, "error");
+          else setStatus(friendlyError(err, isExtract ? "Could not extract the selected pages. Your edit is still here; try again." : "Could not export the PDF. Your edit is still here; try again."), "error");
+        } finally {
+          endJob(job);
+          updateButtons();
+        }
+      }
+
+      /** Download edited PDF handler (#exportBtn click). @returns {void} EDGE: ignored while busy or rendering; shows the model error in #status. WHY: main action of the page. */
+      function exportEdited() {
+        if (!state.model || state.busy || state.rendering) return;
+        const check = validateModel(state.model);
+        if (!check.ok) { setStatus(check.error, "error"); return; }
+        runExport(state.model.pages, pdfExportName(state.fileName), false);
+      }
+      /** Extract ticked pages handler (#extractBtn click). @returns {void} EDGE: warns in #status when no page is ticked. WHY: lets users save a subset as a new PDF. */
+      function exportSelected() {
+        if (!state.model || state.busy || state.rendering) return;
+        const picked = state.model.pages.filter(function (p) { return state.extractSel.has(p.id); });
+        if (!picked.length) { setStatus(MSG.extractNone, "warn"); return; }
+        runExport(picked, extractExportName(state.fileName), true);
+      }
+
+      /** True when the open PDF has unsaved edits or page changes. @returns {boolean} dirty state. EDGE: no model is never dirty. WHY: Clear / New asks before throwing work away. */
+      function isDirty() {
+        if (!state.model) return false;
+        if (state.undo.length) return true;
+        return state.model.pages.some(function (p) {
+          const src = state.sources[p.source];
+          const s = src && src.sizes ? src.sizes[p.sourceIndex] : null;
+          return p.ops.length || p.rotation !== (s && s.rotation !== undefined ? s.rotation : 0);
+        });
+      }
+      /** Clear / New handler (#resetBtn click). @returns {void} EDGE: during a job it cancels at once; with edits it asks for confirmation first. WHY: one click returns to the drop zone without silent data loss. */
+      function resetWithConfirm() {
+        if (state.busy || state.rendering) {
+          resetState();
+          setStatus("Canceled. Workspace cleared.", "info");
+          setTool("select");
+          return;
+        }
+        if (state.model && isDirty()) {
+          if (!window.confirm("Discard this PDF and all edits made in this browser? Your original file is not changed.")) return;
+        }
+        resetState();
+        setTool("select");
+      }
+
+      // [SEC:theme] light/dark theme: follows the system setting until the user toggles; memory only
+      /**
+       * Pick the current theme: the user's choice for this visit, else the system setting.
+       * @returns {"light"|"dark"} theme name.
+       * EDGE: browsers without matchMedia start light.
+       * WHY: the theme stays in memory only, so nothing is stored on the device.
+       */
+      function effectiveTheme() {
+        if (themeChoice) return themeChoice;
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      /**
+       * Apply a theme and sync the toggle label (the label names the theme you would switch to).
+       * @param {"light"|"dark"} theme - theme to apply.
+       * @returns {void}
+       * EDGE: values other than "dark" are shown as light.
+       * WHY: one function sets the attribute and label so they never disagree.
+       */
+      function applyTheme(theme) {
+        const t = theme === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+        els.themeLabel.textContent = t === "dark" ? "Light" : "Dark";
+        els.themeBtn.setAttribute("aria-label", "Switch to " + (t === "dark" ? "light" : "dark") + " theme");
+      }
+
+      // [SEC:web-only] a saved copy (file://) has no All tools page and nothing to download
+      /**
+       * Hide web-only links on a saved local copy and drop brand/category hrefs.
+       * @returns {void}
+       * EDGE: only runs when the page is opened from file://.
+       * WHY: a downloaded single file has no homepage or sibling tools.
+       */
+      function applyWebOnly() {
+        if (location.protocol !== "file:") return;
+        for (const el of document.querySelectorAll("[data-web-only]")) el.hidden = true;
+        for (const a of document.querySelectorAll(".brand, .band a")) a.removeAttribute("href");
+      }
+
+      // [SEC:wiring] event listeners; each listener names its element, the function it calls and the failure display
+      buildColorSwatches();
+      applyTheme(effectiveTheme());
+      applyWebOnly();
+      /** Event handler for #themeBtn click -> flips light/dark for this visit and updates the label. @returns {void} EDGE: nothing is saved across reloads. WHY: lets users override the system theme without storage. */
+      els.themeBtn.addEventListener("click", function () {
+        themeChoice = effectiveTheme() === "dark" ? "light" : "dark";
+        applyTheme(themeChoice);
+      });
+      if (window.matchMedia) {
+        try {
+          const mq = window.matchMedia("(prefers-color-scheme: dark)");
+          if (mq.addEventListener) mq.addEventListener("change", function () { if (!themeChoice) applyTheme(effectiveTheme()); });
+        } catch (e) { /* ignore */ }
+      }
+
+      /** Event handler for #chooseBtn click -> opens the #fileInput picker. @returns {void} WHY: the file input stays hidden for styling. */
+      els.chooseBtn.addEventListener("click", function () { els.fileInput.click(); });
+      /** Event handler for #fileInput change -> openFile(file); failures show in #status. @param {Event} e - change event. @returns {void} EDGE: empty picker value is ignored; field is reset so the same file can be picked again. */
+      els.fileInput.addEventListener("change", function (e) {
+        const f = e.target.files && e.target.files[0]; e.target.value = "";
+        if (f) openFile(f);
+      });
+      for (const ev of ["dragenter", "dragover"]) {
+        els.dropZone.addEventListener(ev, function (e) { e.preventDefault(); els.dropZone.classList.add("dragover"); });
+      }
+      els.dropZone.addEventListener("dragleave", function () { els.dropZone.classList.remove("dragover"); });
+      /** Event handler for #dropZone drop -> openFile(file); failures show in #status. @param {DragEvent} e - drop event. @returns {void} EDGE: drops without a file are ignored. WHY: drag and drop opens a PDF like the button. */
+      els.dropZone.addEventListener("drop", function (e) {
+        e.preventDefault(); els.dropZone.classList.remove("dragover");
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) openFile(f);
+      });
+      window.addEventListener("dragover", function (e) { if (e.dataTransfer && e.dataTransfer.types && Array.from(e.dataTransfer.types).includes("Files")) e.preventDefault(); });
+      window.addEventListener("drop", function (e) { if (e.dataTransfer && e.dataTransfer.types && Array.from(e.dataTransfer.types).includes("Files")) e.preventDefault(); });
+
+      for (const b of els.toolButtons.querySelectorAll("[data-tool]")) b.addEventListener("click", function () { if (!state.busy) setTool(b.dataset.tool); });
+      els.strokeInput.addEventListener("input", function () { state.stroke = clampStrokeWidth(els.strokeInput.value); applyOptionToSelected("stroke", state.stroke); });
+      els.strokeInput.addEventListener("change", function () { els.strokeInput.value = state.stroke; });
+      els.opacityInput.addEventListener("input", function () { state.opacity = clampOpacity(els.opacityInput.value); applyOptionToSelected("opacity", state.opacity); });
+      els.opacityInput.addEventListener("change", function () { els.opacityInput.value = state.opacity; });
+      els.fontSizeInput.addEventListener("input", function () { state.fontSize = clampFontSize(els.fontSizeInput.value); applyOptionToSelected("fontSize", state.fontSize); });
+      els.fontSizeInput.addEventListener("change", function () { els.fontSizeInput.value = state.fontSize; });
+      els.fontSelect.addEventListener("change", function () { state.font = FONTS[els.fontSelect.value] ? els.fontSelect.value : "Helvetica"; applyOptionToSelected("font", state.font); });
+      els.zoomSelect.addEventListener("change", function () { state.zoom = clampZoomPercent(els.zoomSelect.value); state.selectedOp = -1; renderStage(); });
+
+      els.overlayCanvas.addEventListener("pointerdown", onOverlayPointerDown);
+      els.overlayCanvas.addEventListener("pointermove", onOverlayPointerMove);
+      els.overlayCanvas.addEventListener("pointerup", onOverlayPointerUp);
+      els.overlayCanvas.addEventListener("pointercancel", onOverlayPointerUp);
+      els.textEditor.addEventListener("input", onTextEditorInput);
+      els.textEditor.addEventListener("blur", function () { state.textUndoPushed = false; });
+
+      els.undoBtn.addEventListener("click", undo);
+      els.redoBtn.addEventListener("click", redo);
+      els.resetBtn.addEventListener("click", resetWithConfirm);
+      els.insertBlankBtn.addEventListener("click", insertBlankPage);
+      els.mergeBtn.addEventListener("click", function () { els.mergeInput.click(); });
+      els.mergeInput.addEventListener("change", function (e) { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) appendPdfFile(f); });
+      els.exportBtn.addEventListener("click", exportEdited);
+      els.extractBtn.addEventListener("click", exportSelected);
+      els.imageBtn.addEventListener("click", function () { els.imageInput.click(); });
+      els.imageInput.addEventListener("change", function (e) { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) onImagePicked(f); });
+      els.cancelBtn.addEventListener("click", function () {
+        if (!state.busy && !state.rendering) return;
+        cancelActiveJob();
+        if (state.renderJob) state.renderJob.cancelled = true;
+        setStatus("Canceling…", "info");
+        setProgress("Canceling…");
+        updateButtons();
+      });
+
+      /** Event handler for document keydown -> undo/redo (Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y), Delete removes the selected op, Esc deselects. @param {KeyboardEvent} e - key event. @returns {void} EDGE: shortcuts are skipped while typing in a field; actions are no-ops without a selection or while busy. WHY: keyboard editing without touching the toolbar. */
+      document.addEventListener("keydown", function (e) {
+        const tag = (e.target && e.target.tagName) || "";
+        const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable);
+        if ((e.ctrlKey || e.metaKey) && !typing && e.key.toLowerCase() === "z") {
+          e.preventDefault(); if (e.shiftKey) redo(); else undo(); return;
+        }
+        if ((e.ctrlKey || e.metaKey) && !typing && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); return; }
+        if (!typing && !state.busy && (e.key === "Delete" || e.key === "Backspace")) {
+          const item = activeItem();
+          if (item && state.selectedOp >= 0 && item.ops[state.selectedOp]) {
+            e.preventDefault(); saveBefore(); item.ops.splice(state.selectedOp, 1); state.selectedOp = -1;
+            drawOverlay(); syncTextEditor(); updateButtons();
+          }
+        }
+        if (e.key === "Escape") { state.selectedOp = -1; drawOverlay(); syncTextEditor(); }
+      });
+
+      // [SEC:test-hook] read-only state and pure helpers for headless checks; no write path
+      // Optional test hook kept tiny: exposes checked state read-only for headless checks.
+      window.__pdfEditorTest = {
+        getState: function () {
+          const page = state.model && state.model.pages[state.activePage];
+          return {
+            busy: state.busy, rendering: state.rendering, fileName: state.fileName,
+            pageCount: state.model ? state.model.pages.length : 0, activePage: state.activePage,
+            selectedOp: state.selectedOp, undo: state.undo.length, redo: state.redo.length,
+            ops: page ? page.ops.length : 0, activeOps: page ? JSON.parse(JSON.stringify(page.ops)) : [],
+            images: state.images.size, extracted: state.extractSel.size,
+            memUsed: state.memUsed, sessionBudget: SESSION_BUDGET, sessionRemaining: sessionRemaining(),
+            rotation: page ? page.rotation : 0,
+            pages: state.model ? state.model.pages.map(function (p) { return { source: p.source, sourceIndex: p.sourceIndex, blank: !!p.blank, rotation: p.rotation, ops: p.ops.length }; }) : []
+          };
+        },
+        helpers: { buildOverlayStream: buildOverlayStream, overlayStreamMatrix: overlayStreamMatrix, jpegExifOrientation: jpegExifOrientation, canOpenPdf: canOpenPdf, maxPdfBytes: MAX_PDF_BYTES, encodeWinAnsi: encodeWinAnsi, parseJpegInfo: parseJpegInfo, sniffImage: sniffImage, pdfExportName: pdfExportName, extractExportName: extractExportName, encodeWinAnsiChanged: function (s) { return encodeWinAnsi(s).changed; } }
+      };
+
+      setTool("select");
+      resetState({ keepStatus: false });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

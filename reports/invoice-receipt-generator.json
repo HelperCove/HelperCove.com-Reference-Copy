@@ -1,0 +1,114 @@
+{
+  "slug": "invoice-receipt-generator",
+  "name": "Invoice & Receipt Generator",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-26",
+      "report": "reports/review/invoice-receipt-generator-build.md",
+      "verdict": "DRAFT"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-26",
+      "report": "reports/review/invoice-receipt-generator-lead.md",
+      "verdict": "CLEAN"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-26",
+      "report": "reports/review/invoice-receipt-generator-security.md",
+      "verdict": "FAIL 2"
+    },
+    "qa": {
+      "model": "Antigravity (Gemini)",
+      "date": "2026-12-26",
+      "report": "reports/review/invoice-receipt-generator-qa.md",
+      "verdict": "CLEAN"
+    },
+    "pr_reviewer": {
+      "model": "GitHub Copilot (skipped by owner)",
+      "date": "2026-12-27",
+      "report": "reports/review/batch-13-pr.md",
+      "verdict": "n/a"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-27",
+      "report": "audit/invoice-receipt-generator/AUDIT.md",
+      "verdict": "PASS"
+    }
+  },
+  "findings": {
+    "total": 2,
+    "fixed": 2,
+    "accepted": 0,
+    "fix_rounds": 2
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "8d7885eb8dc5f371bb3cf081a567e97ffd936a7da5e08baca0606955d06a3552",
+  "final_signoff": "PASS",
+  "batch": "batch-13",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 2",
+    "3_lead_fix": "OK (FIXED 2)",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "OK FIXED 1 (round 2, S2-1)",
+    "7_recheck": "CLEAN (round 2; round 1 FAIL 1 reopened S2-1)",
+    "8_pr": "n/a (owner skip: Copilot review not available for this account; PR #8 open, CI passed)",
+    "9_final": "PASS",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:parse-numbers] parseAmountToCents",
+      "change": "Cents now come from decimal-shifted text (Number(num.toFixed(6)+\"e2\")), so 1.005 -> 101 cents",
+      "verified_by": "Code read; arithmetic reasoned (1.005 -> \"1.005000e2\" = 100.5 -> 101). Not run in a browser",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:logo-ui] onLogoImageLoad; [SEC:constants]",
+      "change": "Added LOGO_MAX_SOURCE_PIXELS (25M) check before canvas, LOGO_MAX_HEIGHT (300) cap, MSG.logoPixels, and try/catch around draw and toDataURL",
+      "verified_by": "Code read; not run in a browser",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:parse-numbers] parseAmountToCents",
+      "change": "Confirmed fix in headless Chromium: 1.005 -> $1.01, 1.015 -> $1.02",
+      "verified_by": "Antigravity (Gemini) browser QA",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "4",
+      "step": 5,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:logo-ui] onLogoImageLoad; [SEC:constants]",
+      "change": "Confirmed fix in headless Chromium: 10x1000 PNG scaled to 3x300; 25M pixel guard and try/catch verified",
+      "verified_by": "Antigravity (Gemini) browser QA",
+      "round": 1,
+      "status": "Fixed"
+    }
+  ]
+}

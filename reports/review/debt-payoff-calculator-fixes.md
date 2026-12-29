@@ -1,0 +1,6 @@
+# Fixes — debt-payoff-calculator (batch-11 Step 3 FIXER / DEPENDENT_REVIEW, Claude Sonnet, 2026-12-26)
+
+No source edits. `src/debt-payoff-calculator.html` unchanged.
+
+- S2-1 (Med): Accepted as a scope defect in the build report, not a page defect. The tag table lists tags only; the page has 30 `[SEC:]` anchors. Builder report left untouched. Complete anchor start lines for the Step 7 recheck (each block runs to the next anchor): constants 320, messages 350, format 441, format-money 468, format-apr 488, parse-number 535, validate 556, warnings 619, priority 645, amortize 667, baseline 765, compare 809, compute 865, summary-text 907, dom-refs 983, status-line 1034, build-row 1069, build-block 1117, read-form 1192, render-errors 1221, render-result 1254, update 1390, copy 1406, download 1445, add-remove 1472, reset 1505, events-form 1525, init 1569, theme 1599, web-only 1648. Checked in this step: copy, download, events-form, init (all text-only, local Blob, fixed name, Escape ignored inside fields). Formatting, baseline and render blocks still unread by Step 3; recheck by Step 7 or QA.
+- L3-1 (Low): Accepted. Revoking the Blob URL in `setTimeout(0)` after `click()` works in the builder's headless run; a longer delay is polish only.

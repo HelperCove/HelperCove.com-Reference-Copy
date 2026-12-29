@@ -1,0 +1,1995 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Board Foot Calculator
+Tool Slug:        board-foot-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Board feet = thickness (in) x width (in) x length (ft) / 12
+                  (1 board foot = 144 cubic inches); billing thickness follows
+                  the supplier's tally rules (ported from the live v1 tool).
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Step 1 builder)  2026-12-27  reports/review/board-foot-calculator-build.md
+  Lead:      pending  2026-12-27  pending
+  Security:  pending  2026-12-27  pending
+  QA:        pending  2026-12-27  pending
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Board Foot Calculator - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+    :root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+    @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+    :root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+    :root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+    .hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+    .hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+    .hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+    .hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+    .hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+    .hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+    .hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+    *,*::before,*::after{box-sizing:border-box}
+    [hidden]{display:none!important}
+    html{-webkit-text-size-adjust:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+    a{color:var(--link);text-underline-offset:.18em}
+    h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+    h1{font-weight:900;letter-spacing:-.02em}
+    h2{font-weight:800}
+    button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+    input,select,textarea{padding:.45rem .7rem;width:100%}
+    input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+    input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+    input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+    button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+    button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+    .pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+    .btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+    .actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+    .hue-money .actions .btn-main{border-color:var(--line)}
+    .actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+    button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+    :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+    .skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+    .skip:focus{top:8px}
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    .wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+    .head{border-bottom:2px solid var(--line)}
+    .head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+    .brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+    .head nav a{color:inherit;font-weight:600}
+    @media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+    .band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+    .band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+    .band p{margin:0;font-size:1.1rem}
+    .band a{color:inherit;font-weight:700}
+    .band :focus-visible{outline-color:var(--on-hue)}
+    .controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+    .stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+    @media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+    .fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .fields>*{min-width:0}
+    .fields .full{grid-column:1/-1}
+    label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chips button{min-width:56px;padding-inline:.6rem}
+    button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+    .note{color:var(--muted);font-size:.92rem}
+    .status.ok{color:var(--ok)}
+    .status.err{color:var(--err);font-weight:700}
+    .warn{color:var(--warn);font-weight:700}
+    .keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+    .keep p{margin:0}
+    .keep h2{margin:0;font-size:1.2rem}
+    .get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+    .inspect{font-size:.85rem}
+    .prose{max-width:68ch;margin-top:32px}
+    .prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+    th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+    details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+    summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+    details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+    .foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .board-row{border:2px solid var(--line);border-radius:var(--r);padding:12px;margin-top:12px}
+    .row-head{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+    .row-head .field{flex:1 1 180px;min-width:0}
+    .row-head .btn-remove{min-height:44px}
+    .row-fields{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+    @media(min-width:560px){.row-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    .row-fields .field{min-width:0}
+    .field-hint{display:block;color:var(--muted);font-size:.85rem;min-height:1.2em}
+    .field-error{display:block;color:var(--err);font-weight:700;font-size:.85rem;min-height:1.2em}
+    .is-invalid{border-color:var(--err)}
+    .presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+    .presets .lab{display:inline;margin:0;font-size:.9rem}
+    .presets button{min-width:56px;padding:.35rem .7rem;font-size:.9rem}
+    .row-messages p{margin:.35rem 0 0;font-size:.92rem}
+    .row-message--warn{color:var(--warn);font-weight:700}
+    .row-message--invalid,.row-message--incomplete{color:var(--err);font-weight:700}
+    .row-message--info{color:var(--muted)}
+    .rows-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:16px}
+    .rows-head h2{margin:0;font-size:1.2rem}
+    .rows-tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    .rows-empty,.breakdown-empty{color:var(--muted)}
+    .sample-banner{border:2px dashed var(--line);border-radius:var(--r);padding:10px 12px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+    .sample-banner p{margin:0}
+    .settings{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    @media(max-width:480px){.settings{grid-template-columns:minmax(0,1fr)}}
+    .settings .field{min-width:0}
+    .money-line{display:flex;gap:8px;align-items:center}
+    .money-line select{flex:0 0 96px;width:auto}
+    .summary-stats{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+    @media(max-width:480px){.summary-stats{grid-template-columns:minmax(0,1fr)}}
+    .stat{border:2px solid var(--line);border-radius:var(--r);padding:8px;min-width:0}
+    .stat-label{display:block;font-size:.85rem;font-weight:700}
+    .stat-value{display:block;font-size:1.2rem;font-weight:800;overflow-wrap:anywhere}
+    .summary-note{margin:.5rem 0 0;font-size:.92rem}
+    .summary-note--warn{color:var(--warn);font-weight:700}
+    .result-title{margin:0 0 .5rem;font-size:1.2rem}
+    .result-title--gap{margin-top:16px}
+    .breakdown{list-style:none;padding:0;margin:.5rem 0 0}
+    .breakdown li{border-top:1px solid var(--line);padding:.5rem 0}
+    .breakdown-main{font-weight:700}
+    .breakdown-sub{font-size:.9rem;color:var(--muted);overflow-wrap:anywhere}
+    .breakdown-skip{color:var(--err);font-weight:700}
+    .copy-fallback{margin-top:.5rem}
+    .table-wrap{overflow-x:auto;max-width:100%}
+    .prose p{margin:.5rem 0}
+    .prose .formula{border:2px solid var(--line);border-radius:var(--r);padding:8px 12px;font-weight:700}
+    .prose .disclaimer{font-weight:700}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-home">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#home" data-category>Home and health</a></p>
+      <h1>Board Foot Calculator</h1>
+      <p>Board feet and lumber cost for a mixed list of boards. Runs on your device.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage two" aria-label="Tool workspace">
+        <div class="controls">
+          <div class="settings" role="group" aria-label="Project settings">
+            <div class="field">
+              <label class="lab" for="projectPrice">Project price per BF</label>
+              <div class="money-line">
+                <select id="currencySelect" aria-label="Currency label (no conversion)">
+                  <option value="USD">$ (USD)</option>
+                  <option value="EUR">&euro; (EUR)</option>
+                  <option value="GBP">&pound; (GBP)</option>
+                  <option value="CAD">C$ (CAD)</option>
+                  <option value="AUD">A$ (AUD)</option>
+                </select>
+                <input type="text" id="projectPrice" inputmode="decimal" autocomplete="off" placeholder="e.g. 4.50" aria-describedby="projectPrice-hint projectPrice-error">
+              </div>
+              <span class="field-hint" id="projectPrice-hint">Optional. Currency label only &mdash; no conversion.</span>
+              <span class="field-error" id="projectPrice-error"></span>
+            </div>
+            <div class="field">
+              <label class="lab" for="wasteAllowance">Waste allowance (%)</label>
+              <input type="text" id="wasteAllowance" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="waste-hint waste-error">
+              <span class="field-hint" id="waste-hint">Blank = 0%. Use your own figure.</span>
+              <span class="field-error" id="waste-error"></span>
+            </div>
+          </div>
+
+          <div class="rows-head">
+            <h2>Boards</h2>
+            <button type="button" id="addRowBtn">Add board</button>
+          </div>
+          <div class="sample-banner" id="sampleBanner" hidden>
+            <p><strong>Sample project loaded.</strong> Change any value, or clear it to start your own list.</p>
+            <button type="button" id="clearSampleBtn">Clear sample</button>
+          </div>
+          <div id="rowsList"></div>
+          <p id="rowsEmpty" class="rows-empty" hidden>No board rows yet. Press <strong>Add board</strong> to start.</p>
+          <div class="rows-tools">
+            <button type="button" id="loadExampleBtn">Load example</button>
+            <button type="button" id="resetBtn">Reset project</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="controls" role="group" aria-label="Results">
+          <h2 class="result-title">Estimate</h2>
+          <div class="summary-stats">
+            <div class="stat">
+              <span class="stat-label">Base board feet</span>
+              <span class="stat-value" id="baseBfOut">&mdash;</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label" id="purchaseLabel">To buy</span>
+              <span class="stat-value" id="purchaseBfOut">&mdash;</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label" id="costLabel">Est. cost</span>
+              <span class="stat-value" id="purchaseCostOut">&mdash;</span>
+            </div>
+          </div>
+          <p class="summary-note note" id="baseCostDetail" hidden></p>
+          <p class="summary-note" id="summaryNote" hidden></p>
+          <p class="summary-note summary-note--warn" id="wasteNote" hidden></p>
+
+          <h2 class="result-title result-title--gap">Row breakdown</h2>
+          <ul class="breakdown" id="breakdownList"></ul>
+          <p class="breakdown-empty note" id="breakdownEmpty" hidden>Complete a board row to see its board feet and cost here.</p>
+
+          <div class="actions">
+            <button type="button" id="copyBtn" class="btn-main">Copy summary</button>
+          </div>
+          <p class="status" id="copyStatus" role="status" aria-live="polite"></p>
+          <textarea id="copyFallback" class="copy-fallback" rows="5" readonly hidden aria-label="Copyable summary text"></textarea>
+          <p class="sr" id="resultStatus" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 &mdash; check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="board-foot-calculator.html" download="helpercove-board-foot-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/board-foot-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+
+      <section class="prose" aria-labelledby="guide-heading">
+        <h2 id="guide-heading">How board feet and lumber cost work</h2>
+        <p>This worksheet adds board feet for a mixed list of boards and turns them into an estimated lumber cost. The key rule: board feet use the <strong>billing dimensions</strong> your supplier charges for, not always the finished size you measure with a tape.</p>
+
+        <h3>What is a board foot?</h3>
+        <p>One board foot is a volume of <strong>144 cubic inches</strong>. That is a board 1 inch thick, 12 inches wide, and 12 inches (1 foot) long. Hardwood and much other lumber is priced by the board foot, so a mixed order of different sizes needs one common volume unit.</p>
+        <p class="formula">Board feet = thickness (in) &times; width (in) &times; length (ft) &divide; 12</p>
+        <p>With length in inches, the same volume is:</p>
+        <p class="formula">Board feet = thickness (in) &times; width (in) &times; length (in) &divide; 144</p>
+
+        <h3>Billing thickness vs. measured thickness</h3>
+        <p>Lumber sellers do not all count thickness the same way. Hardwood is commonly priced on a rough or quarter-thickness basis. For example, 4/4 stock may be billed at 1 inch thick even after it is planed to a thinner finished size. Dimensional lumber labels such as 2&times;4 are nominal: the actual planed board is smaller, and the supplier decides whether to bill on the nominal or actual size.</p>
+        <p>Enter the thickness your supplier will bill. If you also enter a measured thickness, the tool shows the physical board feet next to the billed board feet as a reference only. It never swaps the measured value into the totals or the cost. When in doubt, ask the lumberyard how it tallies and prices the board.</p>
+
+        <h3>Hardwood thickness reference</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Quarter label</th><th scope="col">Billing thickness</th><th scope="col">Common use</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>4/4</td><td>1 in (1.00)</td><td>Common furniture and cabinet stock</td></tr>
+              <tr><td>5/4</td><td>1.25 in</td><td>Stair treads, thick shelves, tabletops</td></tr>
+              <tr><td>6/4</td><td>1.5 in</td><td>Heavier legs, frames, and slabs</td></tr>
+              <tr><td>8/4</td><td>2 in</td><td>Thick tops, turning blanks, posts</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The quarter label is the number of quarter-inches. The four preset buttons on each board row fill the billing-thickness field only, and you can always type a decimal or fraction instead (for example <strong>0.75</strong>, <strong>3/4</strong>, or <strong>1 1/2</strong>).</p>
+
+        <h3>Worked example</h3>
+        <p>Suppose you need four boards at 1 in thick &times; 6 in wide &times; 8 ft long for $4 per board foot, and two boards at 2 in thick &times; 4 in wide &times; 6 ft long for $6 per board foot. With a 10% allowance:</p>
+        <ul>
+          <li>Row 1: 1 &times; 6 &times; 8 &divide; 12 = 4 BF each, so 4 &times; 4 = 16 BF, and 16 &times; $4 = $64.</li>
+          <li>Row 2: 2 &times; 4 &times; 6 &divide; 12 = 4 BF each, so 2 &times; 4 = 8 BF, and 8 &times; $6 = $48.</li>
+          <li>Base total: 24 BF and $112. With a 10% allowance: 26.4 BF and $123.20.</li>
+        </ul>
+        <p>The tool keeps full precision in the background and rounds only the numbers it shows. Press <strong>Load example</strong> to put these numbers into the calculator.</p>
+
+        <h3>Waste allowance is a project choice</h3>
+        <p>No single waste percentage fits every board. The allowance depends on the grade, defects, the cut plan, and the project. The calculator does not assume a standard rate: you set the percentage from 0 to 100, and the tool applies it openly to the purchase board feet and the cost. A blank field counts as 0%.</p>
+
+        <h3>Prices, blanks, and partial totals</h3>
+        <p>Enter a project price per board foot, or set a price on a single row, or both. A row with its own price ignores the project price. A blank price means &ldquo;no price yet,&rdquo; not $0. If any row has no price, the cost is labeled as a subtotal for priced rows only and the tool tells you how many rows are unpriced or incomplete. The currency selector changes the symbol label only; it does not convert amounts using exchange rates.</p>
+
+        <p class="disclaimer"><strong>Estimate only.</strong> This tool performs arithmetic on the values you enter. It does not know your lumberyard&rsquo;s tally rules, prices, tax, delivery, or grading, and it is not structural or building advice. Confirm all counts and costs with your supplier before you buy.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/board-foot-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    /* Formula source: board feet = thickness (in) x width (in) x length (ft) / 12 (1 BF = 144 cubic inches).
+       Limits follow the live v1 tool; MAX_ROWS and MAX_INPUT_LEN are v2 safety caps. */
+    // [ASSUME] Length is always entered in feet (same as the live v1 tool); the inches-length formula is shown in the prose only.
+    // [PERF] Rows are capped at MAX_ROWS (100) and numeric text at MAX_INPUT_LEN (40) to bound every parse and total.
+    const MAX_VALUE = 1e9;          // largest accepted numeric value (unitless)
+    const MAX_QTY = 100000;         // most pieces allowed in one row
+    const MAX_ROWS = 100;           // [LIMIT] most board rows in one project
+    const MAX_INPUT_LEN = 40;       // [LIMIT] longest numeric text accepted (characters)
+    const MAX_LABEL_LEN = 60;       // [LIMIT] longest board label kept (characters), matches input maxlength
+    const WARN = { THICKNESS: 12, WIDTH: 48, LENGTH: 200, QTY: 1000, ROW_BF: 10000 }; // [LIMIT] unit-warning thresholds
+    // [DECISION] Currency is a display label only (no exchange-rate conversion), same as the live tool.
+    const CURRENCIES = {
+      USD: { code: "USD", symbol: "$", label: "$ (USD)" },
+      EUR: { code: "EUR", symbol: "\u20AC", label: "\u20AC (EUR)" },
+      GBP: { code: "GBP", symbol: "\u00A3", label: "\u00A3 (GBP)" },
+      CAD: { code: "CAD", symbol: "C$", label: "C$ (CAD)" },
+      AUD: { code: "AUD", symbol: "A$", label: "A$ (AUD)" }
+    };
+    const PRESETS = [
+      { text: "4/4 = 1 in", value: "1" },
+      { text: "5/4 = 1.25 in", value: "1.25" },
+      { text: "6/4 = 1.5 in", value: "1.5" },
+      { text: "8/4 = 2 in", value: "2" }
+    ];
+    const FIELD_LABELS = { qty: "quantity", thickness: "billing thickness", width: "width", length: "length" };
+
+    // [SEC:messages-errors]
+    /* One MSG object holds every user-facing string. {name} tokens are filled by fill(). */
+    const MSG = {
+      required: "Required.",
+      negative: "Value cannot be negative.",
+      denomZero: "Fraction denominator cannot be 0.",
+      tooLarge: "This number is too large.",
+      badNumber: "Use a decimal or fraction like 0.75, 3/4, or 1 1/2.",
+      mustPositive: "Must be greater than 0.",
+      qtyWhole: "Enter a whole number of 1 or more.",
+      qtyMin: "Quantity must be at least 1.",
+      qtyMax: "Quantity is too large (maximum 100,000).",
+      wasteBad: "Enter a waste allowance from 0 to 100, like 10 or 12.5.",
+      wasteRange: "Waste allowance must be between 0 and 100.",
+      dimsTooLarge: "These dimensions give a value that is too large.",
+      emptyRow: "Empty row \u2014 not included in totals.",
+      incompleteRow: "Incomplete row \u2014 missing {list}.",
+      fixOrFill: "Fix the highlighted fields, or fill in {list}.",
+      fixFields: "Fix the highlighted fields to include this row.",
+      measuredWarn: "Measured thickness is for reference only. Billing totals still use {thick} in. Fix or clear the measured value.",
+      measuredInfo: "Billed at {thick} in. Measured {meas} in is reference only ({bf} BF per piece, not used in totals).",
+      warnThickness: "Billing thickness is over {limit} in. Check that it is in inches.",
+      warnWidth: "Width is over {limit} in. Check that it is in inches.",
+      warnLength: "Length is over {limit} ft. Check that it is in feet.",
+      warnQty: "Quantity is over {limit}. Check this value.",
+      warnRowBf: "This row is over {limit} board feet. Check the dimensions.",
+      // [SEC:messages-ui]
+      statToBuy: "To buy",
+      statEstCost: "Est. cost",
+      toBuyPlus: "To buy (+{pct})",
+      toBuyZero: "To buy (0%)",
+      subtotalLabel: "Subtotal for priced rows",
+      costPlus: "Est. cost (+{pct})",
+      noPrices: "No prices entered yet. A blank price is not $0.",
+      baseCost: "Base cost: {money}",
+      baseCostBefore: "Base cost before {pct} allowance: {money}",
+      baseCostPriced: "Base cost for priced rows: {money}",
+      baseCostPricedBefore: "Base cost for priced rows: {money} (before {pct} allowance)",
+      noteNoRows: "Press Add board to add a row.",
+      noteFixOrComplete: "Fix the highlighted fields or complete a row to see board feet and cost.",
+      noteComplete: "Complete a board row to see board feet and cost.",
+      noteSubtotal: "Cost is a subtotal for priced rows only: {bits}.",
+      bitUnpriced: "{n} {word} no price",
+      bitExcluded: "{n} {word} incomplete or invalid",
+      noteExcluded: "{n} {word} incomplete or invalid and {verb} not included in any total.",
+      noteWarnings: "{n} {word} a unit warning \u2014 check the highlighted values.",
+      noteBadMeasured: "{n} measured-thickness {word} invalid and ignored as a reference; billed totals are unchanged.",
+      notePriceFix: "Fix the project price field to use it as the default price.",
+      wasteBlocked: "{err} Purchase board feet and the allowance-adjusted cost wait until this is fixed.",
+      oneRow: "row", manyRows: "rows",
+      has: "has", have: "have", is: "is", are: "are",
+      priceRow: "Price: {money}/BF (row price) \u2014 base cost {cost}",
+      priceProject: "Price: {money}/BF (project default) \u2014 base cost {cost}",
+      priceNone: "No price set \u2014 not included in the cost subtotal",
+      measuredBreak: "Measured {meas} in (reference only, not billed): {per} BF per piece, {total} BF",
+      dimsBreak: "{qty} \u00D7 {thick} in \u00D7 {width} in \u00D7 {length} ft = {per} BF per piece",
+      rowLabel: "Row {n}",
+      rowLabelDot: "Row {n} \u00B7 {label}",
+      blank: "\u2014",
+      // [SEC:messages-labels]
+      fLabel: "Board label (optional)",
+      fLabelPh: "e.g. Walnut shelf stock",
+      fQty: "Quantity",
+      fThickness: "Billing thickness (in)",
+      fWidth: "Width (in)",
+      fLength: "Length (ft)",
+      fPrice: "Price per BF (optional)",
+      fMeasured: "Measured (in, ref. only)",
+      phNoPrice: "No price",
+      phOptional: "Optional",
+      priceTitle: "Leave blank to use the project price per board foot.",
+      measuredTitle: "Measured thickness in inches. Reference only - not used for billing.",
+      presetsLabel: "Billing thickness presets:",
+      presetAria: "Set billing thickness to {text}",
+      removeRowAria: "Remove board row {n}",
+      removeRowText: "Remove",
+      rowHas: "row has",
+      rowsHave: "rows have",
+      entryIs: "entry is",
+      entriesAre: "entries are",
+      // [SEC:messages-copy]
+      copyTitle: "Board Foot & Lumber Cost Estimate",
+      copyPrepared: "Prepared: {date}",
+      copySource: "Source: HelperCove Board Foot Calculator (offline; estimates only)",
+      copyCurrency: "Currency label: {label} (label only, no conversion)",
+      copyWaste: "Waste / purchasing allowance: {value}",
+      copyWasteInvalid: "invalid input",
+      copyBoards: "Boards:",
+      copyNoRows: "  (no complete board rows)",
+      copyRowPrice: "{money}/BF (row price)",
+      copyRowProject: "{money}/BF (project default)",
+      copyRowNone: "no price (not included in cost)",
+      copyMeasured: "     Measured thickness {meas} in (reference only, not billed): {per} BF/pc, {total} BF",
+      copyRowLine: "  {n}. {title}: {qty} \u00D7 {thick} in \u00D7 {width} in \u00D7 {length} ft \u2014 {per} BF/pc, {total} BF \u2014 {price}",
+      copyBaseSuffix: " \u2014 {money} base",
+      copyExcluded: "  Excluded until fixed: {n} incomplete or invalid {word}.",
+      copyEmpty: "  Empty rows not included: {n}.",
+      copyBaseBf: "Base board feet (billing dimensions): {bf} BF",
+      copyPurchaseBf: "Purchase board feet with {phrase}: {bf} BF",
+      copyPurchaseBfBad: "Purchase board feet: \u2014 ({err})",
+      copyBaseCost: "Base cost: {money}",
+      copyEstCost: "Estimated cost with {phrase}: {money}",
+      copyEstCostBad: "Estimated cost: \u2014 (fix the waste allowance)",
+      copySubtotalBase: "Subtotal for priced rows \u2014 base cost: {money}",
+      copySubtotalAllow: "Subtotal for priced rows \u2014 with {phrase}: {money}",
+      copySubtotalBad: "Subtotal for priced rows \u2014 with allowance: \u2014 (fix the waste allowance)",
+      copyCostNone: "Cost: no prices entered (a blank price is not $0).",
+      copyNoteUnpriced: "Note: {n} {word} no price and {verb} not included in the cost subtotal.",
+      copyNoteExcluded: "Note: {n} {word} incomplete or invalid and {verb} not included in any total.",
+      copyProjectPriceErr: "Project price error: {err}",
+      copyNoteMeasured: "Note: {n} measured thickness {word} invalid and ignored as a reference only; billed totals are unchanged.",
+      copyAssumption: "Assumption: billing thickness and width are used exactly as entered. Board feet = thickness (in) \u00D7 width (in) \u00D7 length (ft) \u00F7 12. One board foot = 144 cubic inches. This is an estimate \u2014 confirm your supplier's tally and price.",
+      // [SEC:messages-status]
+      cleared: "Cleared.",
+      exampleLoaded: "Example loaded.",
+      rowLimit: "Row limit reached ({max} boards). Remove a row to add more.",
+      copied: "Summary copied to clipboard.",
+      copyBlocked: "Automatic copy was blocked. The summary is shown below \u2014 copy it manually.",
+      announceNone: "No complete board rows yet.",
+      announceBase: "{bf} base board feet.",
+      announceBuy: " {bf} board feet to buy with {pct} allowance.",
+      announceCost: " Estimated cost {money}.",
+      announceSubtotal: " Priced-row subtotal {money}; some rows are excluded.",
+      announceNoPrices: " No prices entered.",
+      wasteNotApplied: "allowance not applied",
+      wasteZero: "0% allowance",
+      wastePhrase: "{pct} allowance"
+    };
+
+        // [SECURITY] User text is parsed with bounded regexes only; it never runs as code.
+    /**
+     * Fill {name} tokens in a MSG template with plain values.
+     * @param {string} template - MSG string with {name} tokens.
+     * @param {Object<string, string|number>} values - replacement values.
+     * @returns {string} Text with each token replaced (unknown tokens stay as written).
+     * EDGE: missing keys leave the token visible so a bug is easy to spot.
+     * WHY: keeps every user-facing string in one MSG object.
+     */
+    function fill(template, values) {
+      return String(template).replace(/\{(\w+)\}/g, function (match, key) {
+        return Object.prototype.hasOwnProperty.call(values || {}, key) ? String(values[key]) : match;
+      });
+    }
+
+    // [SEC:parse-clean]
+    /**
+     * Normalize user text: null-safe, non-breaking spaces to spaces, trim, collapse whitespace.
+     * @param {*} value - raw value from an input or object.
+     * @returns {string} Cleaned string ('' when the value is null or undefined).
+     * EDGE: null, undefined, numbers, non-breaking spaces, repeated spaces.
+     * WHY: every parser sees the same clean text so hint and value always agree.
+     */
+    function cleanText(value) {
+      if (value === null || value === undefined) return "";
+      return String(value).replace(/\u00a0/g, " ").trim().replace(/\s+/g, " ");
+    }
+
+    // [SEC:parse-number]
+    /**
+     * Map a parse error key to its plain-language message.
+     * @param {string} error - error key from parseNumber.
+     * @returns {string} Message from MSG.
+     * EDGE: unknown keys fall back to the decimal/fraction hint.
+     * WHY: one place maps keys to words.
+     */
+    function numberMessage(error) {
+      switch (error) {
+        case "empty": return MSG.required;
+        case "negative": return MSG.negative;
+        case "denominator-zero": return MSG.denomZero;
+        case "too-large": return MSG.tooLarge;
+        default: return MSG.badNumber;
+      }
+    }
+
+    /**
+     * Parse a nonnegative decimal, simple fraction, or mixed fraction without eval.
+     * @param {*} raw - user text, for example "0.75", "3/4", "1 1/2", "1-1/2".
+     * @returns {{ok:boolean, value:?number, error:?string}} Result with error key on bad input (never throws, never NaN).
+     * EDGE: blank, negative, leading plus, denominator 0, >MAX_VALUE, over MAX_INPUT_LEN chars, malformed text.
+     * WHY: fractions are common for lumber thickness; regex only, no code evaluation.
+     */
+    function parseNumber(raw) {
+      const text = cleanText(raw);
+      if (text === "") return { ok: false, value: null, error: "empty" };
+      if (text.length > MAX_INPUT_LEN) return { ok: false, value: null, error: "too-large" }; // [LIMIT] bounded before any regex
+      if (text.charAt(0) === "-") return { ok: false, value: null, error: "negative" };
+      if (text.charAt(0) === "+") return { ok: false, value: null, error: "malformed" };
+      let str = text;
+      if (/^\d+\s*-\s*\d+\s*\/\s*\d+$/.test(str)) str = str.replace(/\s*-\s*/, " ");
+      str = str.replace(/\s*\/\s*/g, "/").replace(/\s+/g, " ");
+      let m;
+      let value;
+      if ((m = /^(\d+)\/(\d+)$/.exec(str))) {
+        const den = parseInt(m[2], 10);
+        if (den === 0) return { ok: false, value: null, error: "denominator-zero" };
+        value = parseInt(m[1], 10) / den;
+      } else if ((m = /^(\d+) (\d+)\/(\d+)$/.exec(str))) {
+        const num = parseInt(m[2], 10);
+        const den = parseInt(m[3], 10);
+        if (den === 0) return { ok: false, value: null, error: "denominator-zero" };
+        if (num === 0 || num >= den) return { ok: false, value: null, error: "malformed" };
+        value = parseInt(m[1], 10) + num / den;
+      } else if (/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(str)) {
+        value = parseFloat(str);
+      } else {
+        return { ok: false, value: null, error: "malformed" };
+      }
+      if (!isFinite(value)) return { ok: false, value: null, error: "malformed" };
+      if (value > MAX_VALUE) return { ok: false, value: null, error: "too-large" };
+      return { ok: true, value: value, error: null };
+    }
+
+    // [SEC:parse-fields]
+        // [SECURITY] User text becomes numbers here; nothing is inserted into the DOM from this function.
+    // [DECISION] Measured thickness is a reference display only and never changes totals or cost.
+    /**
+     * Parse a required value greater than 0.
+     * @param {*} raw - user text.
+     * @returns {{ok:boolean, value:?number, error:?string, message:string}} Result; message is '' on success.
+     * EDGE: blank, zero, negative, malformed, too large.
+     * WHY: dimensions, thickness and measured thickness must be positive.
+     */
+    function parsePositive(raw) {
+      const res = parseNumber(raw);
+      if (!res.ok) return { ok: false, value: null, error: res.error, message: numberMessage(res.error) };
+      if (res.value <= 0) return { ok: false, value: null, error: "not-positive", message: MSG.mustPositive };
+      return { ok: true, value: res.value, error: null, message: "" };
+    }
+
+    /**
+     * Parse an optional value greater than 0 (blank is allowed and reported as blank).
+     * @param {*} raw - user text.
+     * @returns {{ok:boolean, blank:boolean, value:?number, error:?string, message:string}} Result.
+     * EDGE: whitespace-only counts as blank; bad text returns ok:false, blank:false.
+     * WHY: measured thickness is optional and must not block a valid row unless filled wrongly.
+     */
+    function parseOptionalPositive(raw) {
+      if (cleanText(raw) === "") return { ok: true, blank: true, value: null, error: null, message: "" };
+      const res = parsePositive(raw);
+      return { ok: res.ok, blank: false, value: res.value, error: res.error, message: res.message };
+    }
+
+    /**
+     * Parse an optional nonnegative number (blank allowed; 0 allowed).
+     * @param {*} raw - user text.
+     * @returns {{ok:boolean, blank:boolean, value:?number, error:?string, message:string}} Result.
+     * EDGE: negative text is rejected; blank returns ok:true with blank:true.
+     * WHY: a price may be 0 (free stock), but a blank price means no price yet.
+     */
+    function parseOptionalNonNegative(raw) {
+      if (cleanText(raw) === "") return { ok: true, blank: true, value: null, error: null, message: "" };
+      const res = parseNumber(raw);
+      if (!res.ok) return { ok: false, blank: false, value: null, error: res.error, message: numberMessage(res.error) };
+      return { ok: true, blank: false, value: res.value, error: null, message: "" };
+    }
+
+    /**
+     * Parse a whole-number quantity of pieces from 1 to MAX_QTY.
+     * @param {*} raw - user text.
+     * @returns {{ok:boolean, value:?number, error:?string, message:string}} Result.
+     * EDGE: blank, decimals, fractions, 0, >MAX_QTY, very long digit strings.
+     * WHY: you cannot buy part of a board; the live tool requires a whole count.
+     */
+    function parseQuantity(raw) {
+      const str = cleanText(raw);
+      if (str === "") return { ok: false, value: null, error: "empty", message: MSG.required };
+      if (str.length > 20 || !/^\d+$/.test(str)) {
+        return { ok: false, value: null, error: "malformed", message: MSG.qtyWhole };
+      }
+      const n = parseInt(str, 10);
+      if (n < 1) return { ok: false, value: null, error: "not-positive", message: MSG.qtyMin };
+      if (n > MAX_QTY) return { ok: false, value: null, error: "too-large", message: MSG.qtyMax };
+      return { ok: true, value: n, error: null, message: "" };
+    }
+
+    /**
+     * Parse the optional waste allowance percentage (0 to 100; blank = 0).
+     * @param {*} raw - user text.
+     * @returns {{ok:boolean, blank:boolean, value:?number, error:?string, message:string}} Result.
+     * EDGE: blank gives 0; denominator 0 keeps its own message; over 100 or negative is rejected.
+     * WHY: the owner sets the allowance openly; the tool never assumes a rate.
+     */
+    function parseWaste(raw) {
+      const str = cleanText(raw);
+      if (str === "") return { ok: true, blank: true, value: 0, error: null, message: "" };
+      const res = parseNumber(str);
+      if (!res.ok) {
+        const text = res.error === "denominator-zero" ? MSG.denomZero : MSG.wasteBad;
+        return { ok: false, blank: false, value: null, error: res.error, message: text };
+      }
+      if (res.value > 100) return { ok: false, blank: false, value: null, error: "range", message: MSG.wasteRange };
+      return { ok: true, blank: false, value: res.value, error: null, message: "" };
+    }
+
+    // [SEC:compute]
+    /**
+     * Board feet for one piece from billing thickness (in), width (in) and length (ft).
+     * @param {number} thicknessIn - billing thickness in inches, > 0.
+     * @param {number} widthIn - width in inches, > 0.
+     * @param {number} lengthFt - length in feet, > 0.
+     * @returns {number} Board feet per piece (thickness x width x length / 12).
+     * EDGE: caller checks isFinite; huge products are rejected in evaluateRow.
+     * WHY: 1 board foot = 144 cubic inches = 12 in x 12 in x 1 in, so in x in x ft / 12.
+     */
+    function boardFeetPerPiece(thicknessIn, widthIn, lengthFt) {
+      return (thicknessIn * widthIn * lengthFt) / 12;
+    }
+
+    /**
+     * Join words as an English list: "a", "a and b", "a, b, and c".
+     * @param {string[]} items - words to join.
+     * @returns {string} Joined list ('' for an empty list).
+     * EDGE: empty, one item, two items, many items.
+     * WHY: incomplete-row messages name the missing fields in plain words.
+     */
+    function formatList(items) {
+      if (!items || items.length === 0) return "";
+      if (items.length === 1) return items[0];
+      if (items.length === 2) return items[0] + " and " + items[1];
+      return items.slice(0, -1).join(", ") + ", and " + items[items.length - 1];
+    }
+
+    /**
+     * Evaluate one board row: parse fields, compute board feet and base cost, build warnings.
+     * @param {Object} input - {label, qty, thickness, width, length, price, measured} raw strings.
+     * @param {number} index - zero-based row position (used for messages and ordering).
+     * @param {?number} projectDefaultPrice - project price per BF, or null when unset or invalid.
+     * @returns {Object} Row result: status empty|incomplete|invalid|valid, errors, warnings, value.
+     * EDGE: blank row, missing fields, invalid fields, zero/negative values, huge sizes, bad measured value.
+     * WHY: billing thickness always drives totals; measured thickness is reference only.
+     */
+    function evaluateRow(input, index, projectDefaultPrice) {
+      const src = input || {};
+      const raw = {
+        label: cleanText(src.label).slice(0, MAX_LABEL_LEN),
+        qty: cleanText(src.qty),
+        thickness: cleanText(src.thickness),
+        width: cleanText(src.width),
+        length: cleanText(src.length),
+        price: cleanText(src.price),
+        measured: cleanText(src.measured)
+      };
+      const anyFilled = !!(raw.label || raw.qty || raw.thickness || raw.width || raw.length || raw.price || raw.measured);
+      if (!anyFilled) {
+        return { index: index, status: "empty", raw: raw, errors: {}, measuredError: null, missing: [], message: MSG.emptyRow, warnings: [], value: null };
+      }
+      const errors = {};
+      const missing = [];
+      const qtyRes = parseQuantity(raw.qty);
+      if (!qtyRes.ok) { errors.qty = qtyRes.message; if (qtyRes.error === "empty") missing.push(FIELD_LABELS.qty); }
+      const thickRes = parsePositive(raw.thickness);
+      if (!thickRes.ok) { errors.thickness = thickRes.message; if (thickRes.error === "empty") missing.push(FIELD_LABELS.thickness); }
+      const widthRes = parsePositive(raw.width);
+      if (!widthRes.ok) { errors.width = widthRes.message; if (widthRes.error === "empty") missing.push(FIELD_LABELS.width); }
+      const lengthRes = parsePositive(raw.length);
+      if (!lengthRes.ok) { errors.length = lengthRes.message; if (lengthRes.error === "empty") missing.push(FIELD_LABELS.length); }
+      const priceRes = parseOptionalNonNegative(raw.price);
+      if (!priceRes.ok) errors.price = priceRes.message;
+      /* Measured thickness is optional and informational: a bad value shows an error but never removes the row from totals. */
+      const measuredRes = parseOptionalPositive(raw.measured);
+      const measuredError = (!measuredRes.blank && !measuredRes.ok) ? measuredRes.message : null;
+      const errorKeys = Object.keys(errors);
+      if (errorKeys.length > 0) {
+        const onlyMissing = errorKeys.every(function (key) { return errors[key] === MSG.required; });
+        let message;
+        if (onlyMissing && missing.length > 0) message = fill(MSG.incompleteRow, { list: formatList(missing) });
+        else if (missing.length > 0) message = fill(MSG.fixOrFill, { list: formatList(missing) });
+        else message = MSG.fixFields;
+        const displayErrors = {};
+        errorKeys.forEach(function (key) { displayErrors[key] = errors[key]; });
+        if (measuredError) displayErrors.measured = measuredError;
+        return { index: index, status: onlyMissing ? "incomplete" : "invalid", raw: raw, errors: displayErrors, measuredError: measuredError, missing: missing, message: message, warnings: [], value: null };
+      }
+      return finishValidRow(index, raw, qtyRes.value, thickRes.value, widthRes.value, lengthRes.value, priceRes, measuredRes, measuredError, projectDefaultPrice);
+    }
+
+    // [SEC:row-value]
+        // [SECURITY] Output is plain text only; labels stay text, never markup.
+    /**
+     * Build the valid row value and warnings after all billing fields parsed cleanly.
+     * @param {number} index - zero-based row position.
+     * @param {Object} raw - cleaned row strings.
+     * @param {number} qty - pieces in the row.
+     * @param {number} thickness - billing thickness in inches.
+     * @param {number} width - width in inches.
+     * @param {number} lengthFt - length in feet.
+     * @param {Object} priceRes - parseOptionalNonNegative result for the row price.
+     * @param {Object} measuredRes - parseOptionalPositive result for the measured thickness.
+     * @param {?string} measuredError - measured-thickness error message, or null.
+     * @param {?number} projectDefaultPrice - project price per BF, or null.
+     * @returns {Object} Valid row result (or an invalid result when the numbers overflow).
+     * EDGE: huge dimensions overflow to Infinity; invalid measured value is kept as a warning only.
+     * WHY: splits overflow checks and warnings from parsing to keep each block short.
+     */
+    function finishValidRow(index, raw, qty, thickness, width, lengthFt, priceRes, measuredRes, measuredError, projectDefaultPrice) {
+      const perPiece = boardFeetPerPiece(thickness, width, lengthFt);
+      const rowBF = perPiece * qty;
+      if (!isFinite(perPiece) || !isFinite(rowBF)) {
+        const tooBigErrors = { thickness: MSG.dimsTooLarge };
+        if (measuredError) tooBigErrors.measured = measuredError;
+        return { index: index, status: "invalid", raw: raw, errors: tooBigErrors, measuredError: measuredError, missing: [], message: MSG.dimsTooLarge, warnings: [], value: null };
+      }
+      let price = null;
+      let priceSource = "none";
+      if (!priceRes.blank) { price = priceRes.value; priceSource = "row"; }
+      else if (projectDefaultPrice !== null && projectDefaultPrice !== undefined) { price = projectDefaultPrice; priceSource = "project"; }
+      const baseCost = price !== null ? rowBF * price : null;
+      const hasMeasured = !measuredRes.blank && measuredRes.ok;
+      const physicalPerPiece = hasMeasured ? boardFeetPerPiece(measuredRes.value, width, lengthFt) : null;
+      const physicalRowBF = physicalPerPiece === null ? null : physicalPerPiece * qty;
+      const warnings = [];
+      if (thickness > WARN.THICKNESS) warnings.push(fill(MSG.warnThickness, { limit: WARN.THICKNESS }));
+      if (width > WARN.WIDTH) warnings.push(fill(MSG.warnWidth, { limit: WARN.WIDTH }));
+      if (lengthFt > WARN.LENGTH) warnings.push(fill(MSG.warnLength, { limit: WARN.LENGTH }));
+      if (qty > WARN.QTY) warnings.push(fill(MSG.warnQty, { limit: WARN.QTY.toLocaleString("en-US") }));
+      if (rowBF > WARN.ROW_BF) warnings.push(fill(MSG.warnRowBf, { limit: WARN.ROW_BF.toLocaleString("en-US") }));
+      return {
+        index: index, status: "valid", raw: raw, errors: {}, measuredError: measuredError, missing: [], message: "", warnings: warnings,
+        value: {
+          label: raw.label, qty: qty, thickness: thickness, width: width, lengthFt: lengthFt,
+          perPiece: perPiece, rowBF: rowBF, price: price, priceSource: priceSource, baseCost: baseCost,
+          measured: hasMeasured ? measuredRes.value : null, physicalPerPiece: physicalPerPiece, physicalRowBF: physicalRowBF
+        }
+      };
+    }
+
+    /**
+     * Compute every row and the project totals.
+     * @param {Object} input - {currency, priceDefault, waste, rows[]} raw project state.
+     * @returns {Object} Project result with per-row results, totals, cost status and errors.
+     * EDGE: unknown currency falls back to USD; invalid waste holds purchase BF/cost at null; zero rows.
+     * WHY: billing thickness drives all totals; measured thickness never changes them.
+     */
+    function computeProject(input) {
+      const src = input || {};
+      const rowsInput = Array.isArray(src.rows) ? src.rows.slice(0, MAX_ROWS) : [];
+      const currencyCode = CURRENCIES[src.currency] ? src.currency : "USD";
+      const defaultRes = parseOptionalNonNegative(src.priceDefault);
+      let defaultPrice = null;
+      let projectPriceError = null;
+      if (!defaultRes.blank && !defaultRes.ok) projectPriceError = defaultRes.message;
+      else if (!defaultRes.blank) defaultPrice = defaultRes.value;
+      const wasteRes = parseWaste(src.waste);
+      const wasteValid = wasteRes.ok;
+      const waste = wasteValid ? wasteRes.value : null;
+      const rowResults = rowsInput.map(function (row, i) { return evaluateRow(row, i, defaultPrice); });
+      const totals = sumRows(rowResults);
+      const factor = wasteValid ? (1 + waste / 100) : null;
+      let purchaseCostTotal = 0;
+      if (wasteValid) {
+        rowResults.forEach(function (res) {
+          if (res.status === "valid" && res.value.baseCost !== null) purchaseCostTotal += res.value.baseCost * factor;
+        });
+      }
+      const excludedCount = totals.incompleteCount + totals.invalidCount;
+      let costStatus;
+      if (totals.pricedRowCount === 0) costStatus = "none";
+      else if (totals.unpricedRowCount === 0 && excludedCount === 0) costStatus = "complete";
+      else costStatus = "partial";
+      return {
+        currency: CURRENCIES[currencyCode], currencyCode: currencyCode, defaultPrice: defaultPrice, projectPriceError: projectPriceError,
+        waste: waste, wasteValid: wasteValid, wasteBlank: !!wasteRes.blank, wasteError: wasteValid ? null : wasteRes.message,
+        rows: rowResults, validRowCount: totals.validRowCount, emptyCount: totals.emptyCount, incompleteCount: totals.incompleteCount,
+        invalidCount: totals.invalidCount, excludedCount: excludedCount, pricedRowCount: totals.pricedRowCount,
+        unpricedRowCount: totals.unpricedRowCount, totalPieces: totals.totalPieces, baseTotalBF: totals.baseTotalBF,
+        purchaseBoardFeet: wasteValid ? totals.baseTotalBF * factor : null,
+        baseCostTotal: totals.pricedRowCount > 0 ? totals.baseCostTotal : null,
+        purchaseCostTotal: (wasteValid && totals.pricedRowCount > 0) ? purchaseCostTotal : null,
+        costStatus: costStatus, warningCount: totals.warningCount
+      };
+    }
+
+    // [SEC:compute-totals]
+    /**
+     * Add up row counts, board feet, pieces and base cost from evaluated rows.
+     * @param {Object[]} rowResults - results from evaluateRow.
+     * @returns {Object} Totals: counts, baseTotalBF, totalPieces, baseCostTotal, warningCount.
+     * EDGE: empty list returns zeros; unpriced valid rows add BF but no cost.
+     * WHY: keeps computeProject short and makes the sums easy to review.
+     */
+    function sumRows(rowResults) {
+      const totals = { validRowCount: 0, emptyCount: 0, incompleteCount: 0, invalidCount: 0, pricedRowCount: 0, unpricedRowCount: 0, totalPieces: 0, baseTotalBF: 0, baseCostTotal: 0, warningCount: 0 };
+      rowResults.forEach(function (res) {
+        if (res.status === "valid") {
+          totals.validRowCount += 1;
+          totals.baseTotalBF += res.value.rowBF;
+          totals.totalPieces += res.value.qty;
+          totals.warningCount += res.warnings.length;
+          if (res.value.baseCost === null) totals.unpricedRowCount += 1;
+          else { totals.pricedRowCount += 1; totals.baseCostTotal += res.value.baseCost; }
+        } else if (res.status === "incomplete") totals.incompleteCount += 1;
+        else if (res.status === "invalid") totals.invalidCount += 1;
+        else totals.emptyCount += 1;
+      });
+      return totals;
+    }
+
+    // [SEC:format]
+    /**
+     * Format board feet for display (up to 2 decimals, en-US grouping).
+     * @param {?number} n - value to show.
+     * @returns {string} Formatted number, or an em dash for null/NaN/Infinity.
+     * EDGE: null, undefined, NaN, Infinity.
+     * WHY: rounding happens only at display time, never in the math.
+     */
+    function formatBF(n) {
+      if (n === null || n === undefined || !isFinite(n)) return MSG.blank;
+      return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+    }
+
+    /**
+     * Format a general number for display (up to 4 decimals, en-US grouping).
+     * @param {?number} n - value to show.
+     * @returns {string} Formatted number, or an em dash for null/NaN/Infinity.
+     * EDGE: null, undefined, NaN, Infinity.
+     * WHY: dimensions keep more precision than totals.
+     */
+    function formatNumber(n) {
+      if (n === null || n === undefined || !isFinite(n)) return MSG.blank;
+      return n.toLocaleString("en-US", { maximumFractionDigits: 4 });
+    }
+
+    /**
+     * Format a money amount with its currency symbol label and 2 decimals.
+     * @param {?number} amount - amount to show.
+     * @param {string} symbol - currency symbol label (USD default).
+     * @returns {string} Symbol plus formatted amount, or an em dash for bad values.
+     * EDGE: null, undefined, NaN, Infinity; label only, no conversion.
+     * WHY: the currency selector changes the symbol only, never converts.
+     */
+    function formatMoney(amount, symbol) {
+      if (amount === null || amount === undefined || !isFinite(amount)) return MSG.blank;
+      return (symbol || CURRENCIES.USD.symbol) + amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    /**
+     * Format a percentage for display (up to 2 decimals).
+     * @param {?number} n - percent value.
+     * @returns {string} Formatted percent with "%", or an em dash for bad values.
+     * EDGE: null, undefined, NaN, Infinity.
+     * WHY: waste labels and messages share one percent format.
+     */
+    function formatPercent(n) {
+      if (n === null || n === undefined || !isFinite(n)) return MSG.blank;
+      return n.toLocaleString("en-US", { maximumFractionDigits: 2 }) + "%";
+    }
+
+    /**
+     * Plain-language waste phrase for totals and copy text.
+     * @param {?number} percent - waste percentage, or null when invalid.
+     * @returns {string} "0% allowance", "10% allowance", or "allowance not applied".
+     * EDGE: null/invalid, zero, fractional percent.
+     * WHY: copy text must not claim "0% allowance" when the waste field is invalid.
+     */
+    function formatWastePhrase(percent) {
+      if (percent === null || percent === undefined || !isFinite(percent)) return MSG.wasteNotApplied;
+      if (percent === 0) return MSG.wasteZero;
+      return fill(MSG.wastePhrase, { pct: formatPercent(percent) });
+    }
+
+    // [SEC:copy-text]
+    /**
+     * Build the plain-text summary for the Copy summary button and fallback box.
+     * @param {Object} result - result from computeProject.
+     * @param {Object} [options] - optional {dateText} string shown as the prepared date.
+     * @returns {string} Multi-line plain-text estimate (fixed title "Board Foot & Lumber Cost Estimate").
+     * EDGE: no valid rows, unpriced rows, excluded rows, invalid waste, invalid measured values.
+     * WHY: one text builder feeds both the clipboard and the manual-copy fallback.
+     */
+    function buildCopyText(result, options) {
+      const opts = options || {};
+      const sym = result.currency.symbol;
+      const lines = [];
+      const rowWord = function (n) { return n === 1 ? MSG.oneRow : MSG.manyRows; };
+      const verb = function (n, one, many) { return n === 1 ? one : many; };
+      lines.push(MSG.copyTitle);
+      if (opts.dateText) lines.push(fill(MSG.copyPrepared, { date: opts.dateText }));
+      lines.push(MSG.copySource, "");
+      lines.push(fill(MSG.copyCurrency, { label: result.currency.label }));
+      lines.push(fill(MSG.copyWaste, { value: result.wasteValid ? formatPercent(result.waste) : MSG.copyWasteInvalid }), "");
+      lines.push(MSG.copyBoards);
+      const validRows = result.rows.filter(function (r) { return r.status === "valid"; });
+      if (validRows.length === 0) lines.push(MSG.copyNoRows);
+      validRows.forEach(function (r) {
+        let priceTxt;
+        if (r.value.priceSource === "row") priceTxt = fill(MSG.copyRowPrice, { money: formatMoney(r.value.price, sym) });
+        else if (r.value.priceSource === "project") priceTxt = fill(MSG.copyRowProject, { money: formatMoney(r.value.price, sym) });
+        else priceTxt = MSG.copyRowNone;
+        let line = fill(MSG.copyRowLine, {
+          n: r.index + 1, title: r.value.label ? r.value.label : fill(MSG.rowLabel, { n: r.index + 1 }),
+          qty: r.value.qty, thick: formatNumber(r.value.thickness), width: formatNumber(r.value.width),
+          length: formatNumber(r.value.lengthFt), per: formatBF(r.value.perPiece), total: formatBF(r.value.rowBF), price: priceTxt
+        });
+        if (r.value.baseCost !== null) line += fill(MSG.copyBaseSuffix, { money: formatMoney(r.value.baseCost, sym) });
+        lines.push(line);
+        if (r.value.measured !== null) {
+          lines.push(fill(MSG.copyMeasured, { meas: formatNumber(r.value.measured), per: formatBF(r.value.physicalPerPiece), total: formatBF(r.value.physicalRowBF) }));
+        }
+      });
+      copyTotals(result, sym, lines, rowWord, verb);
+      return lines.join("\n");
+    }
+
+    // [SEC:copy-totals]
+    /**
+     * Append the totals and notes part of the copy text.
+     * @param {Object} result - result from computeProject.
+     * @param {string} sym - currency symbol label.
+     * @param {string[]} lines - output lines (modified in place).
+     * @param {Function} rowWord - returns "row" or "rows" for a count.
+     * @param {Function} verb - picks one of two verbs by count.
+     * @returns {void}
+     * EDGE: invalid waste, no prices, partial cost, unpriced or excluded rows, bad measured values.
+     * WHY: keeps buildCopyText under one screen and mirrors the on-page summary labels.
+     */
+    function copyTotals(result, sym, lines, rowWord, verb) {
+      const skipped = result.incompleteCount + result.invalidCount;
+      if (skipped > 0) lines.push(fill(MSG.copyExcluded, { n: skipped, word: rowWord(skipped) }));
+      if (result.emptyCount > 0) lines.push(fill(MSG.copyEmpty, { n: result.emptyCount }));
+      lines.push("", fill(MSG.copyBaseBf, { bf: formatBF(result.baseTotalBF) }));
+      if (result.wasteValid) lines.push(fill(MSG.copyPurchaseBf, { phrase: formatWastePhrase(result.waste), bf: formatBF(result.purchaseBoardFeet) }));
+      else lines.push(fill(MSG.copyPurchaseBfBad, { err: result.wasteError }));
+      if (result.pricedRowCount > 0) {
+        if (result.costStatus === "complete") {
+          lines.push(fill(MSG.copyBaseCost, { money: formatMoney(result.baseCostTotal, sym) }));
+          if (result.wasteValid) lines.push(fill(MSG.copyEstCost, { phrase: formatWastePhrase(result.waste), money: formatMoney(result.purchaseCostTotal, sym) }));
+          else lines.push(MSG.copyEstCostBad);
+        } else {
+          lines.push(fill(MSG.copySubtotalBase, { money: formatMoney(result.baseCostTotal, sym) }));
+          if (result.wasteValid) lines.push(fill(MSG.copySubtotalAllow, { phrase: formatWastePhrase(result.waste), money: formatMoney(result.purchaseCostTotal, sym) }));
+          else lines.push(MSG.copySubtotalBad);
+        }
+      } else {
+        lines.push(MSG.copyCostNone);
+      }
+      if (result.unpricedRowCount > 0) {
+        lines.push(fill(MSG.copyNoteUnpriced, { n: result.unpricedRowCount, word: rowWord(result.unpricedRowCount), verb: verb(result.unpricedRowCount, MSG.is, MSG.are) }));
+      }
+      if (result.excludedCount > 0) {
+        lines.push(fill(MSG.copyNoteExcluded, { n: result.excludedCount, word: rowWord(result.excludedCount), verb: verb(result.excludedCount, MSG.is, MSG.are) }));
+      }
+      if (result.projectPriceError) lines.push(fill(MSG.copyProjectPriceErr, { err: result.projectPriceError }));
+      const ignoredMeasured = result.rows.filter(function (r) { return r.status === "valid" && r.measuredError; }).length;
+      if (ignoredMeasured > 0) {
+        lines.push(fill(MSG.copyNoteMeasured, { n: ignoredMeasured, word: rowWord(ignoredMeasured) }));
+      }
+      lines.push("", MSG.copyAssumption);
+    }
+    /* ===== ZONE 3 END ===== */
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:dom-refs]
+          // [SECURITY] Text goes in through textContent only, never as markup.
+    /**
+     * Short lookup for an element by id.
+     * @param {string} id - element id in this page.
+     * @returns {?HTMLElement} Element or null when missing.
+     * EDGE: missing id returns null.
+     * WHY: keeps DOM lookups short and easy to read.
+     */
+    function $(id) { return document.getElementById(id); }
+
+    (function () {
+      const refs = {
+        currencySelect: $("currencySelect"), projectPrice: $("projectPrice"), projectPriceError: $("projectPrice-error"),
+        projectPriceHint: $("projectPrice-hint"), wasteInput: $("wasteAllowance"), wasteError: $("waste-error"),
+        addRowBtn: $("addRowBtn"), clearSampleBtn: $("clearSampleBtn"), loadExampleBtn: $("loadExampleBtn"), resetBtn: $("resetBtn"),
+        sampleBanner: $("sampleBanner"), rowsList: $("rowsList"), rowsEmpty: $("rowsEmpty"), statusMsg: $("status-msg"),
+        baseBfOut: $("baseBfOut"), purchaseBfOut: $("purchaseBfOut"), purchaseCostOut: $("purchaseCostOut"),
+        purchaseLabel: $("purchaseLabel"), costLabel: $("costLabel"), baseCostDetail: $("baseCostDetail"),
+        summaryNote: $("summaryNote"), wasteNote: $("wasteNote"), breakdownList: $("breakdownList"), breakdownEmpty: $("breakdownEmpty"),
+        copyBtn: $("copyBtn"), copyStatus: $("copyStatus"), copyFallback: $("copyFallback"), resultStatus: $("resultStatus")
+      };
+
+      // [SEC:fields]
+      /* Row field order and attributes. All labels live in MSG so UI and copy text stay together. */
+      const FIELDS = [
+        { name: "qty", label: MSG.fQty, inputMode: "numeric", placeholder: "1", maxlength: String(20) },
+        { name: "thickness", label: MSG.fThickness, inputMode: "decimal", placeholder: "1", maxlength: String(MAX_INPUT_LEN) },
+        { name: "width", label: MSG.fWidth, inputMode: "decimal", placeholder: "6", maxlength: String(MAX_INPUT_LEN) },
+        { name: "length", label: MSG.fLength, inputMode: "decimal", placeholder: "8", maxlength: String(MAX_INPUT_LEN) },
+        { name: "price", label: MSG.fPrice, inputMode: "decimal", placeholder: MSG.phNoPrice, maxlength: String(MAX_INPUT_LEN), title: MSG.priceTitle },
+        { name: "measured", label: MSG.fMeasured, inputMode: "decimal", placeholder: MSG.phOptional, maxlength: String(MAX_INPUT_LEN), title: MSG.measuredTitle }
+      ];
+      const ROW_MESSAGE_CLASS = {
+        empty: "row-message row-message--incomplete", incomplete: "row-message row-message--incomplete",
+        invalid: "row-message row-message--invalid", warn: "row-message row-message--warn", info: "row-message row-message--info"
+      };
+
+      // [SEC:state]
+      const project = { currency: "USD", priceDefault: "", waste: "" };
+      let rows = [];
+      let rowSeq = 0;
+      let sampleActive = false;
+      let lastResult = null;
+      let announceTimer = 0;
+      let copyStatusTimer = 0;
+
+      // [SEC:messages]
+      /**
+       * Create an element with optional class and text content.
+       * @param {string} tag - element tag name.
+       * @param {string} className - class attribute ('' for none).
+       * @param {string} [text] - textContent when given.
+       * @returns {HTMLElement} New detached element.
+       * EDGE: text is set with textContent only, never as markup.
+       * WHY: one helper keeps all built DOM safe for user data.
+       */
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = text;
+        return node;
+      }
+
+            // [SECURITY] Row fields are built with attributes and textContent only.
+      /**
+       * Show a short status line in #status-msg.
+       * @param {string} message - text to show.
+       * @param {string} kind - "ok", "err" or "" for neutral.
+       * @returns {void}
+       * EDGE: empty message clears the line.
+       * WHY: one status region for tool actions such as reset and load example.
+       */
+      function setStatus(message, kind) {
+        refs.statusMsg.textContent = message;
+        refs.statusMsg.className = "status " + (kind || "");
+      }
+
+      /**
+       * Show or clear one field error and its invalid styling.
+       * @param {?HTMLElement} input - the text input.
+       * @param {?HTMLElement} errorEl - the error span next to it.
+       * @param {string} message - error text ('' clears).
+       * @returns {void}
+       * EDGE: missing elements are ignored safely.
+       * WHY: keeps aria-invalid and the red border in sync with the message.
+       */
+      function setFieldError(input, errorEl, message) {
+        if (errorEl) errorEl.textContent = message || "";
+        if (!input) return;
+        if (message) {
+          input.classList.add("is-invalid");
+          input.setAttribute("aria-invalid", "true");
+        } else {
+          input.classList.remove("is-invalid");
+          input.removeAttribute("aria-invalid");
+        }
+      }
+
+      // [SEC:row-state]
+      /**
+       * Create a row model with a new id and string fields.
+       * @param {Object} [data] - optional starting field values.
+       * @returns {Object} Row {id, label, qty, thickness, width, length, price, measured}.
+       * EDGE: missing fields become empty strings.
+       * WHY: keeps all row text as strings so inputs and parsing match.
+       */
+      function makeRow(data) {
+        rowSeq += 1;
+        const src = data || {};
+        return {
+          id: "r" + rowSeq,
+          label: src.label !== undefined ? String(src.label) : "",
+          qty: src.qty !== undefined ? String(src.qty) : "",
+          thickness: src.thickness !== undefined ? String(src.thickness) : "",
+          width: src.width !== undefined ? String(src.width) : "",
+          length: src.length !== undefined ? String(src.length) : "",
+          price: src.price !== undefined ? String(src.price) : "",
+          measured: src.measured !== undefined ? String(src.measured) : ""
+        };
+      }
+
+      /**
+       * Find a row model by its internal id.
+       * @param {string} id - row id such as "r2".
+       * @returns {?Object} Row model or null.
+       * EDGE: unknown id returns null.
+       * WHY: event delegation reports the row id from the DOM.
+       */
+      function getRowById(id) {
+        for (let i = 0; i < rows.length; i += 1) {
+          if (rows[i].id === id) return rows[i];
+        }
+        return null;
+      }
+
+      /**
+       * Hide the sample banner and mark the sample as no longer active.
+       * @returns {void}
+       * EDGE: safe when no sample is loaded.
+       * WHY: the banner goes away as soon as the user edits any value.
+       */
+      function clearSampleOnEdit() {
+        if (sampleActive) {
+          sampleActive = false;
+          refs.sampleBanner.hidden = true;
+        }
+      }
+
+      /**
+       * Element id for one row field.
+       * @param {Object} row - row model.
+       * @param {string} name - field name (label, qty, ...).
+       * @returns {string} Id such as "row-r1-qty".
+       * EDGE: none; ids are built from safe alphanumeric parts.
+       * WHY: labels and aria-describedby must point at stable ids.
+       */
+      function fieldId(row, name) { return "row-" + row.id + "-" + name; }
+
+      // [SEC:row-dom]
+      /**
+       * Build one labeled field with hint and error spans for a row.
+       * @param {Object} row - row model.
+       * @param {Object} f - field definition from FIELDS.
+       * @returns {HTMLElement} Div wrapping label, input, hint and error.
+       * EDGE: every input gets id, maxlength, inputmode and autocomplete off.
+       * WHY: uses createElement and attributes only, so user text never becomes HTML.
+       */
+      function buildField(row, f) {
+        const id = fieldId(row, f.name);
+        const wrap = el("div", "field");
+        const label = el("label", "lab", f.label);
+        label.htmlFor = id;
+        const input = el("input", "");
+        input.type = "text";
+        input.id = id;
+        input.setAttribute("data-field", f.name);
+        input.setAttribute("inputmode", f.inputMode);
+        input.autocomplete = "off";
+        input.maxLength = parseInt(f.maxlength, 10);
+        input.placeholder = f.placeholder;
+        input.value = row[f.name];
+        if (f.title) input.title = f.title;
+        input.setAttribute("aria-describedby", id + "-hint " + id + "-error");
+        const hint = el("span", "field-hint", "");
+        hint.id = id + "-hint";
+        hint.setAttribute("data-hint-for", f.name);
+        const error = el("span", "field-error", "");
+        error.id = id + "-error";
+        error.setAttribute("data-error-for", f.name);
+        wrap.appendChild(label);
+        wrap.appendChild(input);
+        wrap.appendChild(hint);
+        wrap.appendChild(error);
+        return wrap;
+      }
+
+            // [SECURITY] Board label and values are user text: createElement and textContent only.
+      /**
+       * Build one board row card with label, fields, thickness presets and message area.
+       * @param {Object} row - row model.
+       * @param {number} index - zero-based position for accessible names.
+       * @returns {HTMLElement} Article.board-row node.
+       * EDGE: label is capped at 60 chars by the input maxlength; text set with textContent.
+       * WHY: row DOM is rebuilt only on add, remove, example load and reset, never on typing.
+       */
+      function buildRowNode(row, index) {
+        const n = index + 1;
+        const article = el("article", "board-row");
+        article.setAttribute("data-row-id", row.id);
+        article.setAttribute("aria-label", fill(MSG.rowLabel, { n: n }));
+        const head = el("div", "row-head");
+        const labelField = el("div", "field");
+        const labelText = el("label", "lab", MSG.fLabel);
+        labelText.htmlFor = fieldId(row, "label");
+        const labelInput = el("input", "");
+        labelInput.type = "text";
+        labelInput.id = fieldId(row, "label");
+        labelInput.setAttribute("data-field", "label");
+        labelInput.autocomplete = "off";
+        labelInput.maxLength = MAX_LABEL_LEN;
+        labelInput.placeholder = MSG.fLabelPh;
+        labelInput.value = row.label;
+        labelField.appendChild(labelText);
+        labelField.appendChild(labelInput);
+        head.appendChild(labelField);
+        const removeBtn = el("button", "btn-remove", MSG.removeRowText);
+        removeBtn.type = "button";
+        removeBtn.setAttribute("data-action", "remove");
+        removeBtn.setAttribute("aria-label", fill(MSG.removeRowAria, { n: n }));
+        head.appendChild(removeBtn);
+        article.appendChild(head);
+        const fields = el("div", "row-fields");
+        FIELDS.forEach(function (f) { fields.appendChild(buildField(row, f)); });
+        article.appendChild(fields);
+        const presets = el("div", "presets");
+        presets.setAttribute("role", "group");
+        presets.setAttribute("aria-label", MSG.presetsLabel);
+        presets.appendChild(el("span", "lab", MSG.presetsLabel));
+        PRESETS.forEach(function (p) {
+          const chip = el("button", "", p.text);
+          chip.type = "button";
+          chip.setAttribute("data-action", "preset");
+          chip.setAttribute("data-value", p.value);
+          chip.setAttribute("aria-label", fill(MSG.presetAria, { text: p.text }));
+          presets.appendChild(chip);
+        });
+        article.appendChild(presets);
+        const messages = el("div", "row-messages");
+        messages.setAttribute("data-role", "messages");
+        article.appendChild(messages);
+        return article;
+      }
+
+            // [SECURITY] Copies plain text locally only; no network call.
+      /**
+       * Rebuild the whole board list from the rows model.
+       * @returns {void}
+       * EDGE: zero rows shows the empty hint; the list is cleared with textContent = "" first.
+       * WHY: add, remove, load example and reset all need the same rebuild.
+       */
+      function renderRows() {
+        refs.rowsList.textContent = "";
+        rows.forEach(function (row, index) { refs.rowsList.appendChild(buildRowNode(row, index)); });
+        refs.rowsEmpty.hidden = rows.length > 0;
+      }
+
+      /**
+       * Move keyboard focus to a row's label input.
+       * @param {string} rowId - row id such as "r2".
+       * @returns {void}
+       * EDGE: missing element or focus method does nothing.
+       * WHY: after Add board the new row is ready to type in.
+       */
+      function focusRowLabel(rowId) {
+        const input = document.getElementById("row-" + rowId + "-label");
+        if (input && typeof input.focus === "function") input.focus();
+      }
+
+      // [SEC:row-events]
+      /**
+       * Add a blank row, rebuild the list and recalc.
+       * @returns {void}
+       * EDGE: callers enforce MAX_ROWS before calling.
+       * WHY: one code path for the Add board action.
+       */
+      function addRow() {
+        clearSampleOnEdit();
+        const row = makeRow({});
+        rows.push(row);
+        renderRows();
+        recalc();
+        focusRowLabel(row.id);
+      }
+
+      /**
+       * Remove one row by id, rebuild and recalc.
+       * @param {string} rowId - row id to remove.
+       * @returns {void}
+       * EDGE: unknown id leaves the list unchanged.
+       * WHY: remove must keep focus on Add board so keyboard users do not lose their place.
+       */
+      function removeRow(rowId) {
+        clearSampleOnEdit();
+        rows = rows.filter(function (row) { return row.id !== rowId; });
+        renderRows();
+        recalc();
+        if (refs.addRowBtn && typeof refs.addRowBtn.focus === "function") {
+          refs.addRowBtn.focus({ preventScroll: true });
+        }
+      }
+
+      /**
+       * Apply a hardwood thickness preset to the billing thickness field only.
+       * @param {string} rowId - row id.
+       * @param {string} value - preset text value such as "1.25".
+       * @returns {void}
+       * EDGE: unknown row id does nothing; the measured field is never changed.
+       * WHY: 4/4, 5/4, 6/4 and 8/4 fill the billing thickness, matching the live tool.
+       */
+      function applyPreset(rowId, value) {
+        const row = getRowById(rowId);
+        if (!row) return;
+        clearSampleOnEdit();
+        row.thickness = value;
+        const article = refs.rowsList.querySelector('[data-row-id="' + rowId + '"]');
+        if (article) {
+          const input = article.querySelector('[data-field="thickness"]');
+          if (input) input.value = value;
+        }
+        recalc();
+      }
+
+      // [SEC:project-state]
+      /**
+       * Copy the project state back into the three project inputs.
+       * @returns {void}
+       * EDGE: runs after loadExample and resetProject only.
+       * WHY: keeps the inputs and the model equal without reading the DOM on every recalculation.
+       */
+      function syncProjectInputs() {
+        refs.currencySelect.value = project.currency;
+        refs.projectPrice.value = project.priceDefault;
+        refs.wasteInput.value = project.waste;
+      }
+
+      /**
+       * Hide and clear the manual-copy fallback textarea.
+       * @returns {void}
+       * EDGE: safe when the textarea is missing.
+       * WHY: stale copy text must not stay visible after edits or reset.
+       */
+      function hideCopyFallback() {
+        if (!refs.copyFallback) return;
+        refs.copyFallback.hidden = true;
+        refs.copyFallback.value = "";
+      }
+
+      /**
+       * Load the worked example (24 BF base, 26.4 BF with 10% waste, $112 / $123.20).
+       * @returns {void}
+       * EDGE: resets currency to USD, clears the project price and shows the sample banner.
+       * WHY: gives a checked example that matches the prose on the page.
+       */
+      function loadExample() {
+        rows = [
+          makeRow({ label: "Shelf stock", qty: "4", thickness: "1", width: "6", length: "8", price: "4", measured: "" }),
+          makeRow({ label: "Frame stock", qty: "2", thickness: "2", width: "4", length: "6", price: "6", measured: "" })
+        ];
+        project.currency = "USD";
+        project.priceDefault = "";
+        project.waste = "10";
+        sampleActive = true;
+        refs.sampleBanner.hidden = false;
+        refs.copyStatus.textContent = "";
+        hideCopyFallback();
+        syncProjectInputs();
+        renderRows();
+        recalc();
+      }
+
+      /**
+       * Reset the project to one blank row and default settings.
+       * @returns {void}
+       * EDGE: does not clear the sample banner status text; callers set it.
+       * WHY: Reset project and Clear sample both need the same clean starting point.
+       */
+      function resetProject() {
+        rows = [makeRow({})];
+        project.currency = "USD";
+        project.priceDefault = "";
+        project.waste = "";
+        sampleActive = false;
+        refs.sampleBanner.hidden = true;
+        refs.copyStatus.textContent = "";
+        hideCopyFallback();
+        syncProjectInputs();
+        renderRows();
+        recalc();
+      }
+
+      // [SEC:render-summary]
+      /**
+       * Hint text for a fraction or decimal entry, for example "= 0.75 in".
+       * @param {string} name - field name.
+       * @param {string} raw - raw field text.
+       * @returns {string} Hint text, or "" when the text is a plain number or invalid.
+       * EDGE: blank, plain numbers, invalid text, price (no unit).
+       * WHY: shows the parsed value of fractions next to the field, like the live tool.
+       */
+      function normalizedHint(name, raw) {
+        if (!raw) return "";
+        if (name === "qty") return "";
+        if (!/[/-]/.test(raw) && !/\s/.test(raw.trim())) return "";
+        const parsed = name === "price" ? parseOptionalNonNegative(raw) : parsePositive(raw);
+        if (!parsed.ok || parsed.blank) return "";
+        let unit = name === "length" ? " ft" : " in";
+        if (name === "price") unit = "";
+        return "= " + formatNumber(parsed.value) + unit;
+      }
+
+      /**
+       * Show or clear the project price and waste field errors from the result.
+       * @param {Object} result - result from computeProject.
+       * @returns {void}
+       * EDGE: missing error clears the message and invalid styling.
+       * WHY: project fields keep their own error spans outside the row list.
+       */
+      function updateProjectErrors(result) {
+        setFieldError(refs.projectPrice, refs.projectPriceError, result.projectPriceError || "");
+        setFieldError(refs.wasteInput, refs.wasteError, result.wasteError || "");
+      }
+
+      /**
+       * Update each DOM row's field errors, hints and message lines from the result.
+       * @param {Object} result - result from computeProject.
+       * @returns {void}
+       * EDGE: rows without DOM nodes are skipped; measured errors warn without removing billed values.
+       * WHY: errors and notes change on every keystroke while inputs keep their focus and values.
+       */
+      function updateRowStates(result) {
+        result.rows.forEach(function (res) {
+          const row = rows[res.index];
+          if (!row) return;
+          const article = refs.rowsList.querySelector('[data-row-id="' + row.id + '"]');
+          if (!article) return;
+          FIELDS.forEach(function (f) {
+            const input = article.querySelector('[data-field="' + f.name + '"]');
+            const errorEl = article.querySelector('[data-error-for="' + f.name + '"]');
+            const hintEl = article.querySelector('[data-hint-for="' + f.name + '"]');
+            const message = res.errors[f.name] || (f.name === "measured" && res.measuredError ? res.measuredError : "");
+            setFieldError(input, errorEl, message);
+            if (hintEl) hintEl.textContent = message ? "" : normalizedHint(f.name, res.raw[f.name]);
+          });
+          const messagesEl = article.querySelector('[data-role="messages"]');
+          if (!messagesEl) return;
+          messagesEl.textContent = "";
+          if (res.status === "empty" || res.status === "incomplete" || res.status === "invalid") {
+            messagesEl.appendChild(el("p", ROW_MESSAGE_CLASS[res.status], res.message));
+            return;
+          }
+          if (res.measuredError) {
+            messagesEl.appendChild(el("p", ROW_MESSAGE_CLASS.warn, fill(MSG.measuredWarn, { thick: formatNumber(res.value.thickness) })));
+          }
+          if (res.value.measured !== null && res.value.measured !== res.value.thickness) {
+            messagesEl.appendChild(el("p", ROW_MESSAGE_CLASS.info, fill(MSG.measuredInfo, {
+              thick: formatNumber(res.value.thickness), meas: formatNumber(res.value.measured), bf: formatBF(res.value.physicalPerPiece)
+            })));
+          }
+          res.warnings.forEach(function (warning) {
+            messagesEl.appendChild(el("p", ROW_MESSAGE_CLASS.warn, warning));
+          });
+        });
+      }
+
+      /**
+       * Set row price placeholders from the project default price.
+       * @param {Object} result - result from computeProject.
+       * @returns {void}
+       * EDGE: no default price shows "No price".
+       * WHY: users can see which price each row will inherit.
+       */
+      function updatePricePlaceholders(result) {
+        const placeholder = result.defaultPrice !== null ? "Default: " + formatNumber(result.defaultPrice) : MSG.phNoPrice;
+        const inputs = refs.rowsList.querySelectorAll('[data-field="price"]');
+        for (let i = 0; i < inputs.length; i += 1) inputs[i].placeholder = placeholder;
+      }
+
+      /**
+       * Update the three summary numbers, their labels and the note lines.
+       * @param {Object} result - result from computeProject.
+       * @returns {void}
+       * EDGE: no valid rows, invalid waste, no prices, partial cost, invalid measured entries.
+       * WHY: blank price is never shown as $0; partial totals are labelled as subtotals.
+       */
+      function updateSummary(result) {
+        const sym = result.currency.symbol;
+        const hasValid = result.validRowCount > 0;
+        if (!hasValid) {
+          refs.baseBfOut.textContent = MSG.blank;
+          refs.purchaseBfOut.textContent = MSG.blank;
+          refs.purchaseCostOut.textContent = MSG.blank;
+          refs.purchaseLabel.textContent = MSG.statToBuy;
+          refs.costLabel.textContent = MSG.statEstCost;
+          refs.baseCostDetail.hidden = true;
+          refs.baseCostDetail.textContent = "";
+        } else {
+          refs.baseBfOut.textContent = formatBF(result.baseTotalBF) + " BF";
+          if (result.wasteValid) {
+            refs.purchaseBfOut.textContent = formatBF(result.purchaseBoardFeet) + " BF";
+            refs.purchaseLabel.textContent = result.waste > 0 ? fill(MSG.toBuyPlus, { pct: formatPercent(result.waste) }) : MSG.toBuyZero;
+          } else {
+            refs.purchaseBfOut.textContent = MSG.blank;
+            refs.purchaseLabel.textContent = MSG.statToBuy;
+          }
+          if (result.costStatus === "none") {
+            refs.purchaseCostOut.textContent = MSG.blank;
+            refs.costLabel.textContent = MSG.statEstCost;
+            refs.baseCostDetail.hidden = false;
+            refs.baseCostDetail.textContent = MSG.noPrices;
+          } else {
+            refs.purchaseCostOut.textContent = result.wasteValid ? formatMoney(result.purchaseCostTotal, sym) : MSG.blank;
+            if (result.costStatus === "partial") {
+              refs.costLabel.textContent = MSG.subtotalLabel;
+              refs.baseCostDetail.textContent = (result.wasteValid && result.waste > 0)
+                ? fill(MSG.baseCostPricedBefore, { money: formatMoney(result.baseCostTotal, sym), pct: formatPercent(result.waste) })
+                : fill(MSG.baseCostPriced, { money: formatMoney(result.baseCostTotal, sym) });
+            } else {
+              refs.costLabel.textContent = (result.wasteValid && result.waste > 0)
+                ? fill(MSG.costPlus, { pct: formatPercent(result.waste) }) : MSG.statEstCost;
+              refs.baseCostDetail.textContent = (result.wasteValid && result.waste > 0)
+                ? fill(MSG.baseCostBefore, { money: formatMoney(result.baseCostTotal, sym), pct: formatPercent(result.waste) })
+                : fill(MSG.baseCost, { money: formatMoney(result.baseCostTotal, sym) });
+            }
+            refs.baseCostDetail.hidden = false;
+          }
+        }
+        const notes = buildSummaryNotes(result, hasValid);
+        refs.summaryNote.hidden = notes.length === 0;
+        refs.summaryNote.textContent = notes.join(" ");
+        if (!result.wasteValid) {
+          refs.wasteNote.hidden = false;
+          refs.wasteNote.textContent = fill(MSG.wasteBlocked, { err: result.wasteError });
+        } else {
+          refs.wasteNote.hidden = true;
+          refs.wasteNote.textContent = "";
+        }
+      }
+
+      // [SEC:summary-notes]
+      /**
+       * Build the note sentences shown under the summary numbers.
+       * @param {Object} result - result from computeProject.
+       * @param {boolean} hasValid - true when at least one row is valid.
+       * @returns {string[]} Note lines in display order.
+       * EDGE: no rows, incomplete rows, partial cost, warnings, invalid measured entries, bad project price.
+       * WHY: keeps updateSummary short and every note easy to test.
+       */
+      function buildSummaryNotes(result, hasValid) {
+        const notes = [];
+        if (!hasValid) {
+          if (rows.length === 0) notes.push(MSG.noteNoRows);
+          else if (result.excludedCount > 0) notes.push(MSG.noteFixOrComplete);
+          else notes.push(MSG.noteComplete);
+        } else {
+          if (result.costStatus === "partial") {
+            const bits = [];
+            if (result.unpricedRowCount > 0) {
+              bits.push(fill(MSG.bitUnpriced, { n: result.unpricedRowCount, word: result.unpricedRowCount === 1 ? MSG.rowHas : MSG.rowsHave }));
+            }
+            if (result.excludedCount > 0) {
+              bits.push(fill(MSG.bitExcluded, { n: result.excludedCount, word: result.excludedCount === 1 ? "row is" : "rows are" }));
+            }
+            notes.push(fill(MSG.noteSubtotal, { bits: bits.join("; ") }));
+          } else if (result.excludedCount > 0) {
+            notes.push(fill(MSG.noteExcluded, { n: result.excludedCount, word: result.excludedCount === 1 ? MSG.oneRow : MSG.manyRows, verb: result.excludedCount === 1 ? MSG.is : MSG.are }));
+          }
+          if (result.warningCount > 0) {
+            notes.push(fill(MSG.noteWarnings, { n: result.warningCount, word: result.warningCount === 1 ? MSG.rowHas : MSG.rowsHave }));
+          }
+          let badMeasured = 0;
+          result.rows.forEach(function (res) { if (res.status === "valid" && res.measuredError) badMeasured += 1; });
+          if (badMeasured > 0) {
+            notes.push(fill(MSG.noteBadMeasured, { n: badMeasured, word: badMeasured === 1 ? MSG.entryIs : MSG.entriesAre }));
+          }
+        }
+        if (result.projectPriceError) notes.push(MSG.notePriceFix);
+        return notes;
+      }
+
+      /**
+       * Fill the row breakdown list with board feet and cost for each row.
+       * @param {Object} result - result from computeProject.
+       * @returns {void}
+       * EDGE: empty rows are not listed; invalid rows show their message instead.
+       * WHY: rows built with createElement and textContent stay safe for any label text.
+       */
+      function updateBreakdown(result) {
+        const sym = result.currency.symbol;
+        refs.breakdownList.textContent = "";
+        result.rows.forEach(function (res) {
+          if (res.status === "valid") {
+            const v = res.value;
+            const li = el("li", "breakdown-item");
+            const title = fill(MSG.rowLabel, { n: res.index + 1 }) + (v.label ? " \u00B7 " + v.label : "");
+            li.appendChild(el("div", "breakdown-main", title + " \u2014 " + formatBF(v.rowBF) + " BF"));
+            li.appendChild(el("div", "breakdown-sub", fill(MSG.dimsBreak, {
+              qty: v.qty, thick: formatNumber(v.thickness), width: formatNumber(v.width),
+              length: formatNumber(v.lengthFt), per: formatBF(v.perPiece)
+            })));
+            let costLine;
+            if (v.priceSource === "row") costLine = fill(MSG.priceRow, { money: formatMoney(v.price, sym), cost: formatMoney(v.baseCost, sym) });
+            else if (v.priceSource === "project") costLine = fill(MSG.priceProject, { money: formatMoney(v.price, sym), cost: formatMoney(v.baseCost, sym) });
+            else costLine = MSG.priceNone;
+            li.appendChild(el("div", "breakdown-sub", costLine));
+            if (v.measured !== null) {
+              li.appendChild(el("div", "breakdown-sub", fill(MSG.measuredBreak, {
+                meas: formatNumber(v.measured), per: formatBF(v.physicalPerPiece), total: formatBF(v.physicalRowBF)
+              })));
+            }
+            refs.breakdownList.appendChild(li);
+          } else if (res.status === "incomplete" || res.status === "invalid") {
+            refs.breakdownList.appendChild(el("li", "breakdown-skip", fill(MSG.rowLabel, { n: res.index + 1 }) + ": " + res.message));
+          }
+        });
+        refs.breakdownEmpty.hidden = refs.breakdownList.children.length > 0;
+      }
+
+      // [SEC:render-announce]
+      /**
+       * Build the screen-reader announcement for the current totals.
+       * @param {Object} result - result from computeProject.
+       * @returns {string} One plain sentence.
+       * EDGE: no valid rows, invalid waste, partial cost, no prices.
+       * WHY: gives keyboard and screen-reader users the same totals without reading every number.
+       */
+      function announceText(result) {
+        if (!result || result.validRowCount === 0) return MSG.announceNone;
+        let message = fill(MSG.announceBase, { bf: formatBF(result.baseTotalBF) });
+        if (result.wasteValid) {
+          message += fill(MSG.announceBuy, { bf: formatBF(result.purchaseBoardFeet), pct: formatPercent(result.waste) });
+        }
+        if (result.costStatus === "complete") {
+          message += fill(MSG.announceCost, { money: formatMoney(result.purchaseCostTotal, result.currency.symbol) });
+        } else if (result.costStatus === "partial") {
+          message += fill(MSG.announceSubtotal, { money: formatMoney(result.purchaseCostTotal, result.currency.symbol) });
+        } else {
+          message += MSG.announceNoPrices;
+        }
+        return message;
+      }
+
+      /**
+       * Announce the totals in #resultStatus after a short quiet period.
+       * @param {Object} result - result from computeProject.
+       * @returns {void}
+       * EDGE: rapid typing restarts the 600 ms timer so only the last state is read.
+       * WHY: avoids flooding screen readers on every keystroke.
+       */
+      function queueAnnounce(result) {
+        window.clearTimeout(announceTimer);
+        announceTimer = window.setTimeout(function () {
+          refs.resultStatus.textContent = announceText(result);
+        }, 600);
+      }
+
+      // [SEC:copy]
+      /**
+       * Copy text with a hidden textarea and execCommand for non-secure contexts.
+       * @param {string} text - plain text to copy.
+       * @returns {boolean} True when the browser reported a successful copy.
+       * EDGE: blocked clipboard throws or returns false.
+       * WHY: saved copies run from file:// where the async clipboard API may be unavailable.
+       */
+      function legacyCopy(text) {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.top = "-1000px";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+        document.body.removeChild(area);
+        return ok;
+      }
+
+      /**
+       * Write text to the clipboard, falling back to legacyCopy.
+       * @param {string} text - plain text to copy.
+       * @returns {Promise<boolean>} Resolves true on success, false when both methods fail.
+       * EDGE: missing navigator.clipboard, non-secure context, rejected writeText.
+       * WHY: one promise wrapper for the Copy summary button.
+       */
+      function writeClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return legacyCopy(text); });
+        }
+        return Promise.resolve(legacyCopy(text));
+      }
+
+      /**
+       * Show copy feedback in #copyStatus for four seconds.
+       * @param {string} message - status text.
+       * @returns {void}
+       * EDGE: a newer message replaces the timer.
+       * WHY: keeps feedback visible without a popup.
+       */
+      function showCopyStatus(message) {
+        window.clearTimeout(copyStatusTimer);
+        refs.copyStatus.textContent = message;
+        copyStatusTimer = window.setTimeout(function () { refs.copyStatus.textContent = ""; }, 4000);
+      }
+
+      /**
+       * Format the current date for copy text, for example "December 27, 2026".
+       * @returns {string} Local date in en-US long form.
+       * EDGE: uses the device clock only; nothing is stored.
+       * WHY: the summary text names the day it was prepared.
+       */
+      function dateText() {
+        return new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+      }
+
+      /**
+       * Copy summary button handler: copy text, or show the manual-copy box if blocked.
+       * @returns {void}
+       * EDGE: no result yet does nothing; blocked clipboard shows #copyFallback focused and selected.
+       * WHY: users on locked-down browsers can still copy the estimate by hand.
+       */
+      function handleCopy() {
+        if (!lastResult) return;
+        const text = buildCopyText(lastResult, { dateText: dateText() });
+        writeClipboard(text).then(function (ok) {
+          if (ok) {
+            hideCopyFallback();
+            showCopyStatus(MSG.copied);
+          } else {
+            if (refs.copyFallback) {
+              refs.copyFallback.value = text;
+              refs.copyFallback.hidden = false;
+              refs.copyFallback.focus();
+              refs.copyFallback.select();
+            }
+            showCopyStatus(MSG.copyBlocked);
+          }
+        });
+      }
+
+      // [SEC:recalc]
+      /**
+       * Recompute the project from the model and refresh every output region.
+       * @returns {void}
+       * EDGE: row cap enforced with MAX_ROWS inside computeProject as a second guard.
+       * WHY: one entry point runs after every input, preset, add, remove, example and reset.
+       */
+      function recalc() {
+        const result = computeProject({
+          currency: project.currency,
+          priceDefault: project.priceDefault,
+          waste: project.waste,
+          rows: rows.map(function (row) {
+            return { label: row.label, qty: row.qty, thickness: row.thickness, width: row.width, length: row.length, price: row.price, measured: row.measured };
+          })
+        });
+        lastResult = result;
+        updateProjectErrors(result);
+        updateRowStates(result);
+        updatePricePlaceholders(result);
+        updateSummary(result);
+        updateBreakdown(result);
+        if (refs.copyFallback && !refs.copyFallback.hidden) {
+          refs.copyFallback.value = buildCopyText(result, { dateText: dateText() });
+        }
+        queueAnnounce(result);
+      }
+
+      // [SEC:events-project]
+      /**
+       * Currency select change handler: update the label only, then recalc.
+       * @param {Event} event - change event from #currencySelect.
+       * @returns {void}
+       * EDGE: unknown value falls back to USD in computeProject.
+       * WHY: the currency is a display label, never a conversion.
+       */
+      function handleCurrencyChange(event) {
+        project.currency = event.target.value;
+        recalc();
+      }
+
+      /**
+       * Project price input handler: update the default price and recalc.
+       * @param {Event} event - input event from #projectPrice.
+       * @returns {void}
+       * EDGE: bad text shows an error in #projectPrice-error and disables the default price.
+       * WHY: rows without their own price inherit this value.
+       */
+      function handleProjectPriceInput(event) {
+        project.priceDefault = event.target.value;
+        clearSampleOnEdit();
+        recalc();
+      }
+
+      /**
+       * Waste allowance input handler: update the percentage and recalc.
+       * @param {Event} event - input event from #wasteAllowance.
+       * @returns {void}
+       * EDGE: bad text shows an error in #waste-error and holds purchase BF and cost at a dash.
+       * WHY: the allowance is applied openly to purchase board feet and cost.
+       */
+      function handleWasteInput(event) {
+        project.waste = event.target.value;
+        clearSampleOnEdit();
+        recalc();
+      }
+
+      // [SEC:events-rows]
+      /**
+       * Row input handler (delegated on #rowsList): update the row model and recalc.
+       * @param {Event} event - input event from a row field.
+       * @returns {void}
+       * EDGE: non-field targets are ignored; row DOM is not rebuilt so focus stays in the input.
+       * WHY: typing must stay fast and never lose the caret.
+       */
+      function handleRowsInput(event) {
+        const input = event.target;
+        if (!input || !input.getAttribute) return;
+        const field = input.getAttribute("data-field");
+        if (!field) return;
+        const article = input.closest(".board-row");
+        if (!article) return;
+        const row = getRowById(article.getAttribute("data-row-id"));
+        if (!row) return;
+        row[field] = input.value;
+        clearSampleOnEdit();
+        recalc();
+      }
+
+      /**
+       * Row click handler (delegated on #rowsList): remove a row or apply a thickness preset.
+       * @param {Event} event - click event on a row button.
+       * @returns {void}
+       * EDGE: clicks outside a data-action button are ignored.
+       * WHY: buttons inside rebuilt rows need no per-row listeners.
+       */
+      function handleRowsClick(event) {
+        const button = event.target && event.target.closest ? event.target.closest("button[data-action]") : null;
+        if (!button) return;
+        const article = button.closest(".board-row");
+        if (!article) return;
+        const rowId = article.getAttribute("data-row-id");
+        const action = button.getAttribute("data-action");
+        if (action === "remove") removeRow(rowId);
+        else if (action === "preset") applyPreset(rowId, button.getAttribute("data-value"));
+      }
+
+      /**
+       * Add board button handler: add a row unless the row cap is reached.
+       * @param {Event} event - click event from #addRowBtn.
+       * @returns {void}
+       * EDGE: at MAX_ROWS shows #status-msg row-limit error and adds nothing.
+       * WHY: the cap keeps the page and copy text fast and small.
+       */
+      function handleAddRow(event) {
+        event.preventDefault();
+        if (rows.length >= MAX_ROWS) {
+          setStatus(fill(MSG.rowLimit, { max: MAX_ROWS }), "err");
+          return;
+        }
+        setStatus("", "");
+        addRow();
+      }
+
+      /**
+       * Load example button handler: load the worked example and confirm in #status-msg.
+       * @param {Event} event - click event from #loadExampleBtn.
+       * @returns {void}
+       * WHY: restores the known example after any edits.
+       */
+      function handleLoadExample(event) {
+        event.preventDefault();
+        loadExample();
+        setStatus(MSG.exampleLoaded, "ok");
+      }
+
+      /**
+       * Reset button handler: clear the project and confirm in #status-msg.
+       * @param {Event} event - click event from #resetBtn or #clearSampleBtn.
+       * @returns {void}
+       * WHY: one reset path for both buttons; focus returns to Add board.
+       */
+      function handleResetProject(event) {
+        event.preventDefault();
+        resetProject();
+        setStatus(MSG.cleared, "");
+        if (refs.addRowBtn && typeof refs.addRowBtn.focus === "function") refs.addRowBtn.focus({ preventScroll: true });
+      }
+
+      /**
+       * Copy button handler wrapper for the click event.
+       * @param {Event} event - click event from #copyBtn.
+       * @returns {void}
+       * WHY: keeps every listener a named function with its own header.
+       */
+      function handleCopyClick(event) {
+        event.preventDefault();
+        handleCopy();
+      }
+
+      // [SEC:events-bind]
+      refs.currencySelect.addEventListener("change", handleCurrencyChange);
+      refs.projectPrice.addEventListener("input", handleProjectPriceInput);
+      refs.wasteInput.addEventListener("input", handleWasteInput);
+      refs.rowsList.addEventListener("input", handleRowsInput);
+      refs.rowsList.addEventListener("click", handleRowsClick);
+      refs.addRowBtn.addEventListener("click", handleAddRow);
+      refs.loadExampleBtn.addEventListener("click", handleLoadExample);
+      refs.resetBtn.addEventListener("click", handleResetProject);
+      refs.clearSampleBtn.addEventListener("click", handleResetProject);
+      refs.copyBtn.addEventListener("click", handleCopyClick);
+
+      // [SEC:start]
+      /* Start with the checked sample project so the page shows real numbers on load. */
+      // [DECISION] Print/Save-as-PDF from v1 is not ported: Copy summary gives the same text and keeps one small file.
+      // [DECISION] No Escape-to-reset shortcut: Escape must not wipe a board list by accident (the live tool had none).
+      loadExample();
+    })();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      let choice = null;
+      const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Media query change handler -> applyTheme unless the user already toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        const followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Theme button click handler (#themeBtn) -> flips light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (node) { node.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (link) { link.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

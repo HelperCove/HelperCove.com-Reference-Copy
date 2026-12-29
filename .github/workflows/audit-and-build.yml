@@ -1,0 +1,32 @@
+name: HelperCove v2 build, stamp and verify
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [ main ]
+
+# The Download Copy repo is a separate repo. CI here only builds into a temp copy and tests it;
+# publishing to the Download Copy is done by the owner after PASS (one tool at a time).
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Prepare temp dist repo
+        run: mkdir -p ../HelperCove.com-Download-Copy
+      - name: Generate status page
+        run: python -I scripts/generate_status_report.py
+      - name: Build and stamp (CSP profile + model hash checks)
+        run: python scripts/build_and_stamp.py --dist-repo ../HelperCove.com-Download-Copy
+      - name: Re-verify stamps
+        run: python scripts/build_and_stamp.py --dist-repo ../HelperCove.com-Download-Copy --verify
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Playwright (requests, Big 5, model fallback, tamper)
+        run: |
+          npm init -y
+          npm install --no-save @playwright/test
+          npx playwright install --with-deps chromium
+          DIST_REPO=../HelperCove.com-Download-Copy npx playwright test scripts/verify_offline.spec.js scripts/verify_content.spec.js

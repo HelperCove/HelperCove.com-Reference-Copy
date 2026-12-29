@@ -1,0 +1,209 @@
+{
+  "slug": "pdf-image-extractor",
+  "name": "PDF Image Extractor (embedded images)",
+  "version": "v2.0.0",
+  "csp_profile": "P2",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-28",
+      "report": "reports/review/pdf-image-extractor-build.md"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-28",
+      "report": "reports/review/pdf-image-extractor-lead.md"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-28",
+      "report": "reports/review/pdf-image-extractor-security.md"
+    },
+    "qa": {
+      "model": "Codex (QA fallback; Antigravity quota)",
+      "date": "2026-12-28",
+      "report": "reports/review/pdf-image-extractor-qa.md"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-28",
+      "report": "audit/pdf-image-extractor/AUDIT.md",
+      "verdict": "PASS"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2026-12-28",
+      "report": "reports/review/batch-25-pr.md",
+      "verdict": "n/a"
+    }
+  },
+  "findings": {
+    "total": 6,
+    "fixed": 4,
+    "accepted": 2,
+    "fix_rounds": 3
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "PASS",
+  "sha256_dist": "22090a656c072b5e41dfcdabcfc2de75a1340349502db22560d62f7f19aa8713",
+  "final_signoff": "PASS",
+  "batch": "batch-25",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 2",
+    "3_lead_fix": "OK FIXED 5",
+    "4_gate": "OK",
+    "5_qa": "FAIL 1",
+    "6_fix": "CLEAN QA recheck round 3; Q5-1 / S2-2 Fixed-by-acceptance (owner decision 2026-12-28)",
+    "7_recheck": "CLEAN security recheck round 4; S2-2 / Q5-1 Accepted (owner decision 2026-12-28)",
+    "8_pr": "n/a (no PR review; PR #21 open, CI passed)",
+    "9_final": "PASS (pass 17)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:extract] getDocument",
+      "change": "Added `maxImageSize: LIMITS.maxImagePixels` so the worker skips images above 64 MP before decoding",
+      "verified_by": "Static read of the block; option confirmed in vendor build; not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:constants], [SEC:messages], [SEC:extract]",
+      "change": "Added `LIMITS.maxTotalBytes` (256 MB) and `MSG.stoppedMemory`; the run stops and keeps finished images when kept bytes would pass the limit",
+      "verified_by": "Static read of the block; not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:decode-pixels] decodeKind2",
+      "change": "JSDoc EDGE line now matches the code (no length check for kind 2)",
+      "verified_by": "Static read",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:extract] page loop",
+      "change": "Page loop breaks once the image cap or memory limit is reached",
+      "verified_by": "Static read of the block; not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "5",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:file-load] handleFile",
+      "change": "Generation captured after resetAll and rechecked after the file read",
+      "verified_by": "Static read of the block; not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "6",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:extract] L1241",
+      "change": "Confirmed maxImageSize rejects 67,117,056-pixel image before decoding",
+      "verified_by": "Chromium oversized compressed PDF: 0 images",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:extract] L1298-1357; [SEC:constants] L276",
+      "change": "Q5-1: encoded cap works but aggregate decoded resources remain unbounded; omission of decoded budget is not accepted",
+      "verified_by": "Static loop/resource lifecycle read; injected 128 MiB blob accounting stops after 2; no OOM run",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:decode-pixels] L378",
+      "change": "Confirmed corrected EDGE comment matches kind-2 short-data behavior",
+      "verified_by": "Targeted static read",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "9",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:extract] L1357",
+      "change": "Confirmed page loop stops at image cap and memory stop",
+      "verified_by": "Chromium 501-image/2-page PDF keeps 500 from page 1; injected memory accounting",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "10",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:file-load] L1137-1160",
+      "change": "Confirmed stale file read cannot replace Reset state",
+      "verified_by": "Chromium delayed arrayBuffer released after Reset leaves bytes null",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "15",
+      "step": 6,
+      "finding_id": "S2-2 / Q5-1",
+      "severity": "Med",
+      "where": "[SEC:extract] L1310, L1327-1336, L1361",
+      "change": "Counter follows decoding; aggregate pre-decode resource bound remains absent",
+      "verified_by": "Targeted static inspection; bounded runtime harness failed in Node parsing before browser launch",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "18",
+      "step": 6,
+      "finding_id": "Q5-1 / S2-2",
+      "severity": "Med",
+      "where": "[SEC:extract] L1310, L1327-1336, L1361",
+      "change": "Pre-decode aggregate bound remains absent; QA harness fault resolved",
+      "verified_by": "Chromium launched successfully. Repaired temporary Node harness executed the actual source extraction loop with mocked PDF.js. Four 32x32 RGBA typed arrays allocated 16 KiB before a scaled 2048-pixel budget; 2 images kept, stop at 3072 counted pixels, cleanup observed. Temporary harness deleted. Prior SyntaxError blocker resolved. This tests bounded synthetic allocation/control flow, not a real PDF worker or the production 128 MP limit; no OOM test.",
+      "round": 2,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "21",
+      "step": 6,
+      "finding_id": "Q5-1 / S2-2",
+      "severity": "Med",
+      "where": "[SEC:extract] L1239, L1310, L1332-1336, L1352, L1361",
+      "change": "Owner decision 2026-12-28: accept the S2-2 / Q5-1 residual (no source change). Owner acceptance dated 2026-12-28 confirmed; residual aggregate worker decode allocation risk accepted; no source change",
+      "verified_by": "Fixes round 3, Fix Log 19, security recheck round 4 and targeted extraction-block read; no new runtime tests; prior QA harness blocker resolved in round 2",
+      "round": 3,
+      "status": "Accepted"
+    }
+  ]
+}

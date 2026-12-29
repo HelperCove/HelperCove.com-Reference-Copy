@@ -1,0 +1,2582 @@
+<!--
+/* ===== ZONE 1 START: Metadata & Audit Receipt ===== */
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Images-to-PDF Builder & Reorderer
+Tool Slug:        images-to-pdf
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Page planner, format detection, EXIF orientation reader,
+                  WebP alpha probe, and reorder helpers are adapted from
+                  HelperCove's own ImagesToPDFBuilder assets/pdf-core.js and
+                  assets/app.js (AGPL-3.0, same project). PDF assembly uses the
+                  fresh v2 shared writer HCMake (JPEG passthrough as DCTDecode with
+                  DeviceGray / DeviceRGB / DeviceCMYK+Decode chosen from the SOF
+                  header; non-interlaced 8/16-bit gray or RGB PNG embedded directly
+                  from IDAT with FlateDecode + PNG predictor; alpha PNG/palette/
+                  interlaced PNG, alpha WebP and rotated JPEG redrawn through
+                  canvas to raw RGB plus an alpha SMask). Optional JPG metadata
+                  removal (EXIF/XMP/IPTC/comments plus MPF/extra frames after the
+                  first image) keeps the first image's pixel data and only a valid
+                  ICC APP2 set; files that cannot be stripped safely are refused.
+                  Writer budget 256 MB; working memory reserved before decode.
+                  No third-party library is bundled and no network is used.
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Claude)  2026-12-24  reports/review/images-to-pdf-build.md
+  Lead:      <model>  <date>  <verdict>  findings n / fixed n / accepted n
+  Security:  <model>  <date>  <verdict>  rounds n
+  QA:        <model>  <date>  <verdict>  Big5 PASS  Fallback n/a
+  Fix rounds: n    Final sign-off: <model> <date>
+SHA-256 (dist):   PENDING_STAMP
+/* ===== ZONE 1 END ===== */
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Images to PDF Builder &amp; Reorderer - HelperCove v2 (Private, Offline)</title>
+  <meta name="description" content="Combine JPG, PNG, and WebP images into one PDF in your browser. Reorder pages, pick US Letter, A4, or match each image size, set orientation and margins. No upload, no signup, no watermark, zero ads.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "How do I combine images into one PDF?", "acceptedAnswer": { "@type": "Answer", "text": "Click Choose Images or drag JPG, PNG, and WebP files onto the dashed box. Drag the cards or use Up and Down to set the page order, choose a page size, then click Download PDF. All image processing runs in your browser, so no file is uploaded." } },
+      { "@type": "Question", "name": "Does this images-to-PDF tool upload my files?", "acceptedAnswer": { "@type": "Answer", "text": "No. Each image is read from your device with the browser File API. The PDF is assembled and saved in your browser memory. There is no upload, sign-up, or account." } },
+      { "@type": "Question", "name": "What is the difference between Match Image Size and Letter or A4 Fit?", "acceptedAnswer": { "@type": "Answer", "text": "Match Image Size makes each page match its image shape at 96 DPI (1 px = 0.75 pt), capped at 14,400 pt on the longest side. Letter and A4 Fit center each image on a standard page with the margins you pick. Images shrink to fit and are never enlarged, so small pictures keep their natural size." } },
+      { "@type": "Question", "name": "Can I mix portrait and landscape photos in one PDF?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. With Auto orientation, Letter and A4 pages follow each image's shape, so a tall photo gets a portrait page and a wide photo gets a landscape page. Choose Portrait or Landscape to force one direction for every page. Match Image Size always uses each image's own shape." } },
+      { "@type": "Question", "name": "Which image formats can I use?", "acceptedAnswer": { "@type": "Answer", "text": "Use JPG, PNG, or WebP. Other file types are skipped with a clear message. Opaque 8-bit and 16-bit gray or RGB PNGs are embedded losslessly without re-encoding; PNGs with transparency or palette keep their transparency and lossless quality through a local canvas. WebP images and JPG images with rotation data are redrawn locally; images that need redrawing are capped at 6,000 px on the longest side for browser canvas safety." } },
+      { "@type": "Question", "name": "Does the PDF have a watermark?", "acceptedAnswer": { "@type": "Answer", "text": "No. The PDF contains only your images, with no watermark, HelperCove name, URL, or logo. Page numbers are not added unless your images already contain them." } },
+      { "@type": "Question", "name": "Is this tool free, and is anything uploaded?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is free to use with no monthly fee. Everything runs in your browser with no upload: your files and inputs stay on your device." } }
+    ]
+  }
+  </script>
+    <style>
+    /* ===== ZONE 2 START: CSS ===== */
+    /* Design B "Signs" shared CSS (todo/signs-1.md; identical on every page). */
+    :root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+    @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+    :root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+    :root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+    .hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+    .hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+    .hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+    .hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+    .hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+    .hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+    .hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+    *,*::before,*::after{box-sizing:border-box}
+    [hidden]{display:none!important}
+    html{-webkit-text-size-adjust:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+    a{color:var(--link);text-underline-offset:.18em}
+    h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+    h1{font-weight:900;letter-spacing:-.02em}
+    h2{font-weight:800}
+    button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+    input,select,textarea{padding:.45rem .7rem;width:100%}
+    input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+    input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+    input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+    button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+    button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+    .pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+    .btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+    .actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+    .hue-money .actions .btn-main{border-color:var(--line)}
+    .actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+    button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+    :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+    .skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+    .skip:focus{top:8px}
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    .wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+    .head{border-bottom:2px solid var(--line)}
+    .head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+    .brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+    .head nav a{color:inherit;font-weight:600}
+    @media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+    .band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+    .band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+    .band p{margin:0;font-size:1.1rem}
+    .band a{color:inherit;font-weight:700}
+    .band :focus-visible{outline-color:var(--on-hue)}
+    .controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+    .stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+    @media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+    .fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .fields>*{min-width:0}
+    .fields .full{grid-column:1/-1}
+    label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chips button{min-width:56px;padding-inline:.6rem}
+    button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+    .note{color:var(--muted);font-size:.92rem}
+    .status.ok{color:var(--ok)}
+    .status.err{color:var(--err);font-weight:700}
+    .warn{color:var(--warn);font-weight:700}
+    .keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+    .keep p{margin:0}
+    .keep h2{margin:0;font-size:1.2rem}
+    .get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+    .inspect{font-size:.85rem}
+    .prose{max-width:68ch;margin-top:32px}
+    .prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+    th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+    details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+    summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+    details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+    .foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+    /* ---------- Images to PDF page styles (signs variables only) ---------- */
+    .ip-drop{border:3px dashed var(--line);border-radius:var(--r);padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:.6rem}
+    .ip-drop.is-dragover{border-color:var(--hue);border-style:solid}
+    .ip-drop-copy{display:flex;flex-direction:column;gap:.15rem}
+    .ip-drop-copy strong{font-size:1.02rem}
+    .ip-drop-hint{font-size:.9rem;color:var(--muted)}
+    .ip-drop-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+    .btn{font-size:.95rem;min-height:44px;padding:.5rem 1rem}
+    .btn-secondary,.btn-ghost{background:var(--bg);color:var(--ink);border-color:var(--line)}
+    .ip-status{margin:.8rem 0 0;font-size:.93rem;color:var(--muted);min-height:1.4em}
+    .ip-status.is-success{color:var(--ok)}
+    .ip-status.is-warn{color:var(--warn);font-weight:700}
+    .ip-status.is-error{color:var(--err);font-weight:700}
+    .ip-options{margin-top:.85rem;display:grid;gap:.7rem .9rem;align-items:end;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+    .ip-field{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+    .ip-field label{font-weight:700;font-size:.9rem;margin:0}
+    .ip-option-actions{grid-column:1/-1;margin-top:0}
+    .ip-check{display:flex;align-items:center;gap:.5rem;font-size:.9rem;grid-column:1/-1;cursor:pointer;font-weight:700;margin:0}
+    .ip-check input{width:1.15rem;height:1.15rem;min-height:0;flex:0 0 auto;accent-color:var(--accent)}
+    .ip-meta-note,.ip-summary{margin:0;font-size:.88rem;color:var(--muted);grid-column:1/-1}
+    .ip-progress-row{margin-top:.8rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+    .ip-progress-row progress{flex:1 1 160px;height:14px;accent-color:var(--accent)}
+    .ip-progress-row span{font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums}
+    .ip-result-note{margin:.5rem 0 0;font-size:.88rem;color:var(--muted);min-height:1.2em;overflow-wrap:anywhere}
+    .ip-list-head{margin-top:1.1rem;display:flex;align-items:flex-end;justify-content:space-between;gap:.6rem}
+    .ip-list-head h2{margin:0;font-size:1.05rem}
+    .ip-list-hint{margin:.2rem 0 0;font-size:.86rem;color:var(--muted)}
+    .ip-empty{margin-top:.7rem;border:2px dashed var(--line);border-radius:var(--r);padding:1.1rem;display:flex;flex-direction:column;align-items:center;gap:.3rem;text-align:center;color:var(--muted);font-size:.9rem}
+    .ip-empty svg{width:34px;height:34px;color:var(--muted)}
+    .ip-empty strong{color:var(--ink)}
+    .ip-list{list-style:none;margin:.7rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.75rem}
+    .ip-item{background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);padding:.6rem;display:flex;flex-direction:column;gap:.45rem;min-width:0}
+    .ip-item.is-dragging{opacity:.45}
+    .ip-item.is-drop-target{border-color:var(--hue);outline:3px solid var(--hue);outline-offset:-3px}
+    .ip-item-head{display:flex;align-items:center;gap:.45rem;min-width:0}
+    .ip-item-num{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:1.7rem;height:1.7rem;border-radius:999px;font-weight:800;font-size:.85rem;background:var(--hue);color:var(--on-hue);font-variant-numeric:tabular-nums}
+    .ip-item-name{flex:1 1 auto;min-width:0;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ip-drag-mark{flex:none;color:var(--muted);cursor:grab;font-size:.95rem;letter-spacing:-1px;user-select:none}
+    .ip-thumb-wrap{background:#ffffff;border:1px solid var(--line);border-radius:8px;padding:.35rem;height:150px;display:flex;align-items:center;justify-content:center}
+    .ip-thumb-wrap img{display:block;max-width:100%;max-height:100%;width:auto;height:auto}
+    .ip-item-meta{margin:0;font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+    .ip-item-actions{display:flex;gap:.35rem;flex-wrap:wrap}
+    .ip-item-btn{font-size:.82rem;font-weight:700;min-height:44px;flex:0 1 auto;padding:.3rem .5rem;border-radius:10px}
+    .ip-item-btn:hover:not(:disabled){border-color:var(--hue)}
+    .ip-item-btn-remove{color:var(--err)}
+    .privacy-note{margin:.9rem 0 0;font-size:.86rem;color:var(--muted)}
+    .table-wrap{overflow-x:auto;margin:.5rem 0 .7rem}
+    .prose ul,.prose ol{margin:.3rem 0 .6rem;padding-left:1.25rem}
+    .prose li{margin-bottom:.3rem}
+    .prose h2{margin:1.2rem 0 .4rem;font-size:1.2rem}
+    .prose h2:first-child{margin-top:0}
+    .prose code{overflow-wrap:anywhere}
+    .prose th{background:var(--bg)}
+    @media(max-width:760px){.ip-list{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+    @media(max-width:460px){
+      .ip-options{grid-template-columns:minmax(0,1fr)}
+      .ip-drop-actions .btn,.ip-option-actions .btn{flex:1 1 100%}
+      .ip-thumb-wrap{height:120px}
+    }
+    @media(max-width:360px){
+      .controls{padding:10px}
+      .ip-list{grid-template-columns:minmax(0,1fr)}
+    }
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-pdf">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#pdf">PDF and documents</a></p>
+      <h1>Images-to-PDF Builder &amp; Reorderer</h1>
+      <p>Combine JPG, PNG, and WebP images into one PDF. Reorder, pick a page size, download. Every file stays on this device.</p>
+    </div></div>
+
+    <div class="wrap">
+      <section class="stage" aria-label="Images to PDF workspace">
+        <div class="controls" id="toolCard" aria-labelledby="pageHeading">
+          <h2 id="pageHeading" class="sr">Images to PDF workspace</h2>
+
+          <div class="ip-drop" id="dropzone">
+            <div class="ip-drop-copy">
+              <strong>Drop images here</strong>
+              <span class="ip-drop-hint">JPG, PNG, or WebP. Up to 50 MB per image. Files stay on this device.</span>
+            </div>
+            <div class="ip-drop-actions">
+              <button type="button" class="btn" id="chooseBtn">Choose Images</button>
+              <button type="button" class="btn btn-secondary" id="sampleBtn">Load Sample Images</button>
+            </div>
+            <input type="file" id="fileInput" class="sr" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple tabindex="-1" aria-hidden="true">
+          </div>
+
+          <p class="ip-status" id="statusLine" role="status" aria-live="polite">Add images to build your PDF. Nothing is uploaded.</p>
+
+          <div class="ip-options" id="optionsCard">
+            <div class="ip-field">
+              <label for="pageSize">Page size</label>
+              <select id="pageSize">
+                <option value="fit">Match Image Size (96 DPI)</option>
+                <option value="letter" selected>US Letter (8.5 &times; 11 in)</option>
+                <option value="a4">A4 (210 &times; 297 mm)</option>
+              </select>
+            </div>
+            <div class="ip-field">
+              <label for="orientation">Orientation</label>
+              <select id="orientation">
+                <option value="auto" selected>Auto</option>
+                <option value="portrait">Portrait</option>
+                <option value="landscape">Landscape</option>
+              </select>
+            </div>
+            <div class="ip-field">
+              <label for="margin">Margins</label>
+              <select id="margin">
+                <option value="standard" selected>Standard (0.5 in)</option>
+                <option value="small">Small (0.25 in)</option>
+                <option value="none">None (0 in)</option>
+              </select>
+            </div>
+            <div class="ip-option-actions actions">
+              <button type="button" class="btn btn-main" id="buildBtn" disabled>Download PDF</button>
+              <button type="button" class="btn" id="cancelBtn" hidden>Cancel</button>
+              <button type="button" class="btn" id="clearBtn" disabled>Clear all</button>
+            </div>
+            <label class="ip-check" for="stripExif"><input type="checkbox" id="stripExif"> <span>Remove photo metadata from JPGs (EXIF, GPS, XMP, IPTC, comments)</span></label>
+            <p class="ip-meta-note" id="metaNote">Warning: JPG photos are embedded as-is, so camera metadata such as GPS location can travel in the PDF. Tick the box above to remove it; the picture data and colour profile stay unchanged.</p>
+            <p class="ip-summary" id="summaryLine">Add images to build your PDF.</p>
+          </div>
+
+          <div class="ip-list-head">
+            <div>
+              <h2 id="pagesHeading">Page order <span id="listCount">(0)</span></h2>
+              <p class="ip-list-hint" id="listHint">Add images to set page order. Card 1 becomes page 1.</p>
+            </div>
+          </div>
+
+          <div class="ip-empty" id="emptyState">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9.5" r="1.5"></circle><path d="M21 15l-5-5L5 20"></path></svg>
+            <strong>No images added yet</strong>
+            <span>Choose JPG, PNG, or WebP images, drop them on the box above, or click Load Sample Images to try a mixed portrait and landscape set.</span>
+          </div>
+
+          <ol class="ip-list" id="imageList" aria-labelledby="pagesHeading" hidden></ol>
+
+          <div class="ip-progress-row">
+            <progress id="buildProgress" max="100" value="0" aria-label="PDF build progress"></progress>
+            <span id="progressText" role="status" aria-live="polite">Ready.</span>
+          </div>
+          <p class="ip-result-note" id="resultNote"></p>
+
+          <p class="privacy-note"><strong>Local only.</strong> Image reading, page layout, and PDF assembly all run inside this page. Everything is in this one file, so it also works offline; the page's security policy blocks every network connection.</p>
+        </div>
+      </section>
+
+      <div class="keep" data-web-only>
+        <div><h2>Keep a copy</h2><p>One file. Works without internet.</p></div>
+        <div class="get">
+          <a class="pill" href="images-to-pdf.html" download="helpercove-images-to-pdf.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/images-to-pdf.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+
+      <!-- [DECISION] The old "More File & Text tools" list linked to live helpercove.com pages; removed in the Signs restyle so every in-page link points to site files (index.html). -->
+      <section class="prose" aria-label="Images to PDF guide">
+        <h2>How to combine images into one PDF</h2>
+        <ol>
+          <li><strong>Add images:</strong> drop JPG, PNG, or WebP files on the dashed box, click <strong>Choose Images</strong>, or click <strong>Load Sample Images</strong> to try the tool with no files. You can add more images at any time.</li>
+          <li><strong>Set the page order:</strong> drag cards to a new spot, or use <strong>Up</strong> and <strong>Down</strong> on each card. The card marked 1 becomes page 1 of the PDF. Remove any image you do not want.</li>
+          <li><strong>Choose the layout:</strong> pick <strong>Match Image Size</strong> or a standard page size (<strong>US Letter</strong> or <strong>A4</strong>). For standard pages, choose Auto, Portrait, or Landscape orientation and a margin.</li>
+          <li><strong>Download the PDF:</strong> click <strong>Download PDF</strong>. The file is assembled in your browser and the download starts automatically. Check the page count and file size on screen.</li>
+        </ol>
+        <p>All image reading, page layout, and PDF assembly happen on this device. No photo or document is uploaded to a server.</p>
+
+        <h2>Page sizes, margins, and image quality</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Match Image Size</strong></td><td>Each page matches its image shape at 96 DPI (1 px = 0.75 pt). The longest page side is capped at 14,400 pt, the PDF format limit.</td></tr>
+              <tr><td><strong>US Letter / A4</strong></td><td>Each image is centered on a 8.5 &times; 11 in or 210 &times; 297 mm page with the margin you choose. Large images shrink to fit; small images are never enlarged.</td></tr>
+              <tr><td><strong>Orientation</strong></td><td><strong>Auto</strong> picks portrait or landscape for each image, so mixed photos work in one PDF. Portrait or Landscape forces one direction for every page.</td></tr>
+              <tr><td><strong>Margins</strong></td><td>Standard is 0.5 in (36 pt), Small is 0.25 in (18 pt), and No margin is 0 pt. Margins apply to US Letter and A4 pages only.</td></tr>
+              <tr><td><strong>Image quality</strong></td><td>JPG files with no rotation tag embed their original pixels without recompression. Non-interlaced 8-bit or 16-bit gray/RGB PNGs embed their lossless IDAT data directly (no re-encode). PNGs with transparency or palette, interlaced PNGs, WebP files and rotated JPG photos are redrawn locally; images that need redrawing are capped at 6,000 px on the longest side and 16.7 megapixels for browser canvas safety.</td></tr>
+              <tr><td><strong>Photo metadata</strong></td><td>Upright JPGs are copied as-is, so EXIF, GPS, XMP, IPTC and comment blocks can remain in the PDF. Tick <em>Remove photo metadata from JPGs</em> before downloading to strip them from the whole first image before, between and after its scans. Extra camera frames (MPF/multi-picture files) and comments after the first image are dropped because only the first image is embedded, and only a complete valid ICC colour profile is kept from APP2 blocks. Malformed or unusual JPG structures are refused with a message when this option is on: untick it to embed the original, or re-save the photo. Rotated JPGs and redrawn images never carry metadata.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Each page holds one image. If you need several images on a single sheet, place them in one image first and then add that image here.</p>
+
+        <h2>Privacy, supported files, and browser limits</h2>
+        <ul>
+          <li><strong>Files stay in your browser:</strong> images are read with the browser File API and the PDF is built by a small writer inside this page. There is no upload, sign-up, account, or network request.</li>
+          <li><strong>Supported formats:</strong> JPG, PNG, and WebP. Other formats such as GIF, SVG, HEIC, or PDF are skipped with an inline message so you can convert them first. Files are recognized by their contents, not just their names.</li>
+          <li><strong>Phone photos and rotation:</strong> JPG photos with EXIF rotation data are turned upright before they are added, so sideways camera photos become upright PDF pages.</li>
+          <li><strong>Limits:</strong> up to 50 MB per image and 300 images per batch. Image headers are checked before decoding, and images larger than 100 megapixels are skipped with a message. Working memory and the PDF size are budgeted before allocation: a batch whose redrawn PNG/WebP pixels would need more than 192 MB, or whose PDF would pass 256 MB, is refused with a message naming the file; remove some images or use JPG files. You can cancel at any time.</li>
+          <li><strong>No watermark:</strong> the PDF contains only your images. It has no HelperCove name, URL, logo, or added text. The PDF file name is <code>images-to-pdf.pdf</code>.</li>
+          <li><strong>Works offline:</strong> everything is inside this one file, so it works with no connection at all.</li>
+        </ul>
+
+        <h2 id="faqHeading">Frequently asked questions</h2>
+        <details>
+          <summary>How do I combine images into one PDF?</summary>
+          <p>Click Choose Images or drag JPG, PNG, and WebP files onto the dashed box. Drag the cards or use Up and Down to set the page order, choose a page size, then click Download PDF. All image processing runs in your browser, so no file is uploaded.</p>
+        </details>
+        <details>
+          <summary>Does this images-to-PDF tool upload my files?</summary>
+          <p>No. Each image is read from your device with the browser File API. The PDF is assembled and saved in your browser memory. There is no upload, sign-up, or account.</p>
+        </details>
+        <details>
+          <summary>What is the difference between Match Image Size and Letter or A4 Fit?</summary>
+          <p>Match Image Size makes each page match its image shape at 96 DPI (1 px = 0.75 pt), capped at 14,400 pt on the longest side. Letter and A4 Fit center each image on a standard page with the margins you pick. Images shrink to fit and are never enlarged, so small pictures keep their natural size.</p>
+        </details>
+        <details>
+          <summary>Can I mix portrait and landscape photos in one PDF?</summary>
+          <p>Yes. With Auto orientation, Letter and A4 pages follow each image's shape, so a tall photo gets a portrait page and a wide photo gets a landscape page. Choose Portrait or Landscape to force one direction for every page. Match Image Size always uses each image's own shape.</p>
+        </details>
+        <details>
+          <summary>Which image formats can I use?</summary>
+          <p>Use JPG, PNG, or WebP. Other file types are skipped with a clear message. Opaque 8-bit and 16-bit gray or RGB PNGs are embedded losslessly without re-encoding; PNGs with transparency or palette keep their transparency and lossless quality through a local canvas. WebP images and JPG images with rotation data are redrawn locally; images that need redrawing are capped at 6,000 px on the longest side for browser canvas safety.</p>
+        </details>
+        <details>
+          <summary>Does the PDF have a watermark?</summary>
+          <p>No. The PDF contains only your images, with no watermark, HelperCove name, URL, or logo. Page numbers are not added unless your images already contain them.</p>
+        </details>
+        <details>
+          <summary>Is this tool free, and is anything uploaded?</summary>
+          <p>Yes. It is free to use with no monthly fee. Everything runs in your browser with no upload: your files and inputs stay on your device.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/images-to-pdf/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details>
+      <summary>Verify privacy</summary>
+      <p>Press <strong>F12</strong> &rarr; open the <strong>Network</strong> tab &rarr; run this tool &rarr; confirm <strong>0 requests</strong> are made. This file enforces <code>connect-src 'none'</code> in its Content Security Policy, so the browser itself blocks any external network call. You can also disconnect Wi-Fi and run the file offline.</p>
+    </details>
+    <details>
+      <summary>Support HelperCove (optional, no ads)</summary>
+      <p>This tool is free public utility software. If it saved you time, you can support ongoing audits on GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+
+  <script>
+    "use strict";
+/*@include _shared/pdf-make.js*/
+
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    /* Format detection, EXIF orientation, WebP alpha probe, page planner, and
+     * reorder helpers adapted from HelperCove ImagesToPDFBuilder pdf-core.js
+     * (AGPL-3.0, same project) and expanded with canvas safety limits.
+     * No DOM writes, no network, no storage. */
+    // [SEC:constants]
+    // [LIMIT] 50 MB per image, 300 images, 100 MP, 192 MB redraws, 256 MB PDF, 576 MB work memory, 6000 px / 16.7 MP redraws.
+    var PT_PER_PX = 0.75;            /* 96 CSS px/in mapped to 72 PDF pt/in */
+    var PDF_MAX_PAGE_PT = 14400;     /* PDF page size limit (200 in) */
+    var CANVAS_MAX_SIDE = 6000;      /* longest side for a local canvas redraw */
+    var CANVAS_MAX_PIXELS = 16700000;/* total pixels allowed on a canvas (iOS limit) */
+    var MAX_PIXELS = 100000000;      /* refuse source images over 100 megapixels */
+    var MAX_FILE_BYTES = 50 * 1024 * 1024;
+    var MAX_ITEMS = 300;
+    var MAX_RAW_EMBED_BYTES = 192 * 1024 * 1024;
+    var MAX_PDF_BYTES = 256 * 1024 * 1024;   /* cap for the finished PDF (writer budget) */
+    var MAX_WORK_BYTES = 576 * 1024 * 1024;  /* peak decode / canvas working memory for one image */
+    var PDF_HEADROOM_BYTES = 2 * 1024 * 1024; /* reserved for page syntax inside MAX_PDF_BYTES */
+    var OUTPUT_FILE_NAME = "images-to-pdf.pdf";
+    var PAGE_SIZES = { letter: { portrait: [612, 792] }, a4: { portrait: [595.28, 841.89] } };
+    var MARGINS_PT = { none: 0, small: 18, standard: 36 };
+
+    // [SEC:messages]
+    /* Every user-facing error message and fixed status text for this page, in one place (doc 01 rule 8). */
+    var MSG = {
+      /* Read and decode errors (friendlyReadError maps these to short reasons) */
+      emptyFile: "the file is empty",
+      notImage: "it is not a valid JPG, PNG, or WebP image",
+      fileChanged: "the file changed after it was added; remove it and add it again",
+      noSize: "the image has no usable size",
+      tooManyPixels: "it is larger than 100 megapixels",
+      decodeFailed: "the image could not be decoded",
+      canvasMissing: "canvas is not available in this browser",
+      convertFailed: "the image could not be converted in this browser",
+      /* Size, memory and metadata errors */
+      workTooBig: "This image needs more working memory than the 576 MB safety limit. Use a smaller image.",
+      pdfTooBig: "This batch would create a PDF larger than the 256 MB export limit. Remove some images or use smaller files.",
+      batchTooBigTail: " does not fit in the PDF size limit: this batch would be larger than the 256 MB export limit. Remove some images or use smaller files.",
+      workTooBigTail: " needs more working memory than the 576 MB safety limit. Use a smaller image.",
+      rawTooBigPrefix: "This batch of PNG/WebP or rotated images needs more than 192 MB of redrawn pixels (",
+      rawTooBigTail: " does not fit). Remove some images or use JPG files.",
+      stripUnsafe: "its photo metadata could not be removed safely. Untick \"Remove photo metadata from JPGs\" to embed this JPG as-is, or re-save it as a new JPG first",
+      invalidDimensions: "invalid image dimensions",
+      pdfEmpty: "The PDF came out empty. Try again with fewer images.",
+      pdfFailed: "Could not build the PDF.",
+      pdfCancelled: "PDF build cancelled.",
+      pdfCancelledNote: "PDF build cancelled. Your images are still ready to try again.",
+      /* Fixed status, progress and button text */
+      ready: "Ready.",
+      cancelled: "Cancelled.",
+      cancelling: "Cancelling\u2026",
+      readCancelled: "Reading cancelled.",
+      progressReading: "Reading images\u2026",
+      noneAdded: "No images were added. Use JPG, PNG, or WebP files.",
+      tooLarge: "it is larger than 50 MB",
+      cleared: "Cleared all images.",
+      dropHint: "Drop images on the dashed box to add them.",
+      summaryEmpty: "Add images to build your PDF.",
+      buttonBuild: "Download PDF",
+      buttonBuilding: "Building PDF\u2026",
+      listHintHave: "Drag cards or use Up and Down. Card 1 becomes page 1.",
+      listHintEmpty: "Add images to set page order. Card 1 becomes page 1.",
+      sampleDrawing: "Drawing sample images\u2026",
+      sampleDrawStatus: "Drawing sample images in this browser\u2026",
+      sampleCancelled: "Sample loading cancelled.",
+      sampleFailShort: "Could not create the sample images.",
+      sampleFail: "Could not create the sample images in this browser. Choose your own JPG, PNG, or WebP files instead.",
+      sampleCreate: "sample image could not be created",
+      /* Screen reader announcements for reordering */
+      moved: "Moved ",
+      removed: "Removed "
+    };
+
+    // [SEC:number-format]
+    /**
+     * Round a number to 4 decimals for compact PDF output.
+     * @param {number} value - any finite number.
+     * @returns {number} value rounded to 4 decimal places.
+     * EDGE: NaN and Infinity pass through Math.round unchanged (callers validate first).
+     * WHY: PDF coordinate strings stay short without visible rounding error.
+     */
+    function round4(value) { return Math.round(value * 10000) / 10000; }
+
+    /**
+     * Format a byte count as B, KB or MB.
+     * @param {number} bytes - byte count; 0 or less gives "0 B".
+     * @returns {string} short human-readable size.
+     * EDGE: negative, NaN and non-numeric values return "0 B".
+     * WHY: one size format for cards, status and the result note.
+     */
+    function formatBytes(bytes) {
+      var n = Number(bytes);
+      if (!isFinite(n) || n <= 0) return "0 B";
+      if (n < 1024) return Math.round(n) + " B";
+      if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
+      return (n / 1048576).toFixed(2) + " MB";
+    }
+
+    /**
+     * Format a point value with at most 2 decimals.
+     * @param {number} value - page or image size in PDF points.
+     * @returns {string} compact number string.
+     * EDGE: NaN gives "NaN"; callers pass validated page-plan numbers only.
+     * WHY: page-size captions stay readable and short.
+     */
+    function formatPt(value) { return String(Math.round(Number(value) * 100) / 100); }
+
+    // [SEC:kind-helpers]
+    /**
+     * Show the short format name used on page cards.
+     * @param {string} kind - "jpg", "png" or "webp".
+     * @returns {string} "JPG", "PNG", "WebP" or "Image" for anything else.
+     * EDGE: unknown or empty kind returns "Image".
+     * WHY: one label source for cards and messages.
+     */
+    function kindLabel(kind) { return kind === "jpg" ? "JPG" : kind === "png" ? "PNG" : kind === "webp" ? "WebP" : "Image"; }
+
+    /**
+     * Map a detected format to its MIME type for Blob and File creation.
+     * @param {string} kind - "jpg", "png" or "webp".
+     * @returns {string} MIME type, or "" when unknown.
+     * EDGE: unknown kind returns "" and callers fall back to application/octet-stream.
+     * WHY: contents decide the type, never the file name.
+     */
+    function kindMime(kind) { return kind === "jpg" ? "image/jpeg" : kind === "png" ? "image/png" : kind === "webp" ? "image/webp" : ""; }
+
+    // [SEC:ascii-at]
+    /**
+     * Read ASCII characters from a byte array for signature checks.
+     * @param {Uint8Array} bytes - file bytes.
+     * @param {number} offset - start index from 0.
+     * @param {number} length - characters to read.
+     * @returns {string} ASCII text, or "" when the range is out of bounds.
+     * EDGE: null bytes, negative offset and out-of-range length return "".
+     * WHY: magic-byte checks compare fixed text without allocating a decoder.
+     */
+    function asciiAt(bytes, offset, length) {
+      if (!bytes || offset < 0 || offset + length > bytes.length) return "";
+      var out = "";
+      for (var i = 0; i < length; i++) out += String.fromCharCode(bytes[offset + i]);
+      return out;
+    }
+
+    // [SEC:detect-type]
+    // [SECURITY] reads untrusted file bytes; no decode happens here.
+    /**
+     * Detect JPG, PNG or WebP from magic bytes, never from the file extension.
+     * @param {Uint8Array} bytes - file bytes.
+     * @returns {"jpg"|"png"|"webp"|""} format, or "" when unsupported.
+     * EDGE: fewer than 3 bytes or a wrong signature returns "".
+     * WHY: a renamed file must not pick the wrong embed path.
+     */
+    function detectImageType(bytes) {
+      if (!bytes || bytes.length < 3) return "";
+      if (bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF) return "jpg";
+      if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47 && bytes[4] === 0x0D && bytes[5] === 0x0A && bytes[6] === 0x1A && bytes[7] === 0x0A) return "png";
+      if (bytes.length >= 12 && asciiAt(bytes, 0, 4) === "RIFF" && asciiAt(bytes, 8, 4) === "WEBP") return "webp";
+      return "";
+    }
+
+    // [SEC:preflight-image]
+    // [SECURITY] parses untrusted headers before any browser decoder runs.
+    // [LIMIT] refuses any image over 100 MP or with an invalid header.
+    /**
+     * Read pixel dimensions from the format header before any browser decode.
+     * @param {Uint8Array} bytes - file bytes.
+     * @param {string} kind - "jpg", "png" or "webp" from detectImageType.
+     * @returns {{width: number, height: number}|null} dimensions, or null when invalid or truncated.
+     * EDGE: truncated, malformed or oversized headers return null; a 4-channel JPEG SOF is accepted.
+     * WHY: a hostile header must not make the browser allocate a huge bitmap.
+     */
+    function preflightImage(bytes, kind) {
+      try {
+        if (!bytes) return null;
+        if (kind === "png") {
+          if (bytes.length < 33 || asciiAt(bytes, 12, 4) !== "IHDR") return null;
+          var pw = ((bytes[16] << 24) | (bytes[17] << 16) | (bytes[18] << 8) | bytes[19]) >>> 0;
+          var ph = ((bytes[20] << 24) | (bytes[21] << 16) | (bytes[22] << 8) | bytes[23]) >>> 0;
+          if (!pw || !ph || pw > 1000000 || ph > 1000000) return null;
+          if (bytes[24] !== 1 && bytes[24] !== 2 && bytes[24] !== 4 && bytes[24] !== 8 && bytes[24] !== 16) return null;
+          if (bytes[25] > 6 || bytes[26] !== 0 || bytes[27] !== 0 || bytes[28] > 1) return null;
+          return { width: pw, height: ph };
+        }
+        if (kind === "jpg") {
+          var offset = 2, n = bytes.length;
+          if (n < 4) return null;
+          while (offset + 3 < n) {
+            if (bytes[offset] !== 0xFF) return null;
+            while (offset < n && bytes[offset] === 0xFF) offset++;
+            if (offset >= n) return null;
+            var marker = bytes[offset++];
+            if (marker === 0xD8 || marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7)) continue;
+            if (marker === 0xD9 || marker === 0xDA || marker === 0x00) return null;
+            if (offset + 1 >= n) return null;
+            var len = (bytes[offset] << 8) | bytes[offset + 1];
+            if (len < 2 || offset + len > n) return null;
+            if (marker >= 0xC0 && marker <= 0xCF && marker !== 0xC4 && marker !== 0xC8 && marker !== 0xCC) {
+              if (len < 8 || offset + 7 >= n) return null;
+              var jh = (bytes[offset + 3] << 8) | bytes[offset + 4];
+              var jw = (bytes[offset + 5] << 8) | bytes[offset + 6];
+              if (!jw || !jh || bytes[offset + 7] < 1 || bytes[offset + 7] > 4) return null;
+              return { width: jw, height: jh };
+            }
+            offset += len;
+          }
+          return null;
+        }
+        if (kind === "webp") {
+          if (bytes.length < 30) return null;
+          var tag = asciiAt(bytes, 12, 4);
+          if (tag === "VP8X") {
+            var xw = 1 + (bytes[24] | (bytes[25] << 8) | (bytes[26] << 16));
+            var xh = 1 + (bytes[27] | (bytes[28] << 8) | (bytes[29] << 16));
+            return xw > 0 && xh > 0 ? { width: xw, height: xh } : null;
+          }
+          if (tag === "VP8L") {
+            if (bytes[20] !== 0x2F) return null;
+            var bits = (bytes[21] | (bytes[22] << 8) | (bytes[23] << 16) | (bytes[24] << 24)) >>> 0;
+            return { width: (bits & 0x3FFF) + 1, height: ((bits >>> 14) & 0x3FFF) + 1 };
+          }
+          if (tag === "VP8 ") {
+            if (!(bytes[23] === 0x9D && bytes[24] === 0x01 && bytes[25] === 0x2A)) return null;
+            var vw = (bytes[26] | (bytes[27] << 8)) & 0x3FFF;
+            var vh = (bytes[28] | (bytes[29] << 8)) & 0x3FFF;
+            if (!vw || !vh) return null;
+            return { width: vw, height: vh };
+          }
+          return null;
+        }
+      } catch (e) { return null; }
+      return null;
+    }
+
+    // [SEC:png-direct]
+    // [SECURITY] walks untrusted PNG chunks; a bad chunk list returns null.
+    // [LIMIT] 64 MB total IDAT and 100 MP pixels; larger PNGs take the canvas path.
+    /**
+     * Decide when a PNG can go straight into the PDF without a canvas.
+     * @param {Uint8Array} bytes - PNG file bytes.
+     * @returns {{width: number, height: number, colors: number, bits: number, idat: Uint8Array}|null} direct-embed info, or null for palette, alpha, interlaced, animated or unusual PNGs.
+     * EDGE: tRNS, acTL, unknown critical chunks, bad lengths and large IDAT return null.
+     * WHY: non-interlaced 8/16-bit gray or RGB PNGs stay byte-exact when PDF reads IDAT with Predictor 15.
+     */
+    function pngDirectInfo(bytes) {
+      if (detectImageType(bytes) !== "png" || bytes.length < 33) return null;
+      if (asciiAt(bytes, 12, 4) !== "IHDR") return null;
+      var w = ((bytes[16] << 24) | (bytes[17] << 16) | (bytes[18] << 8) | bytes[19]) >>> 0;
+      var h = ((bytes[20] << 24) | (bytes[21] << 16) | (bytes[22] << 8) | bytes[23]) >>> 0;
+      var bits = bytes[24], colorType = bytes[25];
+      if (bytes[26] !== 0 || bytes[27] !== 0 || bytes[28] !== 0) return null;
+      if (!((colorType === 0 || colorType === 2) && (bits === 8 || bits === 16))) return null;
+      if (!w || !h || w > 65535 || h > 65535 || w * h > MAX_PIXELS) return null;
+      var parts = [], total = 0;
+      var off = 8, n = bytes.length;
+      while (off + 12 <= n) {
+        var len = ((bytes[off] << 24) | (bytes[off + 1] << 16) | (bytes[off + 2] << 8) | bytes[off + 3]) >>> 0;
+        if (len > 0x7FFFFFFF || off + 12 + len > n) return null;
+        var type = asciiAt(bytes, off + 4, 4);
+        if (type === "IDAT") { parts.push(bytes.subarray(off + 8, off + 8 + len)); total += len; }
+        else if (type === "tRNS" || type === "acTL") return null;
+        else if (type === "IEND") break;
+        else if (type !== "PLTE" && type.charAt(0) >= "A" && type.charAt(0) <= "Z" && type !== "IHDR") return null;
+        off += 12 + len;
+      }
+      if (!parts.length || !total || total > 64 * 1024 * 1024) return null;
+      var idat = new Uint8Array(total), p = 0;
+      for (var i = 0; i < parts.length; i++) { idat.set(parts[i], p); p += parts[i].length; }
+      return { width: w, height: h, colors: colorType === 0 ? 1 : 3, bits: bits, idat: idat };
+    }
+
+    // [SEC:jpeg-markers]
+    /**
+     * True when a JPEG marker is a Start Of Frame marker.
+     * @param {number} m - JPEG marker byte without the 0xFF prefix.
+     * @returns {boolean} true for SOF0-SOF15 except DHT (C4), JPG (C8) and DAC (CC).
+     * EDGE: any other marker returns false.
+     * WHY: JFIF C4/C8/CC share the SOF range but are not frame headers.
+     */
+    function isJpegSofMarker(m) {
+      return m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC;
+    }
+
+    // [SEC:icc-profile]
+    // [SECURITY] validates untrusted APP2 chunk lengths and offsets.
+    /**
+     * True when APP2 segments form exactly one complete, valid ICC profile.
+     * @param {Uint8Array} bytes - whole JPEG bytes.
+     * @param {Array<{payload: number, len: number}>} list - APP2 segments in file order.
+     * @returns {boolean} true only for one ordered ICC_PROFILE set with a full header and tag table.
+     * EDGE: empty list, wrong count, missing signature, bad declared size or oversized tag table return false.
+     * WHY: only a complete profile is kept when metadata is stripped; MPF and partial sets are dropped.
+     */
+    function validIccProfile(bytes, list) {
+      if (!list.length) return false;
+      var count = list[0].len >= 14 ? bytes[list[0].payload + 13] : 0;
+      if (count < 1 || list.length !== count) return false;
+      var dataTotal = 0;
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        if (c.len < 15) return false;
+        if (asciiAt(bytes, c.payload, 11) !== "ICC_PROFILE" || bytes[c.payload + 11] !== 0) return false;
+        if (bytes[c.payload + 12] !== i + 1 || bytes[c.payload + 13] !== count) return false;
+        dataTotal += c.len - 14;
+      }
+      if (dataTotal < 132) return false;
+      // ICC header + tag count are the first 132 bytes of the assembled profile; they may span chunk boundaries.
+      var head = new Uint8Array(132), hp = 0;
+      for (var k = 0; k < list.length && hp < 132; k++) {
+        var chunk = bytes.subarray(list[k].payload + 14, list[k].payload + list[k].len);
+        var take = Math.min(chunk.length, 132 - hp);
+        head.set(chunk.subarray(0, take), hp);
+        hp += take;
+      }
+      if (hp !== 132) return false;
+      var declared = ((head[0] << 24) | (head[1] << 16) | (head[2] << 8) | head[3]) >>> 0;
+      if (declared !== dataTotal) return false;
+      if (asciiAt(head, 36, 4) !== "acsp") return false;
+      var tags = ((head[128] << 24) | (head[129] << 16) | (head[130] << 8) | head[131]) >>> 0;
+      if (tags > 4096 || 132 + tags * 12 > dataTotal) return false;
+      return true;
+    }
+
+    // [SEC:verify-stripped]
+    // [SECURITY] second parser pass over untrusted output.
+    /**
+     * Independent second pass over an already stripped JPEG.
+     * @param {Uint8Array} j - candidate bytes.
+     * @returns {boolean} true only for a clean first image ending at the first EOI.
+     * EDGE: any COM or extra APPn marker, malformed segment, bad APP0/APP14 or trailing bytes returns false.
+     * WHY: never embed bytes that the stripper could not verify twice.
+     */
+    function verifyStrippedJpeg(j) {
+      if (!j || j.length < 4 || j[0] !== 0xFF || j[1] !== 0xD8) return false;
+      var off = 2, n = j.length, sawSof = false, sawSos = false, sawEoi = false, icc = [];
+      while (off < n) {
+        if (j[off] !== 0xFF) return false;
+        while (off < n && j[off] === 0xFF) off++;
+        if (off >= n) return false;
+        var m = j[off++];
+        if (m === 0xD9) { sawEoi = true; break; }
+        if (m === 0x00 || m === 0xD8 || m === 0x01 || (m >= 0xD0 && m <= 0xD7)) return false;
+        if (off + 2 > n) return false;
+        var len = (j[off] << 8) | j[off + 1];
+        if (len < 2 || off + len > n) return false;
+        var end = off + len, payload = off + 2;
+        if (m === 0xDA) {
+          if (!sawSof || len < 6) return false;
+          var ns = j[payload];
+          if (ns < 1 || ns > 4 || len !== 6 + ns * 2) return false;
+          sawSos = true;
+          off = end;
+          var found = false;
+          while (off < n) {
+            if (j[off] !== 0xFF) { off++; continue; }
+            var p = off + 1;
+            while (p < n && j[p] === 0xFF) p++;
+            if (p >= n) return false;
+            var nx = j[p];
+            if (nx === 0x00 || (nx >= 0xD0 && nx <= 0xD7)) { off = p + 1; continue; }
+            found = true;
+            break;
+          }
+          if (!found) return false;
+          continue;
+        }
+        if (m === 0xFE) return false;
+        if (m === 0xE0) {
+          if (!(len === 16 && asciiAt(j, payload, 5) === "JFIF\0" && j[payload + 12] === 0 && j[payload + 13] === 0)) return false;
+        } else if (m === 0xE2) {
+          icc.push({ payload: payload, len: len - 2 });
+        } else if (m === 0xEE) {
+          if (!(len === 14 && asciiAt(j, payload, 5) === "Adobe")) return false;
+        } else if (m >= 0xE1 && m <= 0xEF) {
+          return false;
+        }
+        if (m >= 0xE0 && m <= 0xEF) { off = end; continue; }
+        if (isJpegSofMarker(m)) { if (sawSof) return false; sawSof = true; }
+        else if (m !== 0xC4 && m !== 0xCC && m !== 0xDB && m !== 0xDD) return false;
+        off = end;
+      }
+      if (!sawEoi || off !== n || !sawSof || !sawSos) return false;
+      return icc.length === 0 || validIccProfile(j, icc);
+    }
+
+    // [SEC:strip-jpeg]
+    // [SECURITY] walks untrusted JPEG markers; returns null on unknown structure.
+    /**
+     * Remove metadata from the first JPEG image only.
+     * @param {Uint8Array} bytes - JPEG file bytes.
+     * @returns {Uint8Array|null} stripped first image, or null when safe stripping cannot be verified.
+     * EDGE: unknown markers, truncated scans, missing SOF/SOS/EOI and failed verification return null.
+     * WHY: EXIF, GPS, XMP, IPTC, comments and extra MPF frames must not reach the PDF when the user asks to remove metadata.
+     */
+    function stripJpegMetadata(bytes) {
+      if (detectImageType(bytes) !== "jpg" || bytes.length < 4 || bytes[0] !== 0xFF || bytes[1] !== 0xD8) return null;
+      var pieces = [], total = 0, app2 = [];
+      /**
+       * Append one slice of the input to the output piece list.
+       * @param {number} start - start index.
+       * @param {number} end - end index, exclusive.
+       * @returns {void}
+       * EDGE: empty ranges are skipped.
+       * WHY: keeps byte accounting in one place for the stripped copy.
+       */
+      function push(start, end) { if (end > start) { pieces.push(bytes.subarray(start, end)); total += end - start; } }
+      push(0, 2);
+      var off = 2, n = bytes.length, sawSof = false, sawSos = false, sawEoi = false;
+      while (off < n) {
+        if (bytes[off] !== 0xFF) return null;
+        var mstart = off;
+        while (off < n && bytes[off] === 0xFF) off++;
+        if (off >= n) return null;
+        var marker = bytes[off++];
+        if (marker === 0xD9) { push(mstart, off); sawEoi = true; break; }
+        if (marker === 0x00 || marker === 0xD8 || marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7)) return null;
+        if (off + 2 > n) return null;
+        var len = (bytes[off] << 8) | bytes[off + 1];
+        if (len < 2 || off + len > n) return null;
+        var segEnd = off + len, payload = off + 2;
+        if (marker === 0xDA) {
+          if (!sawSof || len < 6) return null;
+          var ns = bytes[payload];
+          if (ns < 1 || ns > 4 || len !== 6 + ns * 2) return null;
+          push(mstart, segEnd);
+          off = segEnd;
+          var estart = off;
+          while (off < n) {
+            if (bytes[off] !== 0xFF) { off++; continue; }
+            var ep = off + 1;
+            while (ep < n && bytes[ep] === 0xFF) ep++;
+            if (ep >= n) break;
+            var next = bytes[ep];
+            if (next === 0x00 || (next >= 0xD0 && next <= 0xD7)) { off = ep + 1; continue; }
+            break;
+          }
+          push(estart, off);
+          if (off >= n) return null;
+          sawSos = true;
+          continue;
+        }
+        if (marker === 0xFE) { off = segEnd; continue; }
+        if (marker >= 0xE0 && marker <= 0xEF) {
+          if (marker === 0xE0) {
+            // JFIF APP0 only: keep an exact 16-byte header, or rebuild it without its thumbnail and any extra bytes.
+            if (len >= 16 && asciiAt(bytes, payload, 5) === "JFIF\0") {
+              var tx = bytes[payload + 12], ty = bytes[payload + 13];
+              if (tx === 0 && ty === 0 && len === 16) push(mstart, segEnd);
+              else if ((tx === 0 && ty === 0) || (tx > 0 && ty > 0 && 16 + 3 * tx * ty <= len)) {
+                var jfif = new Uint8Array(18);
+                jfif[0] = 0xFF; jfif[1] = 0xE0; jfif[2] = 0x00; jfif[3] = 0x10;
+                jfif.set(bytes.subarray(payload, payload + 14), 4);
+                jfif[16] = 0; jfif[17] = 0;
+                pieces.push(jfif); total += 18;
+              }
+            }
+          } else if (marker === 0xE2) {
+            var isIccChunk = len - 2 >= 12 && asciiAt(bytes, payload, 11) === "ICC_PROFILE" && bytes[payload + 11] === 0;
+            app2.push({ index: pieces.length, payload: payload, len: len - 2, icc: isIccChunk });
+            push(mstart, segEnd);
+          } else if (marker === 0xEE) {
+            if (len === 14 && asciiAt(bytes, payload, 5) === "Adobe") push(mstart, segEnd);
+          }
+          off = segEnd;
+          continue;
+        }
+        if (isJpegSofMarker(marker)) {
+          if (sawSof || len < 8) return null;
+          sawSof = true;
+          push(mstart, segEnd);
+          off = segEnd;
+          continue;
+        }
+        if (marker === 0xC4 || marker === 0xCC || marker === 0xDB || marker === 0xDD) {
+          push(mstart, segEnd);
+          off = segEnd;
+          continue;
+        }
+        return null; // unknown, reserved, hierarchical or DNL marker: cannot verify it carries no metadata
+      }
+      if (!sawSof || !sawSos || !sawEoi) return null;
+      var iccList = [];
+      for (var a = 0; a < app2.length; a++) { if (app2[a].icc) iccList.push(app2[a]); }
+      var iccOk = validIccProfile(bytes, iccList);
+      for (var b = 0; b < app2.length; b++) {
+        if (!iccOk || !app2[b].icc) { total -= pieces[app2[b].index].length; pieces[app2[b].index] = null; }
+      }
+      var result = new Uint8Array(total), pos = 0;
+      for (var i = 0; i < pieces.length; i++) {
+        if (pieces[i]) { result.set(pieces[i], pos); pos += pieces[i].length; }
+      }
+      if (pos !== total || !verifyStrippedJpeg(result)) return null;
+      return result;
+    }
+
+    // [SEC:file-filter]
+    // [SECURITY] name and MIME pre-check only; real format is verified later.
+    /**
+     * Name/MIME pre-filter for the file picker.
+     * @param {File} file - chosen file.
+     * @returns {boolean} true when the MIME type or extension looks like JPG, PNG or WebP.
+     * EDGE: empty type with a valid extension passes; other MIME types with a valid extension are refused.
+     * WHY: skips obvious non-images early; contents are still checked later.
+     */
+    function isSupportedFile(file) {
+      if (!file) return false;
+      var type = String(file.type || "").toLowerCase();
+      if (type === "image/jpeg" || type === "image/jpg" || type === "image/png" || type === "image/webp") return true;
+      var name = String(file.name || "").toLowerCase();
+      if (type && type !== "application/octet-stream" && !/\.(jpe?g|png|webp)$/.test(name)) return false;
+      return /\.(jpe?g|png|webp)$/.test(name);
+    }
+
+    // [SEC:webp-alpha]
+    // [SECURITY] reads untrusted WebP chunk headers; bounded to 64 chunks.
+    /**
+     * True when a WebP header advertises an alpha channel.
+     * @param {Uint8Array} bytes - file bytes.
+     * @returns {boolean} true for a VP8X alpha flag or VP8L alpha bit; false for plain VP8 or bad headers.
+     * EDGE: truncated chunks or more than 64 chunks return false.
+     * WHY: alpha WebP must be redrawn to keep transparency; opaque WebP can go through JPEG.
+     */
+    function webpHasAlpha(bytes) {
+      if (detectImageType(bytes) !== "webp") return false;
+      var offset = 12;
+      var guard = 0;
+      while (offset + 8 <= bytes.length && guard++ < 64) {
+        var chunkId = asciiAt(bytes, offset, 4);
+        var size = (bytes[offset + 4] | (bytes[offset + 5] << 8) | (bytes[offset + 6] << 16) | (bytes[offset + 7] << 24)) >>> 0;
+        if (chunkId === "VP8X") {
+          if (offset + 9 > bytes.length) return false;
+          return (bytes[offset + 8] & 0x10) !== 0;
+        }
+        if (chunkId === "VP8L") {
+          if (offset + 13 > bytes.length) return false;
+          var bits = (bytes[offset + 9] | (bytes[offset + 10] << 8) | (bytes[offset + 11] << 16) | (bytes[offset + 12] << 24)) >>> 0;
+          return ((bits >>> 28) & 1) === 1;
+        }
+        if (chunkId === "VP8 ") return false;
+        offset += 8 + size + (size % 2);
+      }
+      return false;
+    }
+
+    // [SEC:exif-orientation]
+    // [SECURITY] parses untrusted EXIF bytes; entries are capped at 512.
+    /**
+     * Read the EXIF orientation tag (1-8) from JPEG bytes.
+     * @param {Uint8Array} bytes - JPEG file bytes.
+     * @returns {number} orientation 1..8; 1 when absent, unreadable or invalid.
+     * EDGE: both TIFF byte orders work; bad offsets, long segments and missing tags return 1.
+     * WHY: oriented sensors store sideways pixels; 1 means the JPEG can be copied as-is.
+     */
+    function readExifOrientation(bytes) {
+      if (detectImageType(bytes) !== "jpg" || bytes.length < 4) return 1;
+      var offset = 2;
+      while (offset + 4 <= bytes.length) {
+        if (bytes[offset] !== 0xFF) { offset++; continue; }
+        while (offset < bytes.length && bytes[offset] === 0xFF) offset++;
+        if (offset >= bytes.length) break;
+        var marker = bytes[offset++];
+        if (marker === 0xD8 || marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7)) continue;
+        if (marker === 0xD9 || marker === 0xDA) break;
+        if (offset + 2 > bytes.length) break;
+        var segLength = (bytes[offset] << 8) | bytes[offset + 1];
+        if (segLength < 2) break;
+        var segmentEnd = Math.min(bytes.length, offset + segLength);
+        if (marker === 0xE1 && segLength >= 8 && asciiAt(bytes, offset + 2, 4) === "Exif" && bytes[offset + 6] === 0 && bytes[offset + 7] === 0) {
+          var tiff = offset + 8;
+          if (tiff + 8 > segmentEnd) break;
+          var little = bytes[tiff] === 0x49 && bytes[tiff + 1] === 0x49;
+          var big = bytes[tiff] === 0x4D && bytes[tiff + 1] === 0x4D;
+          if (!little && !big) break;
+          /**
+           * Read a 16-bit unsigned integer in the TIFF byte order.
+           * @param {number} at - byte offset inside the EXIF segment.
+           * @returns {number} unsigned 16-bit value.
+           * EDGE: caller keeps the offset inside segmentEnd.
+           * WHY: avoids a DataView allocation per tag.
+           */
+          var u16 = function (at) { return little ? (bytes[at] | (bytes[at + 1] << 8)) : ((bytes[at] << 8) | bytes[at + 1]); };
+          /**
+           * Read a 32-bit unsigned integer in the TIFF byte order.
+           * @param {number} at - byte offset inside the EXIF segment.
+           * @returns {number} unsigned 32-bit value.
+           * EDGE: caller keeps the offset inside segmentEnd.
+           * WHY: avoids a DataView allocation per tag.
+           */
+          var u32 = function (at) {
+            if (little) return (bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16) | (bytes[at + 3] << 24)) >>> 0;
+            return ((bytes[at] << 24) | (bytes[at + 1] << 16) | (bytes[at + 2] << 8) | bytes[at + 3]) >>> 0;
+          };
+          if (u16(tiff + 2) !== 42) break;
+          var ifdOffset = tiff + u32(tiff + 4);
+          if (ifdOffset + 2 > segmentEnd) break;
+          var entries = u16(ifdOffset);
+          for (var i = 0; i < entries && i < 512; i++) {
+            var entry = ifdOffset + 2 + i * 12;
+            if (entry + 12 > segmentEnd) break;
+            if (u16(entry) === 0x0112) {
+              var value = u16(entry + 8);
+              return value >= 1 && value <= 8 ? value : 1;
+            }
+          }
+          return 1;
+        }
+        offset += segLength;
+      }
+      return 1;
+    }
+
+    // [SEC:canvas-target]
+    // [LIMIT] 6000 px longest side and 16.7 MP area for any canvas redraw.
+    /**
+     * Canvas redraw size for heavy conversions.
+     * @param {number} width - source width in px.
+     * @param {number} height - source height in px.
+     * @returns {{w: number, h: number}} target size, at least 1x1.
+     * EDGE: zero or huge dimensions still return at least 1 px per side; sides round down so w * h never passes 16.7 MP.
+     * WHY: iOS caps canvas area near 16.7 MP; downscaling keeps redraws reliable.
+     */
+    function canvasTargetSize(width, height) {
+      var scale = Math.min(1, CANVAS_MAX_SIDE / Math.max(width, height), Math.sqrt(CANVAS_MAX_PIXELS / (width * height)));
+      return { w: Math.max(1, Math.floor(width * scale)), h: Math.max(1, Math.floor(height * scale)) };
+    }
+
+    // [SEC:page-plan]
+    // [LIMIT] page side capped at 14,400 pt; source dimensions over 2,000,000 px are refused.
+    /**
+     * Compute the PDF page size and image placement rectangle for one image.
+     * @param {number} imageWidth - oriented pixel width.
+     * @param {number} imageHeight - oriented pixel height.
+     * @param {{pageSize?: string, orientation?: string, margin?: string}} [options] - layout options.
+     * @returns {object|null} plan {pageSize, orientation, pageWidth, pageHeight, imageX, imageY, imageWidth, imageHeight, marginPt, scale, capped}; null for invalid dimensions.
+     * EDGE: missing or unknown options fall back to Match Image Size, Auto and Standard margins; invalid sizes return null.
+     * WHY: 96 CSS px/in maps to 0.75 PDF pt/px; standard pages centre the image and never enlarge it.
+     */
+    function pagePlan(imageWidth, imageHeight, options) {
+      var width = Number(imageWidth);
+      var height = Number(imageHeight);
+      if (!isFinite(width) || !isFinite(height) || width <= 0 || height <= 0) return null;
+      if (width > 2000000 || height > 2000000) return null;
+      var opts = options || {};
+      var pageSize = opts.pageSize === "letter" || opts.pageSize === "a4" ? opts.pageSize : "fit";
+      var marginKey = Object.prototype.hasOwnProperty.call(MARGINS_PT, opts.margin) ? opts.margin : "standard";
+      var orientationChoice = opts.orientation === "portrait" || opts.orientation === "landscape" ? opts.orientation : "auto";
+
+      if (pageSize === "fit") {
+        var fitWidth = width * PT_PER_PX;
+        var fitHeight = height * PT_PER_PX;
+        var longest = Math.max(fitWidth, fitHeight);
+        if (longest > PDF_MAX_PAGE_PT) {
+          var shrink = PDF_MAX_PAGE_PT / longest;
+          fitWidth *= shrink;
+          fitHeight *= shrink;
+        }
+        return {
+          pageSize: "fit", orientation: "image",
+          pageWidth: round4(fitWidth), pageHeight: round4(fitHeight),
+          imageX: 0, imageY: 0, imageWidth: round4(fitWidth), imageHeight: round4(fitHeight),
+          marginPt: 0, scale: 1, capped: longest > PDF_MAX_PAGE_PT
+        };
+      }
+
+      var landscape = orientationChoice === "landscape" || (orientationChoice === "auto" && width > height);
+      var orientation = landscape ? "landscape" : "portrait";
+      var base = PAGE_SIZES[pageSize].portrait;
+      var pageWidth = landscape ? base[1] : base[0];
+      var pageHeight = landscape ? base[0] : base[1];
+      var marginPt = MARGINS_PT[marginKey];
+      var boxWidth = pageWidth - marginPt * 2;
+      var boxHeight = pageHeight - marginPt * 2;
+      var naturalWidth = width * PT_PER_PX;
+      var naturalHeight = height * PT_PER_PX;
+      var scale = Math.min(boxWidth / naturalWidth, boxHeight / naturalHeight, 1);
+      var drawWidth = naturalWidth * scale;
+      var drawHeight = naturalHeight * scale;
+      return {
+        pageSize: pageSize, orientation: orientation,
+        pageWidth: round4(pageWidth), pageHeight: round4(pageHeight),
+        imageX: round4((pageWidth - drawWidth) / 2), imageY: round4((pageHeight - drawHeight) / 2),
+        imageWidth: round4(drawWidth), imageHeight: round4(drawHeight),
+        marginPt: marginPt, scale: round4(scale), capped: false
+      };
+    }
+
+    // [SEC:describe-output]
+    /**
+     * One-line description of a page plan.
+     * @param {object} plan - result of pagePlan.
+     * @returns {string} label such as "A4 portrait - 595.28 x 841.89 pt"; "" for null.
+     * EDGE: a null plan returns "".
+     * WHY: status texts share one caption format.
+     */
+    function describePagePlan(plan) {
+      if (!plan) return "";
+      if (plan.pageSize === "fit") return "Match image \u00B7 " + formatPt(plan.pageWidth) + " \u00D7 " + formatPt(plan.pageHeight) + " pt";
+      return (plan.pageSize === "letter" ? "US Letter" : "A4") + " " + plan.orientation + " \u00B7 " + formatPt(plan.pageWidth) + " \u00D7 " + formatPt(plan.pageHeight) + " pt";
+    }
+
+    /**
+     * Plain-English summary of the chosen layout options.
+     * @param {object} options - pageSize, orientation and margin selects.
+     * @returns {string} summary such as "US Letter - Auto orientation - Standard 0.5 in margins".
+     * EDGE: unknown values fall back to Match Image Size, Auto and Standard.
+     * WHY: the summary line and result note use the same words as the selects.
+     */
+    function describeOptions(options) {
+      var opts = options || {};
+      var pageSize = opts.pageSize === "letter" ? "US Letter" : opts.pageSize === "a4" ? "A4" : "Match Image Size";
+      if (opts.pageSize !== "letter" && opts.pageSize !== "a4") return pageSize + " (96 DPI)";
+      var orientation = opts.orientation === "portrait" ? "Portrait" : opts.orientation === "landscape" ? "Landscape" : "Auto orientation";
+      var margin = opts.margin === "none" ? "No margins" : opts.margin === "small" ? "Small 0.25 in margins" : "Standard 0.5 in margins";
+      return pageSize + " \u00B7 " + orientation + " \u00B7 " + margin;
+    }
+
+    /**
+     * Summary line for the current list count and layout.
+     * @param {number} count - number of pages; negative and NaN are treated as 0.
+     * @param {object} options - layout options.
+     * @returns {string} "N page(s) - layout".
+     * EDGE: non-numeric counts become 0.
+     * WHY: one summary text for the list header area.
+     */
+    function summarizeOutput(count, options) {
+      var n = Math.max(0, Math.floor(Number(count) || 0));
+      return n + (n === 1 ? " page" : " pages") + " \u00B7 " + describeOptions(options);
+    }
+
+    // [SEC:read-error-text]
+    // [DECISION] maps known internal error text to plain words instead of showing raw messages.
+    /**
+     * Plain-English reason for a prepareImage failure.
+     * @param {*} error - thrown error.
+     * @returns {string} short reason for the status line.
+     * EDGE: unknown errors return "the image could not be decoded".
+     * WHY: users get one short reason next to each file name.
+     */
+    function friendlyReadError(error) {
+      var m = error && error.message ? String(error.message) : "";
+      if (/empty/.test(m)) return "the file is empty";
+      if (/larger than 100 megapixels/.test(m)) return "it is larger than 100 megapixels";
+      if (/no usable size/.test(m)) return "the image has no usable size";
+      if (/valid JPG|not a valid/.test(m)) return "it is not a valid JPG, PNG, or WebP image";
+      if (/canvas/.test(m)) return "the browser could not create a canvas for it";
+      return "the image could not be decoded";
+    }
+
+    // [SEC:reorder]
+    /**
+     * Move an item up or down by one slot (pure; returns a new array).
+     * @param {Array<object>} list - current items.
+     * @param {number} index - item position.
+     * @param {number} delta - -1 for up, +1 for down.
+     * @returns {Array<object>} new array; the same order when the move is out of range.
+     * EDGE: non-array list, NaN index, zero delta and edge positions return a copy unchanged.
+     * WHY: pure reorder keeps state updates easy to test.
+     */
+    function moveItem(list, index, delta) {
+      var source = Array.isArray(list) ? list.slice() : [];
+      var from = Number(index);
+      var step = Number(delta);
+      if (!isFinite(from) || !isFinite(step) || step === 0) return source;
+      from = Math.floor(from);
+      step = step > 0 ? 1 : -1;
+      var to = from + step;
+      if (from < 0 || from >= source.length || to < 0 || to >= source.length) return source;
+      var moved = source.splice(from, 1)[0];
+      source.splice(to, 0, moved);
+      return source;
+    }
+
+    /**
+     * Move the item with fromId so it takes the target card's position (drag reorder).
+     * @param {Array<object>} items - current items.
+     * @param {number} fromId - dragged item id.
+     * @param {number} toId - target item id.
+     * @returns {Array<object>} new array.
+     * EDGE: same id or unknown ids return a copy unchanged.
+     * WHY: drag reorder removes and reinserts at the target index.
+     */
+    function moveItemTo(items, fromId, toId) {
+      var source = Array.isArray(items) ? items.slice() : [];
+      if (fromId === toId) return source;
+      var from = -1;
+      var to = -1;
+      for (var i = 0; i < source.length; i++) {
+        var id = source[i] && source[i].id !== undefined ? source[i].id : i;
+        if (id === fromId) from = i;
+        if (id === toId) to = i;
+      }
+      if (from < 0 || to < 0) return source;
+      var moved = source.splice(from, 1)[0];
+      source.splice(to, 0, moved);
+      return source;
+    }
+
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    /* Thin DOM controller (createElement/textContent only, no storage).
+     * Owns the drop zone, page cards, reorder, Cancel, and HCMake PDF output. */
+    (function initImagesToPdf() {
+      "use strict";
+      // [SEC:element-refs]
+      /* Element lookups by id; every id exists in the Zone 2 markup. */
+      var THUMB_MAX_SIDE = 180;
+      var E = {
+        dropzone: document.getElementById("dropzone"), fileInput: document.getElementById("fileInput"),
+        chooseBtn: document.getElementById("chooseBtn"), sampleBtn: document.getElementById("sampleBtn"),
+        statusLine: document.getElementById("statusLine"), pageSize: document.getElementById("pageSize"),
+        orientation: document.getElementById("orientation"), margin: document.getElementById("margin"),
+        buildBtn: document.getElementById("buildBtn"), cancelBtn: document.getElementById("cancelBtn"),
+        clearBtn: document.getElementById("clearBtn"), summaryLine: document.getElementById("summaryLine"),
+        buildProgress: document.getElementById("buildProgress"), progressText: document.getElementById("progressText"),
+        resultNote: document.getElementById("resultNote"), imageList: document.getElementById("imageList"),
+        emptyState: document.getElementById("emptyState"), listCount: document.getElementById("listCount"),
+        listHint: document.getElementById("listHint"), stripExif: document.getElementById("stripExif"), themeBtn: document.getElementById("themeBtn"),
+        themeLabel: document.getElementById("themeLabel")
+      };
+      // [SEC:state]
+      /* Mutable page state: item list, job token for Cancel, drag id, in-memory theme choice, memory counter. */
+      var state = {
+        items: [], nextId: 1, busy: false, busyKind: null, token: 0, dragId: null, themeChoice: null, reservedBytes: 0
+      };
+
+      // [SEC:work-budget]
+      // [PERF] refuses work over MAX_WORK_BYTES (576 MB) before any allocation.
+      /**
+       * Reserve working memory for a decode or redraw step, or refuse before allocating.
+       * @param {number} bytes - estimated bytes needed.
+       * @returns {number} the reserved byte count.
+       * EDGE: throws an Error with code "toobig" when the budget would be passed.
+       * WHY: one counter keeps peak memory under the 576 MB safety limit.
+       */
+      function reserveWork(bytes) {
+        if (!(bytes >= 0) || state.reservedBytes + bytes > MAX_WORK_BYTES) {
+          var e = new Error(MSG.workTooBig);
+          e.code = "toobig";
+          throw e;
+        }
+        state.reservedBytes += bytes;
+        return bytes;
+      }
+
+      /**
+       * Release a reservation taken with reserveWork.
+       * @param {number} bytes - bytes to give back.
+       * @returns {void}
+       * EDGE: never drops below zero.
+       * WHY: the counter must return to its old value after each step.
+       */
+      function releaseWork(bytes) { state.reservedBytes = Math.max(0, state.reservedBytes - bytes); }
+
+      // [SEC:async-helpers]
+      /**
+       * Yield to the browser so the page can paint and Cancel can run.
+       * @returns {Promise<void>} resolves on the next timer turn.
+       * EDGE: never rejects.
+       * WHY: long loops run one file or page per turn to stay responsive.
+       */
+      function nextTick() { return new Promise(function (resolve) { setTimeout(resolve, 0); }); }
+
+      /**
+       * Make an Error with a short code.
+       * @param {string} code - machine code such as "cancelled".
+       * @returns {Error} error with code set.
+       * EDGE: any string is accepted.
+       * WHY: callers branch on code instead of message text.
+       */
+      function makeError(code) { var e = new Error(code); e.code = code; return e; }
+
+      // [SEC:status-ui]
+      /**
+       * Set the status line text and tone class.
+       * @param {string} message - text, set with textContent.
+       * @param {string} [tone] - "success", "warn" or "error".
+       * @returns {void}
+       * EDGE: an empty message clears the line.
+       * WHY: one function keeps the live region and its tone in sync.
+       */
+      function setStatus(message, tone) {
+        E.statusLine.textContent = message || "";
+        E.statusLine.className = "ip-status" + (tone ? " is-" + tone : "");
+      }
+
+      /**
+       * Set the progress bar value and optional caption.
+       * @param {number} value - 0..100 percent; clamped and rounded.
+       * @param {string} [text] - caption when supplied.
+       * @returns {void}
+       * EDGE: out-of-range values are clamped.
+       * WHY: keeps the bar and caption updates together.
+       */
+      function setProgress(value, text) {
+        E.buildProgress.value = Math.max(0, Math.min(100, Math.round(value)));
+        if (text !== undefined) E.progressText.textContent = text;
+      }
+
+      /**
+       * Clear the result note text.
+       * @returns {void}
+       * EDGE: safe when already empty.
+       * WHY: old result text must not stay after the list changes.
+       */
+      function clearResultNote() { E.resultNote.textContent = ""; }
+
+      /**
+       * Clear stale result text after a reorder, remove or option change.
+       * @returns {void}
+       * EDGE: safe when no result is shown.
+       * WHY: shown PDF details must match the current list and options.
+       */
+      function invalidateResult() { clearResultNote(); }
+
+      /**
+       * Read the current layout options from the three selects.
+       * @returns {{pageSize: string, orientation: string, margin: string}} selected option values.
+       * EDGE: raw values are returned; pagePlan applies the safe fallbacks.
+       * WHY: one read path so all callers agree on the options.
+       */
+      function currentOptions() {
+        return { pageSize: E.pageSize.value, orientation: E.orientation.value, margin: E.margin.value };
+      }
+
+      /**
+       * Refresh the summary line for the current list and options.
+       * @returns {void}
+       * EDGE: an empty list shows MSG.summaryEmpty.
+       * WHY: the summary must update after every add, remove, clear and option change.
+       */
+      function updateSummary() {
+        if (!state.items.length) { E.summaryLine.textContent = MSG.summaryEmpty; return; }
+        E.summaryLine.textContent = summarizeOutput(state.items.length, currentOptions());
+      }
+
+      // [SEC:sync-controls]
+      /**
+       * Enable or disable every control for the current busy state and list.
+       * @returns {void}
+       * EDGE: orientation and margin stay disabled for Match Image Size; card buttons follow the list edges.
+       * WHY: one place owns the enabled state so a busy job cannot be started twice.
+       */
+      function syncControls() {
+        var busy = state.busy;
+        var hasItems = state.items.length > 0;
+        var standard = E.pageSize.value === "letter" || E.pageSize.value === "a4";
+        E.chooseBtn.disabled = busy;
+        E.sampleBtn.disabled = busy;
+        E.fileInput.disabled = busy;
+        E.pageSize.disabled = busy;
+        E.orientation.disabled = busy || !standard;
+        E.margin.disabled = busy || !standard;
+        E.buildBtn.disabled = busy || !hasItems;
+        E.clearBtn.disabled = busy || !hasItems;
+        E.cancelBtn.hidden = !busy;
+        E.cancelBtn.disabled = !busy;
+        E.buildBtn.textContent = busy && state.busyKind === "build" ? MSG.buttonBuilding : MSG.buttonBuild;
+        E.listHint.textContent = hasItems ? MSG.listHintHave : MSG.listHintEmpty;
+        E.listCount.textContent = "(" + state.items.length + ")";
+        E.imageList.hidden = !hasItems;
+        E.emptyState.hidden = hasItems;
+        var cards = E.imageList.querySelectorAll(".ip-item");
+        for (var i = 0; i < cards.length; i++) {
+          var card = cards[i];
+          card.draggable = !busy;
+          var up = card.querySelector('[data-action="up"]');
+          var down = card.querySelector('[data-action="down"]');
+          var remove = card.querySelector('[data-action="remove"]');
+          if (up) up.disabled = busy || i === 0;
+          if (down) down.disabled = busy || i === cards.length - 1;
+          if (remove) remove.disabled = busy;
+        }
+        updateSummary();
+      }
+
+      // [SEC:name-list]
+      /**
+       * Join up to three names, then "and N more".
+       * @param {string[]} names - file names to show.
+       * @returns {string} joined text.
+       * EDGE: an empty array returns ""; one or two names are joined with commas.
+       * WHY: long skip lists stay short in the status line.
+       */
+      function formatNameList(names) {
+        if (names.length <= 3) return names.join(", ");
+        return names.slice(0, 3).join(", ") + ", and " + (names.length - 3) + " more";
+      }
+
+      // [SEC:job-token]
+      /**
+       * Start a cancellable job and return its token.
+       * @param {string} kind - "read", "sample" or "build".
+       * @returns {number} new job token.
+       * EDGE: a newer job makes the old token stale.
+       * WHY: the token makes Cancel and overlapping jobs safe.
+       */
+      function startJob(kind) {
+        var token = ++state.token;
+        state.busy = true;
+        state.busyKind = kind;
+        syncControls();
+        return token;
+      }
+
+      /**
+       * True when a job token is no longer current (Cancel or a newer job).
+       * @param {number} token - token from startJob.
+       * @returns {boolean} true when the job must stop.
+       * EDGE: any value other than state.token is stale.
+       * WHY: long async loops check this between steps.
+       */
+      function isStale(token) { return token !== state.token; }
+
+      /**
+       * End a job if its token is still current.
+       * @param {number} token - token from startJob.
+       * @returns {boolean} true when the job was ended; false when it was already stale.
+       * EDGE: a stale token changes nothing.
+       * WHY: only the current job may clear the busy flag.
+       */
+      function finishJob(token) {
+        if (token !== state.token) return false;
+        state.busy = false;
+        state.busyKind = null;
+        syncControls();
+        return true;
+      }
+
+      /* ---------- Decoding, thumbnails, conversion ---------- */
+
+      // [SEC:decode]
+      // [SECURITY] decodes bytes that already passed preflightImage; the caller closes the bitmap.
+      /**
+       * Decode bytes to an ImageBitmap (EXIF orientation applied) or Image fallback.
+       * @param {Uint8Array} bytes - image bytes.
+       * @param {string} kind - "jpg", "png" or "webp".
+       * @returns {Promise<object>} decoded bitmap or image element.
+       * EDGE: falls back to Image when createImageBitmap is missing; rejects on decode failure.
+       * WHY: createImageBitmap keeps decoding off the main thread on modern browsers.
+       */
+      function decodeBitmap(bytes, kind) {
+        var blob = new Blob([bytes], { type: kindMime(kind) || "application/octet-stream" });
+        if (typeof createImageBitmap === "function") {
+          return createImageBitmap(blob, { imageOrientation: "from-image" }).catch(function () { return createImageBitmap(blob); });
+        }
+        return new Promise(function (resolve, reject) {
+          var url = URL.createObjectURL(blob);
+          var img = new Image();
+          img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+          img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("decode failed")); };
+          img.src = url;
+        });
+      }
+
+      // [SEC:thumbnail]
+      /**
+       * Make a small JPEG data-URL thumbnail for a card.
+       * @param {object} bitmap - decoded bitmap or image.
+       * @returns {Promise<string>} data URL, at most THUMB_MAX_SIDE px on the long side.
+       * EDGE: zero size or a missing canvas rejects; a failed JPEG encode falls back to PNG.
+       * WHY: small previews keep cards light in memory.
+       */
+      function makeThumbnail(bitmap) {
+        var width = bitmap.width || bitmap.naturalWidth || 0;
+        var height = bitmap.height || bitmap.naturalHeight || 0;
+        if (!width || !height) return Promise.reject(new Error(MSG.noSize));
+        var scale = Math.min(1, THUMB_MAX_SIDE / Math.max(width, height));
+        var thumbW = Math.max(1, Math.round(width * scale));
+        var thumbH = Math.max(1, Math.round(height * scale));
+        var canvas = document.createElement("canvas");
+        canvas.width = thumbW;
+        canvas.height = thumbH;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) return Promise.reject(new Error(MSG.canvasMissing));
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, thumbW, thumbH);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(bitmap, 0, 0, thumbW, thumbH);
+        var url;
+        try { url = canvas.toDataURL("image/jpeg", 0.8); }
+        catch (error) { url = canvas.toDataURL("image/png"); }
+        canvas.width = 0;
+        canvas.height = 0;
+        return Promise.resolve(url);
+      }
+
+      // [SEC:display-name]
+      // [SECURITY] control characters are stripped and text is shown with textContent only.
+      /**
+       * Clean a display name for cards and messages.
+       * @param {string} raw - file name from the device.
+       * @param {string} kind - detected format for the fallback name.
+       * @param {number} id - item id for the fallback name.
+       * @returns {string} safe name, at most 200 characters.
+       * EDGE: empty or control-only names become "image-<id>.<kind>".
+       * WHY: odd file names must not break layout or become markup.
+       */
+      function displayName(raw, kind, id) {
+        var name = String(raw || "").replace(/[\u0000-\u001F\u007F]/g, " ").trim().slice(0, 200);
+        return name || ("image-" + id + "." + kind);
+      }
+
+      // [SEC:prepare-image]
+      // [SECURITY] reads untrusted file bytes; the header is checked before decode; booking against MAX_WORK_BYTES.
+      // [LIMIT] 100 MP per image; 50 MB per file is enforced by addFiles.
+      /**
+       * Read one File, verify its real format, decode it, and build its card record.
+       * @param {File} file - user-chosen file.
+       * @returns {Promise<{id: number, file: File, name: string, size: number, kind: string, width: number, height: number, thumb: string}>} card record with flags.
+       * EDGE: empty, non-image, bad header, oversized and undecodable files reject with a short reason; work bytes are always released.
+       * WHY: format and size are proven before any decoder allocates a bitmap.
+       */
+      async function prepareImage(file) {
+        var buffer = await file.arrayBuffer();
+        var bytes = new Uint8Array(buffer);
+        if (!bytes.length) throw new Error(MSG.emptyFile);
+        var kind = detectImageType(bytes);
+        if (!kind) throw new Error(MSG.notImage);
+        // Preflight the real header dimensions BEFORE the browser decoder allocates a bitmap.
+        var dims = preflightImage(bytes, kind);
+        if (!dims) throw new Error(MSG.notImage);
+        if (dims.width <= 0 || dims.height <= 0) throw new Error(MSG.noSize);
+        if (dims.width * dims.height > MAX_PIXELS) throw new Error(MSG.tooManyPixels);
+        var reserved = reserveWork(dims.width * dims.height * 4);
+        var bitmap;
+        try {
+          try { bitmap = await decodeBitmap(bytes, kind); }
+          catch (e) { throw new Error(MSG.decodeFailed); }
+          var width = bitmap.width || bitmap.naturalWidth || 0;
+          var height = bitmap.height || bitmap.naturalHeight || 0;
+          if (!width || !height) throw new Error(MSG.noSize);
+          if (width * height > MAX_PIXELS) throw new Error(MSG.tooManyPixels);
+          var thumb = await makeThumbnail(bitmap);
+          var id = state.nextId++;
+          return {
+            id: id, file: file, name: displayName(file.name, kind, id), size: file.size || bytes.length, kind: kind,
+            width: width, height: height, thumb: thumb,
+            upright: kind === "jpg" && readExifOrientation(bytes) === 1,
+            hasAlpha: kind === "webp" && webpHasAlpha(bytes),
+            directPng: kind === "png" && pngDirectInfo(bytes) !== null
+          };
+        } finally {
+          if (bitmap && bitmap.close) { try { bitmap.close(); } catch (e) {} }
+          releaseWork(reserved);
+        }
+      }
+
+      // [SEC:add-files]
+      // [SECURITY] file names are cleaned before display; all text uses textContent.
+      // [LIMIT] MAX_ITEMS (300), MAX_FILE_BYTES (50 MB) and MAX_PIXELS (100 MP) per file.
+      /**
+       * Add files to the list one at a time, honoring Cancel and reporting every skipped or failed file by name.
+       * @param {FileList|File[]} fileList - chosen files.
+       * @returns {Promise<void>}
+       * EDGE: an empty list or busy state returns at once; keeps items already added when cancelled.
+       * WHY: one file per turn keeps the page responsive and names every problem.
+       */
+      async function addFiles(fileList) {
+        var files = Array.prototype.slice.call(fileList || []);
+        if (!files.length || state.busy) return;
+        var token = startJob("read");
+        var skipped = [];
+        var failed = [];
+        var added = 0;
+        var tooMany = 0;
+        clearResultNote();
+        setProgress(0, MSG.progressReading);
+        for (var i = 0; i < files.length; i++) {
+          if (isStale(token)) break;
+          var file = files[i];
+          var rawName = String((file && file.name) || "file");
+          var safeName = rawName.replace(/[\u0000-\u001F\u007F]/g, " ").slice(0, 120);
+          var current = i + 1;
+          if (!isSupportedFile(file)) {
+            skipped.push(safeName);
+            setProgress((i / files.length) * 100, "Skipped " + safeName + " (unsupported).");
+            await nextTick();
+            continue;
+          }
+          if (!file || file.size === 0) {
+            failed.push({ name: safeName, reason: "the file is empty" });
+            setProgress((current / files.length) * 100, "Skipped " + safeName + ".");
+            await nextTick();
+            continue;
+          }
+          if (file.size > MAX_FILE_BYTES) {
+            failed.push({ name: safeName, reason: MSG.tooLarge });
+            setProgress((current / files.length) * 100, "Skipped " + safeName + " (too large).");
+            await nextTick();
+            continue;
+          }
+          if (state.items.length >= MAX_ITEMS) { tooMany = files.length - i; break; }
+          setProgress(((current - 1) / files.length) * 100, "Reading image " + current + " of " + files.length + "\u2026");
+          try {
+            var item = await prepareImage(file);
+            if (isStale(token)) break;
+            state.items.push(item);
+            added++;
+            renderList();
+            syncControls();
+            setProgress((current / files.length) * 100, "Read " + current + " of " + files.length + ".");
+          } catch (err) {
+            if (isStale(token)) break;
+            failed.push({ name: safeName, reason: friendlyReadError(err) });
+            setProgress((current / files.length) * 100, "Skipped " + safeName + ".");
+          }
+          await nextTick();
+        }
+        if (isStale(token)) {
+          setProgress(0, MSG.cancelled);
+          setStatus(added ? MSG.readCancelled + " Added " + added + " " + (added === 1 ? "image" : "images") + "." : MSG.readCancelled, "");
+          return;
+        }
+        finishJob(token);
+        var messages = [];
+        if (added) messages.push("Added " + added + " " + (added === 1 ? "image" : "images") + " (" + state.items.length + " total).");
+        if (skipped.length) messages.push("Skipped " + skipped.length + " unsupported " + (skipped.length === 1 ? "file" : "files") + ": " + formatNameList(skipped) + ". Use JPG, PNG, or WebP.");
+        if (failed.length) {
+          // Build Rule 7: every failed file is named with its reason (no "first one only" hiding the rest).
+          messages.push("Could not read " + failed.map(function (f) { return f.name + " (" + f.reason + ")"; }).join(", ") + ".");
+        }
+        if (tooMany > 0) messages.push("The limit is " + MAX_ITEMS + " images per PDF; " + tooMany + " " + (tooMany === 1 ? "file was" : "files were") + " not added.");
+        if (messages.length) setStatus(messages.join(" "), failed.length ? "error" : skipped.length || tooMany ? "warn" : "success");
+        else if (!added) setStatus(MSG.noneAdded, "warn");
+        if (state.items.length) setProgress(added ? 100 : 0, added ? "Ready to build " + state.items.length + " " + (state.items.length === 1 ? "page" : "pages") + " (" + describeOptions(currentOptions()) + ")." : "Ready.");
+        else setProgress(0, MSG.ready);
+      }
+
+      /* ---------- Card list, reorder, remove ---------- */
+
+      // [SEC:announce-move]
+      /**
+       * Announce a move on the status line.
+       * @param {object} item - moved item record.
+       * @param {number} index - new zero-based position.
+       * @returns {void}
+       * EDGE: plain text only.
+       * WHY: screen reader users hear the new page number after a reorder.
+       */
+      function announceMove(item, index) {
+        setStatus(MSG.moved + item.name + " to page " + (index + 1) + " of " + state.items.length + ".", "");
+      }
+
+      // [SEC:render-list]
+      // [SECURITY] builds every node with createElement/textContent; file names are never markup.
+      /**
+       * Rebuild the page cards from state.items using DOM APIs only.
+       * @param {{id: number, action: string}} [focusSpec] - where to put keyboard focus after the rebuild.
+       * @returns {void}
+       * EDGE: an empty list leaves only the empty state; focus goes to the nearest enabled button.
+       * WHY: a full rebuild keeps card order and button states in one place.
+       */
+      function renderList(focusSpec) {
+        E.imageList.textContent = "";
+        var count = state.items.length;
+        state.items.forEach(function (item, index) {
+          var li = document.createElement("li");
+          li.className = "ip-item";
+          li.dataset.id = String(item.id);
+          li.draggable = !state.busy;
+          li.setAttribute("aria-label", "Page " + (index + 1) + ": " + item.name);
+
+          var head = document.createElement("div");
+          head.className = "ip-item-head";
+          var num = document.createElement("span");
+          num.className = "ip-item-num";
+          num.textContent = String(index + 1);
+          num.setAttribute("aria-hidden", "true");
+          var name = document.createElement("strong");
+          name.className = "ip-item-name";
+          name.textContent = item.name;
+          name.title = item.name;
+          var mark = document.createElement("span");
+          mark.className = "ip-drag-mark";
+          mark.setAttribute("aria-hidden", "true");
+          mark.textContent = "\u22EE\u22EE";
+          head.appendChild(num);
+          head.appendChild(name);
+          head.appendChild(mark);
+
+          var thumbWrap = document.createElement("div");
+          thumbWrap.className = "ip-thumb-wrap";
+          var img = document.createElement("img");
+          img.src = item.thumb;
+          img.alt = "";
+          img.draggable = false;
+          thumbWrap.appendChild(img);
+
+          var meta = document.createElement("p");
+          meta.className = "ip-item-meta";
+          meta.textContent = kindLabel(item.kind) + " \u00B7 " + item.width + "\u00D7" + item.height + " px \u00B7 " + formatBytes(item.size);
+
+          var actions = document.createElement("div");
+          actions.className = "ip-item-actions";
+          var up = document.createElement("button");
+          up.type = "button";
+          up.className = "ip-item-btn";
+          up.dataset.action = "up";
+          up.textContent = "\u2191 Up";
+          up.setAttribute("aria-label", "Move " + item.name + " up");
+          up.disabled = state.busy || index === 0;
+          var down = document.createElement("button");
+          down.type = "button";
+          down.className = "ip-item-btn";
+          down.dataset.action = "down";
+          down.textContent = "\u2193 Down";
+          down.setAttribute("aria-label", "Move " + item.name + " down");
+          down.disabled = state.busy || index === count - 1;
+          var remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "ip-item-btn ip-item-btn-remove";
+          remove.dataset.action = "remove";
+          remove.textContent = "Remove";
+          remove.setAttribute("aria-label", "Remove " + item.name);
+          remove.disabled = state.busy;
+          /** Up button click -> moveBy(item.id, -1); the new page number shows in #statusLine. Failure shows there too. */
+          up.addEventListener("click", function () { moveBy(item.id, -1); });
+          /** Down button click -> moveBy(item.id, 1); the new page number shows in #statusLine. Failure shows there too. */
+          down.addEventListener("click", function () { moveBy(item.id, 1); });
+          /** Remove button click -> removeItem(item.id); the removed name shows in #statusLine. Failure shows there too. */
+          remove.addEventListener("click", function () { removeItem(item.id); });
+          actions.appendChild(up);
+          actions.appendChild(down);
+          actions.appendChild(remove);
+
+          li.appendChild(head);
+          li.appendChild(thumbWrap);
+          li.appendChild(meta);
+          li.appendChild(actions);
+          /** Card dragstart -> handleDragStart; a refused drag shows no message. */
+          li.addEventListener("dragstart", function (event) { handleDragStart(event, li, item); });
+          /** Card dragend -> handleDragEnd; clears highlights, no message. */
+          li.addEventListener("dragend", function () { handleDragEnd(); });
+          /** Card dragover -> handleDragOver; highlights the drop target, no message. */
+          li.addEventListener("dragover", function (event) { handleDragOver(event, li); });
+          /** Card dragleave -> removes the drop highlight when leaving the card itself, no message. */
+          li.addEventListener("dragleave", function (event) { if (event.target === li) li.classList.remove("is-drop-target"); });
+          /** Card drop -> handleDrop; the moved page number shows in #statusLine. */
+          li.addEventListener("drop", function (event) { handleDrop(event, li); });
+          E.imageList.appendChild(li);
+        });
+        if (focusSpec) {
+          var focusIndex = -1;
+          for (var fi = 0; fi < state.items.length; fi++) {
+            if (state.items[fi].id === focusSpec.id) { focusIndex = fi; break; }
+          }
+          if (focusIndex >= 0) focusListAction(focusIndex, focusSpec.action);
+        }
+      }
+
+      // [SEC:focus-card]
+      /**
+       * Focus the best enabled button on a card, or Choose Images when the list is empty.
+       * @param {number} index - preferred card position.
+       * @param {string} preferred - "up" or "down".
+       * @returns {void}
+       * EDGE: an out-of-range index is clamped; a card with no enabled button gets focus itself.
+       * WHY: keyboard focus stays in the list after a move or remove.
+       */
+      function focusListAction(index, preferred) {
+        var cards = E.imageList.querySelectorAll(".ip-item");
+        if (!cards.length) { if (E.chooseBtn) E.chooseBtn.focus(); return; }
+        var safeIndex = Math.max(0, Math.min(index, cards.length - 1));
+        var card = cards[safeIndex];
+        var other = preferred === "up" ? "down" : "up";
+        var order = [preferred, other, "remove"];
+        for (var i = 0; i < order.length; i++) {
+          var button = card.querySelector('[data-action="' + order[i] + '"]');
+          if (button && !button.disabled) { button.focus(); return; }
+        }
+        card.setAttribute("tabindex", "-1");
+        card.focus();
+      }
+
+      /**
+       * Find an item by id.
+       * @param {number} id - item id.
+       * @returns {object|null} item or null.
+       * EDGE: an unknown id returns null.
+       * WHY: one lookup shared by move, remove and drop.
+       */
+      function findItem(id) {
+        for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) return state.items[i];
+        return null;
+      }
+
+      // [SEC:move-item]
+      /**
+       * Move one item up (-1) or down (+1).
+       * @param {number} id - item id.
+       * @param {number} delta - -1 up, +1 down.
+       * @returns {void}
+       * EDGE: ignored while busy or when the move would leave the list.
+       * WHY: Up/Down buttons and keyboard users share this path.
+       */
+      function moveBy(id, delta) {
+        if (state.busy) return;
+        var index = -1;
+        for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) { index = i; break; }
+        if (index < 0) return;
+        var newIndex = index + delta;
+        if (newIndex < 0 || newIndex >= state.items.length) return;
+        state.items = moveItem(state.items, index, delta);
+        invalidateResult();
+        renderList({ id: id, action: delta < 0 ? "up" : "down" });
+        syncControls();
+        announceMove(findItem(id), newIndex);
+      }
+
+      /**
+       * Remove one image and keep focus nearby.
+       * @param {number} id - item id.
+       * @returns {void}
+       * EDGE: ignored while busy or when the id is unknown.
+       * WHY: removing the focused card must move focus to a neighbour.
+       */
+      function removeItem(id) {
+        if (state.busy) return;
+        var item = findItem(id);
+        if (!item) return;
+        var oldIndex = 0;
+        for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) { oldIndex = i; break; }
+        state.items = state.items.filter(function (entry) { return entry.id !== id; });
+        invalidateResult();
+        renderList();
+        syncControls();
+        focusListAction(Math.min(oldIndex, state.items.length - 1), "down");
+        setStatus(MSG.removed + item.name + ".", "");
+      }
+
+      /**
+       * Remove all images and reset the list UI.
+       * @returns {void}
+       * EDGE: ignored while busy or when the list is already empty.
+       * WHY: Clear all is a fresh start with focus back on Choose Images.
+       */
+      function clearAll() {
+        if (state.busy || !state.items.length) return;
+        state.items = [];
+        state.dragId = null;
+        invalidateResult();
+        renderList();
+        syncControls();
+        setStatus(MSG.cleared, "");
+        setProgress(0, MSG.ready);
+        if (E.chooseBtn) E.chooseBtn.focus();
+      }
+
+      /* ---------- Drag reorder ---------- */
+
+      // [SEC:drag-start]
+      /**
+       * Card dragstart handler -> remembers the dragged id and marks the card.
+       * @param {DragEvent} event - dragstart event.
+       * @param {HTMLElement} li - card element.
+       * @param {object} item - item record.
+       * @returns {void}
+       * EDGE: ignored while busy, and drags starting on a button are cancelled.
+       * WHY: buttons inside the card stay clickable.
+       */
+      function handleDragStart(event, li, item) {
+        if (state.busy || (event.target && event.target.closest && event.target.closest("button"))) { event.preventDefault(); return; }
+        state.dragId = item.id;
+        li.classList.add("is-dragging");
+        if (event.dataTransfer) {
+          event.dataTransfer.effectAllowed = "move";
+          try { event.dataTransfer.setData("text/plain", String(item.id)); } catch (error) {}
+        }
+      }
+      /**
+       * Card dragover handler -> allows the drop and highlights the target card.
+       * @param {DragEvent} event - dragover event.
+       * @param {HTMLElement} li - target card element.
+       * @returns {void}
+       * EDGE: ignored when nothing is dragged, while busy, or over the dragged card itself.
+       * WHY: only one drop target is highlighted at a time.
+       */
+      function handleDragOver(event, li) {
+        if (state.dragId === null || state.busy) return;
+        if (Number(li.dataset.id) === state.dragId) return;
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+        var all = E.imageList.querySelectorAll(".ip-item");
+        for (var i = 0; i < all.length; i++) all[i].classList.remove("is-drop-target");
+        li.classList.add("is-drop-target");
+      }
+      /**
+       * Card dragend handler -> clears the drag id and all highlight classes.
+       * @returns {void}
+       * EDGE: safe when no drag was active.
+       * WHY: a cancelled drag must not leave stale highlights.
+       */
+      function handleDragEnd() {
+        state.dragId = null;
+        var all = E.imageList.querySelectorAll(".ip-item");
+        for (var i = 0; i < all.length; i++) { all[i].classList.remove("is-dragging"); all[i].classList.remove("is-drop-target"); }
+      }
+      /**
+       * Card drop handler -> reorders state.items and announces the new position.
+       * @param {DragEvent} event - drop event.
+       * @param {HTMLElement} li - target card element.
+       * @returns {void}
+       * EDGE: ignored when nothing is dragged, while busy, or when the target is the dragged card.
+       * WHY: the drop completes the drag reorder in one state update.
+       */
+      function handleDrop(event, li) {
+        if (state.dragId === null || state.busy) return;
+        event.preventDefault();
+        var fromId = state.dragId;
+        var toId = Number(li.dataset.id);
+        handleDragEnd();
+        if (fromId === toId) return;
+        var moved = findItem(fromId);
+        if (!moved) return;
+        state.items = moveItemTo(state.items, fromId, toId);
+        var newIndex = 0;
+        for (var i = 0; i < state.items.length; i++) if (state.items[i].id === fromId) { newIndex = i; break; }
+        invalidateResult();
+        renderList();
+        syncControls();
+        announceMove(moved, newIndex);
+      }
+
+      /* ---------- PDF assembly via HCMake ---------- */
+
+      // [SEC:canvas-blob]
+      /**
+       * Wrap canvas.toBlob in a Promise.
+       * @param {HTMLCanvasElement} canvas - canvas to encode.
+       * @param {string} mime - target MIME type.
+       * @param {number} [quality] - 0..1 for lossy types.
+       * @returns {Promise<Blob|null>} blob, or null when the browser cannot encode.
+       * EDGE: resolves null on encoder failure; never rejects.
+       * WHY: keeps callers in async/await style.
+       */
+      function canvasToBlob(canvas, mime, quality) {
+        return new Promise(function (resolve) { canvas.toBlob(function (blob) { resolve(blob); }, mime, quality); });
+      }
+
+      // [SEC:redraw-jpeg]
+      // [PERF] canvas capped by canvasTargetSize (6000 px / 16.7 MP).
+      /**
+       * Redraw a decoded image to JPEG bytes on a capped canvas (WebP without alpha and rotated JPGs).
+       * @param {Uint8Array} bytes - image bytes.
+       * @param {string} kind - "jpg" or "webp".
+       * @returns {Promise<{kind: "jpeg", bytes: Uint8Array, width: number, height: number}>} JPEG embed record.
+       * EDGE: decode, canvas and encode failures reject; bitmap and canvas are always freed.
+       * WHY: a white background keeps transparent pixels valid when JPEG has no alpha.
+       */
+      async function redrawToJpeg(bytes, kind) {
+        var bitmap = await decodeBitmap(bytes, kind);
+        var canvas = null;
+        try {
+          var width = bitmap.width || bitmap.naturalWidth || 0;
+          var height = bitmap.height || bitmap.naturalHeight || 0;
+          if (!width || !height) throw new Error(MSG.noSize);
+          var target = canvasTargetSize(width, height);
+          canvas = document.createElement("canvas");
+          canvas.width = target.w;
+          canvas.height = target.h;
+          var ctx = canvas.getContext("2d");
+          if (!ctx) throw new Error(MSG.canvasMissing);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, target.w, target.h);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(bitmap, 0, 0, target.w, target.h);
+          var blob = await canvasToBlob(canvas, "image/jpeg", 0.92);
+          canvas.width = 0;
+          canvas.height = 0;
+          canvas = null;
+          if (!blob || !blob.size) throw new Error(MSG.convertFailed);
+          var ab = await blob.arrayBuffer();
+          return { kind: "jpeg", bytes: new Uint8Array(ab), width: target.w, height: target.h };
+        } finally {
+          if (canvas) { canvas.width = 0; canvas.height = 0; }
+          if (bitmap && bitmap.close) { try { bitmap.close(); } catch (e) {} }
+        }
+      }
+
+      // [SEC:redraw-raw]
+      // [PERF] canvas capped by canvasTargetSize (6000 px / 16.7 MP).
+      // [LIMIT] callers count decodedBytes against MAX_RAW_EMBED_BYTES (192 MB).
+      /**
+       * Redraw a decoded image to raw RGB and alpha on a capped canvas.
+       * @param {Uint8Array} bytes - image bytes.
+       * @param {string} kind - "png" or "webp".
+       * @returns {Promise<{kind: "raw", rgb: Uint8Array, alpha: Uint8Array, width: number, height: number, decodedBytes: number}>} raw embed record.
+       * EDGE: failures reject; bitmap and canvas are always freed.
+       * WHY: separate RGB and alpha arrays feed the PDF raw-image path with a soft mask.
+       */
+      async function redrawToRaw(bytes, kind) {
+        var bitmap = await decodeBitmap(bytes, kind);
+        var canvas = null;
+        try {
+          var width = bitmap.width || bitmap.naturalWidth || 0;
+          var height = bitmap.height || bitmap.naturalHeight || 0;
+          if (!width || !height) throw new Error(MSG.noSize);
+          var target = canvasTargetSize(width, height);
+          canvas = document.createElement("canvas");
+          canvas.width = target.w;
+          canvas.height = target.h;
+          var ctx = canvas.getContext("2d");
+          if (!ctx) throw new Error(MSG.canvasMissing);
+          ctx.clearRect(0, 0, target.w, target.h);
+          ctx.drawImage(bitmap, 0, 0, target.w, target.h);
+          var rgba = ctx.getImageData(0, 0, target.w, target.h).data;
+          canvas.width = 0;
+          canvas.height = 0;
+          canvas = null;
+          var pixels = target.w * target.h;
+          var rgb = new Uint8Array(pixels * 3);
+          var alpha = new Uint8Array(pixels);
+          for (var i = 0, j = 0, k = 0; i < pixels; i++, j += 4, k += 3) {
+            rgb[k] = rgba[j]; rgb[k + 1] = rgba[j + 1]; rgb[k + 2] = rgba[j + 2]; alpha[i] = rgba[j + 3];
+          }
+          return { kind: "raw", rgb: rgb, alpha: alpha, width: target.w, height: target.h, decodedBytes: pixels * 4 };
+        } finally {
+          if (canvas) { canvas.width = 0; canvas.height = 0; }
+          if (bitmap && bitmap.close) { try { bitmap.close(); } catch (e) {} }
+        }
+      }
+
+      // [SEC:embed-choice]
+      // [SECURITY] reads untrusted bytes again; the stripJpegMetadata result is verified before use.
+      // [DECISION] passthrough keeps originals byte-exact; redraw is the fallback for alpha, rotation and WebP.
+      /**
+       * Choose the PDF embedding path for one item.
+       * @param {object} item - card record.
+       * @param {number} token - job token.
+       * @param {boolean} stripMeta - true when the user ticked JPEG metadata removal.
+       * @returns {Promise<object>} embed record for HCMake: jpeg, png or raw.
+       * EDGE: a stale token throws code "cancelled"; unsafe JPEG stripping, bad bytes, a changed format, a changed size (compared after the EXIF turn, so only orientations 5-8 swap width and height) or path flags (upright, alpha, direct PNG), or a file now over 50 MB / 100 MP throw with a reason.
+       * WHY: every path is chosen from proven headers, not from file names.
+       */
+      async function embedForPdf(item, token, stripMeta) {
+        if (item.file.size > MAX_FILE_BYTES) throw new Error(MSG.tooLarge);
+        var buffer = await item.file.arrayBuffer();
+        if (isStale(token)) throw makeError("cancelled");
+        var bytes = new Uint8Array(buffer);
+        if (!bytes.length) throw new Error(MSG.emptyFile);
+        var kind = detectImageType(bytes);
+        if (!kind || kind !== item.kind) throw new Error(MSG.notImage);
+        // The file may have changed since it was added: repeat the size and header checks before any decode.
+        if (bytes.length > MAX_FILE_BYTES) throw new Error(MSG.tooLarge);
+        var dims = preflightImage(bytes, kind);
+        if (!dims) throw new Error(MSG.notImage);
+        if (dims.width * dims.height > MAX_PIXELS) throw new Error(MSG.tooManyPixels);
+        // Page layout and memory budgets were planned from the add-time size and flags: refuse a file that no longer matches them.
+        var orientation = kind === "jpg" ? readExifOrientation(bytes) : 1;
+        var turned = orientation >= 5 && orientation <= 8;
+        var sameSize = (turned ? dims.height : dims.width) === item.width && (turned ? dims.width : dims.height) === item.height;
+        var upright = kind === "jpg" && orientation === 1;
+        var sameFlags = upright === !!item.upright
+          && (kind === "webp" ? webpHasAlpha(bytes) === !!item.hasAlpha : true)
+          && (kind === "png" ? (pngDirectInfo(bytes) !== null) === !!item.directPng : true);
+        if (!sameSize || !sameFlags) throw new Error(MSG.fileChanged);
+        if (kind === "jpg") {
+          if (upright) {
+            var outBytes = bytes;
+            if (stripMeta) {
+              var stripped = stripJpegMetadata(bytes);
+              if (!stripped || !stripped.length) {
+                throw new Error(MSG.stripUnsafe);
+              }
+              outBytes = stripped;
+            }
+            return { kind: "jpeg", bytes: outBytes, width: dims.width, height: dims.height };
+          }
+          return await redrawToJpeg(bytes, kind);
+        }
+        if (kind === "png") {
+          var direct = pngDirectInfo(bytes);
+          if (direct) return { kind: "png", idat: direct.idat, width: direct.width, height: direct.height, colors: direct.colors, bits: direct.bits };
+          return await redrawToRaw(bytes, kind);
+        }
+        if (kind === "webp") {
+          if (webpHasAlpha(bytes)) return await redrawToRaw(bytes, kind);
+          return await redrawToJpeg(bytes, kind);
+        }
+        throw new Error(MSG.notImage);
+      }
+
+      // [SEC:download-blob]
+      /**
+       * Trigger a download and revoke the blob URL shortly after.
+       * @param {Blob} blob - file to save.
+       * @param {string} filename - suggested save name.
+       * @returns {void}
+       * EDGE: the URL is revoked after 60 s; the removed anchor leaves no DOM trace.
+       * WHY: one download helper keeps the object URL cleanup in one place.
+       */
+      function downloadBlob(blob, filename) {
+        var url = URL.createObjectURL(blob);
+        var anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = filename;
+        anchor.rel = "noopener";
+        anchor.style.display = "none";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      }
+
+      // [SEC:build-pdf]
+      // [PERF] one page per turn; budgets are reserved before each read and decode.
+      // [LIMIT] MAX_PDF_BYTES (256 MB), MAX_RAW_EMBED_BYTES (192 MB), MAX_WORK_BYTES (576 MB).
+      /**
+       * Snapshot the current items and options, build the PDF page by page with HCMake, and download images-to-pdf.pdf.
+       * @returns {Promise<void>}
+       * EDGE: Cancel at any await discards the job with no download; limit errors name the file that does not fit.
+       * WHY: budgets are checked before allocation so memory and size errors stay clean.
+       */
+      async function buildPdf() {
+        if (state.busy || !state.items.length) return;
+        var token = startJob("build");
+        var itemsSnapshot = state.items.slice();
+        var options = currentOptions();
+        var stripMeta = !!(E.stripExif && E.stripExif.checked);
+        clearResultNote();
+        setProgress(0, "Preparing PDF\u2026");
+        setStatus("Building PDF from " + itemsSnapshot.length + " " + (itemsSnapshot.length === 1 ? "image" : "images") + " in your browser\u2026", "");
+        var pdf = null;
+        var decodedBytes = 0;
+        var currentPage = -1;
+        var currentName = "";
+        var workReserved = 0;
+      /**
+       * Make a named size-limit error (code "toobig").
+       * @param {string} message - full message for the user.
+       * @returns {Error} error with code "toobig".
+       * EDGE: any string is accepted.
+       * WHY: keeps the file name in limit messages.
+       */
+        function namedTooBig(message) { var e = new Error(message); e.code = "toobig"; return e; }
+      /**
+       * Size error naming the current file when the PDF would pass the writer budget.
+       * @returns {Error} error with code "toobig".
+       * EDGE: no side effects.
+       * WHY: one wording for the 256 MB batch limit.
+       */
+        function batchTooBig() { return namedTooBig(currentName + MSG.batchTooBigTail); }
+      /**
+       * Size error naming the current file when it needs too much working memory.
+       * @returns {Error} error with code "toobig".
+       * EDGE: no side effects.
+       * WHY: one wording for the 576 MB working-memory limit.
+       */
+        function workTooBig() { return namedTooBig(currentName + MSG.workTooBigTail); }
+      /**
+       * Size error for batches whose redrawn PNG or WebP pixels pass the redraw budget.
+       * @returns {Error} error with code "toobig".
+       * EDGE: no side effects.
+       * WHY: one wording for the 192 MB redraw limit.
+       */
+        function rawTooBig() { return namedTooBig(MSG.rawTooBigPrefix + currentName + MSG.rawTooBigTail); }
+        try {
+          await nextTick();
+          if (isStale(token)) throw makeError("cancelled");
+          pdf = HCMake.createDoc({
+            title: "Images", date: new Date(), maxBytes: MAX_PDF_BYTES,
+            isCancelled: function () { return isStale(token); },
+            tooBigMessage: MSG.pdfTooBig
+          });
+          for (var i = 0; i < itemsSnapshot.length; i++) {
+            if (isStale(token)) throw makeError("cancelled");
+            var item = itemsSnapshot[i];
+            currentPage = i;
+            currentName = item.name;
+            setProgress((i / itemsSnapshot.length) * 88, "Adding page " + (i + 1) + " of " + itemsSnapshot.length + "\u2026");
+            await nextTick();
+            if (isStale(token)) throw makeError("cancelled");
+            // 1) Reserve cumulative output bytes BEFORE reading a file that may be embedded as-is.
+            var passthrough = (item.kind === "jpg" && item.upright) || (item.kind === "png" && item.directPng);
+            if (passthrough && pdf.retainedBytes + item.size > MAX_PDF_BYTES - PDF_HEADROOM_BYTES) throw batchTooBig();
+            // 2) Estimate bitmap + canvas + pixel-buffer memory for any redraw and reserve it BEFORE allocating.
+            var target = canvasTargetSize(item.width, item.height);
+            var canvasEst = target.w * target.h * 4;
+            var needsRedraw = !(item.kind === "png" && item.directPng) && !(item.kind === "jpg" && item.upright);
+            var needsRaw = item.kind === "png" || (item.kind === "webp" && item.hasAlpha);
+            if (needsRedraw) {
+              var workEst = item.width * item.height * 4 + 2 * canvasEst + 65536;
+              if (workEst > MAX_WORK_BYTES || state.reservedBytes + workEst > MAX_WORK_BYTES) throw workTooBig();
+              if (needsRaw) {
+                if (decodedBytes + canvasEst > MAX_RAW_EMBED_BYTES) throw rawTooBig();
+              }
+              workReserved = reserveWork(workEst);
+            }
+            var embed;
+            try {
+              embed = await embedForPdf(item, token, stripMeta);
+            } finally {
+              if (workReserved) { releaseWork(workReserved); workReserved = 0; }
+            }
+            if (isStale(token)) throw makeError("cancelled");
+            decodedBytes += embed.decodedBytes || 0;
+            if (decodedBytes > MAX_RAW_EMBED_BYTES) throw rawTooBig();
+            var imgId;
+            if (embed.kind === "jpeg") imgId = pdf.addImageJpeg(embed.bytes, embed.width, embed.height);
+            else if (embed.kind === "png") imgId = pdf.addImagePng(embed.idat, embed.width, embed.height, embed.colors, embed.bits);
+            else imgId = await pdf.addImageRaw(embed.rgb, embed.alpha, embed.width, embed.height);
+            if (isStale(token)) throw makeError("cancelled");
+            var plan = pagePlan(item.width, item.height, options);
+            if (!plan) throw new Error(MSG.invalidDimensions);
+            pdf.addPage(plan.pageWidth, plan.pageHeight);
+            pdf.image(imgId, plan.imageX, plan.pageHeight - plan.imageY - plan.imageHeight, plan.imageWidth, plan.imageHeight);
+            setProgress(((i + 1) / itemsSnapshot.length) * 88, "Added page " + (i + 1) + " of " + itemsSnapshot.length + ".");
+          }
+          if (isStale(token)) throw makeError("cancelled");
+          setProgress(92, "Saving PDF\u2026");
+          await nextTick();
+          if (isStale(token)) throw makeError("cancelled");
+          var pdfBytes = await pdf.save();
+          if (isStale(token)) throw makeError("cancelled");
+          if (!pdfBytes || !pdfBytes.length) throw new Error(MSG.pdfEmpty);
+          downloadBlob(new Blob([pdfBytes], { type: "application/pdf" }), OUTPUT_FILE_NAME);
+          var pageWord = itemsSnapshot.length === 1 ? "page" : "pages";
+          var sizeText = formatBytes(pdfBytes.length);
+          setProgress(100, "Done: " + OUTPUT_FILE_NAME + " (" + sizeText + ")");
+          E.resultNote.textContent = "PDF ready: " + itemsSnapshot.length + " " + pageWord + " \u00B7 " + sizeText + " \u00B7 " + describeOptions(options) + (stripMeta ? " \u00B7 JPG metadata removed" : "") + ". Download started.";
+          setStatus("PDF ready: " + OUTPUT_FILE_NAME + " \u00B7 " + itemsSnapshot.length + " " + pageWord + " \u00B7 " + sizeText + ".", "success");
+          finishJob(token);
+        } catch (err) {
+          if (workReserved) { releaseWork(workReserved); workReserved = 0; }
+          if (isStale(token)) {
+            setProgress(0, MSG.pdfCancelled);
+            E.resultNote.textContent = MSG.pdfCancelledNote;
+            setStatus(MSG.pdfCancelled, "");
+            return;
+          }
+          finishJob(token);
+          var message = err && err.message ? err.message : MSG.pdfFailed;
+          var wrapped = err && (err.code === "toobig" || err.code === "cancelled");
+          if (wrapped && err.code === "toobig" && currentName && message.indexOf(currentName) < 0) message = currentName + ": " + message;
+          if (!wrapped && currentPage >= 0 && !/^The PDF came out empty/.test(message)) {
+            message = "Could not add page " + (currentPage + 1) + " (" + currentName + "): " + message;
+          }
+          setProgress(0, MSG.pdfFailed);
+          E.resultNote.textContent = message;
+          setStatus(message, "error");
+        }
+      }
+
+      /* ---------- Sample images (drawn and encoded locally) ---------- */
+
+      // [SEC:sample-draw]
+      /**
+       * Draw a colourful sample card on a canvas.
+       * @param {HTMLCanvasElement} canvas - target canvas.
+       * @param {string} title - card title text.
+       * @param {string} subtitle - footer text.
+       * @param {string} c1 - gradient start colour.
+       * @param {string} c2 - gradient end colour.
+       * @param {string} accent - bar colour.
+       * @param {string} type - format label.
+       * @returns {void}
+       * EDGE: fixed text only; never user data.
+       * WHY: local samples let users try the tool without files.
+       */
+      function drawSample(canvas, title, subtitle, c1, c2, accent, type) {
+        var ctx = canvas.getContext("2d");
+        var w = canvas.width, h = canvas.height;
+        var grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, c1);
+        grad.addColorStop(1, c2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+        ctx.globalAlpha = 0.25;
+        ctx.fillStyle = "#ffffff";
+        for (var i = 0; i < 7; i++) {
+          ctx.beginPath();
+          ctx.arc(w * (0.12 + i * 0.14), h * (0.2 + ((i * 37) % 60) / 100), Math.max(w, h) * (0.06 + (i % 3) * 0.025), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = accent;
+        ctx.fillRect(w * 0.08, h * 0.62, w * 0.84, Math.max(10, h * 0.05));
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 " + Math.round(Math.min(w, h) * 0.11) + "px Arial, Helvetica, sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(title, w * 0.08, h * 0.3);
+        ctx.font = "600 " + Math.round(Math.min(w, h) * 0.065) + "px Arial, Helvetica, sans-serif";
+        ctx.fillText(type + " sample", w * 0.08, h * 0.44);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "600 " + Math.round(Math.min(w, h) * 0.05) + "px Arial, Helvetica, sans-serif";
+        ctx.fillText(title === "Square" ? "500 \u00D7 500 px" : (title === "Landscape" ? "900 \u00D7 600 px" : "600 \u00D7 900 px"), w * 0.08, h * 0.52);
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.font = "400 " + Math.round(Math.min(w, h) * 0.045) + "px Arial, Helvetica, sans-serif";
+        ctx.fillText(subtitle, w * 0.08, h * 0.76);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = Math.max(3, Math.round(w * 0.008));
+        ctx.globalAlpha = 0.8;
+        ctx.strokeRect(w * 0.06, h * 0.22, w * 0.88, h * 0.56);
+        ctx.globalAlpha = 1;
+      }
+
+      // [SEC:sample-file]
+      /**
+       * Draw and encode one sample image as a File.
+       * @param {string} name - file name.
+       * @param {number} width - px.
+       * @param {number} height - px.
+       * @param {string} mime - "image/png", "image/webp" or "image/jpeg".
+       * @param {function(HTMLCanvasElement): void} draw - painter callback.
+       * @returns {Promise<File>} sample file; WebP falls back to PNG when the browser cannot encode it.
+       * EDGE: an empty blob rejects; the canvas is always freed.
+       * WHY: samples exercise PNG, WebP and JPG paths without any network.
+       */
+      async function makeSampleFile(name, width, height, mime, draw) {
+        var canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        draw(canvas);
+        try {
+          var blob = await canvasToBlob(canvas, mime, 0.9);
+          if (mime === "image/webp" && (!blob || blob.type !== "image/webp")) {
+            blob = await canvasToBlob(canvas, "image/png");
+            name = name.replace(/\.webp$/i, ".png");
+            mime = "image/png";
+          }
+          if (!blob || !blob.size) throw new Error(MSG.sampleCreate);
+          return new File([blob], name, { type: blob.type || mime });
+        } finally {
+          canvas.width = 0;
+          canvas.height = 0;
+        }
+      }
+
+      // [SEC:sample-load]
+      /**
+       * Draw the three sample images locally and add them to the list.
+       * @returns {Promise<void>}
+       * EDGE: ignored while busy; Cancel stops between samples.
+       * WHY: gives every user a one-click way to try the tool.
+       */
+      async function loadSamples() {
+        if (state.busy) return;
+        var token = startJob("sample");
+        setProgress(0, MSG.sampleDrawing);
+        setStatus(MSG.sampleDrawStatus, "");
+        var specs = [
+          { name: "sample-landscape.png", width: 900, height: 600, mime: "image/png", draw: function (c) { drawSample(c, "Landscape", "Mixed orientation sample", "#0b6a7a", "#0ea5a4", "#f59e0b", "PNG"); } },
+          { name: "sample-portrait.webp", width: 600, height: 900, mime: "image/webp", draw: function (c) { drawSample(c, "Portrait", "Tall page sample", "#7c3aed", "#db2777", "#fde047", "WebP"); } },
+          { name: "sample-square.jpg", width: 500, height: 500, mime: "image/jpeg", draw: function (c) { drawSample(c, "Square", "Square page sample", "#0f766e", "#2563eb", "#fb7185", "JPG"); } }
+        ];
+        try {
+          var files = [];
+          for (var i = 0; i < specs.length; i++) {
+            if (isStale(token)) break;
+            setProgress((i / specs.length) * 100, "Drawing sample image " + (i + 1) + " of " + specs.length + "\u2026");
+            var f = await makeSampleFile(specs[i].name, specs[i].width, specs[i].height, specs[i].mime, specs[i].draw);
+            if (isStale(token)) break;
+            files.push(f);
+            await nextTick();
+          }
+          if (isStale(token)) {
+            setProgress(0, MSG.cancelled);
+            setStatus(MSG.sampleCancelled, "");
+            return;
+          }
+          finishJob(token);
+          await addFiles(files);
+        } catch (error) {
+          if (isStale(token)) {
+            setProgress(0, MSG.cancelled);
+            setStatus(MSG.sampleCancelled, "");
+            return;
+          }
+          finishJob(token);
+          setProgress(0, MSG.sampleFailShort);
+          setStatus(MSG.sampleFail, "error");
+        }
+      }
+
+      // [SEC:cancel]
+      /**
+       * Cancel the active read, sample or build job.
+       * @returns {void}
+       * EDGE: does nothing when no job is running; the job itself reports the cancellation.
+       * WHY: bumping the token makes the running loop stop at its next check.
+       */
+      function cancelOperation() {
+        if (!state.busy) return;
+        state.token++;
+        state.busy = false;
+        state.busyKind = null;
+        state.dragId = null;
+        syncControls();
+        setStatus(MSG.cancelling, "");
+      }
+
+      // [SEC:events]
+      /* ---------- Events: each handler names its element, the function it calls and where failure is shown ---------- */
+
+      /**
+       * #chooseBtn click handler -> opens the hidden file picker; file problems show later in #statusLine.
+       * @returns {void}
+       * EDGE: ignored while a job is busy; the picker value is reset first so the same file can be picked again.
+       * WHY: the visible button forwards to one hidden input.
+       */
+      E.chooseBtn.addEventListener("click", function () {
+        if (state.busy) return;
+        E.fileInput.value = "";
+        E.fileInput.click();
+      });
+      /**
+       * #sampleBtn click handler -> loadSamples(); failures show in #statusLine and #progressText.
+       * @returns {void}
+       * EDGE: loadSamples ignores the click while busy.
+       * WHY: one-click local samples for first-time users.
+       */
+      E.sampleBtn.addEventListener("click", function () { loadSamples(); });
+      /**
+       * #fileInput change handler -> addFiles(files); read errors show in #statusLine.
+       * @returns {void}
+       * EDGE: empty selection does nothing; the input value is cleared for reuse.
+       * WHY: file picker and drop zone share addFiles.
+       */
+      E.fileInput.addEventListener("change", function () {
+        var files = Array.prototype.slice.call(E.fileInput.files || []);
+        E.fileInput.value = "";
+        if (files.length) addFiles(files);
+      });
+      /** #dropzone dragenter / dragover handlers -> allow the drop and highlight the box; no failure message. */
+      ["dragenter", "dragover"].forEach(function (name) {
+        E.dropzone.addEventListener(name, function (event) {
+          if (state.busy) return;
+          event.preventDefault();
+          if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+          E.dropzone.classList.add("is-dragover");
+        });
+      });
+      /** #dropzone dragleave / dragend handlers -> remove the highlight when the pointer leaves the box. */
+      ["dragleave", "dragend"].forEach(function (name) {
+        E.dropzone.addEventListener(name, function (event) {
+          if (event.target === E.dropzone) E.dropzone.classList.remove("is-dragover");
+        });
+      });
+      /**
+       * #dropzone drop handler -> addFiles(dropped files); read errors show in #statusLine.
+       * @returns {void}
+       * EDGE: non-file drops and busy state are ignored.
+       * WHY: the box is the only drop target that adds files.
+       */
+      E.dropzone.addEventListener("drop", function (event) {
+        event.preventDefault();
+        E.dropzone.classList.remove("is-dragover");
+        if (state.busy) return;
+        if (event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files.length) addFiles(event.dataTransfer.files);
+      });
+      /**
+       * document dragover handler -> blocks the browser from opening a dropped file outside the box.
+       * @returns {void}
+       * EDGE: only events that carry files are blocked.
+       * WHY: a missed drop must not navigate away from the tool.
+       */
+      document.addEventListener("dragover", function (event) {
+        if (event.dataTransfer && Array.prototype.indexOf.call(event.dataTransfer.types || [], "Files") >= 0) event.preventDefault();
+      });
+      /**
+       * document drop handler -> blocks stray file drops and points to the box via #statusLine.
+       * @returns {void}
+       * EDGE: drops inside #dropzone are left to the box handler; busy state shows no hint.
+       * WHY: a drop outside the box must not replace the page.
+       */
+      document.addEventListener("drop", function (event) {
+        if (event.target && event.target.closest && event.target.closest("#dropzone")) return;
+        if (event.dataTransfer && Array.prototype.indexOf.call(event.dataTransfer.types || [], "Files") >= 0) {
+          event.preventDefault();
+          if (!state.busy) setStatus(MSG.dropHint, "");
+        }
+      });
+      /**
+       * #pageSize / #orientation / #margin change handlers -> syncControls() and a layout note in #statusLine.
+       * @returns {void}
+       * EDGE: ignored while busy; no note when the list is empty.
+       * WHY: options and summary always update together.
+       */
+      [E.pageSize, E.orientation, E.margin].forEach(function (select) {
+        select.addEventListener("change", function () {
+          if (state.busy) return;
+          invalidateResult();
+          syncControls();
+          if (state.items.length) setStatus("Layout updated: " + describeOptions(currentOptions()) + ".", "");
+        });
+      });
+      /**
+       * #buildBtn click handler -> buildPdf(); errors show in #statusLine and #resultNote.
+       * @returns {void}
+       * EDGE: ignored while busy or when the list is empty.
+       * WHY: the main action is a single click that starts the PDF job.
+       */
+      E.buildBtn.addEventListener("click", function () { buildPdf(); });
+      /**
+       * #cancelBtn click handler -> cancelOperation(); the running job reports the stop in #statusLine.
+       * @returns {void}
+       * EDGE: does nothing when no job is running.
+       * WHY: users can stop a long read or build without losing added images.
+       */
+      E.cancelBtn.addEventListener("click", cancelOperation);
+      /**
+       * #clearBtn click handler -> clearAll(); "Cleared all images." shows in #statusLine.
+       * @returns {void}
+       * EDGE: ignored while busy or when the list is empty.
+       * WHY: one click to start over.
+       */
+      E.clearBtn.addEventListener("click", clearAll);
+
+      // [SEC:web-only]
+      /* Hide web-only links and the download box when the page is opened from a saved file. */
+      /**
+       * Hide web-only links and the download box when the page is opened from a saved copy.
+       * @returns {void}
+       * EDGE: runs only on file: pages; http(s) pages keep every link.
+       * WHY: a saved copy has no index.html page to link to and nothing to download.
+       */
+      (function initWebOnly() {
+        if (location.protocol !== "file:") return;
+        var nodes = document.querySelectorAll("[data-web-only]");
+        for (var i = 0; i < nodes.length; i++) nodes[i].hidden = true;
+        var links = document.querySelectorAll(".brand, .band a");
+        for (var k = 0; k < links.length; k++) links[k].removeAttribute("href");
+      })();
+
+      /* ---------- Light / dark theme: follows the system setting; toggle is in-memory only ---------- */
+      // [SEC:theme]
+      /**
+       * Apply a theme to the page and sync the toggle label.
+       * @param {"light"|"dark"} theme - theme to apply.
+       * @returns {void}
+       * EDGE: any value other than "dark" is treated as light for the label.
+       * WHY: one function sets the attribute and label so they never disagree.
+       */
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        E.themeBtn.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+        E.themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+      }
+      /**
+       * Pick the first theme from the system setting and follow later system changes until the user toggles.
+       * @returns {void}
+       * EDGE: without matchMedia the page starts dark; old browsers use addListener.
+       * WHY: the theme stays in memory only, so the page stores nothing on the device.
+       */
+      (function initTheme() {
+        var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+        applyTheme(mq && mq.matches ? "light" : "dark");
+        if (mq) {
+          /**
+           * System colour-scheme change handler -> applyTheme unless the user already toggled.
+           * @param {MediaQueryListEvent} ev - media query change event.
+           * @returns {void}
+           * EDGE: ignored after a manual toggle (state.themeChoice is set).
+           * WHY: follows the system until the user picks a theme for this visit.
+           */
+          var followSystem = function (ev) { if (!state.themeChoice) applyTheme(ev.matches ? "light" : "dark"); };
+          if (mq.addEventListener) mq.addEventListener("change", followSystem);
+          else if (mq.addListener) mq.addListener(followSystem);
+        }
+      })();
+      /**
+       * #themeBtn click handler -> flips between light and dark and remembers the choice for this page view.
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      E.themeBtn.addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+        var next = current === "dark" ? "light" : "dark";
+        state.themeChoice = next;
+        applyTheme(next);
+      });
+
+      // [SEC:init]
+      /* First paint: empty list, controls in their idle state. */
+      renderList();
+      syncControls();
+      clearResultNote();
+      setProgress(0, MSG.ready);
+    })();
+    /* ===== ZONE 4 END ===== */
+
+  </script>
+</body>
+</html>

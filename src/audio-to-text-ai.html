@@ -1,0 +1,1257 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2) - LOCAL AI TOOL (P1)
+Tool Name:        Audio to Text - Speech Recognition (Local AI)
+Tool Slug:        audio-to-text-ai   (no-AI twin: audio-to-text)
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   OpenAI Whisper tiny.en (MIT) via the Xenova/whisper-tiny.en
+                  quantized ONNX files (commit 79fb389fc764e7c395bd330e9531d9d32ada7049),
+                  run by @xenova/transformers 2.17.2 (Apache-2.0) with its bundled
+                  onnxruntime-web 1.14.0 (MIT) wasm backend. Audio is decoded and
+                  resampled to 16 kHz mono with the Web Audio API. Transcript
+                  timestamps follow the SubRip (.srt) format HH:MM:SS,mmm.
+                  Own code (AGPL-3.0, same project). No network except the model files.
+CSP profile:      P1 (local AI: connect-src 'self' for model files only)
+Model(s):         whisper-tiny-en-q8-v1  (registry: manifests/models.json)
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (claude-sonnet-4-5)  2026-12-24  reports/review/audio-to-text-ai-build.md
+  Lead:      <model>  <date>  <verdict>  findings n / fixed n / accepted n
+  Security:  <model>  <date>  <verdict>  rounds n
+  QA:        <model>  <date>  <verdict>  Big5 PASS  Fallback PASS|FAIL
+  Fix rounds: n    Final sign-off: <model> <date>
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'self'; worker-src blob:; media-src blob:;">
+  <meta name="hc-models" content="whisper-tiny-en-q8-v1">
+  <meta name="hc-fallback" content="audio-to-text">
+  <title>Audio to Text - Speech Recognition (Local AI) - HelperCove</title>
+  <meta name="description" content="Turn English speech into text with a small Whisper model that runs only on your device. No upload, no account, works offline once the model is loaded.">
+  <style>
+    /* ===== ZONE 2 START: CSS (design B "Signs"; shared block + page CSS) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page CSS: audio file drop, status tones, progress, text panel. Variables only. */
+    .drop{border:3px dashed var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+    .drop.is-dragover{border-style:solid;border-color:var(--hue)}
+    .drop strong{font-size:1.02rem}
+    .drop-hint,.file-meta{margin:0;font-size:.92rem;color:var(--muted);overflow-wrap:anywhere}
+    .drop-actions{display:flex;flex-wrap:wrap;gap:10px}
+    .status{margin:12px 0 0;font-size:.93rem;color:var(--muted);min-height:1.4em;overflow-wrap:anywhere}
+    .status.is-success{color:var(--ok)}
+    .status.is-warn{color:var(--warn)}
+    .status.is-error{color:var(--err);font-weight:700}
+    .text-panel{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+    .text-panel textarea{min-height:260px;resize:vertical}
+    .meta{margin:0;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .hint{margin:0;font-size:.86rem;color:var(--muted)}
+    .privacy-note{margin:14px 0 0;font-size:.88rem;color:var(--muted)}
+    @media(max-width:460px){.drop-actions button,.actions button{flex:1 1 100%}}
+    .ai-tag{display:inline-block;font-size:.42em;font-weight:700;border:2px solid currentColor;border-radius:16px;padding:.1em .6em;vertical-align:middle;margin-left:.35em;line-height:1.3}
+    #model-box p{margin:0 0 6px}
+    #model-box p:last-child{margin-bottom:0}
+    progress{width:100%;height:.8rem;accent-color:var(--accent)}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-av">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#av">Audio and video</a></p>
+      <h1>Audio to Text - Speech Recognition <span class="ai-tag">local AI</span></h1>
+      <p>Local AI: a small English speech model turns your recording into text on this device. Nothing is uploaded.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage" id="toolCard" aria-labelledby="toolHeading">
+        <h2 id="toolHeading" class="sr">Speech to text workspace</h2>
+
+        <div class="controls" id="model-box" aria-label="AI model information">
+          <p><strong id="model-name">Whisper tiny.en (English, quantized ONNX)</strong> &middot; <span id="model-size"></span> &middot; licence <span id="model-licence"></span></p>
+          <p class="note" id="model-quality"></p>
+          <p class="note" id="model-ram"></p>
+          <p class="note">Runs only on your device. Nothing is uploaded. The model files are fetched from this same site, and only after you click the button.</p>
+          <p class="note">Speed on a normal laptop CPU: about 4 seconds for 10 seconds of clear speech (about 0.4 times real time).</p>
+          <div class="actions">
+            <button type="button" id="model-load-btn">Download model and enable AI</button>
+            <button type="button" id="model-cancel-btn" hidden>Cancel download</button>
+          </div>
+          <progress id="model-progress" max="100" value="0" aria-label="Model download progress" hidden></progress>
+          <p class="note"><a id="fallback-link" href="audio-to-text.html" data-home>Prefer no AI? Type the transcript yourself with the no-AI version.</a></p>
+        </div>
+        <div class="controls">
+          <div class="drop" id="dropzone" tabindex="0" role="group" aria-label="Drop an audio file here or press Enter to choose a file">
+            <strong>Drop an audio file here or choose a file</strong>
+            <span class="drop-hint">MP3, WAV, M4A or OGG, up to 100 MB and 30 minutes. Files stay on this device.</span>
+            <div class="drop-actions">
+              <button type="button" id="chooseBtn">Choose audio</button>
+            </div>
+            <input type="file" id="fileInput" class="sr" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/m4a,audio/ogg,audio/aac,.mp3,.wav,.m4a,.ogg,.oga" tabindex="-1" aria-hidden="true">
+            <p class="file-meta" id="fileMeta" hidden></p>
+          </div>
+
+          <p class="status" id="status-msg" role="status" aria-live="polite">Load an audio file, then click Download model and enable AI.</p>
+
+          <div class="actions">
+            <button type="button" class="btn-main" id="run-btn">Transcribe audio</button>
+            <button type="button" id="cancelRunBtn" hidden>Cancel transcription</button>
+            <button type="button" id="resetBtn">Reset</button>
+          </div>
+          <progress id="runProgress" max="100" value="0" aria-label="Transcription progress" hidden></progress>
+
+          <div class="text-panel">
+            <label for="tool-input">Transcript (you can edit it here)</label>
+            <textarea id="tool-input" rows="12" spellcheck="true" placeholder="Recognised text with timestamps appears here. Fix any words you like, then copy or download."></textarea>
+            <p class="meta" id="wordCount" aria-live="polite">0 words &middot; 0 characters</p>
+            <p class="meta" id="speedNote" hidden></p>
+            <div class="actions">
+              <button type="button" id="copyBtn">Copy text</button>
+              <button type="button" id="downloadTxtBtn">Download .txt</button>
+              <button type="button" id="downloadSrtBtn">Download .srt</button>
+            </div>
+            <p class="hint">Each recognised segment starts with a timestamp like [0:05]. The .srt file uses the same timestamp lines.</p>
+          </div>
+          <p class="privacy-note"><strong>Local only.</strong> The audio is decoded, resampled and transcribed inside this tab by the model. Nothing is uploaded. The page's security policy allows requests only to the model files listed in its manifest, from this same site.</p>
+        </div>
+      </section>
+
+      <div class="keep" data-web-only>
+        <div><h2>Keep a copy</h2><p>The AI version needs its model files from this site. You can download the no-AI version.</p><p class="note">Running v2.0.0 — check helpercove.com for updates.</p></div>
+        <div class="get">
+          <a class="pill" href="audio-to-text.html" data-home download="helpercove-audio-to-text.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download the no-AI version</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/audio-to-text-ai.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <section class="prose" aria-label="How to use this tool">
+        <p>Load an MP3, WAV, M4A or OGG file, download the model once from this site, then transcribe. English speech only. You get text with timestamps, Copy, Download .txt and Download .srt.</p>
+        <p>No account, no ads, no tracking. Prefer to type the transcript yourself? <a href="audio-to-text.html" data-home>Use the no-AI version</a>, which never loads a model.</p>
+        <h2>How to use this tool</h2>
+        <ol>
+          <li><strong>Download the model once.</strong> Click <strong>Download model and enable AI</strong>. The page fetches the 60 MB model and engine files from this site, checks each file's checksum, and starts the engine on your device. You can cancel at any time.</li>
+          <li><strong>Load a recording.</strong> Drop an MP3, WAV, M4A or OGG file in, or choose a file. The browser decodes it locally and resamples it to 16 kHz mono.</li>
+          <li><strong>Transcribe.</strong> Click <strong>Transcribe audio</strong>. Long files are processed in 2-minute parts so memory stays flat; the progress bar shows each part. Cancel stops the work right away.</li>
+          <li><strong>Check and save.</strong> Fix any wrong words in the text box, then use <strong>Copy text</strong>, <strong>Download .txt</strong> or <strong>Download .srt</strong>.</li>
+        </ol>
+        <h2>What this model is good at, and what it is not</h2>
+        <ul>
+          <li><strong>Good:</strong> clear English speech, quiet room, one or two speakers, ordinary pace.</li>
+          <li><strong>Weak:</strong> heavy background noise, music, strong accents, overlapping speakers, and any language other than English. Whisper can also invent plausible words for silence or noise; always check the text.</li>
+          <li><strong>Timestamps:</strong> start times come from the model and are approximate (about a second or so). The .srt file uses the same timestamp lines, so fixing a line in the text box fixes the subtitle too.</li>
+          <li><strong>English only:</strong> only the English model is shipped on this page.</li>
+        </ul>
+        <h2>Limits and memory</h2>
+        <p>The file limit is 100 MB and the recording limit is 30 minutes. A longer recording is refused with a clear message before any transcription starts. The audio is held in memory while the page is open: 30 minutes of audio is about 115 MB as 16 kHz mono samples, and the model needs about 1 GB of free memory on the device. To transcribe a longer talk, split it into shorter files.</p>
+        <h2>Privacy and offline use</h2>
+        <p>This page has no server and no analytics. Before any model file is used, its size and SHA-256 checksum are checked against the page's own model list. If a file is missing or does not match, the page refuses to use it and points you to the <a href="audio-to-text.html" data-home>no-AI version</a>. After the model files are loaded, the browser makes no network requests and you can work offline. The model is not kept between visits; each new visit downloads it again from this same site.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/audio-to-text-ai/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary><p>This page may request only its own model files (listed in the model box above), from this same site. Press <strong>F12</strong> &rarr; <strong>Network</strong> to confirm. Your audio and text never leave your device.</p></details>
+    <details><summary>Support HelperCove (optional, no ads)</summary><p>This tool is free public utility software. If it saved you time, you can support ongoing audits on GitHub Sponsors or Ko-fi. No popups, no account walls.</p></details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:model-table] [MODEL]
+    // Injected by scripts/build_and_stamp.py from manifests/models.json (id -> files with bytes + sha256). Never hand-edit.
+    const MODEL_TABLE = /*@models-json*/{};
+    // [SEC:constants]
+    var MODEL_ID = "whisper-tiny-en-q8-v1";             /* registry id in manifests/models.json */
+    var RUNTIME_FILE = "transformers.min.js";           /* verified runtime bundle served from the model folder */
+    var SAMPLE_RATE = 16000;                            /* Whisper input sample rate, Hz (openai/whisper preprocessor_config) */
+    var MAX_FILE_MB = 100;                              /* [LIMIT] largest accepted audio file, MB */
+    var MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
+    var MAX_DURATION_SEC = 1800;                        /* [LIMIT] longest accepted recording, 30 minutes in seconds */
+    var SLICE_SEC = 120;                                /* audio seconds sent to the worker per part; keeps memory flat */
+    var CHUNK_LENGTH_SEC = 30;                          /* Whisper window length, seconds (model maximum) */
+    var STRIDE_LENGTH_SEC = 5;                          /* overlap between Whisper windows, seconds */
+    var DEFAULT_CUE_SEC = 3;                            /* length of the last .srt cue when no end time is known, seconds */
+    var ALLOWED_EXTENSIONS = ["mp3", "wav", "m4a", "ogg", "oga"];
+    var ALLOWED_MIME = ["audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/wave", "audio/mp4", "audio/m4a", "audio/x-m4a", "audio/ogg", "audio/aac", "video/mp4", "video/ogg"];
+    // [SEC:messages]
+    // Every user-facing message for the model, the audio file and the transcript lives here.
+    var MSG = {
+      LOADING_MODEL: "Downloading model files from this site...",
+      STARTING_ENGINE: "Starting the AI engine on your device...",
+      READY_MODEL: "Model ready. Runs only on your device.",
+      LOAD_FAIL: "Could not load the model files. The no-AI version still works.",
+      HASH_FAIL: "Model checksum does not match. Refusing to use it. The no-AI version still works.",
+      OOM: "Not enough memory for this model or this recording. Close other tabs, or use the no-AI version.",
+      CANCELLED: "Model download cancelled.",
+      CANCELLED_RUN: "Transcription cancelled. No text was added.",
+      WORKER_FAIL: "Speech recognition stopped with an error. Try again, or use the no-AI version.",
+      NOT_LOADED: "AI model not loaded yet. Click 'Download model and enable AI' first, or use the no-AI version.",
+      NO_AUDIO: "Load an audio file first, then click Transcribe audio.",
+      NO_FILE: "Choose an audio file first.",
+      NOT_AUDIO: "That file does not look like audio. Choose an MP3, WAV, M4A or OGG file.",
+      FILE_EMPTY: "That file is empty. Choose another audio file.",
+      FILE_TOO_BIG: "That audio file is over 100 MB. Choose a smaller file.",
+      TOO_LONG: "That recording is longer than 30 minutes, the limit for this page. Split it into shorter parts first.",
+      DECODE_FAIL: "Could not read this file. It may be corrupt or not a real audio file that this browser can decode.",
+      LOADING_AUDIO: "Opening audio locally...",
+      AUDIO_READY: "Audio ready. Click Transcribe audio when the model is loaded.",
+      TRANSCRIBING: "Transcribing on your device...",
+      EMPTY_RESULT: "No speech was recognised. The clip may be silent, very quiet, in another language, or not clear English. The text box is empty.",
+      NO_TEXT: "There is no transcript text yet. Transcribe an audio file or type in the text box first.",
+      COPIED: "Transcript copied to the clipboard.",
+      COPY_FAIL: "Could not copy automatically. Select the text and press Ctrl+C.",
+      DOWNLOADED: "Download started: ",
+      DOWNLOAD_FAIL: "Could not create the download in this browser.",
+      CLEARED: "Transcript cleared.",
+      RESET_DONE: "Reset. The model stays ready; choose an audio file to start."
+    };
+
+    // [SEC:hash] [MODEL] [SECURITY]
+    /**
+     * SHA-256 of bytes as lowercase hex.
+     * @param {ArrayBuffer|Uint8Array} buf - file bytes.
+     * @returns {Promise<string>} hex digest.
+     * EDGE: works on any length; empty input gives the known empty digest.
+     * WHY: model and runtime files are verified against the registry hash before any use (doc 01 s10).
+     */
+    async function sha256Hex(buf) {
+      const d = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(d)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    }
+
+    // [SEC:model-fetch] [MODEL] [FALLBACK] [LIMIT]
+    /**
+     * Fetches every file of a model from 'self', checks byte size and SHA-256, reports bytes done.
+     * @param {string} id - key in MODEL_TABLE.
+     * @param {AbortSignal} signal - cancel handle from the Cancel button.
+     * @param {(done:number,total:number)=>void} onProgress - bytes loaded so far and total bytes.
+     * @returns {Promise<{ok:boolean,files?:Object,error?:string}>} Never throws; error is a MSG value.
+     * EDGE: missing file (404), wrong size, flipped byte, blocked network, abort, out of memory.
+     * WHY: files must be verified before they reach the worker; nothing else is ever requested.
+     */
+    async function loadModel(id, signal, onProgress) {
+      const m = MODEL_TABLE[id];
+      if (!m || !Array.isArray(m.files) || !m.files.length) return { ok: false, error: MSG.LOAD_FAIL };
+      const total = m.files.reduce(function (a, f) { return a + f.bytes; }, 0);
+      let done = 0;
+      const files = {};
+      try {
+        for (const f of m.files) {
+          const res = await fetch(m.base + f.path, { signal: signal });
+          if (!res.ok) return { ok: false, error: MSG.LOAD_FAIL };
+          const buf = await res.arrayBuffer();
+          if (buf.byteLength !== f.bytes || (await sha256Hex(buf)) !== f.sha256) return { ok: false, error: MSG.HASH_FAIL };
+          files[f.path] = buf;
+          done += buf.byteLength;
+          onProgress(done, total);
+        }
+        return { ok: true, files: files };
+      } catch (e) {
+        if (e && e.name === "AbortError") return { ok: false, error: MSG.CANCELLED };
+        if (e instanceof RangeError) return { ok: false, error: MSG.OOM };
+        return { ok: false, error: MSG.LOAD_FAIL };
+      }
+    }
+
+    // [SEC:worker-source] [MODEL] [SECURITY]
+    /**
+     * Builds the blob worker script text: the verified transformers bundle plus our glue.
+     * @param {string} runtimeText - UTF-8 text of the verified transformers.min.js.
+     * @returns {string} classic module source for a blob: Worker; uses only the already verified files.
+     * EDGE: glue is fixed text plus the JSON-escaped model id; no user data is added.
+     * WHY: P1 CSP has no 'self' in script-src, so the bundle is fetched as bytes and run from a blob URL (doc 01 s10).
+     */
+    function buildWorkerSource(runtimeText) {
+      /* The bundle exports pipeline and env as local webpack names; appended code reaches them directly.
+       * self.fetch is replaced so any runtime request is answered from the verified bytes, never the network. */
+      const glue = [
+        "",
+        "const HC_MODEL_ID = " + JSON.stringify(MODEL_ID) + ";",
+        "let hcFiles = null;",
+        "self.fetch = async function (url, init) {",
+        "  let u;",
+        "  try { u = new URL(String(url), 'https://local.invalid/'); } catch (e) { throw new Error('blocked request'); }",
+        "  const mark = '/models/' + HC_MODEL_ID + '/';",
+        "  const at = u.pathname.indexOf(mark);",
+        "  if (at < 0) throw new Error('blocked request');",
+        "  const name = u.pathname.slice(at + mark.length);",
+        "  if (!hcFiles || !Object.prototype.hasOwnProperty.call(hcFiles, name)) throw new Error('blocked request: ' + name);",
+        "  const bytes = new Uint8Array(hcFiles[name]);",
+        "  const ct = name.endsWith('.wasm') ? 'application/wasm' : name.endsWith('.json') ? 'application/json' : 'application/octet-stream';",
+        "  return new Response(bytes, { headers: { 'Content-Type': ct } });",
+        "};",
+        "const hcEnv = __webpack_exports__env;",
+        "const hcPipeline = __webpack_exports__pipeline;",
+        "hcEnv.allowRemoteModels = false;",
+        "hcEnv.allowLocalModels = true;",
+        "hcEnv.useBrowserCache = false;",
+        "hcEnv.localModelPath = location.origin + '/models/';",
+        "hcEnv.backends.onnx.wasm.wasmPaths = location.origin + '/models/' + HC_MODEL_ID + '/';",
+        "hcEnv.backends.onnx.wasm.numThreads = 1;",
+        "hcEnv.backends.onnx.wasm.proxy = false;",
+        "let hcTranscriber = null;",
+        "self.onmessage = async function (e) {",
+        "  const m = e.data || {};",
+        "  try {",
+        "    if (m.type === 'init') {",
+        "      hcFiles = m.files;",
+        "      hcTranscriber = await hcPipeline('automatic-speech-recognition', HC_MODEL_ID, { quantized: true });",
+        "      self.postMessage({ type: 'ready' });",
+        "    } else if (m.type === 'slice') {",
+        "      const out = await hcTranscriber(m.audio, { return_timestamps: true, chunk_length_s: " + CHUNK_LENGTH_SEC + ", stride_length_s: " + STRIDE_LENGTH_SEC + " });",
+        "      self.postMessage({ type: 'slice', index: m.index, text: out && out.text ? out.text : '', chunks: out && out.chunks ? out.chunks : [] });",
+        "    }",
+        "  } catch (err) {",
+        "    self.postMessage({ type: 'error', message: String(err && err.message || err) });",
+        "  }",
+        "};",
+        ""
+      ].join("\n");
+      return runtimeText + "\n" + glue;
+    }
+
+    // [SEC:worker-error-map] [FALLBACK] [MODEL]
+    /**
+     * Maps a worker error message to a user-facing fallback message.
+     * @param {string} raw - error text reported by the worker.
+     * @returns {string} MSG value; never empty.
+     * EDGE: memory and allocation errors map to OOM; blocked requests and unknown text map to fallback messages.
+     * WHY: users need one clear line and the no-AI link, not a stack trace.
+     */
+    function workerErrorMessage(raw) {
+      const text = String(raw || "");
+      if (/memory|allocation|RangeError|out of bounds|Array buffer/i.test(text)) return MSG.OOM;
+      if (/blocked request/i.test(text)) return MSG.LOAD_FAIL;
+      return MSG.WORKER_FAIL;
+    }
+
+    // [SEC:file-validate] [LIMIT] [SECURITY]
+    /**
+     * Checks an audio file choice before any bytes are read.
+     * @param {File} file - chosen or dropped file.
+     * @returns {string} empty string when acceptable, else a MSG value.
+     * EDGE: missing file, 0-byte file, over 100 MB, wrong type with correct or wrong extension.
+     * WHY: size is checked before reading so a huge file is refused without using memory.
+     */
+    function validateAudioFile(file) {
+      if (!file) return MSG.NO_FILE;
+      const size = Number(file.size);
+      if (!isFinite(size) || size <= 0) return MSG.FILE_EMPTY;
+      if (size > MAX_FILE_BYTES) return MSG.FILE_TOO_BIG;
+      const type = String(file.type || "").toLowerCase();
+      const name = String(file.name || "").toLowerCase();
+      const dot = name.lastIndexOf(".");
+      const ext = dot >= 0 ? name.slice(dot + 1) : "";
+      if (ALLOWED_MIME.indexOf(type) >= 0) return "";
+      if ((type === "" || type === "application/octet-stream") && ALLOWED_EXTENSIONS.indexOf(ext) >= 0) return "";
+      return MSG.NOT_AUDIO;
+    }
+
+    // [SEC:duration-check] [LIMIT]
+    /**
+     * Returns an error message when a decoded recording is longer than the page limit.
+     * @param {number} duration - decoded length in seconds.
+     * @returns {string} empty string when within the limit, else MSG.TOO_LONG.
+     * EDGE: NaN or negative duration is treated as bad input and refused.
+     * WHY: 30 minutes is the named limit; longer files are refused before rendering or inference.
+     */
+    function durationError(duration) {
+      const sec = Number(duration);
+      if (!isFinite(sec) || sec <= 0) return MSG.DECODE_FAIL;
+      if (sec > MAX_DURATION_SEC) return MSG.TOO_LONG;
+      return "";
+    }
+
+    // [SEC:stamp-format]
+    /**
+     * Formats seconds as a short transcript timestamp: "m:ss" under one hour, "h:mm:ss" at or over one hour.
+     * @param {number} seconds - time in seconds (>= 0).
+     * @returns {string} timestamp label; bad or negative input gives "0:00".
+     * EDGE: NaN, negative and Infinity give "0:00"; fractions are floored.
+     * WHY: one compact label marks each recognised segment and can be parsed back for the .srt file.
+     */
+    function formatStamp(seconds) {
+      var total = Number(seconds);
+      if (!isFinite(total) || total < 0) total = 0;
+      total = Math.floor(total);
+      var h = Math.floor(total / 3600);
+      var m = Math.floor((total % 3600) / 60);
+      var s = total % 60;
+      var ss = s < 10 ? "0" + s : String(s);
+      if (h > 0) return h + ":" + (m < 10 ? "0" + m : m) + ":" + ss;
+      return m + ":" + ss;
+    }
+
+    // [SEC:srt-time-format]
+    /**
+     * Formats seconds as a SubRip timestamp "HH:MM:SS,mmm".
+     * @param {number} seconds - time in seconds (>= 0).
+     * @returns {string} SubRip time; bad or negative input gives "00:00:00,000".
+     * EDGE: hours count past 99; fractions are rounded to milliseconds.
+     * WHY: the SubRip (.srt) format requires two-digit hours and a comma before milliseconds.
+     */
+    function formatSrtTime(seconds) {
+      var total = Number(seconds);
+      if (!isFinite(total) || total < 0) total = 0;
+      var msTotal = Math.round(total * 1000);
+      var ms = msTotal % 1000;
+      var secTotal = Math.floor(msTotal / 1000);
+      var s = secTotal % 60;
+      var m = Math.floor(secTotal / 60) % 60;
+      var h = Math.floor(secTotal / 3600);
+      var pad2 = function (n) { return n < 10 ? "0" + n : String(n); };
+      var pad3 = function (n) { return n < 10 ? "00" + n : n < 100 ? "0" + n : String(n); };
+      return pad2(h) + ":" + pad2(m) + ":" + pad2(s) + "," + pad3(ms);
+    }
+
+    // [SEC:stamp-parse]
+    /**
+     * Parses a transcript timestamp such as "0:05", "1:02:05" or "12:30" back to seconds.
+     * @param {string} text - timestamp without brackets.
+     * @returns {number|null} seconds, or null when the text is not a valid timestamp.
+     * EDGE: rejects empty text, letters, more than 59 in minutes/seconds when a third field is present.
+     * WHY: the .srt export reads the same timestamp lines the user may have edited.
+     */
+    function parseStamp(text) {
+      const parts = String(text || "").trim().split(":");
+      if (parts.length < 2 || parts.length > 3) return null;
+      for (let i = 0; i < parts.length; i++) {
+        if (!/^\d{1,3}$/.test(parts[i])) return null;
+      }
+      let h = 0, m, s;
+      if (parts.length === 3) { h = Number(parts[0]); m = Number(parts[1]); s = Number(parts[2]); }
+      else { m = Number(parts[0]); s = Number(parts[1]); }
+      if (m > 59 || s > 59) return null;
+      const total = h * 3600 + m * 60 + s;
+      return isFinite(total) ? total : null;
+    }
+
+    // [SEC:chunk-text]
+    /**
+     * Cleans one recognised chunk: removes Whisper non-speech markers such as [BLANK_AUDIO] or [Music] and collapses spaces.
+     * @param {*} raw - model text for one chunk.
+     * @returns {string} clean text, or an empty string when only markers or spaces remain.
+     * EDGE: null, non-string, runs of white space, special tokens such as <|endoftext|>.
+     * WHY: a silent clip must give an empty transcript, not a marker token, because markers are not words.
+     */
+    function cleanChunkText(raw) {
+      var text = String(raw == null ? "" : raw);
+      text = text.replace(/<\|[^|]*\|>/g, " ");
+      text = text.replace(/\[\s*(blank[_\s]*audio|silence|music|applause|laughter|noise|inaudible|no[_ ]speech)\s*\]/gi, " ");
+      return text.replace(/\s+/g, " ").trim();
+    }
+
+    // [SEC:transcript-format]
+    /**
+     * Builds the editable transcript text from recognised chunks, one "[m:ss] text" line per chunk.
+     * @param {Array<{timestamp: Array<number|null>, text: string}>} chunks - model chunks with times in seconds.
+     * @returns {string} transcript lines; empty string when no chunk has text.
+     * EDGE: skips blank chunks, null timestamps and non-string text; collapses runs of white space.
+     * WHY: one timestamp line per chunk reads like a transcript and gives the .srt export its cue times.
+     */
+    function buildTranscript(chunks) {
+      if (!Array.isArray(chunks) || !chunks.length) return "";
+      const lines = [];
+      for (let i = 0; i < chunks.length; i++) {
+        const c = chunks[i] || {};
+        const text = cleanChunkText(c.text);
+        if (!text) continue;
+        const ts = Array.isArray(c.timestamp) ? c.timestamp : [null, null];
+        const startNum = Number(ts[0]);
+        const start = isFinite(startNum) && ts[0] !== null ? Math.max(0, startNum) : 0;
+        lines.push("[" + formatStamp(start) + "] " + text);
+      }
+      return lines.join("\n");
+    }
+
+    // [SEC:srt-build]
+    /**
+     * Builds a SubRip (.srt) file from transcript lines that start with "[m:ss]" or "[h:mm:ss]".
+     * @param {string} text - transcript text from the text box.
+     * @param {number} duration - audio length in seconds; used to cap the last cue.
+     * @returns {string} SubRip file text; empty string when there is no usable line.
+     * EDGE: text before the first stamp starts at 0:00; lines without a stamp continue the current cue; last cue lasts 3 s or stops at the audio end.
+     * WHY: cues follow the same timestamp lines the user can edit in the transcript box.
+     */
+    function buildSrt(text, duration) {
+      const source = String(text == null ? "" : text);
+      const rawLines = source.split(/\r?\n/);
+      const cues = [];
+      let current = null;
+      const stampRe = /^\s*\[(\d{1,3}(?::\d{1,2}){1,2})\]\s*(.*)$/;
+      for (let i = 0; i < rawLines.length; i++) {
+        const line = rawLines[i];
+        const m = stampRe.exec(line);
+        if (m) {
+          const start = parseStamp(m[1]);
+          if (start !== null) {
+            current = { start: start, lines: [] };
+            cues.push(current);
+            if (m[2].trim()) current.lines.push(m[2].trim());
+            continue;
+          }
+        }
+        const plain = line.trim();
+        if (!plain) continue;
+        if (!current) { current = { start: 0, lines: [] }; cues.push(current); }
+        current.lines.push(plain);
+      }
+      const usable = cues.filter(function (c) { return c.lines.length > 0; });
+      if (!usable.length) return "";
+      const dur = Number(duration);
+      const hasDur = isFinite(dur) && dur > 0;
+      const blocks = [];
+      for (let i = 0; i < usable.length; i++) {
+        const cue = usable[i];
+        let end;
+        if (i + 1 < usable.length) end = usable[i + 1].start;
+        else end = cue.start + DEFAULT_CUE_SEC;
+        if (hasDur && end > dur) end = Math.max(cue.start, dur);
+        if (!(end > cue.start)) end = cue.start + 0.5;
+        const arrow = " \u002d\u002d> ";
+        blocks.push(String(blocks.length + 1) + "\n" + formatSrtTime(cue.start) + arrow + formatSrtTime(end) + "\n" + cue.lines.join("\n"));
+      }
+      return blocks.join("\n\n") + "\n";
+    }
+
+    // [SEC:word-count]
+    /**
+     * Counts words and characters in the transcript box.
+     * @param {string} text - transcript text.
+     * @returns {{words: number, chars: number}} word count (white-space separated) and character count.
+     * EDGE: empty or non-string text gives zero; timestamp brackets are not counted as words.
+     * WHY: the meta line gives quick feedback while the user edits the transcript.
+     */
+    function wordStats(text) {
+      const s = typeof text === "string" ? text : "";
+      const cleaned = s.replace(/\[\d{1,3}(?::\d{1,2}){1,2}\]/g, " ");
+      const trimmed = cleaned.trim();
+      return { words: trimmed ? trimmed.split(/\s+/).length : 0, chars: s.length };
+    }
+
+    // [SEC:format-duration]
+    /**
+     * Formats a duration in seconds as a short clock label "m:ss" or "h:mm:ss".
+     * @param {number} seconds - duration in seconds (>= 0).
+     * @returns {string} clock label; bad input gives "0:00".
+     * EDGE: NaN and negative values give "0:00"; fractions are floored.
+     * WHY: the file line and speed note show audio length in a readable form.
+     */
+    function formatDuration(seconds) {
+      return formatStamp(seconds);
+    }
+
+    // [SEC:file-name] [SECURITY]
+    /**
+     * Builds a safe download name from the audio file name and an extension.
+     * @param {string} audioName - original file name, may contain paths, emoji or HTML-like text.
+     * @param {string} ext - "txt" or "srt".
+     * @returns {string} name ending in "-transcript.<ext>"; never empty.
+     * EDGE: paths are stripped, control and reserved characters become spaces, long names are cut to 60 chars, empty becomes "transcript".
+     * WHY: the browser saves the file with this name; the fixed suffix keeps it readable and avoids reserved device names.
+     */
+    function transcriptFileName(audioName, ext) {
+      let text = String(audioName || "").trim();
+      const slash = Math.max(text.lastIndexOf("/"), text.lastIndexOf("\\"));
+      if (slash >= 0) text = text.slice(slash + 1);
+      const dot = text.lastIndexOf(".");
+      if (dot > 0) text = text.slice(0, dot);
+      text = text.replace(/[\u0000-\u001f\\/:*?"<>|]+/g, " ").trim().slice(0, 60).trim();
+      if (!text) text = "transcript";
+      return text + "-transcript." + String(ext || "txt");
+    }
+
+    // [SEC:percent]
+    /**
+     * Turns a done/total pair into a whole percent for a progress bar.
+     * @param {number} done - bytes or parts finished.
+     * @param {number} total - bytes or parts expected.
+     * @returns {number} integer from 0 to 100; bad input gives 0.
+     * EDGE: total <= 0 or NaN gives 0; values are clamped to 0..100.
+     * WHY: progress elements take a value from 0 to 100.
+     */
+    function percentOf(done, total) {
+      const d = Number(done), t = Number(total);
+      if (!isFinite(d) || !isFinite(t) || t <= 0) return 0;
+      return Math.max(0, Math.min(100, Math.round(100 * d / t)));
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:controller]
+    /* Thin DOM layer: owns the model download, the blob worker, audio decoding, transcription and downloads. */
+    (function initAudioToTextAi() {
+      const E = {
+        modelName: document.getElementById("model-name"), modelSize: document.getElementById("model-size"),
+        modelLicence: document.getElementById("model-licence"), modelQuality: document.getElementById("model-quality"),
+        modelRam: document.getElementById("model-ram"), modelLoadBtn: document.getElementById("model-load-btn"),
+        modelCancelBtn: document.getElementById("model-cancel-btn"), modelProgress: document.getElementById("model-progress"),
+        fallbackLink: document.getElementById("fallback-link"),
+        dropzone: document.getElementById("dropzone"), chooseBtn: document.getElementById("chooseBtn"),
+        fileInput: document.getElementById("fileInput"), fileMeta: document.getElementById("fileMeta"),
+        statusMsg: document.getElementById("status-msg"), runBtn: document.getElementById("run-btn"),
+        cancelRunBtn: document.getElementById("cancelRunBtn"), resetBtn: document.getElementById("resetBtn"),
+        runProgress: document.getElementById("runProgress"), toolInput: document.getElementById("tool-input"),
+        wordCount: document.getElementById("wordCount"), speedNote: document.getElementById("speedNote"),
+        copyBtn: document.getElementById("copyBtn"), downloadTxtBtn: document.getElementById("downloadTxtBtn"),
+        downloadSrtBtn: document.getElementById("downloadSrtBtn")
+      };
+      const state = {
+        modelReady: false, modelFiles: null, loadingModel: false, loadCtl: null,
+        worker: null, workerUrl: "", engineReady: false, initWaiter: null, pending: null,
+        running: false, runSeq: 0, fileSeq: 0,
+        audio: null, duration: 0, fileName: ""
+      };
+      // [DECISION] Microphone recording is not included: it is optional in the task and needs extra permission flows; record with any app and load the file.
+      // [DECISION] Long audio is sent in SLICE_SEC parts; a word cut at a 2-minute part edge can be missed, which keeps memory flat.
+      // [ASSUME] Only the English Whisper model is shipped; non-English speech gives poor or invented text, and the page says so.
+
+      // [SEC:status]
+      /**
+       * Writes the shared status line text and tone.
+       * @param {string} message - text already chosen from MSG or built from counts.
+       * @param {string} [tone] - "", "success", "warn" or "error".
+       * WHY: model progress, file errors and transcription results all report in one live region.
+       */
+      function setStatus(message, tone) {
+        E.statusMsg.textContent = message;
+        E.statusMsg.className = "status" + (tone ? " is-" + tone : "");
+      }
+
+      // [SEC:progress-ui]
+      /**
+       * Shows a progress bar at a whole percent, or hides it.
+       * @param {HTMLProgressElement} el - the progress element.
+       * @param {number|null} percent - 0..100 to show, or null to hide.
+       * WHY: both the model download and long transcriptions reuse one small helper.
+       */
+      function setProgress(el, percent) {
+        if (!el) return;
+        if (percent === null) { el.value = 0; el.hidden = true; return; }
+        el.value = percentOf(percent, 100);
+        el.hidden = false;
+      }
+
+      // [SEC:model-info]
+      /**
+       * Fills the model box from the injected table and toggles the Cancel button.
+       * WHY: the page must show model name, size, licence, quality note and memory need before any download.
+       */
+      function showModelInfo() {
+        const mt = MODEL_TABLE[MODEL_ID];
+        if (mt) {
+          const bytes = mt.files.reduce(function (a, f) { return a + f.bytes; }, 0);
+          E.modelName.textContent = mt.name;
+          E.modelSize.textContent = (bytes / 1048576).toFixed(1) + " MB";
+          E.modelLicence.textContent = mt.licence;
+          E.modelQuality.textContent = mt.quality_note;
+          E.modelRam.textContent = "Needs about " + mt.min_ram_mb + " MB of free memory on your device.";
+        } else {
+          E.modelSize.textContent = "";
+          E.modelQuality.textContent = MSG.LOAD_FAIL;
+        }
+      }
+
+      // [SEC:worker-lifecycle] [MODEL] [FALLBACK]
+      /**
+       * Stops the worker, frees its blob URL and answers any waiting promise with a clear result.
+       * @param {{ok:boolean,error?:string,cancelled?:boolean}} answer - result for a waiting init or slice call.
+       * WHY: Cancel and worker crashes must leave the page usable, with no promise left pending.
+       */
+      function stopWorker(answer) {
+        const w = state.worker;
+        state.worker = null;
+        state.engineReady = false;
+        if (w) {
+          try { w.onmessage = null; w.onerror = null; w.terminate(); } catch (e) { /* already stopped */ }
+        }
+        if (state.workerUrl) {
+          try { URL.revokeObjectURL(state.workerUrl); } catch (e) { /* already revoked */ }
+          state.workerUrl = "";
+        }
+        const waiter = state.initWaiter;
+        state.initWaiter = null;
+        const pending = state.pending;
+        state.pending = null;
+        if (waiter) waiter(answer);
+        if (pending) pending(answer);
+      }
+
+      // [SEC:worker-fail] [FALLBACK]
+      /**
+       * Reports a worker failure to the waiting caller and resets the worker so a retry can start clean.
+       * @param {string} errorText - MSG value to show.
+       * WHY: one path handles init errors, runtime errors and worker crashes.
+       */
+      function failWorker(errorText) {
+        stopWorker({ ok: false, error: errorText || MSG.WORKER_FAIL });
+      }
+
+      // [SEC:worker-messages]
+      /**
+       * Wires one worker's message and error events to the waiting init or slice promise.
+       * @param {Worker} w - blob module worker running the verified runtime.
+       * WHY: only one request is in flight at a time, so one waiter slot per kind is enough.
+       */
+      function attachWorker(w) {
+        w.onmessage = function (event) {
+          const m = event && event.data ? event.data : {};
+          if (m.type === "ready") {
+            state.engineReady = true;
+            if (state.initWaiter) { const done = state.initWaiter; state.initWaiter = null; done({ ok: true }); }
+            return;
+          }
+          if (m.type === "slice") {
+            if (state.pending) {
+              const done = state.pending;
+              state.pending = null;
+              done({ ok: true, chunks: Array.isArray(m.chunks) ? m.chunks : [], text: typeof m.text === "string" ? m.text : "" });
+            }
+            return;
+          }
+          if (m.type === "error") { failWorker(workerErrorMessage(m.message)); return; }
+        };
+        w.onerror = function () { failWorker(MSG.WORKER_FAIL); };
+      }
+
+      // [SEC:worker-start] [MODEL] [SECURITY]
+      /**
+       * Starts the blob module worker from verified bytes and waits for the speech pipeline to be ready.
+       * @param {Object} files - verified file bytes keyed by manifest path.
+       * @returns {Promise<{ok:boolean,error?:string}>} Never throws; error is a MSG value.
+       * EDGE: missing runtime file, blob or worker creation blocked, pipeline init error, out of memory.
+       * WHY: P1 CSP runs the vendored runtime from a blob: Worker; the worker gets bytes and never uses the network.
+       */
+      function ensureWorker(files) {
+        if (state.worker && state.engineReady) return Promise.resolve({ ok: true });
+        if (!files || !files[RUNTIME_FILE]) return Promise.resolve({ ok: false, error: MSG.LOAD_FAIL });
+        try {
+          const runtimeText = new TextDecoder().decode(new Uint8Array(files[RUNTIME_FILE]));
+          const src = buildWorkerSource(runtimeText);
+          const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+          const w = new Worker(url, { type: "module" });
+          state.worker = w;
+          state.workerUrl = url;
+          state.engineReady = false;
+          attachWorker(w);
+          return new Promise(function (resolve) {
+            state.initWaiter = resolve;
+            try { w.postMessage({ type: "init", files: files }); }
+            catch (e) { failWorker(MSG.OOM); }
+          });
+        } catch (e) {
+          return Promise.resolve({ ok: false, error: e instanceof RangeError ? MSG.OOM : MSG.LOAD_FAIL });
+        }
+      }
+
+      // [SEC:model-load] [MODEL] [FALLBACK] [PERF]
+      /* model-load-btn click -> loadModel -> ensureWorker -> shows MSG.LOADING_MODEL with percent, then
+         MSG.READY_MODEL or an error (MSG.LOAD_FAIL / HASH_FAIL / CANCELLED / OOM); keeps the no-AI link. */
+      E.modelLoadBtn.addEventListener("click", async function () {
+        if (state.loadingModel) return;
+        if (state.modelReady) { setStatus(MSG.READY_MODEL, "success"); return; }
+        state.loadingModel = true;
+        const ctl = new AbortController();
+        state.loadCtl = ctl;
+        E.modelLoadBtn.disabled = true;
+        E.modelCancelBtn.hidden = false;
+        setProgress(E.modelProgress, 0);
+        setStatus(MSG.LOADING_MODEL, "");
+        const result = await loadModel(MODEL_ID, ctl.signal, function (done, total) {
+          const pct = percentOf(done, total);
+          setProgress(E.modelProgress, pct);
+          setStatus(MSG.LOADING_MODEL + " " + pct + "%", "");
+        });
+        /* Cancel pressed during the last hash check still counts: the fetch had finished, so only the signal shows it. */
+        if (result.ok && ctl.signal.aborted) result.ok = false, result.error = MSG.CANCELLED;
+        if (!result.ok) {
+          state.loadingModel = false;
+          state.loadCtl = null;
+          E.modelLoadBtn.disabled = false;
+          E.modelCancelBtn.hidden = true;
+          setProgress(E.modelProgress, null);
+          setStatus(result.error, "error");
+          return;
+        }
+        setStatus(MSG.STARTING_ENGINE, "");
+        const init = await ensureWorker(result.files);
+        state.loadingModel = false;
+        state.loadCtl = null;
+        E.modelCancelBtn.hidden = true;
+        setProgress(E.modelProgress, null);
+        if (init.ok && ctl.signal.aborted) { stopWorker({ ok: false, error: MSG.CANCELLED }); init.ok = false; init.error = MSG.CANCELLED; }
+        if (!init.ok) {
+          state.modelReady = false;
+          state.modelFiles = null;
+          E.modelLoadBtn.disabled = false;
+          setStatus(init.error, "error");
+          return;
+        }
+        state.modelReady = true;
+        state.modelFiles = result.files;
+        E.modelLoadBtn.disabled = false;
+        E.modelLoadBtn.textContent = "Model loaded";
+        setStatus(MSG.READY_MODEL, "success");
+      });
+
+      // [SEC:model-cancel] [FALLBACK]
+      /* model-cancel-btn click -> aborts the running model fetch and, during engine start, stops the worker; the model stays unloaded with MSG.CANCELLED. */
+      E.modelCancelBtn.addEventListener("click", function () {
+        if (!state.loadCtl) return;
+        state.loadCtl.abort();
+        if (state.initWaiter) stopWorker({ ok: false, error: MSG.CANCELLED });
+      });
+
+      // [SEC:audio-decode] [PERF] [LIMIT]
+      /**
+       * Decodes audio bytes with the Web Audio API and resamples them to 16 kHz mono.
+       * @param {ArrayBuffer} buffer - whole audio file bytes (max 100 MB, checked before reading).
+       * @returns {Promise<{ok:boolean,audio?:Float32Array,duration?:number,error?:string}>} Never throws; error is a MSG value.
+       * EDGE: corrupt or non-audio bytes, 0-length decode, recordings over 30 minutes.
+       * WHY: Whisper needs 16 kHz mono float samples; decodeAudioData handles MP3, WAV, M4A and OGG offline.
+       */
+      async function decodeAudio(buffer) {
+        try {
+          const probe = new OfflineAudioContext(1, 1, SAMPLE_RATE);
+          const decoded = await probe.decodeAudioData(buffer);
+          const duration = Number(decoded.duration);
+          const limitError = durationError(duration);
+          if (limitError) return { ok: false, error: limitError };
+          const length = Math.max(1, Math.ceil(duration * SAMPLE_RATE));
+          const off = new OfflineAudioContext(1, length, SAMPLE_RATE);
+          const src = off.createBufferSource();
+          src.buffer = decoded;
+          src.connect(off.destination);
+          src.start();
+          const rendered = await off.startRendering();
+          const audio = new Float32Array(rendered.getChannelData(0));
+          return { ok: true, audio: audio, duration: duration };
+        } catch (e) {
+          return { ok: false, error: MSG.DECODE_FAIL };
+        }
+      }
+
+      // [SEC:file-read] [SECURITY] [LIMIT]
+      /**
+       * Validates, reads, decodes and keeps a chosen audio file; a newer choice discards older decodes.
+       * @param {File} file - file from the picker or a drop.
+       * WHY: one place owns the file checks and the clear error messages for bad files.
+       */
+      async function handleAudioFile(file) {
+        const basic = validateAudioFile(file);
+        if (basic) { setStatus(basic, "error"); return; }
+        const token = ++state.fileSeq;
+        state.audio = null;
+        state.duration = 0;
+        state.fileName = "";
+        setProgress(E.runProgress, null);
+        E.speedNote.hidden = true;
+        E.speedNote.textContent = "";
+        setStatus(MSG.LOADING_AUDIO, "");
+        let buffer;
+        try {
+          buffer = await file.arrayBuffer();
+        } catch (e) {
+          if (token === state.fileSeq) setStatus(MSG.DECODE_FAIL, "error");
+          return;
+        }
+        if (token !== state.fileSeq) return;
+        const decoded = await decodeAudio(buffer);
+        if (token !== state.fileSeq) return;
+        if (!decoded.ok) { setStatus(decoded.error, "error"); return; }
+        state.audio = decoded.audio;
+        state.duration = decoded.duration;
+        state.fileName = String(file.name || "audio");
+        E.toolInput.value = "";
+        updateWordCount();
+        E.fileMeta.hidden = false;
+        E.fileMeta.textContent = "Loaded: " + state.fileName + " (" + formatDuration(decoded.duration) + ")";
+        setStatus(MSG.AUDIO_READY, "success");
+      }
+
+      // [SEC:slice-request] [PERF]
+      /**
+       * Sends one audio part to the worker and resolves with its recognised chunks.
+       * @param {Worker} worker - running speech worker.
+       * @param {Float32Array} audio - 16 kHz mono samples for this part (max SLICE_SEC seconds).
+       * @param {number} index - part number, starting at 0.
+       * @returns {Promise<{ok:boolean,chunks?:Array,text?:string,error?:string}>} Never throws; Cancel resolves with cancelled:true.
+       * WHY: one promise slot keeps request and reply matched; memory stays at one part at a time.
+       */
+      function requestSlice(worker, audio, index) {
+        return new Promise(function (resolve) {
+          state.pending = resolve;
+          try {
+            worker.postMessage({ type: "slice", index: index, audio: audio });
+          } catch (e) {
+            state.pending = null;
+            resolve({ ok: false, error: MSG.OOM });
+          }
+        });
+      }
+
+      // [SEC:transcribe-run] [MODEL] [PERF] [LIMIT] [FALLBACK]
+      /* run-btn click -> checks model, audio and worker -> transcribes in SLICE_SEC parts ->
+         fills #tool-input via value, updates #runProgress, shows MSG.TRANSCRIBING / Done / EMPTY_RESULT or an error. */
+      async function runTranscription() {
+        if (!state.modelReady) { setStatus(MSG.NOT_LOADED, "error"); return; }
+        if (state.running) return;
+        if (!state.audio) { setStatus(MSG.NO_AUDIO, "error"); return; }
+        state.running = true;
+        const token = ++state.runSeq;
+        E.runBtn.disabled = true;
+        E.cancelRunBtn.hidden = false;
+        E.speedNote.hidden = true;
+        setProgress(E.runProgress, 0);
+        try {
+          if (!state.worker) {
+            setStatus(MSG.STARTING_ENGINE, "");
+            const init = await ensureWorker(state.modelFiles);
+            if (token !== state.runSeq) return;
+            if (!init.ok) { setStatus(init.error, "error"); return; }
+          }
+          setProgress(E.runProgress, 0);
+          setStatus(MSG.TRANSCRIBING + " 0%", "");
+          const audio = state.audio;
+          const sliceSamples = SLICE_SEC * SAMPLE_RATE;
+          const total = Math.max(1, Math.ceil(audio.length / sliceSamples));
+          const chunks = [];
+          const t0 = performance.now();
+          for (let i = 0; i < total; i++) {
+            if (token !== state.runSeq || !state.worker) return;
+            const from = i * sliceSamples;
+            const to = Math.min(audio.length, from + sliceSamples);
+            const sliceDuration = (to - from) / SAMPLE_RATE;
+            const offset = from / SAMPLE_RATE;
+            const r = await requestSlice(state.worker, audio.slice(from, to), i);
+            if (token !== state.runSeq) return;
+            if (!r.ok) { setStatus(r.error || MSG.WORKER_FAIL, "error"); return; }
+            const parts = Array.isArray(r.chunks) ? r.chunks : [];
+            for (let j = 0; j < parts.length; j++) {
+              const c = parts[j] || {};
+              const ts = Array.isArray(c.timestamp) ? c.timestamp : [null, null];
+              const sNum = Number(ts[0]);
+              const eNum = Number(ts[1]);
+              const s = isFinite(sNum) && ts[0] !== null ? Math.max(0, sNum) : 0;
+              const e = isFinite(eNum) && ts[1] !== null && ts[1] !== undefined ? Math.max(s, eNum) : sliceDuration;
+              chunks.push({ timestamp: [offset + s, offset + e], text: String(c.text == null ? "" : c.text) });
+            }
+            const pct = percentOf(i + 1, total);
+            setProgress(E.runProgress, pct);
+            setStatus(MSG.TRANSCRIBING + " " + pct + "% (part " + (i + 1) + " of " + total + ")", "");
+          }
+          const text = buildTranscript(chunks);
+          E.toolInput.value = text;
+          updateWordCount();
+          const elapsed = (performance.now() - t0) / 1000;
+          const rate = state.duration > 0 ? elapsed / state.duration : 0;
+          E.speedNote.hidden = false;
+          E.speedNote.textContent = "Transcribed " + formatDuration(state.duration) + " of audio in " + elapsed.toFixed(1) + " s (" + rate.toFixed(2) + " times real time).";
+          if (!text.trim()) setStatus(MSG.EMPTY_RESULT, "warn");
+          else setStatus("Done. Transcribed on your device. Check the words and fix any mistakes.", "success");
+        } finally {
+          if (token === state.runSeq) {
+            state.running = false;
+            E.runBtn.disabled = false;
+            E.cancelRunBtn.hidden = true;
+            setProgress(E.runProgress, null);
+          }
+        }
+      }
+
+      // [SEC:cancel-run] [FALLBACK]
+      /* cancelRunBtn click -> stops the worker, answers the waiting part as cancelled and re-enables the controls; shows MSG.CANCELLED_RUN. */
+      function cancelTranscription() {
+        if (!state.running) return;
+        state.runSeq += 1;
+        state.running = false;
+        stopWorker({ ok: false, error: MSG.CANCELLED_RUN, cancelled: true });
+        E.cancelRunBtn.hidden = true;
+        E.runBtn.disabled = false;
+        setProgress(E.runProgress, null);
+        setStatus(MSG.CANCELLED_RUN, "warn");
+      }
+      E.cancelRunBtn.addEventListener("click", cancelTranscription);
+      E.runBtn.addEventListener("click", runTranscription);
+
+      // [SEC:word-count-ui]
+      /** Updates the word and character meta line from the transcript box. */
+      function updateWordCount() {
+        const s = wordStats(E.toolInput.value);
+        E.wordCount.textContent = s.words + " words \u00b7 " + s.chars + " characters";
+      }
+      /* tool-input input -> updateWordCount -> updates #wordCount only; no error path. */
+      E.toolInput.addEventListener("input", updateWordCount);
+
+      // [SEC:download-helper] [SECURITY]
+      /**
+       * Starts a local file download from text; the blob URL is revoked after the click.
+       * @param {string} filename - safe name from transcriptFileName.
+       * @param {string} text - file content.
+       * @param {string} mime - content type.
+       * @returns {boolean} true when the download was started.
+       * EDGE: returns false when the browser blocks blob URLs or the DOM call throws.
+       * WHY: downloads stay in memory; no server or data URL is involved.
+       */
+      function downloadText(filename, text, mime) {
+        try {
+          const blob = new Blob([text], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          a.rel = "noopener";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      // [SEC:copy-text]
+      /* copyBtn click -> clipboard.writeText on #tool-input value -> shows MSG.COPIED or MSG.COPY_FAIL. */
+      E.copyBtn.addEventListener("click", async function () {
+        const text = E.toolInput.value;
+        if (!text.trim()) { setStatus(MSG.NO_TEXT, "error"); return; }
+        try {
+          const write = navigator.clipboard && navigator.clipboard.writeText
+            ? navigator.clipboard.writeText(text)
+            : Promise.reject(new Error("no clipboard"));
+          /* A stalled clipboard permission must not leave the status line silent, so the wait is capped at 1.5 s. */
+          await Promise.race([
+            write,
+            new Promise(function (_, reject) { setTimeout(function () { reject(new Error("clipboard timeout")); }, 1500); })
+          ]);
+          setStatus(MSG.COPIED, "success");
+        } catch (e) {
+          setStatus(MSG.COPY_FAIL, "error");
+        }
+      });
+
+      // [SEC:download-txt]
+      /* downloadTxtBtn click -> downloadText with transcriptFileName(..., "txt") -> shows MSG.DOWNLOADED or MSG.DOWNLOAD_FAIL. */
+      E.downloadTxtBtn.addEventListener("click", function () {
+        const text = E.toolInput.value;
+        if (!text.trim()) { setStatus(MSG.NO_TEXT, "error"); return; }
+        const name = transcriptFileName(state.fileName, "txt");
+        if (downloadText(name, text, "text/plain;charset=utf-8")) setStatus(MSG.DOWNLOADED + name, "success");
+        else setStatus(MSG.DOWNLOAD_FAIL, "error");
+      });
+
+      // [SEC:download-srt]
+      /* downloadSrtBtn click -> buildSrt -> downloadText with transcriptFileName(..., "srt") -> shows MSG.DOWNLOADED or MSG.DOWNLOAD_FAIL. */
+      E.downloadSrtBtn.addEventListener("click", function () {
+        const text = E.toolInput.value;
+        if (!text.trim()) { setStatus(MSG.NO_TEXT, "error"); return; }
+        const srt = buildSrt(text, state.duration);
+        if (!srt) { setStatus(MSG.NO_TEXT, "error"); return; }
+        const name = transcriptFileName(state.fileName, "srt");
+        if (downloadText(name, srt, "application/x-subrip;charset=utf-8")) setStatus(MSG.DOWNLOADED + name, "success");
+        else setStatus(MSG.DOWNLOAD_FAIL, "error");
+      });
+
+      // [SEC:reset]
+      /* resetBtn click -> cancels a running transcription, clears audio, transcript, file line and progress, keeps the loaded model. */
+      E.resetBtn.addEventListener("click", function () {
+        if (state.running) cancelTranscription();
+        state.fileSeq += 1;
+        state.audio = null;
+        state.duration = 0;
+        state.fileName = "";
+        E.fileInput.value = "";
+        E.fileMeta.hidden = true;
+        E.fileMeta.textContent = "";
+        E.toolInput.value = "";
+        E.speedNote.hidden = true;
+        E.speedNote.textContent = "";
+        setProgress(E.runProgress, null);
+        updateWordCount();
+        setStatus(state.modelReady ? MSG.RESET_DONE : "Choose an audio file, then click Download model and enable AI.", "");
+      });
+
+      // [SEC:file-events] [SECURITY]
+      /* chooseBtn -> file picker; fileInput change / dropzone drop -> handleAudioFile -> errors shown in #status-msg. */
+      E.chooseBtn.addEventListener("click", function () { E.fileInput.click(); });
+      E.fileInput.addEventListener("change", function () {
+        if (E.fileInput.files && E.fileInput.files[0]) handleAudioFile(E.fileInput.files[0]);
+      });
+      /* dropzone keydown (Enter or Space on the zone itself) -> opens the file picker. */
+      E.dropzone.addEventListener("keydown", function (event) {
+        if (event.target !== E.dropzone) return;
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); E.fileInput.click(); }
+      });
+      /* dropzone dragover / dragleave -> toggles the drag highlight class. */
+      E.dropzone.addEventListener("dragover", function (event) { event.preventDefault(); E.dropzone.classList.add("is-dragover"); });
+      E.dropzone.addEventListener("dragleave", function () { E.dropzone.classList.remove("is-dragover"); });
+      /* dropzone drop -> handleAudioFile with the first dropped file; errors shown in #status-msg. */
+      E.dropzone.addEventListener("drop", function (event) {
+        event.preventDefault();
+        E.dropzone.classList.remove("is-dragover");
+        const files = event.dataTransfer && event.dataTransfer.files;
+        if (files && files[0]) handleAudioFile(files[0]);
+      });
+      /* document dragover / drop -> stops the browser from opening a dropped file in this tab. */
+      document.addEventListener("dragover", function (event) { event.preventDefault(); });
+      document.addEventListener("drop", function (event) { event.preventDefault(); });
+      /* pagehide -> stops the worker and any model download so memory is freed when leaving the page. */
+      window.addEventListener("pagehide", function () {
+        state.runSeq += 1;
+        if (state.loadCtl) state.loadCtl.abort();
+        stopWorker({ ok: false, error: MSG.CANCELLED_RUN, cancelled: true });
+      });
+
+      showModelInfo();
+      updateWordCount();
+    })();
+      // [SEC:theme]
+      /**
+       * Tells whether the page is showing the dark theme right now.
+       * @returns {boolean} true when dark (chosen with the button, or the system default).
+       * WHY: the theme button label names the theme a click would switch to, not the current one.
+       */
+      function isDarkTheme() {
+        var root = document.documentElement;
+        if (root.dataset.theme) return root.dataset.theme === "dark";
+        return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      }
+
+      /**
+       * Updates the theme button text and accessible label for the current theme.
+       * @returns {void}
+       * WHY: [SECURITY] textContent only; the label says which theme a click gives you. Memory only, no storage.
+       */
+      function paintThemeButton() {
+        var btn = document.getElementById("themeBtn");
+        var label = document.getElementById("themeLabel");
+        if (!btn || !label) return;
+        var dark = isDarkTheme();
+        label.textContent = dark ? "Light" : "Dark";
+        btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+      }
+
+      /* [SEC:theme] themeBtn click -> flips data-theme on <html>; system theme changes repaint the label. */
+      (function initTheme() {
+        var btn = document.getElementById("themeBtn");
+        if (btn) btn.addEventListener("click", function () {
+          document.documentElement.dataset.theme = isDarkTheme() ? "light" : "dark";
+          paintThemeButton();
+        });
+        if (window.matchMedia) {
+          var mq = window.matchMedia("(prefers-color-scheme: dark)");
+          if (mq.addEventListener) mq.addEventListener("change", paintThemeButton);
+        }
+        paintThemeButton();
+      })();
+
+      // [SEC:web-only]
+      /**
+       * Hides site-only parts and removes dead links when the page runs from a saved file.
+       * @returns {void}
+       * WHY: a saved copy (file://) has no All tools page and nothing to download; brand and category links must not point to missing files. The no-AI twin links are kept and point to the hosted twin.
+       */
+      (function initWebOnly() {
+        if (location.protocol !== "file:") return;
+        var nodes = document.querySelectorAll("[data-web-only]");
+        for (var i = 0; i < nodes.length; i++) nodes[i].hidden = true;
+        var twinHref = "audio-to-text.html";
+        var twinHosted = "https://helpercove.com/audio-to-text.html";
+        var links = document.querySelectorAll(".brand, .band a, .head nav a, a[data-home]");
+        for (var j = 0; j < links.length; j++) {
+          /* The no-AI twin is the saved copy's fallback: point it at the hosted page instead of removing it. */
+          if (links[j].getAttribute("href") === twinHref) links[j].setAttribute("href", twinHosted);
+          else links[j].removeAttribute("href");
+        }
+      })();
+
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

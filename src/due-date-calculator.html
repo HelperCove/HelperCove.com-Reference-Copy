@@ -1,0 +1,1015 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Due Date Calculator
+Tool Slug:        due-date-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   ACOG Committee Opinion No. 700, "Methods for Estimating the Due Date"
+                  (Obstet Gynecol 2017;129(5):e150-e154): EDD = 280 days from first day of LMP
+                  (40 weeks) + (cycle length - 28); EDD = 266 days from conception (38 weeks);
+                  trimester boundaries 14w0d and 28w0d; 42-week (294-day) overdue threshold.
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Subagent (Step 1 BUILDER / SELF_SMOKE)  2026-12-26  reports/review/due-date-calculator-build.md
+  Lead:      pending   pending   pending   findings 0 / fixed 0 / accepted 0
+  Security:  pending   pending   pending   rounds 0
+  QA:        pending   pending   pending   Big5 pending  Fallback n/a
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Due Date Calculator - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .methods{border:0;margin:0 0 14px;padding:0;min-width:0}
+    .methods .chips label{margin:0;font-weight:600;background:var(--bg)}
+    .chips input[type=radio]{accent-color:var(--accent);margin:0}
+    .field{display:flex;flex-direction:column;gap:.3rem;min-width:0}
+    .fields input{min-width:0;max-width:100%}
+    .help{margin:0;color:var(--muted);font-size:.88rem}
+    .row-date{display:flex;gap:8px;align-items:stretch}
+    .row-date input{flex:1 1 auto;min-width:0}
+    .row-date button{flex:0 0 auto;white-space:nowrap}
+    .status{margin:.6rem 0 0;min-height:1.4em}
+    .tiles{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+    .tile{border:var(--bw) solid var(--line);border-radius:var(--r);padding:12px;display:grid;gap:2px;min-width:0}
+    .tile .k{font-size:.85rem;font-weight:700;color:var(--muted)}
+    .tile .v{font:800 1.35rem/1.2 var(--display);overflow-wrap:anywhere}
+    .tile .s{font-size:.88rem;color:var(--muted)}
+    .tile.primary{background:var(--hue);color:var(--on-hue);border-color:var(--hue)}
+    .tile.primary .k,.tile.primary .s{color:inherit}
+    .tile.warnbox{border-color:var(--warn)}
+    .notes{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+    .notes li{font-size:.92rem;padding:8px 10px;border-left:4px solid var(--hue);background:var(--bg);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0 var(--r) var(--r) 0}
+    .notes li.warn{border-left-color:var(--warn)}
+    .disclaimer{margin-top:14px;font-size:.9rem;color:var(--muted)}
+    .prose h2{margin-top:28px}
+    .prose h3{margin-top:18px;font-size:1.1rem}
+    .prose ol,.prose ul{padding-left:1.3rem}
+    .prose li{margin-bottom:.35rem}
+    @media(max-width:560px){.fields{grid-template-columns:minmax(0,1fr)}}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-home">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#home" data-category>Home and health</a></p>
+      <h1>Due Date Calculator</h1>
+      <p>Estimate your pregnancy due date from your last period or a known conception date, and see gestational age in weeks and days.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage two" aria-label="Tool workspace">
+        <div class="controls">
+          <fieldset class="methods">
+            <legend class="lab">Calculation method</legend>
+            <div class="chips">
+              <label class="pill"><input type="radio" name="method" id="methodLmp" value="lmp" checked> Last menstrual period</label>
+              <label class="pill"><input type="radio" name="method" id="methodConception" value="conception"> Known conception date</label>
+            </div>
+          </fieldset>
+          <div class="fields">
+            <div class="field full">
+              <label for="dateInput" id="dateLabel">First day of last period</label>
+              <input type="date" id="dateInput" min="1900-01-01" max="2200-12-31" aria-describedby="dateHelp">
+              <p class="help" id="dateHelp">The first day of your most recent period.</p>
+            </div>
+            <div class="field" id="cycleField">
+              <label for="cycleInput">Average cycle length (days)</label>
+              <input type="text" id="cycleInput" inputmode="numeric" value="28" autocomplete="off" maxlength="4" aria-describedby="cycleHelp">
+              <p class="help" id="cycleHelp">Use your typical cycle length if it isn't 28 days (21-45).</p>
+            </div>
+            <div class="field">
+              <label for="asOfInput">As-of date for gestational age</label>
+              <div class="row-date">
+                <input type="date" id="asOfInput" min="1900-01-01" max="2200-12-31">
+                <button type="button" id="useTodayBtn">Use today</button>
+              </div>
+              <p class="help">Defaults to today.</p>
+            </div>
+          </div>
+          <p id="errorBox" class="status err" role="alert" hidden></p>
+          <div class="actions">
+            <button type="button" id="copyBtn" class="btn-main" disabled>Copy results</button>
+            <button type="button" id="downloadBtn" disabled>Download summary</button>
+            <button type="button" id="resetBtn">Reset</button>
+          </div>
+          <p id="status-msg" class="status" role="status" aria-live="polite"></p>
+          <p class="disclaimer"><strong>This is an estimate for general information, not medical advice.</strong> Your clinician or an ultrasound may set a different due date.</p>
+        </div>
+        <div class="controls" id="resultCard">
+          <h2>Your estimate</h2>
+          <p class="note" id="idleHint">Enter a date to see the estimated due date, gestational age and trimester.</p>
+          <div id="results" hidden aria-live="polite">
+            <div class="tiles">
+              <div class="tile primary">
+                <span class="k">Estimated due date</span>
+                <span class="v" id="eddValue"></span>
+                <span class="s" id="eddLong"></span>
+              </div>
+              <div class="tile">
+                <span class="k">Gestational age</span>
+                <span class="v" id="gaValue"></span>
+                <span class="s" id="gaDims"></span>
+              </div>
+              <div class="tile">
+                <span class="k">Countdown</span>
+                <span class="v" id="daysValue"></span>
+                <span class="s">Trimester: <span id="trimesterValue"></span></span>
+              </div>
+              <div class="tile" id="conceptionRow">
+                <span class="k">Estimated conception date</span>
+                <span class="v" id="conceptionValue"></span>
+                <span class="s">LMP method estimate</span>
+              </div>
+            </div>
+            <ul class="notes">
+              <li id="noteCycle" hidden></li>
+              <li id="noteConception" hidden></li>
+              <li id="noteOverdue" class="warn" hidden></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 - check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="due-date-calculator.html" download="helpercove-due-date-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/due-date-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <div class="prose">
+        <h2>How to use this due date calculator</h2>
+        <ol>
+          <li>Choose <strong>Last menstrual period</strong> or <strong>Known conception date</strong>.</li>
+          <li>Enter the date. For the LMP method, enter the first day of your last period.</li>
+          <li>Change the cycle length if your typical cycle is not 28 days (from 21 to 45 days).</li>
+          <li>Read the estimated due date, gestational age, trimester, and countdown. Change the as-of date to see gestational age on another day.</li>
+        </ol>
+        <h3>How the estimate is made</h3>
+        <p>From the last menstrual period, the estimated due date is 280 days (40 weeks) after the first day of the period, adjusted by your cycle length minus 28 days. From a conception date, it is 266 days (38 weeks) later. Gestational age from a conception date adds the standard 14 days before conception, matching a 28-day cycle. Trimester labels use the ACOG boundaries: first up to 13 weeks 6 days, second from 14 weeks 0 days, third from 28 weeks 0 days.</p>
+        <table>
+          <thead><tr><th>Method</th><th>Estimated due date</th><th>Gestational age on the as-of date</th></tr></thead>
+          <tbody>
+            <tr><td>Last period (LMP)</td><td>LMP + 280 days + (cycle length - 28)</td><td>days from LMP to the as-of date</td></tr>
+            <tr><td>Conception date</td><td>conception + 266 days</td><td>days from conception to the as-of date, plus 14</td></tr>
+          </tbody>
+        </table>
+        <h2>Limits and safety notes</h2>
+        <ul>
+          <li>This tool gives a general estimate only. It is not medical advice and does not replace an ultrasound or your clinician's judgment.</li>
+          <li>It makes no predictions about fetal growth, weight, or sex, and shows no chance-of-pregnancy percentages.</li>
+          <li>All math runs in your browser. Dates are not uploaded, stored, or shared, and the page makes no external requests.</li>
+          <li>Cycle length must be a whole number from 21 to 45. Dates must be real calendar dates and cannot be in the future.</li>
+        </ul>
+        <h2>Due date FAQ</h2>
+        <details>
+          <summary>How is my due date calculated?</summary>
+          <p>From the first day of your last period plus 280 days (40 weeks), adjusted for your cycle length if it differs from 28 days; from a known conception date it is 266 days (38 weeks) later.</p>
+        </details>
+        <details>
+          <summary>How accurate is a due date?</summary>
+          <p>It is an estimate; only a small share of births happen on the exact date, and an early ultrasound or your clinician may adjust it. This tool does not replace medical advice.</p>
+        </details>
+        <details>
+          <summary>Can I use a conception date instead?</summary>
+          <p>Yes. Switch the method to Known conception date and enter the date; the calculator also adds the standard two weeks for gestational age.</p>
+        </details>
+      </div>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/due-date-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    /* [LIMIT] Calendar limits and the 42-week warning, days (ACOG Committee Opinion 700). */
+    const DAY_MS = 86400000;          /* ms in one UTC calendar day (no DST shift) */
+    const LMP_DAYS = 280;             /* EDD = LMP + 280 days (40 weeks) */
+    const CONCEPTION_DAYS = 266;      /* EDD = conception + 266 days (38 weeks) */
+    const LUTEAL_DAYS = 14;           /* days before conception for gestational age (28-day cycle) */
+    const CYCLE_BASELINE = 28;        /* reference cycle length, days */
+    const MIN_CYCLE = 21;             /* [LIMIT] shortest accepted cycle, days */
+    const MAX_CYCLE = 45;             /* [LIMIT] longest accepted cycle, days */
+    const OVERDUE_DAYS = 294;         /* 42 weeks: overdue warning threshold, days */
+    const MIN_YEAR = 1900;            /* [LIMIT] earliest accepted date year */
+    const MAX_YEAR = 2200;            /* [LIMIT] latest accepted date year */
+    const MAX_TEXT_INPUT = 16;        /* [LIMIT] longest date/cycle string kept for parsing, chars */
+    const TEXT_NAME = "helpercove-due-date-calculator.txt"; /* [DECISION] fixed download file name */
+    /* [ASSUME] Conception estimate = LMP + (cycle - 14); the 14-day luteal offset assumes a 28-day cycle (ACOG 700). */
+    /* [DECISION] An empty start date shows a hint, not an error (the live page showed an error on load). */
+    const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+    // [SEC:messages]
+    /* Every user-facing string the script shows. Templates use {name} slots filled by fill(). */
+    const MSG = {
+      labelLmp: "First day of last period",
+      labelConception: "Conception date",
+      helpLmp: "The first day of your most recent period.",
+      helpConception: "The date of conception, if you know it.",
+      errDate: "Enter a real date.",
+      errFuture: "Date can't be in the future.",
+      errAsOfBefore: "As-of date is before the start date.",
+      errCycleEmpty: "Enter a cycle length from 21 to 45 days.",
+      errCycleRange: "Cycle length must be a whole number from 21 to 45.",
+      weeksOne: "{w} week {d}",
+      weeksMany: "{w} weeks {d}",
+      dayOne: "1 day",
+      daysMany: "{d} days",
+      gaSuffix: "{w} {d}",
+      gaDaysTotal: "{n} days",
+      trimesterLine: "{t} trimester",
+      trimesterLabel: "Trimester: {t}",
+      daysRemaining: "{n} days remaining",
+      dueToday: "Due today",
+      daysPassed: "Due date passed {n} days ago",
+      adjustedUp: "EDD adjusted by +{n} days for a {c}-day cycle.",
+      adjustedDown: "EDD adjusted by -{n} days for a {c}-day cycle.",
+      conceptionNote: "Gestational age adds the standard 14 days before conception, matching a 28-day cycle.",
+      overdueNote: "More than 42 weeks: check your dates and speak with a clinician.",
+      trimesterFirst: "First",
+      trimesterSecond: "Second",
+      trimesterThird: "Third",
+      copyOk: "Results copied.",
+      copyFail: "Copy is not available here. Use Download summary instead.",
+      downloadOk: "Downloaded {name}.",
+      downloadFail: "Download is not available here. Select the result text and copy it manually.",
+      resultHead: "Due date estimate",
+      resultAsOf: "Gestational age on {date}: {ga} ({t} trimester)",
+      resultEdd: "Estimated due date: {date} ({weekday})",
+      resultConception: "Estimated conception date: {date}",
+      resultNote: "This is an estimate for general information, not medical advice."
+    };
+
+    // [SEC:parse-date]
+    // [SECURITY] Parses untrusted date text with a strict anchored regex after a length cap.
+    /**
+     * Fill {name} slots in a MSG template.
+     * @param {string} template - text with {name} slots.
+     * @param {Object<string, string|number>} values - values keyed by slot name.
+     * @returns {string} text with every slot replaced (unknown slots stay as written).
+     * EDGE: missing value keeps the slot text; non-string template becomes "".
+     * WHY: keeps all wording in MSG and avoids string concatenation in the logic.
+     */
+    function fill(template, values) {
+      if (typeof template !== "string") return "";
+      return template.replace(/\{(\w+)\}/g, function (m, k) {
+        return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m;
+      });
+    }
+
+    /**
+     * Parse a strict YYYY-MM-DD date into UTC parts.
+     * @param {string} raw - date text, e.g. "2026-12-01".
+     * @returns {{y:number,m:number,d:number}|null} calendar parts, or null for bad or impossible dates.
+     * EDGE: non-string, padded text, non-leap Feb 29, month 13, day 0, year outside 1900-2200 -> null.
+     * WHY: UTC parts keep calendar math free of timezone and DST shifts.
+     */
+    function parseISODate(raw) {
+      if (typeof raw !== "string") return null;
+      const s = raw.trim().slice(0, MAX_TEXT_INPUT);
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+      if (!m) return null;
+      const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+      if (y < MIN_YEAR || y > MAX_YEAR) return null;
+      const dt = new Date(Date.UTC(y, mo - 1, d));
+      if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+      return { y: y, m: mo, d: d };
+    }
+
+    /**
+     * Convert date parts to UTC milliseconds at midnight.
+     * @param {{y:number,m:number,d:number}} parts - calendar parts.
+     * @returns {number} UTC ms value.
+     * EDGE: month or day overflow rolls over (callers pass already-validated parts).
+     * WHY: one integer per day makes day addition and subtraction exact.
+     */
+    function toUTC(parts) {
+      return Date.UTC(parts.y, parts.m - 1, parts.d);
+    }
+
+    /**
+     * Format UTC milliseconds as YYYY-MM-DD.
+     * @param {number} ms - UTC ms value at midnight.
+     * @returns {string} ISO date text.
+     * EDGE: years below 1000 are padded to 4 digits.
+     * WHY: the whole page shows and compares ISO dates, so one formatter avoids locale issues.
+     */
+    function toISO(ms) {
+      const dt = new Date(ms);
+      return padNum(dt.getUTCFullYear(), 4) + "-" + padNum(dt.getUTCMonth() + 1, 2) + "-" + padNum(dt.getUTCDate(), 2);
+    }
+
+    /**
+     * Left-pad a whole number with zeros to a fixed width.
+     * @param {number} n - value to pad (0 or more).
+     * @param {number} width - total digits wanted.
+     * @returns {string} padded text.
+     * EDGE: width 0 returns the plain number text.
+     * WHY: toISO needs 4-digit years and 2-digit months and days.
+     */
+    function padNum(n, width) {
+      let s = String(n);
+      while (s.length < width) s = "0" + s;
+      return s;
+    }
+
+    /**
+     * Add or subtract whole days to an ISO date.
+     * @param {string} iso - valid ISO date text.
+     * @param {number} n - days to add (a whole number, may be negative).
+     * @returns {string|null} new ISO date, or null for a bad date.
+     * EDGE: month, year and leap-day boundaries are exact because days are fixed ms in UTC.
+     * WHY: EDD and conception dates are plain day offsets from the start date.
+     */
+    function addDays(iso, n) {
+      const p = parseISODate(iso);
+      if (!p || !Number.isFinite(n)) return null;
+      return toISO(toUTC(p) + Math.trunc(n) * DAY_MS);
+    }
+
+    /**
+     * Count whole days from one ISO date to another.
+     * @param {string} isoA - start date.
+     * @param {string} isoB - end date.
+     * @returns {number} days from isoA to isoB (negative when isoB is earlier), or NaN for a bad date.
+     * EDGE: bad input gives NaN, never a thrown error.
+     * WHY: gestational age and the countdown are day counts on the UTC calendar.
+     */
+    function daysBetween(isoA, isoB) {
+      const a = parseISODate(isoA), b = parseISODate(isoB);
+      if (!a || !b) return NaN;
+      return Math.round((toUTC(b) - toUTC(a)) / DAY_MS);
+    }
+
+    /**
+     * Get the English weekday name of an ISO date.
+     * @param {string} iso - valid ISO date text.
+     * @returns {string} weekday name, or "" for a bad date.
+     * EDGE: bad date gives "".
+     * WHY: the result shows the weekday next to the due date, like the live tool.
+     */
+    function weekdayOf(iso) {
+      const p = parseISODate(iso);
+      if (!p) return "";
+      return WEEKDAYS[new Date(toUTC(p)).getUTCDay()];
+    }
+
+    /**
+     * Format an ISO date as "Month D, YYYY" in English.
+     * @param {string} iso - valid ISO date text.
+     * @returns {string} long date text, or "" for a bad date.
+     * EDGE: bad date gives "".
+     * WHY: a friendly date sits under the ISO due date in the main tile.
+     */
+    function formatLongDate(iso) {
+      const p = parseISODate(iso);
+      if (!p) return "";
+      return MONTHS[p.m - 1] + " " + p.d + ", " + p.y;
+    }
+
+    // [SEC:parse-cycle]
+    // [SECURITY] Validates untrusted cycle text with a digits-only regex after a length cap.
+    /**
+     * Check and convert the cycle length text.
+     * @param {*} raw - user text (whole days, 21 to 45).
+     * @returns {{ok:boolean,value?:number,error?:string}} {ok:true,value} or {ok:false,error}.
+     * EDGE: blank, non-digits, signs, decimals, huge text and out-of-range numbers are rejected.
+     * WHY: the cycle adjustment is only valid for a whole cycle length in the ACOG range.
+     */
+    function validateCycle(raw) {
+      const s = String(raw == null ? "" : raw).trim().slice(0, MAX_TEXT_INPUT);
+      if (s === "") return { ok: false, error: MSG.errCycleEmpty };
+      if (!/^\d{1,2}$/.test(s)) return { ok: false, error: MSG.errCycleRange };
+      const n = Number(s);
+      if (n < MIN_CYCLE || n > MAX_CYCLE) return { ok: false, error: MSG.errCycleRange };
+      return { ok: true, value: n };
+    }
+
+    // [SEC:compute]
+    /**
+     * Estimate the due date, gestational age, countdown and trimester.
+     * @param {{method?:string,date?:string,cycleLength?:string|number,asOf?:string,today?:string}} input - form values (dates ISO YYYY-MM-DD).
+     * @returns {Object} {ok:false,field,error} or {ok:true, edd, eddWeekday, eddLong, gaDays, gaWeeks, gaDaysPart, gaText, daysRemaining, daysText, trimester, conception, conceptionLong, cycleAdjustDays, cycleAdjustText, overdue, asOf, note, method, startDate}.
+     * EDGE: bad/empty date, future start date, as-of before start, bad cycle -> {ok:false,field,error}; never throws or returns NaN.
+     * WHY: ACOG 700: EDD = LMP + 280 days + (cycle - 28) or conception + 266 days; trimesters at 14w0d and 28w0d.
+     */
+    function computeDueDate(input) {
+      const opts = input || {};
+      const method = opts.method === "conception" ? "conception" : "lmp";
+      const dateStr = typeof opts.date === "string" ? opts.date.trim().slice(0, MAX_TEXT_INPUT) : "";
+      const asOfStr = typeof opts.asOf === "string" ? opts.asOf.trim().slice(0, MAX_TEXT_INPUT) : "";
+      const todayStr = (typeof opts.today === "string" ? opts.today.trim().slice(0, MAX_TEXT_INPUT) : "") || asOfStr;
+
+      if (!parseISODate(dateStr)) return { ok: false, field: "date", error: MSG.errDate };
+      if (!parseISODate(asOfStr)) return { ok: false, field: "asOf", error: MSG.errDate };
+
+      let cycle = CYCLE_BASELINE;
+      if (method === "lmp") {
+        const cv = validateCycle(opts.cycleLength);
+        if (!cv.ok) return { ok: false, field: "cycle", error: cv.error };
+        cycle = cv.value;
+      }
+
+      if (dateStr > todayStr) return { ok: false, field: "date", error: MSG.errFuture };
+      if (asOfStr < dateStr) return { ok: false, field: "asOf", error: MSG.errAsOfBefore };
+
+      let edd, conception = null, gaDays, cycleAdjustDays = 0;
+      if (method === "lmp") {
+        cycleAdjustDays = cycle - CYCLE_BASELINE;
+        edd = addDays(dateStr, LMP_DAYS + cycleAdjustDays);
+        conception = addDays(dateStr, cycle - LUTEAL_DAYS);
+        gaDays = daysBetween(dateStr, asOfStr);
+      } else {
+        edd = addDays(dateStr, CONCEPTION_DAYS);
+        gaDays = daysBetween(dateStr, asOfStr) + LUTEAL_DAYS;
+      }
+
+      const weeks = Math.floor(gaDays / 7);
+      const days = gaDays % 7;
+      const trimester = weeks < 14 ? MSG.trimesterFirst : weeks < 28 ? MSG.trimesterSecond : MSG.trimesterThird;
+      const daysRemaining = daysBetween(asOfStr, edd);
+      const overdue = gaDays > OVERDUE_DAYS;
+      let cycleAdjustText = "";
+      if (method === "lmp" && cycleAdjustDays !== 0) {
+        cycleAdjustText = fill(cycleAdjustDays > 0 ? MSG.adjustedUp : MSG.adjustedDown,
+          { n: Math.abs(cycleAdjustDays), c: cycle });
+      }
+
+      return {
+        ok: true,
+        method: method,
+        startDate: dateStr,
+        edd: edd,
+        eddWeekday: weekdayOf(edd),
+        eddLong: formatLongDate(edd),
+        gaDays: gaDays,
+        gaWeeks: weeks,
+        gaDaysPart: days,
+        gaText: formatGa(weeks, days),
+        daysRemaining: daysRemaining,
+        daysText: daysRemaining > 0 ? fill(MSG.daysRemaining, { n: daysRemaining })
+          : daysRemaining === 0 ? MSG.dueToday
+          : fill(MSG.daysPassed, { n: -daysRemaining }),
+        trimester: trimester,
+        conception: conception,
+        conceptionLong: conception ? formatLongDate(conception) : null,
+        cycleAdjustDays: cycleAdjustDays,
+        cycleAdjustText: cycleAdjustText,
+        overdue: overdue,
+        asOf: asOfStr,
+        note: method === "conception" ? MSG.conceptionNote : ""
+      };
+    }
+
+    // [SEC:compute-format]
+    /**
+     * Build "W weeks D days" with singular and plural words.
+     * @param {number} weeks - whole weeks (0 or more).
+     * @param {number} days - leftover days (0 to 6).
+     * @returns {string} gestational age text, e.g. "2 weeks 4 days" or "1 week 1 day".
+     * EDGE: 0 weeks shows "0 weeks"; 1 week shows "1 week"; 1 day shows "1 day".
+     * WHY: plain English reads better than "1 weeks 2 days" and the numbers stay the same.
+     */
+    function formatGa(weeks, days) {
+      const w = fill(weeks === 1 ? MSG.weeksOne : MSG.weeksMany, { w: weeks, d: "" }).trim();
+      const d = days === 1 ? MSG.dayOne : fill(MSG.daysMany, { d: days });
+      return fill(MSG.gaSuffix, { w: w, d: d });
+    }
+
+    /**
+     * Read today's local calendar date as YYYY-MM-DD.
+     * @param {Date} [now] - clock to read (defaults to the current time).
+     * @returns {string} local date text.
+     * EDGE: invalid Date falls back to the real current date.
+     * WHY: "today" for the date inputs is the user's local day, not UTC.
+     */
+    function localTodayISO(now) {
+      let d = now instanceof Date ? now : new Date();
+      if (isNaN(d.getTime())) d = new Date();
+      return padNum(d.getFullYear(), 4) + "-" + padNum(d.getMonth() + 1, 2) + "-" + padNum(d.getDate(), 2);
+    }
+
+    // [SEC:export-text]
+    /**
+     * Build the plain-text summary used by Copy and Download.
+     * @param {Object} r - successful result from computeDueDate.
+     * @returns {string} multi-line summary, or "" when the result is not ok.
+     * EDGE: null or {ok:false} gives "".
+     * WHY: copy and download share one text so they never disagree.
+     */
+    function buildResultText(r) {
+      if (!r || !r.ok) return "";
+      const lines = [
+        MSG.resultHead,
+        fill(MSG.resultEdd, { date: r.edd, weekday: r.eddWeekday }),
+        fill(MSG.resultAsOf, { date: r.asOf, ga: r.gaText, t: r.trimester }),
+        r.daysText,
+        fill(MSG.resultConception, { date: r.conception || "n/a" }),
+        r.cycleAdjustText,
+        r.note,
+        r.overdue ? MSG.overdueNote : "",
+        MSG.resultNote
+      ];
+      return lines.filter(function (line) { return line !== ""; }).join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:dom-refs]
+    /** Look up one element by id (thin wrapper so missing ids are easy to spot in review). */
+    function byId(id) {
+      return document.getElementById(id);
+    }
+
+    const el = {
+      methodLmp: byId("methodLmp"),
+      methodConception: byId("methodConception"),
+      dateInput: byId("dateInput"),
+      dateLabel: byId("dateLabel"),
+      dateHelp: byId("dateHelp"),
+      cycleField: byId("cycleField"),
+      cycleInput: byId("cycleInput"),
+      asOfInput: byId("asOfInput"),
+      useTodayBtn: byId("useTodayBtn"),
+      errorBox: byId("errorBox"),
+      results: byId("results"),
+      resultCard: byId("resultCard"),
+      idleHint: byId("idleHint"),
+      eddValue: byId("eddValue"),
+      eddLong: byId("eddLong"),
+      gaValue: byId("gaValue"),
+      gaDims: byId("gaDims"),
+      daysValue: byId("daysValue"),
+      trimesterValue: byId("trimesterValue"),
+      conceptionRow: byId("conceptionRow"),
+      conceptionValue: byId("conceptionValue"),
+      noteCycle: byId("noteCycle"),
+      noteConception: byId("noteConception"),
+      noteOverdue: byId("noteOverdue"),
+      copyBtn: byId("copyBtn"),
+      downloadBtn: byId("downloadBtn"),
+      resetBtn: byId("resetBtn"),
+      statusMsg: byId("status-msg")
+    };
+
+    // [SEC:state]
+    /* In-memory only: nothing is written to storage or cookies. */
+    const state = {
+      lastText: "",
+      lastOk: false,
+      themeChoice: null
+    };
+
+    // [SEC:events-method]
+    /**
+     * Read the checked calculation method.
+     * @returns {"lmp"|"conception"} selected method (defaults to lmp).
+     * EDGE: neither radio checked -> "lmp".
+     * WHY: one reader keeps the UI and the engine in step.
+     */
+    function currentMethod() {
+      return el.methodConception.checked ? "conception" : "lmp";
+    }
+
+    /**
+     * Show the date label, help text and cycle field for the selected method.
+     * @returns {void}
+     * EDGE: any method other than "conception" shows the LMP wording and cycle field.
+     * WHY: the date means "first day of last period" for LMP and "conception date" otherwise.
+     */
+    function syncMethodUi() {
+      if (currentMethod() === "conception") {
+        el.dateLabel.textContent = MSG.labelConception;
+        el.dateHelp.textContent = MSG.helpConception;
+        el.cycleField.hidden = true;
+      } else {
+        el.dateLabel.textContent = MSG.labelLmp;
+        el.dateHelp.textContent = MSG.helpLmp;
+        el.cycleField.hidden = false;
+      }
+    }
+
+    // [SEC:render]
+    /**
+     * Set the live status line (copy and download feedback).
+     * @param {string} message - text to show.
+     * @param {string} kind - "ok", "err" or "".
+     * @returns {void}
+     * EDGE: empty message clears the line.
+     * WHY: one status region announces copy and download results to all users.
+     */
+    function setStatus(message, kind) {
+      el.statusMsg.textContent = message;
+      el.statusMsg.className = "status" + (kind ? " " + kind : "");
+    }
+
+    /**
+     * Enable or disable the result actions.
+     * @param {boolean} on - true when a result exists.
+     * @returns {void}
+     * EDGE: disabled buttons show the theme's disabled style.
+     * WHY: Copy and Download only make sense with a finished result.
+     */
+    function setActions(on) {
+      el.copyBtn.disabled = !on;
+      el.downloadBtn.disabled = !on;
+    }
+
+    /**
+     * Show the idle hint with no result and no error.
+     * @returns {void}
+     * EDGE: clears any old error text.
+     * WHY: a fresh page should not show an error before the user types a date.
+     */
+    function renderIdle() {
+      el.errorBox.textContent = "";
+      el.errorBox.hidden = true;
+      el.results.hidden = true;
+      el.idleHint.hidden = false;
+      setActions(false);
+    }
+
+    /**
+     * Show a validation error and hide the old result.
+     * @param {string} message - error text from MSG.
+     * @returns {void}
+     * EDGE: keeps the form values so the user can fix the input.
+     * WHY: date errors must be visible and announced (role=alert).
+     */
+    function renderError(message) {
+      el.errorBox.textContent = message;
+      el.errorBox.hidden = false;
+      el.results.hidden = true;
+      el.idleHint.hidden = true;
+      setActions(false);
+    }
+
+    // [SECURITY] All output is written with textContent; no HTML is built from input.
+    /**
+     * Paint every result tile and note from a successful result.
+     * @param {Object} r - result from computeDueDate with ok:true.
+     * @returns {void}
+     * EDGE: hides the conception tile when there is no conception date; hides empty notes.
+     * WHY: textContent only; all numbers come from the pure engine.
+     */
+    function renderResult(r) {
+      el.errorBox.textContent = "";
+      el.errorBox.hidden = true;
+      el.idleHint.hidden = true;
+      el.results.hidden = false;
+      el.eddValue.textContent = r.edd;
+      el.eddLong.textContent = r.eddWeekday + " \u00b7 " + r.eddLong;
+      el.gaValue.textContent = r.gaText;
+      el.gaDims.textContent = fill(MSG.gaDaysTotal, { n: r.gaDays }) + " \u00b7 " + fill(MSG.trimesterLine, { t: r.trimester });
+      el.daysValue.textContent = r.daysText;
+      el.trimesterValue.textContent = r.trimester;
+      el.conceptionRow.hidden = !r.conception;
+      el.conceptionValue.textContent = r.conception || "";
+      el.noteCycle.textContent = r.cycleAdjustText;
+      el.noteCycle.hidden = !r.cycleAdjustText;
+      el.noteConception.textContent = r.note;
+      el.noteConception.hidden = !r.note;
+      el.noteOverdue.textContent = r.overdue ? MSG.overdueNote : "";
+      el.noteOverdue.hidden = !r.overdue;
+      el.resultCard.className = "controls" + (r.overdue ? " overdue" : "");
+      setActions(true);
+    }
+
+    // [SEC:events-input]
+    /**
+     * Recompute and repaint from the current form values.
+     * @returns {void}
+     * EDGE: empty start date shows the idle hint; bad values show one exact error.
+     * WHY: the live tool updates on every input event, with no Run button.
+     */
+    function runUpdate() {
+      syncMethodUi();
+      const rawDate = el.dateInput.value;
+      if (!rawDate) {
+        state.lastOk = false;
+        state.lastText = "";
+        renderIdle();
+        setStatus("", "");
+        return;
+      }
+      const asOf = el.asOfInput.value || localTodayISO();
+      const r = computeDueDate({
+        method: currentMethod(),
+        date: rawDate,
+        cycleLength: el.cycleInput.value,
+        asOf: asOf,
+        today: localTodayISO()
+      });
+      if (!r.ok) {
+        state.lastOk = false;
+        state.lastText = "";
+        renderError(r.error);
+        return;
+      }
+      state.lastOk = true;
+      state.lastText = buildResultText(r);
+      renderResult(r);
+    }
+
+    /**
+     * Put the form back to its starting values and focus the date field.
+     * @returns {void}
+     * EDGE: as-of becomes today; cycle becomes 28; method becomes LMP.
+     * WHY: Reset is the one action that clears the page, also on Escape.
+     */
+    function resetForm() {
+      el.methodLmp.checked = true;
+      el.dateInput.value = "";
+      el.cycleInput.value = String(CYCLE_BASELINE);
+      el.asOfInput.value = localTodayISO();
+      setStatus("", "");
+      runUpdate();
+      el.dateInput.focus();
+    }
+
+    /**
+     * Event handler for #useTodayBtn click: set the as-of date to today and recompute.
+     * @returns {void}
+     * EDGE: works with an empty start date (shows the idle hint).
+     * WHY: checking gestational age "today" should take one click.
+     */
+    function onUseToday() {
+      el.asOfInput.value = localTodayISO();
+      runUpdate();
+    }
+
+    // [SEC:copy]
+    // [SECURITY] A temporary textarea holds the plain summary and is removed right after the copy command.
+    /**
+     * Copy plain text, with a textarea fallback for pages opened from disk.
+     * @param {string} text - text to copy.
+     * @returns {Promise<boolean>} true when a copy command was accepted.
+     * EDGE: no clipboard API or rejected promise -> hidden textarea + execCommand; missing execCommand -> false.
+     * WHY: file:// pages often block the async clipboard API.
+     */
+    function copyText(text) {
+      if (!text) return Promise.resolve(false);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return legacyCopy(text); });
+      }
+      return Promise.resolve(legacyCopy(text));
+    }
+
+    /**
+     * Fallback copy with a temporary off-screen textarea and execCommand("copy").
+     * @param {string} text - text to copy.
+     * @returns {boolean} true when the browser accepted the copy command.
+     * EDGE: missing execCommand or a thrown error returns false; the textarea is always removed.
+     * WHY: works offline in older browsers where the clipboard API is absent.
+     */
+    function legacyCopy(text) {
+      let ta = null;
+      try {
+        ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        return Boolean(typeof document.execCommand === "function" && document.execCommand("copy"));
+      } catch (err) {
+        return false;
+      } finally {
+        if (ta) ta.remove();
+      }
+    }
+
+    /**
+     * Event handler for #copyBtn click: copy the summary and report the outcome in the status line.
+     * @returns {void}
+     * EDGE: no result -> does nothing; copy failure -> error text suggesting Download.
+     * WHY: one click gives the user the whole result as plain text.
+     */
+    function onCopy() {
+      if (!state.lastOk || !state.lastText) return;
+      copyText(state.lastText).then(function (ok) {
+        setStatus(ok ? MSG.copyOk : MSG.copyFail, ok ? "ok" : "err");
+      });
+    }
+
+    // [SEC:export-download]
+    // [SECURITY] Blob URL built from plain text only and revoked after the click.
+    /**
+     * Event handler for #downloadBtn click: save the summary as a plain-text file.
+     * @returns {void}
+     * EDGE: no Blob/URL support -> error text in the status line; URL is revoked after the click.
+     * WHY: a small .txt file works offline and needs no network.
+     */
+    function onDownload() {
+      if (!state.lastOk || !state.lastText) return;
+      try {
+        const blob = new Blob([state.lastText + "\n"], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = TEXT_NAME;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        setStatus(fill(MSG.downloadOk, { name: TEXT_NAME }), "ok");
+      } catch (err) {
+        setStatus(MSG.downloadFail, "err");
+      }
+    }
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (state.themeChoice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!state.themeChoice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        state.themeChoice = current === "dark" ? "light" : "dark";
+        applyTheme(state.themeChoice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (node) { node.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+
+    // [SEC:events-init]
+    /**
+     * Wire the form events once and run the first paint.
+     * @returns {void}
+     * EDGE: Escape acts like Reset; missing as-of value becomes today.
+     * WHY: one place lists every listener so reviewers can see the whole wiring.
+     */
+    (function init() {
+      el.methodLmp.addEventListener("change", runUpdate);
+      el.methodConception.addEventListener("change", runUpdate);
+      el.dateInput.addEventListener("input", runUpdate);
+      el.dateInput.addEventListener("change", runUpdate);
+      el.cycleInput.addEventListener("input", runUpdate);
+      el.asOfInput.addEventListener("input", runUpdate);
+      el.asOfInput.addEventListener("change", runUpdate);
+      el.useTodayBtn.addEventListener("click", onUseToday);
+      el.copyBtn.addEventListener("click", onCopy);
+      el.downloadBtn.addEventListener("click", onDownload);
+      el.resetBtn.addEventListener("click", resetForm);
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") resetForm(); });
+      if (!el.asOfInput.value) el.asOfInput.value = localTodayISO();
+      runUpdate();
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

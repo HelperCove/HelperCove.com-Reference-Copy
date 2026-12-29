@@ -1,0 +1,12 @@
+# gopass-1 summary (2026-12-24)
+
+1. resize-image (P0): annotated to the standard (4 zones, 26 [SEC:] anchors, JSDoc on every function incl. HCImg, MSG object, named constants, new Zone 1 receipt). No behaviour change, no feature dropped; report `resize-image-build.md`.
+2. image-to-text (P0): honest reader/typist viewer (zoom, pan, rotate, grayscale, contrast, invert, threshold, crop, word count, Copy/.txt). No AI, no model. Report `image-to-text-build.md`.
+3. image-to-text-ai (P1): OCR with `tesseract-eng-fast-v1` (tessdata_fast English + tesseract.js 6.0.1 + core 6.0.0, 7.8 MB, Apache-2.0). Load 0.7 s, ~0.5 s per 1 MP, confidence shown. Fallback/tamper/request-only tests pass. Report `image-to-text-ai-build.md`.
+4. audio-to-text (P0): honest transcript typist (Web Audio player, 0.25x-2x, A-B loop, jump-back key, timestamp key, Copy/.txt/.srt). No AI, no model. Report `audio-to-text-build.md`.
+5. audio-to-text-ai (P1): speech-to-text with `whisper-tiny-en-q8-v1` (Xenova/whisper-tiny.en quantized ONNX, MIT, 60.2 MB; @xenova/transformers 2.17.2). Load 2.05 s, RTF ~0.44 on this laptop. Fallback/tamper/request-only tests pass. Report `audio-to-text-ai-build.md`.
+6. Dropped / not done: microphone recording on audio-to-text-ai (optional, zero-network getUserMedia path not taken); transformers.js 3.x blocked by P1 CSP (`import(blobUrl)`), so 2.x is used ([DECISION] in `model-notes.md`).
+7. Could not do (script issue, not fixed per rules): `scripts/verify_offline.spec.js` "model loads, hash verified, runs" fills `#tool-input` with text and expects `<SCRIPT>` in `#tool-output`; this fits only text-in/text-out tools. It fails for both file-based AI pages. Result: build + verify OK, Playwright 17 passed / 2 failed (only those two tests).
+8. [TODO-REVIEW]: (a) update the Playwright spec so file-input AI tools are tested with a real image/audio fixture, not a text fill; (b) build script bug: `minify_html` strips `<!--...-->` across the whole body including `<script>`; audio-to-text works around it with `\u002d>` — owner should scope comment stripping to outside script/style.
+9. [IMPROVE]: resize-image — worker export, clipboard paste, size estimate, batch+ZIP, snap guides. OCR — more languages (new reviewed tessdata files). Audio — mic recording, Esc-to-reset option.
+10. All items ticked in `todo/gopass-1.md`; no commit or push done. Model source URLs, revisions, licences, bytes and SHA-256 are in `manifests/models.json`; integration recipe and measurements in `reports/model-notes.md`.

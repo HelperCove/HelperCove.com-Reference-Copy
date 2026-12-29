@@ -1,0 +1,234 @@
+{
+  "slug": "protect-pdf",
+  "name": "Unlock / Protect PDF",
+  "version": "v2.0.0",
+  "csp_profile": "P2",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-28",
+      "report": "reports/review/protect-pdf-build.md"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-28",
+      "report": "reports/review/protect-pdf-lead.md"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-28",
+      "report": "reports/review/protect-pdf-security.md"
+    },
+    "qa": {
+      "model": "Codex (QA fallback; Antigravity quota)",
+      "date": "2026-12-28",
+      "report": "reports/review/protect-pdf-qa.md"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-28",
+      "report": "audit/protect-pdf/AUDIT.md",
+      "verdict": "PASS"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2026-12-28",
+      "report": "reports/review/batch-25-pr.md",
+      "verdict": "n/a"
+    }
+  },
+  "findings": {
+    "total": 6,
+    "fixed": 4,
+    "accepted": 2,
+    "fix_rounds": 2
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "PASS",
+  "sha256_dist": "ebb0b680cc24eb3195c040cedcd9467de70724a33cc7525c3c62c6257aa0f476",
+  "final_signoff": "PASS",
+  "batch": "batch-25",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 2",
+    "3_lead_fix": "OK FIXED 4",
+    "4_gate": "OK",
+    "5_qa": "FAIL 3",
+    "6_fix": "OK FIXED 3",
+    "7_recheck": "CLEAN Q5-2 browser round 4; Security CLEAN round 2; QA Q5-1/Q5-3 CLEAN round 2",
+    "8_pr": "n/a (no PR review; PR #21 open, CI passed)",
+    "9_final": "PASS (pass 15)",
+    "10_close": "OK",
+    "6_qa_recheck_round_2": "CLEAN (Q5-1/Q5-3 only)",
+    "6_qa_recheck_round_3": "FAIL 1 Chromium launch spawn EPERM; Q5-2 remains Reopened",
+    "6_qa_recheck_round_4": "CLEAN Q5-2 real messageerror cleanup and fresh-worker downloadable retry"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:file-load] 1477-1522",
+      "change": "Added `state.loadSeq`; `handleFile` and `resetAll` bump it and a stale read result or error is dropped before any state change",
+      "verified_by": "Code read; `node --check` not run on the page",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-2 / L3-1",
+      "severity": "Med",
+      "where": "[SEC:engine-client] 1230-1241",
+      "change": "`worker.onerror` now rejects all pending jobs, clears `enginePromise`/`engineRef`, terminates the worker and revokes its URL",
+      "verified_by": "Code read; runtime crash path not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "build report tag table",
+      "change": "Tag table lines are 1 off from the file; builder report is not edited",
+      "verified_by": "Compared Grep anchor lines with the table",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "build report anchor table",
+      "change": "Table omits `[SEC:worker-init]` (571) and `[SEC:worker-job]` (588); both blocks were read in this step",
+      "verified_by": "Grep `\\[SEC:` lists 27 anchors",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:file-load] 1495-1525",
+      "change": "Confirmed selection generation discards delayed stale completion",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Chromium delayed double pick",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "6",
+      "step": 5,
+      "finding_id": "S2-2 / L3-1",
+      "severity": "Med",
+      "where": "[SEC:engine-client] 1230-1241",
+      "change": "Error cleanup works, but messageerror still leaves active job pending; Q5-2",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Chromium error/retry and messageerror injection",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "build report tag table",
+      "change": "Accepted immutable builder report with documented shifted lines",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Prior report discrepancy documented; no runtime impact",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "build report anchor table",
+      "change": "Accepted omitted worker anchors because review scope explicitly included both",
+      "verified_by": "Codex (QA fallback; Antigravity quota): worker-init 571 and worker-job 588 confirmed",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "16",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "body+142",
+      "change": "PDF hue confirmed in light and dark themes (#a8201a / #ff9a92)",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Chromium 161 body class and computed --hue",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "17",
+      "step": 6,
+      "finding_id": "S2-2 / L3-1 / Q5-2",
+      "severity": "Med",
+      "where": "[SEC:engine-client] 1256-1258",
+      "change": "Real dispatched messageerror leaves active job pending; onmessageerror property unsupported in Chromium 161; direct handler cleanup/retry passes",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Chromium active encrypt messageerror dispatch and isolated native Worker event control",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "18",
+      "step": 6,
+      "finding_id": "Q5-3",
+      "severity": "Med",
+      "where": "[SEC:engine-client] 1182-1189; inspectionState/mapError",
+      "change": "Missing and throwing Worker show explicit unsupported-engine guidance for valid 2-page PDF",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Chromium missing/throwing Worker browser checks",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "20",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "body+142",
+      "change": "Chromium confirms hue-pdf and computed --hue #a8201a light / #ff9a92 dark; theme button switches",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Chromium 161 theme toggle",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "21",
+      "step": 6,
+      "finding_id": "Q5-3",
+      "severity": "Med",
+      "where": "[SEC:engine-client]; inspectionState/mapError",
+      "change": "Valid 2-page PDF recognized normally; missing and throwing Worker show explicit unavailable/current browser guidance and keep reset enabled",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Chromium 161 normal, missing Worker and constructor-throw checks",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "22",
+      "step": 6,
+      "finding_id": "Q5-2 / S2-2 / L3-1",
+      "severity": "Med",
+      "where": "[SEC:engine-client] 1258",
+      "change": "Browser recheck blocked by Chromium launch spawn EPERM; messageerror cleanup and retry remain unverified",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Playwright launch attempted once; environment failure before navigation",
+      "round": 3,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "23",
+      "step": 6,
+      "finding_id": "Q5-2 / S2-2 / L3-1",
+      "severity": "Med",
+      "where": "[SEC:engine-client] 1258",
+      "change": "Actual messageerror rejects pending encrypt; reset enabled, worker terminated, URL revoked; fresh-worker retry downloads encrypted PDF",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Chromium 161.0.8219.4 file:// actual native Worker MessageEvent and 1199-byte encrypted PDF download",
+      "round": 4,
+      "status": "Fixed"
+    }
+  ]
+}

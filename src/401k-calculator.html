@@ -1,0 +1,1379 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        401(k) Calculator
+Tool Slug:        401k-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   IRS 401(k) match and vesting rules; IRS Notice 2025-67 (2026 limits); yearly compounding at end of year
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Freebuff)  2026-12-26  reports/review/401k-calculator-build.md
+  Lead:      pending  2026-12-26  pending  findings 0 / fixed 0 / accepted 0
+  Security:  pending  2026-12-26  pending  rounds 0
+  QA:        pending  2026-12-26  pending  Big5 pending  Fallback n/a
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>401(k) Calculator - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .controls h2{font-size:1.1rem;margin:0 0 .6rem}
+    .results{min-width:0}
+    .tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+    .tile{border:var(--bw) solid var(--line);border-radius:var(--r);padding:10px 12px;background:var(--bg)}
+    .tile-label{display:block;font-size:.88rem;font-weight:700}
+    .tile-unit{font-weight:400;color:var(--muted)}
+    .tile-value{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+    .tile.is-warn{border-color:var(--warn)}
+    .tile.is-warn .tile-value{color:var(--warn)}
+    .tile.is-good .tile-value{color:var(--ok)}
+    .tile-note{margin:.5rem 0 0;color:var(--muted);font-size:.9rem}
+    .actions{margin-top:12px}
+    .verdict{margin:14px 0 .5rem;font-weight:800}
+    .verdict.warn{color:var(--warn)}
+    .verdict.good{color:var(--ok)}
+    .advice-item{margin:.35rem 0;padding-left:.75rem;border-left:4px solid var(--line)}
+    .advice-item.warn{border-left-color:var(--warn)}
+    .advice-item.good{border-left-color:var(--ok)}
+    .block{border:var(--bw) solid var(--line);border-radius:var(--r);padding:12px 14px;margin-top:14px}
+    .block-title{margin:0 0 .4rem;font-size:1.05rem}
+    .breakdown{list-style:none;margin:0;padding:0}
+    .b-item{padding:.4rem 0;border-bottom:1px solid var(--line)}
+    .b-item:last-child{border-bottom:0}
+    .b-line{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem .75rem;align-items:baseline}
+    .b-label{font-weight:600}
+    .b-value{font-weight:800;font-variant-numeric:tabular-nums}
+    .b-value-big{font-size:1.35rem}
+    .b-sub{margin:.15rem 0 0;color:var(--muted);font-size:.9rem}
+    .b-item.is-warn .b-value{color:var(--warn)}
+    .b-item.is-good .b-value{color:var(--ok)}
+    .meter{height:14px;border:var(--bw) solid var(--line);border-radius:999px;margin:.5rem 0;overflow:hidden;background:var(--bg)}
+    .meter>span{display:block;height:100%;width:0;background:var(--hue)}
+    .projection{margin-top:14px;border:var(--bw) solid var(--line);border-radius:var(--r)}
+    .table-scroll{overflow-x:auto;padding:0 .9rem .9rem}
+    .table-scroll table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+    .table-scroll th,.table-scroll td{text-align:right;padding:.4rem .5rem;border-bottom:1px solid var(--line);white-space:nowrap}
+    .table-scroll th:first-child,.table-scroll td:first-child{text-align:left}
+    .field .error{margin:.25rem 0 0;color:var(--err);font-weight:700;font-size:.9rem}
+    .field.has-error input,.field.has-error select{border-color:var(--err)}
+    .fineprint{margin-top:16px;color:var(--muted);font-size:.88rem}
+    .copy-status{margin:.4rem 0 0;min-height:1.3em;font-weight:700}
+    .copy-status.ok{color:var(--ok)}
+    .copy-status.error{color:var(--err)}
+    .formula{white-space:pre-line;border-left:4px solid var(--line);padding-left:.75rem;font-variant-numeric:tabular-nums}
+    .limit-box{border:var(--bw) solid var(--line);border-radius:var(--r);padding:10px 14px;margin:10px 0}
+    .limit-box p{margin:0}
+    .prose h2{margin-top:1.6em}
+    @media(max-width:560px){.fields{grid-template-columns:minmax(0,1fr)}}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-money">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#money" data-category>Money</a></p>
+      <h1>401(k) Calculator</h1>
+      <p>See the employer match you capture or miss, how vesting works, and how your balance can grow.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage two" aria-label="Tool workspace">
+        <div class="controls" role="group" aria-labelledby="details-heading">
+          <h2 id="details-heading">Your 401(k) details</h2>
+          <div class="fields">
+            <div class="field" id="field-salary">
+              <label for="salary">Annual salary ($)</label>
+              <input id="salary" name="salary" type="text" inputmode="decimal" autocomplete="off" value="65000" aria-describedby="error-salary">
+              <p class="error" id="error-salary" role="alert" hidden></p>
+            </div>
+            <div class="field" id="field-contribution">
+              <label for="contribution-pct">Your contribution (%)</label>
+              <input id="contribution-pct" name="contribution-pct" type="text" inputmode="decimal" autocomplete="off" value="3" aria-describedby="error-contribution">
+              <p class="error" id="error-contribution" role="alert" hidden></p>
+            </div>
+            <div class="field" id="field-rate">
+              <label for="match-rate">Employer match rate (%)</label>
+              <input id="match-rate" name="match-rate" type="text" inputmode="decimal" autocomplete="off" value="100" aria-describedby="error-rate">
+              <p class="error" id="error-rate" role="alert" hidden></p>
+            </div>
+            <div class="field" id="field-cap">
+              <label for="match-cap">Match cap (% of salary)</label>
+              <input id="match-cap" name="match-cap" type="text" inputmode="decimal" autocomplete="off" value="4" aria-describedby="error-cap">
+              <p class="error" id="error-cap" role="alert" hidden></p>
+            </div>
+            <div class="field full" id="field-schedule">
+              <label for="vesting-schedule">Vesting schedule</label>
+              <select id="vesting-schedule" name="vesting-schedule" aria-describedby="error-schedule">
+                <option value="immediate">Immediate vesting</option>
+                <option value="cliff2">2-year cliff</option>
+                <option value="cliff3">3-year cliff</option>
+                <option value="graded4">4-year graded</option>
+                <option value="graded5">5-year graded</option>
+                <option value="graded6" selected>6-year graded</option>
+                <option value="custom">Custom vested percent</option>
+              </select>
+              <p class="error" id="error-schedule" role="alert" hidden></p>
+            </div>
+            <div class="field full" id="field-years">
+              <label for="years-service">Years of service</label>
+              <input id="years-service" name="years-service" type="text" inputmode="decimal" autocomplete="off" value="2" aria-describedby="error-years">
+              <p class="error" id="error-years" role="alert" hidden></p>
+            </div>
+            <div class="field full" id="field-custom" hidden>
+              <label for="custom-vesting">Vested percent (%)</label>
+              <input id="custom-vesting" name="custom-vesting" type="text" inputmode="decimal" autocomplete="off" value="20" aria-describedby="error-custom" disabled>
+              <p class="error" id="error-custom" role="alert" hidden></p>
+            </div>
+            <div class="field" id="field-return">
+              <label for="annual-return">Expected annual return (%)</label>
+              <input id="annual-return" name="annual-return" type="text" inputmode="decimal" autocomplete="off" value="7" aria-describedby="error-return">
+              <p class="error" id="error-return" role="alert" hidden></p>
+            </div>
+            <div class="field" id="field-horizon">
+              <label for="horizon-years">Investment horizon (years)</label>
+              <input id="horizon-years" name="horizon-years" type="text" inputmode="numeric" autocomplete="off" value="20" aria-describedby="error-horizon">
+              <p class="error" id="error-horizon" role="alert" hidden></p>
+            </div>
+          </div>
+        </div>
+        <div class="results" id="results-top">
+          <h2 class="sr">Key results</h2>
+          <div class="tiles">
+            <div class="tile" id="tile-captured">
+              <span class="tile-label">Match captured <span class="tile-unit">/ yr</span></span>
+              <strong class="tile-value" id="metric-captured">&mdash;</strong>
+            </div>
+            <div class="tile" id="tile-missed">
+              <span class="tile-label">Match missed <span class="tile-unit">/ yr</span></span>
+              <strong class="tile-value" id="metric-missed">&mdash;</strong>
+            </div>
+            <div class="tile">
+              <span class="tile-label">Balance in <span id="metric-years-label">20 yrs</span></span>
+              <strong class="tile-value" id="metric-projected">&mdash;</strong>
+            </div>
+          </div>
+          <p class="tile-note" id="metric-note"></p>
+          <p class="sr" id="sr-summary" aria-live="polite"></p>
+
+          <div class="actions" id="actions-wrap">
+            <button type="button" class="btn-main" id="copy-btn">Copy summary</button>
+            <button type="button" id="download-btn">Download .txt</button>
+            <button type="button" id="reset-btn">Reset</button>
+          </div>
+          <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+
+          <p class="verdict" id="verdict">Enter your details to see results.</p>
+          <div class="advice" id="advice"></div>
+
+          <div class="block">
+            <h3 class="block-title">This year</h3>
+            <ul class="breakdown">
+              <li class="b-item">
+                <div class="b-line"><span class="b-label">Your contribution</span><strong class="b-value" id="out-contrib">&mdash;</strong></div>
+                <p class="b-sub" id="sub-contrib"></p>
+              </li>
+              <li class="b-item">
+                <div class="b-line"><span class="b-label">Employer match</span><strong class="b-value" id="out-match">&mdash;</strong></div>
+                <p class="b-sub" id="sub-match"></p>
+              </li>
+              <li class="b-item">
+                <div class="b-line"><span class="b-label">Total added to your account</span><strong class="b-value" id="out-total">&mdash;</strong></div>
+                <p class="b-sub" id="sub-total"></p>
+              </li>
+              <li class="b-item">
+                <div class="b-line"><span class="b-label">Maximum match possible</span><strong class="b-value" id="out-max">&mdash;</strong></div>
+                <p class="b-sub" id="sub-max"></p>
+              </li>
+              <li class="b-item" id="row-unclaimed">
+                <div class="b-line"><span class="b-label">Unclaimed match</span><strong class="b-value" id="out-unclaimed">&mdash;</strong></div>
+                <p class="b-sub" id="sub-unclaimed"></p>
+              </li>
+            </ul>
+          </div>
+
+          <div class="block" id="vest-box">
+            <h3 class="block-title">Vesting</h3>
+            <div class="b-line"><span class="b-label" id="vest-label">Vesting</span><strong class="b-value" id="out-vesting-pct">&mdash;</strong></div>
+            <div class="meter" id="vest-meter" role="progressbar" aria-label="Vested percent of employer match" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="vest-fill"></span></div>
+            <p class="b-sub" id="vest-rule"></p>
+            <p class="b-sub">Vested match this year: <strong id="out-vested">&mdash;</strong> &middot; Not vested yet: <strong id="out-unvested">&mdash;</strong></p>
+          </div>
+
+          <div class="block">
+            <h3 class="block-title">Projected balance</h3>
+            <div class="b-line"><span class="b-label">In <span id="out-proj-years">20</span> years at <span id="out-proj-rate">7</span>% a year</span><strong class="b-value b-value-big" id="out-projected">&mdash;</strong></div>
+            <p class="b-sub" id="sub-projected"></p>
+            <p class="b-sub">Investment growth: <strong id="out-growth">&mdash;</strong></p>
+          </div>
+
+          <details class="projection" id="projection-details">
+            <summary>Year-by-year projection (<span id="proj-count">20</span> years)</summary>
+            <div class="table-scroll">
+              <table>
+                <caption class="sr">Year-by-year 401(k) balance projection</caption>
+                <thead>
+                  <tr><th scope="col">Year</th><th scope="col">You put in</th><th scope="col">Employer match</th><th scope="col">Growth</th><th scope="col">Balance</th></tr>
+                </thead>
+                <tbody id="projection-body"></tbody>
+              </table>
+            </div>
+          </details>
+
+          <p class="fineprint">Educational estimate only, not financial, tax, or investment advice. All math runs in your browser; your numbers are never uploaded. Match formulas, vesting schedules, and IRS limits vary and can change.</p>
+        </div>
+      </section>
+
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 &mdash; check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="401k-calculator.html" download="helpercove-401k-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/401k-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+
+      <div class="prose">
+        <section>
+          <h2>How this 401(k) match calculator works</h2>
+          <p>The calculator compares what your plan offers with what you actually contribute. First it finds the most match your employer will pay: your salary times the match cap times the match rate. Next it checks how much of your own contribution counts toward that match. If you put in less than the cap, you capture only part of the free money. The difference is your unclaimed match.</p>
+          <p class="formula">Max match = salary &times; match cap % &times; match rate %
+Your match = min(your contribution, salary &times; match cap %) &times; match rate %
+Unclaimed match = max match &minus; your match</p>
+          <p>Example: you earn $65,000 and contribute 3%. Your plan matches 100% up to 4% of salary. You put in $1,950 and receive $1,950. The plan would pay up to $2,600, so you leave $650 unclaimed. Raising your contribution to 4% adds $650 a year and captures the full match.</p>
+        </section>
+
+        <section>
+          <h2>How vesting changes what you keep</h2>
+          <p>Vesting is the share of employer match you own if you leave your job. Your own contributions are always 100% yours. Employer match follows your plan's schedule. A cliff schedule stays at 0% until you reach the cliff year, then jumps to 100%. A graded schedule adds a set percent at each completed year of service. The calculator shows your vesting percent after your years of service, the part of this year's match that is vested, and the part that is still at risk. Leaving before full vesting can mean losing the unvested employer money, so check your plan's schedule before a job change.</p>
+        </section>
+
+        <section>
+          <h2>What the projection assumes</h2>
+          <p>The projected balance compounds your yearly contribution plus the employer match once a year at your expected return, with contributions added at the end of each year. It assumes your salary, contribution rate, and match formula never change, and that you stay long enough for your match to be fully vested. It does not include pay raises, fees, fund expenses, taxes, or early-withdrawal penalties. Real returns vary and can be negative, so treat the number as an illustration, not a promise.</p>
+        </section>
+
+        <section>
+          <h2>2026 IRS 401(k) limits to know</h2>
+          <div class="limit-box">
+            <p>For 2026 the IRS elective deferral limit is $24,500, with a catch-up of $8,000 for savers age 50 or older and $11,250 for savers who turn 60, 61, 62, or 63 during the year. Source: IRS Notice 2025-67, released November 13, 2025. These limits change with inflation each year.</p>
+          </div>
+          <p>The calculator shows an informational note when your employee contribution is above the base limit, but it does not cap your contribution or apply catch-up amounts. Confirm the current limits and your plan's rules before you decide.</p>
+        </section>
+
+        <section>
+          <h2>Ways to get more from your match</h2>
+          <ol>
+            <li>Contribute at least the match cap. Even a 1% raise in your contribution can capture matching dollars that would otherwise be lost.</li>
+            <li>Check the match formula and cap each year, especially after a raise or a plan change. Some plans match per paycheck instead of per year.</li>
+            <li>Read the vesting schedule before you change jobs. If you are close to a vesting date, the difference can be thousands of dollars.</li>
+            <li>Use the calculator to compare a lower contribution today with a higher one later. The unclaimed match line shows the yearly cost of waiting.</li>
+          </ol>
+          <p>This tool is for education only. It is not financial, tax, or investment advice. Your plan document and a qualified professional are the right sources for decisions about your account.</p>
+        </section>
+
+        <section>
+          <h2>Frequently asked questions</h2>
+          <details>
+            <summary>How much do I need to contribute to get the full 401(k) match?</summary>
+            <p>You need to contribute at least the match cap in your plan, such as 4% or 6% of salary. For example, if your employer matches 50% up to 6% of salary and you earn $80,000, you need to contribute 6% ($4,800 a year) to get the full $2,400 match. Any contribution below 6% captures only part of it.</p>
+          </details>
+          <details>
+            <summary>What is unclaimed match money?</summary>
+            <p>Unclaimed match is the free employer money you do not receive because your own contribution is below the match cap. The calculator shows it as the maximum match possible minus the match you actually capture this year.</p>
+          </details>
+          <details>
+            <summary>How does 401(k) vesting work?</summary>
+            <p>Vesting decides how much of the employer's money you own if you leave the job. Your own contributions are always 100% yours. Employer match follows the plan's vesting schedule. Under a 3-year cliff, you keep 0% before 3 years and 100% at 3 years. Under a 6-year graded schedule, you keep 0% for the first 2 years, then 20% more each year until 100% at 6 years.</p>
+          </details>
+          <details>
+            <summary>Is employer match still free money if I leave my job?</summary>
+            <p>Only the vested part. If you leave before you are fully vested, your plan can take back the unvested employer match. The projected balance in this calculator assumes you stay long enough for your match to be fully vested.</p>
+          </details>
+          <details>
+            <summary>How is the projected balance calculated?</summary>
+            <p>The calculator adds your annual contribution and the employer match, then compounds the total once a year at your expected return. Contributions go in at the end of each year, and the estimate assumes your salary, contribution rate, and match formula stay the same. It does not subtract fees, taxes, or penalties.</p>
+          </details>
+          <details>
+            <summary>Does this calculator apply IRS contribution limits or my plan's rules?</summary>
+            <p>No. The estimate uses the match formula and percentages you enter. It flags when your employee contribution is above the 2026 IRS elective deferral limit of $24,500, but it does not cap your contribution, apply catch-up amounts, or check plan-specific rules such as true-up contributions or compensation limits. Read your plan document and confirm current IRS limits before you make decisions.</p>
+          </details>
+          <details>
+            <summary>Is this tool free, and is anything uploaded?</summary>
+            <p>Yes. It is free to use with no monthly fee. Everything runs in your browser with no upload: your files and inputs stay on your device.</p>
+          </details>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/401k-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    /* Dated source block: 2026 IRS limits, used only for the informational note.
+       Source: IRS Notice 2025-67 and IRS news release "401(k) limit increases to $24,500 for 2026,
+       IRA limit increases to $7,500" (released November 13, 2025). Update this block each year. */
+    const IRS_LIMITS_2026 = Object.freeze({
+      year: 2026,
+      deferral: 24500,
+      catchUp50: 8000,
+      catchUp60to63: 11250,
+      source: "IRS Notice 2025-67 (released November 13, 2025)"
+    });
+    /* Vesting schedules: cliff schedules pay 100% at the cliff year; graded schedules pay a percent
+       at each completed year of service (IRS safe-harbor 6-year graded: 0% for two years, then 20% a year). */
+    const VESTING_SCHEDULES = Object.freeze({
+      immediate: { label: "Immediate vesting", shortLabel: "Immediate vesting", type: "immediate", rule: "You are 100% vested from day one." },
+      cliff2: { label: "2-year cliff", shortLabel: "2-year cliff", type: "cliff", cliff: 2, rule: "0% vested until you complete 2 years of service, then 100%." },
+      cliff3: { label: "3-year cliff", shortLabel: "3-year cliff", type: "cliff", cliff: 3, rule: "0% vested until you complete 3 years of service, then 100%." },
+      graded4: { label: "4-year graded", shortLabel: "4-year graded", type: "graded", rates: [[0, 0], [1, 25], [2, 50], [3, 75], [4, 100]], rule: "0% in your first year, then 25% more at each completed year of service until 100% at 4 years." },
+      graded5: { label: "5-year graded", shortLabel: "5-year graded", type: "graded", rates: [[0, 0], [1, 20], [2, 40], [3, 60], [4, 80], [5, 100]], rule: "0% in your first year, then 20% more at each completed year of service until 100% at 5 years." },
+      graded6: { label: "6-year graded", shortLabel: "6-year graded", type: "graded", rates: [[0, 0], [2, 20], [3, 40], [4, 60], [5, 80], [6, 100]], rule: "0% for the first 2 years of service, then 20% more at each completed year until 100% at 6 years." },
+      custom: { label: "Custom vested percent", shortLabel: "Custom vesting", type: "custom", rule: "Uses the vested percent you enter." }
+    });
+    const DEFAULTS = Object.freeze({
+      salary: "65000", contributionPct: "3", matchRate: "100", matchCap: "4",
+      vestingSchedule: "graded6", yearsService: "2", customVesting: "20",
+      annualReturn: "7", horizonYears: "20"
+    });
+    // [LIMIT] Hard input caps (units: dollars, percent, years, characters). Values above a cap show an inline error.
+    const LIMITS = Object.freeze({
+      salaryMax: 10000000, pctMax: 100, matchRateMax: 200, yearsServiceMax: 60,
+      returnMax: 30, horizonMin: 1, horizonMax: 60, maxNumberChars: 32
+    });
+    // [LIMIT] Amounts below half a cent count as zero (avoids floating-point noise in "has match" checks).
+    const POSITIVE = 0.005;
+    // [DECISION] Download name is fixed text so a saved file never takes a name from user input.
+    const DOWNLOAD_NAME = "helpercove-401k-calculator-summary.txt";
+
+    // [SEC:messages] One object holds all user-facing text, so reviewers see every message together.
+    const MSG = Object.freeze({
+      invalidNumber: "Enter a number, such as 65000.",
+      salary: { empty: "Enter your annual salary.", low: "Salary cannot be negative.", high: "Enter a salary of $10,000,000 or less." },
+      contribution: { empty: "Enter your contribution percent.", low: "Contribution cannot be negative.", high: "Contribution cannot be more than 100% of salary." },
+      matchRate: { empty: "Enter the employer match rate.", low: "Match rate cannot be negative.", high: "Match rate cannot be more than 200%." },
+      matchCap: { empty: "Enter the match cap as a percent of salary.", low: "Match cap cannot be negative.", high: "Match cap cannot be more than 100% of salary." },
+      schedule: "Choose a vesting schedule from the list.",
+      custom: { empty: "Enter your vested percent.", low: "Vesting percent cannot be negative.", high: "Vesting percent cannot be more than 100%." },
+      years: { empty: "Enter your years of service (use 0 for less than a year).", low: "Years of service cannot be negative.", high: "Enter 60 years of service or less." },
+      annualReturn: { empty: "Enter an expected annual return.", low: "Use an expected annual return from 0% to 30%.", high: "Use an expected annual return from 0% to 30%." },
+      horizon: { empty: "Enter an investment horizon in years.", low: "Use whole years from 1 to 60.", high: "Use whole years from 1 to 60.", notInteger: "Use whole years from 1 to 60." },
+      verdict: {
+        prompt: "Enter your details to see results.",
+        fixFields: "Fix the highlighted fields to see your results.",
+        zeroSalary: "Your salary is $0, so contributions and match are $0.",
+        noMatch: "This match formula gives no employer match.",
+        missed: function (amount) { return "You are leaving " + amount + " a year in employer match on the table."; },
+        full: "You capture the full employer match this year."
+      },
+      advice: {
+        zeroSalary: "Your salary is $0, so your contribution and employer match are $0. Enter a salary to see estimates.",
+        noMatch: "This match formula gives no employer match. Check your plan document: some plans match only after a year of service or a set number of hours.",
+        missed: function (capturePct, fromPct, capPct, extraAnnual, extraMonthly, maxMatch) {
+          return "You capture " + capturePct + "% of the available match. Raise your contribution from " + fromPct + "% to " + capPct +
+            "% (" + extraAnnual + " more a year, or " + extraMonthly + " a month) to capture the full " + maxMatch + " match.";
+        },
+        full: function (matched) { return "You capture the full employer match: " + matched + " this year."; },
+        unvested: function (vestingPct, vested, unvested) {
+          return "Only " + vestingPct + "% of this year's match (" + vested + ") is vested now. The other " + unvested +
+            " could be forfeited if you leave before it vests.";
+        },
+        deferral: function (employeeAnnual, year, limit) {
+          return "Your employee contribution of " + employeeAnnual + " is above the " + year + " IRS elective deferral limit of " + limit +
+            ". Most plans stop deferrals at the limit. This estimate does not apply that cap.";
+        }
+      },
+      sub: {
+        contrib: function (pct, salary, monthly) { return pct + "% of " + salary + " salary (" + monthly + " a month)"; },
+        match: function (ratePct, capPct) { return "Employer adds " + ratePct + "% of what you contribute, on the first " + capPct + "% of salary"; },
+        total: "Your contribution plus the employer match",
+        maxCan: function (capPct) { return "If you contribute at least " + capPct + "% of salary"; },
+        maxNone: "No employer match under this formula",
+        unclaimedRaise: function (capPct) { return "Raise your contribution to " + capPct + "% to claim it"; },
+        unclaimedFull: "You claim the full match available",
+        unclaimedNone: "No match to claim under this formula",
+        projected: function (employee, employer, growth) { return "Your contributions " + employee + " + employer match " + employer + " + growth " + growth + ". Assumes you stay until fully vested."; },
+        note: function (rate, vestingPct) { return "At " + rate + "% a year \u00b7 " + vestingPct + "% vested today"; }
+      },
+      vest: {
+        custom: "Vesting (custom)",
+        years: function (y) { return "Vesting at " + y + (y === 1 ? " yr" : " yrs") + " of service"; }
+      },
+      status: {
+        copied: "Summary copied to your clipboard.",
+        copyBlocked: "Copy was blocked by this browser. Select the numbers in the results and copy them.",
+        downloaded: "Summary downloaded as " + DOWNLOAD_NAME,
+        downloadBlocked: "Download was blocked by this browser. Copy the summary instead.",
+        noResults: "No results yet. Fix the highlighted fields."
+      },
+      summary: {
+        title: "401(k) employer match summary",
+        salary: function (v) { return "Annual salary: " + v; },
+        contribution: function (pct, amount) { return "Your contribution: " + pct + "% (" + amount + " a year)"; },
+        formula: function (rate, cap) { return "Employer match formula: " + rate + "% of your contribution, up to " + cap + "% of salary"; },
+        captured: function (match, max) { return "Match captured this year: " + match + " of " + max + " possible"; },
+        unclaimed: function (v) { return "Unclaimed match this year: " + v; },
+        vesting: function (label, pct) { return "Vesting: " + label + " - " + pct + "% vested"; },
+        vestedMatch: function (v) { return "Vested match this year: " + v; },
+        projected: function (years, rate, balance) { return "Projected balance in " + years + " years at " + rate + "%: " + balance; },
+        yourTotal: function (v) { return "  Your contributions: " + v; },
+        employerTotal: function (v) { return "  Employer match: " + v; },
+        growth: function (v) { return "  Investment growth: " + v; },
+        footer: "Estimate only. Plan rules, IRS limits, fees, and taxes are not included."
+      }
+    });
+
+    // [SEC:parse-number]
+    /**
+     * Parse one user number from a text field or number value.
+     * @param {string|number} raw - text the user typed; allows $, commas, spaces and a trailing %.
+     * @returns {{ok:boolean,value?:number,empty?:boolean,invalid?:boolean}} ok with a finite value, or a reason flag (never throws, never NaN).
+     * EDGE: null/undefined/blank text (empty), over 32 characters, exponent form, hex, unicode letters, Infinity and NaN are rejected.
+     * WHY: one strict pattern stops eval-like input and keeps validation messages exact; Number() gives a finite result here.
+     */
+    // [SECURITY] raw user text is clipped to LIMITS.maxNumberChars before any regex test.
+    function parseNumeric(raw) {
+      if (typeof raw === "number") {
+        if (!isFinite(raw)) return { ok: false, empty: false, invalid: true };
+        return { ok: true, value: raw };
+      }
+      const text = raw == null ? "" : String(raw);
+      if (text.length > LIMITS.maxNumberChars) return { ok: false, empty: false, invalid: true };
+      let s = text.trim();
+      if (s === "") return { ok: false, empty: true, invalid: false };
+      s = s.replace(/[$,%\s]/g, "");
+      if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return { ok: false, empty: false, invalid: true };
+      const n = Number(s);
+      if (!isFinite(n)) return { ok: false, empty: false, invalid: true };
+      return { ok: true, value: n };
+    }
+
+    // [SEC:format]
+    /**
+     * Format a percentage for display.
+     * @param {number} value - percent value, e.g. 7.125.
+     * @returns {string} up to 2 decimals, trailing zeros removed; non-finite input gives "0".
+     * EDGE: 7 displays as "7", -0 as "0", 7.126 rounds to "7.13".
+     * WHY: percentages read naturally without ".00" noise.
+     */
+    function formatPct(value) {
+      const v = Number(value);
+      if (!isFinite(v)) return "0";
+      let r = Math.round((v + Number.EPSILON) * 100) / 100;
+      if (Object.is(r, -0)) r = 0;
+      return String(r);
+    }
+    /**
+     * Format US dollars with thousands separators.
+     * @param {number} value - dollar amount.
+     * @param {number} [decimals=0] - fraction digits, 0 to 2.
+     * @returns {string} like "$1,950" or "-$12.50"; non-finite input gives "$0".
+     * EDGE: negative values keep the minus before $; half-up rounding; -0 shows "$0".
+     * WHY: matches the live page's money display and avoids toLocaleString differences across browsers.
+     */
+    function formatMoney(value, decimals) {
+      const d = decimals || 0;
+      let v = Number(value);
+      if (!isFinite(v)) v = 0;
+      const f = Math.pow(10, d);
+      v = Math.round((v + (v >= 0 ? Number.EPSILON : -Number.EPSILON)) * f) / f;
+      if (Object.is(v, -0)) v = 0;
+      const neg = v < 0;
+      const parts = Math.abs(v).toFixed(d).split(".");
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      return (neg ? "-$" : "$") + parts[0] + (parts[1] ? "." + parts[1] : "");
+    }
+
+    // [SEC:vesting]
+    /**
+     * Vesting percent for a schedule at some years of service.
+     * @param {string} scheduleKey - key in VESTING_SCHEDULES.
+     * @param {number|null} years - years of service; ignored for custom schedules.
+     * @param {number|null} customPct - user's vested percent for the custom schedule.
+     * @returns {number} 0 to 100.
+     * EDGE: unknown key gives 0; graded schedules use completed whole years; custom is clamped to 0..100.
+     * WHY: cliff and graded rules follow the plan types in the live tool and IRS safe-harbor examples.
+     */
+    function getVestingPct(scheduleKey, years, customPct) {
+      const s = VESTING_SCHEDULES[scheduleKey];
+      if (!s) return 0;
+      if (s.type === "immediate") return 100;
+      if (s.type === "cliff") return (Number(years) || 0) >= s.cliff - 1e-9 ? 100 : 0;
+      if (s.type === "graded") {
+        const completed = Math.floor((Number(years) || 0) + 1e-9);
+        let pct = 0;
+        for (let i = 0; i < s.rates.length; i += 1) {
+          if (completed >= s.rates[i][0]) pct = s.rates[i][1];
+        }
+        return pct;
+      }
+      if (s.type === "custom") {
+        const c = Number(customPct);
+        if (!isFinite(c)) return 0;
+        return Math.min(100, Math.max(0, c));
+      }
+      return 0;
+    }
+
+    // [SEC:compute-match]
+    /**
+     * One year of 401(k) match math from validated inputs.
+     * @param {object} v - values with salary, contributionPct, matchRate, matchCap, vestingSchedule, yearsService, customVesting, annualReturn, horizonYears.
+     * @returns {object} annual employee and employer amounts, unclaimed match, vesting split, and limit flags.
+     * EDGE: salary 0 gives $0 match; match rate or cap 0 gives no match; captureRatePct is null when no match is possible.
+     * WHY: max match = salary x cap% x rate%; actual match = min(contribution, salary x cap%) x rate% (plan formula in brief).
+     */
+    function computeMatch(v) {
+      const scheduleKey = v.vestingSchedule;
+      const serviceYears = scheduleKey === "custom" ? null : v.yearsService;
+      const customPct = scheduleKey === "custom" ? v.customVesting : null;
+      const employeeAnnual = v.salary * (v.contributionPct / 100);
+      const matchCapDollars = v.salary * (v.matchCap / 100);
+      const maxPossibleMatch = matchCapDollars * (v.matchRate / 100);
+      const matchableEmployee = Math.min(employeeAnnual, matchCapDollars);
+      const employerMatchAnnual = matchableEmployee * (v.matchRate / 100);
+      const unclaimedMatch = Math.max(0, maxPossibleMatch - employerMatchAnnual);
+      const vestingPct = getVestingPct(scheduleKey, serviceYears, customPct);
+      const vestedMatchAnnual = employerMatchAnnual * (vestingPct / 100);
+      const gapPct = maxPossibleMatch > 0 ? Math.max(0, v.matchCap - v.contributionPct) : 0;
+      const extraContributionAnnual = v.salary * (gapPct / 100);
+      return {
+        employeeAnnual: employeeAnnual,
+        matchCapDollars: matchCapDollars,
+        maxPossibleMatch: maxPossibleMatch,
+        employerMatchAnnual: employerMatchAnnual,
+        unclaimedMatch: unclaimedMatch,
+        vestingPct: vestingPct,
+        vestedMatchAnnual: vestedMatchAnnual,
+        unvestedMatchAnnual: employerMatchAnnual - vestedMatchAnnual,
+        totalAnnual: employeeAnnual + employerMatchAnnual,
+        fullMatchContributionPct: (v.matchRate > 0 && v.matchCap > 0) ? v.matchCap : 0,
+        captureRatePct: maxPossibleMatch > 0 ? (employerMatchAnnual / maxPossibleMatch) * 100 : null,
+        gapPct: gapPct,
+        extraContributionAnnual: extraContributionAnnual,
+        extraMatchAnnual: extraContributionAnnual * (v.matchRate / 100),
+        exceedsDeferralLimit: employeeAnnual > IRS_LIMITS_2026.deferral
+      };
+    }
+
+    // [SEC:compute-projection]
+    /**
+     * End-of-year annuity factor for yearly contributions.
+     * @param {number} years - whole years, 0 to 60.
+     * @param {number} rate - annual return as a decimal, e.g. 0.07.
+     * @returns {number} factor such that balance = yearly total x factor.
+     * EDGE: 0 years gives 0; 0 rate gives years (simple sum, no divide by zero).
+     * WHY: contributions land at the end of each year, so each grows for one year less.
+     */
+    function growthFactor(years, rate) {
+      if (years === 0) return 0;
+      if (rate === 0) return years;
+      return Math.expm1(years * Math.log1p(rate)) / rate;
+    }
+    /**
+     * Project the balance year by year from fixed yearly contributions.
+     * @param {number} employeeAnnual - employee contribution per year.
+     * @param {number} employerMatchAnnual - employer match per year.
+     * @param {number} annualReturnPct - expected yearly return in percent, 0 to 30.
+     * @param {number} horizonYears - whole years, 1 to 60.
+     * @returns {{projectedBalance:number,totalEmployee:number,totalEmployer:number,growth:number,projection:Array}} totals and one row per year.
+     * EDGE: 0% return gives growth 0; 60 years stays finite; huge salary stays finite under the input caps.
+     * WHY: matches the live model: add both yearly amounts, compound once a year at the expected return.
+     */
+    // [ASSUME] Salary, contribution rate and match formula stay the same; no fees, taxes or pay raises.
+    function computeProjection(employeeAnnual, employerMatchAnnual, annualReturnPct, horizonYears) {
+      const rate = annualReturnPct / 100;
+      const totalAnnual = employeeAnnual + employerMatchAnnual;
+      const projectedBalance = totalAnnual * growthFactor(horizonYears, rate);
+      const totalEmployee = employeeAnnual * horizonYears;
+      const totalEmployer = employerMatchAnnual * horizonYears;
+      const projection = [];
+      for (let y = 1; y <= horizonYears; y += 1) {
+        const balance = totalAnnual * growthFactor(y, rate);
+        const empTotal = employeeAnnual * y;
+        const erTotal = employerMatchAnnual * y;
+        projection.push({ year: y, employee: empTotal, employer: erTotal, growth: balance - empTotal - erTotal, balance: balance });
+      }
+      return { projectedBalance: projectedBalance, totalEmployee: totalEmployee, totalEmployer: totalEmployer, growth: projectedBalance - totalEmployee - totalEmployer, projection: projection };
+    }
+
+    // [SEC:compute]
+    /**
+     * Read one numeric field with its validation rules.
+     * @param {object} raw - raw user values by field key.
+     * @param {string} key - field key in raw.
+     * @param {object} rules - {min,max,empty,low,high,integer,notInteger}.
+     * @param {object} errors - error map that receives one message for a bad value.
+     * @returns {number|undefined} the parsed value when valid.
+     * EDGE: blank, non-numeric, below min, above max and non-integer values each set one clear error.
+     * WHY: every field uses the same order of checks, so messages and limits stay consistent.
+     */
+    function readNumber(raw, key, rules, errors) {
+      const p = parseNumeric(raw[key]);
+      if (!p.ok) {
+        errors[key] = p.empty ? rules.empty : (rules.invalid || MSG.invalidNumber);
+        return undefined;
+      }
+      const v = p.value;
+      if (v < rules.min) { errors[key] = rules.low; return undefined; }
+      if (v > rules.max) { errors[key] = rules.high; return undefined; }
+      if (rules.integer && Math.abs(v - Math.round(v)) > 1e-9) { errors[key] = rules.notInteger || rules.low; return undefined; }
+      return v;
+    }
+    /**
+     * Validate all raw inputs.
+     * @param {object} raw - raw text values from the form (salary, contributionPct, matchRate, matchCap, vestingSchedule, yearsService, customVesting, annualReturn, horizonYears).
+     * @returns {{errors:object,values:object,scheduleKey:string}} error messages by field and the clean numeric values.
+     * EDGE: the custom schedule skips years of service and requires the vested percent; other schedules skip the vested percent.
+     * WHY: one place holds the validation limits, so the HTML, math and messages cannot disagree.
+     */
+    function validateInputs(raw) {
+      const errors = {};
+      const values = {};
+      const v = raw || {};
+      const pairs = [
+        ["salary", { min: 0, max: LIMITS.salaryMax, empty: MSG.salary.empty, low: MSG.salary.low, high: MSG.salary.high }],
+        ["contributionPct", { min: 0, max: LIMITS.pctMax, empty: MSG.contribution.empty, low: MSG.contribution.low, high: MSG.contribution.high }],
+        ["matchRate", { min: 0, max: LIMITS.matchRateMax, empty: MSG.matchRate.empty, low: MSG.matchRate.low, high: MSG.matchRate.high }],
+        ["matchCap", { min: 0, max: LIMITS.pctMax, empty: MSG.matchCap.empty, low: MSG.matchCap.low, high: MSG.matchCap.high }]
+      ];
+      for (let i = 0; i < pairs.length; i += 1) {
+        const got = readNumber(v, pairs[i][0], pairs[i][1], errors);
+        if (got !== undefined) values[pairs[i][0]] = got;
+      }
+      let scheduleKey = typeof v.vestingSchedule === "string" ? v.vestingSchedule : "";
+      if (!Object.prototype.hasOwnProperty.call(VESTING_SCHEDULES, scheduleKey)) {
+        errors.vestingSchedule = MSG.schedule;
+        scheduleKey = "";
+      }
+      if (scheduleKey === "custom") {
+        const c = readNumber(v, "customVesting", { min: 0, max: LIMITS.pctMax, empty: MSG.custom.empty, low: MSG.custom.low, high: MSG.custom.high }, errors);
+        if (c !== undefined) values.customVesting = c;
+      } else if (scheduleKey) {
+        const y = readNumber(v, "yearsService", { min: 0, max: LIMITS.yearsServiceMax, empty: MSG.years.empty, low: MSG.years.low, high: MSG.years.high }, errors);
+        if (y !== undefined) values.yearsService = y;
+      }
+      const r = readNumber(v, "annualReturn", { min: 0, max: LIMITS.returnMax, empty: MSG.annualReturn.empty, low: MSG.annualReturn.low, high: MSG.annualReturn.high }, errors);
+      if (r !== undefined) values.annualReturn = r;
+      const h = readNumber(v, "horizonYears", { min: LIMITS.horizonMin, max: LIMITS.horizonMax, integer: true, empty: MSG.horizon.empty, low: MSG.horizon.low, high: MSG.horizon.high, notInteger: MSG.horizon.notInteger }, errors);
+      if (h !== undefined) values.horizonYears = h;
+      values.vestingSchedule = scheduleKey;
+      return { errors: errors, values: values, scheduleKey: scheduleKey };
+    }
+    /**
+     * Full calculation: validate, match math, vesting, projection.
+     * @param {object} raw - raw user values from the form.
+     * @returns {object} {valid:true, inputs, ...match, ...projection} or {valid:false, errors, scheduleKey}.
+     * EDGE: any invalid field returns valid false with the error map and no numeric results; valid zero salary returns zeros.
+     * WHY: one pure entry point is shared by the live update, copy and download, so the three always agree.
+     */
+    function compute(raw) {
+      const checked = validateInputs(raw);
+      if (Object.keys(checked.errors).length > 0) {
+        return { valid: false, errors: checked.errors, scheduleKey: checked.scheduleKey };
+      }
+      const v = checked.values;
+      const m = computeMatch(v);
+      const p = computeProjection(m.employeeAnnual, m.employerMatchAnnual, v.annualReturn, v.horizonYears);
+      const inputs = {
+        salary: v.salary, contributionPct: v.contributionPct, matchRate: v.matchRate, matchCap: v.matchCap,
+        vestingSchedule: v.vestingSchedule, yearsService: v.vestingSchedule === "custom" ? null : v.yearsService,
+        customVesting: v.vestingSchedule === "custom" ? v.customVesting : null,
+        annualReturn: v.annualReturn, horizonYears: v.horizonYears
+      };
+      return {
+        valid: true, errors: {}, scheduleKey: v.vestingSchedule, inputs: inputs,
+        employeeAnnual: m.employeeAnnual, matchCapDollars: m.matchCapDollars, maxPossibleMatch: m.maxPossibleMatch,
+        employerMatchAnnual: m.employerMatchAnnual, unclaimedMatch: m.unclaimedMatch, vestingPct: m.vestingPct,
+        vestedMatchAnnual: m.vestedMatchAnnual, unvestedMatchAnnual: m.unvestedMatchAnnual, totalAnnual: m.totalAnnual,
+        fullMatchContributionPct: m.fullMatchContributionPct, captureRatePct: m.captureRatePct, gapPct: m.gapPct,
+        extraContributionAnnual: m.extraContributionAnnual, extraMatchAnnual: m.extraMatchAnnual,
+        exceedsDeferralLimit: m.exceedsDeferralLimit, projectedBalance: p.projectedBalance, totalEmployee: p.totalEmployee,
+        totalEmployer: p.totalEmployer, growth: p.growth, projection: p.projection
+      };
+    }
+
+    // [SEC:advice]
+    /**
+     * Plain-language advice lines for the current result.
+     * @param {object} res - result from compute() with valid true.
+     * @returns {Array<{type:string,text:string}>} items with type info, warn or good.
+     * EDGE: invalid or missing result gives an empty list; zero salary stops after one info line.
+     * WHY: the same sentences appear on screen, so users read the key meaning without doing the math.
+     */
+    function buildAdvice(res) {
+      const items = [];
+      if (!res || !res.valid) return items;
+      const i = res.inputs;
+      if (i.salary === 0) {
+        items.push({ type: "info", text: MSG.advice.zeroSalary });
+        return items;
+      }
+      if (res.maxPossibleMatch <= POSITIVE) {
+        items.push({ type: "info", text: MSG.advice.noMatch });
+      } else if (res.unclaimedMatch > POSITIVE) {
+        items.push({
+          type: "warn",
+          text: MSG.advice.missed(formatPct(res.captureRatePct), formatPct(i.contributionPct), formatPct(i.matchCap),
+            formatMoney(res.extraContributionAnnual), formatMoney(res.extraContributionAnnual / 12, 2), formatMoney(res.maxPossibleMatch))
+        });
+      } else {
+        items.push({ type: "good", text: MSG.advice.full(formatMoney(res.employerMatchAnnual)) });
+      }
+      if (res.unvestedMatchAnnual > POSITIVE) {
+        items.push({ type: "info", text: MSG.advice.unvested(formatPct(res.vestingPct), formatMoney(res.vestedMatchAnnual), formatMoney(res.unvestedMatchAnnual)) });
+      }
+      if (res.exceedsDeferralLimit) {
+        items.push({ type: "info", text: MSG.advice.deferral(formatMoney(res.employeeAnnual), IRS_LIMITS_2026.year, formatMoney(IRS_LIMITS_2026.deferral)) });
+      }
+      return items;
+    }
+
+    // [SEC:summary]
+    /**
+     * Plain-text summary of the result for copy and download.
+     * @param {object} res - valid result from compute().
+     * @returns {string} multi-line text with the key inputs, match, vesting and balance numbers.
+     * EDGE: invalid or missing result gives ""; custom vesting shows "Custom vesting".
+     * WHY: one builder feeds both clipboard copy and the fixed-name .txt download.
+     */
+    function buildSummary(res) {
+      if (!res || !res.valid) return "";
+      const i = res.inputs;
+      const schedule = VESTING_SCHEDULES[i.vestingSchedule] || { shortLabel: "" };
+      return [
+        MSG.summary.title,
+        MSG.summary.salary(formatMoney(i.salary)),
+        MSG.summary.contribution(formatPct(i.contributionPct), formatMoney(res.employeeAnnual)),
+        MSG.summary.formula(formatPct(i.matchRate), formatPct(i.matchCap)),
+        MSG.summary.captured(formatMoney(res.employerMatchAnnual), formatMoney(res.maxPossibleMatch)),
+        MSG.summary.unclaimed(formatMoney(res.unclaimedMatch)),
+        MSG.summary.vesting(schedule.shortLabel, formatPct(res.vestingPct)),
+        MSG.summary.vestedMatch(formatMoney(res.vestedMatchAnnual)),
+        MSG.summary.projected(i.horizonYears, formatPct(i.annualReturn), formatMoney(res.projectedBalance)),
+        MSG.summary.yourTotal(formatMoney(res.totalEmployee)),
+        MSG.summary.employerTotal(formatMoney(res.totalEmployer)),
+        MSG.summary.growth(formatMoney(res.growth)),
+        MSG.summary.footer
+      ].join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:dom-refs]
+    /**
+     * Find one element by id.
+     * @param {string} id - element id in this page.
+     * @returns {HTMLElement|null} the element, or null when missing.
+     * EDGE: missing id returns null so callers can guard.
+     * WHY: one lookup helper keeps ids in one place and avoids querySelector strings.
+     */
+    function byId(id) { return document.getElementById(id); }
+
+    const inputs = {
+      salary: byId("salary"), contributionPct: byId("contribution-pct"), matchRate: byId("match-rate"),
+      matchCap: byId("match-cap"), vestingSchedule: byId("vesting-schedule"), yearsService: byId("years-service"),
+      customVesting: byId("custom-vesting"), annualReturn: byId("annual-return"), horizonYears: byId("horizon-years")
+    };
+    const fields = {
+      salary: { field: byId("field-salary"), error: byId("error-salary"), input: inputs.salary },
+      contributionPct: { field: byId("field-contribution"), error: byId("error-contribution"), input: inputs.contributionPct },
+      matchRate: { field: byId("field-rate"), error: byId("error-rate"), input: inputs.matchRate },
+      matchCap: { field: byId("field-cap"), error: byId("error-cap"), input: inputs.matchCap },
+      vestingSchedule: { field: byId("field-schedule"), error: byId("error-schedule"), input: inputs.vestingSchedule },
+      yearsService: { field: byId("field-years"), error: byId("error-years"), input: inputs.yearsService },
+      customVesting: { field: byId("field-custom"), error: byId("error-custom"), input: inputs.customVesting },
+      annualReturn: { field: byId("field-return"), error: byId("error-return"), input: inputs.annualReturn },
+      horizonYears: { field: byId("field-horizon"), error: byId("error-horizon"), input: inputs.horizonYears }
+    };
+    const textInputs = [
+      inputs.salary, inputs.contributionPct, inputs.matchRate, inputs.matchCap,
+      inputs.yearsService, inputs.customVesting, inputs.annualReturn, inputs.horizonYears
+    ];
+    const outputIds = [
+      "out-contrib", "sub-contrib", "out-match", "sub-match", "out-total", "sub-total", "out-max", "sub-max",
+      "out-unclaimed", "sub-unclaimed", "out-vesting-pct", "vest-rule", "out-vested", "out-unvested",
+      "out-projected", "out-proj-years", "out-proj-rate", "sub-projected", "out-growth"
+    ];
+    const outputs = {};
+    outputIds.forEach(function (id) { outputs[id] = byId(id); });
+    const metricCaptured = byId("metric-captured");
+    const metricMissed = byId("metric-missed");
+    const metricProjected = byId("metric-projected");
+    const metricYearsLabel = byId("metric-years-label");
+    const metricNote = byId("metric-note");
+    const tileCaptured = byId("tile-captured");
+    const tileMissed = byId("tile-missed");
+    const srSummary = byId("sr-summary");
+    const verdict = byId("verdict");
+    const adviceBox = byId("advice");
+    const rowUnclaimed = byId("row-unclaimed");
+    const vestLabel = byId("vest-label");
+    const vestMeter = byId("vest-meter");
+    const vestFill = byId("vest-fill");
+    const projectionBody = byId("projection-body");
+    const projCount = byId("proj-count");
+    const copyBtn = byId("copy-btn");
+    const downloadBtn = byId("download-btn");
+    const resetBtn = byId("reset-btn");
+    const copyStatus = byId("copy-status");
+    let lastVestingPct = 0;
+    let srTimer = null;
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      byId("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      byId("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    function initTheme() {
+      let choice = null;
+      const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        function followSystem(ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); }
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      byId("themeBtn").addEventListener("click", function () {
+        const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    }
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    }
+
+    // [SEC:state]
+    /**
+     * Read the current form values as raw strings.
+     * @returns {object} raw values keyed like the live calculator (salary, contributionPct, ...).
+     * EDGE: missing inputs give empty strings; no parsing happens here.
+     * WHY: one reader feeds compute(), copy and download so they always use the same inputs.
+     */
+    function readRaw() {
+      return {
+        salary: inputs.salary.value, contributionPct: inputs.contributionPct.value, matchRate: inputs.matchRate.value,
+        matchCap: inputs.matchCap.value, vestingSchedule: inputs.vestingSchedule.value, yearsService: inputs.yearsService.value,
+        customVesting: inputs.customVesting.value, annualReturn: inputs.annualReturn.value, horizonYears: inputs.horizonYears.value
+      };
+    }
+    /**
+     * Put the default example values back into every field.
+     * @returns {void}
+     * EDGE: unknown schedule key falls back to the select's current option (the HTML default).
+     * WHY: Reset restores the same defaults as the live tool (DEFAULTS table).
+     */
+    function setDefaults() {
+      inputs.salary.value = DEFAULTS.salary;
+      inputs.contributionPct.value = DEFAULTS.contributionPct;
+      inputs.matchRate.value = DEFAULTS.matchRate;
+      inputs.matchCap.value = DEFAULTS.matchCap;
+      inputs.vestingSchedule.value = DEFAULTS.vestingSchedule;
+      inputs.yearsService.value = DEFAULTS.yearsService;
+      inputs.customVesting.value = DEFAULTS.customVesting;
+      inputs.annualReturn.value = DEFAULTS.annualReturn;
+      inputs.horizonYears.value = DEFAULTS.horizonYears;
+    }
+    /**
+     * Show the field that matches the chosen vesting schedule and disable the other one.
+     * @param {string} scheduleKey - selected vesting schedule key.
+     * @returns {void}
+     * EDGE: "custom" hides years of service; every other value hides the vested percent field.
+     * WHY: only the input that the schedule uses can be edited, so the math never reads a hidden value.
+     */
+    function syncScheduleFields(scheduleKey) {
+      const custom = scheduleKey === "custom";
+      fields.yearsService.field.hidden = custom;
+      inputs.yearsService.disabled = custom;
+      fields.customVesting.field.hidden = !custom;
+      inputs.customVesting.disabled = !custom;
+    }
+
+    // [SEC:render-errors]
+    /**
+     * Show inline error messages and aria-invalid for each field.
+     * @param {object} errors - error text keyed by field key.
+     * @returns {void}
+     * EDGE: a field without an error is cleared and loses the has-error class.
+     * WHY: one pass keeps message, border class and aria-invalid in sync for all nine fields.
+     */
+    function showErrors(errors) {
+      Object.keys(fields).forEach(function (key) {
+        const f = fields[key];
+        const msg = errors[key] || "";
+        f.error.textContent = msg;
+        f.error.hidden = !msg;
+        f.field.classList.toggle("has-error", !!msg);
+        f.input.setAttribute("aria-invalid", msg ? "true" : "false");
+      });
+    }
+
+    // [SEC:render-empty]
+    /**
+     * Clear every result area to neutral placeholders.
+     * @returns {void}
+     * EDGE: safe on first load and when all inputs are blank; no number is guessed.
+     * WHY: invalid input never shows a stale balance from the last valid entry.
+     */
+    function renderEmpty() {
+      metricCaptured.textContent = "\u2014";
+      metricMissed.textContent = "\u2014";
+      metricProjected.textContent = "\u2014";
+      metricNote.textContent = "";
+      tileMissed.classList.remove("is-warn", "is-good");
+      tileCaptured.classList.remove("is-good");
+      verdict.textContent = MSG.verdict.fixFields;
+      verdict.className = "verdict";
+      adviceBox.textContent = "";
+      outputIds.forEach(function (id) {
+        const isSub = id.indexOf("sub-") === 0 || id === "vest-rule" || id === "out-proj-years" || id === "out-proj-rate";
+        if (outputs[id]) outputs[id].textContent = isSub ? "" : "\u2014";
+      });
+      rowUnclaimed.classList.remove("is-warn", "is-good");
+      vestMeter.setAttribute("aria-valuenow", "0");
+      vestFill.style.width = "0%";
+      projectionBody.textContent = "";
+      copyBtn.disabled = true;
+      downloadBtn.disabled = true;
+      srSummary.textContent = MSG.status.noResults;
+    }
+
+    // [SEC:render-advice]
+    /**
+     * Render the advice lines under the verdict.
+     * @param {object} res - valid result from compute().
+     * @returns {void}
+     * EDGE: zero items clears the box; each item is a paragraph with its own type class.
+     * WHY: builds nodes with createElement and textContent only, so no page text is parsed as HTML.
+     */
+    function renderAdvice(res) {
+      adviceBox.textContent = "";
+      buildAdvice(res).forEach(function (item) {
+        const p = document.createElement("p");
+        p.className = "advice-item " + item.type;
+        p.textContent = item.text;
+        adviceBox.appendChild(p);
+      });
+    }
+
+    // [SEC:render-projection]
+    /**
+     * Render one table row per projection year.
+     * @param {object} res - valid result from compute() with projection rows.
+     * @returns {void}
+     * EDGE: rows are plain strings shown with textContent; a 60-row table stays inside a scroll box at 320 px.
+     * WHY: a DocumentFragment adds the rows in one DOM update so the table renders without flicker.
+     */
+    function renderProjection(res) {
+      projectionBody.textContent = "";
+      const frag = document.createDocumentFragment();
+      res.projection.forEach(function (row) {
+        const tr = document.createElement("tr");
+        [String(row.year), formatMoney(row.employee), formatMoney(row.employer), formatMoney(row.growth), formatMoney(row.balance)].forEach(function (cellText) {
+          const td = document.createElement("td");
+          td.textContent = cellText;
+          tr.appendChild(td);
+        });
+        frag.appendChild(tr);
+      });
+      projectionBody.appendChild(frag);
+      projCount.textContent = String(res.inputs.horizonYears);
+    }
+
+    // [SEC:render-results]
+    /**
+     * Show every result value for a valid calculation.
+     * @param {object} res - valid result from compute().
+     * @returns {void}
+     * EDGE: zero salary and zero match get their own verdict text; unclaimed match moves between warn and good.
+     * WHY: all results and the screen-reader summary come from one valid result object, so the numbers agree.
+     */
+    function renderResults(res) {
+      const i = res.inputs;
+      const missed = res.unclaimedMatch > POSITIVE;
+      metricCaptured.textContent = formatMoney(res.employerMatchAnnual);
+      metricMissed.textContent = formatMoney(res.unclaimedMatch);
+      metricProjected.textContent = formatMoney(res.projectedBalance);
+      metricYearsLabel.textContent = i.horizonYears + (i.horizonYears === 1 ? " yr" : " yrs");
+      tileCaptured.classList.toggle("is-good", res.employerMatchAnnual > POSITIVE);
+      tileMissed.classList.toggle("is-warn", missed);
+      tileMissed.classList.toggle("is-good", !missed && res.maxPossibleMatch > POSITIVE);
+      metricNote.textContent = MSG.sub.note(formatPct(i.annualReturn), formatPct(res.vestingPct));
+      if (i.salary === 0) {
+        verdict.textContent = MSG.verdict.zeroSalary;
+        verdict.className = "verdict";
+      } else if (res.maxPossibleMatch <= POSITIVE) {
+        verdict.textContent = MSG.verdict.noMatch;
+        verdict.className = "verdict";
+      } else if (missed) {
+        verdict.textContent = MSG.verdict.missed(formatMoney(res.unclaimedMatch));
+        verdict.className = "verdict warn";
+      } else {
+        verdict.textContent = MSG.verdict.full;
+        verdict.className = "verdict good";
+      }
+      renderAdvice(res);
+      outputs["out-contrib"].textContent = formatMoney(res.employeeAnnual);
+      outputs["sub-contrib"].textContent = MSG.sub.contrib(formatPct(i.contributionPct), formatMoney(i.salary), formatMoney(res.employeeAnnual / 12, 2));
+      outputs["out-match"].textContent = formatMoney(res.employerMatchAnnual);
+      outputs["sub-match"].textContent = MSG.sub.match(formatPct(i.matchRate), formatPct(i.matchCap));
+      outputs["out-total"].textContent = formatMoney(res.totalAnnual);
+      outputs["sub-total"].textContent = MSG.sub.total;
+      outputs["out-max"].textContent = formatMoney(res.maxPossibleMatch);
+      outputs["sub-max"].textContent = res.maxPossibleMatch > POSITIVE ? MSG.sub.maxCan(formatPct(i.matchCap)) : MSG.sub.maxNone;
+      outputs["out-unclaimed"].textContent = formatMoney(res.unclaimedMatch);
+      rowUnclaimed.classList.toggle("is-warn", missed);
+      rowUnclaimed.classList.toggle("is-good", !missed && res.maxPossibleMatch > POSITIVE);
+      outputs["sub-unclaimed"].textContent = missed ? MSG.sub.unclaimedRaise(formatPct(i.matchCap))
+        : (res.maxPossibleMatch > POSITIVE ? MSG.sub.unclaimedFull : MSG.sub.unclaimedNone);
+      const schedule = VESTING_SCHEDULES[i.vestingSchedule] || { label: "", rule: "" };
+      vestLabel.textContent = i.vestingSchedule === "custom" ? MSG.vest.custom : MSG.vest.years(i.yearsService);
+      outputs["out-vesting-pct"].textContent = formatPct(res.vestingPct) + "%";
+      vestMeter.setAttribute("aria-valuenow", String(Math.round(res.vestingPct)));
+      vestMeter.setAttribute("aria-valuetext", formatPct(res.vestingPct) + "% vested");
+      vestFill.style.width = res.vestingPct + "%";
+      outputs["vest-rule"].textContent = schedule.label + ": " + schedule.rule;
+      outputs["out-vested"].textContent = formatMoney(res.vestedMatchAnnual);
+      outputs["out-unvested"].textContent = formatMoney(res.unvestedMatchAnnual);
+      outputs["out-proj-years"].textContent = String(i.horizonYears);
+      outputs["out-proj-rate"].textContent = formatPct(i.annualReturn);
+      outputs["out-projected"].textContent = formatMoney(res.projectedBalance);
+      outputs["sub-projected"].textContent = MSG.sub.projected(formatMoney(res.totalEmployee), formatMoney(res.totalEmployer), formatMoney(res.growth));
+      outputs["out-growth"].textContent = formatMoney(res.growth);
+      renderProjection(res);
+      copyBtn.disabled = false;
+      downloadBtn.disabled = false;
+      lastVestingPct = res.vestingPct;
+      window.clearTimeout(srTimer);
+      srTimer = window.setTimeout(function () {
+        srSummary.textContent = MSG.verdict.missed(formatMoney(res.unclaimedMatch)) + " " +
+          MSG.advice.full(formatMoney(res.employerMatchAnnual)) + " " +
+          MSG.summary.projected(i.horizonYears, formatPct(i.annualReturn), formatMoney(res.projectedBalance));
+      }, 450);
+    }
+
+    /**
+     * Recompute and redraw from the current form values.
+     * @returns {void}
+     * EDGE: invalid fields show errors and clear the results; valid fields redraw everything.
+     * WHY: one update function is used by every input event and by Reset.
+     */
+    function update() {
+      const raw = readRaw();
+      syncScheduleFields(raw.vestingSchedule);
+      const res = compute(raw);
+      showErrors(res.errors || {});
+      if (!res.valid) {
+        renderEmpty();
+        return;
+      }
+      renderResults(res);
+    }
+
+    // [SEC:status]
+    /**
+     * Clear the copy/download status line.
+     * @returns {void}
+     * EDGE: removes both ok and error classes.
+     * WHY: a new edit or Reset should not leave an old "copied" message on screen.
+     */
+    function clearStatus() {
+      copyStatus.textContent = "";
+      copyStatus.classList.remove("error", "ok");
+    }
+    /**
+     * Show the copy or download status message.
+     * @param {string} text - message from MSG.status.
+     * @param {boolean} ok - true for success styling, false for the error styling.
+     * @returns {void}
+     * EDGE: empty text clears the line.
+     * WHY: the status line uses role=status, so screen readers announce the result without a dialog.
+     */
+    function setCopyStatus(text, ok) {
+      copyStatus.textContent = text || "";
+      copyStatus.classList.toggle("ok", !!ok && !!text);
+      copyStatus.classList.toggle("error", !ok && !!text);
+    }
+
+    // [SEC:copy]
+    /**
+     * Copy text through a hidden temporary textarea when the clipboard API is blocked.
+     * @param {string} text - summary text from buildSummary().
+     * @returns {boolean} true when execCommand("copy") reported success.
+     * EDGE: a thrown error returns false; the textarea is always removed.
+     * WHY: file:// and older browsers often block navigator.clipboard; this fallback keeps Copy working.
+     */
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.setAttribute("aria-hidden", "true");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.left = "0";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+    /**
+     * Event handler for #copy-btn click -> copy the summary text and show the result in #copy-status.
+     * @returns {void}
+     * EDGE: invalid input does nothing; a blocked clipboard tries the fallback and shows an error if it fails.
+     * WHY: users can paste the numbers into a plan note or email without leaving the page.
+     */
+    function copySummary() {
+      const res = compute(readRaw());
+      if (!res.valid) return;
+      const summary = buildSummary(res);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(summary).then(function () {
+          setCopyStatus(MSG.status.copied, true);
+        }, function () {
+          const ok = fallbackCopy(summary);
+          setCopyStatus(ok ? MSG.status.copied : MSG.status.copyBlocked, ok);
+        });
+      } else {
+        const ok = fallbackCopy(summary);
+        setCopyStatus(ok ? MSG.status.copied : MSG.status.copyBlocked, ok);
+      }
+    }
+
+    // [SEC:export]
+    /**
+     * Event handler for #download-btn click -> save the summary as a fixed-name .txt file.
+     * @returns {void}
+     * EDGE: invalid input does nothing; a blocked Blob URL shows a status error; the URL is revoked after the click.
+     * WHY: a plain .txt download works offline from file:// and the fixed name keeps user text out of file names.
+     */
+    // [SECURITY] fixed download name; Blob URL is revoked at once after the click.
+    function downloadSummary() {
+      const res = compute(readRaw());
+      if (!res.valid) return;
+      const summary = buildSummary(res);
+      try {
+        const blob = new Blob([summary], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = DOWNLOAD_NAME;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+        setCopyStatus(MSG.status.downloaded, true);
+      } catch (err) {
+        setCopyStatus(MSG.status.downloadBlocked, false);
+      }
+    }
+
+    // [SEC:events-actions]
+    /**
+     * Event handler for #reset-btn click / Escape -> restore defaults, clear status and redraw.
+     * @returns {void}
+     * EDGE: works from any field focus; no stored state exists to clear.
+     * WHY: Reset and Escape both return the page to the example numbers in one path.
+     */
+    function resetAll() {
+      setDefaults();
+      clearStatus();
+      update();
+    }
+
+    // [SEC:events-input]
+    /**
+     * Connect every input, button and key listener.
+     * @returns {void}
+     * EDGE: each text field updates on input; the schedule select also fills the vested percent when switched to custom.
+     * WHY: all listeners are registered once here, so the page needs no inline handlers.
+     */
+    function wireEvents() {
+      textInputs.forEach(function (input) {
+        input.addEventListener("input", function () {
+          clearStatus();
+          update();
+        });
+      });
+      inputs.vestingSchedule.addEventListener("input", function () {
+        clearStatus();
+        update();
+      });
+      inputs.vestingSchedule.addEventListener("change", function () {
+        if (inputs.vestingSchedule.value === "custom") {
+          inputs.customVesting.value = String(Math.round(lastVestingPct * 100) / 100);
+        }
+        clearStatus();
+        update();
+      });
+      copyBtn.addEventListener("click", copySummary);
+      downloadBtn.addEventListener("click", downloadSummary);
+      resetBtn.addEventListener("click", resetAll);
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") resetAll();
+      });
+    }
+
+    // [SEC:boot]
+    /**
+     * Start the page: theme, file-mode links, defaults, events and the first calculation.
+     * @returns {void}
+     * EDGE: safe on file:// and http; no network or storage is touched.
+     * WHY: one entry point runs in a fixed order so the first paint already shows the example results.
+     */
+    function initApp() {
+      initTheme();
+      hideWebOnlyOnFile();
+      setDefaults();
+      wireEvents();
+      update();
+    }
+
+    initApp();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

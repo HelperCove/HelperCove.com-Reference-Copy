@@ -1,0 +1,1978 @@
+<!--
+/* ===== ZONE 1 START: Metadata & Audit Receipt ===== */
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Merge PDF, Split, Rotate & Stamp
+Tool Slug:        merge-pdf
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Merge, split/extract, reorder/rotate, and text-stamp modes are
+                  rebuilt from HelperCove's original PDFSplitterMergerStamper
+                  (AGPL-3.0, same project). Pure helpers in Zone 3 (page ranges,
+                  stamp geometry, file names) are ported from its calc.js.
+                  PDF reading and writing use the shared HCPdf core
+                  (src/_shared/pdf-core.js, written for v2). No third-party
+                  library is bundled; pdf.js thumbnails are replaced by page
+                  cards (number, size, rotation, first text line).
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Claude)  2026-12-24  reports/review/merge-pdf-build.md
+  Lead:      <model>  <date>  <verdict>  findings n / fixed n / accepted n
+  Security:  <model>  <date>  <verdict>  rounds n
+  QA:        <model>  <date>  <verdict>  Big5 PASS  Fallback n/a
+  Fix rounds: n    Final sign-off: <model> <date>
+SHA-256 (dist):   PENDING_STAMP
+/* ===== ZONE 1 END ===== */
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Merge PDF, Split, Rotate &amp; Stamp Online — HelperCove v2 (Private, Offline)</title>
+  <meta name="description" content="Merge PDFs, extract page ranges, reorder or rotate pages, and add a text stamp or watermark in your browser. No upload, no signup, no ads, zero tracking.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "How do I merge multiple PDFs without uploading them?", "acceptedAnswer": { "@type": "Answer", "text": "Open the Merge PDFs tab, add two or more PDFs, and use the up and down buttons to set the page order. Select Merge & Download PDF. Each PDF is read and combined in your browser tab, so no file is sent to a server." } },
+      { "@type": "Question", "name": "How do I extract or split specific pages from a PDF?", "acceptedAnswer": { "@type": "Answer", "text": "Open the Split / Extract Pages tab and add one PDF. Click page cards or type a range such as 1-3, 5, 8-10. Download Selected Pages (1 PDF) saves the chosen pages as one PDF, and Download Each Page Separately (.ZIP) saves one PDF for each selected page in a ZIP file." } },
+      { "@type": "Question", "name": "How do I rotate, reorder, or delete pages in a PDF?", "acceptedAnswer": { "@type": "Answer", "text": "Open the Reorder & Rotate tab and add one PDF. Drag page cards or use the arrow buttons to change their order. Use the rotate button to turn a page 90 degrees clockwise, and use Remove to leave a page out of the finished PDF. Then select Download Updated PDF." } },
+      { "@type": "Question", "name": "How do I add a CONFIDENTIAL or DRAFT watermark to a PDF?", "acceptedAnswer": { "@type": "Answer", "text": "Open the Add Text Stamp / Watermark tab and add one PDF. Enter stamp text such as CONFIDENTIAL, DRAFT, or COPY. Choose Diagonal Center, Top Header, or Bottom Footer, then set the opacity (15% to 60%), font size, and page range. Select Download Stamped PDF." } },
+      { "@type": "Question", "name": "Why does the tool say my PDF is password-protected?", "acceptedAnswer": { "@type": "Answer", "text": "A PDF with password protection or encryption cannot be edited until it is unlocked. Open the file in your PDF reader, enter its password, and save an unlocked copy first. Then add the unlocked copy to this tool." } },
+      { "@type": "Question", "name": "Does this tool add its own watermark or branding to my PDF?", "acceptedAnswer": { "@type": "Answer", "text": "No. The tool never adds a HelperCove name, URL, logo, or watermark. A text stamp is added only when you use the stamp mode and enter the text yourself. Merging, splitting, reordering, rotating, and deleting keep your original page content." } },
+      { "@type": "Question", "name": "Is this tool free, and is anything uploaded?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is free to use with no monthly fee. Everything runs in your browser with no upload: your files and inputs stay on your device." } }
+    ]
+  }
+  </script>
+  <style>
+    /* ===== ZONE 2 START: CSS ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+    /* ---------- Page CSS: uses only the shared signs variables ---------- */
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+    /* Picker */
+    .drop-zone { border:3px dashed var(--line); border-radius:var(--r); padding:16px; display:flex; flex-direction:column; gap:8px; }
+    .drop-zone.dragover { border-style:solid; border-color:var(--hue); }
+    .file-label { font-weight:700; }
+    .file-input { width:100%; max-width:100%; min-height:44px; color:var(--ink); background:var(--bg); border:var(--bw) solid var(--line); border-radius:var(--r); padding:.4rem; cursor:pointer; }
+    .file-input::file-selector-button { font:inherit; font-weight:700; margin-right:.75rem; padding:.5rem .9rem; border-radius:28px; border:var(--bw) solid var(--accent); background:var(--accent); color:var(--on-accent); cursor:pointer; }
+    .drop-hint { margin:0; font-size:.88rem; color:var(--muted); }
+
+    /* Status, progress and notices */
+    .status-line { margin-top:14px; font-size:.95rem; color:var(--muted); min-height:1.4em; overflow-wrap:anywhere; }
+    .status-line.ok { color:var(--ok); }
+    .status-line.err { color:var(--err); font-weight:700; }
+    .progress-row { margin-top:10px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .progress-row progress { flex:1 1 160px; height:16px; accent-color:var(--hue); }
+    .progress-row span { font-variant-numeric:tabular-nums; font-size:.88rem; min-width:3.2em; }
+    .notice { margin-top:12px; padding:10px 12px; border:var(--bw) solid var(--line); border-left-width:6px; border-radius:var(--r); font-size:.93rem; background:var(--bg); color:var(--ink); }
+    .error-box { border-color:var(--err); color:var(--err); font-weight:700; }
+    .warn-box { border-color:var(--warn); color:var(--warn); font-weight:700; }
+    .stats-line { margin:10px 0 0; font-size:.88rem; color:var(--muted); }
+    .privacy-note { margin:14px 0 0; font-size:.86rem; color:var(--muted); }
+
+    /* Buttons */
+    .btn { font-size:.95rem; padding:.55rem 1rem; }
+    .btn-secondary { background:var(--bg); color:var(--ink); }
+    .btn-ghost { background:var(--bg); color:var(--ink); border-style:dashed; }
+    .btn-small { min-height:36px; padding:.3rem .7rem; font-size:.85rem; }
+    .icon-btn { font-size:.8rem; font-weight:700; min-height:36px; padding:.25rem .55rem; border-radius:10px; }
+
+    /* Mode tabs */
+    .mode-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .mode-tab { font-size:.92rem; padding:.5rem .9rem; }
+    .mode-tab[aria-selected="true"] { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+
+    /* Loaded file bar and merge file list */
+    .loaded-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:12px 0 0; font-size:.92rem; }
+    .loaded-name { font-weight:700; overflow-wrap:anywhere; }
+    .file-list { list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:8px; }
+    .file-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; border:var(--bw) solid var(--line); border-radius:var(--r); padding:10px 12px; }
+    .file-row .file-name { font-weight:700; overflow-wrap:anywhere; flex:1 1 180px; min-width:0; }
+    .file-meta { color:var(--muted); font-size:.85rem; }
+    .empty-hint { margin:12px 0 0; color:var(--muted); font-size:.92rem; }
+
+    /* Fields */
+    .field { display:flex; flex-direction:column; gap:4px; min-width:0; }
+    .field-label { font-weight:700; font-size:.9rem; margin:0; }
+    .range-row { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; margin-top:14px; }
+    .range-row .field { flex:1 1 200px; max-width:280px; }
+    .field-error { margin:8px 0 0; color:var(--err); font-weight:700; font-size:.9rem; }
+
+    /* Page cards: number, size, rotation and first text line (no picture thumbnails) */
+    .page-grid { margin-top:14px; display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
+    .page-card { display:flex; flex-direction:column; gap:6px; text-align:left; border:var(--bw) solid var(--line); border-radius:var(--r); padding:10px; min-width:0; min-height:0; background:var(--bg); color:var(--ink); }
+    button.page-card { cursor:pointer; }
+    .page-card[aria-pressed="true"] { border-color:var(--hue); outline:3px solid var(--hue); outline-offset:-3px; }
+    .page-card.is-removed { opacity:.55; }
+    .page-card.drag-over { border-color:var(--hue); outline:3px solid var(--hue); outline-offset:-3px; }
+    .page-thumb { height:70px; display:flex; align-items:center; justify-content:center; border:var(--bw) dashed var(--line); border-radius:10px; }
+    .page-sheet { background:var(--bg); border:1px solid var(--line); border-radius:2px; position:relative; overflow:hidden; }
+    .page-sheet::after { content:""; position:absolute; left:12%; right:12%; top:45%; height:2px; background:var(--line); }
+    .page-num { font-weight:800; font-size:.9rem; }
+    .page-line { font-size:.82rem; color:var(--muted); overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; min-height:2.4em; overflow-wrap:anywhere; }
+    .page-sub { font-size:.76rem; color:var(--muted); }
+    .card-actions { display:flex; flex-wrap:wrap; gap:5px; margin-top:3px; }
+    .badge { display:inline-block; font-size:.7rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:.05rem .45rem; border:var(--bw) solid var(--warn); border-radius:999px; color:var(--warn); }
+
+    /* Stamp form */
+    .stamp-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px 14px; margin-top:14px; }
+    .stamp-grid .field-wide { grid-column:1 / -1; }
+
+    /* Guide, FAQ and related links inside .prose */
+    .content-section { margin-top:32px; }
+    .content-section h2 { margin:1.2rem 0 .4rem; font-size:1.25rem; }
+    .content-section h2:first-child { margin-top:0; }
+    .content-section h3 { margin:.9rem 0 .3rem; font-size:1.05rem; }
+    .content-section p, .content-section li { color:var(--muted); font-size:.95rem; }
+    .content-section ul { margin:.3rem 0 .6rem; padding-left:1.25rem; }
+    .content-section li { margin-bottom:.3rem; }
+    .content-section code { font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:.88em; border:1px solid var(--line); border-radius:4px; padding:.02rem .3rem; }
+
+    /* Responsive */
+    @media (max-width: 460px) {
+      .actions .btn { flex:1 1 100%; }
+      .range-row .field { max-width:none; }
+    }
+    @media (max-width: 560px) {
+      .stamp-grid { grid-template-columns:minmax(0, 1fr); }
+      .page-grid { grid-template-columns:repeat(auto-fill, minmax(128px, 1fr)); }
+    }
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-pdf">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-web-link><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#pdf" data-web-link>PDF and documents</a></p>
+      <h1>Merge PDF, Split, Rotate &amp; Stamp</h1>
+      <p>Merge PDFs, extract page ranges, reorder or rotate pages, and add a text stamp — all in your browser. Free, private, and no signup.</p>
+    </div></div>
+
+    <div class="wrap">
+      <section class="stage" aria-label="PDF workspace">
+        <div class="controls" id="toolCard" aria-labelledby="toolHeading">
+          <h2 id="toolHeading" class="sr-only">PDF merge, split, reorder, rotate and stamp workspace</h2>
+          <p class="note">Page cards replace image thumbnails: each card shows the page number, size, rotation, and first line of text.</p>
+          <div class="mode-tabs" role="tablist" aria-label="PDF tool mode">
+            <button type="button" class="mode-tab" role="tab" id="tab-merge" data-mode="merge" aria-selected="true" aria-controls="panel-merge">Merge PDFs</button>
+            <button type="button" class="mode-tab" role="tab" id="tab-split" data-mode="split" aria-selected="false" aria-controls="panel-split" tabindex="-1">Split / Extract Pages</button>
+            <button type="button" class="mode-tab" role="tab" id="tab-reorder" data-mode="reorder" aria-selected="false" aria-controls="panel-reorder" tabindex="-1">Reorder &amp; Rotate</button>
+            <button type="button" class="mode-tab" role="tab" id="tab-stamp" data-mode="stamp" aria-selected="false" aria-controls="panel-stamp" tabindex="-1">Add Text Stamp / Watermark</button>
+          </div>
+
+          <div class="drop-zone" id="dropZone">
+            <label class="file-label" for="pdfInput">Drop PDFs here or choose files</label>
+            <input type="file" class="file-input" id="pdfInput" accept="application/pdf,.pdf" multiple>
+            <p class="drop-hint" id="dropHint">Add 2 or more PDFs. Nothing is uploaded.</p>
+          </div>
+
+          <div class="loaded-bar" id="singleBar" hidden>
+            <span class="loaded-name" id="singleName"></span>
+            <button type="button" class="btn btn-secondary btn-small" id="changeBtn">Change PDF</button>
+            <button type="button" class="btn btn-ghost btn-small" id="removeBtn">Remove</button>
+          </div>
+
+          <section class="panel" id="panel-merge" role="tabpanel" aria-labelledby="tab-merge">
+            <p class="empty-hint" id="mergeEmpty">Add at least 2 PDFs to merge. Use the arrows to change the order.</p>
+            <ul class="file-list" id="mergeList" aria-label="PDFs to merge"></ul>
+            <div class="actions">
+              <button type="button" class="btn btn-main" id="mergeBtn" disabled>Merge &amp; Download PDF</button>
+              <button type="button" class="btn btn-ghost" id="clearAllBtn">Clear all</button>
+            </div>
+          </section>
+
+          <section class="panel" id="panel-split" role="tabpanel" aria-labelledby="tab-split" hidden>
+            <p class="empty-hint" id="splitEmpty">Choose 1 PDF to select pages or type a range.</p>
+            <div class="range-row">
+              <div class="field">
+                <label class="field-label" for="rangeInput">Page range</label>
+                <input type="text" id="rangeInput" placeholder="1-3, 5" inputmode="numeric" autocomplete="off">
+              </div>
+              <button type="button" class="btn btn-secondary btn-small" id="selectAllBtn" disabled>Select all</button>
+              <button type="button" class="btn btn-ghost btn-small" id="clearSelBtn" disabled>Clear</button>
+            </div>
+            <p class="field-error" id="rangeError" role="alert" hidden></p>
+            <div class="page-grid" id="splitGrid" aria-label="Pages to select"></div>
+            <p class="empty-hint">Click pages to select them, or type a range such as 1-3, 5.</p>
+            <div class="actions">
+              <button type="button" class="btn btn-main" id="splitPdfBtn" disabled>Download Selected Pages (1 PDF)</button>
+              <button type="button" class="btn btn-secondary" id="splitZipBtn" disabled>Download Each Page Separately (.ZIP)</button>
+            </div>
+          </section>
+
+          <section class="panel" id="panel-reorder" role="tabpanel" aria-labelledby="tab-reorder" hidden>
+            <p class="empty-hint" id="reorderEmpty">Choose 1 PDF to reorder, rotate, or remove pages.</p>
+            <p class="empty-hint" id="reorderHint" hidden>Drag cards or use the arrows to reorder. Use ↻ to rotate 90° clockwise. Use Remove to delete a page.</p>
+            <div class="page-grid" id="reorderGrid" aria-label="Pages to reorder, rotate or remove"></div>
+            <div class="actions">
+              <button type="button" class="btn btn-main" id="updatedBtn" disabled>Download Updated PDF</button>
+              <button type="button" class="btn btn-ghost" id="resetReorderBtn" disabled>Reset changes</button>
+            </div>
+          </section>
+
+          <section class="panel" id="panel-stamp" role="tabpanel" aria-labelledby="tab-stamp" hidden>
+            <p class="empty-hint" id="stampEmpty">Choose 1 PDF to add a text stamp or watermark.</p>
+            <div class="stamp-grid" id="stampFields" hidden>
+              <div class="field field-wide">
+                <label class="field-label" for="stampText">Stamp text</label>
+                <input type="text" id="stampText" value="CONFIDENTIAL" maxlength="120" autocomplete="off">
+              </div>
+              <div class="field">
+                <label class="field-label" for="stampPosition">Position</label>
+                <select id="stampPosition">
+                  <option value="diagonal" selected>Diagonal Center</option>
+                  <option value="top">Top Header</option>
+                  <option value="bottom">Bottom Footer</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="stampSize">Font size</label>
+                <input type="number" id="stampSize" value="48" min="8" max="200" step="1" inputmode="numeric">
+              </div>
+              <div class="field">
+                <label class="field-label" for="stampOpacity">Opacity <output id="opacityOut" for="stampOpacity">30%</output></label>
+                <input type="range" id="stampOpacity" min="15" max="60" step="1" value="30">
+              </div>
+              <div class="field">
+                <label class="field-label" for="stampPages">Pages</label>
+                <select id="stampPages">
+                  <option value="all" selected>All Pages</option>
+                  <option value="custom">Custom range</option>
+                </select>
+              </div>
+              <div class="field field-wide" id="stampRangeBox" hidden>
+                <label class="field-label" for="stampRange">Custom page range</label>
+                <input type="text" id="stampRange" placeholder="1-3, 5" inputmode="numeric" autocomplete="off">
+                <p class="empty-hint" style="margin-top:0;">The stamp is added to the selected pages only. Original PDF pages stay intact.</p>
+              </div>
+            </div>
+            <p class="field-error" id="stampError" role="alert" hidden></p>
+            <div class="actions">
+              <button type="button" class="btn btn-main" id="stampBtn" disabled>Download Stamped PDF</button>
+              <button type="button" class="btn btn-ghost" id="resetStampBtn" disabled>Reset stamp</button>
+            </div>
+          </section>
+
+          <div class="status-line" id="status" role="status" aria-live="polite">Choose a PDF to start. Nothing is uploaded.</div>
+
+          <div class="progress-row" id="progressRow" hidden>
+            <progress id="progress" max="100" value="0" aria-label="Work progress"></progress>
+            <span id="progressText">0%</span>
+            <button type="button" class="btn btn-ghost btn-small" id="cancelBtn">Cancel</button>
+          </div>
+
+          <div class="notice error-box" id="errorBox" role="alert" hidden></div>
+          <div class="notice warn-box" id="warnBox" hidden></div>
+          <p class="stats-line" id="stats" hidden></p>
+
+          <p class="privacy-note"><strong>Local only.</strong> Files are opened, rewritten, and saved inside this page. No file, page, or text leaves your device.</p>
+        </div>
+      </section>
+
+      <div class="keep" data-web-only>
+        <div><h2>Keep a copy</h2><p>One file. Works without internet.</p></div>
+        <div class="get">
+          <a class="pill" href="merge-pdf.html" download="helpercove-merge-pdf.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/merge-pdf.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+
+      <section class="prose">
+<section class="content-section">
+      <h2>How to merge, split, rotate, and stamp PDFs</h2>
+      <p>This workspace combines four everyday PDF page jobs in one place. Every operation runs locally in your browser tab, so your files stay in your browser.</p>
+      <h3>1. Merge PDFs</h3>
+      <p>Open the <strong>Merge PDFs</strong> tab and add two or more PDFs. Each file card shows the page count. Use the up and down arrows to set the order, remove a file if needed, and select <strong>Merge &amp; Download PDF</strong>. Pages keep their original size, orientation, and content.</p>
+      <h3>2. Split or extract pages</h3>
+      <p>Open <strong>Split / Extract Pages</strong> and add one PDF. Click page cards to select pages, or type a range in the box, such as <code>1-3, 5, 8-10</code>. Select <strong>Download Selected Pages (1 PDF)</strong> to save the selection in one file, or <strong>Download Each Page Separately (.ZIP)</strong> to save one PDF per selected page in a ZIP archive.</p>
+      <h3>3. Reorder, rotate, or remove pages</h3>
+      <p>Open <strong>Reorder &amp; Rotate</strong> and add one PDF. Drag page cards or use the arrow buttons to change their order. Select the rotate button to turn a page 90° clockwise, and use Remove to leave a page out of the finished PDF. Select <strong>Download Updated PDF</strong> when the order looks right.</p>
+      <h3>4. Add a text stamp or watermark</h3>
+      <p>Open <strong>Add Text Stamp / Watermark</strong> and add one PDF. Enter stamp text such as <code>CONFIDENTIAL</code>, <code>DRAFT</code>, or <code>COPY</code>. Choose Diagonal Center, Top Header, or Bottom Footer, then set the opacity (15%–60%), font size, and page range. Select <strong>Download Stamped PDF</strong>.</p>
+      <h2>Things to know</h2>
+      <ul>
+        <li>Password-protected or encrypted PDFs cannot be edited here. Unlock the file in your PDF reader and save a copy first.</li>
+        <li>Range examples that work: <code>4</code>, <code>1-3</code>, <code>1-3, 5, 8-10</code>. Repeated pages are listed once.</li>
+        <li>Page cards show the page number, size in points, rotation, and the first line of text found on the page. Picture thumbnails are not drawn; page operations never depend on a preview.</li>
+        <li>The tool adds no HelperCove name, logo, or watermark to output files. Only stamp mode adds the text you enter.</li>
+        <li>PDF processing rewrites the file structure. Text pages usually stay sharp, but file size can change slightly after a merge or split.</li>
+      </ul>
+    </section>
+
+    <section class="content-section" aria-labelledby="faqHeading">
+      <h2 id="faqHeading">Frequently asked questions</h2>
+      <details>
+        <summary>How do I merge multiple PDFs without uploading them?</summary>
+        <p>Open the Merge PDFs tab, add two or more PDFs, and use the up and down buttons to set the page order. Select Merge &amp; Download PDF. Each PDF is read and combined in your browser tab, so no file is sent to a server.</p>
+      </details>
+      <details>
+        <summary>How do I extract or split specific pages from a PDF?</summary>
+        <p>Open the Split / Extract Pages tab and add one PDF. Click page cards or type a range such as 1-3, 5, 8-10. Download Selected Pages (1 PDF) saves the chosen pages as one PDF, and Download Each Page Separately (.ZIP) saves one PDF for each selected page in a ZIP file.</p>
+      </details>
+      <details>
+        <summary>How do I rotate, reorder, or delete pages in a PDF?</summary>
+        <p>Open the Reorder &amp; Rotate tab and add one PDF. Drag page cards or use the arrow buttons to change their order. Use the rotate button to turn a page 90 degrees clockwise, and use Remove to leave a page out of the output. Then select Download Updated PDF.</p>
+      </details>
+      <details>
+        <summary>How do I add a CONFIDENTIAL or DRAFT watermark to a PDF?</summary>
+        <p>Open the Add Text Stamp / Watermark tab and add one PDF. Enter stamp text such as CONFIDENTIAL, DRAFT, or COPY. Choose Diagonal Center, Top Header, or Bottom Footer, set the opacity from 15% to 60% and the font size, and pick all pages or a custom range. Select Download Stamped PDF.</p>
+      </details>
+      <details>
+        <summary>Why does the tool say my PDF is password-protected?</summary>
+        <p>A PDF with password protection or encryption cannot be edited until it is unlocked. Open the file in your PDF reader, enter its password, and save an unlocked copy first. Then add the unlocked copy to this tool.</p>
+      </details>
+      <details>
+        <summary>Does this tool add its own watermark or branding to my PDF?</summary>
+        <p>No. The tool never adds a HelperCove name, URL, logo, or watermark. A text stamp is added only when you use the stamp mode and enter the text yourself. Merging, splitting, reordering, rotating, and deleting keep your original page content.</p>
+      </details>
+      <details>
+        <summary>Is this tool free, and is anything uploaded?</summary>
+        <p>Yes. It is free to use with no monthly fee. Everything runs in your browser with no upload: your files and inputs stay on your device.</p>
+      </details>
+    </section>
+
+    <section class="content-section" aria-labelledby="relatedHeading">
+      <h2 id="relatedHeading">Related tools</h2>
+      <ul>
+        <li><a href="https://helpercove.com/file-and-text/pdf-to-word/">PDF to Word Converter</a></li>
+        <li><a href="https://helpercove.com/file-and-text/compress-pdf/">Compress PDF</a></li>
+        <li><a href="https://helpercove.com/file-and-text/pdf-photo-squeezer/">PDF &amp; Photo Squeezer</a></li>
+        <li><a href="https://helpercove.com/file-and-text/">Browse all File &amp; Text tools</a></li>
+      </ul>
+      <p>For general information only. Not professional advice. Verify important files before you rely on them. See <a href="https://helpercove.com/terms/">Terms &amp; Disclaimer</a>.</p>
+    </section>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot"><div class="wrap">
+    <p data-web-only><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/merge-pdf/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details>
+      <summary>Verify privacy</summary>
+      <p>Press <strong>F12</strong> &rarr; open the <strong>Network</strong> tab &rarr; run this tool &rarr; confirm <strong>0 requests</strong> are made. This file enforces <code>connect-src 'none'</code> in its Content Security Policy, so the browser itself blocks any external network call. You can also disconnect Wi-Fi and run this file offline.</p>
+    </details>
+    <details>
+      <summary>Support HelperCove</summary>
+      <p>This tool is free public utility software. If it saved you time, you can support ongoing audits on GitHub Sponsors or Ko-fi. No popups, no account walls, no ads.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+/*@include _shared/pdf-core.js*/
+    /* Tool logic: page ranges, names, stamp geometry, ZIP, renumbering.
+       Pure helpers ported from HelperCove's original PDFSplitterMergerStamper
+       assets/calc.js (AGPL-3.0, same project); HCPdf is inlined above.
+       [PERF] MAX_LINE_PAGES caps the first-text-line scan per file; every page card still lists.
+       [DECISION] Page cards replace picture thumbnails: no pdf.js renderer, so the page stays one P0 file. */
+    // [SEC:file-names]
+    const DASH_RE = /[\u2010-\u2015\u2212]/g;
+
+    /** True when a file name or MIME type looks like a PDF. @param {string} name @param {string} [type] @returns {boolean} */
+    function isPdfFile(name, type) {
+      const n = String(name || "").toLowerCase();
+      const t = String(type || "").toLowerCase();
+      return /\.pdf$/.test(n) || t === "application/pdf";
+    }
+
+    /** Turn any uploaded file name into a safe base name (no path, no extension, no control chars). @param {string} name @returns {string} */
+    function pdfBaseName(name) {
+      let raw = String(name == null ? "" : name).trim();
+      raw = raw.replace(/^.*[\\/]/, "");
+      raw = raw.replace(/\.pdf$/i, "");
+      raw = raw.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "_");
+      raw = raw.replace(/\s+/g, " ").replace(/^[.\s]+|[.\s]+$/g, "");
+      if (raw.length > 80) raw = raw.slice(0, 80).replace(/[.\s]+$/g, "");
+      return raw || "document";
+    }
+    /** @param {number} fileCount @returns {string} */
+    function mergedFileName(fileCount) { const n = Math.max(1, Math.floor(Number(fileCount) || 1)); return "merged-" + n + "-files.pdf"; }
+    /** @param {string} base @returns {string} */
+    function selectedFileName(base) { return pdfBaseName(base) + "_selected-pages.pdf"; }
+    /** @param {string} base @returns {string} */
+    function zipFileName(base) { return pdfBaseName(base) + "_pages.zip"; }
+    /** @param {string} base @param {number} pageNumber @returns {string} */
+    function singlePageFileName(base, pageNumber) { const n = Math.max(1, Math.floor(Number(pageNumber) || 1)); return pdfBaseName(base) + "_page-" + n + ".pdf"; }
+    /** @param {string} base @returns {string} */
+    function updatedFileName(base) { return pdfBaseName(base) + "_updated.pdf"; }
+    /** @param {string} base @returns {string} */
+    function stampedFileName(base) { return pdfBaseName(base) + "_stamped.pdf"; }
+
+    /** Human-readable byte size. @param {number} bytes @returns {string} */
+    function formatBytes(bytes) {
+      const n = Number(bytes);
+      if (!Number.isFinite(n) || n <= 0) return "0 B";
+      if (n < 1024) return Math.round(n) + " B";
+      const kb = n / 1024;
+      if (kb < 1024) return (kb >= 100 ? kb.toFixed(0) : kb.toFixed(1)).replace(/\.0$/, "") + " KB";
+      const mb = kb / 1024;
+      if (mb < 1024) return (mb >= 100 ? mb.toFixed(0) : mb.toFixed(1)).replace(/\.0$/, "") + " MB";
+      return (mb / 1024).toFixed(2) + " GB";
+    }
+    /** @param {number} count @returns {string} */
+    function formatPageCount(count) { const n = Math.max(0, Math.floor(Number(count) || 0)); return n + (n === 1 ? " page" : " pages"); }
+    /**
+     * Plain-language refusal for a merge whose combined page count is over the reader limit
+     * (HCPdf.MAX_PAGES): says how many pages the files add up to and how to divide the batch.
+     * @param {number} totalPages @param {number} fileCount @param {number} [maxPages] @returns {string}
+     */
+    function mergePageLimitMessage(totalPages, fileCount, maxPages) {
+      const limit = Math.max(1, Math.floor(Number(maxPages) || 5000));
+      const pages = Math.max(0, Math.floor(Number(totalPages) || 0));
+      const files = Math.max(0, Math.floor(Number(fileCount) || 0));
+      return "These " + files + " file" + (files === 1 ? "" : "s") + " add up to " + formatPageCount(pages) + ", over the " + limit + "-page limit for a merged PDF that this tool can open again. Nothing was merged or downloaded. Divide the batch: remove files until the list totals " + limit + " pages or fewer, merge that group, then start a new merge with the remaining files.";
+    }
+
+    // [SEC:page-ranges]
+    /**
+     * Parse a page range such as "1-3, 5, 8-10" against a page count. Repeated pages are
+     * listed once; results are sorted ascending. Returns {ok, pages, error}.
+     * @param {string} input @param {number} pageCount @returns {{ok: boolean, pages: number[], error: string}}
+     */
+    function parsePageRanges(input, pageCount) {
+      const total = Math.floor(Number(pageCount));
+      if (!Number.isFinite(total) || total < 1) return { ok: false, pages: [], error: "This PDF has no pages." };
+      // [SECURITY] Input length and token count are capped and whitespace around dashes is folded
+      // without a backtracking pattern, so long pasted text cannot freeze the tab.
+      const MAX_RANGE_CHARS = 2000, MAX_RANGE_TOKENS = 500;
+      const rawText = String(input == null ? "" : input);
+      if (rawText.length > MAX_RANGE_CHARS) return { ok: false, pages: [], error: "That page range is too long. Use at most " + MAX_RANGE_CHARS + " characters, such as 1-3, 5." };
+      let source = rawText.replace(DASH_RE, "-");
+      source = source.replace(/\s+/g, " ").replace(/ ?- ?/g, "-").trim();
+      if (!source) return { ok: false, pages: [], error: "Enter a page range, such as 1-3, 5." };
+      const tokens = source.split(/[\s,;]+/).filter(Boolean);
+      if (!tokens.length) return { ok: false, pages: [], error: "Enter a page range, such as 1-3, 5." };
+      if (tokens.length > MAX_RANGE_TOKENS) return { ok: false, pages: [], error: "That page range has too many parts. Use at most " + MAX_RANGE_TOKENS + ", or join them into ranges such as 1-3." };
+      const seen = Object.create(null);
+      const pages = [];
+      for (const token of tokens) {
+        const match = /^(\d+)(?:-(\d+))?$/.exec(token);
+        if (!match) return { ok: false, pages: [], error: 'Could not read "' + token + '". Use page numbers and ranges, such as 1-3, 5.' };
+        const start = parseInt(match[1], 10);
+        const end = match[2] == null ? start : parseInt(match[2], 10);
+        if (start < 1 || end < 1) return { ok: false, pages: [], error: "Page numbers start at 1." };
+        if (end < start) return { ok: false, pages: [], error: "Range " + start + "-" + end + " must start with the lower page number." };
+        if (end > total) return { ok: false, pages: [], error: "Page " + end + " is past the end of this " + total + "-page PDF (use 1-" + total + ")." };
+        for (let p = start; p <= end; p++) if (!seen[p]) { seen[p] = true; pages.push(p); }
+      }
+      pages.sort(function (a, b) { return a - b; });
+      return { ok: true, pages: pages, error: "" };
+    }
+
+    /** Format a list of selected pages back into compact range text. @param {number[]} pages @returns {string} */
+    function formatPageRanges(pages) {
+      const list = (Array.isArray(pages) ? pages : []).map(function (n) { return Math.floor(Number(n)); })
+        .filter(function (n) { return Number.isFinite(n) && n >= 1; }).sort(function (a, b) { return a - b; })
+        .filter(function (n, i, arr) { return i === 0 || n !== arr[i - 1]; });
+      if (!list.length) return "";
+      const parts = [];
+      let runStart = list[0], runEnd = list[0];
+      const flush = function () {
+        if (runEnd - runStart >= 2) parts.push(runStart + "-" + runEnd);
+        else if (runEnd - runStart === 1) { parts.push(String(runStart)); parts.push(String(runEnd)); }
+        else parts.push(String(runStart));
+      };
+      for (let i = 1; i < list.length; i++) {
+        if (list[i] === runEnd + 1) runEnd = list[i];
+        else { flush(); runStart = list[i]; runEnd = list[i]; }
+      }
+      flush();
+      return parts.join(", ");
+    }
+
+    /** Add or remove one page number from a selection. @param {number[]} pages @param {number} pageNumber @returns {number[]} */
+    function togglePageSelection(pages, pageNumber) {
+      const n = Math.floor(Number(pageNumber));
+      const set = Object.create(null);
+      (Array.isArray(pages) ? pages : []).forEach(function (p) { const v = Math.floor(Number(p)); if (Number.isFinite(v) && v >= 1) set[v] = true; });
+      if (set[n]) delete set[n]; else if (Number.isFinite(n) && n >= 1) set[n] = true;
+      return Object.keys(set).map(Number).sort(function (a, b) { return a - b; });
+    }
+
+    // [SEC:list-order]
+    /** Move one list item up (-1) or down (+1); out-of-range moves return a copy unchanged. */
+    function moveItem(list, index, direction) {
+      const copy = (Array.isArray(list) ? list : []).slice();
+      const from = Math.floor(Number(index));
+      const step = Number(direction) < 0 ? -1 : 1;
+      const to = from + step;
+      if (from < 0 || from >= copy.length || to < 0 || to >= copy.length) return copy;
+      const item = copy[from]; copy[from] = copy[to]; copy[to] = item;
+      return copy;
+    }
+
+    // [SEC:page-geometry]
+    /** Normalise a page /Rotate value to 0, 90, 180 or 270. @param {number} degrees @returns {number} */
+    function normalizeRotation(degrees) { const d = Number(degrees) || 0; return ((Math.round(d / 90) * 90) % 360 + 360) % 360; }
+    /** Normalise any angle to [0, 360). @param {number} degrees @returns {number} */
+    function normalizeAngle(degrees) { const d = Number(degrees) || 0; return ((d % 360) + 360) % 360; }
+
+    // [SEC:stamp-input]
+    /** Validate stamp font size (whole number 8..200). @param {string} value @returns {{ok: boolean, value: number, error: string}} */
+    function parseFontSize(value) {
+      const raw = String(value == null ? "" : value).trim();
+      if (!raw) return { ok: false, value: 0, error: "Enter a font size from 8 to 200." };
+      if (!/^\d+$/.test(raw)) return { ok: false, value: 0, error: "Use a whole number from 8 to 200 for font size." };
+      const n = parseInt(raw, 10);
+      if (n < 8 || n > 200) return { ok: false, value: 0, error: "Font size must be between 8 and 200." };
+      return { ok: true, value: n, error: "" };
+    }
+    /** Validate stamp opacity (whole number 15..60). @param {string} value @returns {{ok: boolean, value: number, error: string}} */
+    function parseOpacity(value) {
+      const raw = String(value == null ? "" : value).trim();
+      if (!/^\d+$/.test(raw)) return { ok: false, value: 0, error: "Choose an opacity from 15% to 60%." };
+      const n = parseInt(raw, 10);
+      if (n < 15 || n > 60) return { ok: false, value: 0, error: "Opacity must be between 15% and 60%." };
+      return { ok: true, value: n, error: "" };
+    }
+
+    // [SEC:stamp-geometry]
+    /**
+     * Work out where a stamp goes on an unrotated PDF page, accounting for the page's own
+     * /Rotate so the stamp reads upright and centred in the *displayed* page.
+     * @param {{width: number, height: number, rotation: number, textWidth: number, fontSize: number, position: string}} opts
+     * @returns {{x: number, y: number, angle: number, position: string, fits: boolean, visualWidth: number, visualHeight: number}}
+     */
+    function stampGeometry(opts) {
+      const o = opts || {};
+      const w = Number(o.width), h = Number(o.height);
+      const rotation = normalizeRotation(o.rotation);
+      const textWidth = Math.max(0, Number(o.textWidth) || 0);
+      const fontSize = Number(o.fontSize) || 0;
+      let position = String(o.position || "diagonal");
+      const visualW = rotation === 90 || rotation === 270 ? h : w;
+      const visualH = rotation === 90 || rotation === 270 ? w : h;
+      const margin = Math.max(24, Math.min(visualW, visualH) * 0.055);
+      let vx, vy, angle, fits;
+      if (position === "top" || position === "bottom") {
+        vx = (visualW - textWidth) / 2;
+        vy = position === "top" ? visualH - margin - fontSize : margin;
+        angle = 0;
+        fits = textWidth <= visualW - margin * 2;
+      } else {
+        position = "diagonal";
+        angle = 45;
+        const rad = Math.PI / 4;
+        const boxW = textWidth * Math.cos(rad) + fontSize * Math.sin(rad);
+        const boxH = textWidth * Math.sin(rad) + fontSize * Math.cos(rad);
+        vx = (visualW - boxW) / 2;
+        vy = (visualH - boxH) / 2;
+        fits = boxW <= visualW - 16 && boxH <= visualH - 16;
+      }
+      let x, y, drawAngle;
+      if (rotation === 90) { x = w - vy; y = vx; drawAngle = angle + 90; }
+      else if (rotation === 180) { x = w - vx; y = h - vy; drawAngle = angle + 180; }
+      else if (rotation === 270) { x = vy; y = h - vx; drawAngle = angle + 270; }
+      else { x = vx; y = vy; drawAngle = angle; }
+      return { x: x, y: y, angle: normalizeAngle(drawAngle), position: position, fits: fits, visualWidth: visualW, visualHeight: visualH };
+    }
+
+    // [SEC:stamp-encoding]
+    // [ASSUME] Helvetica-Bold widths are exact for ASCII (Adobe AFM); other WinAnsi glyphs use 0.611 em.
+    // [SECURITY] Stamp text is encoded to WinAnsi bytes and refused when a character has no code.
+    /** WinAnsiEncoding codes for the special characters above 0x7F. */
+    const WIN_SPECIAL = { "\u20AC": 128, "\u201A": 130, "\u0192": 131, "\u201E": 132, "\u2026": 133, "\u2020": 134, "\u2021": 135, "\u02C6": 136, "\u2030": 137, "\u0160": 138, "\u2039": 139, "\u0152": 140, "\u017D": 142, "\u2018": 145, "\u2019": 146, "\u201C": 147, "\u201D": 148, "\u2022": 149, "\u2013": 150, "\u2014": 151, "\u02DC": 152, "\u2122": 153, "\u0161": 154, "\u203A": 155, "\u0153": 156, "\u017E": 158, "\u0178": 159 };
+
+    /**
+     * Encode stamp text as WinAnsi bytes (the built-in Helvetica-Bold font's encoding).
+     * Tabs/newlines become spaces; characters outside WinAnsi are refused by name.
+     * @param {string} text @returns {{ok: boolean, bytes: string, bad: string}}
+     */
+    function winAnsiBytes(text) {
+      const src = String(text == null ? "" : text).replace(/[\t\r\n]+/g, " ");
+      let out = "";
+      for (const ch of src) {
+        const cp = ch.codePointAt(0);
+        if (cp >= 32 && cp <= 126) out += ch;
+        else if (cp >= 160 && cp <= 255) out += String.fromCharCode(cp);
+        else if (Object.prototype.hasOwnProperty.call(WIN_SPECIAL, ch)) out += String.fromCharCode(WIN_SPECIAL[ch]);
+        else return { ok: false, bytes: "", bad: ch };
+      }
+      return { ok: true, bytes: out, bad: "" };
+    }
+
+    /* Helvetica-Bold advance widths (1/1000 em) for ASCII 32..126, from the Adobe AFM metrics. */
+    const HELV_BOLD_ASCII = [278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584];
+    /** Approximate Helvetica-Bold text width in points (ASCII metrics exact, other WinAnsi glyphs estimated at 0.611 em). */
+    function helveticaBoldTextWidth(text, size) {
+      let w = 0;
+      for (const ch of String(text || "")) {
+        const cp = ch.codePointAt(0);
+        if (cp >= 32 && cp <= 126) w += HELV_BOLD_ASCII[cp - 32];
+        else if (cp === 160) w += 278;
+        else w += 611;
+      }
+      return w * (Number(size) || 0) / 1000;
+    }
+
+    /**
+     * Build the PDF content stream operators that paint one stamp with Helvetica-Bold.
+     * Resource names expected on the page: /HCStamp (font) and /HCGS (ExtGState opacity).
+     * The stream begins with Q, closing the `q` guard stream that is prepended before the
+     * page's existing content, so any unbalanced graphics state in the original page cannot
+     * shrink, rotate or hide the stamp; the stamp then paints inside its own q ... Q pair.
+     * @param {{x: number, y: number, angle: number}} geom
+     * @param {string} encoded - WinAnsi binary string from winAnsiBytes
+     * @param {number} fontSize
+     * @returns {string} content stream text
+     */
+    function stampStreamContent(geom, encoded, fontSize) {
+      const rad = geom.angle * Math.PI / 180;
+      const cos = Math.cos(rad), sin = Math.sin(rad);
+      const n = function (v) { return Number(v.toFixed(4)).toString(); };
+      return "Q\nq\n/HCGS gs\nBT\n/HCStamp " + fontSize + " Tf\n0.72 0.13 0.13 rg\n" +
+        [cos, sin, -sin, cos, geom.x, geom.y].map(n).join(" ") + " Tm\n" +
+        HCPdf.serialiseString(encoded) + " Tj\nET\nQ\n";
+    }
+
+    // [SEC:first-text-line]
+    // [ASSUME] Card text is the first text line only; scanned pages with no text layer show an empty line.
+    /**
+     * Extract a readable "first text line" for a page card from positioned text items
+     * (the honest substitute for the original's rendered page thumbnails).
+     * @param {Array<{str: string, x: number, y: number, width: number, fontSize: number}>} items
+     * @returns {string} first line, spaces joined, at most 140 characters ("" when the page has no text)
+     */
+    function firstTextLine(items) {
+      const list = (items || []).filter(function (it) { return it && typeof it.str === "string" && it.str.trim() && Number.isFinite(it.y); });
+      if (!list.length) return "";
+      let topY = -Infinity;
+      for (const it of list) if (it.y > topY) topY = it.y;
+      const near = list.filter(function (it) { return Math.abs(it.y - topY) <= 2; });
+      let fs = 10;
+      for (const it of near) if (it.fontSize > fs) fs = it.fontSize;
+      const tol = Math.max(2, 0.4 * fs);
+      const row = list.filter(function (it) { return Math.abs(it.y - topY) <= tol; }).sort(function (a, b) { return a.x - b.x; });
+      let out = "", prevEnd = null;
+      for (const it of row) {
+        const s = it.str.replace(/\s+/g, " ").trim();
+        if (!s) continue;
+        if (prevEnd !== null && it.x - prevEnd > 0.15 * fs && out && !/\s$/.test(out)) out += " ";
+        out += s;
+        prevEnd = it.x + it.width;
+      }
+      return out.replace(/\s+/g, " ").trim().slice(0, 140);
+    }
+
+    // [SEC:renumber]
+    /**
+     * Deep-copy a PDF value while shifting every reference number by `delta`
+     * (catalog reference 1 stays the destination catalog). Used to combine several
+     * copyPages() results into one document.
+     * @param {*} v @param {number} delta @returns {*}
+     */
+    function renumberValue(v, delta) {
+      if (v instanceof HCPdf.PdfRef) return new HCPdf.PdfRef(v.n === 1 ? 1 : v.n + delta, 0);
+      if (v instanceof HCPdf.PdfStream) return new HCPdf.PdfStream(renumberValue(v.dict, delta), v.raw, v.num);
+      if (Array.isArray(v)) return v.map(function (x) { return renumberValue(x, delta); });
+      if (v === null || typeof v !== "object" || v instanceof HCPdf.PdfName) return v;
+      const d = Object.create(null);
+      for (const k of Object.keys(v)) d[k] = renumberValue(v[k], delta);
+      return d;
+    }
+
+    // [SEC:zip-store]
+    /* Minimal STORE-only ZIP writer (UTF-8 names, CRC-32) for per-page downloads. */
+    const CRC_TABLE = (function () {
+      const table = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); table[n] = c >>> 0; }
+      return table;
+    })();
+    /** CRC-32 (ZIP polynomial) as an unsigned 32-bit number. @param {Uint8Array} u8 @returns {number} */
+    function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+    /**
+     * Pack files into a ZIP archive using STORE (no compression).
+     * Refuses before allocating the destination buffer when the archive would pass maxOut.
+     * @param {Array<{name: string, data: Uint8Array}>} files @param {Date} [date] @param {number} [maxOut] @returns {Uint8Array}
+     */
+    function zipStore(files, date, maxOut) {
+      const d = date || new Date();
+      const dosTime = ((d.getHours() & 31) << 11) | ((d.getMinutes() & 63) << 5) | ((d.getSeconds() >> 1) & 31);
+      const dosDate = (((Math.max(1980, d.getFullYear()) - 1980) & 127) << 9) | (((d.getMonth() + 1) & 15) << 5) | (d.getDate() & 31);
+      const utf8 = new TextEncoder();
+      const entries = files.map(function (f) {
+        const name = utf8.encode(f.name);
+        const data = f.data instanceof Uint8Array ? f.data : utf8.encode(String(f.data));
+        return { name: name, data: data, crc: crc32(data), offset: 0 };
+      });
+      let localSize = 0, centralSize = 0;
+      for (const e of entries) { localSize += 30 + e.name.length + e.data.length; centralSize += 46 + e.name.length; }
+      const totalZip = localSize + centralSize + 22;
+      if (Number.isFinite(maxOut) && totalZip > maxOut) throw HCPdf.pdfError("budget", "The ZIP archive would be larger than the safe download limit. Select fewer pages.");
+      const out = new Uint8Array(totalZip);
+      const dv = new DataView(out.buffer);
+      let p = 0;
+      for (const e of entries) {
+        e.offset = p;
+        dv.setUint32(p, 0x04034b50, true); dv.setUint16(p + 4, 20, true); dv.setUint16(p + 6, 0x0800, true); dv.setUint16(p + 8, 0, true);
+        dv.setUint16(p + 10, dosTime, true); dv.setUint16(p + 12, dosDate, true); dv.setUint32(p + 14, e.crc, true);
+        dv.setUint32(p + 18, e.data.length, true); dv.setUint32(p + 22, e.data.length, true);
+        dv.setUint16(p + 26, e.name.length, true); dv.setUint16(p + 28, 0, true);
+        out.set(e.name, p + 30); out.set(e.data, p + 30 + e.name.length);
+        p += 30 + e.name.length + e.data.length;
+      }
+      const cdStart = p;
+      for (const e of entries) {
+        dv.setUint32(p, 0x02014b50, true); dv.setUint16(p + 4, 20, true); dv.setUint16(p + 6, 20, true); dv.setUint16(p + 8, 0x0800, true); dv.setUint16(p + 10, 0, true);
+        dv.setUint16(p + 12, dosTime, true); dv.setUint16(p + 14, dosDate, true); dv.setUint32(p + 16, e.crc, true);
+        dv.setUint32(p + 20, e.data.length, true); dv.setUint32(p + 24, e.data.length, true);
+        dv.setUint16(p + 28, e.name.length, true); dv.setUint16(p + 30, 0, true); dv.setUint16(p + 32, 0, true); dv.setUint16(p + 34, 0, true); dv.setUint16(p + 36, 0, true); dv.setUint32(p + 38, 0, true);
+        dv.setUint32(p + 42, e.offset, true);
+        out.set(e.name, p + 46);
+        p += 46 + e.name.length;
+      }
+      dv.setUint32(p, 0x06054b50, true); dv.setUint16(p + 4, 0, true); dv.setUint16(p + 6, 0, true); dv.setUint16(p + 8, entries.length, true); dv.setUint16(p + 10, entries.length, true);
+      dv.setUint32(p + 12, p - cdStart, true); dv.setUint32(p + 16, cdStart, true); dv.setUint16(p + 20, 0, true);
+      return out;
+    }
+
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    /* Reads the DOM, calls the engine, writes results back with textContent /
+       createElement only (no HTML strings). Nothing here touches the network. */
+    // [SEC:init-refs]
+    (function initMergePdf() {
+      "use strict";
+      const $ = function (id) { return document.getElementById(id); };
+      const els = {
+        dropZone: $("dropZone"), pdfInput: $("pdfInput"), dropHint: $("dropHint"),
+        tabs: Array.prototype.slice.call(document.querySelectorAll(".mode-tab")),
+        panels: { merge: $("panel-merge"), split: $("panel-split"), reorder: $("panel-reorder"), stamp: $("panel-stamp") },
+        singleBar: $("singleBar"), singleName: $("singleName"), changeBtn: $("changeBtn"), removeBtn: $("removeBtn"),
+        mergeEmpty: $("mergeEmpty"), mergeList: $("mergeList"), mergeBtn: $("mergeBtn"), clearAllBtn: $("clearAllBtn"),
+        splitEmpty: $("splitEmpty"), rangeInput: $("rangeInput"), rangeError: $("rangeError"), selectAllBtn: $("selectAllBtn"), clearSelBtn: $("clearSelBtn"),
+        splitGrid: $("splitGrid"), splitPdfBtn: $("splitPdfBtn"), splitZipBtn: $("splitZipBtn"),
+        reorderEmpty: $("reorderEmpty"), reorderHint: $("reorderHint"), reorderGrid: $("reorderGrid"), updatedBtn: $("updatedBtn"), resetReorderBtn: $("resetReorderBtn"),
+        stampEmpty: $("stampEmpty"), stampFields: $("stampFields"), stampText: $("stampText"), stampPosition: $("stampPosition"),
+        stampSize: $("stampSize"), stampOpacity: $("stampOpacity"), opacityOut: $("opacityOut"), stampPages: $("stampPages"),
+        stampRangeBox: $("stampRangeBox"), stampRange: $("stampRange"), stampError: $("stampError"),
+        stampBtn: $("stampBtn"), resetStampBtn: $("resetStampBtn"),
+        status: $("status"), progressRow: $("progressRow"), progress: $("progress"), progressText: $("progressText"), cancelBtn: $("cancelBtn"),
+        errorBox: $("errorBox"), warnBox: $("warnBox"), stats: $("stats"), themeBtn: $("themeBtn"), themeLabel: $("themeLabel")
+      };
+
+      const DEFAULT_STATUS = {
+        merge: "Add 2 or more PDFs to merge. Nothing is uploaded.",
+        split: "Choose 1 PDF to select pages or type a range. Nothing is uploaded.",
+        reorder: "Choose 1 PDF to reorder, rotate, or remove pages. Nothing is uploaded.",
+        stamp: "Choose 1 PDF to add a text stamp or watermark. Nothing is uploaded."
+      };
+      const HINTS = { merge: "Add 2 or more PDFs. Nothing is uploaded.", split: "Choose 1 PDF. Nothing is uploaded.", reorder: "Choose 1 PDF. Nothing is uploaded.", stamp: "Choose 1 PDF. Nothing is uploaded." };
+      // [SEC:limits]
+      // [LIMIT] 200 pages scanned for the first text line per file; page cards still list every page.
+      const MAX_LINE_PAGES = 200;
+      // [LIMIT] 150 MB per uploaded PDF (matches the original tool).
+      const MAX_FILE_BYTES = 150 * 1024 * 1024;
+      // [LIMIT] 500 MB total input for one job (retained + pending files).
+      const MAX_BATCH_BYTES = 500 * 1024 * 1024;
+      // [LIMIT] 500 MB output reservation before any PDF or ZIP buffer is allocated.
+      const MAX_OUTPUT_BYTES = 500 * 1024 * 1024;
+      // [LIMIT] 200 MB decoded members for one split ZIP (plus its copy).
+      const MAX_ZIP_BYTES = 200 * 1024 * 1024;
+      // [LIMIT] 256 MB shared writer scratch (strings, packed buffers, compression output, xref rows).
+      const MAX_WRITER_SCRATCH = 256 * 1024 * 1024;
+
+      // [SEC:messages]
+      /* Every fixed user-facing error sentence lives here so reviewers read them together. */
+      const MSG = {
+        tooBig: "This PDF is larger than 150 MB, which is more than this tool reads safely in a browser tab. Nothing was uploaded. Split the PDF into smaller files and try each part.",
+        encrypted: "This PDF is password-protected or encrypted. Unlock it in your PDF reader, save an unlocked copy, then try again.",
+        notPdf: "This does not look like a PDF file. Choose a PDF document (.pdf).",
+        cancelled: "Cancelled.",
+        badPdf: "Could not process this PDF. The file may be damaged. Nothing was changed or uploaded."
+      };
+
+      const state = { mode: "merge", busy: false, cancelled: false, seq: 0, nextFileId: 1, mergeFiles: [], single: null, pages: [], selected: [], dragFrom: -1 };
+      let themeChoice = null;
+
+      // [SEC:dom-helpers]
+      /* ---------- tiny DOM helpers (textContent only) ---------- */
+      /**
+       * Create a DOM element with an optional class and text.
+       * @param {string} tag - element name. @param {string} [className] - class list. @param {string} [text] - textContent.
+       * @returns {Element} the new node; callers append it themselves.
+       * EDGE: text is set with textContent only, so file names with markup stay plain text.
+       * WHY: one helper keeps every node creation free of HTML strings.
+       */
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = text;
+        return node;
+      }
+      /**
+       * Show a sentence in #status and colour it by kind.
+       * @param {string} text - message. @param {string} [kind] - "ok", "err" or empty.
+       * @returns {void}
+       * EDGE: unknown kind shows the plain muted style. WHY: status text is plain text only.
+       */
+      function setStatus(text, kind) { els.status.textContent = text; els.status.className = "status-line" + (kind === "ok" ? " ok" : kind === "err" ? " err" : ""); }
+      /** Show or clear the error box. @param {string} text - message; empty hides the box. @returns {void} */
+      function showError(text) { els.errorBox.textContent = text; els.errorBox.hidden = !text; }
+      /** Hide and empty the error box. @returns {void} */
+      function clearError() { els.errorBox.textContent = ""; els.errorBox.hidden = true; }
+      /** Show or clear the warning box. @param {string} text - message; empty hides the box. @returns {void} */
+      function showWarn(text) { els.warnBox.textContent = text; els.warnBox.hidden = !text; }
+      /** Hide and empty the warning box. @returns {void} */
+      function hideWarn() { els.warnBox.textContent = ""; els.warnBox.hidden = true; }
+      /** Show or hide the one-line stats text. @param {string} text - stats line; empty hides it. @returns {void} */
+      function showStats(text) { els.stats.textContent = text || ""; els.stats.hidden = !text; }
+      /**
+       * Update the progress bar value and label.
+       * @param {number} pct - 0..100. @param {string} [text] - label; defaults to "N%".
+       * @returns {void}
+       * EDGE: without text the rounded percent is shown. WHY: one place owns both views.
+       */
+      function setProgress(pct, text) {
+        els.progress.value = pct;
+        els.progressText.textContent = text !== undefined ? text : Math.round(pct) + "%";
+      }
+      /**
+       * Let the page repaint between heavy steps.
+       * @returns {Promise<void>} resolves on the next timer tick.
+       * EDGE: always resolves; never rejects. WHY: keeps Cancel clicks responsive during long jobs.
+       */
+      function yieldToBrowser() { return new Promise(function (resolve) { setTimeout(resolve, 0); }); }
+
+      /** Error thrown for user-correctable stamp problems. @param {string} message @returns {Error} */
+      function userError(message) { const e = new Error(message); e.code = "user"; return e; }
+
+      /**
+       * Turn a reader/writer error into a plain-language sentence.
+       * @param {*} error - any thrown value with an optional code and message.
+       * @returns {string} user-facing sentence; never throws.
+       * EDGE: unknown or missing error falls back to MSG.badPdf.
+       * WHY: one mapping keeps error wording the same in every mode.
+       */
+      function friendlyError(error) {
+        if (error && error.code === "encrypted") return MSG.encrypted;
+        if (error && error.code === "notpdf") return MSG.notPdf;
+        if (error && error.code === "cancelled") return MSG.cancelled;
+        if (error && (error.code === "unsupported" || error.code === "parse" || error.code === "budget" || error.code === "user") && error.message) return error.message;
+        return MSG.badPdf;
+      }
+
+      // [SEC:busy-cancel]
+      /* ---------- busy / cancel ---------- */
+      /**
+       * Turn the busy state on or off and show or hide the progress row.
+       * @param {boolean} busy - true while a job runs. @param {string} [label] - progress label while busy.
+       * @returns {void}
+       * EDGE: turning busy off clears the cancel flag and redraws the lists.
+       * WHY: one flag blocks every button and the picker during a job.
+       */
+      function setBusy(busy, label) {
+        state.busy = busy;
+        if (busy) state.cancelled = false;
+        els.progressRow.hidden = !busy;
+        els.cancelBtn.disabled = !busy;
+        if (busy) {
+          els.progress.removeAttribute("value"); // indeterminate while reading/thinking
+          els.progressText.textContent = label || "Working\u2026";
+        } else {
+          els.progress.value = 0;
+          renderMergeList();
+          if (state.single) { renderSplitGrid(); renderReorderGrid(); }
+        }
+        updateUI();
+      }
+      /** Budget hooks for the shared reader during a job (Cancel + yield to the page). */
+      function jobHooks() {
+        return { isCancelled: function () { return state.cancelled; }, yieldTo: yieldToBrowser };
+      }
+
+      // [SEC:download]
+      /* ---------- downloads ---------- */
+      /**
+       * Save bytes as a file with a temporary blob URL.
+       * @param {Uint8Array|ArrayBuffer} bytes - file content. @param {string} filename - download name. @param {string} [mime] - MIME type.
+       * @returns {void}
+       * EDGE: the URL is revoked after 2 s so memory is freed. WHY: a blob URL works offline with no server.
+       */
+      function downloadBytes(bytes, filename, mime) {
+        const blob = new Blob([bytes], { type: mime || "application/pdf" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      }
+
+      // [SEC:read-pdf]
+      /* ---------- reading a PDF ---------- */
+      /**
+       * Check one chosen file and read it into bytes.
+       * @param {File} file - chosen file. @returns {Promise<{name: string, bytes: Uint8Array}>}
+       * EDGE: empty file, non-PDF name/type and files over 150 MB are refused before reading.
+       * WHY: the cap stops a huge file from filling memory. [LIMIT] 150 MB.
+       */
+      // [SECURITY] File name and type are checked before any bytes are read.
+      async function readFileBytes(file) {
+        const name = (file && file.name) || "document.pdf";
+        if (!isPdfFile(name, file.type)) throw HCPdf.pdfError("notpdf", "This does not look like a PDF file. Choose a PDF document (.pdf).");
+        if (file.size === 0) throw HCPdf.pdfError("parse", "This file is empty. Choose a PDF with content.");
+        if (file.size > MAX_FILE_BYTES) throw HCPdf.pdfError("budget", MSG.tooBig);
+        const buf = await file.arrayBuffer();
+        return { name: name, bytes: new Uint8Array(buf) };
+      }
+
+      /** Hooks for one reader: Cancel + yield, the 150 MB file cap, and a shared decoded-bytes ledger. */
+      function readerHooks(job, seq) {
+        return { isCancelled: function () { return state.cancelled || (seq !== undefined && seq !== state.seq); }, yieldTo: yieldToBrowser, maxFileBytes: MAX_FILE_BYTES, job: job || HCPdf.makeJobLedger() };
+      }
+
+      /** Load a PDF and build the page-card metadata (size, rotation, first text line). */
+      async function inspectPdf(name, bytes, seq, job) {
+        const doc = new HCPdf.PdfDocument(bytes, readerHooks(job, seq));
+        await doc.load();
+        const infos = await doc.getPages();
+        const pages = [];
+        for (let i = 0; i < infos.length; i++) {
+          const info = infos[i];
+          let w = 612, h = 792, rot = 0, line = "";
+          let x0 = 0, y0 = 0;
+          try {
+            const boxRaw = await doc.resolve(info.dict.MediaBox !== undefined ? info.dict.MediaBox : (info.inherited ? info.inherited.MediaBox : undefined));
+            if (Array.isArray(boxRaw) && boxRaw.length >= 4) {
+              const nb = boxRaw.slice(0, 4).map(Number);
+              if (nb.every(Number.isFinite)) { w = Math.abs(nb[2] - nb[0]); h = Math.abs(nb[3] - nb[1]); x0 = Math.min(nb[0], nb[2]); y0 = Math.min(nb[1], nb[3]); }
+            }
+            const rotRaw = info.dict.Rotate !== undefined ? info.dict.Rotate : (info.inherited ? info.inherited.Rotate : undefined);
+            rot = normalizeRotation(Number(await doc.resolve(rotRaw)) || 0);
+            if (i < MAX_LINE_PAGES) {
+              const ex = await doc.extractPage(info, i + 1);
+              line = firstTextLine(ex.items);
+            }
+          } catch (e) {
+            if (HCPdf.isHardStop(e)) throw e;
+            // a damaged page still gets a card with its basic size
+          }
+          pages.push({ w: Math.round(w), h: Math.round(h), rot: rot, line: line, x0: x0, y0: y0 });
+          if (doc.budget.due()) await doc.budget.pause();
+        }
+        return { name: name, bytes: bytes, pages: pages, pageCount: infos.length };
+      }
+
+      // [SEC:copy-write]
+      /* ---------- copy + write helpers ---------- */
+      /** Load a fresh reader from snapshotted bytes, sharing the job's decoded-bytes ledger. */
+      async function openSnapshot(snapshot, job) {
+        const doc = new HCPdf.PdfDocument(snapshot.bytes, readerHooks(job || HCPdf.makeJobLedger()));
+        await doc.load();
+        return doc;
+      }
+      /** Copy selected zero-based pages from a snapshot into a fresh destination object set. */
+      async function copyFromSnapshot(snapshot, idxs, job) {
+        const doc = await openSnapshot(snapshot, job);
+        return HCPdf.copyPages(doc, idxs, { budget: doc.budget });
+      }
+      /**
+       * Write a copied document to PDF bytes (object streams + Flate), refusing before the
+       * output buffer is allocated when the result would pass `maxBytes` (the remaining
+       * download budget for this operation).
+       */
+      async function writeCopied(copied, maxBytes, maxBytesMessage, scratch) {
+        return HCPdf.writePdf(copied.objects, { root: copied.root, objectStreams: true, compressStreams: true, maxBytes: maxBytes, maxBytesMessage: maxBytesMessage, maxScratchBytes: MAX_WRITER_SCRATCH, scratch: scratch || HCPdf.makeWriterScratch(MAX_WRITER_SCRATCH) });
+      }
+
+      // [SEC:merge]
+      /* ================= MODE: MERGE ================= */
+      async function addMergeFiles(fileList) {
+        if (state.busy) { showError("Wait for the current operation to finish before adding more files."); return; }
+        const files = Array.prototype.slice.call(fileList || []);
+        if (!files.length) return;
+        clearError(); hideWarn();
+        const seq = state.seq;
+        // Preflight before any arrayBuffer(): retained inputs plus the pending PDFs must fit the batch ceiling.
+        const retained = state.mergeFiles.reduce(function (sum, f) { return sum + f.bytes.length; }, 0);
+        const pendingBytes = files.reduce(function (sum, f) { return sum + (isPdfFile(f && f.name, f && f.type) ? (Number(f.size) || 0) : 0); }, 0);
+        if (retained + pendingBytes > MAX_BATCH_BYTES) {
+          const msg = "This batch would hold " + formatBytes(retained + pendingBytes) + " of PDFs, over the " + formatBytes(MAX_BATCH_BYTES) + " batch limit for one merge session. Remove a file or add them in smaller batches. Nothing was uploaded.";
+          setStatus("Batch too large. Nothing was added.", "err");
+          showError(msg);
+          els.pdfInput.value = "";
+          return;
+        }
+        setBusy(true, "Reading " + files.length + " file" + (files.length === 1 ? "" : "s") + "…");
+        const skipped = [];
+        let added = 0;
+        const job = HCPdf.makeJobLedger();
+        try {
+          for (const f of files) {
+            try {
+              const raw = await readFileBytes(f);
+              const info = await inspectPdf(raw.name, raw.bytes, seq, job);
+              info.id = state.nextFileId++;
+              state.mergeFiles.push(info);
+              added++;
+            } catch (err) {
+              skipped.push((f && f.name ? f.name : "file") + ": " + friendlyError(err));
+            }
+          }
+          renderMergeList();
+          if (added && !skipped.length) setStatus("Added " + added + " PDF" + (added === 1 ? "" : "s") + ".", "ok");
+          else if (added) { setStatus("Added " + added + " PDF" + (added === 1 ? "" : "s") + ". " + skipped.length + " file(s) were skipped.", "err"); showWarn("Skipped: " + skipped.join(" ")); }
+          else { setStatus("No PDFs were added.", "err"); showError(skipped.join(" ")); }
+          els.stats.hidden = true;
+        } finally {
+          setBusy(false);
+          els.pdfInput.value = "";
+          updateUI();
+        }
+      }
+
+      /**
+       * Draw the merge file list from state with Up, Down and Remove buttons.
+       * @returns {void}
+       * EDGE: no files shows the empty hint; buttons are disabled while busy.
+       * WHY: rebuilt from state so it always matches the real order.
+       */
+      function renderMergeList() {
+        els.mergeList.textContent = "";
+        const files = state.mergeFiles;
+        els.mergeEmpty.hidden = files.length > 0;
+        files.forEach(function (f, i) {
+          const li = el("li", "file-row");
+          li.appendChild(el("span", "file-name", (i + 1) + ". " + f.name));
+          li.appendChild(el("span", "file-meta", formatPageCount(f.pageCount) + " · " + formatBytes(f.bytes.length)));
+          const up = el("button", "icon-btn", "\u2191 Up"); up.type = "button"; up.disabled = state.busy || i === 0; up.setAttribute("aria-label", "Move " + f.name + " up");
+          up.addEventListener("click", function () { if (state.busy || i === 0) return; state.mergeFiles = moveItem(state.mergeFiles, i, -1); renderMergeList(); updateUI(); });
+          const down = el("button", "icon-btn", "\u2193 Down"); down.type = "button"; down.disabled = state.busy || i === files.length - 1; down.setAttribute("aria-label", "Move " + f.name + " down");
+          down.addEventListener("click", function () { if (state.busy || i === files.length - 1) return; state.mergeFiles = moveItem(state.mergeFiles, i, 1); renderMergeList(); updateUI(); });
+          const rm = el("button", "icon-btn", "Remove"); rm.type = "button"; rm.disabled = state.busy; rm.setAttribute("aria-label", "Remove " + f.name);
+          rm.addEventListener("click", function () { if (state.busy) return; state.mergeFiles.splice(i, 1); renderMergeList(); setStatus("Removed " + f.name + " from the merge list.", ""); updateUI(); });
+          li.appendChild(up); li.appendChild(down); li.appendChild(rm);
+          els.mergeList.appendChild(li);
+        });
+      }
+
+      /**
+       * Merge the listed PDFs in order and download one file.
+       * @returns {Promise<void>}
+       * EDGE: busy, under 2 files, cancel and over-limit output are refused with a message.
+       * WHY: [PERF] copies pages into one output with a reserved byte budget.
+       */
+      async function mergeAndDownload() {
+        if (state.busy) return;
+        const files = state.mergeFiles.slice();
+        if (files.length < 2) { setStatus("Add at least 2 PDFs to merge.", "err"); return; }
+        clearError(); hideWarn(); showStats("");
+        // Same 5,000-page reader limit as getPages(): refuse BEFORE any copy or export so the
+        // merged download can always be reopened here (and say how to divide the batch).
+        const combinedPages = files.reduce(function (sum, f) { return sum + (Number(f.pageCount) || 0); }, 0);
+        if (combinedPages > HCPdf.MAX_PAGES) {
+          showError(mergePageLimitMessage(combinedPages, files.length, HCPdf.MAX_PAGES));
+          setStatus("Merge would be too large to reopen. Nothing was downloaded.", "err");
+          return;
+        }
+        setBusy(true, "Merging " + files.length + " PDFs in your browser…");
+        try {
+          const objects = new Map();
+          const kids = [];
+          let next = 3, total = 0;
+          const inputBytes = files.reduce(function (sum, f) { return sum + f.bytes.length; }, 0);
+          if (inputBytes > MAX_OUTPUT_BYTES) throw HCPdf.pdfError("budget", "The merged PDF would be about " + formatBytes(inputBytes) + ", over the " + formatBytes(MAX_OUTPUT_BYTES) + " safe output limit for one download. Merge in smaller batches. Nothing was uploaded.");
+          const job = HCPdf.makeJobLedger(); // one decoded-bytes ceiling shared by every reader in this merge
+          for (let i = 0; i < files.length; i++) {
+            const f = files[i];
+            setProgress(Math.round(i / files.length * 80), "Reading file " + (i + 1) + " of " + files.length + "…");
+            await yieldToBrowser();
+            if (state.cancelled) throw HCPdf.pdfError("cancelled", "Cancelled.");
+            const doc = new HCPdf.PdfDocument(f.bytes, readerHooks(job));
+            await doc.load();
+            const infos = await doc.getPages();
+            const idxs = [];
+            for (let k = 0; k < infos.length; k++) idxs.push(k);
+            const copied = await HCPdf.copyPages(doc, idxs, { budget: doc.budget });
+            let maxOld = 2;
+            for (const num of copied.objects.keys()) if (num > maxOld) maxOld = num;
+            const delta = next - 2;
+            for (const entry of copied.objects) {
+              if (entry[0] < 2) continue;
+              objects.set(entry[0] + delta, renumberValue(entry[1], delta));
+            }
+            // ISO 32000-1 Table 29: every intermediate /Pages node points back to the root /Pages.
+            const child = objects.get(2 + delta);
+            if (child) child.Parent = new HCPdf.PdfRef(2, 0);
+            kids.push(new HCPdf.PdfRef(2 + delta, 0));
+            total += infos.length;
+            next += Math.max(0, maxOld - 1);
+          }
+          const catalog = Object.create(null); catalog.Type = new HCPdf.PdfName("Catalog"); catalog.Pages = new HCPdf.PdfRef(2, 0);
+          const pagesDict = Object.create(null); pagesDict.Type = new HCPdf.PdfName("Pages"); pagesDict.Kids = kids; pagesDict.Count = total;
+          objects.set(1, catalog); objects.set(2, pagesDict);
+          setProgress(88, "Writing the merged PDF…");
+          await yieldToBrowser();
+          if (state.cancelled) throw HCPdf.pdfError("cancelled", "Cancelled.");
+          // Remaining output budget: nothing of this download is written yet, so the whole cap is left.
+          const bytes = await writeCopied({ objects: objects, root: new HCPdf.PdfRef(1, 0) }, MAX_OUTPUT_BYTES, "The merged PDF would be larger than the " + formatBytes(MAX_OUTPUT_BYTES) + " safe output limit for one download, so it was not created. Nothing was downloaded. Merge fewer files at a time or divide the batch into smaller merges.", HCPdf.makeWriterScratch(MAX_WRITER_SCRATCH));
+          const filename = mergedFileName(files.length);
+          downloadBytes(bytes, filename);
+          setProgress(100, "100%");
+          setStatus("Downloaded " + filename + " (" + formatPageCount(total) + " from " + files.length + " files, " + formatBytes(bytes.length) + ").", "ok");
+          showStats("Merged " + formatPageCount(total) + " from " + files.length + " files → " + formatBytes(bytes.length));
+        } catch (err) {
+          showError(friendlyError(err));
+          setStatus(err && err.code === "cancelled" ? "Merge cancelled. Nothing was downloaded." : "Merge did not finish.", "err");
+        } finally {
+          setBusy(false);
+          updateUI();
+        }
+      }
+
+      // [SEC:single-file]
+      /* ================= MODE: SINGLE FILE MODES ================= */
+      /**
+       * Load one PDF for the split, reorder and stamp modes.
+       * @param {File} file - chosen file. @param {boolean} [hadExtras] - true when closing the picker keeps merge files.
+       * @returns {Promise<void>}
+       * EDGE: a bad file keeps the previous single PDF; errors show in the error box.
+       * WHY: three tabs share one loaded PDF to save memory.
+       */
+      async function loadSingleFile(file, hadExtras) {
+        if (state.busy) { showError("Wait for the current operation to finish before adding more files."); return; }
+        clearError(); hideWarn(); showStats("");
+        const retained = state.single ? state.single.bytes.length : 0;
+        const pendingBytes = (file && isPdfFile(file.name, file.type)) ? (Number(file.size) || 0) : 0;
+        if (retained + pendingBytes > MAX_BATCH_BYTES) {
+          showError("Loading this file while the previous one is still held would pass the " + formatBytes(MAX_BATCH_BYTES) + " batch limit. Remove the loaded file first. Nothing was uploaded.");
+          setStatus("File too large to swap in.", "err");
+          els.pdfInput.value = "";
+          return;
+        }
+        state.seq++; // invalidates any older load still running
+        const seq = state.seq;
+        setBusy(true, "Reading " + ((file && file.name) || "PDF") + "…");
+        try {
+          const raw = await readFileBytes(file);
+          const info = await inspectPdf(raw.name, raw.bytes, seq, HCPdf.makeJobLedger());
+          if (seq !== state.seq) return;
+          state.single = info;
+          state.pages = info.pages.map(function (_, i) { return { src: i, rotation: 0, deleted: false }; });
+          state.selected = [];
+          els.rangeInput.value = "";
+          els.rangeError.hidden = true; els.rangeError.textContent = "";
+          hideStampError();
+          renderSplitGrid();
+          renderReorderGrid();
+          let msg = "Loaded " + info.name + " (" + formatPageCount(info.pageCount) + ", " + formatBytes(info.bytes.length) + ").";
+          if (hadExtras) msg += " This mode uses one PDF at a time, so only the first file was loaded.";
+          setStatus(msg, "ok");
+        } catch (err) {
+          if (err && err.code === "cancelled") setStatus("Reading cancelled.", "err");
+          else { setStatus("Could not load that PDF.", "err"); showError(friendlyError(err)); }
+        } finally {
+          if (seq === state.seq) { setBusy(false); els.pdfInput.value = ""; updateUI(); }
+        }
+      }
+
+      /**
+       * Unload the single PDF and return to the empty single-file state.
+       * @returns {void}
+       * EDGE: safe when nothing is loaded or a job is busy (busy returns early).
+       * WHY: frees page metadata and bytes.
+       */
+      function removeSingleFile() {
+        if (state.busy) return;
+        state.single = null;
+        state.pages = []; state.selected = [];
+        els.pdfInput.value = "";
+        hideStampError(); hideWarn(); showStats("");
+        renderSplitGrid(); renderReorderGrid();
+        setStatus("Removed the PDF from this workspace.", "");
+        updateUI();
+      }
+
+      // [SEC:page-cards]
+      /* ---------- page card builders ---------- */
+      /**
+       * Size a small page sheet icon for a page card, swapped for 90/270 rotation.
+       * @param {number} w - page width in points. @param {number} h - height in points. @param {number} rotation - 0/90/180/270.
+       * @returns {{width: number, height: number}} pixel size for the sheet icon.
+       * EDGE: non-numeric input gives a 0 size. WHY: the icon should show portrait or landscape.
+       */
+      function sheetSizes(w, h, rotation) {
+        const rot = normalizeRotation(rotation);
+        const vw = rot === 90 || rot === 270 ? h : w;
+        const vh = rot === 90 || rot === 270 ? w : h;
+        const scale = 60 / Math.max(vw || 1, vh || 1, 1);
+        return { w: Math.max(14, Math.round((vw || 1) * scale)), h: Math.max(14, Math.round((vh || 1) * scale)) };
+      }
+      /**
+       * Build the paper-sheet icon node for a page card.
+       * @param {{w: number, h: number}} meta - page size. @param {number} rotation - page rotation.
+       * @returns {HTMLElement} sheet element. EDGE: uses CSS only, no image data. WHY: no thumbnails are rendered.
+       */
+      function makeThumb(meta, rotation) {
+        const box = el("div", "page-thumb");
+        const sheet = el("div", "page-sheet");
+        const sz = sheetSizes(meta.w, meta.h, rotation);
+        sheet.style.width = sz.w + "px"; sheet.style.height = sz.h + "px";
+        box.appendChild(sheet);
+        return box;
+      }
+      /**
+       * Describe a page under its number: size in points and rotation.
+       * @param {{w: number, h: number, rot: number}} meta - page metadata.
+       * @returns {string} e.g. "595 x 842 pt". EDGE: missing values show 0. WHY: card text stays short.
+       */
+      function pageSub(meta) {
+        return meta.w + " \u00d7 " + meta.h + " pt" + (meta.rot ? " \u00b7 " + meta.rot + "\u00b0" : "");
+      }
+
+      // [SEC:split]
+      /* ================= MODE: SPLIT / EXTRACT ================= */
+      /** Enable or disable the split buttons and empty hint from current state. @returns {void} */
+      function refreshSplitUI() {
+        const count = state.selected.length;
+        els.splitPdfBtn.textContent = count ? "Download Selected Pages (1 PDF \u00b7 " + count + ")" : "Download Selected Pages (1 PDF)";
+        els.splitZipBtn.textContent = count ? "Download Each Page Separately (.ZIP \u00b7 " + count + ")" : "Download Each Page Separately (.ZIP)";
+        const cards = els.splitGrid.querySelectorAll("button.page-card");
+        for (const card of cards) {
+          const n = Number(card.getAttribute("data-page"));
+          card.setAttribute("aria-pressed", state.selected.indexOf(n) >= 0 ? "true" : "false");
+        }
+      }
+      /**
+       * Set the selected page list, redraw the split grid and optionally the range box.
+       * @param {number[]} pages - selected 1-based pages. @param {boolean} updateInput - true to write the range text.
+       * @returns {void}
+       * EDGE: out-of-range numbers are dropped. WHY: range box and cards stay in sync.
+       */
+      function applySelectedPages(pages, updateInput) {
+        state.selected = pages.slice().sort(function (a, b) { return a - b; });
+        if (updateInput) els.rangeInput.value = formatPageRanges(state.selected);
+        refreshSplitUI();
+        updateUI();
+      }
+      /**
+       * Draw the clickable page cards for the split mode.
+       * @returns {void}
+       * EDGE: no single PDF clears the grid. WHY: rebuilt from state after each load.
+       */
+      function renderSplitGrid() {
+        els.splitGrid.textContent = "";
+        const s = state.single;
+        els.splitEmpty.hidden = !!s;
+        if (!s) { refreshSplitUI(); return; }
+        for (let i = 0; i < s.pages.length; i++) {
+          const meta = s.pages[i], n = i + 1;
+          const card = el("button", "page-card");
+          card.type = "button";
+          card.setAttribute("data-page", String(n));
+          card.setAttribute("aria-pressed", "false");
+          card.setAttribute("aria-label", "Page " + n + " of " + s.pageCount + (meta.line ? ": " + meta.line : ""));
+          card.appendChild(makeThumb(meta, meta.rot));
+          card.appendChild(el("span", "page-num", "Page " + n));
+          card.appendChild(el("span", "page-sub", pageSub(meta)));
+          card.appendChild(el("span", "page-line", meta.line || "(no text found on this page)"));
+          card.addEventListener("click", function () {
+            if (state.busy) return;
+            applySelectedPages(togglePageSelection(state.selected, n), true);
+            els.rangeError.hidden = true; els.rangeError.textContent = "";
+          });
+          els.splitGrid.appendChild(card);
+        }
+        refreshSplitUI();
+      }
+
+      /**
+       * Parse the typed range and select the pages, showing a field error when invalid.
+       * @returns {void}
+       * EDGE: empty or invalid text selects nothing and shows the parser error.
+       * WHY: [SECURITY] range text is parsed by parsePageRanges, never evaluated.
+       */
+      function onRangeInput() {
+        const s = state.single;
+        if (!s || state.busy) return;
+        const raw = els.rangeInput.value;
+        if (!raw.trim()) {
+          els.rangeError.hidden = true; els.rangeError.textContent = "";
+          state.selected = [];
+          refreshSplitUI(); updateUI();
+          return;
+        }
+        const parsed = parsePageRanges(raw, s.pageCount);
+        if (!parsed.ok) {
+          els.rangeError.textContent = parsed.error;
+          els.rangeError.hidden = false;
+          state.selected = [];
+          refreshSplitUI(); updateUI();
+          return;
+        }
+        els.rangeError.hidden = true; els.rangeError.textContent = "";
+        applySelectedPages(parsed.pages, false);
+      }
+
+      /**
+       * Save the selected pages of the single PDF as one new PDF.
+       * @returns {Promise<void>}
+       * EDGE: busy, nothing selected, cancel and over-limit output are refused with a message.
+       * WHY: [PERF] copies only the chosen pages into a fresh file.
+       */
+      async function splitOnePdf() {
+        if (state.busy) return;
+        const snap = state.single;
+        const pages = state.selected.slice();
+        if (!snap) return;
+        if (!pages.length) { setStatus("Select at least one page or fix the page range first.", "err"); return; }
+        const idxs = pages.map(function (p) { return p - 1; });
+        clearError(); hideWarn(); showStats("");
+        setBusy(true, "Building a PDF with " + pages.length + " selected page" + (pages.length === 1 ? "" : "s") + "…");
+        try {
+          if (snap.bytes.length > MAX_OUTPUT_BYTES) throw HCPdf.pdfError("budget", "This PDF is larger than the " + formatBytes(MAX_OUTPUT_BYTES) + " safe output limit for one download. Nothing was uploaded.");
+          setProgress(20, "Copying pages…");
+          const copied = await copyFromSnapshot(snap, idxs, HCPdf.makeJobLedger());
+          setProgress(70, "Writing PDF…");
+          await yieldToBrowser();
+          const bytes = await writeCopied(copied, MAX_OUTPUT_BYTES, "The selected pages would make a PDF larger than the " + formatBytes(MAX_OUTPUT_BYTES) + " safe output limit for one download, so it was not created. Nothing was downloaded. Select fewer pages or download them as a ZIP.", HCPdf.makeWriterScratch(MAX_WRITER_SCRATCH));
+          const filename = selectedFileName(snap.name);
+          downloadBytes(bytes, filename);
+          setProgress(100, "100%");
+          setStatus("Downloaded " + filename + " (" + formatPageCount(pages.length) + ", " + formatBytes(bytes.length) + ").", "ok");
+          showStats("Selected pages " + formatPageRanges(pages) + " → " + formatBytes(bytes.length));
+        } catch (err) {
+          showError(friendlyError(err));
+          setStatus(err && err.code === "cancelled" ? "Extract cancelled. Nothing was downloaded." : "Extract did not finish.", "err");
+        } finally { setBusy(false); updateUI(); }
+      }
+
+      /**
+       * Save each selected page as its own PDF inside one ZIP download.
+       * @returns {Promise<void>}
+       * EDGE: busy, nothing selected, cancel and the ZIP byte limit are refused with a message.
+       * WHY: [PERF] STORE zip avoids recompression work and the 200 MB member cap. [LIMIT] 200 MB.
+       */
+      async function splitZip() {
+        if (state.busy) return;
+        const snap = state.single;
+        const pages = state.selected.slice();
+        if (!snap) return;
+        if (!pages.length) { setStatus("Select at least one page or fix the page range first.", "err"); return; }
+        clearError(); hideWarn(); showStats("");
+        setBusy(true, "Creating " + pages.length + " single-page PDF" + (pages.length === 1 ? "" : "s") + " and packing a ZIP…");
+        try {
+          const entries = [];
+          const base = pdfBaseName(snap.name);
+          const job = HCPdf.makeJobLedger(); // one decoded-bytes ceiling shared by every page copy
+          const writerScratch = HCPdf.makeWriterScratch(MAX_WRITER_SCRATCH); // one shared writer scratch budget for every member export
+          let memberBytes = 0;
+          for (let i = 0; i < pages.length; i++) {
+            const pageNo = pages[i];
+            setProgress(Math.round((i / pages.length) * 90), "Page " + pageNo + " (" + (i + 1) + " of " + pages.length + ")…");
+            await yieldToBrowser();
+            if (state.cancelled) throw HCPdf.pdfError("cancelled", "Cancelled.");
+            const copied = await copyFromSnapshot(snap, [pageNo - 1], job);
+            // Remaining output budget for this member: what is left of the cumulative member cap
+            // after the pages already retained. The writer refuses BEFORE allocating the member.
+            const remainingMemberBytes = MAX_ZIP_BYTES - memberBytes;
+            const bytes = await writeCopied(copied, remainingMemberBytes, "These pages would total more than " + formatBytes(MAX_ZIP_BYTES) + " as separate PDFs, the safe limit for one ZIP download. Select fewer pages or download them as a single PDF. Nothing was downloaded.", writerScratch);
+            memberBytes += bytes.length;
+            entries.push({ name: singlePageFileName(base, pageNo), data: bytes });
+          }
+          setProgress(95, "Packing ZIP…");
+          await yieldToBrowser();
+          if (state.cancelled) throw HCPdf.pdfError("cancelled", "Cancelled.");
+          const zipBytes = zipStore(entries, new Date(), MAX_ZIP_BYTES + 16 * 1024 * 1024);
+          const filename = zipFileName(snap.name);
+          downloadBytes(zipBytes, filename, "application/zip");
+          setProgress(100, "100%");
+          setStatus("Downloaded " + filename + " with " + pages.length + " single-page PDF" + (pages.length === 1 ? "" : "s") + " (" + formatBytes(zipBytes.length) + ").", "ok");
+          showStats(pages.length + " single-page PDFs in " + formatBytes(zipBytes.length));
+        } catch (err) {
+          showError(friendlyError(err));
+          setStatus(err && err.code === "cancelled" ? "ZIP canceled. Nothing was downloaded." : "ZIP did not finish.", "err");
+        } finally { setBusy(false); updateUI(); }
+      }
+
+      // [SEC:reorder]
+      /* ================= MODE: REORDER & ROTATE ================= */
+      /**
+       * List the state indexes of the pages still kept (not removed).
+       * @returns {number[]} 0-based indexes in display order.
+       * EDGE: all pages removed returns []. WHY: moves skip removed pages.
+       */
+      function visibleIndexes() {
+        const out = [];
+        for (let i = 0; i < state.pages.length; i++) if (!state.pages[i].deleted) out.push(i);
+        return out;
+      }
+      /**
+       * Move a kept page one step up (-1) or down (+1), skipping removed pages.
+       * @param {number} startIdx - state index of the page. @param {number} dir - -1 or +1.
+       * @returns {void}
+       * EDGE: at the top or bottom nothing changes. WHY: arrows work on what the user sees.
+       */
+      function moveVisible(startIdx, dir) {
+        const vis = visibleIndexes();
+        const pos = vis.indexOf(startIdx);
+        const targetPos = pos + dir;
+        if (pos < 0 || targetPos < 0 || targetPos >= vis.length) return;
+        const other = vis[targetPos];
+        const tmp = state.pages[startIdx];
+        state.pages[startIdx] = state.pages[other];
+        state.pages[other] = tmp;
+      }
+      /** Move one array entry to another array position (drag-and-drop reorder). */
+      function moveEntry(from, to) {
+        if (from === to || from < 0 || to < 0 || from >= state.pages.length || to >= state.pages.length) return;
+        const item = state.pages.splice(from, 1)[0];
+        state.pages.splice(to, 0, item);
+      }
+
+      /**
+       * Draw the draggable reorder cards with move, rotate and remove buttons.
+       * @returns {void}
+       * EDGE: no single PDF clears the grid. WHY: rebuilt from state after each change.
+       */
+      function renderReorderGrid() {
+        els.reorderGrid.textContent = "";
+        const s = state.single;
+        els.reorderEmpty.hidden = !!s;
+        els.reorderHint.hidden = !s;
+        if (!s) { updateUI(); return; }
+        const vis = visibleIndexes();
+        state.pages.forEach(function (entry, arrIdx) {
+          const meta = s.pages[entry.src];
+          const visPos = vis.indexOf(arrIdx);
+          const card = el("article", "page-card" + (entry.deleted ? " is-removed" : ""));
+          card.setAttribute("data-pos", String(arrIdx));
+          card.setAttribute("aria-label", "Page " + (entry.src + 1) + (entry.deleted ? " (removed)" : ""));
+          if (!entry.deleted) {
+            card.draggable = !state.busy;
+            card.addEventListener("dragstart", function (ev) {
+              state.dragFrom = arrIdx;
+              if (ev.dataTransfer) { ev.dataTransfer.effectAllowed = "move"; try { ev.dataTransfer.setData("text/plain", String(arrIdx)); } catch (e) { /* ignore */ } }
+            });
+            card.addEventListener("dragover", function (ev) { if (state.dragFrom >= 0 && state.dragFrom !== arrIdx) { ev.preventDefault(); card.classList.add("drag-over"); } });
+            card.addEventListener("dragleave", function () { card.classList.remove("drag-over"); });
+            card.addEventListener("drop", function (ev) {
+              ev.preventDefault(); card.classList.remove("drag-over");
+              const from = state.dragFrom; state.dragFrom = -1;
+              if (from < 0 || from === arrIdx) return;
+              if (state.pages[from] && state.pages[from].deleted) return;
+              const movedPage = state.pages[from].src + 1;
+              moveEntry(from, arrIdx);
+              if (state.pages[arrIdx] && state.pages[arrIdx].deleted) { /* dropped onto removed card: keep order valid */ }
+              renderReorderGrid(); updateUI();
+              setStatus("Page " + movedPage + " moved. Order changed in this workspace only until you download.", "");
+            });
+            card.addEventListener("dragend", function () { state.dragFrom = -1; card.classList.remove("drag-over"); });
+          }
+          const totalRot = normalizeRotation(meta.rot + entry.rotation);
+          card.appendChild(makeThumb(meta, totalRot));
+          const head = el("div", "page-num", "Page " + (entry.src + 1) + (entry.rotation ? " \u00b7 +" + entry.rotation + "\u00b0" : ""));
+          card.appendChild(head);
+          card.appendChild(el("div", "page-sub", pageSub(meta) + (entry.rotation ? " \u2192 " + totalRot + "\u00b0" : "")));
+          card.appendChild(el("div", "page-line", meta.line || "(no text found on this page)"));
+          if (entry.deleted) card.appendChild(el("span", "badge", "Removed"));
+          const actions = el("div", "card-actions");
+          if (!entry.deleted) {
+            const up = el("button", "icon-btn", "\u2191"); up.type = "button"; up.title = "Move earlier"; up.setAttribute("aria-label", "Move page " + (entry.src + 1) + " earlier"); up.disabled = state.busy || visPos <= 0 || visPos < 0;
+            up.addEventListener("click", function () { if (state.busy) return; moveVisible(arrIdx, -1); renderReorderGrid(); updateUI(); });
+            const down = el("button", "icon-btn", "\u2193"); down.type = "button"; down.title = "Move later"; down.setAttribute("aria-label", "Move page " + (entry.src + 1) + " later"); down.disabled = state.busy || visPos < 0 || visPos >= vis.length - 1;
+            down.addEventListener("click", function () { if (state.busy) return; moveVisible(arrIdx, 1); renderReorderGrid(); updateUI(); });
+            const rot = el("button", "icon-btn", "\u21bb Rotate"); rot.type = "button"; rot.title = "Rotate 90\u00b0 clockwise"; rot.setAttribute("aria-label", "Rotate page " + (entry.src + 1) + " 90 degrees clockwise"); rot.disabled = state.busy;
+            rot.addEventListener("click", function () { if (state.busy) return; entry.rotation = normalizeRotation(entry.rotation + 90); renderReorderGrid(); updateUI(); });
+            const rm = el("button", "icon-btn", "Remove"); rm.type = "button"; rm.setAttribute("aria-label", "Remove page " + (entry.src + 1)); rm.disabled = state.busy || vis.length <= 1;
+            rm.title = vis.length <= 1 ? "Keep at least one page" : "Leave this page out of the output";
+            rm.addEventListener("click", function () { if (state.busy) return; if (visibleIndexes().length <= 1) { setStatus("Keep at least one page before downloading.", "err"); return; } entry.deleted = true; renderReorderGrid(); updateUI(); });
+            actions.appendChild(up); actions.appendChild(down); actions.appendChild(rot); actions.appendChild(rm);
+          } else {
+            const restore = el("button", "icon-btn", "Restore"); restore.type = "button"; restore.setAttribute("aria-label", "Restore page " + (entry.src + 1)); restore.disabled = state.busy;
+            restore.addEventListener("click", function () { if (state.busy) return; entry.deleted = false; renderReorderGrid(); updateUI(); });
+            actions.appendChild(restore);
+          }
+          card.appendChild(actions);
+          els.reorderGrid.appendChild(card);
+        });
+        updateUI();
+      }
+
+      /** Return the page order, rotations and removed flags to the loaded PDF. @returns {void} */
+      function resetReorder() {
+        if (state.busy || !state.single) return;
+        state.pages = state.single.pages.map(function (_, i) { return { src: i, rotation: 0, deleted: false }; });
+        renderReorderGrid();
+        setStatus("Page order, rotations, and removals reset to the original PDF.", "");
+        updateUI();
+      }
+
+      /**
+       * Write the reordered, rotated and trimmed PDF and download it.
+       * @returns {Promise<void>}
+       * EDGE: busy, every page removed, cancel and over-limit output are refused with a message.
+       * WHY: [PERF] one copy pass with a reserved byte budget.
+       */
+      async function downloadUpdatedPdf() {
+        if (state.busy) return;
+        const snap = state.single;
+        if (!snap) return;
+        const entries = state.pages.map(function (p) { return { src: p.src, rotation: p.rotation, deleted: p.deleted }; })
+          .filter(function (p) { return !p.deleted; });
+        if (!entries.length) { setStatus("Restore at least one page before downloading.", "err"); return; }
+        clearError(); hideWarn(); showStats("");
+        setBusy(true, "Applying your page order, rotations, and removals…");
+        try {
+          if (snap.bytes.length > MAX_OUTPUT_BYTES) throw HCPdf.pdfError("budget", "This PDF is larger than the " + formatBytes(MAX_OUTPUT_BYTES) + " safe output limit for one download. Nothing was uploaded.");
+          setProgress(20, "Copying pages…");
+          const copied = await copyFromSnapshot(snap, entries.map(function (e) { return e.src; }), HCPdf.makeJobLedger());
+          const kids = copied.objects.get(copied.pages.n).Kids;
+          for (let i = 0; i < entries.length; i++) {
+            const pageDict = copied.objects.get(kids[i].n);
+            const base = snap.pages[entries[i].src].rot;
+            const final = normalizeRotation(base + entries[i].rotation);
+            if (final) pageDict.Rotate = final; else delete pageDict.Rotate;
+          }
+          setProgress(70, "Writing PDF…");
+          await yieldToBrowser();
+          const bytes = await writeCopied(copied, MAX_OUTPUT_BYTES, "The updated PDF would be larger than the " + formatBytes(MAX_OUTPUT_BYTES) + " safe output limit for one download, so it was not created. Nothing was downloaded.", HCPdf.makeWriterScratch(MAX_WRITER_SCRATCH));
+          const filename = updatedFileName(snap.name);
+          downloadBytes(bytes, filename);
+          setProgress(100, "100%");
+          setStatus("Downloaded " + filename + " (" + formatPageCount(entries.length) + ", " + formatBytes(bytes.length) + ").", "ok");
+          showStats("Output order: " + entries.map(function (e) { return (e.src + 1) + (e.rotation ? "+" + e.rotation + "\u00b0" : ""); }).join(", ") + " → " + formatBytes(bytes.length));
+        } catch (err) {
+          showError(friendlyError(err));
+          setStatus(err && err.code === "cancelled" ? "Cancelled. Nothing was downloaded." : "Update did not finish.", "err");
+        } finally { setBusy(false); updateUI(); }
+      }
+
+      // [SEC:stamp]
+      /* ================= MODE: STAMP / WATERMARK ================= */
+      /** Clear and hide the stamp field error. @returns {void} */
+      function hideStampError() { els.stampError.textContent = ""; els.stampError.hidden = true; }
+      /** Show or clear the stamp field error. @param {string} message - error text. @returns {void} */
+      function showStampError(message) { els.stampError.textContent = message || ""; els.stampError.hidden = !message; }
+
+      /** Validate the stamp form against the loaded PDF. @returns {{ok: boolean, error?: string, text?: string, encoded?: string, size?: number, opacity?: number, pages?: number[]}} */
+      function validateStamp() {
+        const snap = state.single;
+        if (!snap) return { ok: false, error: "" };
+        const text = els.stampText.value.trim();
+        if (!text) return { ok: false, error: "Enter stamp text, such as CONFIDENTIAL or DRAFT." };
+        const enc = winAnsiBytes(text);
+        if (!enc.ok) return { ok: false, error: "The stamp text uses a character the built-in Helvetica-Bold font cannot draw (" + enc.bad + "). Use letters, numbers, accents, and common punctuation." };
+        const size = parseFontSize(els.stampSize.value);
+        if (!size.ok) return { ok: false, error: size.error };
+        const opacity = parseOpacity(els.stampOpacity.value);
+        if (!opacity.ok) return { ok: false, error: opacity.error };
+        let pages;
+        if (els.stampPages.value === "custom") {
+          const parsed = parsePageRanges(els.stampRange.value, snap.pageCount);
+          if (!parsed.ok) return { ok: false, error: parsed.error };
+          pages = parsed.pages;
+        } else {
+          pages = [];
+          for (let p = 1; p <= snap.pageCount; p++) pages.push(p);
+        }
+        return { ok: true, text: text, encoded: enc.bytes, size: size.value, opacity: opacity.value, pages: pages };
+      }
+      /** Restore the default stamp text, position, size, opacity and page choice. @returns {void} */
+      function resetStampSettings() {
+        if (state.busy) return;
+        els.stampText.value = "CONFIDENTIAL";
+        els.stampPosition.value = "diagonal";
+        els.stampSize.value = "48";
+        els.stampOpacity.value = "30";
+        els.opacityOut.textContent = "30%";
+        els.stampPages.value = "all";
+        els.stampRange.value = "";
+        els.stampRangeBox.hidden = true;
+        hideStampError();
+        setStatus("Stamp settings reset to the defaults.", "");
+        updateUI();
+      }
+
+      /**
+       * Add the text stamp to the chosen pages with Helvetica-Bold and download the PDF.
+       * @returns {Promise<void>}
+       * EDGE: busy, invalid text/font/opacity/range, cancel and over-limit output are refused with a message.
+       * WHY: [PERF] the stamp is one small content stream per page; [SECURITY] text is WinAnsi-encoded, never raw.
+       */
+      async function stampAndDownload() {
+        if (state.busy) return;
+        const snap = state.single;
+        if (!snap) return;
+        const stamp = validateStamp();
+        if (!stamp.ok) { showStampError(stamp.error); setStatus(stamp.error || "Fix the stamp settings first.", "err"); return; }
+        hideStampError(); clearError(); hideWarn(); showStats("");
+        setBusy(true, "Adding the stamp to " + stamp.pages.length + " page" + (stamp.pages.length === 1 ? "" : "s") + "…");
+        try {
+          if (snap.bytes.length > MAX_OUTPUT_BYTES) throw HCPdf.pdfError("budget", "This PDF is larger than the " + formatBytes(MAX_OUTPUT_BYTES) + " safe output limit for one download. Nothing was uploaded.");
+          setProgress(20, "Copying pages…");
+          const all = [];
+          for (let p = 0; p < snap.pageCount; p++) all.push(p);
+          const copied = await copyFromSnapshot(snap, all, HCPdf.makeJobLedger());
+          const objects = copied.objects;
+          let nextObj = 3;
+          for (const num of objects.keys()) if (num >= nextObj) nextObj = num + 1;
+          const addObject = function (value) { const ref = new HCPdf.PdfRef(nextObj++, 0); objects.set(ref.n, value); return ref; };
+          const fontRef = addObject({ Type: new HCPdf.PdfName("Font"), Subtype: new HCPdf.PdfName("Type1"), BaseFont: new HCPdf.PdfName("Helvetica-Bold"), Encoding: new HCPdf.PdfName("WinAnsiEncoding") });
+          const gsRef = addObject({ Type: new HCPdf.PdfName("ExtGState"), ca: stamp.opacity / 100, CA: stamp.opacity / 100 });
+          const kids = objects.get(copied.pages.n).Kids;
+          const textWidth = helveticaBoldTextWidth(stamp.text, stamp.size);
+          const guardBytes = HCPdf.latin1ToBytes("q\n");
+          for (const pageNo of stamp.pages) {
+            const meta = snap.pages[pageNo - 1];
+            const geom = stampGeometry({ width: meta.w, height: meta.h, rotation: meta.rot, textWidth: textWidth, fontSize: stamp.size, position: els.stampPosition.value });
+            if (!geom.fits) throw userError("The stamp text is too wide for page " + pageNo + " at font size " + stamp.size + ". Use a smaller font size or a shorter stamp.");
+            geom.x += meta.x0 || 0; // non-zero MediaBox origin: stampGeometry works from (0,0)
+            geom.y += meta.y0 || 0;
+            const pageDict = objects.get(kids[pageNo - 1].n);
+            let res = pageDict.Resources;
+            if (res instanceof HCPdf.PdfRef) res = objects.get(res.n);
+            if (!res || typeof res !== "object" || Array.isArray(res) || res instanceof HCPdf.PdfStream) { res = Object.create(null); pageDict.Resources = res; }
+            let fontDict = res.Font;
+            if (fontDict instanceof HCPdf.PdfRef) fontDict = objects.get(fontDict.n);
+            if (!fontDict || typeof fontDict !== "object" || Array.isArray(fontDict) || fontDict instanceof HCPdf.PdfStream) { fontDict = Object.create(null); res.Font = fontDict; }
+            fontDict.HCStamp = fontRef;
+            let gsDict = res.ExtGState;
+            if (gsDict instanceof HCPdf.PdfRef) gsDict = objects.get(gsDict.n);
+            if (!gsDict || typeof gsDict !== "object" || Array.isArray(gsDict) || gsDict instanceof HCPdf.PdfStream) { gsDict = Object.create(null); res.ExtGState = gsDict; }
+            gsDict.HCGS = gsRef;
+            const content = HCPdf.latin1ToBytes(stampStreamContent(geom, stamp.encoded, stamp.size));
+            const guardRef = addObject(new HCPdf.PdfStream(Object.create(null), guardBytes, nextObj));
+            const streamRef = addObject(new HCPdf.PdfStream(Object.create(null), content, nextObj));
+            const existing = pageDict.Contents;
+            const resolved = existing instanceof HCPdf.PdfRef ? objects.get(existing.n) : existing;
+            // Prepend the `q` guard before the page's own content; the stamp stream's leading Q restores that state.
+            if (existing === undefined || existing === null) pageDict.Contents = [guardRef, streamRef];
+            else if (Array.isArray(resolved)) { resolved.unshift(guardRef); resolved.push(streamRef); }
+            else pageDict.Contents = [guardRef, existing, streamRef];
+          }
+          setProgress(75, "Writing stamped PDF…");
+          await yieldToBrowser();
+          if (state.cancelled) throw HCPdf.pdfError("cancelled", "Cancelled.");
+          const bytes = await writeCopied(copied, MAX_OUTPUT_BYTES, "The stamped PDF would be larger than the " + formatBytes(MAX_OUTPUT_BYTES) + " safe output limit for one download, so it was not created. Nothing was downloaded.", HCPdf.makeWriterScratch(MAX_WRITER_SCRATCH));
+          const filename = stampedFileName(snap.name);
+          downloadBytes(bytes, filename);
+          setProgress(100, "100%");
+          setStatus("Downloaded " + filename + " with stamp text on " + formatPageCount(stamp.pages.length) + " (" + formatBytes(bytes.length) + ").", "ok");
+          showStats("Stamped pages " + formatPageRanges(stamp.pages) + " · \"" + stamp.text + "\" · size " + stamp.size + " pt · opacity " + stamp.opacity + "% → " + formatBytes(bytes.length));
+        } catch (err) {
+          const msg = friendlyError(err);
+          showStampError(msg);
+          showError(msg);
+          setStatus(err && err.code === "cancelled" ? "Stamp cancelled. Nothing was downloaded." : "Stamp did not finish.", "err");
+        } finally { setBusy(false); updateUI(); }
+      }
+
+      // [SEC:mode-ui]
+      /* ================= MODE SWITCHING + UI SYNC ================= */
+      /**
+       * Switch the visible tab panel and update tab selection and hints.
+       * @param {string} mode - merge | split | reorder | stamp. @param {boolean} [focusTab] - true to move focus to the tab.
+       * @returns {void}
+       * EDGE: unknown mode falls back to merge. WHY: one function keeps tabs, panels and hints together.
+       */
+      function setMode(mode, focusTab) {
+        if (state.busy) { setStatus("Wait for the current operation to finish before switching modes.", "err"); return; }
+        if (!els.panels[mode]) mode = "merge";
+        state.mode = mode;
+        for (const tab of els.tabs) {
+          const on = tab.getAttribute("data-mode") === mode;
+          tab.setAttribute("aria-selected", on ? "true" : "false");
+          tab.tabIndex = on ? 0 : -1;
+          if (on && focusTab) tab.focus();
+        }
+        for (const key of Object.keys(els.panels)) els.panels[key].hidden = key !== mode;
+        els.dropHint.textContent = HINTS[mode];
+        els.pdfInput.multiple = mode === "merge";
+        els.pdfInput.value = "";
+        clearError(); hideWarn(); showStats("");
+        setStatus(DEFAULT_STATUS[mode], "");
+        updateUI();
+      }
+
+      /**
+       * Enable or disable every button and hint from state, mode and busy flag.
+       * @returns {void}
+       * EDGE: safe to call at any time. WHY: one place decides what is clickable.
+       */
+      function updateUI() {
+        const busy = state.busy;
+        const m = state.mode;
+        const single = state.single;
+        const hasSingle = !!single && !busy;
+        // tabs keep focusable while busy, but jobs block mode switches
+        for (const tab of els.tabs) tab.disabled = false;
+        els.pdfInput.disabled = busy;
+        els.dropZone.hidden = m !== "merge" && !!single;
+        els.singleBar.hidden = !(m !== "merge" && single);
+        if (single) {
+          els.singleName.textContent = "";
+          els.singleName.appendChild(document.createTextNode(single.name + " "));
+          const meta = el("span", "file-meta", "(" + formatPageCount(single.pageCount) + " · " + formatBytes(single.bytes.length) + ")");
+          els.singleName.appendChild(meta);
+        }
+        els.changeBtn.disabled = busy;
+        els.removeBtn.disabled = busy || !single;
+        // merge
+        els.mergeEmpty.hidden = state.mergeFiles.length > 0;
+        els.mergeBtn.disabled = busy || state.mergeFiles.length < 2;
+        els.clearAllBtn.disabled = busy || state.mergeFiles.length === 0;
+        // split
+        els.splitEmpty.hidden = !!single;
+        els.rangeInput.disabled = busy || !single;
+        els.selectAllBtn.disabled = busy || !single;
+        els.clearSelBtn.disabled = busy || !single || state.selected.length === 0;
+        els.splitPdfBtn.disabled = busy || !single || state.selected.length === 0;
+        els.splitZipBtn.disabled = busy || !single || state.selected.length === 0;
+        // reorder
+        els.reorderEmpty.hidden = !!single;
+        els.reorderHint.hidden = !single;
+        const kept = single ? state.pages.filter(function (p) { return !p.deleted; }).length : 0;
+        els.updatedBtn.disabled = busy || !single || kept === 0;
+        els.resetReorderBtn.disabled = busy || !single;
+        // stamp
+        els.stampEmpty.hidden = !!single;
+        els.stampFields.hidden = !single;
+        els.stampText.disabled = busy || !single;
+        els.stampPosition.disabled = busy || !single;
+        els.stampSize.disabled = busy || !single;
+        els.stampOpacity.disabled = busy || !single;
+        els.stampPages.disabled = busy || !single;
+        els.stampRange.disabled = busy || !single || els.stampPages.value !== "custom";
+        els.stampBtn.disabled = busy || !single;
+        els.resetStampBtn.disabled = busy || !single;
+      }
+
+      // [SEC:events]
+      /* ---------- event wiring ---------- */
+      for (const tab of els.tabs) {
+        tab.addEventListener("click", function () { setMode(tab.getAttribute("data-mode")); });
+        tab.addEventListener("keydown", function (ev) {
+          const idx = els.tabs.indexOf(tab);
+          let next = -1;
+          if (ev.key === "ArrowRight" || ev.key === "ArrowDown") next = (idx + 1) % els.tabs.length;
+          else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") next = (idx + els.tabs.length - 1) % els.tabs.length;
+          else if (ev.key === "Home") next = 0;
+          else if (ev.key === "End") next = els.tabs.length - 1;
+          if (next >= 0) { ev.preventDefault(); setMode(els.tabs[next].getAttribute("data-mode"), true); }
+        });
+      }
+
+      els.pdfInput.addEventListener("change", function () {
+        const files = els.pdfInput.files;
+        if (!files || !files.length) return;
+        if (state.mode === "merge") addMergeFiles(files);
+        else { const first = files[0]; loadSingleFile(first, files.length > 1); }
+      });
+      ["dragenter", "dragover"].forEach(function (evType) {
+        els.dropZone.addEventListener(evType, function (ev) { ev.preventDefault(); els.dropZone.classList.add("dragover"); });
+      });
+      ["dragleave", "dragend"].forEach(function (evType) {
+        els.dropZone.addEventListener(evType, function () { els.dropZone.classList.remove("dragover"); });
+      });
+      els.dropZone.addEventListener("drop", function (ev) {
+        ev.preventDefault();
+        els.dropZone.classList.remove("dragover");
+        const dt = ev.dataTransfer;
+        const files = dt && dt.files;
+        if (!files || !files.length) return;
+        if (state.mode === "merge") addMergeFiles(files);
+        else loadSingleFile(files[0], files.length > 1);
+      });
+      els.changeBtn.addEventListener("click", function () { if (!state.busy) els.pdfInput.click(); });
+      els.removeBtn.addEventListener("click", function () { removeSingleFile(); });
+
+      els.mergeBtn.addEventListener("click", function () { mergeAndDownload(); });
+      els.clearAllBtn.addEventListener("click", function () {
+        if (state.busy) return;
+        state.mergeFiles = [];
+        renderMergeList();
+        showStats(""); clearError(); hideWarn();
+        setStatus(DEFAULT_STATUS.merge, "");
+        updateUI();
+      });
+
+      els.rangeInput.addEventListener("input", onRangeInput);
+      els.selectAllBtn.addEventListener("click", function () {
+        if (!state.single || state.busy) return;
+        const all = [];
+        for (let p = 1; p <= state.single.pageCount; p++) all.push(p);
+        els.rangeError.hidden = true; els.rangeError.textContent = "";
+        applySelectedPages(all, true);
+      });
+      els.clearSelBtn.addEventListener("click", function () {
+        if (!state.single || state.busy) return;
+        els.rangeInput.value = "";
+        els.rangeError.hidden = true; els.rangeError.textContent = "";
+        applySelectedPages([], false);
+      });
+      els.splitPdfBtn.addEventListener("click", function () { splitOnePdf(); });
+      els.splitZipBtn.addEventListener("click", function () { splitZip(); });
+
+      els.updatedBtn.addEventListener("click", function () { downloadUpdatedPdf(); });
+      els.resetReorderBtn.addEventListener("click", function () { resetReorder(); });
+
+      els.stampOpacity.addEventListener("input", function () { els.opacityOut.textContent = els.stampOpacity.value + "%"; });
+      els.stampPages.addEventListener("change", function () {
+        const custom = els.stampPages.value === "custom";
+        els.stampRangeBox.hidden = !custom;
+        if (custom) els.stampRange.focus();
+        updateUI();
+      });
+      els.stampBtn.addEventListener("click", function () { stampAndDownload(); });
+      els.resetStampBtn.addEventListener("click", function () { resetStampSettings(); });
+
+      els.cancelBtn.addEventListener("click", function () {
+        if (!state.busy) return;
+        state.cancelled = true;
+        setStatus("Cancelling at the next safe step…", "");
+      });
+
+      /* ---------- light / dark theme: follows the system; toggle lives in memory only ---------- */
+      // [SEC:theme]
+      /**
+       * Apply a theme to the page and sync the toggle label.
+       * @param {"light"|"dark"} theme - theme to apply.
+       * @returns {void}
+       * EDGE: any value other than "dark" is treated as light for the label.
+       * WHY: one function sets the attribute and label so they never disagree.
+       */
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        els.themeBtn.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+        els.themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+      }
+      /**
+       * Pick the first theme from the system setting and follow later changes until the user toggles.
+       * @returns {void}
+       * EDGE: without matchMedia the page starts dark; old browsers use addListener.
+       * WHY: the theme stays in memory only, so the page stores nothing on the device.
+       */
+      (function initTheme() {
+        const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+        applyTheme(mq && mq.matches ? "light" : "dark");
+        if (mq) {
+          const followSystem = function (ev) { if (!themeChoice) applyTheme(ev.matches ? "light" : "dark"); };
+          if (mq.addEventListener) mq.addEventListener("change", followSystem);
+          else if (mq.addListener) mq.addListener(followSystem);
+        }
+      })();
+      /**
+       * Event handler for #themeBtn click -> flips light/dark for this page view only.
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme. WHY: no storage is used.
+       */
+      els.themeBtn.addEventListener("click", function () {
+        const current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+        const next = current === "dark" ? "light" : "dark";
+        themeChoice = next; // memory only: nothing is stored on the device
+        applyTheme(next);
+      });
+
+      // [SEC:web-only]
+      /* Hide links that need the website when this file is saved and opened from disk. */
+      (function hideWebOnly() {
+        if (location.protocol !== "file:") return;
+        const webOnly = document.querySelectorAll("[data-web-only]");
+        for (let i = 0; i < webOnly.length; i++) webOnly[i].hidden = true;
+        const webLinks = document.querySelectorAll("a[data-web-link]");
+        for (let k = 0; k < webLinks.length; k++) webLinks[k].removeAttribute("href");
+      })();
+
+      /* ---------- start clean ---------- */
+      setMode("merge");
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

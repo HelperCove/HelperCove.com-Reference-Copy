@@ -1,0 +1,353 @@
+{
+  "slug": "powerpoint-to-pdf",
+  "name": "PowerPoint to PDF",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-27",
+      "report": "reports/review/powerpoint-to-pdf-build.md"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-27",
+      "report": "reports/review/powerpoint-to-pdf-lead.md"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-27",
+      "report": "reports/review/powerpoint-to-pdf-security.md"
+    },
+    "qa": {
+      "model": "Codex (QA fallback; Antigravity quota)",
+      "date": "2026-12-28",
+      "report": "reports/review/powerpoint-to-pdf-qa.md",
+      "verdict": "CLEAN (round 3; Q5-2 visible preview and downloaded PDF verified)"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-28",
+      "report": "audit/powerpoint-to-pdf/AUDIT.md",
+      "verdict": "PASS"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2026-12-28",
+      "report": "reports/review/batch-24-pr.md",
+      "verdict": "n/a"
+    }
+  },
+  "findings": {
+    "total": 8,
+    "fixed": 5,
+    "accepted": 3,
+    "fix_rounds": 2
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "3c45732f38773132e8368543b58ed0a46bbe7b431c61408922f0a7bd520a4ecb",
+  "final_signoff": "PASS",
+  "batch": "batch-24",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 2",
+    "3_lead_fix": "OK FIXED 2",
+    "4_gate": "OK",
+    "5_qa": "FAIL 1",
+    "6_fix": "OK FIXED 2; QA round 3 CLEAN",
+    "7_recheck": "CLEAN",
+    "8_pr": "n/a (no PR review; PR #20 open, CI passed)",
+    "9_final": "PASS",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:parse-shapes] parseTableFrame; [SEC:render] drawTable",
+      "change": "gridSpan clamped to 1..100 whole numbers; gridCol and cells per row capped at 100; drawTable colCount capped at 200",
+      "verified_by": "Code read only; node --check not run (no shell); no browser run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:images] loadImages, imageDims",
+      "change": "Sequential decode; header size sniff (PNG/GIF/JPEG/WebP) and 40 MP per image / 120 MP total budget; post-decode check and close",
+      "verified_by": "Code read only; node --check not run (no shell); no image-bomb run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:css] .thumb canvas",
+      "change": "White slide background kept literal on purpose (page paper in both themes)",
+      "verified_by": "Read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "Zone 1 receipt",
+      "change": "Placeholders are filled by later steps",
+      "verified_by": "Read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:load] loadFile",
+      "change": "No-op try/catch rethrow; no behaviour effect, left alone",
+      "verified_by": "Read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "6",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:parse-shapes] parseTableFrame; [SEC:render] drawTable",
+      "change": "Confirmed span/grid/cell caps and renderer cap",
+      "verified_by": "Scoped code read; isolated huge-span renderer VM probe",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:images] loadImages +2747-2750",
+      "change": "Partial fix; unrecognized accepted image formats decode before dimension check; see Q5-1",
+      "verified_by": "VM decoder stub invoked before post-decode rejection",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:css] .thumb canvas",
+      "change": "Accepted intentional white slide paper in either theme",
+      "verified_by": "Scoped markup and prior finding reason reviewed",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "9",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "Zone 1 receipt",
+      "change": "Accepted placeholders owned by later stamping and final signoff",
+      "verified_by": "Prior finding reason reviewed; final signoff remains pending",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "10",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:load] loadFile",
+      "change": "Accepted no-op rethrow without behavior change",
+      "verified_by": "Prior finding and code excerpt reviewed",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "11",
+      "step": 5,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:images] loadImages +2747-2750; mimeForPath +849-851",
+      "change": "Require pre-decode bounds or refuse BMP/SVG/TIFF; reopens S2-2",
+      "verified_by": "VM stub: one unknown-format decode; oversize PNG zero decodes",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "12",
+      "step": 7,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:parse-shapes]+1795-1809; [SEC:render]+2569-2572",
+      "change": "Confirmed table grid/cell/span caps and renderer column cap",
+      "verified_by": "Scoped source read; huge-span VM renderer completes with 200 columns",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "13",
+      "step": 7,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:images]+2747-2752",
+      "change": "Partial fix remains: unknown headers decode before pixel validation",
+      "verified_by": "BMP decoder stub called once before close; oversized PNG zero decoder calls",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "14",
+      "step": 7,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:images]+2747-2752",
+      "change": "Same unresolved pre-decode bounds gap as S2-2; no Step 6 fix recorded",
+      "verified_by": "Scoped image loader/header review and isolated VM probe",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "15",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:images] loadImages +2747-2748",
+      "change": "Refuse images with unrecognized headers before createImageBitmap",
+      "verified_by": "Read of loadImages/imageDims; no run (no shell)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "16",
+      "step": 6,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:images] loadImages +2747-2748",
+      "change": "Same change as Q5-1; all accepted images are header-bounded before decode",
+      "verified_by": "Read of loadImages/imageDims; no run (no shell)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "17",
+      "step": 7,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:images]+2747-2757",
+      "change": "Confirmed unknown-header refusal before decode; duplicate of S2-2",
+      "verified_by": "Node VM: BMP/SVG/TIFF/empty/truncated headers zero decoder calls; recognized formats still reach decoder",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "18",
+      "step": 7,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:images]+2747-2757",
+      "change": "Confirmed pre-decode refusal and sequential per-image/aggregate budget checks",
+      "verified_by": "Node VM: oversized PNG zero decodes; 4 recognized formats decode sequentially; fourth 36 MP image refused; oversized bitmap closed",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "19",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:images]+2747-2757",
+      "change": "Confirmed unknown-header refusal before decode; sequential and aggregate limits retained",
+      "verified_by": "Node VM decoder stub: BMP/SVG/TIFF/empty and oversized PNG zero calls; in-budget PNG decodes; fourth 36 MP image refused; oversized returned bitmap closed",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "20",
+      "step": 6,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:images]+2747-2757",
+      "change": "Confirmed unknown-header refusal before decode; sequential and aggregate limits retained",
+      "verified_by": "Node VM decoder stub: BMP/SVG/TIFF/empty and oversized PNG zero calls; in-budget PNG decodes; fourth 36 MP image refused; oversized returned bitmap closed",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "21",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:images]+2747-2757",
+      "change": "Confirmed unknown or oversized image headers refused before real decoder; no source edit",
+      "verified_by": "Chromium PPTX PNG/BMP/SVG/TIFF decks: zero decoder calls; valid 2x2 PNG decoded",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "22",
+      "step": 6,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:images]+2747-2757",
+      "change": "Confirmed pre-decode image refusal in actual browser conversion",
+      "verified_by": "Chromium hostile image decks complete without decoder calls",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "23",
+      "step": 6,
+      "finding_id": "F9-1",
+      "severity": "Med",
+      "where": "Step 9 Entry #10; browser QA evidence",
+      "change": "Completed formerly missing browser QA; new rendering failure separately recorded as Q5-2",
+      "verified_by": "Chromium Big 5, network log, themes/widths/contrast/keyboard and PDF page dimensions",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "24",
+      "step": 6,
+      "finding_id": "Q5-2",
+      "severity": "High",
+      "where": "[SEC:parse-shapes]+1576-1577; [SEC:render]+2451 and renderSlide",
+      "change": "New open issue: normalize EMU geometry for point-space rendering; valid slide currently blank",
+      "verified_by": "Chromium: 0 nonwhite preview/render pixels; diagnostic normalized copy 1086 pixels",
+      "round": 2,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "25",
+      "step": 6,
+      "finding_id": "Q5-2",
+      "severity": "High",
+      "where": "[SEC:parse-shapes] identityMap +1576-1579",
+      "change": "Top-level shape geometry converted EMU to points (/12700) in identityMap; groupMapper scales child EMU space into the point-space group box, so groups, pictures, tables and connectors all reach render in points",
+      "verified_by": "Code read only (no shell, no browser); x=914400 maps to 72 pt; Step 7/QA recheck owed",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "26",
+      "step": 6,
+      "finding_id": "Q5-2",
+      "severity": "High",
+      "where": "[SEC:parse-shapes] identityMap +1576-1579",
+      "change": "Confirmed EMU-to-point conversion; shape/group/picture/table/connector positions are point-space; no source changes",
+      "verified_by": "Chromium: preview 76 nonwhite pixels; downloaded PDF embedded JPEG 4088 nonwhite pixels and visible QA 960 by 540 text; 960x540 pt page",
+      "round": 3,
+      "status": "Fixed"
+    }
+  ]
+}

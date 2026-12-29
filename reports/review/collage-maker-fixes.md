@@ -1,0 +1,9 @@
+# collage-maker — Step 3 fixes (Claude Sonnet, 2026-12-26)
+
+- S2-1 (Med): Added LIMITS.SOURCE_PIXELS_MAX (100 MP) and DECODED_PIXELS_TOTAL_MAX (400 MP), MSG.tooManyPixels, and a check after each decode in handleFiles that closes and skips oversize sources. Corrected the memory claim in the [DECISION] and [LIMIT] notes. Known by static read only; not run in a browser. A decode still happens before the check, so one huge image can still use memory briefly. Fixed.
+- S2-2 (Low): Download name stays `<first>-joined.png`. It is the documented live behavior (build report [DECISION]) and the name is sanitized. Accepted.
+- L3-1 (Low): computeLayout uses hasOwnProperty for the layout key. Static read. Fixed.
+- L3-2 (Low): [SEC:name] [SECURITY] comment reworded to match sanitizeBaseName. Fixed.
+- S2-1 (Step 6, round 1, Med): Added peekPixels in src/collage-maker.html. It reads PNG, GIF, JPEG and WebP dimensions from the first 256 KB and rejects over-limit files (100 MP each, 400 MP total) before createObjectURL and decode. The post-decode check stays as a fallback for headers it cannot parse. Corrected the memory claim at the [DECISION] note. Static edit only; not run in a browser. Fixed, pending Step 7 recheck.
+- S2-1 (Step 6, round 2, Med): In handleFiles, a file whose header size peekPixels cannot read (returns 0: BMP, AVIF, SVG, unparsed or truncated headers, JPEG size marker past 256 KB, read error) is now skipped before createObjectURL and decode, with a new MSG.sizeUnknown message. Header-readable files keep the 100 MP and 400 MP checks; the post-decode check stays as a backstop. The [DECISION] note and peekPixels EDGE note were corrected. Cost: formats other than PNG, JPEG, GIF and WebP are no longer accepted. Static edit only; not run in a browser. Fixed, pending Step 7 recheck.
+- Scope note: the build report tag table lists 8 tags and none of the 28 [SEC:] anchors. The build report was not edited.

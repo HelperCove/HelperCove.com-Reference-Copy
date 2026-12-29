@@ -1,0 +1,1007 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Word Counter / Character Counter
+Tool Slug:        word-counter
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Word/time rules ported from live helpercove.com WordSpeakingTimeCounter assets/calc.js (2026-12-26);
+                  reading/speaking seconds = words / WPM * 60, rounded to the nearest second (heuristic estimate)
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff (Step 1 BUILDER / SELF_SMOKE)  2026-12-26  reports/review/word-counter-build.md
+  Lead:      pending
+  Security:  pending
+  QA:        pending
+  Fix rounds: n/a    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Word Counter / Character Counter - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .panel{border:3px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+    .field-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .field-head label{margin:0}
+    .btn-sm{padding:.3rem .85rem;font-size:.92rem;min-height:44px}
+    textarea#draftInput{min-height:190px;resize:vertical}
+    .sliders{display:grid;gap:12px;margin-top:16px}
+    .slider-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+    .slider-row label{grid-column:1/-1;margin:0}
+    .slider-row input[type=range]{grid-column:1/2;min-width:0}
+    .slider-row output{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .stats{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+    .stat{border:2px solid var(--line);border-radius:var(--r);padding:10px 12px;min-width:0}
+    .stat.wide{grid-column:1/-1}
+    .stat .k,.time .k{display:block;color:var(--muted);font-size:.85rem;font-weight:700}
+    .stat .v,.time .v{display:block;font:800 1.3rem/1.2 var(--display);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .times{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+    .time{border:2px solid var(--line);border-radius:var(--r);padding:10px 12px;min-width:0}
+    .time .note{display:block;margin-top:2px}
+    .panel .note{margin:12px 0 0}
+    .copy-status{margin:.35rem 0 0}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<!-- Design B "Signs" placeholders: Word Counter / Character Counter, word-counter, word-counter, text (pdf|img|av|text|money|work|home), File &amp; Text, Count words, characters, sentences and paragraphs as you type. Check reading time and speaking time at your own WPM. Your text never leaves this device. -->
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#text" data-category>Writing, code and study</a></p>
+      <h1>Word Counter / Character Counter</h1>
+      <p>Count words, characters, sentences and paragraphs as you type. Check reading time and speaking time at your own WPM. Your text never leaves this device.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage two" aria-label="Word counter workspace">
+        <div class="controls">
+          <div class="field-head">
+            <label for="draftInput">Your script or draft</label>
+            <button type="button" class="btn-sm" id="exampleBtn">Example</button>
+          </div>
+          <textarea id="draftInput" rows="9" placeholder="Paste or type your script, post, or draft here. Counts and times update as you type." spellcheck="true" autocapitalize="sentences" aria-describedby="copyStatus"></textarea>
+          <div class="sliders">
+            <div class="slider-row">
+              <label for="speakingWpm">Speaking WPM</label>
+              <input type="range" id="speakingWpm" min="100" max="220" step="1" value="150" aria-valuetext="150 words per minute">
+              <output id="speakingWpmValue" for="speakingWpm">150 WPM</output>
+            </div>
+            <div class="slider-row">
+              <label for="readingWpm">Reading WPM</label>
+              <input type="range" id="readingWpm" min="120" max="400" step="1" value="200" aria-valuetext="200 words per minute">
+              <output id="readingWpmValue" for="readingWpm">200 WPM</output>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="copySummaryBtn" type="button" class="btn-main" disabled>Copy summary</button>
+            <button id="downloadBtn" type="button" disabled>Download summary (.txt)</button>
+            <button id="clearBtn" type="button" disabled>Clear</button>
+          </div>
+        </div>
+        <div class="panel">
+          <p class="lab" id="countsLabel">Counts</p>
+          <div class="stats" role="group" aria-labelledby="countsLabel">
+            <div class="stat"><span class="k">Words</span><strong class="v" id="statWords">0</strong></div>
+            <div class="stat"><span class="k">Characters (with spaces)</span><strong class="v" id="statChars">0</strong></div>
+            <div class="stat"><span class="k">Characters (no spaces)</span><strong class="v" id="statCharsNoSpaces">0</strong></div>
+            <div class="stat"><span class="k">Sentences</span><strong class="v" id="statSentences">0</strong></div>
+            <div class="stat wide"><span class="k">Paragraphs</span><strong class="v" id="statParagraphs">0</strong></div>
+          </div>
+          <div class="times" role="group" aria-label="Time estimates">
+            <div class="time"><span class="k">Reading time</span><strong class="v" id="statReading">0s</strong><span class="note" id="readingNote">at 200 WPM</span></div>
+            <div class="time"><span class="k">Speaking time</span><strong class="v" id="statSpeaking">0s</strong><span class="note" id="speakingNote">at 150 WPM</span></div>
+          </div>
+          <p class="note">Reading and speaking times are estimates based on the selected WPM and delivery style.</p>
+          <p id="copyStatus" class="status copy-status" role="status" aria-live="polite"></p>
+          <p class="note">Private by design: counts and times are calculated in this browser. Your text is never uploaded.</p>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="word-counter.html" download="helpercove-word-counter.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/word-counter.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <section class="prose" aria-labelledby="howTitle">
+        <h2 id="howTitle">How this counter works</h2>
+        <p>Words are groups of letters or numbers. Hyphenated words such as state-of-the-art, contractions such as don't, decimals such as 3.14, and numbers such as 1,200 each count as one word. Characters are shown with spaces and without spaces. Sentences split at periods, question marks, exclamation marks and ellipses, with common abbreviations and decimals protected. Paragraphs are blocks separated by blank lines.</p>
+        <p>Reading time is the word count divided by your reading WPM, and speaking time is the word count divided by your speaking WPM. Both are rounded to the nearest second and shown as minutes and seconds. Move either slider to match your pace, then press Copy summary to keep the numbers with your draft.</p>
+        <h2 id="refTitle">Quick reference</h2>
+        <table>
+          <thead><tr><th scope="col">Task</th><th scope="col">What to do</th></tr></thead>
+          <tbody>
+            <tr><td>Paste a draft</td><td>Type or paste your script, post or notes into the box. Counts and times update as you type.</td></tr>
+            <tr><td>Set speaking speed</td><td>Move the Speaking WPM slider from 100 to 220. The default is 150 WPM.</td></tr>
+            <tr><td>Set reading speed</td><td>Move the Reading WPM slider from 120 to 400. The default is 200 WPM.</td></tr>
+            <tr><td>Copy or download</td><td>Copy summary copies all counts and times as plain text. Download summary saves the same lines as helpercove-word-counter.txt.</td></tr>
+            <tr><td>Start over</td><td>Press Clear (or Escape outside the text box) to empty the box. Your WPM settings stay where they are.</td></tr>
+          </tbody>
+        </table>
+        <p>For narration, 150 WPM is a comfortable middle pace. Slow explainers often sit near 120 WPM, while energetic short-form scripts can reach 180 WPM. For silent reading, 200 WPM is a common starting point; technical or careful reading is slower. Both numbers are estimates based on your selected WPM and delivery style.</p>
+        <h2 id="faqTitle">Questions</h2>
+        <details>
+          <summary>Is my text uploaded?</summary>
+          <p>No. Counts and time estimates are calculated in your browser. Your script or draft is never sent to a server, and no account is needed.</p>
+        </details>
+        <details>
+          <summary>How are words counted?</summary>
+          <p>Words are counted as groups of letters or numbers. Hyphenated words such as state-of-the-art, contractions such as don't, decimals such as 3.14, and numbers such as 1,200 each count as one word.</p>
+        </details>
+        <details>
+          <summary>How are reading and speaking times calculated?</summary>
+          <p>Reading time is the word count divided by your reading WPM, and speaking time is the word count divided by your speaking WPM. Both are rounded to the nearest second and shown as minutes and seconds.</p>
+        </details>
+        <details>
+          <summary>What WPM should I use?</summary>
+          <p>The default is 150 WPM for speaking and 200 WPM for reading. Slow narration can sit near 120 WPM, conversation near 150 WPM, and fast narration near 180 WPM. Move either slider to match your delivery.</p>
+        </details>
+        <details>
+          <summary>How are sentences and paragraphs counted?</summary>
+          <p>Sentences split at periods, question marks, exclamation marks and ellipses, with common abbreviations and decimals protected. Paragraphs are blocks separated by blank lines.</p>
+        </details>
+        <details>
+          <summary>Are the times exact?</summary>
+          <p>No. Reading and speaking times are estimates based on your selected WPM and delivery style. Pauses, emphasis and visuals can change the real duration.</p>
+        </details>
+        <details>
+          <summary>Is there a text size limit?</summary>
+          <p>Up to 200,000 characters are counted per paste. Longer text is cut at the limit for the counts, and the tool shows a note that it was cut. The text in the box is not changed.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/word-counter/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    /**
+     * Named limits and defaults for the word counter; WPM ranges match the live tool.
+     * @type {Readonly<Object>}
+     * WHY: limits, defaults and the fixed download name live together at the top of the logic zone.
+     */
+    const LIMITS = Object.freeze({
+      SPEAKING_MIN: 100,       // WPM: slowest speaking slider value
+      SPEAKING_MAX: 220,       // WPM: fastest speaking slider value
+      SPEAKING_DEFAULT: 150,   // WPM: default speaking pace (conversation)
+      READING_MIN: 120,        // WPM: slowest reading slider value
+      READING_MAX: 400,        // WPM: fastest reading slider value
+      READING_DEFAULT: 200,    // WPM: default reading pace (silent reading)
+      MAX_INPUT_CHARS: 200000, // characters counted per paste; longer text is cut (see [LIMIT])
+      DOWNLOAD_NAME: "helpercove-word-counter.txt", // fixed file name for Download summary (.txt)
+      REVOKE_DELAY_MS: 1000    // ms before the temporary blob URL is revoked after a download click
+    });
+    // [LIMIT] 200,000 characters counted per paste (MAX_INPUT_CHARS); longer text is cut and flagged in the status line.
+
+    // [SEC:messages]
+    /**
+     * All user-facing strings for the word counter in one object; labels match the live tool.
+     * @type {Readonly<Object>}
+     * WHY: one place for every message and label so reviewers read them together and fixes stay in sync.
+     */
+    const MSG = Object.freeze({
+      EXAMPLE_TEXT: "Welcome back, everyone. Today we're testing a state-of-the-art 3D camera that costs $1,200 \u2014 and yes, it's worth it.\n\nFirst, we'll unbox the kit and check every lens. Then we'll shoot three scenes in low light, compare the footage, and share our honest verdict. Stay tuned!",
+      WPM_SUFFIX: " WPM",
+      WPM_ARIA_SUFFIX: " words per minute",
+      NOTE_AT: "at ",
+      READING_NOTE: "at 200 WPM",
+      SPEAKING_NOTE: "at 150 WPM",
+      SUMMARY: {
+        words: "Words: ",
+        chars: "Characters (with spaces): ",
+        charsNoSpaces: "Characters (no spaces): ",
+        sentences: "Sentences: ",
+        paragraphs: "Paragraphs: ",
+        reading: "Reading time: ",
+        speaking: "Speaking time: ",
+        open: " (",
+        close: ")"
+      },
+      DOWNLOAD_TITLE: "Word Counter / Character Counter - summary",
+      DOWNLOAD_FOOTER: "Generated offline by HelperCove Word Counter / Character Counter.",
+      COPY_OK: "Copied summary to clipboard.",
+      COPY_FAIL: "Could not copy automatically. Select the summary and copy it.",
+      DOWNLOAD_OK: "Downloaded helpercove-word-counter.txt.",
+      DOWNLOAD_FAIL: "Could not create the download. Use Copy summary instead.",
+      CLEARED: "Cleared. Counts are back to zero.",
+      LIMIT_CUT: "Text is over 200,000 characters. Only the first 200,000 characters are counted."
+    });
+
+    // [SEC:word-regex]
+    // [SECURITY] user text goes through this regex only; it never reaches the page as markup.
+    /**
+     * Word pattern from the live tool: Unicode letters/numbers with inner ' ’ - . , joins.
+     * @type {RegExp}
+     * WHY: the same pattern as live calc.js gives the same counts (state-of-the-art, don't, 3.14, 1,200 = one word).
+     */
+    const WORD_RE = /[\p{L}\p{N}]+(?:(?:['\u2019\-]|\.(?=\d)|,(?=\d))[\p{L}\p{N}]+)*/gu;
+
+    // [SEC:parse-input]
+    /**
+     * Normalize line endings to \n so counts are the same on every platform.
+     * @param {*} text - any value; null, undefined and non-strings become "".
+     * @returns {string} text with \r\n and \r changed to \n. Never throws.
+     * EDGE: null/undefined/number -> ""; unicode kept as written.
+     * WHY: line endings must not change word, sentence or paragraph counts.
+     */
+    function normalizeLineEndings(text) {
+      return String(text == null ? "" : text).replace(/\r\n?/g, "\n");
+    }
+
+    // [SEC:parse-limit]
+    // [DECISION] Pastes over 200,000 characters are counted to the limit and flagged, not rejected; the box keeps the full text.
+    /**
+     * Cut text longer than the named limit and report whether it was cut.
+     * @param {*} raw - user text from the textarea.
+     * @returns {{text:string, cut:boolean}} text to count (at most MAX_INPUT_CHARS) and the cut flag.
+     * EDGE: non-string -> ""; exactly MAX_INPUT_CHARS -> not cut; cut can split a surrogate pair at the very end.
+     * WHY: keeps the counting regexes and the sentence split bounded for huge pastes.
+     */
+    function clampInputText(raw) {
+      const s = String(raw == null ? "" : raw);
+      if (s.length <= LIMITS.MAX_INPUT_CHARS) return { text: s, cut: false };
+      return { text: s.slice(0, LIMITS.MAX_INPUT_CHARS), cut: true };
+    }
+
+    // [SEC:count-words]
+    /**
+     * Count words: groups of letters or numbers joined by ' ’ - . , (one word per group).
+     * @param {*} text - user text.
+     * @returns {number} word count >= 0.
+     * EDGE: empty/whitespace -> 0; unicode letters count; emoji and symbols are not words.
+     * WHY: live rule (WORD_RE) so counts match helpercove.com exactly.
+     */
+    function countWords(text) {
+      const s = normalizeLineEndings(text);
+      if (!s.trim()) return 0;
+      const matches = s.match(WORD_RE);
+      return matches ? matches.length : 0;
+    }
+
+    // [SEC:count-chars]
+    /**
+     * Count characters with spaces as whole code points (so an emoji counts once).
+     * @param {*} text - user text.
+     * @returns {number} character count >= 0.
+     * EDGE: CRLF counts as one character; empty -> 0.
+     * WHY: Array.from counts code points, as live calc.js does.
+     */
+    function countCharacters(text) {
+      return Array.from(normalizeLineEndings(text)).length;
+    }
+
+    // [SEC:count-chars-nospace]
+    /**
+     * Count characters without any whitespace (spaces, tabs, newlines removed first).
+     * @param {*} text - user text.
+     * @returns {number} character count >= 0.
+     * EDGE: whitespace-only -> 0; emoji counted once.
+     * WHY: live rule: remove /\s+/ then count code points.
+     */
+    function countCharactersNoSpaces(text) {
+      return Array.from(normalizeLineEndings(text).replace(/\s+/g, "")).length;
+    }
+
+    // [SEC:count-sentences]
+    /**
+     * Heuristic sentence count: split at . ! ? and ellipsis; decimals and common abbreviations protected.
+     * @param {*} text - user text.
+     * @returns {number} sentence count >= 0.
+     * EDGE: "Mr. Smith" and "3.14" stay one sentence; "Wait... What?" counts 2; empty -> 0.
+     * WHY: identical protection list to live calc.js keeps the estimate the same.
+     */
+    function countSentences(text) {
+      const s = normalizeLineEndings(text).trim();
+      if (!s) return 0;
+      let protectedText = s.replace(/\b(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|e\.g|i\.e|a\.m|p\.m)\./gi, function (m) {
+        return m.replace(/\./g, "\u0001");
+      });
+      protectedText = protectedText.replace(/(\d)\.(?=\d)/g, "$1\u0001");
+      return protectedText.split(/[.!?\u2026]+/).map(function (part) {
+        return part.trim();
+      }).filter(Boolean).length;
+    }
+
+    // [SEC:count-paragraphs]
+    /**
+     * Count paragraphs: non-empty blocks separated by one or more blank lines.
+     * @param {*} text - user text.
+     * @returns {number} paragraph count >= 0.
+     * EDGE: a single line break stays inside the paragraph; blocks without letters or numbers are skipped.
+     * WHY: live rule split(/\n[ \t]*\n+/) gives the same number on helpercove.com.
+     */
+    function countParagraphs(text) {
+      const s = normalizeLineEndings(text).trim();
+      if (!s) return 0;
+      return s.split(/\n[ \t]*\n+/).map(function (block) {
+        return block.trim();
+      }).filter(function (block) {
+        return /[\p{L}\p{N}]/u.test(block);
+      }).length;
+    }
+
+    // [SEC:parse-wpm]
+    /**
+     * Clamp one WPM value to a range, rounding to a whole number; bad values use the fallback.
+     * @param {*} value - slider value (string or number).
+     * @param {number} min - lowest allowed WPM.
+     * @param {number} max - highest allowed WPM.
+     * @param {number} fallback - value used when the input is not finite.
+     * @returns {number} whole WPM inside [min, max].
+     * EDGE: NaN, Infinity, "", "abc" -> fallback; 99.4 -> min; 500 -> max.
+     * WHY: one clamp for both sliders, as in live calc.js clampWpm.
+     */
+    function clampWpm(value, min, max, fallback) {
+      let n = typeof value === "string" && value.trim() === "" ? NaN : Number(value);
+      if (!isFinite(n)) n = fallback;
+      n = Math.round(n);
+      if (n < min) n = min;
+      if (n > max) n = max;
+      return n;
+    }
+
+    /**
+     * Normalize the speaking WPM to the speaking range (100-220) and default 150.
+     * @param {*} value - raw slider value.
+     * @returns {number} whole speaking WPM between 100 and 220.
+     * EDGE: bad value -> 150.
+     * WHY: named ranges keep both sliders independent and predictable.
+     */
+    function normalizeSpeakingWpm(value) {
+      return clampWpm(value, LIMITS.SPEAKING_MIN, LIMITS.SPEAKING_MAX, LIMITS.SPEAKING_DEFAULT);
+    }
+
+    /**
+     * Normalize the reading WPM to the reading range (120-400) and default 200.
+     * @param {*} value - raw slider value.
+     * @returns {number} whole reading WPM between 120 and 400.
+     * EDGE: bad value -> 200.
+     * WHY: named ranges keep both sliders independent and predictable.
+     */
+    function normalizeReadingWpm(value) {
+      return clampWpm(value, LIMITS.READING_MIN, LIMITS.READING_MAX, LIMITS.READING_DEFAULT);
+    }
+
+    // [SEC:compute]
+    // [ASSUME] time = words / WPM * 60, rounded to the nearest second (same as live calc.js secondsFor).
+    /**
+     * Seconds needed to say or read a number of words at a WPM pace.
+     * @param {*} words - word count.
+     * @param {*} wpm - pace in words per minute; 0 or less returns 0.
+     * @returns {number} whole seconds >= 0.
+     * EDGE: negative or non-finite words -> 0; non-finite or <= 0 wpm -> 0.
+     * WHY: live formula (words / wpm * 60, rounded) so estimate labels match.
+     */
+    function secondsFor(words, wpm) {
+      let w = Number(words);
+      if (!isFinite(w) || w < 0) w = 0;
+      const p = Number(wpm);
+      if (!isFinite(p) || p <= 0) return 0;
+      return Math.round((w / p) * 60);
+    }
+
+    /**
+     * Reading seconds for a word count after clamping the reading WPM.
+     * @param {*} words - word count.
+     * @param {*} readingWpm - raw reading WPM.
+     * @returns {number} whole seconds >= 0.
+     * EDGE: bad WPM -> default 200.
+     * WHY: one path so reading time always uses a valid pace.
+     */
+    function readingSeconds(words, readingWpm) {
+      return secondsFor(words, normalizeReadingWpm(readingWpm));
+    }
+
+    /**
+     * Speaking seconds for a word count after clamping the speaking WPM.
+     * @param {*} words - word count.
+     * @param {*} speakingWpm - raw speaking WPM.
+     * @returns {number} whole seconds >= 0.
+     * EDGE: bad WPM -> default 150.
+     * WHY: one path so speaking time always uses a valid pace.
+     */
+    function speakingSeconds(words, speakingWpm) {
+      return secondsFor(words, normalizeSpeakingWpm(speakingWpm));
+    }
+
+    // [SEC:format]
+    /**
+     * Format seconds as "0s", "45s", "2m 5s" or "1h 2m 3s".
+     * @param {*} seconds - whole seconds.
+     * @returns {string} duration label.
+     * EDGE: non-finite or <= 0 -> "0s"; hours shown only when > 0.
+     * WHY: live label rule so reading and speaking labels read the same.
+     */
+    function formatDuration(seconds) {
+      let n = Number(seconds);
+      if (!isFinite(n) || n <= 0) return "0s";
+      n = Math.round(n);
+      if (n < 60) return n + "s";
+      const h = Math.floor(n / 3600);
+      const m = Math.floor((n % 3600) / 60);
+      const s = n % 60;
+      if (h > 0) return h + "h " + m + "m " + s + "s";
+      return m + "m " + s + "s";
+    }
+
+    /**
+     * Format a count with thousands separators (1,200).
+     * @param {*} n - count.
+     * @returns {string} integer text with commas.
+     * EDGE: non-finite or negative -> "0".
+     * WHY: live regex grouping keeps the labels identical without Intl locale differences.
+     */
+    function formatNumber(n) {
+      let v = Number(n);
+      if (!isFinite(v) || v < 0) v = 0;
+      v = Math.round(v);
+      return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    /**
+     * Build the visible WPM label ("150 WPM").
+     * @param {number} wpm - whole WPM.
+     * @returns {string} label text.
+     * WHY: one suffix constant for slider outputs and summary notes.
+     */
+    function wpmLabel(wpm) {
+      return wpm + MSG.WPM_SUFFIX;
+    }
+
+    /**
+     * Build the screen-reader text for a slider ("150 words per minute").
+     * @param {number} wpm - whole WPM.
+     * @returns {string} aria-valuetext text.
+     * WHY: sliders announce the unit, not just a number.
+     */
+    function wpmAria(wpm) {
+      return wpm + MSG.WPM_ARIA_SUFFIX;
+    }
+
+    // [SEC:analyze]
+    /**
+     * Analyze text into all counts, times and ready-made labels.
+     * @param {*} text - user text (already cut to the limit by the caller).
+     * @param {{speakingWpm?:*, readingWpm?:*}} [options] - raw WPM values; bad values use the defaults.
+     * @returns {Object} stats: counts, whole WPM values, seconds and display labels.
+     * EDGE: empty text -> all zeros; never returns NaN.
+     * WHY: same field names as live analyzeText so summary lines and labels match.
+     */
+    function analyzeText(text, options) {
+      const opts = options || {};
+      const speakingWpm = normalizeSpeakingWpm(opts.speakingWpm);
+      const readingWpm = normalizeReadingWpm(opts.readingWpm);
+      const words = countWords(text);
+      const chars = countCharacters(text);
+      const charsNoSpaces = countCharactersNoSpaces(text);
+      const sentences = countSentences(text);
+      const paragraphs = countParagraphs(text);
+      const readSec = readingSeconds(words, readingWpm);
+      const speakSec = speakingSeconds(words, speakingWpm);
+      return {
+        words: words,
+        chars: chars,
+        charsNoSpaces: charsNoSpaces,
+        sentences: sentences,
+        paragraphs: paragraphs,
+        speakingWpm: speakingWpm,
+        readingWpm: readingWpm,
+        readingSeconds: readSec,
+        speakingSeconds: speakSec,
+        readingLabel: formatDuration(readSec),
+        speakingLabel: formatDuration(speakSec),
+        wordsLabel: formatNumber(words),
+        charsLabel: formatNumber(chars),
+        charsNoSpacesLabel: formatNumber(charsNoSpaces),
+        sentencesLabel: formatNumber(sentences),
+        paragraphsLabel: formatNumber(paragraphs),
+        readingWpmLabel: wpmLabel(readingWpm),
+        speakingWpmLabel: wpmLabel(speakingWpm),
+        readingNote: MSG.NOTE_AT + readingWpm + MSG.WPM_SUFFIX,
+        speakingNote: MSG.NOTE_AT + speakingWpm + MSG.WPM_SUFFIX
+      };
+    }
+
+    // [SEC:summary]
+    /**
+     * Build the seven-line plain-text summary used by Copy summary.
+     * @param {Object} stats - result of analyzeText; missing stats use an empty analysis.
+     * @returns {string} one line per count/time, joined by \n.
+     * WHY: same line order and wording as live summaryText so the copied text is unchanged.
+     */
+    function summaryText(stats) {
+      const s = stats || analyzeText("");
+      const L = MSG.SUMMARY;
+      return [
+        L.words + s.wordsLabel,
+        L.chars + s.charsLabel,
+        L.charsNoSpaces + s.charsNoSpacesLabel,
+        L.sentences + s.sentencesLabel,
+        L.paragraphs + s.paragraphsLabel,
+        L.reading + s.readingLabel + L.open + s.readingNote + L.close,
+        L.speaking + s.speakingLabel + L.open + s.speakingNote + L.close
+      ].join("\n");
+    }
+
+    // [SEC:summary-file]
+    /**
+     * Build the body of the Download summary (.txt) file: title, the same lines as the copy summary, footer.
+     * @param {Object} stats - result of analyzeText.
+     * @returns {string} plain text for the file.
+     * EDGE: missing stats -> empty-text analysis.
+     * WHY: the download carries the same numbers as Copy summary; the fixed title and footer name the tool.
+     */
+    function summaryFileText(stats) {
+      return [MSG.DOWNLOAD_TITLE, "", summaryText(stats), "", MSG.DOWNLOAD_FOOTER, ""].join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:dom]
+    /**
+     * Element references looked up once by id (the script runs at the end of body).
+     * @type {Object}
+     * WHY: ids match the live tool plus the new Download summary button, so tests and fixes find them.
+     */
+    const el = {
+      input: document.getElementById("draftInput"),
+      exampleBtn: document.getElementById("exampleBtn"),
+      speakingWpm: document.getElementById("speakingWpm"),
+      speakingWpmValue: document.getElementById("speakingWpmValue"),
+      readingWpm: document.getElementById("readingWpm"),
+      readingWpmValue: document.getElementById("readingWpmValue"),
+      statWords: document.getElementById("statWords"),
+      statChars: document.getElementById("statChars"),
+      statCharsNoSpaces: document.getElementById("statCharsNoSpaces"),
+      statSentences: document.getElementById("statSentences"),
+      statParagraphs: document.getElementById("statParagraphs"),
+      statReading: document.getElementById("statReading"),
+      statSpeaking: document.getElementById("statSpeaking"),
+      readingNote: document.getElementById("readingNote"),
+      speakingNote: document.getElementById("speakingNote"),
+      clearBtn: document.getElementById("clearBtn"),
+      copySummaryBtn: document.getElementById("copySummaryBtn"),
+      downloadBtn: document.getElementById("downloadBtn"),
+      copyStatus: document.getElementById("copyStatus")
+    };
+
+    // [SEC:state]
+    /**
+     * Page state in memory only: last stats, both WPM values and the cut flag. Nothing is stored on the device.
+     * @type {{stats:?Object, speakingWpm:number, readingWpm:number, cut:boolean}}
+     * WHY: render() reads from here; reloads always start from the same defaults.
+     */
+    const state = {
+      stats: null,
+      speakingWpm: LIMITS.SPEAKING_DEFAULT,
+      readingWpm: LIMITS.READING_DEFAULT,
+      cut: false
+    };
+
+    // [SEC:status]
+    /**
+     * Show one status line in #copyStatus (role=status) with an "ok" or "err" class.
+     * @param {string} text - message to show; "" clears the line.
+     * @param {string} kind - "" | "ok" | "err".
+     * @returns {void}
+     * EDGE: long messages wrap; the polite live region announces each change once.
+     * WHY: one helper keeps copy, download, clear and limit feedback consistent.
+     */
+    function setStatus(text, kind) {
+      el.copyStatus.textContent = text;
+      el.copyStatus.className = "status copy-status" + (kind ? " " + kind : "");
+    }
+
+    // [SEC:parse-wpm-ui]
+    /**
+     * Read both sliders, clamp them into the named ranges and write values, outputs and aria-valuetext.
+     * @returns {void}
+     * EDGE: out-of-range or non-numeric slider values fall back inside clampWpm; bad input never shows NaN.
+     * WHY: the sliders, state and accessible text must never disagree (same as live app.js syncWpm).
+     */
+    function syncWpm() {
+      state.speakingWpm = normalizeSpeakingWpm(el.speakingWpm.value);
+      state.readingWpm = normalizeReadingWpm(el.readingWpm.value);
+      el.speakingWpm.value = String(state.speakingWpm);
+      el.readingWpm.value = String(state.readingWpm);
+      el.speakingWpm.setAttribute("aria-valuetext", wpmAria(state.speakingWpm));
+      el.readingWpm.setAttribute("aria-valuetext", wpmAria(state.readingWpm));
+      el.speakingWpmValue.textContent = wpmLabel(state.speakingWpm);
+      el.readingWpmValue.textContent = wpmLabel(state.readingWpm);
+    }
+
+    // [SEC:render]
+    /**
+     * Read the textarea, cut at the input limit, analyze the text and write all counts and times with textContent.
+     * @returns {void}
+     * EDGE: empty text -> zeros; over limit -> flagged and counted to the limit; text is written with textContent only.
+     * WHY: one render path for typing, sliders, example and clear keeps every display in sync.
+     */
+    function render() {
+      const clamped = clampInputText(el.input.value);
+      const stats = analyzeText(clamped.text, { speakingWpm: state.speakingWpm, readingWpm: state.readingWpm });
+      state.stats = stats;
+      state.cut = clamped.cut;
+      el.statWords.textContent = stats.wordsLabel;
+      el.statChars.textContent = stats.charsLabel;
+      el.statCharsNoSpaces.textContent = stats.charsNoSpacesLabel;
+      el.statSentences.textContent = stats.sentencesLabel;
+      el.statParagraphs.textContent = stats.paragraphsLabel;
+      el.statReading.textContent = stats.readingLabel;
+      el.statSpeaking.textContent = stats.speakingLabel;
+      el.readingNote.textContent = stats.readingNote;
+      el.speakingNote.textContent = stats.speakingNote;
+      const hasChars = stats.chars > 0;
+      el.clearBtn.disabled = !hasChars;
+      el.copySummaryBtn.disabled = !hasChars;
+      el.downloadBtn.disabled = !hasChars;
+      if (clamped.cut) setStatus(MSG.LIMIT_CUT, "err");
+    }
+
+    // [SEC:copy-fallback]
+    /**
+     * Copy text with a hidden read-only textarea and document.execCommand when the Clipboard API is not usable.
+     * @param {string} text - text to copy.
+     * @returns {boolean} true when the browser reports the copy worked.
+     * EDGE: execCommand missing or throwing -> false; the temporary textarea is always removed.
+     * WHY: file:// and older browsers still allow the old copy path.
+     */
+    function fallbackCopy(text) {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.top = "0";
+      area.style.left = "-9999px";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      let ok = false;
+      try {
+        area.focus();
+        area.select();
+        ok = document.execCommand("copy");
+      } catch (error) {
+        ok = false;
+      }
+      area.remove();
+      return ok;
+    }
+
+    // [SEC:copy]
+    /**
+     * Copy the summary to the clipboard with fallbackCopy when needed; shows COPY_OK or COPY_FAIL.
+     * @param {string} text - summary text; empty text is ignored.
+     * @returns {void}
+     * EDGE: no clipboard API, synchronous throw or rejected promise -> fallback; fallback failure -> COPY_FAIL.
+     * WHY: the same two-step copy as live app.js works on the page and in a saved file.
+     */
+    function copyText(text) {
+      if (!text) return;
+      function finish(ok) {
+        setStatus(ok ? MSG.COPY_OK : MSG.COPY_FAIL, ok ? "ok" : "err");
+      }
+      function useFallback() {
+        finish(fallbackCopy(text));
+      }
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          const result = navigator.clipboard.writeText(text);
+          if (result && typeof result.then === "function") {
+            result.then(function () { finish(true); }, useFallback);
+          } else {
+            finish(true);
+          }
+        } catch (error) {
+          useFallback();
+        }
+        return;
+      }
+      useFallback();
+    }
+
+    // [SEC:download]
+    // [DECISION] Download summary (.txt) is new in v2 (the live tool had no download); the fixed name is LIMITS.DOWNLOAD_NAME.
+    /**
+     * Download the summary as helpercove-word-counter.txt with a Blob and a temporary link; shows DOWNLOAD_OK or FAIL.
+     * @returns {void}
+     * EDGE: no Blob/URL support or a click error -> DOWNLOAD_FAIL; the object URL is revoked after REVOKE_DELAY_MS.
+     * WHY: fixed file name and plain text; nothing is uploaded (connect-src 'none' also blocks it).
+     */
+    function downloadSummary() {
+      if (!state.stats || state.stats.chars === 0) return;
+      try {
+        const blob = new Blob([summaryFileText(state.stats)], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = LIMITS.DOWNLOAD_NAME;
+        link.rel = "noopener";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, LIMITS.REVOKE_DELAY_MS);
+        setStatus(MSG.DOWNLOAD_OK, "ok");
+      } catch (error) {
+        setStatus(MSG.DOWNLOAD_FAIL, "err");
+      }
+    }
+
+    // [SEC:reset]
+    /**
+     * Clear the textarea, render() and put focus back in the box; WPM settings stay as they are.
+     * @returns {boolean} true when text was cleared; false when the box was already empty.
+     * EDGE: disabled Clear button state is respected; the clear status stays visible after render.
+     * WHY: shared by #clearBtn and the Escape key so both behave the same.
+     */
+    function resetText() {
+      if (!state.stats || state.stats.chars === 0) return false;
+      el.input.value = "";
+      render();
+      setStatus(MSG.CLEARED, "");
+      el.input.focus();
+      return true;
+    }
+
+    // [SEC:events-input]
+    /**
+     * #draftInput input -> clear the status line and render() live on every keystroke or paste.
+     * @returns {void}
+     * WHY: counts and times update as the user types, as on helpercove.com.
+     */
+    el.input.addEventListener("input", function () {
+      setStatus("", "");
+      render();
+    });
+
+    // [SEC:events-controls]
+    /**
+     * #exampleBtn click -> fill MSG.EXAMPLE_TEXT, render(), focus the textarea at the top.
+     * @returns {void}
+     * WHY: one click shows how words, sentences, paragraphs and times behave with a real script.
+     */
+    el.exampleBtn.addEventListener("click", function () {
+      el.input.value = MSG.EXAMPLE_TEXT;
+      setStatus("", "");
+      render();
+      el.input.focus();
+      try { el.input.setSelectionRange(0, 0); } catch (error) { /* ignore */ }
+      el.input.scrollTop = 0;
+    });
+
+    /**
+     * #clearBtn click -> resetText() (clears text, keeps both WPM sliders).
+     * @returns {void}
+     * WHY: live Clear button behaviour, plus a visible status line.
+     */
+    el.clearBtn.addEventListener("click", function () {
+      resetText();
+    });
+
+    /**
+     * Speaking and reading sliders input -> syncWpm() then render(); both use the same list.
+     * @returns {void}
+     * WHY: moving a slider changes the note and the time at once.
+     */
+    [el.speakingWpm, el.readingWpm].forEach(function (slider) {
+      slider.addEventListener("input", function () {
+        syncWpm();
+        render();
+      });
+    });
+
+    // [SEC:events-actions]
+    /**
+     * #copySummaryBtn click -> copyText(summaryText(state.stats)); text must exist (button is disabled when empty).
+     * @returns {void}
+     * WHY: Copy summary copies the same seven lines as the live tool.
+     */
+    el.copySummaryBtn.addEventListener("click", function () {
+      if (!state.stats || state.stats.chars === 0) return;
+      setStatus("", "");
+      copyText(summaryText(state.stats));
+    });
+
+    /**
+     * #downloadBtn click -> downloadSummary(); text must exist (button is disabled when empty).
+     * @returns {void}
+     * WHY: Download summary (.txt) is the v2 addition for keeping the numbers next to a draft.
+     */
+    el.downloadBtn.addEventListener("click", function () {
+      downloadSummary();
+    });
+
+    // [SEC:events-keys]
+    // [DECISION] Escape clears only when focus is outside the text box and both sliders, so typing and range keys keep Escape.
+    /**
+     * Document keydown: Escape -> resetText() when focus is not in the textarea or a slider.
+     * @param {KeyboardEvent} event - keydown event.
+     * @returns {void}
+     * WHY: quick reset without taking Escape away from text editing and range keys.
+     */
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      const t = event.target;
+      if (t === el.input || t === el.speakingWpm || t === el.readingWpm) return;
+      resetText();
+    });
+
+    // [SEC:init]
+    /**
+     * Set both sliders to their defaults, sync WPM outputs and draw the first (empty) render.
+     * @returns {void}
+     * WHY: initial page state must match the live tool: 150 speaking, 200 reading, zero counts.
+     */
+    el.speakingWpm.value = String(LIMITS.SPEAKING_DEFAULT);
+    el.readingWpm.value = String(LIMITS.READING_DEFAULT);
+    syncWpm();
+    render();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (node) { node.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

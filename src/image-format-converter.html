@@ -1,0 +1,1984 @@
+<!--
+/* ===== ZONE 1 START: Metadata & Audit Receipt ===== */
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        JPG / PNG Image Converter (Batch Image Format Converter)
+Tool Slug:        image-format-converter
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Size fitting, ICO placement, rename tokens, magic-byte sniff,
+                  24-bit BMP, PNG-in-ICO, single-frame GIF89a (6x7x6 palette +
+                  LZW) and pixel quantizer are adapted from HelperCove's own
+                  ImageFormatConverter assets/core.js (AGPL-3.0, same project).
+                  PNG/JPG/WebP and decoding use the shared v2 helper HCImg; the
+                  ZIP download uses the shared HCZip writer (STORE) from
+                  _shared/zip.js. No third-party library and no network is used.
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Claude)  2026-12-24  reports/review/image-format-converter-build.md
+  Lead:      <model>  <date>  <verdict>  findings n / fixed n / accepted n
+  Security:  <model>  <date>  <verdict>  rounds n
+  QA:        <model>  <date>  <verdict>  Big5 PASS  Fallback n/a
+  Fix rounds: n    Final sign-off: <model> <date>
+SHA-256 (dist):   PENDING_STAMP
+/* ===== ZONE 1 END ===== */
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>JPG / PNG Image Converter - Batch Convert PNG, JPG, WebP, BMP, GIF, ICO - HelperCove v2 (Private, Offline)</title>
+  <meta name="description" content="Batch convert up to 100 images among PNG, JPG, WebP, BMP, GIF, and ICO in your browser. Resize, set quality, flatten transparency, rename with a pattern, and download one file or a ZIP. Nothing is uploaded; zero ads.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "Are my images uploaded?", "acceptedAnswer": { "@type": "Answer", "text": "No. Every image is decoded, resized, converted, and zipped in your browser; files never leave your device." } },
+      { "@type": "Question", "name": "Which formats are supported?", "acceptedAnswer": { "@type": "Answer", "text": "Inputs: PNG, JPG, WebP, BMP, GIF (first frame), and ICO; outputs: PNG, JPG, WebP, BMP, ICO, and single-frame GIF. HEIC, AVIF, SVG, and TIFF are not supported here." } },
+      { "@type": "Question", "name": "What happens to animation and metadata?", "acceptedAnswer": { "@type": "Answer", "text": "Animated inputs use the first frame only, and EXIF/GPS metadata is removed when the image is re-encoded." } },
+      { "@type": "Question", "name": "Can I rename files with a pattern and download a ZIP?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The rename pattern accepts {name} for the source name, {n} for 001, 002 and so on, and {ext} for the new extension. Download all as ZIP bundles every converted file with unique names." } },
+      { "@type": "Question", "name": "Is this image converter free and private?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is free, needs no account or signup, and there is no watermark on your converted files." } }
+    ]
+  }
+  </script>
+  <style>
+    /* ===== ZONE 2 START: CSS ===== */
+    /* Shared design B "Signs" CSS (same block on every page, from todo/signs-1.md). */
+    :root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+    @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+    :root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+    :root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+    .hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+    .hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+    .hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+    .hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+    .hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+    .hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+    .hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+    *,*::before,*::after{box-sizing:border-box}
+    [hidden]{display:none!important}
+    html{-webkit-text-size-adjust:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+    a{color:var(--link);text-underline-offset:.18em}
+    h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+    h1{font-weight:900;letter-spacing:-.02em}
+    h2{font-weight:800}
+    button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+    input,select,textarea{padding:.45rem .7rem;width:100%}
+    input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+    input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+    input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+    button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+    button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+    .pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+    .btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+    .actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+    .hue-money .actions .btn-main{border-color:var(--line)}
+    .actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+    button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+    :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+    .skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+    .skip:focus{top:8px}
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    .wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+    .head{border-bottom:2px solid var(--line)}
+    .head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+    .brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+    .head nav a{color:inherit;font-weight:600}
+    @media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+    .band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+    .band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+    .band p{margin:0;font-size:1.1rem}
+    .band a{color:inherit;font-weight:700}
+    .band :focus-visible{outline-color:var(--on-hue)}
+    .controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+    .stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+    @media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+    .fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .fields>*{min-width:0}
+    .fields .full{grid-column:1/-1}
+    label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chips button{min-width:56px;padding-inline:.6rem}
+    button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+    .note{color:var(--muted);font-size:.92rem}
+    .status.ok{color:var(--ok)}
+    .status.err{color:var(--err);font-weight:700}
+    .warn{color:var(--warn);font-weight:700}
+    .keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+    .keep p{margin:0}
+    .keep h2{margin:0;font-size:1.2rem}
+    .get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+    .inspect{font-size:.85rem}
+    .prose{max-width:68ch;margin-top:32px}
+    .prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+    th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+    details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+    summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+    details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+    .foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS for the image format converter. Uses only the shared variables above. */
+    /* ---------- Header theme button ---------- */
+    .head button{background:var(--bg);color:var(--ink);border:var(--bw) solid var(--line);border-radius:28px;min-height:40px;padding:.3rem .9rem;font-weight:700}
+
+    /* ---------- Drop zone ---------- */
+    .drop{border:3px dashed var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px}
+    .drop.is-dragover{border-style:solid;border-color:var(--hue)}
+    .drop-copy{display:flex;flex-direction:column;gap:.15rem}
+    .drop-copy strong{font-size:1.02rem}
+    .drop-hint{font-size:.88rem;color:var(--muted)}
+    .drop-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+
+    /* ---------- Buttons ---------- */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.5rem 1rem;font-weight:700;text-decoration:none;background:var(--bg);color:var(--ink);border:var(--bw) solid var(--line);border-radius:28px;cursor:pointer}
+    .btn:disabled{cursor:not-allowed;border-style:dashed;color:var(--muted);border-color:var(--muted)}
+    .btn-small{min-height:40px;padding:.3rem .7rem;font-size:.84rem}
+    .actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+    .actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+
+    /* ---------- Options ---------- */
+    .options{margin-top:14px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));align-items:start}
+    .options>*{min-width:0}
+    .field label{font-size:.9rem}
+    .hint{font-size:.8rem;color:var(--muted)}
+    input[type=color]{width:100%;min-height:44px;padding:.15rem}
+    input[aria-invalid=true]{border-color:var(--err)}
+    .range-row{display:flex;align-items:center;gap:.5rem}
+    .range-row output{font-weight:800;font-variant-numeric:tabular-nums;min-width:2.8em}
+    .field-error{margin:0;font-size:.82rem;color:var(--err);min-height:1.1em}
+    .wide-field{grid-column:1/-1}
+    .actions{margin-top:14px}
+    .status{margin:14px 0 0;font-size:.92rem;color:var(--muted);min-height:1.4em}
+    .status.is-success{color:var(--ok)}
+    .status.is-warn{color:var(--warn)}
+    .status.is-error{color:var(--err);font-weight:700}
+    .progress-row{margin-top:12px;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+    .progress-row progress{flex:1 1 160px;height:14px;accent-color:var(--accent)}
+    .progress-row span{font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums}
+
+    /* ---------- File list ---------- */
+    .list-head{margin-top:18px;display:flex;align-items:flex-end;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+    .list-head h2{margin:0;font-size:1.05rem}
+    .summary{font-size:.88rem;color:var(--muted)}
+    .empty{margin-top:10px;border:2px dashed var(--line);border-radius:var(--r);padding:18px;text-align:center;color:var(--muted);font-size:.92rem}
+    .rows{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+    .file-row{display:flex;align-items:center;gap:.7rem;border:var(--bw) solid var(--line);border-radius:var(--r);padding:8px 10px;flex-wrap:wrap}
+    .file-row.is-error{border-color:var(--err)}
+    .file-row.is-done{border-color:var(--ok)}
+    .thumb{flex:none;width:56px;height:56px;border:var(--bw) solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg);display:flex;align-items:center;justify-content:center}
+    .thumb img{max-width:100%;max-height:100%;display:block}
+    .file-info{flex:1 1 180px;min-width:0}
+    .file-name{margin:0;font-size:.9rem;font-weight:700;overflow-wrap:anywhere}
+    .file-meta{margin:.1rem 0 0;font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}
+    .file-meta.file-err{color:var(--err)}
+    .file-actions{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+    .privacy-note{margin:14px 0 0;font-size:.85rem;color:var(--muted)}
+
+    /* ---------- Guide and FAQ ---------- */
+    .prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+    .prose ul,.prose ol{margin:.3rem 0 .6rem;padding-left:1.25rem}
+    .prose li{margin-bottom:.3rem}
+    .prose h2:not(:first-child){margin-top:1.4em}
+
+    /* ---------- Narrow screens (375 px and 320 px) ---------- */
+    @media(max-width:460px){
+      .options{grid-template-columns:minmax(0,1fr)}
+      .drop-actions .btn,.actions .btn{flex:1 1 100%}
+      .file-info{flex-basis:120px}
+    }
+    @media(max-width:360px){
+      .controls{padding:12px}
+    }
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-img">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#img">Images and design</a></p>
+      <h1>Batch Image Format Converter</h1>
+      <p>Convert up to 100 images among PNG, JPG, WebP, BMP, GIF, and ICO in one go. Files never leave your device.</p>
+    </div></div>
+
+    <div class="wrap">
+      <section class="stage" id="toolCard" aria-labelledby="pageHeading">
+        <h2 id="pageHeading" class="sr">Batch image format converter workspace</h2>
+        <div class="controls">
+          <div class="drop" id="dropzone">
+            <div class="drop-copy">
+              <strong>Drop images here or choose files</strong>
+              <span class="drop-hint">PNG, JPG, WebP, BMP, GIF (first frame), ICO &middot; up to 100 files, 50 MB each, 256 MB total. HEIC, AVIF, SVG, and TIFF are not supported here.</span>
+            </div>
+            <div class="drop-actions">
+              <button type="button" class="btn" id="chooseBtn">Choose images</button>
+            </div>
+            <input type="file" id="fileInput" class="sr" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,image/x-icon,.png,.jpg,.jpeg,.webp,.bmp,.gif,.ico" multiple tabindex="-1" aria-hidden="true">
+          </div>
+
+          <p class="status" id="batchStatus" role="status" aria-live="polite">Add images to convert. Nothing is uploaded.</p>
+          <p class="field-error" id="batchError" role="alert"></p>
+
+          <div class="options">
+            <div class="field">
+              <label for="outFormat">Output format</label>
+              <select id="outFormat">
+                <option value="png">PNG</option>
+                <option value="jpg">JPG</option>
+                <option value="webp" selected>WebP</option>
+                <option value="bmp">BMP</option>
+                <option value="ico">ICO</option>
+                <option value="gif">GIF (single frame)</option>
+              </select>
+            </div>
+            <div class="field" id="qualityField">
+              <label for="quality">Quality (JPG / WebP)</label>
+              <div class="range-row">
+                <input type="range" id="quality" min="10" max="100" step="1" value="82">
+                <output id="qualityVal" for="quality">82%</output>
+              </div>
+            </div>
+            <div class="field" id="icoSizeField" hidden>
+              <label for="icoSize">Icon size</label>
+              <select id="icoSize">
+                <option value="16">16 px</option>
+                <option value="32">32 px</option>
+                <option value="48">48 px</option>
+                <option value="256" selected>256 px</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="maxW">Max width (px)</label>
+              <input type="text" id="maxW" inputmode="numeric" maxlength="10" placeholder="Original width" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="maxH">Max height (px)</label>
+              <input type="text" id="maxH" inputmode="numeric" maxlength="10" placeholder="Original height" autocomplete="off">
+              <p class="field-error" id="err-max" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="bgColor">Background color (for JPG / BMP / GIF)</label>
+              <input type="color" id="bgColor" value="#ffffff">
+              <p class="field-error" id="err-bg" role="alert"></p>
+            </div>
+            <div class="field wide-field">
+              <label for="template">Rename pattern</label>
+              <input type="text" id="template" value="{name}-converted.{ext}" maxlength="120" autocomplete="off" spellcheck="false">
+              <span class="hint">Tokens: {name} = source name, {n} = 001, 002..., {ext} = output extension. The pattern cannot contain / \ or ..</span>
+              <p class="field-error" id="err-template" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-main" id="convertBtn" disabled>Convert images</button>
+            <button type="button" class="btn" id="cancelBtn" hidden>Cancel</button>
+            <button type="button" class="btn" id="zipBtn" disabled>Download all as ZIP</button>
+            <button type="button" class="btn" id="resetBtn">Reset</button>
+          </div>
+
+          <div class="progress-row" id="progressWrap" hidden>
+            <progress id="progressBar" max="100" value="0" aria-label="Conversion progress"></progress>
+            <span id="progressText" role="status" aria-live="polite"></span>
+          </div>
+
+          <div class="list-head">
+            <h2 id="listHeading">Images</h2>
+            <span class="summary" id="summaryBox" hidden></span>
+          </div>
+          <div class="empty" id="emptyBox">No images added yet. Add files above to start.</div>
+          <ul class="rows" id="rowsBox" aria-labelledby="listHeading" hidden></ul>
+
+          <p class="privacy-note"><strong>Local only.</strong> Each image is decoded, drawn on a canvas, encoded, and zipped inside this page. Nothing is sent anywhere, and the page's security policy blocks every network connection.</p>
+        </div>
+      </section>
+
+      <div class="keep" data-web-only>
+        <div><h2>Keep a copy</h2><p>One file. Works without internet.</p></div>
+        <div class="get">
+          <a class="pill" href="image-format-converter.html" download="helpercove-image-format-converter.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/image-format-converter.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+
+      <section class="prose" aria-label="Image converter guide">
+        <h2>How this batch image converter works</h2>
+        <p>Each image is decoded in your browser, drawn to a canvas at the size you choose, and encoded again in the output format. PNG, JPG, and WebP use the browser's own encoders. BMP, ICO, and single-frame GIF use small encoders built into this page, and the ZIP download is built in memory by the shared archive writer. Nothing is sent to a server.</p>
+        <ol>
+          <li><strong>Add images:</strong> drop files on the dashed box or choose files. Unsupported types are listed by name with a plain message; supported images wait until you press <strong>Convert images</strong>.</li>
+          <li><strong>Pick the output format and options:</strong> choose PNG, JPG, WebP, BMP, ICO (16, 32, 48, or 256 px), or single-frame GIF. Quality applies to JPG and WebP. JPG, BMP, and GIF flatten transparency onto the background color you pick.</li>
+          <li><strong>Resize or rename if you like:</strong> leave Max width and Max height empty to keep the original size, or set one or both to shrink proportionally. The rename pattern accepts <code>{name}</code>, <code>{n}</code>, and <code>{ext}</code>.</li>
+          <li><strong>Convert and download:</strong> press <strong>Convert images</strong>. Each finished row gets a Download link; <strong>Download all as ZIP</strong> bundles everything with unique names.</li>
+        </ol>
+        <p>Resizing keeps the aspect ratio and never makes an image larger than its source. When an image is re-encoded, EXIF and GPS metadata from the original file are removed. Animated GIF and WebP inputs use the first frame only. WebP output needs a browser with WebP encoding support; if it is missing, the row says so.</p>
+
+        <h2>Supported formats and limits</h2>
+        <ul>
+          <li><strong>Inputs:</strong> PNG, JPG/JPEG, WebP, BMP, GIF (first frame), and ICO (first image). HEIC, AVIF, SVG, and TIFF are rejected by name with a plain message.</li>
+          <li><strong>Outputs:</strong> PNG, JPG, WebP, BMP, ICO, and single-frame GIF. BMP is 24-bit; ICO wraps a PNG icon; GIF uses a built-in 256-color palette.</li>
+          <li><strong>Batch limits:</strong> up to 100 files, 50 MB per image, and 256 MB total per batch. Extra files are skipped with a message.</li>
+          <li><strong>Image limits:</strong> up to 64 megapixels per input. Each output canvas can be at most 16,384 px per side and 16.7 megapixels (about 4096 &times; 4096). A larger result asks you to set a Max width or Max height first.</li>
+          <li><strong>Privacy:</strong> no upload, no account, no watermark, no tracking. Everything is in this one file, so it also works offline.</li>
+        </ul>
+
+        <h2 id="faqHeading">Image converter FAQ</h2>
+        <details>
+          <summary>Are my images uploaded?</summary>
+          <p>No. Every image is decoded, resized, converted, and zipped in your browser; files never leave your device.</p>
+        </details>
+        <details>
+          <summary>Which formats are supported?</summary>
+          <p>Inputs: PNG, JPG, WebP, BMP, GIF (first frame), and ICO; outputs: PNG, JPG, WebP, BMP, ICO, and single-frame GIF. HEIC, AVIF, SVG, and TIFF are not supported here.</p>
+        </details>
+        <details>
+          <summary>What happens to animation and metadata?</summary>
+          <p>Animated inputs use the first frame only, and EXIF/GPS metadata is removed when the image is re-encoded.</p>
+        </details>
+        <details>
+          <summary>Can I rename files with a pattern and download a ZIP?</summary>
+          <p>Yes. The rename pattern accepts {name} for the source name, {n} for 001, 002 and so on, and {ext} for the new extension. Download all as ZIP bundles every converted file with unique names.</p>
+        </details>
+        <details>
+          <summary>Is this image converter free and private?</summary>
+          <p>Yes. It is free, needs no account or signup, and there is no watermark on your converted files.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot"><div class="wrap">
+    <p class="note" data-web-only><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/image-format-converter/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details>
+      <summary>Verify privacy</summary>
+      <p>Press <strong>F12</strong> &rarr; open the <strong>Network</strong> tab &rarr; run this tool &rarr; confirm <strong>0 requests</strong> are made. This file enforces <code>connect-src 'none'</code> in its Content Security Policy, so the browser itself blocks any external network call. You can also disconnect Wi-Fi and run the file offline.</p>
+    </details>
+    <details>
+      <summary>Support HelperCove</summary>
+      <p>This tool is free public utility software. If it saved you time, you can support ongoing audits on GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    /* Shared helper libraries are inlined here by the build script from src/_shared/*.js.
+     * They are pure helpers: no page elements, no events, no network. */
+    /*@include _shared/zip.js*/
+    /*@include _shared/image-io.js*/
+    // [DECISION] Shared HCImg and HCZip keep their own error strings (several tools inline them); only this tool's messages live in MSG.
+
+    // [SEC:constants]
+    /* Output format table, defaults, limits and encoder constants for this tool.
+     * Units are noted on each line. Size fitting, ICO placement, rename tokens, the
+     * GIF89a palette and LZW are adapted from HelperCove ImageFormatConverter
+     * assets/core.js (AGPL-3.0, same project). */
+    var FORMATS = Object.freeze({
+      png: { mime: "image/png", ext: "png", label: "PNG", lossy: false },
+      jpg: { mime: "image/jpeg", ext: "jpg", label: "JPG", lossy: true },
+      webp: { mime: "image/webp", ext: "webp", label: "WebP", lossy: true },
+      bmp: { mime: "image/bmp", ext: "bmp", label: "BMP", lossy: false },
+      ico: { mime: "image/x-icon", ext: "ico", label: "ICO", lossy: false },
+      gif: { mime: "image/gif", ext: "gif", label: "GIF", lossy: false }
+    });
+    var OUTPUT_FORMATS = ["png", "jpg", "webp", "bmp", "ico", "gif"];
+    var INPUT_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "bmp", "gif", "ico"];
+    var UNSUPPORTED_EXTENSIONS = ["tif", "tiff", "heic", "heif", "avif", "svg"];
+    var OK_INPUT_TYPES = ["image/png", "image/jpeg", "image/jpg", "image/webp", "image/bmp", "image/gif", "image/x-icon", "image/vnd.microsoft.icon"];
+    var DEFAULTS = Object.freeze({ format: "webp", quality: 82, icoSize: 256, maxW: "", maxH: "", bg: "#FFFFFF", template: "{name}-converted.{ext}" });
+    // [LIMIT] 100 files per batch, 256 MB per batch, 16,384 px per side, 16.7 MP per output canvas, quality 10-100.
+    var LIMITS = Object.freeze({
+      maxFiles: 100,                      /* files per batch */
+      maxTotalBytes: 256 * 1000 * 1000,   /* total input bytes per batch (256 MB decimal) */
+      maxSide: 16384,                     /* longest output canvas side, px */
+      maxPixels: HCImg.LIMITS.maxCanvasArea, /* output canvas pixels (16.7 MP) */
+      qualityMin: 10,                     /* quality slider minimum, percent */
+      qualityMax: 100                     /* quality slider maximum, percent */
+    });
+    // [DECISION] Batch total is 256 MB (the shared HCImg memory pool) instead of the live tool's 500 MB, so one file cannot exhaust memory.
+    // [DECISION] Animated GIF/WebP inputs use the first frame only; GIF output is single-frame with the built-in 256-colour palette; BMP output is 24-bit.
+    // [DECISION] Pure helpers mimeForFormat, sniffImage and validateBatch stay although this page does not call them: the pilot Node tests check them.
+    var ICO_SIZES = [16, 32, 48, 256];    /* accepted icon sides, px */
+    var TOKENS = ["name", "n", "ext"];    /* rename pattern tokens */
+    var ICO_HEADER_BYTES = 22;            /* ICONDIR (6) + one ICONDIRENTRY (16), bytes */
+    var BMP_HEADER_BYTES = 54;            /* BITMAPFILEHEADER (14) + BITMAPINFOHEADER (40), bytes */
+    var GIF_MIN_CODE_SIZE = 8;            /* LZW minimum code size for 256 colours */
+    var GIF_MAX_CODE = 4096;              /* dictionary clear threshold, LZW codes */
+    var GIF_MAX_CODE_BITS = 12;           /* LZW code width cap, bits */
+    var GIF_YIELD_MASK = 0xFFFFF;         /* [PERF] palette pass yields every 1,048,576 pixels */
+    var GIF_LZW_YIELD_MASK = 0x3FFFF;     /* [PERF] LZW pass yields every 262,144 pixels */
+    var GIF_MAX_SIDE = 65535;             /* GIF size field is 16-bit, px */
+    var TEMPLATE_MAX_CHARS = 120;         /* [SEC] longest rename pattern checked, characters (bounds regex work) */
+
+    // [SEC:messages]
+    /* Every user-facing error and status message of this tool, in one place.
+     * {0}, {1}, ... placeholders are filled by msg(); wording matches the previous build. */
+    var MSG = {
+      TPL_EMPTY: "Rename pattern cannot be empty.",
+      TPL_BAD_PATH: "Rename pattern cannot contain /, \\ or ..",
+      TPL_BAD_CHARS: "Rename pattern contains characters not allowed in file names.",
+      TPL_UNKNOWN_TOKEN: "Unknown token {0} in rename pattern.",
+      TPL_UNCLOSED: "Rename pattern has an unclosed token.",
+      TPL_TOO_LONG: "Rename pattern is too long (120 characters at most).",
+      TPL_NEED_EXT: "Rename pattern must include {ext}.",
+      INPUT_EXT_UNSUPPORTED: "{0} files are not supported here.",
+      INPUT_TIFF: "TIFF files are not supported here.",
+      INPUT_HEIC: "HEIC files are not supported here.",
+      INPUT_AVIF: "AVIF files are not supported here.",
+      INPUT_SVG: "SVG files are not supported here.",
+      INPUT_TYPE_UNSUPPORTED: "This file type is not supported here.",
+      ICO_RANGE: "ICO size must be between 1 and 256 pixels.",
+      BMP_SIZE: "BMP size must be at least 1x1.",
+      BMP_SHORT: "BMP pixel data is too short.",
+      GIF_RANGE: "GIF dimensions are out of range.",
+      GIF_SHORT: "RGBA frame data is too short.",
+      GIF_CANCELED: "Canceled.",
+      BATCH_BAD_TPL: "Invalid rename pattern: {0}",
+      BATCH_EMPTY: "No files selected.",
+      BATCH_TOO_MANY: "Too many files. The limit is {0} files per batch.",
+      BATCH_TOO_BIG: "Total batch size is over the 256 MB limit.",
+      WAIT_CONVERT: "Wait for the current conversion to finish or press Cancel before adding more files.",
+      ADD_LIMIT: "Only {0} files can be added to one batch. Extra files were skipped.",
+      ADD_TOO_BIG: "Total batch size is over the 256 MB limit. Extra files were skipped.",
+      IDLE: "Add images to convert. Nothing is uploaded.",
+      ADDED: "Added {0} {1}. Press Convert images when ready.",
+      STR_CONVERTING: "Converting...",
+      ROW_CANCELED: "Canceled before this file.",
+      SET_MAX_W: "Max width must be a whole number from 1 to {0}.",
+      SET_MAX_H: "Max height must be a whole number from 1 to {0}.",
+      SET_BG: "Background color must be a hex value like #FFFFFF.",
+      FIX_SETTINGS: "Fix the highlighted settings before converting.",
+      NOTHING: "Nothing to convert.",
+      STARTING: "Starting...",
+      CONVERTING_N: "Converting {0} of {1}",
+      DECODE_MEM: "Not enough working memory left in the 256 MB batch budget. Download and remove finished files first, or use smaller images.",
+      DECODE_FAIL: "Could not read this file as an image: {0}",
+      OUT_TOO_LARGE: "Image is too large ({0}x{1}). Set a max width or height to resize it below 16.7 megapixels.",
+      OUT_MEM: "This {0} output ({1}x{2}) would exceed the 256 MB memory allowance left for this batch. Download and remove finished files, or set a smaller max width or height.",
+      NO_CANVAS: "2D canvas is not available in this browser.",
+      EMPTY_OUT: "Conversion produced an empty file.",
+      OUT_GROWN: "The {0} output ({1}) is larger than the memory allowance left for this batch. Download and remove finished files, or choose a smaller size.",
+      CONV_FAILED: "Conversion failed.",
+      CANCELED_PROGRESS: "Canceled. {0} of {1} images converted and kept.",
+      CANCELED_STATUS: "Canceled. {0} finished {1} ready to download.",
+      FINISHED_FAILED: "Finished: {0} converted, {1} failed.",
+      FAILED_STATUS: "{0} of {1} images could not be converted. See the red message in the list.",
+      DONE_PROGRESS: "Done. {0} of {1} images converted.",
+      DONE_STATUS: "Done. {0} {1} converted locally. Nothing was uploaded.",
+      CANCELING: "Canceling after the current step...",
+      ZIP_BUILDING: "Building {0}...",
+      ZIP_DONE: "Downloaded {0} ({1} {2}, {3}).",
+      ZIP_FAIL: "Could not build the ZIP file. Download the files one by one instead.",
+      RESET_DONE: "Reset. Add images to convert. Nothing is uploaded."
+    };
+
+    // [SEC:message-format]
+    /**
+     * Fill {0}, {1}, ... placeholders in a MSG template.
+     * @param {string} key - key in MSG.
+     * @param {Array<*>|*} [values] - one value or a list, converted with String().
+     * @returns {string} finished message; empty string for an unknown key.
+     * EDGE: unknown key, missing value (placeholder stays), non-array values are safe.
+     * WHY: keeps all wording in MSG without one builder function per message.
+     */
+    function msg(key, values) {
+      var template = MSG[key] || "";
+      if (values === undefined) return template;
+      var list = Array.isArray(values) ? values : [values];
+      return template.replace(/\{(\d+)\}/g, function (match, index) {
+        var value = list[Number(index)];
+        return value === undefined ? match : String(value);
+      });
+    }
+
+    // [SEC:parse-number]
+    /**
+     * Parse a plain decimal number; returns NaN for blanks, text, or junk.
+     * @param {*} input - number or numeric text such as "1200" or "1,200".
+     * @returns {number} finite number, or NaN when the text is not a plain decimal.
+     * EDGE: null, undefined, blank text, hex, exponents, NaN and Infinity return NaN.
+     * WHY: [SECURITY] max width and height come from text boxes, so only plain digits are accepted.
+     */
+    function parseNumber(input) {
+      if (input === null || input === undefined) return NaN;
+      if (typeof input === "number") return isFinite(input) ? input : NaN;
+      var s = String(input).trim();
+      if (!s) return NaN;
+      if (s.length > 32) return NaN; /* [SECURITY] bound the text before any regex runs */
+      var plain = s.replace(/,/g, "");
+      if (!/^[+-]?(\d+(?:\.\d*)?|\.\d+)$/.test(plain)) return NaN;
+      var n = Number(plain);
+      return isFinite(n) ? n : NaN;
+    }
+
+    // [SEC:clamp-quality]
+    /**
+     * Round and clamp quality to 10..100 (default 82).
+     * @param {*} q - quality value, percent or text.
+     * @returns {number} whole percent inside LIMITS.qualityMin..qualityMax.
+     * EDGE: blank, NaN and text return the default 82; out-of-range values are clamped.
+     * WHY: the slider and encoders must agree on one whole-number quality.
+     */
+    function clampQuality(q) {
+      var n = Number(q);
+      if (!isFinite(n)) return DEFAULTS.quality;
+      n = Math.round(n);
+      if (n < LIMITS.qualityMin) n = LIMITS.qualityMin;
+      if (n > LIMITS.qualityMax) n = LIMITS.qualityMax;
+      return n;
+    }
+
+    // [SEC:mime-for-format]
+    /**
+     * MIME type for an output format key.
+     * @param {string} format - output format key, e.g. "png" or "jpg".
+     * @returns {string|null} MIME type, or null when the key is unknown.
+     * EDGE: empty, null or unknown keys return null.
+     * WHY: Blob and download code need the exact MIME string per format.
+     */
+    function mimeForFormat(format) {
+      var key = String(format || "").toLowerCase();
+      return Object.prototype.hasOwnProperty.call(FORMATS, key) ? FORMATS[key].mime : null;
+    }
+
+    // [SEC:fit-size]
+    /**
+     * Target size: keep aspect ratio, never upscale. Zero/blank limits are ignored.
+     * @param {number} w - source width, px.
+     * @param {number} h - source height, px.
+     * @param {{maxW?: number, maxH?: number}} [opts] - optional max width and height, px.
+     * @returns {{w: number, h: number}} target size in whole px (0, 0 for bad input).
+     * EDGE: zero, negative or non-finite source sizes return {w:0,h:0}; results are at least 1 px.
+     * WHY: batch resize options only shrink, so a small image is never enlarged.
+     */
+    function fitSize(w, h, opts) {
+      w = Number(w); h = Number(h); opts = opts || {};
+      var maxW = Number(opts.maxW) > 0 ? Number(opts.maxW) : 0;
+      var maxH = Number(opts.maxH) > 0 ? Number(opts.maxH) : 0;
+      if (!(w > 0) || !(h > 0)) return { w: 0, h: 0 };
+      var scale = 1;
+      if (maxW) scale = Math.min(scale, maxW / w);
+      if (maxH) scale = Math.min(scale, maxH / h);
+      return { w: Math.max(1, Math.round(w * scale)), h: Math.max(1, Math.round(h * scale)) };
+    }
+
+    // [SEC:ico-placement]
+    /**
+     * Center an image inside a square icon canvas.
+     * @param {number} w - source width, px.
+     * @param {number} h - source height, px.
+     * @param {number} size - square icon side, px.
+     * @returns {{x: number, y: number, w: number, h: number}} centered draw rectangle, px (0s for bad input).
+     * EDGE: non-positive width, height or size returns all zeros.
+     * WHY: icon output stays square with the picture centered on a transparent background.
+     */
+    function icoPlacement(w, h, size) {
+      w = Number(w); h = Number(h); size = Number(size);
+      if (!(w > 0) || !(h > 0) || !(size > 0)) return { x: 0, y: 0, w: 0, h: 0 };
+      var scale = Math.min(size / w, size / h);
+      var dw = Math.max(1, Math.round(w * scale));
+      var dh = Math.max(1, Math.round(h * scale));
+      return { x: Math.floor((size - dw) / 2), y: Math.floor((size - dh) / 2), w: dw, h: dh };
+    }
+
+    // [SEC:sanitize-base]
+    /**
+     * Strict ASCII base name for rename patterns (letters, digits, single hyphens).
+     * @param {string} name - source file name.
+     * @returns {string} ASCII base name, or "" when nothing usable is left.
+     * EDGE: unicode and emoji become hyphens; an empty result returns "" so the caller can use "image".
+     * WHY: [SECURITY] rename tokens feed a download name, so only file-system-safe characters pass.
+     */
+    function sanitizeBaseName(name) { return HCImg.asciiBaseName(name, ""); }
+
+    // [SEC:normalize-format]
+    /**
+     * Normalise a format key ("jpeg" to "jpg"), or null when unknown.
+     * @param {string} format - format key from a select, manifest or call.
+     * @returns {string|null} key in FORMATS, or null.
+     * EDGE: uppercase, "jpeg" and empty text are handled; unknown keys return null.
+     * WHY: one key form keeps the format table and download extensions in sync.
+     */
+    function normalizeFormat(format) {
+      var f = String(format || "").toLowerCase();
+      if (f === "jpeg") f = "jpg";
+      return Object.prototype.hasOwnProperty.call(FORMATS, f) ? f : null;
+    }
+
+    // [SEC:validate-template]
+    /**
+     * Validate a rename pattern: non-empty, includes {ext}, known tokens only, no path marks, closed braces.
+     * @param {string} template - rename pattern typed by the user.
+     * @returns {{ok: boolean, error?: string}} failure carries a user-readable MSG text.
+     * EDGE: non-strings, path separators, "..", reserved file-name characters, unknown or unclosed tokens fail.
+     * WHY: [SECURITY] the pattern becomes every download name, so it is checked before any file runs.
+     */
+    function validateTemplate(template) {
+      if (typeof template !== "string" || !template.trim()) return { ok: false, error: msg("TPL_EMPTY") };
+      if (template.length > TEMPLATE_MAX_CHARS) return { ok: false, error: msg("TPL_TOO_LONG") };
+      if (template.indexOf("/") !== -1 || template.indexOf("\\") !== -1 || template.indexOf("..") !== -1) return { ok: false, error: msg("TPL_BAD_PATH") };
+      if (/[:*?"<>|\u0000-\u001f\u007f]/.test(template)) return { ok: false, error: msg("TPL_BAD_CHARS") };
+      var tokens = [];
+      var re = /\{([^}]*)\}/g;
+      var m;
+      while ((m = re.exec(template)) !== null) tokens.push(m[1]);
+      for (var i = 0; i < tokens.length; i++) {
+        if (TOKENS.indexOf(tokens[i]) === -1) return { ok: false, error: msg("TPL_UNKNOWN_TOKEN", "{" + tokens[i] + "}") };
+      }
+      var leftover = template.replace(/\{[^}]*\}/g, "");
+      if (leftover.indexOf("{") !== -1 || leftover.indexOf("}") !== -1) return { ok: false, error: msg("TPL_UNCLOSED") };
+      if (tokens.indexOf("ext") === -1) return { ok: false, error: msg("TPL_NEED_EXT") };
+      return { ok: true };
+    }
+
+    // [SEC:format-file-name]
+    /**
+     * Build an output name from a rename pattern. Invalid patterns fall back to the default.
+     * @param {string} sourceName - original file name.
+     * @param {number} index - 1-based position in the file list (shown as {n}, zero-padded to 3).
+     * @param {string} format - output format key.
+     * @param {string} template - rename pattern.
+     * @returns {string} safe download name, at most 140 characters.
+     * EDGE: empty or all-bad source names become "image"; bad patterns and indexes below 1 are clamped.
+     * WHY: [SECURITY] one builder turns user text into every download name before it reaches an anchor.
+     */
+    function formatFileName(sourceName, index, format, template) {
+      var fmt = normalizeFormat(format) || "webp";
+      var ext = FORMATS[fmt].ext;
+      var tpl = template;
+      if (!validateTemplate(tpl).ok) tpl = DEFAULTS.template;
+      var base = sanitizeBaseName(sourceName) || "image";
+      var n = String(Math.max(1, Math.floor(Number(index) || 1)));
+      while (n.length < 3) n = "0" + n;
+      return HCImg.sanitizeFileName(tpl.replace(/\{name\}/g, base).replace(/\{n\}/g, n).replace(/\{ext\}/g, ext), "image." + ext);
+    }
+
+    // [SEC:unique-name]
+    /**
+     * Make a download name unique, case-insensitively (shared helper): name.png, name-2.png...
+     * @param {string} name - proposed download name.
+     * @param {Set<string>} used - lower-case names already taken in this run.
+     * @returns {string} the name actually used; it is added to used.
+     * EDGE: an empty set accepts the first name unchanged.
+     * WHY: Windows and macOS file systems are case-insensitive, so ZIP entries must be too.
+     */
+    function uniqueName(name, used) {
+      return HCImg.uniqueName(name, used);
+    }
+
+    // [SEC:ext-of]
+    /**
+     * Lower-case extension (no dot) of a name.
+     * @param {string} name - file name or path.
+     * @returns {string} extension text, or "" when there is none.
+     * EDGE: dot files, folders and names without a usable dot return "".
+     * WHY: MIME-less dropped files are matched by extension without trusting the full name.
+     */
+    function extOf(name) {
+      var s = String(name || "").toLowerCase();
+      var dot = s.lastIndexOf(".");
+      return dot > 0 ? s.slice(dot + 1) : "";
+    }
+
+    // [SEC:supported-input]
+    /**
+     * Check whether an input file type is accepted here, with a plain reason when not.
+     * @param {{name?: string, type?: string}} input - file name and MIME type.
+     * @returns {{ok: boolean, error?: string}} failure carries a user-readable MSG text.
+     * EDGE: missing name or type is safe; HEIC, AVIF, SVG and TIFF are refused by name.
+     * WHY: [SECURITY] unsupported files are rejected before any bytes are read or decoded.
+     */
+    function isSupportedInput(input) {
+      input = input || {};
+      var name = String(input.name || "");
+      var type = String(input.type || "").toLowerCase();
+      var ext = extOf(name);
+      if (UNSUPPORTED_EXTENSIONS.indexOf(ext) !== -1) return { ok: false, error: msg("INPUT_EXT_UNSUPPORTED", ext.toUpperCase()) };
+      if (type === "image/tiff") return { ok: false, error: msg("INPUT_TIFF") };
+      if (type === "image/heic" || type === "image/heif") return { ok: false, error: msg("INPUT_HEIC") };
+      if (type === "image/avif") return { ok: false, error: msg("INPUT_AVIF") };
+      if (type === "image/svg+xml") return { ok: false, error: msg("INPUT_SVG") };
+      if (ext && INPUT_EXTENSIONS.indexOf(ext) !== -1) return { ok: true };
+      if (OK_INPUT_TYPES.indexOf(type) !== -1) return { ok: true };
+      return { ok: false, error: msg("INPUT_TYPE_UNSUPPORTED") };
+    }
+
+    // [SEC:sniff-image]
+    /**
+     * Magic-byte sniff for accepted inputs (AVIF bytes are refused here).
+     * @param {Uint8Array|ArrayBuffer} input - first bytes of the file.
+     * @returns {"png"|"jpeg"|"gif"|"bmp"|"webp"|"ico"|null} format key, or null.
+     * EDGE: AVIF input returns null because AVIF is not an accepted input here.
+     * WHY: [SECURITY] the real container is checked from bytes, never from the file name.
+     */
+    function sniffImage(input) {
+      var kind = HCImg.sniff(input);
+      return kind === "avif" ? null : kind;
+    }
+
+    // [SEC:ico-wrap]
+    /**
+     * PNG-in-ICO container with one entry. Width/height 1..256; 256 is stored as byte 0.
+     * @param {Uint8Array|ArrayBuffer} pngBytes - encoded PNG icon bytes.
+     * @param {number} w - icon width, px (1..256).
+     * @param {number} h - icon height, px (1..256).
+     * @returns {Uint8Array} ICO file bytes (22-byte header plus the PNG payload).
+     * EDGE: sizes outside 1..256 throw; a missing payload is treated as empty bytes.
+     * WHY: Windows .ico files have wrapped PNG payloads since Vista; one entry is enough for a browser icon.
+     */
+    function icoWrap(pngBytes, w, h) {
+      var data = pngBytes instanceof Uint8Array ? pngBytes : new Uint8Array(pngBytes || []);
+      w = Number(w) || 0; h = Number(h) || 0;
+      if (w < 1 || w > 256 || h < 1 || h > 256) throw new Error(msg("ICO_RANGE"));
+      var out = new Uint8Array(ICO_HEADER_BYTES + data.length);
+      var v = new DataView(out.buffer);
+      v.setUint16(0, 0, true);
+      v.setUint16(2, 1, true);
+      v.setUint16(4, 1, true);
+      out[6] = w === 256 ? 0 : w;
+      out[7] = h === 256 ? 0 : h;
+      out[8] = 0;
+      out[9] = 0;
+      v.setUint16(10, 1, true);
+      v.setUint16(12, 32, true);
+      v.setUint32(14, data.length, true);
+      v.setUint32(18, ICO_HEADER_BYTES, true);
+      out.set(data, ICO_HEADER_BYTES);
+      return out;
+    }
+
+    // [SEC:parse-hex-color]
+    /**
+     * Parse #RGB or #RRGGBB into [r,g,b], or null.
+     * @param {string} hex - hex colour text with or without the leading "#".
+     * @returns {number[]|null} three channel values 0..255, or null for bad text.
+     * EDGE: null, empty, short and non-hex text return null; both 3- and 6-digit forms work.
+     * WHY: the background colour box is user input that feeds the BMP and JPG flatten step.
+     */
+    function parseHexColor(hex) {
+      var s = String(hex || "").trim();
+      if (/^#?[0-9a-fA-F]{6}$/.test(s)) {
+        var h = s.replace("#", "");
+        return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+      }
+      if (/^#?[0-9a-fA-F]{3}$/.test(s)) {
+        var t = s.replace("#", "");
+        return [parseInt(t[0] + t[0], 16), parseInt(t[1] + t[1], 16), parseInt(t[2] + t[2], 16)];
+      }
+      return null;
+    }
+
+    // [SEC:encode-bmp]
+    /**
+     * 24-bit BGR bottom-up BMP. RGBA pixels with alpha below 255 are flattened over the background colour.
+     * @param {Uint8ClampedArray|Uint8Array} rgba - source pixels, 4 bytes per pixel, row-major.
+     * @param {number} w - image width, px.
+     * @param {number} h - image height, px.
+     * @param {string|number[]} [bg] - background colour as hex text or [r,g,b]; white when missing.
+     * @returns {Uint8Array} complete BMP file bytes.
+     * EDGE: sizes below 1 or a short pixel buffer throw; each row is padded to a multiple of 4 bytes.
+     * WHY: [PERF] BMP is uncompressed, so the loop runs once per pixel; rows are stored bottom-up per the BMP spec.
+     */
+    function encodeBmp(rgba, w, h, bg) {
+      w = Math.round(Number(w) || 0); h = Math.round(Number(h) || 0);
+      if (w < 1 || h < 1) throw new Error(msg("BMP_SIZE"));
+      if (!rgba || rgba.length < w * h * 4) throw new Error(msg("BMP_SHORT"));
+      var bgRGB = Array.isArray(bg) ? bg : (parseHexColor(bg) || [255, 255, 255]);
+      var rowSize = ((w * 3 + 3) & ~3);
+      var pixelSize = rowSize * h;
+      var fileSize = BMP_HEADER_BYTES + pixelSize;
+      var out = new Uint8Array(fileSize);
+      var v = new DataView(out.buffer);
+      out[0] = 0x42; out[1] = 0x4D;
+      v.setUint32(2, fileSize, true);
+      v.setUint32(6, 0, true);
+      v.setUint32(10, BMP_HEADER_BYTES, true);
+      v.setUint32(14, 40, true);
+      v.setInt32(18, w, true);
+      v.setInt32(22, h, true);
+      v.setUint16(26, 1, true);
+      v.setUint16(28, 24, true);
+      v.setUint32(30, 0, true);
+      v.setUint32(34, pixelSize, true);
+      v.setUint32(38, 2835, true);
+      v.setUint32(42, 2835, true);
+      v.setUint32(46, 0, true);
+      v.setUint32(50, 0, true);
+      for (var y = 0; y < h; y++) {
+        var srcRow = y * w * 4;
+        var dstRow = BMP_HEADER_BYTES + (h - 1 - y) * rowSize;
+        for (var x = 0; x < w; x++) {
+          var i = srcRow + x * 4;
+          var r = rgba[i], g = rgba[i + 1], b = rgba[i + 2], a = rgba[i + 3];
+          if (a < 255) {
+            var af = a / 255;
+            r = Math.round(r * af + bgRGB[0] * (1 - af));
+            g = Math.round(g * af + bgRGB[1] * (1 - af));
+            b = Math.round(b * af + bgRGB[2] * (1 - af));
+          }
+          var o = dstRow + x * 3;
+          out[o] = b; out[o + 1] = g; out[o + 2] = r;
+        }
+      }
+      return out;
+    }
+
+    /* ---------- Single-frame GIF89a encoder (own palette + LZW) ---------- */
+    // [SEC:gif-palette]
+    /**
+     * Build the 6x7x6 RGB colour cube plus 4 grays (256 colours).
+     * @returns {Uint8Array} 256 x 3 palette bytes in index order.
+     * EDGE: fixed table, never fails.
+     * WHY: the built-in palette lets GIF output work without a third-party encoder library.
+     */
+    var GIF_PALETTE = (function () {
+      var palette = new Uint8Array(256 * 3);
+      var index = 0;
+      for (var r = 0; r < 6; r++) {
+        for (var g = 0; g < 7; g++) {
+          for (var b = 0; b < 6; b++) {
+            palette[index * 3] = Math.round((r * 255) / 5);
+            palette[index * 3 + 1] = Math.round((g * 255) / 6);
+            palette[index * 3 + 2] = Math.round((b * 255) / 5);
+            index++;
+          }
+        }
+      }
+      var grays = [32, 80, 144, 208];
+      for (var k = 0; k < grays.length; k++) {
+        palette[index * 3] = grays[k]; palette[index * 3 + 1] = grays[k]; palette[index * 3 + 2] = grays[k];
+        index++;
+      }
+      return palette;
+    })();
+    // [SEC:gif-quantize-tables]
+    /** Red channel to 6-cube index lookup table. @type {Uint8Array} */
+    var R_TAB = new Uint8Array(256);
+    /** Green channel to 7-cube index lookup table. @type {Uint8Array} */
+    var G_TAB = new Uint8Array(256);
+    /** Blue channel to 6-cube index lookup table. @type {Uint8Array} */
+    var B_TAB = new Uint8Array(256);
+    /**
+     * Fill the three channel lookup tables once so each pixel maps with three array reads.
+     * @returns {void}
+     * EDGE: fixed 256 entries, never fails.
+     * WHY: [PERF] a table lookup per channel is much faster than rounding math per pixel.
+     */
+    (function buildQuantizeTables() {
+      for (var v = 0; v < 256; v++) {
+        R_TAB[v] = Math.round((v * 5) / 255) * 42;
+        G_TAB[v] = Math.round((v * 6) / 255) * 6;
+        B_TAB[v] = Math.round((v * 5) / 255);
+      }
+    })();
+
+    // [SEC:byte-helpers]
+    /**
+     * Push a 16-bit little-endian number into a byte list.
+     * @param {number[]} list - output byte list (values 0..255).
+     * @param {number} value - number to store, low 16 bits used.
+     * @returns {void}
+     * EDGE: values above 65535 are truncated to 16 bits.
+     * WHY: GIF headers store width, height and offsets as little-endian 16-bit values.
+     */
+    function writeU16(list, value) { list.push(value & 0xFF, (value >> 8) & 0xFF); }
+    /**
+     * Push ASCII characters into a byte list.
+     * @param {number[]} list - output byte list.
+     * @param {string} text - ASCII text such as "GIF89a".
+     * @returns {void}
+     * EDGE: only the low byte of each character code is pushed.
+     * WHY: GIF signatures and headers are plain ASCII bytes.
+     */
+    function pushString(list, text) { for (var i = 0; i < text.length; i++) list.push(text.charCodeAt(i)); }
+    /**
+     * Push bytes into a byte list.
+     * @param {number[]} list - output byte list.
+     * @param {Uint8Array} bytes - bytes to append.
+     * @returns {void}
+     * EDGE: an empty or missing array appends nothing.
+     * WHY: palette and LZW data are byte arrays that must join the same output list.
+     */
+    function pushBytes(list, bytes) { for (var i = 0; i < bytes.length; i++) list.push(bytes[i]); }
+
+    // [SEC:encode-gif]
+    /**
+     * Single-frame GIF89a encoder: maps RGBA pixels to the 256 colour palette, then LZW-encodes
+     * (min code size 8) with clear/EOI codes and 255-byte sub-blocks. Yields to the page in chunks
+     * and stops (code "canceled") when isCancelled() turns true.
+     * @param {Uint8ClampedArray} rgba - source pixels, 4 bytes per pixel.
+     * @param {number} width - image width, px (1..65535).
+     * @param {number} height - image height, px (1..65535).
+     * @param {{isCancelled?: function(): boolean}} [opts] - cancel check called between chunks.
+     * @returns {Promise<Uint8Array>} complete GIF89a file bytes.
+     * EDGE: sizes outside 1..65535 or a short pixel buffer throw; cancel throws code "canceled".
+     * WHY: [PERF] built-in palette and LZW keep GIF output local; chunk yields keep Cancel responsive.
+     */
+    async function encodeGifAsync(rgba, width, height, opts) {
+      opts = opts || {};
+      var isCancelled = opts.isCancelled || function () { return false; };
+      var w = Math.round(Number(width) || 0); var h = Math.round(Number(height) || 0);
+      if (w < 1 || h < 1 || w > GIF_MAX_SIDE || h > GIF_MAX_SIDE) throw new Error(msg("GIF_RANGE"));
+      var n = w * h;
+      if (!rgba || rgba.length < n * 4) throw new Error(msg("GIF_SHORT"));
+      var indices = new Uint8Array(n);
+      for (var q = 0, qj = 0; q < n; q++, qj += 4) {
+        indices[q] = R_TAB[rgba[qj]] + G_TAB[rgba[qj + 1]] + B_TAB[rgba[qj + 2]];
+        if ((q & GIF_YIELD_MASK) === GIF_YIELD_MASK) { await HCImg.nextTick(); if (isCancelled()) throw HCImg.fail(msg("GIF_CANCELED"), "canceled"); }
+      }
+      var minCodeSize = GIF_MIN_CODE_SIZE;
+      var clearCode = 1 << minCodeSize;
+      var eoiCode = clearCode + 1;
+      var codeSize = minCodeSize + 1;
+      var nextCode = eoiCode + 1;
+      var dict = new Map();
+      var bytes = [];
+      var bitBuffer = 0;
+      var bitCount = 0;
+      // [SEC:gif-lzw-emit]
+      /**
+       * Append one LZW code to the bit buffer and flush whole bytes.
+       * @param {number} code - LZW code to write at the current code width.
+       * @returns {void}
+       * EDGE: code width is 9..12 bits; leftover bits stay in the buffer for the next call.
+       * WHY: GIF LZW packs codes least-significant-bit first across byte boundaries.
+       */
+      function emit(code) {
+        bitBuffer |= code << bitCount;
+        bitCount += codeSize;
+        while (bitCount >= 8) { bytes.push(bitBuffer & 0xFF); bitBuffer >>>= 8; bitCount -= 8; }
+      }
+      emit(clearCode);
+      if (n) {
+        var current = indices[0];
+        for (var i = 1; i < n; i++) {
+          var k = indices[i];
+          var key = (current << 8) | k;
+          var found = dict.get(key);
+          if (found !== undefined) { current = found; }
+          else {
+            emit(current);
+            if (nextCode < GIF_MAX_CODE) {
+              dict.set(key, nextCode); nextCode++;
+              if (nextCode > (1 << codeSize) && codeSize < GIF_MAX_CODE_BITS) codeSize++;
+            } else {
+              emit(clearCode); dict.clear(); nextCode = eoiCode + 1; codeSize = minCodeSize + 1;
+            }
+            current = k;
+          }
+          if ((i & GIF_LZW_YIELD_MASK) === 0) { await HCImg.nextTick(); if (isCancelled()) throw HCImg.fail(msg("GIF_CANCELED"), "canceled"); }
+        }
+        emit(current);
+        emit(eoiCode);
+      } else emit(eoiCode);
+      if (bitCount > 0) bytes.push(bitBuffer & 0xFF);
+      var out = [];
+      pushString(out, "GIF89a");
+      writeU16(out, w); writeU16(out, h);
+      out.push(0xF7, 0, 0);
+      pushBytes(out, GIF_PALETTE);
+      out.push(0x2C);
+      writeU16(out, 0); writeU16(out, 0); writeU16(out, w); writeU16(out, h);
+      out.push(0x00);
+      out.push(GIF_MIN_CODE_SIZE);
+      for (var off = 0; off < bytes.length; off += 255) {
+        var end = Math.min(bytes.length, off + 255);
+        out.push(end - off);
+        for (var b = off; b < end; b++) out.push(bytes[b]);
+      }
+      out.push(0);
+      out.push(0x3B);
+      return new Uint8Array(out);
+    }
+
+    // [SEC:validate-batch]
+    /**
+     * Validate batch counts and rename pattern.
+     * @param {{count?: number, totalBytes?: number, template?: string}} info - batch facts to check.
+     * @returns {{ok: boolean, error?: string}} failure carries a user-readable MSG text.
+     * EDGE: empty batch fails; the pattern is checked only when provided; missing counts count as 0.
+     * WHY: [LIMIT] one check guards the 100-file and 256 MB caps before any work starts.
+     */
+    function validateBatch(info) {
+      info = info || {};
+      var count = Number(info.count) || 0;
+      var totalBytes = Number(info.totalBytes) || 0;
+      if (info.template !== undefined) {
+        var t = validateTemplate(info.template);
+        if (!t.ok) return { ok: false, error: msg("BATCH_BAD_TPL", t.error) };
+      }
+      if (count <= 0) return { ok: false, error: msg("BATCH_EMPTY") };
+      if (count > LIMITS.maxFiles) return { ok: false, error: msg("BATCH_TOO_MANY", LIMITS.maxFiles) };
+      if (totalBytes > LIMITS.maxTotalBytes) return { ok: false, error: msg("BATCH_TOO_BIG") };
+      return { ok: true };
+    }
+
+    // [SEC:zip-name]
+    /**
+     * ZIP archive name "helpercove-images-<format>-<YYYYMMDD>-<HHMM>.zip".
+     * @param {string} format - output format key of the batch.
+     * @param {Date} [date] - date for the stamp (default now).
+     * @returns {string} safe archive name; unknown formats use "webp".
+     * EDGE: a non-Date argument uses the current time; month, day, hour and minute are zero-padded.
+     * WHY: one stamped name keeps repeated ZIP downloads from overwriting each other.
+     */
+    function zipName(format, date) {
+      var fmt = normalizeFormat(format) || "webp";
+      var d = date instanceof Date ? date : new Date();
+      var pad = function (n, len) { var s = String(n); while (s.length < len) s = "0" + s; return s; };
+      return "helpercove-images-" + fmt + "-" + d.getFullYear() + pad(d.getMonth() + 1, 2) + pad(d.getDate(), 2) + "-" + pad(d.getHours(), 2) + pad(d.getMinutes(), 2) + ".zip";
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    /* Thin DOM layer (textContent and value only, no storage, no network).
+     * Owns file intake, settings validation, the conversion queue, Cancel and exports. */
+
+    // [SEC:controller-init]
+    /**
+     * Start the page controller and bind every control once.
+     * @returns {void} nothing; all state stays in this closure.
+     * EDGE: runs after the markup exists (script is the last element in body).
+     * WHY: one closure keeps element refs, state and handlers together for review.
+     */
+    (function initFormatConverter() {
+      var $ = function (id) { return document.getElementById(id); };
+      // [SEC:element-refs]
+      var E = {
+        fileInput: $("fileInput"), dropzone: $("dropzone"), chooseBtn: $("chooseBtn"),
+        batchStatus: $("batchStatus"), batchError: $("batchError"),
+        outFormat: $("outFormat"), quality: $("quality"), qualityVal: $("qualityVal"), qualityField: $("qualityField"),
+        icoSizeField: $("icoSizeField"), icoSize: $("icoSize"),
+        maxW: $("maxW"), maxH: $("maxH"), bgColor: $("bgColor"), template: $("template"),
+        errTemplate: $("err-template"), errMax: $("err-max"), errBg: $("err-bg"),
+        convertBtn: $("convertBtn"), cancelBtn: $("cancelBtn"), resetBtn: $("resetBtn"), zipBtn: $("zipBtn"),
+        progressWrap: $("progressWrap"), progressBar: $("progressBar"), progressText: $("progressText"),
+        emptyBox: $("emptyBox"), summaryBox: $("summaryBox"), rowsBox: $("rowsBox"),
+        themeBtn: $("themeBtn"), themeLabel: $("themeLabel")
+      };
+      // [SEC:state]
+      var state = {
+        items: [], usedNames: new Set(), converting: false, cancelled: false, lastFormat: "webp",
+        seq: 0, runId: 0, zipSeq: 0, zipBusy: false, themeChoice: ""
+      };
+
+      // [SEC:accepted-formats]
+      var ACCEPTED_FORMATS = ["png", "jpeg", "webp", "bmp", "gif", "ico"]; /* checked again by HCImg.load against the file signature */
+
+      // [SEC:memory-estimates]
+      /**
+       * Worst-case encoded output bytes to reserve from the shared job pool for one file.
+       * @param {string} fmt - output format key.
+       * @param {number} w - output width, px.
+       * @param {number} h - output height, px.
+       * @returns {number} bytes to reserve; never negative.
+       * WHY: [PERF] the 256 MB job pool is reserved before encoding so a large batch fails cleanly.
+       */
+      function estimateOutputBytes(fmt, w, h) {
+        var px = w * h;
+        if (fmt === "png") return px * 4 + 65536;
+        if (fmt === "ico") return px * 4 + 65536 + 64;
+        if (fmt === "bmp") return Math.ceil(w / 4) * 4 * h * 3 + 1024;
+        if (fmt === "gif") return Math.ceil(px * 1.6) + 4096;
+        return px * 2 + 65536; /* jpg / webp: lossy worst case */
+      }
+      /**
+       * Extra encoder scratch (ImageData copies / typed arrays) to reserve before encoding.
+       * @param {string} fmt - output format key.
+       * @param {number} w - output width, px.
+       * @param {number} h - output height, px.
+       * @returns {number} scratch bytes; 0 for browser-native encoders.
+       * WHY: [PERF] BMP, GIF and ICO copy pixels in script, so their scratch counts against the pool.
+       */
+      function estimateScratchBytes(fmt, w, h) {
+        var px = w * h;
+        if (fmt === "bmp") return px * 4 + Math.ceil(w / 4) * 4 * h * 3 + 1024;
+        if (fmt === "gif") return px * 4 + px * 2 + 8192;
+        if (fmt === "ico") return px * 4 + 65536;
+        return 0; /* png / jpg / webp encode inside the browser from the live canvas */
+      }
+
+      // [SEC:release-item-memory]
+      /**
+       * Give an item's retained-output reservation back to the shared job pool.
+       * @param {Object} it - file list item.
+       * @returns {void}
+       * EDGE: items with no reservation, null and repeated calls are safe.
+       * WHY: finished outputs stay counted while kept, so removing one must free its bytes.
+       */
+      function releaseItemMemory(it) {
+        if (it && it.memBytes > 0) { HCImg.memory.release(it.memBytes); it.memBytes = 0; }
+      }
+
+      // [SEC:status-helpers]
+      /**
+       * Set the status line text and tone.
+       * @param {string} message - text shown to the user.
+       * @param {string} [tone] - "success", "warn", "error" or "".
+       * @returns {void}
+       * EDGE: text is set with textContent; any characters are safe.
+       * WHY: one place owns the status element and its CSS class.
+       */
+      function setStatus(message, tone) { E.batchStatus.textContent = message; E.batchStatus.className = "status" + (tone ? " is-" + tone : ""); }
+      /**
+       * Show or clear the batch-level error message.
+       * @param {string} msgText - error text; empty or missing clears it.
+       * @returns {void}
+       * EDGE: text is set with textContent; user text stays inert.
+       * WHY: batch-level errors (file limits, settings, ZIP) sit above the list.
+       */
+      function showBatchError(msgText) { E.batchError.textContent = msgText || ""; }
+      /**
+       * Show or clear a per-field error and its aria-invalid state.
+       * @param {HTMLElement} el - error paragraph near the field.
+       * @param {HTMLElement|null} input - field the error belongs to, or null.
+       * @param {string} msgText - error text; empty or missing clears it.
+       * @returns {void}
+       * EDGE: a null element or input is skipped; textContent keeps user text inert.
+       * WHY: field errors sit next to the control that caused them.
+       */
+      function setFieldError(el, input, msgText) {
+        if (el) el.textContent = msgText || "";
+        if (input) { if (msgText) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid"); }
+      }
+      /**
+       * Event handler for #outFormat and #icoSize change -> shows fields that belong to the chosen format.
+       * @returns {void}
+       * EDGE: unknown format values hide both optional fields.
+       * WHY: quality applies only to JPG and WebP, icon size only to ICO.
+       */
+      function formatUnits() {
+        var fmt = E.outFormat.value;
+        E.qualityField.hidden = !(fmt === "jpg" || fmt === "webp");
+        E.icoSizeField.hidden = fmt !== "ico";
+      }
+      /**
+       * Total input bytes currently queued.
+       * @returns {number} sum of queued file sizes, bytes.
+       * EDGE: an empty list returns 0; items without a file count as 0.
+       * WHY: the 256 MB batch cap is checked against this before a file is added.
+       */
+      function totalBytes() { return state.items.reduce(function (s, it) { return s + (it.file ? it.file.size : 0); }, 0); }
+
+      // [SEC:read-settings]
+      /**
+       * Read and validate every setting from the form.
+       * @returns {{ok: boolean, errors: Object, settings?: Object}} errors keyed by field; settings in px, percent and hex.
+       * EDGE: blanks, junk, out-of-range numbers and bad colours fail with field-level messages.
+       * WHY: [SECURITY] all option text is parsed once into clean numbers before conversion starts.
+       */
+      function readSettings() {
+        var errors = {};
+        var tpl = E.template.value.trim();
+        var t = validateTemplate(tpl);
+        if (!t.ok) errors.template = t.error;
+        var mw = E.maxW.value.trim();
+        var mh = E.maxH.value.trim();
+        var mwN = 0, mhN = 0;
+        if (mw !== "") {
+          mwN = parseNumber(mw);
+          if (isNaN(mwN) || mwN <= 0 || Math.floor(mwN) !== mwN || mwN > LIMITS.maxSide) { errors.max = msg("SET_MAX_W", LIMITS.maxSide); errors.maxW = true; }
+        }
+        if (mh !== "") {
+          mhN = parseNumber(mh);
+          if (isNaN(mhN) || mhN <= 0 || Math.floor(mhN) !== mhN || mhN > LIMITS.maxSide) { errors.max = msg("SET_MAX_H", LIMITS.maxSide); errors.maxH = true; }
+        }
+        if (errors.max) { mwN = 0; mhN = 0; }
+        var bg = parseHexColor(E.bgColor.value.trim());
+        if (!bg) errors.bg = msg("SET_BG");
+        var fmt = normalizeFormat(E.outFormat.value) || "webp";
+        return {
+          ok: Object.keys(errors).length === 0, errors: errors,
+          settings: {
+            format: fmt, quality: clampQuality(E.quality.value),
+            icoSize: ICO_SIZES.indexOf(Number(E.icoSize.value)) !== -1 ? Number(E.icoSize.value) : 256,
+            maxW: mwN || 0, maxH: mhN || 0,
+            bgHex: bg ? "#" + bg.map(function (c) { return c.toString(16).padStart(2, "0").toUpperCase(); }).join("") : "#FFFFFF",
+            bgRGB: bg || [255, 255, 255], template: tpl
+          }
+        };
+      }
+
+      // [SEC:vet-thumb]
+      /**
+       * Bounded header check before a file may be previewed: reads at most the first 256 KB,
+       * needs an accepted signature and header dimensions within the 16.7 MP canvas cap, then
+       * marks the item thumbOk and repaints. Anything else keeps the empty thumbnail box.
+       * @param {Object} it - file list item.
+       * @returns {Promise<void>} resolves when the check ends; never rejects.
+       * EDGE: removed items, read errors, markup, wrong signatures and unreadable sizes stay without a preview.
+       * WHY: [SECURITY] the preview <img> must not decode bytes that HCImg.load would refuse.
+       */
+      async function vetThumb(it) {
+        try {
+          var head = new Uint8Array(await it.file.slice(0, 262144).arrayBuffer());
+          var kind = sniffImage(head);
+          var dims = kind && ACCEPTED_FORMATS.indexOf(kind) !== -1 ? HCImg.probeDimensions(head) : null;
+          if (dims && dims.width > 0 && dims.height > 0 && dims.width * dims.height <= LIMITS.maxPixels) it.thumbOk = true;
+        } catch (error) { it.thumbOk = false; }
+        if (it.thumbOk && state.items.indexOf(it) !== -1) renderRows();
+      }
+
+      // [SEC:add-files]
+      /**
+       * Event handler for #fileInput change, #chooseBtn click and #dropzone drop -> addFiles.
+       * Adds files to the list with type, size and batch-cap checks.
+       * @param {FileList|File[]} list - files from a picker or a drop.
+       * @returns {void} shows errors in #batchError and the status in #batchStatus.
+       * EDGE: ignored while a conversion runs or no conversion can start; extra files are skipped with a message.
+       * WHY: [SECURITY] files are validated by type and size before any bytes are read.
+       */
+      function addFiles(list) {
+        if (state.converting) {
+          setStatus(msg("WAIT_CONVERT"), "warn");
+          return;
+        }
+        showBatchError("");
+        if (!list || !list.length) return;
+        var files = Array.prototype.slice.call(list);
+        var messages = [];
+        var addedCount = 0;
+        for (var i = 0; i < files.length; i++) {
+          var file = files[i];
+          if (state.items.length >= LIMITS.maxFiles) { messages.push(msg("ADD_LIMIT", LIMITS.maxFiles)); break; }
+          if (totalBytes() + file.size > LIMITS.maxTotalBytes) { messages.push(msg("ADD_TOO_BIG")); break; }
+          var check = isSupportedInput({ name: file.name, type: file.type });
+          var basic = HCImg.checkFile(file);
+          var error = !check.ok ? check.error : (!basic.ok ? basic.error : "");
+          state.seq++;
+          var item = {
+            id: state.seq, file: file, name: file.name || ("image-" + state.seq),
+            status: error ? "error" : "pending", error: error,
+            srcUrl: error ? "" : URL.createObjectURL(file), thumbOk: false, outUrl: "", outName: "", outBlob: null, outSize: 0,
+            outW: 0, outH: 0, srcW: 0, srcH: 0, memBytes: 0
+          };
+          state.items.push(item);
+          addedCount += 1;
+          if (!error) vetThumb(item);
+        }
+        if (addedCount > 0) {
+          /* New files make a ZIP that is still being built stale. */
+          state.zipSeq += 1;
+          state.zipBusy = false;
+        }
+        if (messages.length) showBatchError(messages.join(" "));
+        renderAll();
+        if (!state.items.length) setStatus(msg("IDLE"), "");
+        else setStatus(msg("ADDED", [state.items.length, state.items.length === 1 ? "file" : "files"]), "");
+      }
+
+      // [SEC:remove-item]
+      /**
+       * Event handler for a row Remove button -> removeItem. Releases and drops one item.
+       * @param {number} id - item id.
+       * @returns {void}
+       * EDGE: ignored while a conversion runs; unknown ids do nothing.
+       * WHY: removing a file frees its blob URLs and memory reservation immediately.
+       */
+      function removeItem(id) {
+        if (state.converting) return;
+        var idx = state.items.findIndex(function (it) { return it.id === id; });
+        if (idx === -1) return;
+        var it = state.items[idx];
+        clearThumbSrcs();
+        releaseItemOutput(it);
+        if (it.srcUrl) URL.revokeObjectURL(it.srcUrl);
+        state.items.splice(idx, 1);
+        renderAll();
+        if (!state.items.length) setStatus(msg("IDLE"), "");
+      }
+
+      // [SEC:item-row]
+      /**
+       * Build the list row for one item (thumbnail, status text, Download and Remove actions).
+       * @param {Object} it - file list item.
+       * @returns {HTMLLIElement} row element with data-id and data-status.
+       * EDGE: all user text is set with textContent; a broken thumbnail is hidden.
+       * WHY: [SECURITY] rows are built with createElement/textContent so file names stay inert.
+       */
+      function itemRow(it) {
+        var row = document.createElement("li");
+        row.className = "file-row" + (it.status === "error" ? " is-error" : "") + (it.status === "done" ? " is-done" : "");
+        row.setAttribute("data-id", String(it.id));
+        row.setAttribute("data-status", it.status);
+        var thumbWrap = document.createElement("div");
+        thumbWrap.className = "thumb";
+        var img = document.createElement("img");
+        img.alt = "";
+        img.loading = "lazy";
+        if (it.outUrl) img.src = it.outUrl;
+        else if (it.srcUrl && it.thumbOk && it.status !== "error") img.src = it.srcUrl; /* [SECURITY] only bytes that passed the bounded header check reach the preview decoder */
+        /**
+         * Event handler for thumbnail img error -> hides the broken thumbnail.
+         * @returns {void}
+         * EDGE: a row rebuilt without a source keeps its hidden thumbnail until replaced.
+         * WHY: corrupt previews would otherwise show a broken-image icon.
+         */
+        img.addEventListener("error", function () { img.style.visibility = "hidden"; });
+        thumbWrap.appendChild(img);
+        row.appendChild(thumbWrap);
+        var info = document.createElement("div");
+        info.className = "file-info";
+        var name = document.createElement("p");
+        name.className = "file-name";
+        name.textContent = it.name;
+        info.appendChild(name);
+        var meta = document.createElement("p");
+        meta.className = "file-meta";
+        if (it.status === "error") { meta.textContent = it.error; meta.classList.add("file-err"); }
+        else if (it.status === "done") meta.textContent = (it.srcW && it.srcH ? it.srcW + "x" + it.srcH + " \u2192 " : "") + it.outW + "x" + it.outH + " \u00b7 " + HCImg.formatBytes(it.file.size) + " \u2192 " + HCImg.formatBytes(it.outSize) + " \u00b7 " + it.outName;
+        else if (it.status === "converting") meta.textContent = msg("STR_CONVERTING");
+        else if (it.status === "canceled") meta.textContent = msg("ROW_CANCELED");
+        else meta.textContent = it.srcW ? it.srcW + "x" + it.srcH + " \u00b7 " + HCImg.formatBytes(it.file.size) + " \u00b7 Ready" : HCImg.formatBytes(it.file.size) + " \u00b7 Ready";
+        info.appendChild(meta);
+        row.appendChild(info);
+        var actions = document.createElement("div");
+        actions.className = "file-actions";
+        if (it.status === "done" && it.outUrl) {
+          var a = document.createElement("a");
+          a.className = "btn btn-small";
+          a.href = it.outUrl;
+          a.download = it.outName;
+          a.textContent = "Download";
+          a.setAttribute("aria-label", "Download " + it.outName);
+          actions.appendChild(a);
+        }
+        if (!state.converting) {
+          var rm = document.createElement("button");
+          rm.type = "button";
+          rm.className = "btn btn-small";
+          rm.textContent = "Remove";
+          rm.setAttribute("aria-label", "Remove " + it.name);
+          /**
+           * Event handler for the row Remove button click -> removeItem with this item's id.
+           * @param {MouseEvent} event - click event (unused).
+           * @returns {void}
+           * EDGE: removeItem ignores the click while a conversion is running.
+           * WHY: each row owns its own remove handler so no per-row data attribute is trusted.
+           */
+          rm.addEventListener("click", function () { removeItem(it.id); });
+          actions.appendChild(rm);
+        }
+        row.appendChild(actions);
+        return row;
+      }
+
+      // [SEC:clear-thumbs]
+      /**
+       * Detach blob image sources before rows are replaced or URLs revoked.
+       * @returns {void}
+       * EDGE: safe when the list has no images.
+       * WHY: stops stale blob-load errors from being logged after a revoke.
+       */
+      function clearThumbSrcs() {
+        var imgs = E.rowsBox.querySelectorAll("img");
+        for (var i = 0; i < imgs.length; i++) imgs[i].removeAttribute("src");
+      }
+
+      // [SEC:render-rows]
+      /**
+       * Repaint the file rows from state.
+       * @returns {void}
+       * EDGE: an empty list leaves the row box empty and hidden by renderSummary.
+       * WHY: one render path keeps rows in step with state after every change.
+       */
+      function renderRows() {
+        clearThumbSrcs();
+        E.rowsBox.textContent = "";
+        state.items.forEach(function (it) { E.rowsBox.appendChild(itemRow(it)); });
+      }
+
+      // [SEC:permanent-error]
+      /**
+       * True for an item that can never convert in this page: unsupported type, over 50 MB,
+       * empty file, or bytes that are not a decodable image.
+       * @param {Object} it - file list item.
+       * @returns {boolean} true when retrying cannot help.
+       * EDGE: items without an error or with a finished output return false.
+       * WHY: output-too-large, missing-encoder and canceled rows stay retryable after a settings change.
+       */
+      function isPermanentError(it) {
+        if (it.status !== "error" || it.outBlob) return false;
+        var e = String(it.error || "");
+        return /not supported here|over 50 MB|empty\. Choose|Could not read this file as an image/.test(e);
+      }
+
+      // [SEC:render-summary]
+      /**
+       * Repaint the summary line, empty state and button states from state.
+       * @returns {void}
+       * EDGE: an empty list hides the summary and disables Convert and ZIP.
+       * WHY: button states and counts stay in one place so they never disagree.
+       */
+      function renderSummary() {
+        var valid = state.items.filter(function (it) { return !isPermanentError(it); });
+        var done = state.items.filter(function (it) { return it.status === "done"; });
+        E.emptyBox.hidden = state.items.length > 0;
+        E.rowsBox.hidden = state.items.length === 0;
+        if (!state.items.length) E.summaryBox.hidden = true;
+        else {
+          E.summaryBox.hidden = false;
+          var parts = [state.items.length + (state.items.length === 1 ? " file" : " files") + " added"];
+          if (done.length) parts.push(done.length + " converted");
+          var errCount = state.items.filter(function (it) { return it.status === "error"; }).length;
+          if (errCount) parts.push(errCount + " failed or not supported");
+          E.summaryBox.textContent = parts.join(" \u00b7 ");
+        }
+        E.zipBtn.disabled = state.converting || state.zipBusy || done.length === 0;
+        E.convertBtn.disabled = state.converting || state.zipBusy || valid.length === 0;
+        E.convertBtn.textContent = done.length && !state.converting ? "Convert again" : "Convert images";
+        E.chooseBtn.disabled = state.converting;
+        E.cancelBtn.hidden = !state.converting;
+        E.resetBtn.disabled = false;
+      }
+
+      // [SEC:render-all]
+      /**
+       * Repaint settings-dependent fields plus the summary and rows.
+       * @returns {void}
+       * EDGE: safe to call before any file is added.
+       * WHY: every state change ends with one call that repaints the whole page.
+       */
+      function renderAll() { formatUnits(); renderSummary(); renderRows(); }
+
+      // [SEC:release-output]
+      /**
+       * Release one item's previous output and its job-memory reservation.
+       * @param {Object} it - file list item.
+       * @returns {void}
+       * EDGE: safe when the item has no output.
+       * WHY: re-converting or removing a file must free its old blob URL and reserved bytes.
+       */
+      function releaseItemOutput(it) {
+        if (it.outUrl) { URL.revokeObjectURL(it.outUrl); it.outUrl = ""; }
+        releaseItemMemory(it);
+        it.outBlob = null; it.outSize = 0; it.outName = ""; it.outW = 0; it.outH = 0;
+      }
+
+      // [SEC:convert-item]
+      /**
+       * Convert one item: decode through HCImg (signature, header size, pixel checks, EXIF
+       * orientation), fit the target size, reserve a format-specific output + scratch
+       * allowance from the shared 256 MB job pool, draw on a fresh canvas, encode, then swap
+       * the estimate for the real output size. Returns null when this run became stale.
+       * @param {Object} it - file list item.
+       * @param {Object} settings - validated output format, quality, size, colour and pattern.
+       * @param {number} token - run id; a newer run, Cancel or Reset makes this item stale.
+       * @returns {Promise<Object|null>} {blob, dw, dh, sw, sh, fmt}, or null when stale.
+       * EDGE: decode, memory, canvas and encoder failures throw user-readable errors shown on the row.
+       * WHY: [PERF] every surface and output is reserved before it is made so the 256 MB pool cannot be exceeded.
+       */
+      async function convertItem(it, settings, token) {
+        releaseItemOutput(it);
+        /**
+         * True when a newer run, Cancel or Reset replaced this conversion.
+         * @returns {boolean} true when the token no longer matches the current run id.
+         * EDGE: safe before any await.
+         * WHY: stale runs must not write outputs into rows that moved on.
+         */
+        var isStale = function () { return token !== state.runId; };
+        var handle;
+        try { handle = await HCImg.load(it.file, { allowed: ACCEPTED_FORMATS }); }
+        catch (error) {
+          if (error && error.code === "memory") throw HCImg.fail(msg("DECODE_MEM"));
+          throw HCImg.fail(msg("DECODE_FAIL", HCImg.messageOf(error, "decode failed")));
+        }
+        var canvas = null;
+        var outReserve = 0, scratchReserve = 0;
+        try {
+          if (isStale()) return null;
+          var sw = handle.width, sh = handle.height;
+          it.srcW = sw; it.srcH = sh;
+          var fmt = settings.format;
+          var dw, dh, place = null;
+          if (fmt === "ico") {
+            var side = settings.icoSize;
+            place = icoPlacement(sw, sh, side);
+            dw = side; dh = side;
+          } else {
+            var target = fitSize(sw, sh, { maxW: settings.maxW, maxH: settings.maxH });
+            dw = target.w; dh = target.h;
+            if (dw > LIMITS.maxSide || dh > LIMITS.maxSide || dw * dh > LIMITS.maxPixels) {
+              throw HCImg.fail(msg("OUT_TOO_LARGE", [dw, dh]));
+            }
+          }
+          /* Reserve the encoded output plus encoder scratch BEFORE any output surface is made. */
+          outReserve = estimateOutputBytes(fmt, dw, dh);
+          scratchReserve = estimateScratchBytes(fmt, dw, dh);
+          try {
+            HCImg.memory.reserve(outReserve + scratchReserve);
+          } catch (memError) {
+            outReserve = 0; scratchReserve = 0;
+            throw HCImg.fail(msg("OUT_MEM", [FORMATS[fmt].label, dw, dh]));
+          }
+          canvas = HCImg.makeCanvas(dw, dh);
+          var ctx = canvas.getContext("2d");
+          if (!ctx) throw HCImg.fail(msg("NO_CANVAS"));
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          if (fmt === "ico") {
+            ctx.clearRect(0, 0, dw, dh);
+            ctx.drawImage(handle.image, place.x, place.y, place.w, place.h);
+          } else {
+            /* JPG, BMP and GIF have no alpha channel: transparent pixels are flattened onto the
+             * chosen background colour (never left as transparent black). */
+            if (fmt === "jpg" || fmt === "bmp" || fmt === "gif") { ctx.fillStyle = settings.bgHex; ctx.fillRect(0, 0, dw, dh); }
+            else ctx.clearRect(0, 0, dw, dh);
+            ctx.drawImage(handle.image, 0, 0, dw, dh);
+          }
+          var blob = null;
+          if (fmt === "png" || fmt === "jpg" || fmt === "webp") {
+            blob = await HCImg.encode(canvas, fmt, settings.quality);
+          } else if (fmt === "bmp") {
+            var bmpData = ctx.getImageData(0, 0, dw, dh).data;
+            blob = new Blob([encodeBmp(bmpData, dw, dh, settings.bgRGB)], { type: "image/bmp" });
+          } else if (fmt === "gif") {
+            var gifData = ctx.getImageData(0, 0, dw, dh).data;
+            var gifBytes = await encodeGifAsync(gifData, dw, dh, { isCancelled: function () { return state.cancelled || isStale(); } });
+            blob = new Blob([gifBytes], { type: "image/gif" });
+          } else if (fmt === "ico") {
+            var pngBlob = await HCImg.encode(canvas, "png");
+            var pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
+            blob = new Blob([icoWrap(pngBytes, dw, dh)], { type: "image/x-icon" });
+          }
+          if (isStale()) return null;
+          if (!blob || !blob.size) throw HCImg.fail(msg("EMPTY_OUT"));
+          /* Swap the estimate for the real output size; the real bytes stay reserved while the item is kept. */
+          HCImg.memory.release(scratchReserve); scratchReserve = 0;
+          if (blob.size > outReserve) {
+            var extra = blob.size - outReserve;
+            try { HCImg.memory.reserve(extra); outReserve += extra; } catch (capError) {
+              throw HCImg.fail(msg("OUT_GROWN", [FORMATS[fmt].label, HCImg.formatBytes(blob.size)]));
+            }
+          } else if (blob.size < outReserve) {
+            HCImg.memory.release(outReserve - blob.size); outReserve = blob.size;
+          }
+          it.memBytes = outReserve;
+          outReserve = 0;
+          return { blob: blob, dw: dw, dh: dh, sw: sw, sh: sh, fmt: fmt };
+        } finally {
+          if (outReserve > 0) HCImg.memory.release(outReserve);
+          if (scratchReserve > 0) HCImg.memory.release(scratchReserve);
+          HCImg.freeCanvas(canvas);
+          handle.close();
+        }
+      }
+
+      // [SEC:convert-all]
+      /**
+       * Event handler for #convertBtn click -> convertAll. Converts every supported item in
+       * order with progress, Cancel and per-file errors.
+       * @returns {Promise<void>} resolves when the run ends, is canceled or becomes stale.
+       * EDGE: ignored while converting or building a ZIP; invalid settings stop the run with messages.
+       * WHY: one queue token (state.runId) lets Cancel, Reset and a new run invalidate old results.
+       */
+      async function convertAll() {
+        if (state.converting || state.zipBusy) return;
+        var read = readSettings();
+        E.template.setAttribute("aria-invalid", read.errors.template ? "true" : "false");
+        if (!read.errors.template) E.template.removeAttribute("aria-invalid");
+        setFieldError(E.errTemplate, E.template, read.errors.template);
+        setFieldError(E.errMax, null, read.errors.max);
+        if (read.errors.maxW) E.maxW.setAttribute("aria-invalid", "true"); else E.maxW.removeAttribute("aria-invalid");
+        if (read.errors.maxH) E.maxH.setAttribute("aria-invalid", "true"); else E.maxH.removeAttribute("aria-invalid");
+        setFieldError(E.errBg, E.bgColor, read.errors.bg);
+        if (!read.ok) { showBatchError(msg("FIX_SETTINGS")); return; }
+        showBatchError("");
+        var settings = read.settings;
+        state.lastFormat = settings.format;
+        var token = ++state.runId;
+        state.converting = true;
+        state.cancelled = false;
+        state.usedNames = new Set();
+        var todo = state.items.filter(function (it) { return !isPermanentError(it); });
+        clearThumbSrcs();
+        todo.forEach(function (it) { releaseItemOutput(it); it.status = "pending"; it.error = ""; });
+        var total = todo.length;
+        E.progressWrap.hidden = false;
+        E.progressBar.value = 0;
+        E.progressText.textContent = total ? msg("STARTING") : msg("NOTHING");
+        renderAll();
+        if (!total) { state.converting = false; renderAll(); return; }
+        await HCImg.runQueue(todo, function (it, index) {
+          return convertItem(it, settings, token).then(function (result) {
+            if (result && token === state.runId) {
+              result.name = uniqueName(formatFileName(it.name, state.items.indexOf(it) + 1, settings.format, settings.template), state.usedNames);
+            }
+            return result;
+          });
+        }, {
+          /** Event handler for the queue before each item -> true when Cancel was pressed or this run is stale, so the remaining files are skipped. @returns {boolean} */
+          isCancelled: function () { return state.cancelled || token !== state.runId; },
+          /** Event handler for each queue item start -> marks the row converting and updates progress text. @returns {void} */
+          onStart: function (n, count, it) {
+            if (token !== state.runId) return;
+            it.status = "converting";
+            E.progressText.textContent = msg("CONVERTING_N", [n, count]);
+            renderRows();
+          },
+          /** Event handler for each queue item end -> stores the output or the per-file error and repaints. @returns {void} */
+          onDone: function (n, count, it, outcome) {
+            if (token !== state.runId || state.items.indexOf(it) === -1) return;
+            if (outcome.cancelled) { it.status = "canceled"; it.error = ""; }
+            else if (!outcome.ok && state.cancelled) { it.status = "canceled"; it.error = ""; }
+            else if (outcome.ok && outcome.value) {
+              var v = outcome.value;
+              it.outBlob = v.blob; it.outSize = v.blob.size; it.outW = v.dw; it.outH = v.dh;
+              it.srcW = v.sw; it.srcH = v.sh; it.outName = v.name; it.outUrl = URL.createObjectURL(v.blob);
+              it.status = "done"; it.error = "";
+            } else if (outcome.ok && !outcome.value) { it.status = "canceled"; it.error = ""; }
+            else { it.status = "error"; it.error = outcome.error || msg("CONV_FAILED"); }
+            E.progressBar.value = Math.round((n / count) * 100);
+            renderAll();
+          }
+        });
+        if (token !== state.runId) return;
+        state.converting = false;
+        var done = todo.filter(function (it) { return it.status === "done"; }).length;
+        var failed = todo.filter(function (it) { return it.status === "error"; }).length;
+        var canceled = todo.filter(function (it) { return it.status === "canceled"; }).length;
+        if (canceled) {
+          E.progressText.textContent = msg("CANCELED_PROGRESS", [done, total]);
+          setStatus(msg("CANCELED_STATUS", [done, done === 1 ? "image is" : "images are"]), "warn");
+        } else if (failed) {
+          E.progressText.textContent = msg("FINISHED_FAILED", [done, failed]);
+          setStatus(msg("FAILED_STATUS", [failed, total]), "warn");
+        } else {
+          E.progressText.textContent = msg("DONE_PROGRESS", [done, total]);
+          setStatus(msg("DONE_STATUS", [done, done === 1 ? "image" : "images"]), "success");
+        }
+        renderAll();
+      }
+
+      // [SEC:cancel-convert]
+      /**
+       * Event handler for #cancelBtn click -> cancelConvert. Asks the running conversion to stop after the current step.
+       * @returns {void}
+       * EDGE: ignored when no conversion is running.
+       * WHY: the queue and GIF encoder check state.cancelled between steps and keep finished files.
+       */
+      function cancelConvert() {
+        if (!state.converting) return;
+        state.cancelled = true;
+        E.progressText.textContent = msg("CANCELING");
+      }
+
+      // [SEC:download-zip]
+      /**
+       * Event handler for #zipBtn click -> downloadZip. Bundles every finished output into one
+       * ZIP and downloads it. The format label, timestamp, archive name and entry list are
+       * snapshotted before the first await; Convert stays disabled while the ZIP is pending.
+       * @returns {Promise<void>} resolves when the ZIP is saved, fails or becomes stale.
+       * EDGE: ignored while busy, converting or with no finished output; new files or Reset make it stale.
+       * WHY: [LIMIT] entries stay in memory only; HCZip stores (no compression) to keep it fast and exact.
+       */
+      async function downloadZip() {
+        if (state.zipBusy || state.converting) return;
+        var done = state.items.filter(function (it) { return it.status === "done" && it.outBlob; });
+        if (!done.length) return;
+        showBatchError("");
+        var token = ++state.zipSeq;
+        var name = zipName(state.lastFormat, new Date());
+        var count = done.length;
+        var entries = done.map(function (it) { return { name: it.outName, blob: it.outBlob }; });
+        state.zipBusy = true;
+        renderSummary();
+        setStatus(msg("ZIP_BUILDING", name), "");
+        try {
+          var zipBlob = await HCImg.zipBlobs(entries, { method: "store", isCancelled: function () { return token !== state.zipSeq; } });
+          if (token !== state.zipSeq) return;
+          HCImg.saveBlob(zipBlob, name);
+          setStatus(msg("ZIP_DONE", [name, count, count === 1 ? "file" : "files", HCImg.formatBytes(zipBlob.size)]), "success");
+        } catch (error) {
+          if (token !== state.zipSeq || (error && error.code === "canceled")) return;
+          showBatchError(HCImg.messageOf(error, msg("ZIP_FAIL")));
+        } finally {
+          if (token === state.zipSeq) { state.zipBusy = false; renderSummary(); }
+        }
+      }
+
+      // [SEC:reset-all]
+      /**
+       * Event handler for #resetBtn click -> resetAll. Clears all files and resets settings to
+       * defaults; cancels any running job cleanly.
+       * @returns {void}
+       * EDGE: safe while converting, building a ZIP or when the page is empty.
+       * WHY: increasing runId and zipSeq makes every pending async result stale before state is cleared.
+       */
+      function resetAll() {
+        state.runId += 1;
+        state.zipSeq += 1;
+        state.converting = false;
+        state.cancelled = false;
+        state.zipBusy = false;
+        clearThumbSrcs();
+        state.items.forEach(function (it) {
+          releaseItemOutput(it);
+          if (it.srcUrl) URL.revokeObjectURL(it.srcUrl);
+        });
+        state.items = [];
+        state.usedNames = new Set();
+        showBatchError("");
+        E.progressWrap.hidden = true;
+        E.progressText.textContent = "";
+        E.progressBar.value = 0;
+        E.fileInput.value = "";
+        E.outFormat.value = DEFAULTS.format;
+        E.quality.value = String(DEFAULTS.quality);
+        E.qualityVal.textContent = DEFAULTS.quality + "%";
+        E.icoSize.value = String(DEFAULTS.icoSize);
+        E.maxW.value = ""; E.maxH.value = "";
+        E.bgColor.value = DEFAULTS.bg;
+        E.template.value = DEFAULTS.template;
+        setFieldError(E.errTemplate, E.template, "");
+        setFieldError(E.errMax, null, "");
+        E.maxW.removeAttribute("aria-invalid");
+        E.maxH.removeAttribute("aria-invalid");
+        setFieldError(E.errBg, E.bgColor, "");
+        setStatus(msg("RESET_DONE"), "");
+        renderAll();
+      }
+
+      /* ---------- Events ---------- */
+      // [SEC:events]
+      /**
+       * Event handler for #chooseBtn click -> opens the hidden file picker.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: disabled while a conversion runs, so the picker cannot open then.
+       * WHY: the visible button is the accessible control; the input stays hidden.
+       */
+      E.chooseBtn.addEventListener("click", function () { E.fileInput.click(); });
+      /**
+       * Event handler for #fileInput change -> addFiles with the chosen files, then clears the input.
+       * @param {Event} event - change event (unused).
+       * @returns {void}
+       * EDGE: no files chosen does nothing; choosing the same file again still fires change.
+       * WHY: clearing the input lets a user pick the same file twice after Remove.
+       */
+      E.fileInput.addEventListener("change", function () { addFiles(E.fileInput.files); E.fileInput.value = ""; });
+      /**
+       * Event handler for #dropzone dragenter and dragover -> allows the drop and highlights the box.
+       * @param {DragEvent} event - drag event.
+       * @returns {void}
+       * EDGE: any dragged item highlights; the drop handler checks for files.
+       * WHY: the browser default would open the file instead of dropping it.
+       */
+      var onDragOver = function (event) { event.preventDefault(); E.dropzone.classList.add("is-dragover"); };
+      ["dragenter", "dragover"].forEach(function (name) {
+        E.dropzone.addEventListener(name, onDragOver);
+      });
+      /**
+       * Event handler for #dropzone dragleave -> removes the drop highlight when leaving the box itself.
+       * @param {DragEvent} event - drag event.
+       * @returns {void}
+       * EDGE: leaving a child element keeps the highlight until the box itself is left.
+       * WHY: stop the highlight from flickering while the pointer crosses child elements.
+       */
+      E.dropzone.addEventListener("dragleave", function (event) { if (event.target === E.dropzone) E.dropzone.classList.remove("is-dragover"); });
+      /**
+       * Event handler for #dropzone drop -> prevents navigation and calls addFiles with dropped files.
+       * @param {DragEvent} event - drop event.
+       * @returns {void}
+       * EDGE: drops without files are ignored.
+       * WHY: dropping an image on the page must add it, not navigate away.
+       */
+      E.dropzone.addEventListener("drop", function (event) {
+        event.preventDefault();
+        E.dropzone.classList.remove("is-dragover");
+        if (event.dataTransfer && event.dataTransfer.files) addFiles(event.dataTransfer.files);
+      });
+      /**
+       * Event handler for document dragover -> prevents navigation when files are dragged over the page.
+       * @param {DragEvent} event - dragover event (unused).
+       * @returns {void}
+       * EDGE: only prevents the default when the drag carries files.
+       * WHY: off-target drops anywhere on the page must never navigate away and lose the batch.
+       */
+      document.addEventListener("dragover", function (event) {
+        if (event.dataTransfer && Array.prototype.indexOf.call(event.dataTransfer.types || [], "Files") >= 0) event.preventDefault();
+      });
+      /**
+       * Event handler for document drop -> prevents the browser from opening a file dropped outside the box.
+       * @param {DragEvent} event - drop event.
+       * @returns {void}
+       * EDGE: drops already handled by the drop zone are left alone.
+       * WHY: off-target drops anywhere on the page must never navigate away and lose the batch.
+       */
+      document.addEventListener("drop", function (event) {
+        if (event.defaultPrevented) return;
+        event.preventDefault();
+      });
+      /**
+       * Event handler for #outFormat change -> formatUnits, showing or hiding the quality and icon-size fields.
+       * @param {Event} event - change event (unused).
+       * @returns {void}
+       * EDGE: unknown format values hide both optional fields.
+       * WHY: the option fields must match the chosen output format before Convert is pressed.
+       */
+      E.outFormat.addEventListener("change", formatUnits);
+      /**
+       * Event handler for #icoSize change -> formatUnits.
+       * @param {Event} event - change event (unused).
+       * @returns {void}
+       * EDGE: only meaningful while the output format is ICO.
+       * WHY: one handler keeps option visibility in step with the format select.
+       */
+      E.icoSize.addEventListener("change", formatUnits);
+      /**
+       * Event handler for #convertBtn click -> convertAll.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: the button is disabled during a run, a pending ZIP or with no valid files.
+       * WHY: one click validates settings and converts every valid file in order.
+       */
+      E.convertBtn.addEventListener("click", convertAll);
+      /**
+       * Event handler for #cancelBtn click -> cancelConvert.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: ignored when no conversion is running.
+       * WHY: Cancel must stay a direct, always-safe call.
+       */
+      E.cancelBtn.addEventListener("click", cancelConvert);
+      /**
+       * Event handler for #zipBtn click -> downloadZip.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: the button is disabled during a run, a pending ZIP or with no finished files.
+       * WHY: one click bundles every finished output into one archive.
+       */
+      E.zipBtn.addEventListener("click", downloadZip);
+      /**
+       * Event handler for #resetBtn click -> resetAll.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: safe while converting; the running job's results become stale.
+       * WHY: one click returns every control and the list to the starting state.
+       */
+      E.resetBtn.addEventListener("click", resetAll);
+      /**
+       * Event handler for #quality input -> shows the clamped quality percent.
+       * @param {Event} event - input event (unused).
+       * @returns {void}
+       * EDGE: junk values show the default 82%.
+       * WHY: the slider output must match the clamped value the encoder will get.
+       */
+      E.quality.addEventListener("input", function () { E.qualityVal.textContent = clampQuality(E.quality.value) + "%"; });
+      /**
+       * Event handler for #maxW input -> clears the max size error and invalid marks.
+       * @param {Event} event - input event (unused).
+       * @returns {void}
+       * EDGE: safe when no error is shown.
+       * WHY: the error clears as soon as the user edits the field.
+       */
+      E.maxW.addEventListener("input", function () { E.maxW.removeAttribute("aria-invalid"); E.maxH.removeAttribute("aria-invalid"); setFieldError(E.errMax, null, ""); });
+      /**
+       * Event handler for #maxH input -> clears the max size error and invalid marks.
+       * @param {Event} event - input event (unused).
+       * @returns {void}
+       * EDGE: safe when no error is shown.
+       * WHY: the error clears as soon as the user edits the field.
+       */
+      E.maxH.addEventListener("input", function () { E.maxW.removeAttribute("aria-invalid"); E.maxH.removeAttribute("aria-invalid"); setFieldError(E.errMax, null, ""); });
+      /**
+       * Event handler for #bgColor input -> clears the background colour error.
+       * @param {Event} event - input event (unused).
+       * @returns {void}
+       * EDGE: safe when no error is shown.
+       * WHY: the colour picker always holds a valid hex value, so the error can go at once.
+       */
+      E.bgColor.addEventListener("input", function () { setFieldError(E.errBg, E.bgColor, ""); });
+      /**
+       * Event handler for #template input -> clears the rename pattern error and invalid mark.
+       * @param {Event} event - input event (unused).
+       * @returns {void}
+       * EDGE: safe when no error is shown.
+       * WHY: validation runs again when Convert images is pressed.
+       */
+      E.template.addEventListener("input", function () { setFieldError(E.errTemplate, E.template, ""); E.template.removeAttribute("aria-invalid"); });
+
+      /* ---------- Light / dark theme: follows the system setting; toggle is in-memory only ---------- */
+      // [SEC:theme]
+      /**
+       * Apply a theme to the page and sync the toggle label.
+       * @param {"light"|"dark"} theme - theme to apply.
+       * @returns {void}
+       * EDGE: any value other than "dark" is treated as light for the label.
+       * WHY: one function sets the attribute and label so they never disagree.
+       */
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        E.themeBtn.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+        E.themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+      }
+      /**
+       * Pick the first theme from the system setting and follow later system changes until the user toggles.
+       * @returns {void}
+       * EDGE: without matchMedia the page starts dark; old browsers use addListener instead of addEventListener.
+       * WHY: the theme stays in memory only, so the page stores nothing on the device.
+       */
+      (function initTheme() {
+        var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+        applyTheme(mq && mq.matches ? "light" : "dark");
+        if (mq) {
+          /**
+           * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+           * @param {MediaQueryListEvent} ev - media query change event.
+           * @returns {void}
+           * EDGE: ignored after a manual toggle (state.themeChoice is set).
+           * WHY: follows the system until the user picks a theme for this visit.
+           */
+          var followSystem = function (ev) { if (!state.themeChoice) applyTheme(ev.matches ? "light" : "dark"); };
+          if (mq.addEventListener) mq.addEventListener("change", followSystem);
+          else if (mq.addListener) mq.addListener(followSystem);
+        }
+      })();
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark and remembers the choice for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      E.themeBtn.addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+        state.themeChoice = current === "dark" ? "light" : "dark";
+        applyTheme(state.themeChoice);
+      });
+
+      // [SEC:web-only]
+      /**
+       * In a saved copy opened from disk, hide web-only controls and unlink the brand and category links.
+       * @returns {void}
+       * EDGE: only runs for the file: protocol; http(s) pages keep every link.
+       * WHY: a saved copy has no index page, so those links would do nothing.
+       */
+      (function initWebOnly() {
+        if (location.protocol !== "file:") return;
+        var webOnly = document.querySelectorAll("[data-web-only]");
+        for (var i = 0; i < webOnly.length; i++) webOnly[i].hidden = true;
+        var links = document.querySelectorAll(".brand, .band a");
+        for (var j = 0; j < links.length; j++) links[j].removeAttribute("href");
+      })();
+
+      // [SEC:init-call]
+      renderAll();
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

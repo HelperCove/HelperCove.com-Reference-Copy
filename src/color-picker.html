@@ -1,0 +1,1804 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Color Picker & Palette Generator
+Tool Slug:        color-picker
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Live ImageColorPalettePicker engine (assets/palette-core.js): 5-bit RGB histogram,
+                  weighted median cut, weighted k-means (10 passes), near-duplicate merge (RGB distance 12),
+                  max 8 swatches; sRGB, alpha 0-255. Parity kept on outputs.
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Subagent (Step 1 BUILDER / SELF_SMOKE)  2026-12-26  reports/review/color-picker-build.md
+  Lead:      pending
+  Security:  pending
+  QA:        pending
+  Fix rounds: n/a    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Color Picker &amp; Palette Generator - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin:.75rem 0 0;min-height:0;font-weight:700}
+    .status:empty{display:none}
+    .pane{min-width:0}
+    .dropzone{border:3px dashed var(--line);border-radius:var(--r);padding:26px 14px;text-align:center;display:grid;gap:10px;justify-items:center;min-width:0}
+    .dropzone.is-dragover,.canvas-wrap.is-dragover{outline:3px solid var(--focus);outline-offset:3px}
+    .dropzone .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;padding-inline:1.4rem}
+    .drop-title{margin:0}
+    .work-head{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}
+    .file-meta{margin:0;min-width:0;overflow-wrap:anywhere}
+    .file-name{font-weight:700}
+    .work-actions{margin-top:0}
+    .canvas-wrap{position:relative;display:inline-block;max-width:100%;border:2px solid var(--line);border-radius:10px;padding:4px;background:var(--bg);margin-top:10px}
+    .canvas-wrap canvas{display:block;max-width:100%;height:auto}
+    .pick-marker{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border:3px solid var(--focus);border-radius:50%;pointer-events:none;outline:2px solid var(--bg)}
+    .pick-panel{margin-top:12px}
+    .pick-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+    .pick-chip{width:44px;height:44px;border:2px solid var(--line);border-radius:8px;display:inline-block;overflow:hidden;flex:none}
+    .pick-chip-fill{display:block;width:100%;height:100%}
+    .pick-codes{display:grid;gap:8px}
+    .code-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left;padding:.35rem .6rem;border-radius:10px;font-weight:700}
+    .code-label{font-weight:800;font-size:.8rem;color:var(--muted);flex:none;min-width:2.4em}
+    .code-value{font-family:ui-monospace,Consolas,monospace;font-weight:700;overflow-wrap:anywhere;min-width:0}
+    .copied-badge{display:inline-block;color:var(--ok);font-weight:800}
+    .palette-pane h2{margin-top:0}
+    .palette-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-top:12px}
+    .swatch-card{display:grid;gap:8px;border:2px solid var(--line);border-radius:var(--r);padding:10px;min-width:0}
+    .swatch-head{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+    .swatch-share{color:var(--muted);font-weight:700}
+    .swatch-chip{width:100%;min-height:56px;display:flex;align-items:center;justify-content:center;padding:4px;border:2px solid var(--line);border-radius:10px}
+    .chip-tag{background:var(--bg);color:var(--ink);border:2px solid var(--ink);border-radius:6px;padding:.05rem .4rem;font:700 .8rem/1.4 ui-monospace,Consolas,monospace}
+    .palette-empty{display:grid;gap:10px;justify-items:center;text-align:center;border:2px dashed var(--line);border-radius:var(--r);padding:20px 14px;margin-top:12px}
+    .swatch-ghosts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+    .swatch-ghost{width:34px;height:34px;border:2px solid var(--line);border-radius:8px;background:var(--bg);display:inline-block}
+    .tool-hint{margin:14px 0 0}
+    @media(max-width:420px){.work-actions button{flex:1 1 auto}}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-img">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#img" data-category>Images and design</a></p>
+      <h1>Color Picker &amp; Palette Generator</h1>
+      <p>Extract the main colors from any image and pick exact pixel colors, all in your browser.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="controls" id="tool" aria-label="Color picker and palette tool">
+        <div id="statusMessage" class="status" role="status" aria-live="polite"></div>
+        <span id="copyAnnouncer" class="sr" role="status" aria-live="polite"></span>
+        <div class="stage two">
+          <div class="pane">
+            <div id="emptyState">
+              <div class="dropzone" id="dropzone">
+                <p class="drop-title"><strong>Drop an image here</strong></p>
+                <p class="note" style="margin:0">PNG, JPG, WebP, GIF, BMP or AVIF. Processed on your device.</p>
+                <button type="button" id="chooseBtn" class="btn-main">Choose image</button>
+              </div>
+            </div>
+            <input type="file" id="fileInput" class="sr" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,.png,.jpg,.jpeg,.webp,.gif,.bmp,.avif" aria-label="Choose an image file">
+            <div id="workspace" hidden>
+              <div class="work-head">
+                <p class="file-meta"><span id="fileName" class="file-name"></span> <span id="fileDims" class="note"></span></p>
+                <div class="actions work-actions">
+                  <button type="button" id="replaceBtn">New image</button>
+                  <button type="button" id="downloadBtn">Download summary (.txt)</button>
+                  <button type="button" id="clearBtn">Remove</button>
+                </div>
+              </div>
+              <div class="canvas-wrap" id="canvasWrap">
+                <canvas id="previewCanvas" width="0" height="0" tabindex="0" aria-label="Loaded image preview. Click or tap to pick an exact pixel color, or use the arrow keys (Shift for 10 pixels)."></canvas>
+                <span class="pick-marker" id="pickMarker" hidden aria-hidden="true"></span>
+              </div>
+              <div class="pick-panel">
+                <p class="note" id="pickHint" style="margin:.25rem 0 0">Click or tap the image to pick the exact color of a pixel.</p>
+                <div id="pickResult" hidden>
+                  <div class="pick-top">
+                    <span class="pick-chip" aria-hidden="true"><span class="pick-chip-fill" id="pickChipFill"></span></span>
+                    <div><strong id="pickLabel">Picked pixel</strong><br><span id="pickCoords" class="note"></span></div>
+                  </div>
+                  <div class="pick-codes">
+                    <button type="button" class="code-btn" id="pickHexBtn" data-copy-value=""><span class="code-label">HEX</span><span class="code-value" id="pickHex"></span></button>
+                    <button type="button" class="code-btn" id="pickRgbBtn" data-copy-value=""><span class="code-label">RGB</span><span class="code-value" id="pickRgb"></span></button>
+                    <button type="button" class="code-btn" id="pickHslBtn" data-copy-value=""><span class="code-label">HSL</span><span class="code-value" id="pickHsl"></span></button>
+                  </div>
+                  <p class="note" id="pickAlphaNote" hidden></p>
+                  <span class="copied-badge" id="pickCopiedBadge" role="status" hidden>Copied!</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pane palette-pane">
+            <h2 id="paletteTitle">Dominant palette</h2>
+            <p id="paletteSummary" class="note" style="margin:.25rem 0 0">Load an image to see its main colors.</p>
+            <div id="paletteGrid" class="palette-grid" hidden></div>
+            <div id="paletteEmpty" class="palette-empty">
+              <div class="swatch-ghosts" aria-hidden="true"><span class="swatch-ghost"></span><span class="swatch-ghost"></span><span class="swatch-ghost"></span><span class="swatch-ghost"></span><span class="swatch-ghost"></span><span class="swatch-ghost"></span></div>
+              <p class="note" id="paletteEmptyText" style="margin:0">Your dominant colors will appear here as copyable HEX, RGB, and HSL cards.</p>
+            </div>
+          </div>
+        </div>
+        <p class="note tool-hint">The palette shows up to 8 dominant color clusters from a local canvas sample. Fully transparent pixels are ignored; partly transparent pixels count by opacity. No image data leaves this device.</p>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="color-picker.html" download="helpercove-color-picker.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/color-picker.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <div class="prose">
+        <h2>A private color picker that runs in your browser</h2>
+        <p>Your images may hold unreleased product photos, client work, moodboards or personal screenshots. This tool decodes the image and draws it on a canvas inside your browser, then reads the colors from that local canvas. The file never goes to HelperCove or any other server, and the page makes no upload requests.</p>
+        <p>When you load an image, the extractor samples a reduced copy and groups similar pixels into a clean set of dominant swatches. Each swatch shows HEX, RGB and HSL codes with one-click copy. Click or tap the preview to read the exact color of any pixel, including its transparency. The image and the picked colors stay in memory until you remove the image or close the tab.</p>
+        <h2>How to extract colors and pick a pixel</h2>
+        <ol>
+          <li><strong>Load an image.</strong> Drop a PNG, JPG, WebP, GIF, BMP or AVIF file on the tool, or click <strong>Choose image</strong>. Images up to 25 megapixels and 10,000 pixels on a side are supported.</li>
+          <li><strong>Review the dominant palette.</strong> Up to 8 distinct colors are listed, largest share first. Each card shows its share, the HEX value on the color chip, and the matching RGB and HSL codes.</li>
+          <li><strong>Copy any code.</strong> Click the color chip to copy HEX, or click the RGB or HSL button to copy that format. A <strong>Copied!</strong> badge confirms the copy.</li>
+          <li><strong>Pick an exact pixel.</strong> Click or tap anywhere on the image preview. A ring marks the selected pixel, and the panel shows its coordinates with copyable HEX, RGB and HSL values.</li>
+          <li><strong>Inspect transparency.</strong> For transparent or partly transparent images the picker reports the real alpha value. Fully transparent pixels are left out of the dominant palette.</li>
+          <li><strong>Keep a summary or start over.</strong> <strong>Download summary (.txt)</strong> saves the palette and picked color as text. <strong>Remove</strong> (or the Escape key) clears the image, palette and picked color.</li>
+        </ol>
+        <h2>HEX, RGB and HSL codes explained</h2>
+        <h3>HEX</h3>
+        <p>HEX is the short hexadecimal form used by CSS, design tools and brand guides. An opaque color uses six digits after the hash, such as <code>#0B6A7A</code>. When a picked pixel is not fully opaque, the tool adds two alpha digits, such as <code>#0B6A7A80</code>.</p>
+        <h3>RGB and RGBA</h3>
+        <p>RGB lists the red, green and blue channels from 0 to 255. It suits scripts, canvas code and apps that ask for channel values separately. A partly transparent pixel uses <code>rgba()</code> notation with an alpha value between 0 and 1.</p>
+        <h3>HSL and HSLA</h3>
+        <p>HSL describes hue in degrees, saturation as a percentage and lightness as a percentage. It is handy for tints and shades. A partly transparent pixel uses <code>hsla()</code> notation.</p>
+        <h2>Tips for accurate color picking</h2>
+        <ul>
+          <li><strong>Click the solid part of a shape.</strong> Anti-aliased edges blend the shape with its background, so the pixel there may not match the main fill.</li>
+          <li><strong>Use the palette for direction, the picker for precision.</strong> Swatches are representative colors from groups of similar pixels; the picker reads one exact pixel.</li>
+          <li><strong>Compare in your target app.</strong> Displays, color profiles and compression can make the same code look slightly different elsewhere.</li>
+          <li><strong>Try a screenshot for small UI details.</strong> Screen captures keep exact pixel colors better than photos of a screen.</li>
+        </ul>
+        <h2>Frequently asked questions</h2>
+        <details><summary>Are my images uploaded to a server?</summary><p>No. Every image is decoded, sampled and shown by a canvas inside your browser. The file, its pixels and the colors you pick stay on this device. The page makes no upload requests.</p></details>
+        <details><summary>How many colors are in the extracted palette?</summary><p>Up to 8 dominant colors, ordered by how much of the visible image each color covers. A solid-color image returns 1 swatch, and images with 2 or 3 colors return 2 or 3 swatches rather than near-duplicates. The percentage on each card is its approximate share.</p></details>
+        <details><summary>How do I pick an exact pixel color?</summary><p>Click or tap the image preview. The tool maps the position to the matching pixel and shows its HEX, RGB and HSL codes, its x and y coordinates, and its alpha value when the pixel is transparent or partly transparent. Each code is one click to copy.</p></details>
+        <details><summary>Do transparent PNGs work?</summary><p>Yes. Fully transparent pixels are left out of the dominant palette. Partly transparent pixels count by their opacity. The picker reports the real alpha value with an 8-digit HEX code and rgba or hsla notation. A fully transparent image shows no swatches but can still be inspected.</p></details>
+        <details><summary>Which image formats and sizes are supported?</summary><p>PNG, JPG, WebP, GIF, BMP and AVIF work when your browser can decode them. GIF files use the first frame. SVG, HEIC and HEIF are not supported. Images are limited to 25 megapixels and 10,000 pixels on a side; larger files show a clear message and are not processed.</p></details>
+      </div>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/color-picker/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants] Named limits and sizes for the whole tool (units in comments).
+    // [LIMIT] caps: 25 MP and 10,000 px per image, 8 palette swatches, 160 px sample side, alpha floor 16, name 120 chars.
+    const MAX_DIMENSION = 10000;       // px, longest allowed image side
+    const MAX_PIXELS = 25000000;       // px, 25 megapixels per image
+    const MAX_FILE_BYTES = 52428800;   // bytes, 50 MB per file, checked before decode
+    const MAX_COLORS = 8;              // swatches in the dominant palette
+    const MIN_ALPHA = 16;              // alpha 0-255; pixels below this are treated as invisible
+    const SAMPLE_SIDE = 160;           // px, longest side of the sample canvas
+    const QUANT_SHIFT = 3;             // bits dropped per channel: 5-bit histogram
+    const BOX_MIN_RANGE = 4;           // 0-255 channel range; narrower boxes are not split
+    const KMEANS_ITER = 10;            // k-means refinement passes at most
+    const MERGE_DISTANCE = 12;         // RGB distance for merging near-identical colors
+    const COPY_BADGE_MS = 1600;        // ms, the Copied! badge stays visible
+    const MIN_SHARE_SHOW = 0.005;      // share below this prints <1%
+    const MAX_SHARE_FULL = 0.995;      // share at or above this prints 100%
+    const MAX_NAME_CHARS = 120;        // characters kept from a file name in the summary
+    const DOWNLOAD_NAME = "helpercove-color-picker.txt";
+    const ACCEPTED_MIME = ["image/png", "image/jpeg", "image/jpg", "image/pjpeg", "image/x-png", "image/webp", "image/gif", "image/bmp", "image/x-ms-bmp", "image/avif"];
+    const ACCEPTED_EXT = /\.(png|jpe?g|webp|gif|bmp|avif)$/i;
+
+    // [SEC:messages] Every user-facing text lives in this one object.
+    const MSG = {
+      initialSummary: "Load an image to see its main colors.",
+      initialEmpty: "Your dominant colors will appear here as copyable HEX, RGB, and HSL cards.",
+      noColorsSummary: "No visible colors",
+      noColorsEmpty: "This image is fully transparent, so there are no visible colors to list. Click or tap the image to inspect its pixels.",
+      dominantOne: "1 dominant color from {w} \u00d7 {h} px",
+      dominantMany: "{n} dominant colors from {w} \u00d7 {h} px",
+      loaded: "Loaded {name} locally ({w} \u00d7 {h} px).",
+      removed: "Image removed. Nothing is saved on this device.",
+      pixelReadFail: "Could not read that pixel from the image. Try loading the image again.",
+      fileEmpty: "That file is empty. Choose a PNG, JPG, WebP, GIF, BMP, or AVIF image.",
+      fileSvg: "SVG files are not supported because they can reference outside content. Use a PNG, JPG, WebP, GIF, BMP, or AVIF image.",
+      fileHeic: "HEIC and HEIF photos are not supported here. Export or convert the photo to JPG or PNG, then try again.",
+      fileUnsupported: "Unsupported file type. Use a PNG, JPG, WebP, GIF, BMP, or AVIF image.",
+      fileBig: "That file is larger than 50 MB. Use a smaller image.",
+      fileOne: "Please choose or drop one image at a time.",
+      tooLarge: "This image is too large to process safely in the browser. Use an image up to 25 megapixels and 10,000 pixels on a side.",
+      notReadable: "This file does not contain a readable image.",
+      readFail: "Could not read that image. It may be corrupt or in a format this browser cannot decode. Use a PNG, JPG, WebP, GIF, BMP, or AVIF image.",
+      copyFail: "Could not copy automatically. Your browser blocked clipboard access. Select and copy the code shown on the button instead.",
+      downloaded: "Summary downloaded as {name}.",
+      copyAnnounce: "Copied {value}",
+      copiedBadge: "Copied!",
+      colorN: "Color {n}",
+      pickedLabel: "Picked pixel",
+      transparentLabel: "Transparent pixel",
+      coords: "Pixel ({x}, {y}) \u00b7 {w} \u00d7 {h} px image",
+      alphaZero: "Fully transparent (alpha 0 of 255).",
+      alphaSome: "Includes transparency: alpha {a} of 255 ({p}%).",
+      shareFull: "100%",
+      shareBelow: "<1%",
+      share: "{p}%",
+      ariaCopyHex: "Copy HEX {v}",
+      ariaCopyRgb: "Copy RGB {v}",
+      ariaCopyHsl: "Copy HSL {v}",
+      ariaCopyPickedHex: "Copy picked HEX {v}",
+      ariaCopyPickedRgb: "Copy picked RGB {v}",
+      ariaCopyPickedHsl: "Copy picked HSL {v}",
+      hexTag: "HEX {v}",
+      summaryTitle: "HelperCove Color Picker & Palette Generator - summary",
+      summarySource: "Source: {name} ({w} x {h} px)",
+      summaryPalette: "Dominant palette:",
+      summarySwatch: "{n}. {hex} | {rgb} | {hsl} | share {share}",
+      summaryNone: "(no visible colors)",
+      summaryPicked: "Picked pixel: {hex} | {rgb} | {hsl} at ({x}, {y}){alpha}",
+      summaryAlpha: ", alpha {a} of 255",
+      summaryPickedNone: "Picked pixel: none"
+    };
+
+    /**
+     * Fill {name} placeholders in one MSG template.
+     * @param {string} template - text from MSG with {key} placeholders.
+     * @param {Object<string, string|number>} values - value for each placeholder key.
+     * @returns {string} text with every known placeholder replaced.
+     * EDGE: a missing value becomes an empty string; unknown placeholders are removed.
+     * WHY: one object holds all page text, so reviewers read every message in one place.
+     */
+    function fill(template, values) {
+      return String(template).replace(/\{(\w+)\}/g, function (match, key) {
+        return values && Object.prototype.hasOwnProperty.call(values, key) ? String(values[key]) : "";
+      });
+    }
+
+    // [SEC:format-bytes]
+    /**
+     * Clamp a value to one color channel byte.
+     * @param {number} value - any numeric channel value (0-255 expected).
+     * @returns {number} integer 0-255; non-finite input gives 0.
+     * EDGE: NaN, Infinity, negatives, fractions above 255.
+     * WHY: every formatter shares one clamp so outputs never show NaN or out-of-range bytes.
+     */
+    function clampByte(value) {
+      var n = Math.round(Number(value));
+      if (!Number.isFinite(n)) return 0;
+      return Math.min(255, Math.max(0, n));
+    }
+
+    /**
+     * Format one channel byte as two uppercase hex digits.
+     * @param {number} value - channel value 0-255.
+     * @returns {string} two hex digits, e.g. "0B".
+     * EDGE: values outside 0-255 are clamped first.
+     * WHY: HEX codes need two digits per channel, padded with a leading zero.
+     */
+    function toHex2(value) {
+      var hex = clampByte(value).toString(16).toUpperCase();
+      return hex.length < 2 ? "0" + hex : hex;
+    }
+
+    /**
+     * Format an alpha byte as a 0-1 string with up to 3 decimals.
+     * @param {number} alpha - alpha 0-255.
+     * @returns {string} alpha fraction text, e.g. "0.502".
+     * EDGE: values outside 0-255 are clamped; trailing zeros are dropped by Number math.
+     * WHY: CSS rgba() and hsla() take a 0-1 alpha with short readable digits.
+     */
+    function formatAlpha(alpha) {
+      var fraction = clampByte(alpha) / 255;
+      return String(Math.round(fraction * 1000) / 1000);
+    }
+
+    // [SEC:format-hsl]
+    /**
+     * Convert RGB bytes to whole-number HSL values.
+     * @param {number} r - red 0-255.
+     * @param {number} g - green 0-255.
+     * @param {number} b - blue 0-255.
+     * @returns {{h:number,s:number,l:number}} hue 0-359 deg, saturation and lightness 0-100 %.
+     * EDGE: greys give h=0,s=0; hue rounding to 360 wraps to 0.
+     * WHY: standard CSS HSL conversion (W3C CSS Color 4 sample math), rounded for readable codes.
+     */
+    function rgbToHsl(r, g, b) {
+      var rn = clampByte(r) / 255;
+      var gn = clampByte(g) / 255;
+      var bn = clampByte(b) / 255;
+      var max = Math.max(rn, gn, bn);
+      var min = Math.min(rn, gn, bn);
+      var h = 0;
+      var s = 0;
+      var l = (max + min) / 2;
+      if (max !== min) {
+        var d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === rn) {
+          h = (gn - bn) / d + (gn < bn ? 6 : 0);
+        } else if (max === gn) {
+          h = (bn - rn) / d + 2;
+        } else {
+          h = (rn - gn) / d + 4;
+        }
+        h *= 60;
+      }
+      var hRound = Math.round(h);
+      if (hRound >= 360 || hRound < 0) hRound = 0;
+      return { h: hRound, s: Math.round(s * 100), l: Math.round(l * 100) };
+    }
+
+    // [SEC:format-hex]
+    /**
+     * Format a color as a HEX code, with 2 alpha digits when not opaque.
+     * @param {number} r - red 0-255.
+     * @param {number} g - green 0-255.
+     * @param {number} b - blue 0-255.
+     * @param {number} [a] - alpha 0-255; omitted or 255 gives 6 digits.
+     * @returns {string} like "#0B6A7A" or "#0B6A7A80".
+     * EDGE: a non-finite or out-of-range alpha is clamped by clampByte.
+     * WHY: matches the live palette-core output, including 8-digit transparent picks.
+     */
+    function formatHex(r, g, b, a) {
+      var hex = "#" + toHex2(r) + toHex2(g) + toHex2(b);
+      if (a !== undefined && a !== null && clampByte(a) < 255) hex += toHex2(a);
+      return hex;
+    }
+
+    // [SEC:format-rgb]
+    /**
+     * Format a color as an rgb() or rgba() string.
+     * @param {number} r - red 0-255.
+     * @param {number} g - green 0-255.
+     * @param {number} b - blue 0-255.
+     * @param {number} [a] - alpha 0-255; omitted or 255 gives rgb().
+     * @returns {string} like "rgb(11, 106, 122)" or "rgba(11, 106, 122, 0.5)".
+     * EDGE: non-finite channels become 0; alpha below 255 switches to rgba().
+     * WHY: matches the live palette-core output.
+     */
+    function formatRgb(r, g, b, a) {
+      var red = clampByte(r);
+      var green = clampByte(g);
+      var blue = clampByte(b);
+      if (a !== undefined && a !== null && clampByte(a) < 255) {
+        return "rgba(" + red + ", " + green + ", " + blue + ", " + formatAlpha(a) + ")";
+      }
+      return "rgb(" + red + ", " + green + ", " + blue + ")";
+    }
+
+    // [SEC:format-hsl-out]
+    /**
+     * Format a color as an hsl() or hsla() string.
+     * @param {number} r - red 0-255.
+     * @param {number} g - green 0-255.
+     * @param {number} b - blue 0-255.
+     * @param {number} [a] - alpha 0-255; omitted or 255 gives hsl().
+     * @returns {string} like "hsl(184, 83%, 26%)" or "hsla(..., 0.5)".
+     * EDGE: non-finite channels become 0; alpha below 255 switches to hsla().
+     * WHY: matches the live palette-core output.
+     */
+    function formatHsl(r, g, b, a) {
+      var hsl = rgbToHsl(r, g, b);
+      if (a !== undefined && a !== null && clampByte(a) < 255) {
+        return "hsla(" + hsl.h + ", " + hsl.s + "%, " + hsl.l + "%, " + formatAlpha(a) + ")";
+      }
+      return "hsl(" + hsl.h + ", " + hsl.s + "%, " + hsl.l + "%)";
+    }
+
+    // [SEC:dims]
+    /**
+     * Check that decoded image dimensions are safe to sample.
+     * @param {number} width - natural width in px.
+     * @param {number} height - natural height in px.
+     * @returns {{ok:boolean,reason:string}} ok true, or the error text for the status line.
+     * EDGE: zero, negative, fractional, non-finite, over 10,000 px per side or over 25 MP.
+     * WHY: 25 MP and 10,000 px keep the canvas and histogram inside a safe memory and time budget.
+     */
+    function checkImageDimensions(width, height) {
+      if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 ||
+          Math.floor(width) !== width || Math.floor(height) !== height) {
+        return { ok: false, reason: MSG.notReadable };
+      }
+      if (width > MAX_DIMENSION || height > MAX_DIMENSION || width * height > MAX_PIXELS) {
+        return { ok: false, reason: MSG.tooLarge };
+      }
+      return { ok: true, reason: "" };
+    }
+
+    /**
+     * Compute the sample canvas size (longest side at most SAMPLE_SIDE px).
+     * @param {number} width - natural width in px.
+     * @param {number} height - natural height in px.
+     * @returns {{width:number,height:number}} sample size in whole px (0,0 on bad input).
+     * EDGE: tiny images keep their size; zero or negative sides give 0,0.
+     * WHY: the palette comes from a small sample, so 25 MP images stay fast and memory-light.
+     */
+    function downsampleDimensions(width, height) {
+      if (!(width > 0) || !(height > 0)) return { width: 0, height: 0 };
+      var maxSide = Math.max(width, height);
+      if (maxSide <= SAMPLE_SIDE) return { width: Math.round(width), height: Math.round(height) };
+      var scale = SAMPLE_SIDE / maxSide;
+      return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
+    }
+
+    // [SEC:pointer-map]
+    /**
+     * Map a pointer position on the shown preview to a pixel in the natural image.
+     * @param {number} clientX - pointer x in viewport px.
+     * @param {number} clientY - pointer y in viewport px.
+     * @param {{left:number,top:number,width:number,height:number}} rect - preview canvas box.
+     * @param {number} naturalWidth - image width in px.
+     * @param {number} naturalHeight - image height in px.
+     * @returns {{x:number,y:number,inside:boolean}|null} pixel index, or null on bad sizes.
+     * EDGE: clicks on the border clamp to the first or last pixel; zero-size boxes give null.
+     * WHY: the preview is scaled by CSS, so the ratio between box and natural size gives the pixel.
+     */
+    function mapPointerToPixel(clientX, clientY, rect, naturalWidth, naturalHeight) {
+      if (!rect || !(rect.width > 0) || !(rect.height > 0) || !(naturalWidth > 0) || !(naturalHeight > 0)) {
+        return null;
+      }
+      var relX = (clientX - rect.left) / rect.width;
+      var relY = (clientY - rect.top) / rect.height;
+      var x = Math.min(naturalWidth - 1, Math.max(0, Math.floor(relX * naturalWidth)));
+      var y = Math.min(naturalHeight - 1, Math.max(0, Math.floor(relY * naturalHeight)));
+      return { x: x, y: y, inside: relX >= 0 && relX <= 1 && relY >= 0 && relY <= 1 };
+    }
+
+    // [SEC:format-share]
+    /**
+     * Format a palette share as a short percent text.
+     * @param {number} share - 0-1 share of total visible weight.
+     * @returns {string} "100%", "<1%" or a rounded whole percent.
+     * EDGE: non-finite input prints as <1%.
+     * WHY: tiny and full shares read better as text than as rounded numbers.
+     */
+    function formatShare(share) {
+      if (!Number.isFinite(share) || share < MIN_SHARE_SHOW) return MSG.shareBelow;
+      if (share >= MAX_SHARE_FULL) return MSG.shareFull;
+      return fill(MSG.share, { p: Math.round(share * 100) });
+    }
+
+    // [SEC:file-check] // [SECURITY]
+    // [LIMIT] one image per load; PNG, JPG, WebP, GIF, BMP, AVIF only (SVG and HEIC/HEIF are rejected).
+    /**
+     * Check a chosen or dropped file before it is decoded.
+     * @param {string} name - file name as given by the browser.
+     * @param {string} mimeType - file MIME type (may be empty).
+     * @param {number} size - file size in bytes.
+     * @returns {{ok:boolean,reason:string}} ok true, or the reason text for the status line.
+     * EDGE: empty file, SVG, HEIC/HEIF, unknown MIME with a good extension, generic image/* MIME.
+     * WHY: SVG can pull outside content and HEIC rarely decodes; name and type are only checked as text.
+     */
+    function isSupportedFile(name, mimeType, size) {
+      var fileName = String(name || "");
+      var type = String(mimeType || "").toLowerCase();
+      if (size === 0) return { ok: false, reason: MSG.fileEmpty };
+      if (size > MAX_FILE_BYTES) return { ok: false, reason: MSG.fileBig };
+      if (type === "image/svg+xml" || /\.svg$/i.test(fileName)) return { ok: false, reason: MSG.fileSvg };
+      if (type === "image/heic" || type === "image/heif" || /\.(heic|heif)$/i.test(fileName)) return { ok: false, reason: MSG.fileHeic };
+      if (type && ACCEPTED_MIME.indexOf(type) !== -1) return { ok: true, reason: "" };
+      if (type && type.indexOf("image/") === 0) return { ok: false, reason: MSG.fileUnsupported };
+      if (!ACCEPTED_EXT.test(fileName)) return { ok: false, reason: MSG.fileUnsupported };
+      return { ok: true, reason: "" };
+    }
+
+    // [SEC:quant-box]
+    /**
+     * Build a median-cut box from histogram entries.
+     * @param {Array<{r:number,g:number,b:number,weight:number}>} entries - non-empty color bins.
+     * @returns {{entries:Array,weight:number,ranges:number[],maxRange:number}} box with channel ranges.
+     * EDGE: a one-entry list gives zero ranges.
+     * WHY: median cut splits the channel with the widest range inside the heaviest box.
+     */
+    function makeBox(entries) {
+      var minR = 255, minG = 255, minB = 255;
+      var maxR = 0, maxG = 0, maxB = 0;
+      var weight = 0;
+      for (var i = 0; i < entries.length; i++) {
+        var entry = entries[i];
+        weight += entry.weight;
+        if (entry.r < minR) minR = entry.r;
+        if (entry.g < minG) minG = entry.g;
+        if (entry.b < minB) minB = entry.b;
+        if (entry.r > maxR) maxR = entry.r;
+        if (entry.g > maxG) maxG = entry.g;
+        if (entry.b > maxB) maxB = entry.b;
+      }
+      var ranges = [maxR - minR, maxG - minG, maxB - minB];
+      return { entries: entries, weight: weight, ranges: ranges, maxRange: Math.max(ranges[0], ranges[1], ranges[2]) };
+    }
+
+    /**
+     * Split one box at the weighted median of its widest channel.
+     * @param {{entries:Array,ranges:number[],maxRange:number,weight:number}} box - box from makeBox.
+     * @returns {Array|null} two boxes, or null when the box cannot be split.
+     * EDGE: fewer than 2 entries, range under BOX_MIN_RANGE, equal values on the chosen channel.
+     * WHY: deterministic median cut gives a stable starting palette for k-means refinement.
+     */
+    function splitBox(box) {
+      if (box.entries.length < 2 || box.maxRange < BOX_MIN_RANGE) return null;
+      var channel = 0;
+      if (box.ranges[1] > box.ranges[channel]) channel = 1;
+      if (box.ranges[2] > box.ranges[channel]) channel = 2;
+      var key = channel === 0 ? "r" : channel === 1 ? "g" : "b";
+      var sorted = box.entries.slice().sort(function (a, b) {
+        return a[key] - b[key] || a.weight - b.weight || a.r - b.r || a.g - b.g || a.b - b.b;
+      });
+      if (sorted[0][key] === sorted[sorted.length - 1][key]) return null;
+      var target = box.weight / 2;
+      var accumulated = 0;
+      var splitAt = 1;
+      for (var i = 0; i < sorted.length; i++) {
+        accumulated += sorted[i].weight;
+        if (accumulated >= target) {
+          splitAt = Math.min(sorted.length - 1, Math.max(1, i + 1));
+          break;
+        }
+      }
+      var left = sorted.slice(0, splitAt);
+      var right = sorted.slice(splitAt);
+      if (!left.length || !right.length) return null;
+      return [makeBox(left), makeBox(right)];
+    }
+
+    /**
+     * Weighted average RGB of histogram entries.
+     * @param {Array<{r:number,g:number,b:number,weight:number}>} entries - color bins.
+     * @returns {number[]} [r, g, b] floats; [0,0,0] when total weight is 0.
+     * EDGE: empty list or zero weights give black.
+     * WHY: each box center is the weighted mean of the pixels it holds.
+     */
+    function weightedCenter(entries) {
+      var sumR = 0, sumG = 0, sumB = 0, weight = 0;
+      for (var i = 0; i < entries.length; i++) {
+        var entry = entries[i];
+        weight += entry.weight;
+        sumR += entry.r * entry.weight;
+        sumG += entry.g * entry.weight;
+        sumB += entry.b * entry.weight;
+      }
+      if (weight <= 0) return [0, 0, 0];
+      return [sumR / weight, sumG / weight, sumB / weight];
+    }
+
+    // [SEC:quant-cluster]
+    /**
+     * Plain RGB distance between two colors.
+     * @param {{r:number,g:number,b:number}} a - first color.
+     * @param {{r:number,g:number,b:number}} b - second color.
+     * @returns {number} distance in 0-441 RGB units.
+     * EDGE: identical colors give 0.
+     * WHY: the near-duplicate merge uses this distance with MERGE_DISTANCE.
+     */
+    function distance(a, b) {
+      var dr = a.r - b.r;
+      var dg = a.g - b.g;
+      var db = a.b - b.b;
+      return Math.sqrt(dr * dr + dg * dg + db * db);
+    }
+
+    /**
+     * Find the closest center to one histogram entry.
+     * @param {{r:number,g:number,b:number}} entry - color bin.
+     * @param {Array<{r:number,g:number,b:number}>} centers - current centers (non-empty).
+     * @returns {number} index of the nearest center.
+     * EDGE: an empty centers list returns 0 (callers guard for empty centers).
+     * WHY: k-means assigns each bin to its nearest center by squared RGB distance.
+     */
+    function nearestCenter(entry, centers) {
+      var bestIndex = 0;
+      var bestDistance = Infinity;
+      for (var i = 0; i < centers.length; i++) {
+        var center = centers[i];
+        var dr = entry.r - center.r;
+        var dg = entry.g - center.g;
+        var db = entry.b - center.b;
+        var d = dr * dr + dg * dg + db * db;
+        if (d < bestDistance) {
+          bestDistance = d;
+          bestIndex = i;
+        }
+      }
+      return bestIndex;
+    }
+
+    // [SEC:quant-hist] // [PERF] loops over width*height pixels of the sample (at most 160 px on a side)
+    /**
+     * Build the alpha-weighted 5-bit RGB histogram of a sample image.
+     * @param {Uint8ClampedArray} data - RGBA bytes from the sample canvas.
+     * @param {number} width - sample width in px.
+     * @param {number} height - sample height in px.
+     * @param {number} minAlpha - alpha 0-255; pixels below it are ignored.
+     * @returns {{entries:Array,totalWeight:number,visiblePixels:number}} sorted bins and totals.
+     * EDGE: short data, zero size or no visible pixel gives empty entries.
+     * WHY: 5-bit bins (32 levels per channel) keep at most 32,768 bins, so grouping stays fast.
+     */
+    function buildHistogram(data, width, height, minAlpha) {
+      if (!data || !(width > 0) || !(height > 0) || data.length < width * height * 4) {
+        return { entries: [], totalWeight: 0, visiblePixels: 0 };
+      }
+      var bins = new Map();
+      var totalWeight = 0;
+      var visiblePixels = 0;
+      var pixelCount = width * height;
+      for (var p = 0; p < pixelCount; p++) {
+        var index = p * 4;
+        var alpha = data[index + 3];
+        if (alpha < minAlpha || alpha === 0) continue;
+        var r = data[index];
+        var g = data[index + 1];
+        var b = data[index + 2];
+        var weight = alpha / 255;
+        if (weight <= 0) continue;
+        visiblePixels++;
+        totalWeight += weight;
+        var key = ((r >> QUANT_SHIFT) << 10) | ((g >> QUANT_SHIFT) << 5) | (b >> QUANT_SHIFT);
+        var bin = bins.get(key);
+        if (!bin) {
+          bin = { weight: 0, sumR: 0, sumG: 0, sumB: 0 };
+          bins.set(key, bin);
+        }
+        bin.weight += weight;
+        bin.sumR += r * weight;
+        bin.sumG += g * weight;
+        bin.sumB += b * weight;
+      }
+      if (!bins.size || totalWeight <= 0) return { entries: [], totalWeight: 0, visiblePixels: 0 };
+      var entries = [];
+      bins.forEach(function (bin) {
+        entries.push({ r: bin.sumR / bin.weight, g: bin.sumG / bin.weight, b: bin.sumB / bin.weight, weight: bin.weight });
+      });
+      entries.sort(function (a, b) {
+        return b.weight - a.weight || a.r - b.r || a.g - b.g || a.b - b.b;
+      });
+      return { entries: entries, totalWeight: totalWeight, visiblePixels: visiblePixels };
+    }
+
+    // [SEC:quant-cut]
+    /**
+     * Turn histogram bins into color clusters: median cut then k-means refinement.
+     * @param {Array<{r:number,g:number,b:number,weight:number}>} entries - sorted bins from buildHistogram.
+     * @param {number} maxColors - 1-16 target cluster count.
+     * @returns {Array<{r:number,g:number,b:number,weight:number}>} weighted raw clusters, heaviest first ([] if none).
+     * EDGE: a single flat color needs no split; empty or zero-weight clusters are dropped.
+     * WHY: the live engine's median cut + 10 k-means passes give stable swatches for photos and flat art.
+     */
+    function clusterColors(entries, maxColors) {
+      var boxes = [makeBox(entries)];
+      while (boxes.length < maxColors) {
+        var bestIndex = -1;
+        var bestScore = -1;
+        for (var bi = 0; bi < boxes.length; bi++) {
+          var box = boxes[bi];
+          if (box.entries.length < 2 || box.maxRange < BOX_MIN_RANGE) continue;
+          var score = box.maxRange * box.weight;
+          if (score > bestScore) {
+            bestScore = score;
+            bestIndex = bi;
+          }
+        }
+        if (bestIndex < 0) break;
+        var parts = splitBox(boxes[bestIndex]);
+        if (!parts) break;
+        boxes.splice(bestIndex, 1, parts[0], parts[1]);
+      }
+      var centers = boxes.map(function (item) {
+        var center = weightedCenter(item.entries);
+        return { r: center[0], g: center[1], b: center[2] };
+      });
+      for (var iter = 0; iter < KMEANS_ITER; iter++) {
+        var sums = centers.map(function () { return { weight: 0, sumR: 0, sumG: 0, sumB: 0 }; });
+        for (var ei = 0; ei < entries.length; ei++) {
+          var entry = entries[ei];
+          var clusterIndex = nearestCenter(entry, centers);
+          var sum = sums[clusterIndex];
+          sum.weight += entry.weight;
+          sum.sumR += entry.r * entry.weight;
+          sum.sumG += entry.g * entry.weight;
+          sum.sumB += entry.b * entry.weight;
+        }
+        var nextCenters = [];
+        var shift = 0;
+        for (var ci = 0; ci < centers.length; ci++) {
+          if (sums[ci].weight <= 0) continue;
+          var next = { r: sums[ci].sumR / sums[ci].weight, g: sums[ci].sumG / sums[ci].weight, b: sums[ci].sumB / sums[ci].weight };
+          shift += Math.abs(centers[ci].r - next.r) + Math.abs(centers[ci].g - next.g) + Math.abs(centers[ci].b - next.b);
+          nextCenters.push(next);
+        }
+        centers = nextCenters;
+        if (!centers.length || shift < 0.05) break;
+      }
+      if (!centers.length) return [];
+      var finalSums = centers.map(function () { return { weight: 0, sumR: 0, sumG: 0, sumB: 0 }; });
+      for (var fi = 0; fi < entries.length; fi++) {
+        var item = entries[fi];
+        var targetIndex = nearestCenter(item, centers);
+        var target = finalSums[targetIndex];
+        target.weight += item.weight;
+        target.sumR += item.r * item.weight;
+        target.sumG += item.g * item.weight;
+        target.sumB += item.b * item.weight;
+      }
+      var rawColors = [];
+      for (var si = 0; si < finalSums.length; si++) {
+        if (finalSums[si].weight <= 0) continue;
+        rawColors.push({
+          r: finalSums[si].sumR / finalSums[si].weight,
+          g: finalSums[si].sumG / finalSums[si].weight,
+          b: finalSums[si].sumB / finalSums[si].weight,
+          weight: finalSums[si].weight
+        });
+      }
+      rawColors.sort(function (a, b) {
+        return b.weight - a.weight || a.r - b.r || a.g - b.g || a.b - b.b;
+      });
+      return rawColors;
+    }
+
+    // [SEC:quant-merge]
+    /**
+     * Merge raw clusters that are visually almost identical.
+     * @param {Array<{r:number,g:number,b:number,weight:number}>} rawColors - clusters heaviest first.
+     * @returns {Array<{r:number,g:number,b:number,weight:number}>} merged clusters, heaviest first.
+     * EDGE: an empty list returns an empty list; merged weight is the sum of both clusters.
+     * WHY: avoids near-duplicate swatches; MERGE_DISTANCE 12 matches the live palette-core.
+     */
+    function mergeColors(rawColors) {
+      var merged = [];
+      rawColors.forEach(function (color) {
+        for (var mi = 0; mi < merged.length; mi++) {
+          if (distance(merged[mi], color) <= MERGE_DISTANCE) {
+            var total = merged[mi].weight + color.weight;
+            merged[mi].r = (merged[mi].r * merged[mi].weight + color.r * color.weight) / total;
+            merged[mi].g = (merged[mi].g * merged[mi].weight + color.g * color.weight) / total;
+            merged[mi].b = (merged[mi].b * merged[mi].weight + color.b * color.weight) / total;
+            merged[mi].weight = total;
+            return;
+          }
+        }
+        merged.push({ r: color.r, g: color.g, b: color.b, weight: color.weight });
+      });
+      merged.sort(function (a, b) {
+        return b.weight - a.weight || a.r - b.r || a.g - b.g || a.b - b.b;
+      });
+      return merged;
+    }
+
+    // [SEC:quant-palette]
+    /**
+     * Build the final swatch list: clamp bytes, drop duplicate HEX, add shares, keep the heaviest.
+     * @param {Array<{r:number,g:number,b:number,weight:number}>} merged - merged clusters.
+     * @param {number} totalWeight - sum of visible pixel weights (greater than 0).
+     * @param {number} maxColors - 1-16 swatch cap.
+     * @returns {Array<{r:number,g:number,b:number,hex:string,rgb:string,hsl:string,weight:number,share:number}>} swatches.
+     * EDGE: two clusters with the same HEX are combined; totalWeight 0 gives share 0.
+     * WHY: each card shows byte color, HEX/RGB/HSL text and a share of the visible pixels.
+     */
+    function buildPalette(merged, totalWeight, maxColors) {
+      var colors = [];
+      var seenHex = new Map();
+      merged.forEach(function (color) {
+        var r = clampByte(color.r);
+        var g = clampByte(color.g);
+        var b = clampByte(color.b);
+        var hex = formatHex(r, g, b);
+        var existing = seenHex.get(hex);
+        if (existing) {
+          existing.weight += color.weight;
+          return;
+        }
+        var swatch = { r: r, g: g, b: b, hex: hex, rgb: formatRgb(r, g, b), hsl: formatHsl(r, g, b), weight: color.weight, share: 0 };
+        seenHex.set(hex, swatch);
+        colors.push(swatch);
+      });
+      colors.sort(function (a, b) {
+        return b.weight - a.weight || a.hex.localeCompare(b.hex);
+      });
+      colors = colors.slice(0, maxColors);
+      colors.forEach(function (color) {
+        color.share = totalWeight > 0 ? color.weight / totalWeight : 0;
+      });
+      return colors;
+    }
+
+    // [SEC:compute] // [SECURITY]
+    /**
+     * Extract the dominant palette from RGBA sample bytes.
+     * @param {Uint8ClampedArray} data - RGBA bytes from the sample canvas.
+     * @param {number} width - sample width in px.
+     * @param {number} height - sample height in px.
+     * @param {{maxColors?:number,minAlpha?:number}} [options] - caps; defaults MAX_COLORS and MIN_ALPHA.
+     * @returns {{colors:Array,totalWeight:number,visiblePixels:number}} palette and sample totals.
+     * EDGE: empty/short data, zero size or a fully transparent sample gives no colors.
+     * WHY: same pipeline as the live palette-core.js; only Uint8 sample values are read, never text.
+     */
+    function quantizePixels(data, width, height, options) {
+      options = options || {};
+      var maxColors = Math.max(1, Math.min(16, Math.floor(options.maxColors || MAX_COLORS)));
+      var minAlpha = options.minAlpha === undefined ? MIN_ALPHA : Math.max(0, Math.min(254, Math.floor(options.minAlpha)));
+      if (!data || !(width > 0) || !(height > 0) || data.length < width * height * 4) {
+        return { colors: [], totalWeight: 0, visiblePixels: 0 };
+      }
+      var hist = buildHistogram(data, width, height, minAlpha);
+      if (!hist.entries.length || hist.totalWeight <= 0) return { colors: [], totalWeight: 0, visiblePixels: 0 };
+      var raw = clusterColors(hist.entries, maxColors);
+      if (!raw.length) return { colors: [], totalWeight: hist.totalWeight, visiblePixels: hist.visiblePixels };
+      var colors = buildPalette(mergeColors(raw), hist.totalWeight, maxColors);
+      return { colors: colors, totalWeight: hist.totalWeight, visiblePixels: hist.visiblePixels };
+    }
+
+    // [SEC:summary] // [SECURITY]
+    /**
+     * Build the plain-text summary that the Download summary button saves.
+     * @param {{name?:string,width:number,height:number,palette:Array,picked:Object|null}} info - current image facts.
+     * @returns {string} multi-line text ending with a newline.
+     * EDGE: control characters and newlines in the file name are flattened; the name is cut to MAX_NAME_CHARS.
+     * WHY: the saved text keeps the palette and picked pixel; the file name is untrusted text so it is cleaned.
+     */
+    function buildSummaryText(info) {
+      var name = String((info && info.name) || "Image").replace(/[\u0000-\u001f\u007f]+/g, " ").slice(0, MAX_NAME_CHARS);
+      var width = Number(info && info.width) || 0;
+      var height = Number(info && info.height) || 0;
+      var palette = Array.isArray(info && info.palette) ? info.palette : [];
+      var picked = (info && info.picked) || null;
+      var lines = [MSG.summaryTitle, fill(MSG.summarySource, { name: name, w: width, h: height }), "", MSG.summaryPalette];
+      if (!palette.length) {
+        lines.push(MSG.summaryNone);
+      } else {
+        palette.forEach(function (color, index) {
+          lines.push(fill(MSG.summarySwatch, {
+            n: index + 1, hex: color.hex, rgb: color.rgb, hsl: color.hsl, share: formatShare(color.share)
+          }));
+        });
+      }
+      lines.push("");
+      if (picked) {
+        lines.push(fill(MSG.summaryPicked, {
+          hex: formatHex(picked.r, picked.g, picked.b, picked.a),
+          rgb: formatRgb(picked.r, picked.g, picked.b, picked.a),
+          hsl: formatHsl(picked.r, picked.g, picked.b, picked.a),
+          x: picked.x,
+          y: picked.y,
+          alpha: picked.a < 255 ? fill(MSG.summaryAlpha, { a: picked.a }) : ""
+        }));
+      } else {
+        lines.push(MSG.summaryPickedNone);
+      }
+      return lines.join("\n") + "\n";
+    }
+    /* ===== ZONE 3 END ===== */
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state] Page state and element map (memory only; nothing is stored on the device).
+    const el = {
+      tool: document.getElementById("tool"),
+      statusMessage: document.getElementById("statusMessage"),
+      copyAnnouncer: document.getElementById("copyAnnouncer"),
+      dropzone: document.getElementById("dropzone"),
+      emptyState: document.getElementById("emptyState"),
+      chooseBtn: document.getElementById("chooseBtn"),
+      fileInput: document.getElementById("fileInput"),
+      workspace: document.getElementById("workspace"),
+      canvasWrap: document.getElementById("canvasWrap"),
+      previewCanvas: document.getElementById("previewCanvas"),
+      pickMarker: document.getElementById("pickMarker"),
+      fileName: document.getElementById("fileName"),
+      fileDims: document.getElementById("fileDims"),
+      replaceBtn: document.getElementById("replaceBtn"),
+      downloadBtn: document.getElementById("downloadBtn"),
+      clearBtn: document.getElementById("clearBtn"),
+      paletteSummary: document.getElementById("paletteSummary"),
+      paletteGrid: document.getElementById("paletteGrid"),
+      paletteEmpty: document.getElementById("paletteEmpty"),
+      paletteEmptyText: document.getElementById("paletteEmptyText"),
+      pickHint: document.getElementById("pickHint"),
+      pickResult: document.getElementById("pickResult"),
+      pickChipFill: document.getElementById("pickChipFill"),
+      pickLabel: document.getElementById("pickLabel"),
+      pickCoords: document.getElementById("pickCoords"),
+      pickHexBtn: document.getElementById("pickHexBtn"),
+      pickHex: document.getElementById("pickHex"),
+      pickRgbBtn: document.getElementById("pickRgbBtn"),
+      pickRgb: document.getElementById("pickRgb"),
+      pickHslBtn: document.getElementById("pickHslBtn"),
+      pickHsl: document.getElementById("pickHsl"),
+      pickAlphaNote: document.getElementById("pickAlphaNote"),
+      pickCopiedBadge: document.getElementById("pickCopiedBadge")
+    };
+    const state = {
+      token: 0,          // load counter: a slower earlier load never overwrites a newer one
+      objectUrl: null,   // current blob: URL for the loaded image
+      fileName: "",
+      naturalWidth: 0,
+      naturalHeight: 0,
+      palette: [],
+      picked: null
+    };
+    const badgeTimers = new WeakMap();
+    let announcerTimer = null;
+
+    // [SEC:status-line]
+    /**
+     * Show a message in the tool status line.
+     * @param {string} text - message text; an empty string clears the line.
+     * @param {string} [kind] - "ok" or "err" for the style class.
+     * @returns {void}
+     * EDGE: empty text hides the line through CSS (:empty).
+     * WHY: one polite live region announces errors and confirmations to assistive tech.
+     */
+    function setStatus(text, kind) {
+      var message = String(text || "");
+      el.statusMessage.textContent = message;
+      el.statusMessage.className = "status" + (kind ? " " + kind : "");
+    }
+
+    /**
+     * Clear the status line.
+     * @returns {void}
+     * EDGE: safe when the line is already empty.
+     * WHY: stale errors must go away after the next good action.
+     */
+    function clearStatus() {
+      setStatus("", "");
+    }
+
+    /**
+     * Announce a copied value to screen readers after a short delay.
+     * @param {string} value - text that was copied.
+     * @returns {void}
+     * EDGE: rapid copies replace the pending announcement.
+     * WHY: the visible badge is visual only; this live region is the spoken confirmation.
+     */
+    function announceCopy(value) {
+      if (announcerTimer) clearTimeout(announcerTimer);
+      el.copyAnnouncer.textContent = "";
+      announcerTimer = setTimeout(function () {
+        el.copyAnnouncer.textContent = fill(MSG.copyAnnounce, { value: value });
+        announcerTimer = null;
+      }, 20);
+    }
+
+    // [SEC:copy] // [SECURITY]
+    /**
+     * Copy text with the legacy textarea method when the Clipboard API is blocked.
+     * @param {string} text - text to copy (a color code).
+     * @returns {boolean} true when the browser reports the copy.
+     * EDGE: a browser that blocks execCommand returns false.
+     * WHY: file:// pages and some browsers deny navigator.clipboard, so a local fallback keeps Copy usable.
+     */
+    function fallbackCopy(text) {
+      var textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.setAttribute("aria-hidden", "true");
+      textarea.style.position = "fixed";
+      textarea.style.top = "-1000px";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      var copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch (error) {
+        copied = false;
+      }
+      textarea.remove();
+      return copied;
+    }
+
+    /**
+     * Copy text with the async Clipboard API, then fall back to fallbackCopy.
+     * @param {string} text - text to copy.
+     * @returns {Promise<boolean>} true on success, false when both paths fail.
+     * EDGE: missing navigator.clipboard or a rejected promise both fall back.
+     * WHY: the modern path is silent and fast; the fallback covers file:// and older browsers.
+     */
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (error) {
+        // Fall through to the local textarea copy path.
+      }
+      return fallbackCopy(text);
+    }
+
+    /**
+     * Hide a Copied! badge after COPY_BADGE_MS, replacing any earlier timer for it.
+     * @param {HTMLElement} badge - the badge element to hide.
+     * @returns {void}
+     * EDGE: a second call clears the first timer.
+     * WHY: without a timer the badge would stay forever; WeakMap keeps no DOM references alive.
+     */
+    function hideCopiedLater(badge) {
+      var oldTimer = badgeTimers.get(badge);
+      if (oldTimer) clearTimeout(oldTimer);
+      var timer = setTimeout(function () {
+        badge.hidden = true;
+        badgeTimers.delete(badge);
+      }, COPY_BADGE_MS);
+      badgeTimers.set(badge, timer);
+    }
+
+    /**
+     * Show the Copied! badge on a card or the picked panel.
+     * @param {HTMLElement} badge - the badge element.
+     * @returns {void}
+     * EDGE: a null badge is ignored.
+     * WHY: visible feedback confirms which code was copied.
+     */
+    function showCopied(badge) {
+      if (!badge) return;
+      badge.hidden = false;
+      badge.textContent = MSG.copiedBadge;
+      hideCopiedLater(badge);
+    }
+
+    /**
+     * Hide a badge at once and cancel its timer (used when the image is cleared or replaced).
+     * @param {HTMLElement} badge - the badge element.
+     * @returns {void}
+     * EDGE: a null badge is ignored.
+     * WHY: a stale Copied! badge on a removed image would mislead the user.
+     */
+    function cancelCopiedBadge(badge) {
+      if (!badge) return;
+      var timer = badgeTimers.get(badge);
+      if (timer) clearTimeout(timer);
+      badgeTimers.delete(badge);
+      badge.hidden = true;
+    }
+
+    /**
+     * Copy a code and show success or a clear failure message.
+     * @param {string} text - the code to copy.
+     * @param {HTMLElement} badge - badge to show on success.
+     * @param {string} label - spoken label for the copied value.
+     * @returns {Promise<void>} resolves after the copy attempt.
+     * EDGE: clipboard failure shows MSG.copyFail and no badge.
+     * WHY: one helper serves palette cards and the picked-pixel buttons.
+     */
+    async function copyWithFeedback(text, badge, label) {
+      var ok = await copyText(text);
+      if (ok) {
+        clearStatus();
+        showCopied(badge);
+        announceCopy(label || text);
+      } else {
+        setStatus(MSG.copyFail, "err");
+      }
+    }
+
+    // [SEC:render-palette]
+    /**
+     * Make one copy button with a label and a code value.
+     * @param {string} format - short format id stored on data-copy-format.
+     * @param {string} label - visible label, e.g. "RGB".
+     * @param {string} value - the code text (also copied).
+     * @param {string} ariaLabel - accessible name for the button.
+     * @returns {HTMLButtonElement} the button; text is set with textContent only.
+     * EDGE: any string value is safe here because textContent is used.
+     * WHY: palette cards and the picker share this button shape.
+     */
+    function makeCodeButton(format, label, value, ariaLabel) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "code-btn";
+      button.dataset.copyFormat = format;
+      button.dataset.copyValue = value;
+      button.setAttribute("aria-label", ariaLabel);
+      var labelEl = document.createElement("span");
+      labelEl.className = "code-label";
+      labelEl.textContent = label;
+      var valueEl = document.createElement("span");
+      valueEl.className = "code-value";
+      valueEl.textContent = value;
+      button.appendChild(labelEl);
+      button.appendChild(valueEl);
+      return button;
+    }
+
+    /**
+     * Build one palette swatch card with HEX, RGB and HSL copy buttons.
+     * @param {{hex:string,rgb:string,hsl:string,share:number}} color - swatch from the palette.
+     * @param {number} index - zero-based position, shown as "Color 1" and up.
+     * @returns {HTMLElement} the card; all text uses textContent.
+     * EDGE: the share text uses formatShare (<1% and 100% cases).
+     * WHY: the chip shows the color; one code button per format (HEX, RGB, HSL) copies it.
+     */
+    function buildSwatchCard(color, index) {
+      var card = document.createElement("article");
+      card.className = "swatch-card";
+      card.dataset.hex = color.hex;
+      var head = document.createElement("div");
+      head.className = "swatch-head";
+      var name = document.createElement("span");
+      name.textContent = fill(MSG.colorN, { n: index + 1 });
+      var share = document.createElement("span");
+      share.className = "swatch-share";
+      share.textContent = formatShare(color.share);
+      head.appendChild(name);
+      head.appendChild(share);
+      var chip = document.createElement("div");
+      chip.className = "swatch-chip";
+      chip.style.backgroundColor = color.rgb;
+      chip.setAttribute("aria-hidden", "true");
+      var chipTag = document.createElement("span");
+      chipTag.className = "chip-tag";
+      chipTag.textContent = fill(MSG.hexTag, { v: color.hex });
+      chip.appendChild(chipTag);
+      var hexButton = makeCodeButton("hex", "HEX", color.hex, fill(MSG.ariaCopyHex, { v: color.hex }));
+      var rgbButton = makeCodeButton("rgb", "RGB", color.rgb, fill(MSG.ariaCopyRgb, { v: color.rgb }));
+      var hslButton = makeCodeButton("hsl", "HSL", color.hsl, fill(MSG.ariaCopyHsl, { v: color.hsl }));
+      var badge = document.createElement("span");
+      badge.className = "copied-badge";
+      badge.textContent = MSG.copiedBadge;
+      badge.hidden = true;
+      badge.setAttribute("role", "status");
+      card.appendChild(head);
+      card.appendChild(chip);
+      card.appendChild(hexButton);
+      card.appendChild(rgbButton);
+      card.appendChild(hslButton);
+      card.appendChild(badge);
+      return card;
+    }
+
+    /**
+     * Draw the palette grid, summary line and empty placeholder from state.palette.
+     * @returns {void}
+     * EDGE: no image shows the initial text; a transparent image shows the no-colors text.
+     * WHY: one render path keeps the palette area in step with the loaded image.
+     */
+    function renderPalette() {
+      el.paletteGrid.replaceChildren();
+      if (!state.palette.length) {
+        el.paletteGrid.hidden = true;
+        el.paletteEmpty.hidden = false;
+        if (state.naturalWidth > 0) {
+          el.paletteSummary.textContent = MSG.noColorsSummary;
+          el.paletteEmptyText.textContent = MSG.noColorsEmpty;
+        } else {
+          el.paletteSummary.textContent = MSG.initialSummary;
+          el.paletteEmptyText.textContent = MSG.initialEmpty;
+        }
+        return;
+      }
+      el.paletteEmpty.hidden = true;
+      el.paletteGrid.hidden = false;
+      state.palette.forEach(function (color, index) {
+        el.paletteGrid.appendChild(buildSwatchCard(color, index));
+      });
+      var count = state.palette.length;
+      el.paletteSummary.textContent = count === 1
+        ? fill(MSG.dominantOne, { w: state.naturalWidth, h: state.naturalHeight })
+        : fill(MSG.dominantMany, { n: count, w: state.naturalWidth, h: state.naturalHeight });
+    }
+
+    /**
+     * Hide the picked-pixel panel and marker, and forget the picked pixel.
+     * @returns {void}
+     * EDGE: safe when nothing is picked.
+     * WHY: a new or removed image must not show a pick from the old image.
+     */
+    function resetPicked() {
+      state.picked = null;
+      el.pickResult.hidden = true;
+      el.pickHint.hidden = false;
+      el.pickMarker.hidden = true;
+      el.pickMarker.style.left = "";
+      el.pickMarker.style.top = "";
+    }
+
+    /**
+     * Show the picked pixel: chip color, coordinates, HEX/RGB/HSL buttons, alpha note and marker.
+     * @returns {void}
+     * EDGE: alpha 0 shows "Transparent pixel" and the alpha-0 note; alpha 255 hides the note.
+     * WHY: the panel and the ring marker always show the same pixel from state.picked.
+     */
+    function renderPicked() {
+      var pixel = state.picked;
+      if (!pixel) {
+        resetPicked();
+        return;
+      }
+      var hex = formatHex(pixel.r, pixel.g, pixel.b, pixel.a);
+      var rgb = formatRgb(pixel.r, pixel.g, pixel.b, pixel.a);
+      var hsl = formatHsl(pixel.r, pixel.g, pixel.b, pixel.a);
+      var isTransparent = pixel.a === 0;
+      // [DECISION] No checkerboard behind transparent pixels: Design B forbids gradients; the alpha note states it.
+      el.pickResult.hidden = false;
+      el.pickHint.hidden = true;
+      el.pickChipFill.style.backgroundColor = "rgba(" + pixel.r + ", " + pixel.g + ", " + pixel.b + ", " + (pixel.a / 255) + ")";
+      el.pickLabel.textContent = isTransparent ? MSG.transparentLabel : MSG.pickedLabel;
+      el.pickCoords.textContent = fill(MSG.coords, { x: pixel.x, y: pixel.y, w: state.naturalWidth, h: state.naturalHeight });
+      el.pickHex.textContent = hex;
+      el.pickRgb.textContent = rgb;
+      el.pickHsl.textContent = hsl;
+      el.pickHexBtn.dataset.copyValue = hex;
+      el.pickRgbBtn.dataset.copyValue = rgb;
+      el.pickHslBtn.dataset.copyValue = hsl;
+      el.pickHexBtn.setAttribute("aria-label", fill(MSG.ariaCopyPickedHex, { v: hex }));
+      el.pickRgbBtn.setAttribute("aria-label", fill(MSG.ariaCopyPickedRgb, { v: rgb }));
+      el.pickHslBtn.setAttribute("aria-label", fill(MSG.ariaCopyPickedHsl, { v: hsl }));
+      if (pixel.a === 255) {
+        el.pickAlphaNote.hidden = true;
+        el.pickAlphaNote.textContent = "";
+      } else if (isTransparent) {
+        el.pickAlphaNote.hidden = false;
+        el.pickAlphaNote.textContent = MSG.alphaZero;
+      } else {
+        el.pickAlphaNote.hidden = false;
+        el.pickAlphaNote.textContent = fill(MSG.alphaSome, { a: pixel.a, p: Math.round((pixel.a / 255) * 100) });
+      }
+      el.pickMarker.hidden = false;
+      el.pickMarker.style.left = (((pixel.x + 0.5) / state.naturalWidth) * 100).toFixed(4) + "%";
+      el.pickMarker.style.top = (((pixel.y + 0.5) / state.naturalHeight) * 100).toFixed(4) + "%";
+    }
+
+    // [SEC:pick] // [SECURITY]
+    // [ASSUME] Canvas getImageData returns decoded straight RGBA bytes; the live tool reads pixels the same way.
+    /**
+     * Read the pixel under a click or tap on the preview canvas and show it.
+     * @param {MouseEvent} event - click event on #previewCanvas.
+     * @returns {void}
+     * EDGE: no image, bad box or a blocked canvas read leaves the panel unchanged and shows an error.
+     * WHY: pixel x/y comes from the natural image, so the value is exact even when the preview is scaled.
+     */
+    function handleCanvasPick(event) {
+      if (!state.naturalWidth || !state.naturalHeight) return;
+      var rect = el.previewCanvas.getBoundingClientRect();
+      var pos = mapPointerToPixel(event.clientX, event.clientY, rect, state.naturalWidth, state.naturalHeight);
+      if (!pos) return;
+      pickPixelAt(pos.x, pos.y);
+    }
+
+    /**
+     * Read one pixel by natural-image coordinates and show it.
+     * @param {number} x - integer column, 0 to width-1.
+     * @param {number} y - integer row, 0 to height-1.
+     * @returns {void}
+     * EDGE: a blocked canvas read leaves the panel unchanged and shows an error.
+     * WHY: click and arrow keys share one read path.
+     */
+    function pickPixelAt(x, y) {
+      try {
+        var context = el.previewCanvas.getContext("2d", { willReadFrequently: true });
+        var data = context.getImageData(x, y, 1, 1).data;
+        state.picked = { r: data[0], g: data[1], b: data[2], a: data[3], x: x, y: y };
+        renderPicked();
+      } catch (error) {
+        setStatus(MSG.pixelReadFail, "err");
+      }
+    }
+
+    /**
+     * Move the picked pixel with arrow keys (Shift = 10 px steps); first key picks the center.
+     * @param {KeyboardEvent} event - keydown on #previewCanvas.
+     * @returns {void}
+     * EDGE: no image, other keys, or edges clamp and do nothing harmful.
+     * WHY: keyboard users need the exact-pixel picker too.
+     */
+    function handleCanvasKey(event) {
+      if (!state.naturalWidth || !state.naturalHeight) return;
+      var step = event.shiftKey ? 10 : 1;
+      var dx = event.key === "ArrowRight" ? step : event.key === "ArrowLeft" ? -step : 0;
+      var dy = event.key === "ArrowDown" ? step : event.key === "ArrowUp" ? -step : 0;
+      if (!dx && !dy) return;
+      event.preventDefault();
+      var x = state.picked ? state.picked.x + dx : Math.floor(state.naturalWidth / 2);
+      var y = state.picked ? state.picked.y + dy : Math.floor(state.naturalHeight / 2);
+      x = Math.max(0, Math.min(state.naturalWidth - 1, x));
+      y = Math.max(0, Math.min(state.naturalHeight - 1, y));
+      pickPixelAt(x, y);
+    }
+
+    // [SEC:file-load] // [SECURITY]
+    /**
+     * Open the hidden file input for a new image.
+     * @returns {void}
+     * EDGE: cannot be blocked by page code; the browser owns the dialog.
+     * WHY: one function opens the chooser from Choose image, New image and the dropzone.
+     */
+    function openFilePicker() {
+      el.fileInput.value = "";
+      el.fileInput.click();
+    }
+
+    /**
+     * Clear the loaded image, palette, picked pixel and object URL, and show the dropzone.
+     * @param {{focusChooser?:boolean,message?:string}} [options] - focus and status options.
+     * @returns {void}
+     * EDGE: a pending image load is cancelled by bumping state.token.
+     * WHY: Remove, Escape and a failed load all need the same clean state.
+     */
+    function clearImage(options) {
+      options = options || {};
+      state.token++;
+      if (state.objectUrl) {
+        URL.revokeObjectURL(state.objectUrl);
+        state.objectUrl = null;
+      }
+      state.fileName = "";
+      state.naturalWidth = 0;
+      state.naturalHeight = 0;
+      state.palette = [];
+      el.previewCanvas.width = 0;
+      el.previewCanvas.height = 0;
+      el.workspace.hidden = true;
+      el.emptyState.hidden = false;
+      el.dropzone.classList.remove("is-dragover");
+      el.canvasWrap.classList.remove("is-dragover");
+      el.fileName.textContent = "";
+      el.fileDims.textContent = "";
+      el.fileInput.value = "";
+      cancelCopiedBadge(el.pickCopiedBadge);
+      resetPicked();
+      renderPalette();
+      if (options.message) setStatus(options.message, ""); else clearStatus();
+      if (options.focusChooser) el.chooseBtn.focus();
+    }
+
+    /**
+     * Show a decoded image: draw the full-resolution preview, store the palette, update the UI.
+     * @param {File} file - the chosen image file (name is shown as plain text).
+     * @param {string} url - object URL for this load.
+     * @param {HTMLImageElement} img - decoded image element.
+     * @param {ImageData} sampleData - RGBA bytes of the small sample canvas.
+     * @returns {void}
+     * EDGE: the previous object URL is revoked after the new one is shown.
+     * WHY: the preview keeps every pixel for exact picking; the sample keeps palette work fast.
+     */
+    function commitImage(file, url, img, sampleData) {
+      var previousUrl = state.objectUrl;
+      state.objectUrl = url;
+      state.fileName = file.name || "Image";
+      state.naturalWidth = img.naturalWidth;
+      state.naturalHeight = img.naturalHeight;
+      state.picked = null;
+      var canvas = el.previewCanvas;
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      var context = canvas.getContext("2d", { willReadFrequently: true });
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(img, 0, 0);
+      var result = quantizePixels(sampleData.data, sampleData.width, sampleData.height, {
+        maxColors: MAX_COLORS,
+        minAlpha: MIN_ALPHA
+      });
+      state.palette = result.colors;
+      el.emptyState.hidden = true;
+      el.workspace.hidden = false;
+      el.fileName.textContent = state.fileName;
+      el.fileDims.textContent = state.naturalWidth + " \u00d7 " + state.naturalHeight + " px";
+      cancelCopiedBadge(el.pickCopiedBadge);
+      resetPicked();
+      renderPalette();
+      setStatus(fill(MSG.loaded, { name: state.fileName, w: state.naturalWidth, h: state.naturalHeight }), "ok");
+      if (previousUrl && previousUrl !== url) URL.revokeObjectURL(previousUrl);
+    }
+
+    /**
+     * Decode a file with an object URL and Image element, then sample and commit it.
+     * @param {File} file - file that passed isSupportedFile.
+     * @returns {void}
+     * EDGE: a newer load cancels this one; dimension or decode failure shows a message and keeps the current image.
+     * WHY: object URLs and Image decode work offline and on file:// with no request to a server.
+     */
+    function loadImageFile(file) {
+      var token = ++state.token;
+      clearStatus();
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.decoding = "async";
+      img.onload = function () {
+        if (token !== state.token) {
+          URL.revokeObjectURL(url);
+          return;
+        }
+        var dimensionCheck = checkImageDimensions(img.naturalWidth, img.naturalHeight);
+        if (!dimensionCheck.ok) {
+          URL.revokeObjectURL(url);
+          setStatus(dimensionCheck.reason, "err");
+          return;
+        }
+        try {
+          var sized = downsampleDimensions(img.naturalWidth, img.naturalHeight);
+          var sampleCanvas = document.createElement("canvas");
+          sampleCanvas.width = sized.width;
+          sampleCanvas.height = sized.height;
+          var sampleContext = sampleCanvas.getContext("2d", { willReadFrequently: true });
+          // [DECISION] Nearest-neighbor sampling keeps flat colors exact; smoothing added false edge swatches.
+          sampleContext.imageSmoothingEnabled = false;
+          sampleContext.clearRect(0, 0, sampleCanvas.width, sampleCanvas.height);
+          sampleContext.drawImage(img, 0, 0, sampleCanvas.width, sampleCanvas.height);
+          var sampleData = sampleContext.getImageData(0, 0, sampleCanvas.width, sampleCanvas.height);
+          commitImage(file, url, img, sampleData);
+        } catch (error) {
+          URL.revokeObjectURL(url);
+          setStatus(MSG.readFail, "err");
+        }
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        if (token !== state.token) return;
+        setStatus(MSG.readFail, "err");
+      };
+      img.src = url;
+    }
+
+    /**
+     * Check a chosen or dropped file list and start loading the single allowed image.
+     * @param {FileList|File[]} fileList - files from the input or a drop.
+     * @returns {void}
+     * EDGE: empty list does nothing; more than one file shows a message and keeps the current image.
+     * WHY: every load path runs the same type, count and size checks.
+     */
+    function handleFiles(fileList) {
+      var files = fileList ? Array.prototype.slice.call(fileList) : [];
+      if (!files.length) return;
+      if (files.length > 1) {
+        setStatus(MSG.fileOne, "err");
+        return;
+      }
+      var file = files[0];
+      var check = isSupportedFile(file.name, file.type, file.size);
+      if (!check.ok) {
+        setStatus(check.reason, "err");
+        return;
+      }
+      loadImageFile(file);
+    }
+
+    /**
+     * True when a drag event carries files.
+     * @param {DragEvent} event - drag event.
+     * @returns {boolean} true when dataTransfer has files.
+     * EDGE: a missing dataTransfer gives false.
+     * WHY: page drags without files must keep the browser default.
+     */
+    function hasDraggedFiles(event) {
+      if (!event.dataTransfer) return false;
+      if (event.dataTransfer.types) {
+        var types = Array.prototype.slice.call(event.dataTransfer.types);
+        return types.indexOf("Files") !== -1;
+      }
+      return !!(event.dataTransfer.files && event.dataTransfer.files.length);
+    }
+
+    // [SEC:export]
+    /**
+     * Save the palette and picked pixel as a plain-text file named DOWNLOAD_NAME.
+     * @returns {void}
+     * EDGE: no image loaded does nothing; the blob URL is revoked after 1 s.
+     * WHY: users asked for a simple text summary; Blob download works offline and on file://.
+     */
+    function downloadSummary() {
+      if (!state.naturalWidth || !state.naturalHeight) return;
+      var text = buildSummaryText({
+        name: state.fileName,
+        width: state.naturalWidth,
+        height: state.naturalHeight,
+        palette: state.palette,
+        picked: state.picked
+      });
+      var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      link.href = url;
+      link.download = DOWNLOAD_NAME;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      setStatus(fill(MSG.downloaded, { name: DOWNLOAD_NAME }), "ok");
+    }
+
+    // [SEC:events-form]
+    /**
+     * Wire the file controls: Choose image, New image, Remove, Download summary, dropzone click and file input.
+     * @returns {void}
+     * EDGE: dropzone clicks on its button are handled by the button, not twice.
+     * WHY: all load/clear paths go through handleFiles, clearImage and downloadSummary.
+     */
+    function bindFileEvents() {
+      el.chooseBtn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        openFilePicker();
+      });
+      el.replaceBtn.addEventListener("click", openFilePicker);
+      el.clearBtn.addEventListener("click", function () {
+        clearImage({ focusChooser: true, message: MSG.removed });
+      });
+      el.downloadBtn.addEventListener("click", downloadSummary);
+      el.dropzone.addEventListener("click", function (event) {
+        if (event.target && event.target.closest && event.target.closest("button")) return;
+        openFilePicker();
+      });
+      el.fileInput.addEventListener("change", function () {
+        handleFiles(el.fileInput.files);
+        el.fileInput.value = "";
+      });
+    }
+
+    // [SEC:events-palette]
+    /**
+     * Wire copy clicks in the palette grid: any button with data-copy-value copies its code.
+     * @returns {void}
+     * EDGE: clicks on card text (not a button) are ignored.
+     * WHY: one delegated listener covers cards that are created and removed at runtime.
+     */
+    function bindPaletteEvents() {
+      el.paletteGrid.addEventListener("click", function (event) {
+        var button = event.target && event.target.closest ? event.target.closest("button[data-copy-value]") : null;
+        if (!button) return;
+        var card = button.closest(".swatch-card");
+        var badge = card ? card.querySelector(".copied-badge") : null;
+        copyWithFeedback(button.dataset.copyValue, badge, button.dataset.copyValue);
+      });
+    }
+
+    // [SEC:events-pick]
+    /**
+     * Wire the preview canvas click (pixel pick) and the picked-panel copy buttons.
+     * @returns {void}
+     * EDGE: clipboard failure shows MSG.copyFail in the status line.
+     * WHY: the picked panel exists before the first pick, so one listener covers it.
+     */
+    function bindPickEvents() {
+      el.previewCanvas.addEventListener("click", handleCanvasPick);
+      el.previewCanvas.addEventListener("keydown", handleCanvasKey);
+      el.pickResult.addEventListener("click", function (event) {
+        var button = event.target && event.target.closest ? event.target.closest("button[data-copy-value]") : null;
+        if (!button) return;
+        copyWithFeedback(button.dataset.copyValue, el.pickCopiedBadge, button.dataset.copyValue);
+      });
+    }
+
+    // [SEC:events-drag]
+    /**
+     * Wire drag and drop on the tool card, and stop the browser opening files dropped elsewhere.
+     * @returns {void}
+     * EDGE: drags without files keep the browser default; a dropped folder passes the type check and fails to decode with MSG.readFail.
+     * WHY: dropping an image on the tool is the fastest path; outside drops would replace the page.
+     */
+    function bindDragEvents() {
+      el.tool.addEventListener("dragenter", function (event) {
+        if (!hasDraggedFiles(event)) return;
+        event.preventDefault();
+        el.dropzone.classList.add("is-dragover");
+        if (!el.workspace.hidden) el.canvasWrap.classList.add("is-dragover");
+      });
+      el.tool.addEventListener("dragover", function (event) {
+        if (!hasDraggedFiles(event)) return;
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+        el.dropzone.classList.add("is-dragover");
+        if (!el.workspace.hidden) el.canvasWrap.classList.add("is-dragover");
+      });
+      el.tool.addEventListener("dragleave", function (event) {
+        if (event.relatedTarget && el.tool.contains(event.relatedTarget)) return;
+        el.dropzone.classList.remove("is-dragover");
+        el.canvasWrap.classList.remove("is-dragover");
+      });
+      el.tool.addEventListener("drop", function (event) {
+        if (!event.dataTransfer) return;
+        event.preventDefault();
+        el.dropzone.classList.remove("is-dragover");
+        el.canvasWrap.classList.remove("is-dragover");
+        handleFiles(event.dataTransfer.files);
+      });
+      document.addEventListener("dragover", function (event) {
+        if (!hasDraggedFiles(event)) return;
+        if (!el.tool.contains(event.target)) event.preventDefault();
+      });
+      document.addEventListener("drop", function (event) {
+        if (!hasDraggedFiles(event)) return;
+        if (!el.tool.contains(event.target)) event.preventDefault();
+      });
+    }
+
+    // [SEC:events-keys]
+    /**
+     * Wire the Escape key: clears a loaded image and returns focus to Choose image.
+     * @returns {void}
+     * EDGE: with no image loaded, Escape does nothing.
+     * WHY: keyboard users can start over without reaching for the Remove button.
+     */
+    function bindKeyEvents() {
+      document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") return;
+        if (el.workspace.hidden) return;
+        clearImage({ focusChooser: true, message: MSG.removed });
+      });
+    }
+
+    // [SEC:init]
+    /**
+     * Start the page: wire events and draw the empty state (no image, no status).
+     * @returns {void}
+     * EDGE: runs once at the end of the script, after all elements exist.
+     * WHY: one entry point keeps start-up order obvious for reviewers.
+     */
+    function initColorPicker() {
+      bindFileEvents();
+      bindPaletteEvents();
+      bindPickEvents();
+      bindDragEvents();
+      bindKeyEvents();
+      renderPalette();
+      resetPicked();
+      clearStatus();
+    }
+    initColorPicker();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (node) { node.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

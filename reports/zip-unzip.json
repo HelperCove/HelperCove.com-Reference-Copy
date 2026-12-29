@@ -1,0 +1,202 @@
+{
+  "slug": "zip-unzip",
+  "name": "ZIP & Unzip",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-27",
+      "report": "reports/review/zip-unzip-build.md",
+      "verdict": "DRAFT"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-27",
+      "report": "reports/review/zip-unzip-lead.md",
+      "verdict": "FIXED 6"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-27",
+      "report": "reports/review/zip-unzip-security.md",
+      "verdict": "FAIL 3"
+    },
+    "qa": {
+      "model": "Antigravity (Gemini)",
+      "date": "2026-12-27",
+      "report": "reports/review/zip-unzip-qa.md",
+      "verdict": "CLEAN"
+    },
+    "pr_reviewer": {
+      "model": "GitHub Copilot (skipped by owner)",
+      "date": "2026-12-27",
+      "report": "reports/review/batch-16-pr.md",
+      "verdict": "n/a"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-27",
+      "report": "audit/zip-unzip/AUDIT.md",
+      "verdict": "PASS"
+    }
+  },
+  "findings": {
+    "total": 6,
+    "fixed": 3,
+    "accepted": 3,
+    "fix_rounds": 1
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "563d0141e3cd4fe46e0a9a75824d913e0ccdf9598d6f4a8dff7201c23c8cb4c8",
+  "final_signoff": "PASS",
+  "batch": "batch-16",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 3",
+    "3_lead_fix": "OK (FIXED 6)",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "n/a",
+    "7_recheck": "CLEAN (round 1)",
+    "8_pr": "n/a (owner skip: Copilot review not available for this account; PR #11 open, CI passed)",
+    "9_final": "PASS (pass 9)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:events-unzip]+3658",
+      "change": "MAX_ARCHIVE_BYTES 2 GB cap and MSG.TOO_LARGE_ARCHIVE checked before arrayBuffer()",
+      "verified_by": "Code read; no browser run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:create-zip]+3415",
+      "change": "Dictionary built with Object.create(null)",
+      "verified_by": "Code read; no round-trip run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "S2-3 / L3-1",
+      "severity": "Med",
+      "where": "[SEC:parse-zip-fallback]+3289",
+      "change": "Names and sizes collected in the unzipSync filter; incremental entry cap",
+      "verified_by": "Code read; no ZIP64 file run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Med",
+      "where": "[SEC:extract-entries]+3374",
+      "change": "None: fflate sizes buffers from declared size, already capped",
+      "verified_by": "Reasoning only; Step 5 QA to probe",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:export-extract]+3822",
+      "change": "None: pill link revoked after 30 s, files already saved",
+      "verified_by": "Code read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "6",
+      "step": 3,
+      "finding_id": "L3-4",
+      "severity": "Low",
+      "where": "[SEC:parse-zip-list]+3246",
+      "change": "None: duplicate raw names collapse to one key, rare",
+      "verified_by": "Code read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:events-unzip]+3658",
+      "change": "Confirmed: > 2 GB .zip rejected before arrayBuffer() with TOO_LARGE_ARCHIVE",
+      "verified_by": "Playwright browser check",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:create-zip]+3415",
+      "change": "Confirmed: __proto__, constructor, toString round-trip with exact sizes",
+      "verified_by": "Playwright browser check",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "9",
+      "step": 5,
+      "finding_id": "S2-3 / L3-1",
+      "severity": "Med",
+      "where": "[SEC:parse-zip-fallback]+3289",
+      "change": "Confirmed: EOCD 0xFFFF fallback lists entries with size and compressedSize",
+      "verified_by": "Playwright browser check",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "10",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Med",
+      "where": "[SEC:extract-entries]+3374",
+      "change": "Agreed: declared sizes capped in validateArchive; streaming guard outside P0 scope",
+      "verified_by": "Step 5 QA review",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "11",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:export-extract]+3822",
+      "change": "Agreed: 30 s pill revoke is polish; auto-download already saved files",
+      "verified_by": "Step 5 QA review",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "12",
+      "step": 5,
+      "finding_id": "L3-4",
+      "severity": "Low",
+      "where": "[SEC:parse-zip-list]+3246",
+      "change": "Agreed: duplicate raw names collapsing to one key is rare",
+      "verified_by": "Step 5 QA review",
+      "round": 1,
+      "status": "Accepted"
+    }
+  ]
+}

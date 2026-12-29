@@ -1,0 +1,266 @@
+{
+  "slug": "trim-video",
+  "name": "Trim / Cut Video",
+  "version": "v2.0.0",
+  "csp_profile": "P2",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-28",
+      "report": "reports/review/trim-video-build.md"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-28",
+      "report": "reports/review/trim-video-lead.md"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-28",
+      "report": "reports/review/trim-video-security.md"
+    },
+    "qa": {
+      "model": "Codex (QA fallback; Antigravity quota)",
+      "date": "2026-12-28",
+      "report": "reports/review/trim-video-qa.md"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-28",
+      "report": "audit/trim-video/AUDIT.md",
+      "verdict": "PASS"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2026-12-28",
+      "report": "reports/review/batch-26-pr.md",
+      "verdict": "n/a"
+    }
+  },
+  "findings": {
+    "total": 6,
+    "fixed": 4,
+    "accepted": 1,
+    "fix_rounds": 1,
+    "withdrawn": 1
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "PASS",
+  "sha256_dist": "9a1fc96a884d976645e88fc1ff98d83323abc5bf65aabe25bc58165eaa2b2dc4",
+  "final_signoff": "PASS",
+  "batch": "batch-26",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 2",
+    "3_lead_fix": "OK (FIXED 2)",
+    "4_gate": "OK",
+    "5_qa": "FAIL 4",
+    "6_fix": "CLEAN TESTER RE_VERIFY round 3; Q5-4 Withdrawn - not a defect",
+    "7_recheck": "CLEAN Security round 2; QA canonical sync CLEAN round 3",
+    "8_pr": "n/a (no PR review; PR #22 open, CI passed)",
+    "9_final": "PASS (pass 13)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "L3-1 / S2-2",
+      "severity": "Med",
+      "where": "[SEC:export] 1187 + [SEC:export-run] 1840",
+      "change": "Abort re-checked after finalizeBlob and before the result URL is created; cancel during finalize discards output",
+      "verified_by": "Static re-read; no browser run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "L3-2 / S2-1",
+      "severity": "Med",
+      "where": "[SEC:constants] 399, [SEC:file-add] 1727, [SEC:waveform] 1466",
+      "change": "MAX_CLIPS 20, MAX_TOTAL_BYTES 4 GB, addBusy guard, serialized and removal-aware waveform decode",
+      "verified_by": "Static re-read; no browser run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:waveform] 1466",
+      "change": "Removed clips skipped by the peak queue",
+      "verified_by": "Static re-read",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-4",
+      "severity": "Low",
+      "where": "[SEC:export-run] 1813",
+      "change": "Switch text is repeated in the Done status, nothing lost",
+      "verified_by": "Reasoned",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 5,
+      "finding_id": "L3-1 / S2-2",
+      "severity": "Med",
+      "where": "[SEC:export] 1190 + [SEC:export-run] 1845",
+      "change": "Abort guards confirmed; delayed finalize cancellation discards output",
+      "verified_by": "Chromium cancel during finalize; zero downloads",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "6",
+      "step": 5,
+      "finding_id": "L3-2 / S2-1",
+      "severity": "Med",
+      "where": "[SEC:clip-ops] 1698-1707 + [SEC:file-add] 1735",
+      "change": "Admission caps and serialized adds confirmed; split bypasses 20-clip limit (Q5-1)",
+      "verified_by": "Chromium 20 clips then split gives 21",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:waveform] 1481-1498",
+      "change": "Queued removal protected; active removal still reaches unconditional cache writes (Q5-2)",
+      "verified_by": "Static loop and catch control-flow review",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "L3-4",
+      "severity": "Low",
+      "where": "[SEC:export-run] 1853-1856",
+      "change": "Accepted: Done and result text repeat format switch; information retained",
+      "verified_by": "Static text paths; QA agrees with reason",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "9",
+      "step": 5,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:clip-ops] 1698-1707",
+      "change": "Require MAX_CLIPS check before split creates another clip",
+      "verified_by": "Chromium split at cap creates clip 21",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "10",
+      "step": 5,
+      "finding_id": "Q5-2",
+      "severity": "Low",
+      "where": "[SEC:waveform] 1481-1498",
+      "change": "Require membership guards before ready/error cache writes after active removal",
+      "verified_by": "Static control-flow review; no timing injection",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "11",
+      "step": 5,
+      "finding_id": "Q5-3",
+      "severity": "Med",
+      "where": "ZONE 2 CSS 122,128",
+      "change": "Replace literal colors/tint and inset shadow with tokens and border/outline",
+      "verified_by": "Static CSS review against Design B digest",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "12",
+      "step": 5,
+      "finding_id": "Q5-4",
+      "severity": "Med",
+      "where": "manifests/tools.json 1524 vs sibling dist/trim-video.html",
+      "change": "Rebuild/stamp and synchronize manifest hash with distribution in authorized gate step",
+      "verified_by": "SHA-256 current dist 09d505a298ab differs from manifest 0ef510402027",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "23",
+      "step": 6,
+      "finding_id": "Q5-1 / L3-2 / S2-1",
+      "severity": "Med",
+      "where": "[SEC:clip-ops] 1707-1726",
+      "change": "Split rejects at MAX_CLIPS before mutation",
+      "verified_by": "Chromium real synthetic WebM: 20 before and 20 after split",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "24",
+      "step": 6,
+      "finding_id": "Q5-2 / L3-3",
+      "severity": "Low",
+      "where": "[SEC:waveform] 1475-1509",
+      "change": "Removed clip cannot recreate ready or error peak cache entry",
+      "verified_by": "Exact changed function with controlled async decoder completion and rejection; both absent",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "25",
+      "step": 6,
+      "finding_id": "Q5-3",
+      "severity": "Med",
+      "where": "CSS 122,128; waveColors 1224-1229",
+      "change": "Token colors and selected outline replace literals and shadow",
+      "verified_by": "Chromium computed styles in light/dark; static token mapping",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "26",
+      "step": 6,
+      "finding_id": "Q5-4",
+      "severity": "Med",
+      "where": "manifests/tools.json 1524; sibling dist/trim-video.html",
+      "change": "Current distribution hash still differs from manifest and receipt",
+      "verified_by": "SHA-256 dist 2f8cf1469b361bbc vs manifest f0138d7545139e6d",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "28",
+      "step": 6,
+      "finding_id": "Q5-4",
+      "severity": "Med",
+      "where": "manifests/tools.json 1524; sibling dist/trim-video.html",
+      "change": "Distribution still differs from manifest and receipt; authorized build/stamp/sync required",
+      "verified_by": "SHA-256 dist 2f8cf1469b361bbc0da66f2117a5b8d4bc50da13710d50658bfa7d2c97296f40 vs manifest/receipt f0138d7545139e6dcf0e1dd9e52b79be76277b6c05fde93c73518357cbe2a477",
+      "round": 2,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "29",
+      "step": 6,
+      "finding_id": "Q5-4",
+      "severity": "Med",
+      "where": "Reference and Download manifests/tools.json; sibling dist/trim-video.html stamp",
+      "change": "Withdraw check-method error; canonical stamp matches both manifests; no source change",
+      "verified_by": "--verify exit 0; trim-video OK; stamp, both manifests and canonical recomputation equal f0138d7545139e6dcf0e1dd9e52b79be76277b6c05fde93c73518357cbe2a477",
+      "round": 3,
+      "status": "Fixed",
+      "withdrawn": true
+    }
+  ]
+}

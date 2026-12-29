@@ -1,0 +1,158 @@
+{
+  "slug": "video-converter",
+  "name": "Video Converter (MP4, MOV, WebM, etc.)",
+  "version": "v2.0.0",
+  "csp_profile": "P2",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-28",
+      "report": "reports/review/video-converter-build.md",
+      "verdict": "DRAFT"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-28",
+      "report": "reports/review/video-converter-lead.md",
+      "verdict": "FIXED 3"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-28",
+      "report": "reports/review/video-converter-security.md",
+      "verdict": "FAIL 3"
+    },
+    "qa": {
+      "model": "Antigravity (Gemini)",
+      "date": "2026-12-28",
+      "report": "reports/review/video-converter-qa.md",
+      "verdict": "CLEAN"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-28",
+      "report": "audit/video-converter/AUDIT.md",
+      "verdict": "PASS"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2026-12-28",
+      "report": "reports/review/batch-26-pr.md",
+      "verdict": "n/a"
+    }
+  },
+  "findings": {
+    "total": 8,
+    "fixed": 3,
+    "accepted": 5,
+    "fix_rounds": 1
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "PASS",
+  "sha256_dist": "09e241573533eef35ffb5d67b573bf643138b29d7f4727c76f88c6ba0371185b",
+  "final_signoff": "PASS",
+  "batch": "batch-26",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 3",
+    "3_lead_fix": "OK (FIXED 3)",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "n/a",
+    "7_recheck": "CLEAN (security round 1)",
+    "8_pr": "n/a (no PR review; PR #22 open, CI passed)",
+    "9_final": "PASS (pass 9)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:export]+1151-1160",
+      "change": "Silence padding written in slices of at most 10 s (LIMITS.SILENCE_CHUNK_SEC) with an abort check per slice; audio target rate clamped to 8000..96000 Hz (LIMITS.MAX_AUDIO_RATE)",
+      "verified_by": "Antigravity (Gemini) Step 5 QA",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-2 (L3-1)",
+      "severity": "Med",
+      "where": "[SEC:file-load]+1372-1420; [SEC:state]; [SEC:file-load] resetAll",
+      "change": "state.loadId counter: each pick and each Reset bumps it; a load that finishes with an old number disposes its Input and returns without touching the page",
+      "verified_by": "Antigravity (Gemini) Step 5 QA",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:export]+1156-1158",
+      "change": "checkAbort() added right after muxToBlob, so a cancel during finalize throws AbortError and no result is published",
+      "verified_by": "Antigravity (Gemini) Step 5 QA",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:load-source]+806-815",
+      "change": "None. Input handle holds only a Blob reference and is freed by GC",
+      "verified_by": "Antigravity (Gemini) Step 5 QA",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:file-load]+1373",
+      "change": "None. File picked during a conversion is ignored; Cancel stays visible and the job status is not overwritten",
+      "verified_by": "Antigravity (Gemini) Step 5 QA",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "6",
+      "step": 3,
+      "finding_id": "L3-4",
+      "severity": "Low",
+      "where": "[SEC:convert]+1052",
+      "change": "None. Output is buffered in RAM, same as the live tool; limits (2 GB / 30 min) and phone warning stay",
+      "verified_by": "Antigravity (Gemini) Step 5 QA",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "7",
+      "step": 3,
+      "finding_id": "L3-5",
+      "severity": "Low",
+      "where": "[SEC:messages]+409",
+      "change": "None. MSG.NO_CLIPS unused, harmless",
+      "verified_by": "Antigravity (Gemini) Step 5 QA",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "8",
+      "step": 3,
+      "finding_id": "L3-6",
+      "severity": "Low",
+      "where": "Zone 2 CSS .preview",
+      "change": "None. Literal black behind a video frame is the same in both themes by design",
+      "verified_by": "Antigravity (Gemini) Step 5 QA",
+      "round": 1,
+      "status": "Accepted"
+    }
+  ]
+}

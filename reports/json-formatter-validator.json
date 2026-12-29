@@ -1,0 +1,180 @@
+{
+  "slug": "json-formatter-validator",
+  "name": "JSON Formatter / Validator",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "batch": "batch-05",
+  "signers": {
+    "builder_annotator": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-26",
+      "report": "reports/review/json-formatter-validator-build.md",
+      "verdict": "DRAFT"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-26",
+      "report": "reports/review/json-formatter-validator-lead.md",
+      "verdict": "FIXED 1"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-26",
+      "report": "reports/review/json-formatter-validator-security.md",
+      "verdict": "FAIL 2"
+    },
+    "qa": {
+      "model": "Antigravity (Gemini)",
+      "date": "2026-12-26",
+      "report": "reports/review/json-formatter-validator-qa.md",
+      "verdict": "CLEAN"
+    },
+    "pr_reviewer": {
+      "model": "GitHub Copilot (skipped by owner)",
+      "date": "2026-12-26",
+      "report": "reports/review/batch-05-pr.md",
+      "verdict": "n/a"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-26",
+      "report": "audit/json-formatter-validator/AUDIT.md",
+      "verdict": "PASS"
+    }
+  },
+  "findings": {
+    "total": 4,
+    "fixed": 1,
+    "accepted": 3,
+    "fix_rounds": 3
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "4aed7d98a4946f76c7b04a02dc9ce24fd4f63a39de5f446e7105f6a95d7da9b0",
+  "final_signoff": "PASS",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 2",
+    "3_lead_fix": "OK (FIXED 1)",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "OK FIXED 1 (round 3)",
+    "7_recheck": "CLEAN (round 3)",
+    "8_pr": "n/a (owner skip: Copilot review not available for this account; PR #3 open, CI passed)",
+    "9_final": "PASS (pass 12)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "L3-1 / S2-1",
+      "severity": "Med",
+      "where": "[SEC:compute] 643-680",
+      "change": "Added depth and output-size limits (measureStructure, MAX_NESTING_DEPTH, MAX_OUTPUT_CHARS) and try/catch around stringify",
+      "verified_by": "Code read; no run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "L3-2 / S2-2",
+      "severity": "Low",
+      "where": "build tag table",
+      "change": "Anchor count is 16, not 20; build report not edited at Step 3",
+      "verified_by": "Grep of [SEC:",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "Zone 1 receipt",
+      "change": "Placeholders are filled by later steps",
+      "verified_by": "Read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-4",
+      "severity": "Low",
+      "where": "[SEC:parse-hints] buildSnippet",
+      "change": "Double split only costs time near the 5M cap",
+      "verified_by": "Read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 5,
+      "finding_id": "L3-1 / S2-1",
+      "severity": "Med",
+      "where": "[SEC:compute] 643-680",
+      "change": "Re-verified depth 513 pretty blocked cleanly, validate passes, depth 1000/10000 minify no RangeError",
+      "verified_by": "Playwright Chromium file:// run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "6",
+      "step": 7,
+      "finding_id": "L3-1 / S2-1",
+      "severity": "Med",
+      "where": "[SEC:compute]+650-688",
+      "change": "Recheck: depth and exception guards work; numeric expansion bypasses output budget (4,000,001 input to 21,600,002 output; cap 20,000,000). Reopened.",
+      "verified_by": "Node pure-logic execution and fixed-block read",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "7",
+      "step": 6,
+      "finding_id": "L3-1 / S2-1",
+      "severity": "Med",
+      "where": "[SEC:constants]+205, [SEC:compute]+650-700",
+      "change": "Added NUMBER_EXPAND_CHARS (25); measureStructure adds it for each exponent-form number and returns flatSize; minify checks flatSize against MAX_OUTPUT_CHARS before stringify",
+      "verified_by": "Code read and hand calculation of the 800,000 x 1e20 repro; no Node or browser run",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "8",
+      "step": 7,
+      "finding_id": "L3-1 / S2-1",
+      "severity": "Med",
+      "where": "[SEC:compute]+656,668,684-695",
+      "change": "Exponent repro blocked in both modes; raw unpaired-surrogate string bypasses both budgets (3,400,002 input to 20,400,002 output; cap 20,000,000). Reopened.",
+      "verified_by": "Node pure-logic execution and fixed-block read",
+      "round": 2,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "9",
+      "step": 6,
+      "finding_id": "L3-1 / S2-1",
+      "severity": "Med",
+      "where": "[SEC:compute]+651-675",
+      "change": "measureStructure scans string contents and adds 5 extra characters per surrogate code unit; applies to both size and flatSize, so pretty and minify are both bounded",
+      "verified_by": "Code read and hand calculation of the 3,400,002 surrogate repro; no Node or browser run",
+      "round": 3,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "10",
+      "step": 7,
+      "finding_id": "L3-1 / S2-1",
+      "severity": "Med",
+      "where": "[SEC:compute]+656-674,690-703",
+      "change": "Rechecked raw high-surrogate values and low-surrogate keys: both modes reject oversize output before serialization; exponent, depth, escape and exception regressions pass",
+      "verified_by": "Node pure-logic execution and fixed-block read",
+      "round": 3,
+      "status": "Fixed"
+    }
+  ]
+}

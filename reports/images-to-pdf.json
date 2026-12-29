@@ -1,0 +1,497 @@
+{
+  "slug": "images-to-pdf",
+  "name": "Images-to-PDF Builder & Reorderer",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff Desktop (Claude)",
+      "date": "2026-12-24",
+      "report": "reports/review/images-to-pdf-build.md"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-26",
+      "report": "reports/review/images-to-pdf-lead.md"
+    },
+    "security": {
+      "model": "Antigravity (Gemini)",
+      "date": "2026-12-26",
+      "report": "reports/review/images-to-pdf-security.md"
+    },
+    "qa": {
+      "model": "Codex",
+      "date": "2026-12-26",
+      "report": "reports/review/images-to-pdf-qa.md",
+      "verdict": "CLEAN"
+    },
+    "pr_reviewer": {
+      "model": "GitHub Copilot (skipped by owner)",
+      "date": "2026-12-26",
+      "report": "reports/review/batch-02-pr.md",
+      "verdict": "n/a"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-26",
+      "report": "audit/images-to-pdf/AUDIT.md",
+      "verdict": "PASS"
+    }
+  },
+  "findings": {
+    "total": 9,
+    "fixed": 6,
+    "accepted": 3,
+    "reopened": 0,
+    "fix_rounds": 4
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "6b710766c007cd47e373dba0b042ada2dcb4af63fbaa024e4cab7ef7cfc14516",
+  "final_signoff": "PASS",
+  "batch": "batch-02",
+  "steps": {
+    "1_build": "OK (backfilled from build report; not re-run)",
+    "2_security": "FAIL 4",
+    "3_lead_fix": "OK (FIXED 9; no shell; nothing run)",
+    "4_gate": "OK (batch-02-gate.txt; 49 tests; exit 0)",
+    "5_qa": "FAIL 3 (resolved at Step 6 QA round 4)",
+    "6_fix": "CLEAN (QA recheck round 4; Q5-1 through Q5-3 closed; implementation round 4)",
+    "7_recheck": "CLEAN (security round 2 CLEAN; router runtime evidence and source/dist sync verified at Step 6 round 4)",
+    "8_pr": "n/a (owner skip: Copilot review not available for this account; PR #2 open, CI passed)",
+    "9_final": "PASS (Pass #16)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1 / L3-1",
+      "severity": "Med",
+      "where": "[SEC:strip-jpeg] L839, [SEC:verify-stripped] L760",
+      "change": "JFIF APP0 kept only when exactly 16 bytes with no thumbnail; otherwise rebuilt as the 18-byte header; verifier requires len === 16",
+      "verified_by": "Code read and hand-traced (no shell; not run)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:canvas-target] L1015",
+      "change": "Math.round changed to Math.floor so w*h never passes 16.7 MP",
+      "verified_by": "Arithmetic: 5000x5000 now 4086x4086 = 16,695,396 (not run)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:embed-choice] L2029",
+      "change": "Build-time re-read now checks 50 MB, preflightImage, 100 MP and format match before decode",
+      "verified_by": "Code read (not run)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "S2-4",
+      "severity": "Low",
+      "where": "[SEC:preflight-image] L583",
+      "change": "JPEG preflight rejects marker 0x00 and SOF len < 8",
+      "verified_by": "Code read (not run)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "5",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:read-error-text] L1130",
+      "change": "None: some strings inline, wording only",
+      "verified_by": "Code read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "6",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:embed-choice] L2029",
+      "change": "Add-time dims kept as labels (own file); caps repeated at build time via S2-3",
+      "verified_by": "Code read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "7",
+      "step": 3,
+      "finding_id": "L3-4",
+      "severity": "Low",
+      "where": "Zone 2 L176",
+      "change": "None: white thumbnail backing is intended in both themes",
+      "verified_by": "Static read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "8",
+      "step": 3,
+      "finding_id": "L3-5",
+      "severity": "Low",
+      "where": "Zone 2 footer L378",
+      "change": "None: footer has no ledger link; target and wording not given in the brief; raise at Step 9",
+      "verified_by": "Static read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "9",
+      "step": 3,
+      "finding_id": "L3-6",
+      "severity": "Low",
+      "where": "[SEC:strip-jpeg] L865",
+      "change": "None: structural segments are decoder-required, not a named metadata channel",
+      "verified_by": "Code read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "10",
+      "step": 5,
+      "finding_id": "S2-1 / L3-1",
+      "severity": "Med",
+      "where": "[SEC:strip-jpeg] L839, [SEC:verify-stripped] L760",
+      "change": "Confirmed canonical JFIF header removes trailing bytes and thumbnail; no source change",
+      "verified_by": "Codex: Node VM exact-header, trailing PRIVATE payload and 2x1 thumbnail probes; built helper also checked",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "11",
+      "step": 5,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:canvas-target] L1015",
+      "change": "Confirmed floor rounding keeps target within side and area caps; no source change",
+      "verified_by": "Codex: 4406 Node VM cases; 5000x5000 becomes 4086x4086 = 16695396 pixels; browser redraw UNVERIFIED",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "12",
+      "step": 5,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:embed-choice] L2033",
+      "change": "Confirmed re-read bytes reject >50 MiB, invalid header, >100 MP and format change before decode; no source change",
+      "verified_by": "Codex: mocked arrayBuffer re-read tests; actual browser file swap UNVERIFIED",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "13",
+      "step": 5,
+      "finding_id": "S2-4",
+      "severity": "Med",
+      "where": "[SEC:preflight-image] L588",
+      "change": "Q5-2: reopen incomplete fix; require offset + len <= n before reading or returning SOF dimensions",
+      "verified_by": "Codex: 12-byte JPEG declaring a 65535-byte SOF returns 1x1 in source and dist; marker-00 and short-SOF rejection pass",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "14",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:read-error-text] L1130",
+      "change": "Accepted: inline strings and generic decode fallback are wording-only; no functional error demonstrated",
+      "verified_by": "Codex: static read of friendlyReadError and addFiles; no browser claim",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "15",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:embed-choice] L2051, [SEC:build-pdf] L2187",
+      "change": "Q5-3: reopen acceptance; dimensions drive embedding, layout and reservations, not only labels; reject or safely refresh changed dimensions",
+      "verified_by": "Codex: mocked same-format 1x1 to 200x100 re-read embeds 1x1 and plans 0.75x0.75 pt; traced buildPdf consumers",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "16",
+      "step": 5,
+      "finding_id": "L3-4",
+      "severity": "Low",
+      "where": "Zone 2 L176; [SEC:thumbnail] L1467",
+      "change": "Accepted: white backing matches thumbnails explicitly flattened on white in both themes",
+      "verified_by": "Codex: static CSS and makeThumbnail fillRect read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "17",
+      "step": 5,
+      "finding_id": "L3-5",
+      "severity": "Low",
+      "where": "Zone 2 footer L378",
+      "change": "Q5-1: reopen acceptance; missing target wording does not waive required footer ledger link; add this page's ledger link",
+      "verified_by": "Codex: footer contains zero anchors and two closed panels; brief and audit path supply the requirement and destination",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "18",
+      "step": 5,
+      "finding_id": "L3-6",
+      "severity": "Low",
+      "where": "[SEC:strip-jpeg] L865",
+      "change": "Accepted: named EXIF/GPS/XMP/IPTC/comment marker removal does not promise removal of arbitrary data hidden inside structural segments",
+      "verified_by": "Codex: static strip/verify marker branches and visible metadata promise; no arbitrary-hidden-data guarantee claimed",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "19",
+      "step": 7,
+      "finding_id": "S2-1 / L3-1",
+      "severity": "Med",
+      "where": "[SEC:strip-jpeg] L838-850, [SEC:verify-stripped] L756-757",
+      "change": "Rechecked Step 3 fix; no source change",
+      "verified_by": "Antigravity (Gemini): source read + Node VM probe (len=22 tx=0 ty=0 + SECRET rejected raw, rebuilt to 18-byte canonical JFIF, passes verify)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "20",
+      "step": 7,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:canvas-target] L1013-1016",
+      "change": "Rechecked Step 3 fix; no source change",
+      "verified_by": "Antigravity (Gemini): source read + Node VM probe (5000x5000 -> 4086x4086 = 16,695,396; 5500x4000 -> 4791x3485 = 16,696,635 <= 16.7 MP)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "21",
+      "step": 7,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:embed-choice] L2029-2039",
+      "change": "Rechecked Step 3 fix: post-read 50 MB / preflight / 100 MP / format checks added, but item.file.size > MAX_FILE_BYTES still missing before arrayBuffer()",
+      "verified_by": "Antigravity (Gemini): source read of embedForPdf L2029-2039",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "22",
+      "step": 7,
+      "finding_id": "S2-4",
+      "severity": "Med",
+      "where": "[SEC:preflight-image] L585-591",
+      "change": "Rechecked Step 3 fix: marker === 0x00 and SOF len < 8 fixed, but offset + len > n still omitted at L588 (matches Q5-2)",
+      "verified_by": "Antigravity (Gemini): source read + Node VM probe (12-byte JPEG with SOF len=65535 still returns { width: 1, height: 1 })",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "23",
+      "step": 6,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:embed-choice] L2031",
+      "change": "Added item.file.size > MAX_FILE_BYTES check (MSG.tooLarge) before arrayBuffer()",
+      "verified_by": "Code read and hand-traced (not run)",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "24",
+      "step": 6,
+      "finding_id": "S2-4 / Q5-2",
+      "severity": "Med",
+      "where": "[SEC:preflight-image] L589",
+      "change": "JPEG preflight returns null when offset + len > n before any SOF read",
+      "verified_by": "Hand-traced the 12-byte len 65535 case: null (not run)",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "25",
+      "step": 6,
+      "finding_id": "L3-3 / Q5-3",
+      "severity": "Low",
+      "where": "[SEC:embed-choice] L2052",
+      "change": "Passthrough JPEG record now uses re-read header dims.width/height, not add-time item size",
+      "verified_by": "Code read (not run)",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "26",
+      "step": 6,
+      "finding_id": "L3-5 / Q5-1",
+      "severity": "Low",
+      "where": "Zone 2 footer L379",
+      "change": "Added \"View Audit Ledger\" link to this page's audit/images-to-pdf/AUDIT.md, matching resize-image and template",
+      "verified_by": "Static read (not run)",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "27",
+      "step": 7,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:embed-choice] L2031-2052",
+      "change": "Rechecked Step 6 fix; no source change",
+      "verified_by": "Antigravity (Gemini): source read + Node VM probe (mocked 60 MB file throws MSG.tooLarge with arrayBufferCalled=false; post-read 50 MB/preflight/100 MP/format checks intact; passthrough uses re-read dims)",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "28",
+      "step": 7,
+      "finding_id": "S2-4 / Q5-2",
+      "severity": "Med",
+      "where": "[SEC:preflight-image] L586-591",
+      "change": "Rechecked Step 6 fix; no source change",
+      "verified_by": "Antigravity (Gemini): source read + Node VM probe (12-byte JPEG with SOF len=65535, marker 0x00, and SOF len=7 return null; valid 3x2 SOF returns 3x2)",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "29",
+      "step": 6,
+      "finding_id": "L3-5 / Q5-1",
+      "severity": "Low",
+      "where": "Zone 2 footer L379",
+      "change": "QA recheck round 1: confirmed required audit ledger link; no source change",
+      "verified_by": "Codex: local HTML parser checks exact page-specific href, link text, noopener/noreferrer and two closed panels; link not fetched",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "30",
+      "step": 6,
+      "finding_id": "S2-4 / Q5-2",
+      "severity": "Med",
+      "where": "[SEC:preflight-image] L589",
+      "change": "QA recheck round 1: confirmed full-segment bound precedes SOF reads; no source change",
+      "verified_by": "Codex: six Node VM cases; oversized/truncated segment, marker 00 and short SOF reject; valid and exact-boundary SOF accept",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "31",
+      "step": 6,
+      "finding_id": "L3-3 / Q5-3",
+      "severity": "Low",
+      "where": "[SEC:embed-choice] L2053; [SEC:build-pdf] L2163, L2189",
+      "change": "QA recheck round 1: reopen partial fix; JPEG embed dimensions update but page plan and reservations still consume add-time dimensions/flags",
+      "verified_by": "Codex: extracted embedForPdf/buildPdf/pagePlan with mocked file/UI/writer; re-read 200x100 embeds correctly but page and placement stay 0.75x0.75 pt from old 1x1, expected 150x75 pt",
+      "round": 2,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "32",
+      "step": 6,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:embed-choice] L2031",
+      "change": "QA recheck round 1: confirmed pre-read size guard in the same changed block; no source change",
+      "verified_by": "Codex: mocked 60 MiB file rejects with MSG.tooLarge before arrayBuffer; read-call counter remains 0",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "33",
+      "step": 6,
+      "finding_id": "L3-3 / Q5-3",
+      "severity": "Low",
+      "where": "[SEC:embed-choice] L2038-2048; MSG fileChanged",
+      "change": "Build-time re-read now rejects a file whose header size (or JPEG swapped size for EXIF rotation) or path flags (upright, WebP alpha, direct PNG) differ from the card, with MSG.fileChanged, before any decode or embed; page plan and budgets in [SEC:build-pdf] therefore always match the embedded image",
+      "verified_by": "Code read and hand-traced: 1x1 card re-read as 200x100 throws; same-size file unchanged; rotated JPEG with swapped header size still accepted (not run)",
+      "round": 3,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "34",
+      "step": 6,
+      "finding_id": "L3-3 / Q5-3",
+      "severity": "Low",
+      "where": "[SEC:embed-choice] L2045-L2051; MSG fileChanged",
+      "change": "QA recheck round 2: reopen incomplete guard; swapped dimensions are accepted for every JPEG, including upright files; normalize dimensions using actual EXIF orientation before matching the card",
+      "verified_by": "Codex: four Node VM cases; original mismatch rejects, unchanged upright and EXIF-6 controls accept, but upright 200x100 to 100x200 still downloads with stale 150x75 pt page/placement; file/UI/writer/redraw mocked",
+      "round": 3,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "35",
+      "step": 6,
+      "finding_id": "L3-3 / Q5-3",
+      "severity": "Low",
+      "where": "[SEC:embed-choice] L2045-L2051",
+      "change": "Size check now reads the EXIF orientation once; only orientations 5-8 compare the swapped header size to the card, orientations 1-4 and non-JPEG need an exact match; the same value feeds the upright flag. JSDoc EDGE updated",
+      "verified_by": "Code read and hand-traced (not run): upright 200x100 file vs 100x200 card throws MSG.fileChanged; EXIF-6 header 200x100 vs card 100x200 accepted; unchanged upright accepted",
+      "round": 4,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "36",
+      "step": 6,
+      "finding_id": "L3-3 / Q5-3",
+      "severity": "Low",
+      "where": "[SEC:embed-choice] L2045-L2052",
+      "change": "QA recheck round 3: confirmed size equality uses the actual EXIF turn and rejects changed dimensions before decode/embed; no source change",
+      "verified_by": "Codex: 19 Node VM cases pass: 8 EXIF orientation controls, 8 transposed-file rejections, original 1x1 mismatch and 2 upright-flag changes; file/UI/writer/redraw mocked",
+      "round": 4,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "37",
+      "step": 6,
+      "finding_id": "L3-5 / Q5-1",
+      "severity": "Low",
+      "where": "Zone 2 footer L379",
+      "change": "QA recheck round 4: reconfirmed required page-specific ledger link; Design B runtime verification gaps now closed from supplied router evidence; no source change",
+      "verified_by": "Codex: local footer href/text/rel/two-closed-panel checks; prior static shell/contrast plus router theme/skip/overflow/file-copy evidence reviewed",
+      "round": 4,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "38",
+      "step": 6,
+      "finding_id": "S2-4 / Q5-2",
+      "severity": "Med",
+      "where": "[SEC:preflight-image] L589",
+      "change": "QA recheck round 4: reconfirmed segment bounds reject malformed JPEG headers; no source change",
+      "verified_by": "Codex: six Node VM cases pass for oversized/truncated segment, marker 00, short SOF, valid SOF and exact input boundary; current source/dist equality verified",
+      "round": 4,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "39",
+      "step": 6,
+      "finding_id": "L3-3 / Q5-3",
+      "severity": "Low",
+      "where": "[SEC:embed-choice] L2045-L2052; [SEC:build-pdf] layout consumer",
+      "change": "QA recheck round 4: reconfirmed orientation-aware size and flag rejection; browser input/output verification gaps closed from supplied router evidence; no source change",
+      "verified_by": "Codex: 19 focused VM cases pass with mocks; router records safe hostile-name handling, valid image acceptance and images-to-pdf.pdf download of 5147 bytes / 2 pages; zero request/error/storage counters",
+      "round": 4,
+      "status": "Fixed"
+    }
+  ]
+}

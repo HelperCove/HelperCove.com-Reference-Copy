@@ -1,0 +1,154 @@
+{
+  "slug": "video-compressor",
+  "name": "Video Compressor",
+  "version": "v2.0.0",
+  "csp_profile": "P2",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-28",
+      "report": "reports/review/video-compressor-build.md"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-28",
+      "report": "reports/review/video-compressor-lead.md"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-28",
+      "report": "reports/review/video-compressor-security.md"
+    },
+    "qa": {
+      "model": "Codex (QA fallback; Antigravity quota)",
+      "date": "2026-12-28",
+      "report": "reports/review/video-compressor-qa.md"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-28",
+      "report": "audit/video-compressor/AUDIT.md",
+      "verdict": "PASS"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2026-12-28",
+      "report": "reports/review/batch-26-pr.md",
+      "verdict": "n/a"
+    }
+  },
+  "findings": {
+    "total": 4,
+    "fixed": 3,
+    "accepted": 1,
+    "fix_rounds": 1
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "PASS",
+  "sha256_dist": "0c8ed4ae816780fbffedf26e72da9e96f19d996e71553bb6810f0d47d22ca3da",
+  "final_signoff": "PASS",
+  "batch": "batch-26",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 1",
+    "3_lead_fix": "OK (FIXED 4)",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "n/a",
+    "7_recheck": "CLEAN (security round 1)",
+    "8_pr": "n/a (no PR review; PR #22 open, CI passed)",
+    "9_final": "PASS (pass 9)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:export]+1589-1592",
+      "change": "Added isAborted() after muxToBlob resolves, before progress report and result return; export-run catch shows canceled status, no publish or download",
+      "verified_by": "Static trace of control flow; no runtime run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "L3-1",
+      "severity": "Med",
+      "where": "[SEC:file-load]+2018",
+      "change": "addFile returns early with MSG.keepOpen while state.exporting, and again after loadSource resolves if an export started",
+      "verified_by": "Static trace; no runtime run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:file-load]+2018",
+      "change": "addFile revokes and clears the old result URL and name when a new file loads",
+      "verified_by": "Static trace; no runtime run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:events-wire]+2205",
+      "change": "No change: a page-level drop handler would add new behaviour; beforeunload already asks when a file is loaded",
+      "verified_by": "Accepted",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:export]+1590",
+      "change": "Confirmed abort check after finalization; canceled export publishes no result",
+      "verified_by": "Chromium held finalize, Cancel, release; download count unchanged",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "6",
+      "step": 5,
+      "finding_id": "L3-1",
+      "severity": "Med",
+      "where": "[SEC:file-load]+2019",
+      "change": "Confirmed replacement file ignored during export",
+      "verified_by": "Chromium addFile while finalize pending; original source retained",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:file-load]+2026",
+      "change": "Confirmed old result URL revoked on successful file load",
+      "verified_by": "Chromium revokeObjectURL spy called once; result name cleared",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:events-wire]+2212",
+      "change": "Accepted unchanged outside-zone drop behavior; explicit drop zone and beforeunload warning are adequate for this scope",
+      "verified_by": "QA agrees with stated scope rationale; static event behavior reviewed",
+      "round": 1,
+      "status": "Accepted"
+    }
+  ]
+}

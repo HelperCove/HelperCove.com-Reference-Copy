@@ -1,0 +1,785 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Auto Loan Calculator
+Tool Slug:        auto-loan-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Standard fixed-rate amortization M = P*r*(1+r)^n/((1+r)^n-1); CFPB auto loans resources (consumerfinance.gov/auto-loans/); HUD PD&R amortization factor i/[1-(1+i)^-n]
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Claude Sonnet (Step 1 BUILDER / SELF_SMOKE)  2026-12-26  reports/review/auto-loan-calculator-build.md
+  Lead:      <model>  <date>  <verdict>  findings n / fixed n / accepted n
+  Security:  <model>  <date>  <verdict>  rounds n
+  QA:        <model>  <date>  <verdict>  Big5 PASS  Fallback n/a
+  Fix rounds: n    Final sign-off: <model> <date>
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Auto Loan Calculator - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .panel h2{font-size:1.25rem}
+    .field-error{margin:.25rem 0 0;color:var(--err);font-weight:700;font-size:.92rem;min-height:0}
+    .field-error:empty{display:none}
+    input[aria-invalid=true]{border-color:var(--err);border-width:3px}
+    .check-row{display:flex;align-items:center;gap:.6rem}
+    .check-row input{width:24px;height:24px;flex:none}
+    .check-row label{margin:0}
+    .hint{margin:.25rem 0 0;color:var(--muted);font-size:.92rem}
+    .big{font:900 clamp(2rem,9vw,2.8rem)/1.1 var(--display);margin:.2rem 0}
+    .result-list{list-style:none;margin:1rem 0 0;padding:0}
+    .result-list li{display:flex;justify-content:space-between;gap:12px;padding:.5rem 0;border-bottom:1px solid var(--line)}
+    .result-list .v{font-weight:700;text-align:right;min-width:0}
+    .result-list .key{font-size:1.1rem}
+    .callout{border:var(--bw) solid var(--line);border-radius:var(--r);padding:.7rem .9rem;margin:1rem 0 0}
+    .table-wrap{overflow-x:auto;padding:0 .9rem .5rem}
+    .table-wrap table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:420px}
+    .table-wrap td,.table-wrap th{padding:.4rem .5rem .4rem 0;white-space:nowrap}
+    .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+    @media(max-width:420px){.fields{grid-template-columns:minmax(0,1fr)}}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-money">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#money" data-category>Money</a></p>
+      <h1>Auto Loan Calculator</h1>
+      <p>Estimate your monthly car payment, amount financed and total interest. Private, offline, no account.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage two" aria-label="Tool workspace">
+        <div class="controls panel">
+          <h2>Deal details</h2>
+          <div class="fields">
+            <div class="full"><label for="price">Vehicle price ($)</label><input id="price" type="text" inputmode="decimal" autocomplete="off" maxlength="20" placeholder="e.g. 30,000" aria-describedby="err-price"><p class="field-error" id="err-price"></p></div>
+            <div><label for="down">Down payment ($)</label><input id="down" type="text" inputmode="decimal" autocomplete="off" maxlength="20" value="0" aria-describedby="err-down"><p class="field-error" id="err-down"></p></div>
+            <div><label for="tradeIn">Trade-in value ($)</label><input id="tradeIn" type="text" inputmode="decimal" autocomplete="off" maxlength="20" value="0" aria-describedby="err-tradeIn"><p class="field-error" id="err-tradeIn"></p></div>
+            <div><label for="tradePayoff">Trade-in payoff ($)</label><input id="tradePayoff" type="text" inputmode="decimal" autocomplete="off" maxlength="20" value="0" aria-describedby="hint-tradePayoff err-tradePayoff"><p class="hint" id="hint-tradePayoff">Amount still owed on the trade-in.</p><p class="field-error" id="err-tradePayoff"></p></div>
+            <div><label for="taxRate">Sales tax rate (%)</label><input id="taxRate" type="text" inputmode="decimal" autocomplete="off" maxlength="10" value="0" aria-describedby="err-taxRate"><p class="field-error" id="err-taxRate"></p></div>
+            <div><label for="fees">Dealer / registration fees ($)</label><input id="fees" type="text" inputmode="decimal" autocomplete="off" maxlength="20" value="0" aria-describedby="err-fees"><p class="field-error" id="err-fees"></p></div>
+            <div class="full">
+              <div class="check-row"><input type="checkbox" id="taxAfterTrade" checked aria-describedby="hint-tax"><label for="taxAfterTrade">Apply sales tax after trade-in</label></div>
+              <p class="hint" id="hint-tax">Rules vary by state. When on, tax is charged on price minus trade-in value (never below zero).</p>
+            </div>
+            <div>
+              <label for="termMonths">Loan term (months)</label><input id="termMonths" type="text" inputmode="numeric" autocomplete="off" maxlength="4" value="60" aria-describedby="err-termMonths">
+              <div class="chips" role="group" aria-label="Term presets">
+                <button type="button" data-term="36" aria-pressed="false">36</button>
+                <button type="button" data-term="48" aria-pressed="false">48</button>
+                <button type="button" data-term="60" aria-pressed="true">60</button>
+                <button type="button" data-term="72" aria-pressed="false">72</button>
+              </div>
+              <p class="field-error" id="err-termMonths"></p>
+            </div>
+            <div><label for="apr">APR (%)</label><input id="apr" type="text" inputmode="decimal" autocomplete="off" maxlength="10" placeholder="e.g. 6.9" aria-describedby="err-apr"><p class="field-error" id="err-apr"></p></div>
+            <div class="full"><label for="extra">Extra monthly payment ($)</label><input id="extra" type="text" inputmode="decimal" autocomplete="off" maxlength="20" value="0" aria-describedby="hint-extra err-extra"><p class="hint" id="hint-extra">Optional. Goes to principal each month and shortens the loan.</p><p class="field-error" id="err-extra"></p></div>
+          </div>
+        </div>
+        <div class="controls panel">
+          <h2>Your estimate</h2>
+          <div class="btn-row">
+            <button id="copy-btn" type="button" class="btn-main">Copy results</button>
+            <button id="reset-btn" type="button">Reset</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+          <div id="copy-fallback" hidden>
+            <label for="copy-text">Copy is blocked in this browser. Select the text, then copy it.</label>
+            <textarea id="copy-text" rows="6" readonly></textarea>
+          </div>
+          <p class="lab" id="head-label">Monthly payment</p>
+          <p class="big" id="res-main" aria-live="polite">&mdash;</p>
+          <p class="note" id="res-sub">Enter the vehicle price and APR to see your estimate.</p>
+          <ul class="result-list">
+            <li><span>Sales tax</span><span class="v" id="res-tax">&mdash;</span></li>
+            <li><span>Amount financed</span><span class="v" id="res-financed">&mdash;</span></li>
+            <li class="key"><span>Monthly payment</span><span class="v" id="res-payment">&mdash;</span></li>
+            <li><span>Total interest</span><span class="v" id="res-interest">&mdash;</span></li>
+            <li><span>Total of payments</span><span class="v" id="res-total">&mdash;</span></li>
+            <li><span>Payoff time</span><span class="v" id="res-payoff">&mdash;</span></li>
+            <li><span>Payoff date</span><span class="v" id="res-date">&mdash;</span></li>
+            <li><span>First month interest / principal</span><span class="v" id="res-first">&mdash;</span></li>
+          </ul>
+          <p class="callout" id="save-box" hidden></p>
+          <p class="callout warn" id="warn-box" hidden></p>
+          <p class="callout" id="noloan-box" hidden></p>
+          <details style="margin-top:1rem"><summary>Amortization schedule (by year)</summary>
+            <div class="table-wrap"><table>
+              <thead><tr><th scope="col">Year</th><th scope="col">Payments</th><th scope="col">Interest</th><th scope="col">Principal</th><th scope="col">Ending balance</th></tr></thead>
+              <tbody id="schedule-body"><tr><td colspan="5">Enter the vehicle price and APR to build the schedule.</td></tr></tbody>
+            </table></div>
+          </details>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="auto-loan-calculator.html" download="helpercove-auto-loan-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/auto-loan-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <section class="prose" aria-label="About this calculator">
+        <h2>How this auto loan calculator works</h2>
+        <p>Sales tax is charged on the vehicle price minus the trade-in value when &ldquo;Apply sales tax after trade-in&rdquo; is on, or on the full price when it is off. The amount financed is the price plus sales tax and fees, minus the down payment and trade-in value, plus any trade-in payoff you still owe.</p>
+        <p>The monthly payment uses the standard fixed-rate amortization formula M = P &times; r &times; (1 + r)<sup>n</sup> / ((1 + r)<sup>n</sup> &minus; 1), where P is the amount financed, r is the APR divided by 12 and n is the term in months. At 0% APR the payment is the amount financed divided by the months. Each month, interest is the balance times the monthly rate and the rest goes to principal. An extra monthly payment goes to principal too, so the loan ends sooner.</p>
+        <p class="note">Sources: standard amortization formula; CFPB auto loans consumer resources (consumerfinance.gov/auto-loans/); HUD PD&amp;R amortization factor i / [1 &minus; (1 + i)<sup>&minus;n</sup>].</p>
+        <h2>Assumptions and limits</h2>
+        <ul>
+          <li>Fixed APR for the whole loan. Rebates, deferred interest and variable rates are not modeled.</li>
+          <li>Sales tax rules differ by state and county. The checkbox only switches between tax on the full price and tax after trade-in.</li>
+          <li>Insurance, fuel, maintenance and registration renewals are not included.</li>
+          <li>The payoff date counts from the current month on your device clock.</li>
+          <li>Results are rounded to cents for display; full precision is kept in the math.</li>
+        </ul>
+        <h2>Estimate only</h2>
+        <p>This calculator gives an educational estimate from the numbers you enter. It is not financial, tax or legal advice and it is not a loan offer. Your lender&rsquo;s APR, fees, taxes and rebates may differ.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/auto-loan-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [LIMIT] every cap below is checked in validateInputs; units in comments.
+    const TERM_MIN = 12;          // months
+    const TERM_MAX = 120;         // months
+    const TERM_WARN = 84;         // months, warn above
+    const TAX_MAX = 20;           // percent
+    const TAX_WARN = 15;          // percent, warn above
+    const APR_MAX = 35;           // percent
+    const APR_WARN = 30;          // percent, warn above
+    const MONEY_MAX = 1e9;        // dollars per money field
+    const EPS = 1e-7;             // dollars, balance-cleared tolerance
+    const MONTHS_PER_YEAR = 12;
+    const DASH = "\u2014";
+    const COPY_TITLE = "Auto loan estimate"; // fixed first line of copied text
+    const MONEY_FMT = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const PCT_FMT = new Intl.NumberFormat("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 3 });
+    const DATE_FMT = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" });
+    // [ASSUME] field table drives parse + messages; ids match the DOM ids.
+    const FIELDS = [
+      { id: "price", name: "Vehicle price", kind: "money", required: true },
+      { id: "down", name: "Down payment", kind: "money" },
+      { id: "tradeIn", name: "Trade-in value", kind: "money" },
+      { id: "tradePayoff", name: "Trade-in payoff", kind: "money" },
+      { id: "taxRate", name: "Sales tax rate", kind: "pct", max: TAX_MAX },
+      { id: "fees", name: "Dealer and registration fees", kind: "money" },
+      { id: "termMonths", name: "Loan term", kind: "term", required: true },
+      { id: "apr", name: "APR", kind: "pct", max: APR_MAX, required: true },
+      { id: "extra", name: "Extra monthly payment", kind: "money" }
+    ];
+
+    // [SEC:messages]
+    const MSG = {
+      needValue: (n) => "Enter the " + n.toLowerCase() + ".",
+      notNumber: (n) => n + " must be a number.",
+      negative: (n) => n + " cannot be negative.",
+      priceZero: "Vehicle price must be greater than 0.",
+      tooBig: (n) => n + " is too large (max " + MONEY_FMT.format(MONEY_MAX).replace(/\.00$/, "") + ").",
+      pctMax: (n, m) => n + " must be between 0% and " + m + "%.",
+      termWhole: "Loan term must be a whole number of months.",
+      termRange: "Loan term must be between " + TERM_MIN + " and " + TERM_MAX + " months.",
+      warnApr: "The APR is above " + APR_WARN + "%. Check that the rate is correct.",
+      warnTax: "The sales tax rate is above " + TAX_WARN + "%. Check the rate for your state.",
+      warnTerm: "Loan terms longer than " + TERM_WARN + " months cost more in interest.",
+      subEmpty: "Enter the vehicle price and APR to see your estimate.",
+      subInvalid: "Fix the highlighted fields to see your estimate.",
+      subNoLoan: "No loan needed. The down payment and trade-in cover the price, tax and fees.",
+      noLoanBox: (c) => "No loan needed: the down payment and trade-in cover everything by " + c + ".",
+      scheduleEmpty: "Enter the vehicle price and APR to build the schedule.",
+      scheduleInvalid: "Fix the highlighted fields to build the schedule.",
+      scheduleNone: "No loan needed, so there is no schedule.",
+      saveBox: (e, p, s, i) => "With " + e + " extra each month: payoff in " + p + ", " + s + " months sooner, and " + i + " less interest.",
+      copyNeedValid: "Enter valid inputs first, then copy.",
+      copied: "Results copied.",
+      copyBlocked: "Copy is blocked here. The text is selected below.",
+      cleared: "Cleared.",
+      disclaimer: "Estimate only. Verify with your lender."
+    };
+
+    // [SEC:parse-field]
+    /**
+     * Parse one text field into a finite number.
+     * @param {string} raw - field text; commas allowed; max 20 chars by the input.
+     * @returns {{ok:boolean,value?:number,empty?:boolean}} ok:false when not a plain decimal; empty:true when blank.
+     * EDGE: blank, "1,000.50", ".5", "5.", "-3", "1e5" (rejected), "Infinity" (rejected), unicode.
+     * WHY: strict regex then Number() so no locale guess and no NaN/Infinity ever leaves this function.
+     */
+    function parseField(raw) {
+      if (typeof raw !== "string") return { ok: false };
+      const s = raw.trim().replace(/,/g, "");
+      if (s === "") return { ok: false, empty: true };
+      if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return { ok: false }; // [SECURITY] user text -> number, no eval
+      const n = Number(s);
+      return Number.isFinite(n) ? { ok: true, value: n } : { ok: false };
+    }
+
+    // [SEC:validate]
+    /**
+     * Validate every input and return clean numbers or per-field messages.
+     * @param {Object} raw - map of field id to text, plus taxAfterTrade boolean.
+     * @returns {{ok:boolean,errors:Object,warnings:string[],values:Object|null}} never throws.
+     * EDGE: blank optional money = 0; blank price/apr/term = error; term must be whole 12-120.
+     * WHY: limits come from the named constants; APR/term/tax warnings do not block the result.
+     */
+    function validateInputs(raw) {
+      const errors = {}, values = { taxAfterTrade: raw.taxAfterTrade !== false };
+      FIELDS.forEach(function (f) {
+        const p = parseField(String(raw[f.id] == null ? "" : raw[f.id]));
+        if (p.empty) {
+          if (f.required) errors[f.id] = MSG.needValue(f.name);
+          else values[f.id] = 0;
+          return;
+        }
+        if (!p.ok) { errors[f.id] = MSG.notNumber(f.name); return; }
+        const v = p.value;
+        if (f.kind === "term") {
+          if (!Number.isInteger(v)) errors[f.id] = MSG.termWhole;
+          else if (v < TERM_MIN || v > TERM_MAX) errors[f.id] = MSG.termRange;
+          else values[f.id] = v;
+        } else if (v < 0) errors[f.id] = MSG.negative(f.name);
+        else if (f.kind === "pct" && v > f.max) errors[f.id] = MSG.pctMax(f.name, f.max);
+        else if (f.kind === "money" && v > MONEY_MAX) errors[f.id] = MSG.tooBig(f.name);
+        else if (f.id === "price" && v === 0) errors[f.id] = MSG.priceZero;
+        else values[f.id] = v;
+      });
+      if (Object.keys(errors).length) return { ok: false, errors: errors, warnings: [], values: null };
+      const warnings = [];
+      if (values.apr > APR_WARN) warnings.push(MSG.warnApr);
+      if (values.taxRate > TAX_WARN) warnings.push(MSG.warnTax);
+      if (values.termMonths > TERM_WARN) warnings.push(MSG.warnTerm);
+      return { ok: true, errors: errors, warnings: warnings, values: values };
+    }
+
+    // [SEC:compute]
+    /**
+     * Fixed-rate monthly payment.
+     * @param {number} P - amount financed, > 0.
+     * @param {number} r - monthly rate as a fraction (APR/100/12), >= 0.
+     * @param {number} n - months, 12-120.
+     * @returns {number} payment; P/n when r is 0.
+     * EDGE: r=0 avoids division by zero; n<=0 returns 0.
+     * WHY: M = P*r*(1+r)^n/((1+r)^n-1), standard amortization (CFPB / HUD PD&R).
+     */
+    function monthlyPayment(P, r, n) {
+      if (n <= 0) return 0;
+      if (r === 0) return P / n;
+      const pm1 = Math.expm1(n * Math.log1p(r)); // (1+r)^n - 1 without cancellation at tiny r
+      return P * r * (1 + pm1) / pm1;
+    }
+
+    /**
+     * Month-by-month amortization with an optional extra payment.
+     * @param {number} P - amount financed, > 0.
+     * @param {number} r - monthly rate fraction.
+     * @param {number} base - scheduled payment.
+     * @param {number} extra - extra principal per month, >= 0.
+     * @param {number} n - maximum months (loop cap = term, so at most TERM_MAX rows).
+     * @returns {{months:number,totalInterest:number,rows:Object[]}} rows hold payment, interest, principal, balance.
+     * EDGE: last payment is trimmed to the balance; stops early if payment never covers interest.
+     * WHY: loop is bounded by n (<=120), so it cannot hang.
+     */
+    function amortize(P, r, base, extra, n) {
+      let balance = P, totalInterest = 0, months = 0;
+      const rows = [];
+      if (P <= 0 || n <= 0) return { months: 0, totalInterest: 0, rows: rows };
+      for (let m = 1; m <= n; m++) {
+        const interest = balance * r;
+        let payment = base + extra, principal = payment - interest;
+        if (principal <= 0) break;
+        if (principal >= balance - EPS || m === n) { principal = balance; payment = principal + interest; balance = 0; }
+        else balance -= principal;
+        totalInterest += interest;
+        months = m;
+        rows.push({ month: m, payment: payment, interest: interest, principal: principal, balance: balance });
+        if (balance <= 0) break;
+      }
+      return { months: months, totalInterest: totalInterest, rows: rows };
+    }
+
+    /**
+     * Group monthly rows into loan years.
+     * @param {Object[]} rows - output rows of amortize.
+     * @returns {Object[]} one {year,payments,interest,principal,endingBalance} per 12 months.
+     * EDGE: empty rows give an empty list.
+     * WHY: the yearly table keeps the page short.
+     */
+    function yearlySummary(rows) {
+      const years = [];
+      let cur = null;
+      rows.forEach(function (row) {
+        const y = Math.floor((row.month - 1) / MONTHS_PER_YEAR) + 1;
+        if (!cur || cur.year !== y) { cur = { year: y, payments: 0, interest: 0, principal: 0, endingBalance: 0 }; years.push(cur); }
+        cur.payments += row.payment; cur.interest += row.interest; cur.principal += row.principal; cur.endingBalance = row.balance;
+      });
+      return years;
+    }
+
+    /**
+     * Compute the whole estimate from validated values.
+     * @param {Object} v - values from validateInputs (all finite, in range).
+     * @returns {Object} salesTax, amountFinanced, monthlyPayment, totals, payoff, savings, yearly rows, noLoan flag.
+     * EDGE: financed <= 0 gives noLoan with the credit amount; tax after trade never below zero.
+     * WHY: amount financed = price + tax + fees - down - trade-in + payoff.
+     */
+    function calculate(v) {
+      const taxable = v.taxAfterTrade ? Math.max(v.price - v.tradeIn, 0) : v.price;
+      const salesTax = taxable * v.taxRate / 100;
+      const financed = v.price + salesTax + v.fees - v.down - v.tradeIn + v.tradePayoff;
+      if (financed <= EPS) {
+        return { noLoan: true, salesTax: salesTax, amountFinanced: 0, credit: -financed, monthlyPayment: 0, totalInterest: 0, totalPayments: 0, payoffMonths: 0, monthsSaved: 0, interestSaved: 0, first: { interest: 0, principal: 0 }, yearly: [], extra: v.extra };
+      }
+      const r = v.apr / 100 / MONTHS_PER_YEAR;
+      const M = monthlyPayment(financed, r, v.termMonths);
+      const base = amortize(financed, r, M, 0, v.termMonths);
+      const withExtra = v.extra > 0 ? amortize(financed, r, M, v.extra, v.termMonths) : base;
+      const first = withExtra.rows[0] || { interest: 0, principal: 0 };
+      return {
+        noLoan: false, salesTax: salesTax, amountFinanced: financed, credit: 0, monthlyPayment: M,
+        totalInterest: withExtra.totalInterest, totalPayments: financed + withExtra.totalInterest,
+        payoffMonths: withExtra.months,
+        monthsSaved: v.extra > 0 ? base.months - withExtra.months : 0,
+        interestSaved: v.extra > 0 ? base.totalInterest - withExtra.totalInterest : 0,
+        first: { interest: first.interest, principal: first.principal },
+        yearly: yearlySummary(withExtra.rows), extra: v.extra
+      };
+    }
+
+    // [SEC:format]
+    /**
+     * Format dollars with Intl.NumberFormat.
+     * @param {number} x - amount; non-finite shows a dash.
+     * @returns {string} e.g. "$1,234.50".
+     * EDGE: negative zero prints as $0.00.
+     * WHY: Intl rounds to cents for display only; math keeps full precision.
+     */
+    function fmtMoney(x) {
+      if (typeof x !== "number" || !Number.isFinite(x)) return DASH;
+      return MONEY_FMT.format(Math.abs(x) < 0.005 ? 0 : x);
+    }
+
+    /**
+     * Format a percent value.
+     * @param {number} x - percent number such as 6.9.
+     * @returns {string} e.g. "6.9%".
+     * EDGE: non-finite shows a dash.
+     * WHY: up to 3 decimals, no trailing zeros.
+     */
+    function fmtPct(x) {
+      return Number.isFinite(x) ? PCT_FMT.format(x) + "%" : DASH;
+    }
+
+    /**
+     * Describe a month count as years and months.
+     * @param {number} months - whole months >= 0.
+     * @returns {string} e.g. "5 years" or "1 year, 3 months".
+     * EDGE: 0 gives "0 months".
+     * WHY: easier to read than 63 months.
+     */
+    function fmtMonths(months) {
+      const m = Math.round(months);
+      if (!(m > 0)) return "0 months";
+      const y = Math.floor(m / MONTHS_PER_YEAR), rem = m % MONTHS_PER_YEAR, out = [];
+      if (y > 0) out.push(y + (y === 1 ? " year" : " years"));
+      if (rem > 0) out.push(rem + (rem === 1 ? " month" : " months"));
+      return out.join(", ");
+    }
+
+    /**
+     * Payoff month label, counted from the given date.
+     * @param {number} months - months until payoff.
+     * @param {Date} now - start date.
+     * @returns {string} e.g. "December 2031" or a dash.
+     * EDGE: months <= 0 or invalid date gives a dash.
+     * WHY: the first payment month is the start month plus the term, as in the live tool.
+     */
+    function fmtPayoffDate(months, now) {
+      if (!(months > 0) || !(now instanceof Date) || isNaN(now.getTime())) return DASH;
+      return DATE_FMT.format(new Date(now.getFullYear(), now.getMonth() + months, 1));
+    }
+
+    // [SEC:export]
+    /**
+     * Build the plain-text summary used by Copy results.
+     * @param {Object} v - validated values.
+     * @param {Object} res - result of calculate.
+     * @param {Date} now - date for the payoff line.
+     * @returns {string} multi-line text, first line COPY_TITLE.
+     * EDGE: noLoan gives a short summary.
+     * WHY: fixed wording so a copy always reads the same.
+     */
+    function summaryText(v, res, now) {
+      if (res.noLoan) return COPY_TITLE + "\n" + MSG.noLoanBox(fmtMoney(res.credit)) + "\n" + MSG.disclaimer;
+      const L = [COPY_TITLE];
+      L.push("Vehicle price: " + fmtMoney(v.price));
+      L.push("Sales tax (" + fmtPct(v.taxRate) + (v.taxAfterTrade ? ", after trade-in" : ", on full price") + "): " + fmtMoney(res.salesTax));
+      L.push("Down payment: " + fmtMoney(v.down) + " | Trade-in: " + fmtMoney(v.tradeIn) + " | Trade-in payoff: " + fmtMoney(v.tradePayoff) + " | Fees: " + fmtMoney(v.fees));
+      L.push("Amount financed: " + fmtMoney(res.amountFinanced));
+      L.push("APR: " + fmtPct(v.apr) + " | Term: " + v.termMonths + " months");
+      L.push("Monthly payment: " + fmtMoney(res.monthlyPayment));
+      L.push("Total interest: " + fmtMoney(res.totalInterest));
+      L.push("Total of payments: " + fmtMoney(res.totalPayments));
+      L.push("Payoff: " + fmtMonths(res.payoffMonths) + " (" + fmtPayoffDate(res.payoffMonths, now) + ")");
+      if (res.extra > 0) {
+        L.push("Extra payment: " + fmtMoney(res.extra) + "/month");
+        L.push("Months saved: " + res.monthsSaved + " | Interest saved: " + fmtMoney(res.interestSaved));
+      }
+      L.push(MSG.disclaimer);
+      return L.join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    // [DECISION] state lives in memory only (last valid result for Copy); nothing is stored on the device.
+    const state = { values: null, result: null };
+    const $ = (id) => document.getElementById(id);
+    const RESULT_IDS = ["res-tax", "res-financed", "res-payment", "res-interest", "res-total", "res-payoff", "res-date", "res-first"];
+
+    // [SEC:render]
+    /**
+     * Set the status line text and style.
+     * @param {string} m - message text (textContent only).
+     * @param {string} k - "ok", "err" or "".
+     * @returns {void}
+     * EDGE: empty message clears the line.
+     * WHY: one place for status so screen readers get one live region.
+     */
+    function setStatus(m, k) { $("status-msg").textContent = m; $("status-msg").className = "status " + (k || ""); }
+
+    /**
+     * Fill the schedule table body with one message row.
+     * @param {string} text - message for the single row.
+     * @returns {void}
+     * EDGE: replaces any existing rows.
+     * WHY: built with createElement/textContent, never innerHTML.
+     */
+    function scheduleMessage(text) {
+      const body = $("schedule-body"), tr = document.createElement("tr"), td = document.createElement("td");
+      body.replaceChildren();
+      td.colSpan = 5; td.textContent = text; tr.appendChild(td); body.appendChild(tr);
+    }
+
+    /**
+     * Draw the yearly schedule rows.
+     * @param {Object[]} years - rows from yearlySummary (max 10).
+     * @returns {void}
+     * EDGE: empty list shows the no-schedule message.
+     * WHY: [SECURITY] numbers are formatted by Intl and inserted with textContent.
+     */
+    function renderSchedule(years) {
+      if (!years.length) { scheduleMessage(MSG.scheduleNone); return; }
+      const body = $("schedule-body");
+      body.replaceChildren();
+      years.forEach(function (y) {
+        const tr = document.createElement("tr"), th = document.createElement("th");
+        th.scope = "row"; th.textContent = "Year " + y.year; tr.appendChild(th);
+        [y.payments, y.interest, y.principal, y.endingBalance].forEach(function (n) {
+          const td = document.createElement("td"); td.textContent = fmtMoney(n); tr.appendChild(td);
+        });
+        body.appendChild(tr);
+      });
+    }
+
+    /**
+     * Show or hide a callout box with text.
+     * @param {string} id - element id.
+     * @param {string} text - text, or "" to hide.
+     * @returns {void}
+     * EDGE: empty text hides the box.
+     * WHY: shared by save, warning and no-loan boxes.
+     */
+    function setBox(id, text) { $(id).textContent = text; $(id).hidden = !text; }
+
+    /**
+     * Clear results and show an invalid or empty state.
+     * @param {string} sub - sub-line message.
+     * @param {string} sched - schedule message.
+     * @returns {void}
+     * EDGE: also clears saved state so Copy refuses.
+     * WHY: stale numbers must never stay next to bad inputs.
+     */
+    function renderEmpty(sub, sched) {
+      state.values = null; state.result = null;
+      $("res-main").textContent = DASH; $("res-sub").textContent = sub;
+      RESULT_IDS.forEach(function (id) { $(id).textContent = DASH; });
+      setBox("save-box", ""); setBox("warn-box", ""); setBox("noloan-box", "");
+      scheduleMessage(sched);
+    }
+
+    /**
+     * Draw a valid result.
+     * @param {Object} res - result of calculate.
+     * @param {Object} v - validated values.
+     * @param {string[]} warnings - warning texts.
+     * @returns {void}
+     * EDGE: noLoan shows $0.00 and the credit box; extra shows the savings box.
+     * WHY: all text goes through textContent.
+     */
+    function renderResult(res, v, warnings) {
+      state.values = v; state.result = res;
+      $("res-main").textContent = fmtMoney(res.monthlyPayment);
+      $("res-sub").textContent = res.noLoan ? MSG.subNoLoan : "per month for " + v.termMonths + " months at " + fmtPct(v.apr) + " APR";
+      $("res-tax").textContent = fmtMoney(res.salesTax);
+      $("res-financed").textContent = fmtMoney(res.amountFinanced);
+      $("res-payment").textContent = fmtMoney(res.monthlyPayment);
+      $("res-interest").textContent = fmtMoney(res.totalInterest);
+      $("res-total").textContent = fmtMoney(res.totalPayments);
+      $("res-payoff").textContent = res.noLoan ? DASH : fmtMonths(res.payoffMonths) + " (" + res.payoffMonths + " payments)";
+      $("res-date").textContent = res.noLoan ? DASH : fmtPayoffDate(res.payoffMonths, new Date());
+      $("res-first").textContent = res.noLoan ? DASH : fmtMoney(res.first.interest) + " / " + fmtMoney(res.first.principal);
+      setBox("noloan-box", res.noLoan ? MSG.noLoanBox(fmtMoney(res.credit)) : "");
+      setBox("save-box", !res.noLoan && res.extra > 0 ? MSG.saveBox(fmtMoney(res.extra), fmtMonths(res.payoffMonths), String(res.monthsSaved), fmtMoney(res.interestSaved)) : "");
+      setBox("warn-box", warnings.join(" "));
+      renderSchedule(res.yearly);
+    }
+
+    // [SEC:events-input]
+    /**
+     * Read all inputs, validate and redraw (also marks invalid fields).
+     * @returns {void}
+     * EDGE: blank price/APR shows the neutral prompt, other errors the fix message.
+     * WHY: live update on every input; calculation is bounded (max 120 rows).
+     */
+    function update() {
+      const raw = { taxAfterTrade: $("taxAfterTrade").checked };
+      FIELDS.forEach(function (f) { raw[f.id] = $(f.id).value; });
+      const chk = validateInputs(raw);
+      FIELDS.forEach(function (f) {
+        const msg = chk.errors[f.id] || "";
+        $("err-" + f.id).textContent = msg;
+        if (msg) $(f.id).setAttribute("aria-invalid", "true"); else $(f.id).removeAttribute("aria-invalid");
+      });
+      document.querySelectorAll("[data-term]").forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-term") === $("termMonths").value.trim() ? "true" : "false");
+      });
+      if (!chk.ok) {
+        const onlyBlank = !raw.price.trim() && !raw.apr.trim() && Object.keys(chk.errors).every(function (k) { return k === "price" || k === "apr"; });
+        if (onlyBlank) { $("err-price").textContent = ""; $("err-apr").textContent = ""; $("price").removeAttribute("aria-invalid"); $("apr").removeAttribute("aria-invalid"); }
+        renderEmpty(onlyBlank ? MSG.subEmpty : MSG.subInvalid, onlyBlank ? MSG.scheduleEmpty : MSG.scheduleInvalid);
+        return;
+      }
+      renderResult(calculate(chk.values), chk.values, chk.warnings);
+    }
+
+    // [SEC:events-reset]
+    /**
+     * Event handler for #reset-btn click -> restore defaults and redraw.
+     * @returns {void}
+     * EDGE: price and APR go blank on purpose (no market-rate default).
+     * WHY: the live tool resets the same way; shows MSG.cleared on #status-msg.
+     */
+    function resetAll() {
+      const defaults = { price: "", down: "0", tradeIn: "0", tradePayoff: "0", taxRate: "0", fees: "0", termMonths: "60", apr: "", extra: "0" };
+      Object.keys(defaults).forEach(function (k) { $(k).value = defaults[k]; });
+      $("taxAfterTrade").checked = true;
+      $("copy-fallback").hidden = true;
+      update();
+      setStatus(MSG.cleared, "");
+      $("price").focus();
+    }
+
+    // [SEC:copy]
+    /**
+     * Event handler for #copy-btn click -> copy summaryText, or show a selectable fallback box.
+     * @returns {void}
+     * EDGE: no valid result -> MSG.copyNeedValid in #status-msg; clipboard blocked -> fallback textarea.
+     * WHY: [SECURITY] copied text is built only from numbers formatted by Intl, never from raw input.
+     */
+    function copyResults() {
+      if (!state.result) { setStatus(MSG.copyNeedValid, "err"); return; }
+      const text = summaryText(state.values, state.result, new Date());
+      /** Show the text in a read-only box, selected, when the clipboard is blocked. @returns {void} EDGE: none. WHY: copy must always be possible. */
+      const fallback = function () {
+        $("copy-fallback").hidden = false; $("copy-text").value = text; $("copy-text").focus(); $("copy-text").select();
+        setStatus(MSG.copyBlocked, "err");
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { $("copy-fallback").hidden = true; setStatus(MSG.copied, "ok"); }, fallback);
+      } else fallback();
+    }
+
+    // [SEC:events-wire]
+    /* Handlers: field input/change -> update; [data-term] click -> sets #termMonths then update; #reset-btn -> resetAll; #copy-btn -> copyResults. [DECISION] no Escape-to-reset: it would wipe a deal by accident. */
+    (function wire() {
+      FIELDS.forEach(function (f) { $(f.id).addEventListener("input", update); });
+      $("taxAfterTrade").addEventListener("change", update);
+      document.querySelectorAll("[data-term]").forEach(function (b) {
+        b.addEventListener("click", function () { $("termMonths").value = b.getAttribute("data-term"); update(); });
+      });
+      $("reset-btn").addEventListener("click", resetAll);
+      $("copy-btn").addEventListener("click", copyResults);
+      update();
+    })();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

@@ -1,0 +1,628 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Sales Tax Calculator
+Tool Slug:        sales-tax-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   US sales tax = percentage of the retail price set by state/local jurisdictions; integer-cent math, half-up rounding
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Claude Sonnet (Step 1 BUILDER / SELF_SMOKE)  2026-12-26  reports/review/sales-tax-calculator-build.md
+  Lead:      <model>  <date>  <verdict>  findings n / fixed n / accepted n
+  Security:  <model>  <date>  <verdict>  rounds n
+  QA:        <model>  <date>  <verdict>  Big5 PASS  Fallback n/a
+  Fix rounds: n    Final sign-off: <model> <date>
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Sales Tax Calculator - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    fieldset{border:var(--bw) solid var(--line);border-radius:var(--r);padding:.6rem .9rem .8rem;margin:0;min-width:0}
+    legend{font-weight:700;padding-inline:.3rem}
+    .modes{display:flex;flex-wrap:wrap;gap:8px 18px}
+    .modes label{display:flex;align-items:center;gap:.5rem;font-weight:600;margin:0;min-height:44px}
+    .modes input{width:1.2rem;height:1.2rem}
+    .ferr{color:var(--err);font-weight:700;margin:.3rem 0 0;min-height:1.2em;font-size:.92rem}
+    .results{border:3px solid var(--line);border-radius:var(--r);padding:12px 16px;margin-top:18px}
+    .results dl{margin:0}
+    .row{display:flex;justify-content:space-between;gap:12px;padding:.45rem 0;border-bottom:1px solid var(--line)}
+    .row:last-of-type{border-bottom:0}
+    .row dt{font-weight:600}
+    .row dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+    .row.total dd{font-size:1.35rem}
+    .disc{font-size:.92rem;margin:.8rem 0 0}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-money">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#money" data-category>Money</a></p>
+      <h1>Sales Tax Calculator</h1>
+      <p>Add US sales tax to a price, or take it out of a total, using the rate you enter.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage" aria-label="Tool workspace">
+        <div class="controls">
+          <div class="fields">
+            <div>
+              <label for="amount">Amount (USD)</label>
+              <input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="100.00" aria-describedby="amountErr">
+              <p id="amountErr" class="ferr" role="alert"></p>
+            </div>
+            <div>
+              <label for="rate">Sales tax rate (%)</label>
+              <input id="rate" type="text" inputmode="decimal" autocomplete="off" placeholder="7.125" aria-describedby="rateHint rateErr">
+              <p id="rateErr" class="ferr" role="alert"></p>
+            </div>
+            <div class="full">
+              <span class="lab" id="presetLab">Quick rates</span>
+              <div class="chips" id="presets" role="group" aria-labelledby="presetLab"></div>
+              <p id="rateHint" class="note">Enter the combined state, county and city rate. Rates vary by place and change over time, so none are stored here.</p>
+            </div>
+            <fieldset class="full">
+              <legend>Mode</legend>
+              <div class="modes">
+                <label><input type="radio" name="taxMode" id="modeAdd" value="add" checked> Add tax to a price</label>
+                <label><input type="radio" name="taxMode" id="modeRev" value="reverse"> Reverse from total (tax included)</label>
+              </div>
+            </fieldset>
+          </div>
+          <div class="results" role="region" aria-label="Result">
+            <dl>
+              <div class="row"><dt>Before-tax price</dt><dd id="beforeVal">-</dd></div>
+              <div class="row"><dt>Sales tax</dt><dd id="taxVal">-</dd></div>
+              <div class="row total"><dt>Total with tax</dt><dd id="totalVal">-</dd></div>
+            </dl>
+            <p id="resNote" class="note"></p>
+          </div>
+          <div class="actions">
+            <button id="copy-btn" type="button" class="btn-main" disabled>Copy results</button>
+            <button id="save-btn" type="button" disabled>Download .txt</button>
+            <button id="reset-btn" type="button">Reset</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+          <p class="disc"><strong>Estimate only, not tax advice.</strong> Confirm rates and rules with your state or local tax authority.</p>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="sales-tax-calculator.html" download="helpercove-sales-tax-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/sales-tax-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <section class="prose" aria-label="How it works">
+        <h2>How the math works</h2>
+        <p>All arithmetic is done in whole cents with half-up rounding, so results do not drift.</p>
+        <table>
+          <tbody>
+            <tr><th scope="row">Add tax</th><td>tax = amount &times; rate &divide; 100, rounded to the cent; total = amount + tax</td></tr>
+            <tr><th scope="row">Reverse</th><td>before-tax = total &divide; (1 + rate &divide; 100), rounded to the cent; tax = total &minus; before-tax</td></tr>
+            <tr><th scope="row">Limits</th><td>Amount up to $1,000,000,000 with 2 decimals; rate up to 50% with 4 decimals. A rate above 20% shows a warning but still calculates.</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/sales-tax-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [LIMIT] amount cap in whole dollars (guards BigInt/Number conversion)
+    const MAX_AMOUNT_DOLLARS = 1000000000; // dollars
+    // [LIMIT] rates above this are rejected as typos
+    const MAX_RATE_PCT = 50; // percent
+    // [LIMIT] rates above this only warn
+    const WARN_RATE_PCT = 20; // percent
+    const AMOUNT_DECIMALS = 2; // digits after the point
+    const RATE_DECIMALS = 4; // digits after the point
+    const RATE_UNIT = 10000; // rate stored in 1/10000 of a percent
+    const RATE_SCALE = 1000000; // RATE_UNIT * 100: divisor for "rate / 100" in 1/10000 percent
+    const MAX_INPUT_CHARS = 32; // longer text is rejected before any regex runs
+    const PRESET_RATES = ["4", "5", "6", "7", "8", "8.875", "10"]; // [DECISION] generic quick-fill chips, not jurisdiction data
+    const COPY_FILE_NAME = "helpercove-sales-tax-results.txt"; // fixed download name, never user text
+    const USD_FORMAT = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+    const RATE_FORMAT = new Intl.NumberFormat("en-US", { minimumFractionDigits: 0, maximumFractionDigits: RATE_DECIMALS });
+    const NUM_RE = /^(\d+)(?:\.(\d+))?$/; // plain non-negative decimal only; no exponent, no sign
+
+    // [SEC:messages]
+    const MSG = {
+      amountEmpty: "Enter an amount.",
+      amountInvalid: "Enter a valid amount.",
+      amountNeg: "Amount can't be negative.",
+      amountDec: "Use at most 2 decimal places.",
+      amountBig: "Amount is too large (max $1,000,000,000).",
+      rateEmpty: "Enter a sales tax rate.",
+      rateInvalid: "Enter a valid rate.",
+      rateNeg: "Rate can't be negative.",
+      rateDec: "Use at most 4 decimal places.",
+      rateBig: "Rate is too high (max 50%).",
+      tooLong: "That entry is too long.",
+      rateWarn: "That rate is above 20%. Check that you entered it correctly.",
+      noteAdd: "Tax added at {rate} on the before-tax price.",
+      noteRev: "Total includes {rate} tax; tax is removed from the total.",
+      copied: "Results copied.",
+      copyFail: "Could not copy. Select the results and copy them by hand.",
+      saved: "Results saved as a text file.",
+      saveFail: "Could not save the file.",
+      cleared: "Cleared.",
+      noResult: "Nothing to copy yet.",
+      sumTitle: "Sales Tax Calculation (US)",
+      sumAmount: "Amount entered",
+      sumRate: "Rate",
+      sumBefore: "Before-tax price",
+      sumTax: "Sales tax",
+      sumTotal: "Total with tax",
+      sumDisc: "Estimate only, not tax advice. Verify rates with your state or local tax authority.",
+      dash: "-"
+    };
+
+    // [SEC:parse-amount]
+    /**
+     * Parse a USD amount string into whole cents.
+     * @param {string} raw - user text, commas allowed, 0 to 1,000,000,000 dollars, 2 decimals max.
+     * @returns {{ok:boolean,cents?:number,error?:string}} Returns {ok:false,error} on bad input (never throws, never NaN).
+     * EDGE: empty, negative, letters, exponent, "1e3", too many decimals, huge, non-string.
+     * WHY: regex on digits only, then Number() on digit runs; no float math on the money value.
+     */
+    function parseAmount(raw) {
+      if (typeof raw !== "string") return { ok: false, error: MSG.amountInvalid };
+      if (raw.length > MAX_INPUT_CHARS) return { ok: false, error: MSG.tooLong }; // [SECURITY] cap raw length before replace and regex
+      const t = raw.replace(/,/g, "").trim();
+      if (t === "") return { ok: false, error: MSG.amountEmpty };
+      if (t.charAt(0) === "-") return { ok: false, error: MSG.amountNeg };
+      const m = NUM_RE.exec(t);
+      if (!m) return { ok: false, error: MSG.amountInvalid };
+      const frac = m[2] || "";
+      if (frac.length > AMOUNT_DECIMALS) return { ok: false, error: MSG.amountDec };
+      const dollars = Number(m[1]);
+      if (!Number.isFinite(dollars) || dollars > MAX_AMOUNT_DOLLARS) return { ok: false, error: MSG.amountBig };
+      const cents = dollars * 100 + Number((frac + "00").slice(0, AMOUNT_DECIMALS));
+      if (!Number.isFinite(cents) || cents > MAX_AMOUNT_DOLLARS * 100) return { ok: false, error: MSG.amountBig };
+      return { ok: true, cents: cents };
+    }
+
+    // [SEC:parse-rate]
+    /**
+     * Parse a percent string into 1/10000 of a percent.
+     * @param {string} raw - user text, optional trailing %, 0 to 50, 4 decimals max.
+     * @returns {{ok:boolean,rate4?:number,error?:string}} Returns {ok:false,error} on bad input (never throws, never NaN).
+     * EDGE: empty, negative, letters, "%" only, too many decimals, above cap, non-string.
+     * WHY: integer rate avoids float drift in the tax formula.
+     */
+    function parseRate(raw) {
+      if (typeof raw !== "string") return { ok: false, error: MSG.rateInvalid };
+      if (raw.length > MAX_INPUT_CHARS) return { ok: false, error: MSG.tooLong };
+      const t = raw.trim().replace(/%$/, "").trim();
+      if (t === "") return { ok: false, error: MSG.rateEmpty };
+      if (t.charAt(0) === "-") return { ok: false, error: MSG.rateNeg };
+      const m = NUM_RE.exec(t);
+      if (!m) return { ok: false, error: MSG.rateInvalid };
+      const frac = m[2] || "";
+      if (frac.length > RATE_DECIMALS) return { ok: false, error: MSG.rateDec };
+      const whole = Number(m[1]);
+      if (!Number.isFinite(whole) || whole > MAX_RATE_PCT) return { ok: false, error: MSG.rateBig };
+      const rate4 = whole * RATE_UNIT + Number((frac + "0000").slice(0, RATE_DECIMALS));
+      if (rate4 > MAX_RATE_PCT * RATE_UNIT) return { ok: false, error: MSG.rateBig };
+      return { ok: true, rate4: rate4 };
+    }
+
+    // [SEC:compute]
+    /**
+     * Divide two non-negative BigInts and round half up.
+     * @param {bigint} num - numerator, >= 0.
+     * @param {bigint} den - denominator, > 0.
+     * @returns {bigint} rounded quotient.
+     * EDGE: exact halves round up; zero numerator returns 0n.
+     * WHY: (2n+den)/(2den) is the standard integer half-up rule.
+     */
+    function roundHalfUpDiv(num, den) {
+      return (2n * num + den) / (2n * den);
+    }
+    /**
+     * Compute before-tax, tax and total in cents.
+     * @param {string} amountRaw - amount text.
+     * @param {string} rateRaw - rate text.
+     * @param {string} mode - "add" or "reverse".
+     * @returns {{ok:boolean,beforeCents?:number,taxCents?:number,totalCents?:number,rate4?:number,warn?:boolean,errors?:{amount:string,rate:string}}} Returns {ok:false,errors} on bad input (never throws, never NaN).
+     * EDGE: zero amount, zero rate, rate above 20% (warn), unknown mode treated as add.
+     * WHY: US sales tax is a percent of the retail price; whole-cent half-up rounding matches receipts.
+     */
+    function computeTax(amountRaw, rateRaw, mode) {
+      const a = parseAmount(amountRaw);
+      const r = parseRate(rateRaw);
+      if (!a.ok || !r.ok) return { ok: false, errors: { amount: a.ok ? "" : a.error, rate: r.ok ? "" : r.error } };
+      const amt = BigInt(a.cents);
+      const rate = BigInt(r.rate4);
+      const scale = BigInt(RATE_SCALE);
+      let before, tax, total;
+      if (mode === "reverse") {
+        before = roundHalfUpDiv(amt * scale, scale + rate);
+        if (before > amt) before = amt;
+        tax = amt - before;
+        total = amt;
+      } else {
+        tax = roundHalfUpDiv(amt * rate, scale);
+        before = amt;
+        total = amt + tax;
+      }
+      return { ok: true, beforeCents: Number(before), taxCents: Number(tax), totalCents: Number(total), rate4: r.rate4, warn: r.rate4 > WARN_RATE_PCT * RATE_UNIT };
+    }
+
+    // [SEC:format]
+    /**
+     * Format cents as US dollars.
+     * @param {number} cents - integer cents, 0 to 1e11 plus tax.
+     * @returns {string} e.g. "$1,234.50".
+     * EDGE: non-finite becomes "$0.00".
+     * WHY: Intl.NumberFormat handles grouping; values stay under 2^53 so cents/100 is exact enough for 2 decimals.
+     */
+    function formatCents(cents) {
+      const n = Number(cents);
+      return USD_FORMAT.format(Number.isFinite(n) ? n / 100 : 0);
+    }
+    /**
+     * Format a stored rate as a percent string.
+     * @param {number} rate4 - rate in 1/10000 percent.
+     * @returns {string} e.g. "7.125%".
+     * EDGE: non-finite becomes "0%".
+     * WHY: trims trailing zeros so the note matches what the user typed.
+     */
+    function formatRate(rate4) {
+      const n = Number(rate4);
+      return RATE_FORMAT.format(Number.isFinite(n) ? n / RATE_UNIT : 0) + "%";
+    }
+
+    // [SEC:export]
+    /**
+     * Build the plain-text summary used by copy and download.
+     * @param {{ok:boolean,mode:string,beforeCents:number,taxCents:number,totalCents:number,rate4:number}} res - a successful compute result plus mode.
+     * @returns {string} multi-line text, "" if res is not ok.
+     * EDGE: failed result returns "".
+     * WHY: one builder keeps copy and download identical.
+     */
+    function buildSummary(res) {
+      if (!res || !res.ok) return "";
+      const entered = res.mode === "reverse" ? res.totalCents : res.beforeCents;
+      return [
+        MSG.sumTitle,
+        MSG.sumAmount + ": " + formatCents(entered) + " | " + MSG.sumRate + ": " + formatRate(res.rate4),
+        MSG.sumBefore + ": " + formatCents(res.beforeCents),
+        MSG.sumTax + ": " + formatCents(res.taxCents),
+        MSG.sumTotal + ": " + formatCents(res.totalCents),
+        MSG.sumDisc
+      ].join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    // Last good result, kept in memory only. [ASSUME] no storage is acceptable for this tool.
+    let lastResult = null;
+
+    // [SEC:render]
+    /**
+     * Get an element by id.
+     * @param {string} id - element id from the markup.
+     * @returns {HTMLElement} the element.
+     * EDGE: ids are fixed in the markup, so null is not expected.
+     * WHY: short helper keeps handlers readable.
+     */
+    function $(id) { return document.getElementById(id); }
+    /**
+     * Show a status line.
+     * @param {string} m - message text (textContent only).
+     * @param {string} k - "ok", "err" or "".
+     * @returns {void}
+     * EDGE: empty message clears the line.
+     * WHY: one place for the live status region.
+     */
+    function status(m, k) { $("status-msg").textContent = m; $("status-msg").className = "status " + (k || ""); }
+    /**
+     * Read the selected mode.
+     * @returns {string} "add" or "reverse".
+     * EDGE: no radio checked returns "add".
+     * WHY: whitelisted values only reach computeTax.
+     */
+    function currentMode() { return $("modeRev").checked ? "reverse" : "add"; }
+    /**
+     * Set one field error and its aria-invalid flag.
+     * @param {string} inputId - input id.
+     * @param {string} errId - error paragraph id.
+     * @param {string} msg - message or "".
+     * @returns {void}
+     * EDGE: empty msg removes aria-invalid.
+     * WHY: screen readers hear the error through role=alert.
+     */
+    function setFieldError(inputId, errId, msg) {
+      $(errId).textContent = msg;
+      if (msg) $(inputId).setAttribute("aria-invalid", "true"); else $(inputId).removeAttribute("aria-invalid");
+    }
+    /**
+     * Recalculate from the inputs and draw the result.
+     * @returns {void}
+     * EDGE: blank fields on first load show dashes without error text.
+     * WHY: live update after every input event; failure disables copy and download.
+     */
+    function update() {
+      const amountRaw = $("amount").value, rateRaw = $("rate").value, mode = currentMode();
+      const blank = amountRaw.trim() === "" && rateRaw.trim() === "";
+      const r = computeTax(amountRaw, rateRaw, mode);
+      $("copy-btn").disabled = !r.ok; $("save-btn").disabled = !r.ok;
+      if (!r.ok) {
+        lastResult = null;
+        setFieldError("amount", "amountErr", blank ? "" : r.errors.amount);
+        setFieldError("rate", "rateErr", blank ? "" : r.errors.rate);
+        ["beforeVal", "taxVal", "totalVal"].forEach(function (id) { $(id).textContent = MSG.dash; });
+        $("resNote").textContent = "";
+        return;
+      }
+      lastResult = { ok: true, mode: mode, beforeCents: r.beforeCents, taxCents: r.taxCents, totalCents: r.totalCents, rate4: r.rate4 };
+      setFieldError("amount", "amountErr", ""); setFieldError("rate", "rateErr", "");
+      $("beforeVal").textContent = formatCents(r.beforeCents);
+      $("taxVal").textContent = formatCents(r.taxCents);
+      $("totalVal").textContent = formatCents(r.totalCents);
+      const note = (mode === "reverse" ? MSG.noteRev : MSG.noteAdd).replace("{rate}", formatRate(r.rate4));
+      $("resNote").textContent = r.warn ? note + " " + MSG.rateWarn : note;
+    }
+
+    // [SEC:copy]
+    /**
+     * Copy text using the clipboard API, else a hidden textarea.
+     * @param {string} text - summary text.
+     * @returns {Promise<boolean>} true if copied.
+     * EDGE: clipboard denied or missing falls back to execCommand; never rejects.
+     * WHY: file:// pages often lack clipboard permission.
+     */
+    function copyText(text) {
+      // [SECURITY] text is our own summary built from parsed numbers; set via .value, not markup
+      const fallback = function () {
+        const ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.left = "-9999px";
+        document.body.appendChild(ta); ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallback(); });
+      }
+      return Promise.resolve(fallback());
+    }
+    /**
+     * Save the summary as a fixed-name text file.
+     * @param {string} text - summary text.
+     * @returns {boolean} true if the download was started.
+     * EDGE: Blob/URL failure returns false.
+     * WHY: fixed file name means user text never reaches the download attribute.
+     */
+    function saveText(text) {
+      // [SECURITY] Blob URL created and revoked in one call; name is the constant COPY_FILE_NAME
+      try {
+        const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+        const a = document.createElement("a");
+        a.href = url; a.download = COPY_FILE_NAME;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+        return true;
+      } catch (e) { return false; }
+    }
+
+    // [SEC:events-main]
+    /**
+     * Wire inputs, presets, mode, copy, save, reset and Escape.
+     * @returns {void}
+     * EDGE: handlers read state fresh each time.
+     * WHY: input/change -> update(); copy-btn -> copyText (shows MSG.copyFail); save-btn -> saveText (shows MSG.saveFail);
+     *      reset-btn and Escape -> clear fields; preset chips -> fill #rate then update().
+     */
+    (function wireEvents() {
+      const presets = $("presets");
+      PRESET_RATES.forEach(function (p) {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = p + "%"; b.setAttribute("data-rate", p);
+        b.setAttribute("aria-label", "Use rate " + p + " percent");
+        presets.appendChild(b);
+      });
+      presets.addEventListener("click", function (e) {
+        const b = e.target.closest ? e.target.closest("button[data-rate]") : null;
+        if (!b) return;
+        $("rate").value = b.getAttribute("data-rate"); update(); $("rate").focus();
+      });
+      $("amount").addEventListener("input", update);
+      $("rate").addEventListener("input", update);
+      $("modeAdd").addEventListener("change", update);
+      $("modeRev").addEventListener("change", update);
+      $("copy-btn").addEventListener("click", function () {
+        const text = buildSummary(lastResult);
+        if (!text) { status(MSG.noResult, "err"); return; }
+        copyText(text).then(function (ok) { status(ok ? MSG.copied : MSG.copyFail, ok ? "ok" : "err"); });
+      });
+      $("save-btn").addEventListener("click", function () {
+        const text = buildSummary(lastResult);
+        if (!text) { status(MSG.noResult, "err"); return; }
+        const ok = saveText(text); status(ok ? MSG.saved : MSG.saveFail, ok ? "ok" : "err");
+      });
+      $("reset-btn").addEventListener("click", function () {
+        $("amount").value = ""; $("rate").value = ""; $("modeAdd").checked = true;
+        update(); status(MSG.cleared, ""); $("amount").focus();
+      });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") $("reset-btn").click(); });
+      update();
+    })();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

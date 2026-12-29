@@ -1,0 +1,169 @@
+{
+  "slug": "percentage-calculator",
+  "name": "Percentage Calculator",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-26",
+      "report": "reports/review/percentage-calculator-build.md",
+      "verdict": "DRAFT"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-26",
+      "report": "reports/review/percentage-calculator-lead.md",
+      "verdict": "CLEAN"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-26",
+      "report": "reports/review/percentage-calculator-security.md",
+      "verdict": "FAIL 1"
+    },
+    "qa": {
+      "model": "Antigravity (Gemini)",
+      "date": "2026-12-26",
+      "report": "reports/review/percentage-calculator-qa.md",
+      "verdict": "CLEAN"
+    },
+    "pr_reviewer": {
+      "model": "GitHub Copilot (skipped by owner)",
+      "date": "2026-12-26",
+      "report": "reports/review/batch-08-pr.md",
+      "verdict": "n/a"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-26",
+      "report": "audit/percentage-calculator/AUDIT.md",
+      "verdict": "PASS"
+    }
+  },
+  "findings": {
+    "total": 4,
+    "fixed": 1,
+    "accepted": 3,
+    "fix_rounds": 1
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "237823e174148a762d1b91a8bd3819926a94a10c65a11cce122245b5be6d2a8c",
+  "final_signoff": "PASS",
+  "batch": "batch-08",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 1",
+    "3_lead_fix": "OK FIXED 1",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "n/a",
+    "7_recheck": "CLEAN",
+    "8_pr": "n/a (owner skip: Copilot review not available for this account; PR #3 open, CI passed)",
+    "9_final": "PASS (pass 9)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:constants]+MAX_RESULT_PCT, [SEC:messages]+resultRange, [SEC:compute-change], [SEC:compute-margin]",
+      "change": "Added MAX_RESULT_PCT (1e15) and MSG.resultRange; calculateChange and calculateMargin now refuse a non-finite or over-limit percentage with a named field error, so round2 never sees overflow.",
+      "verified_by": "Code read only; Node/browser run not possible in this session (UNVERIFIED), Step 4/5 to run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:parse-number]+480",
+      "change": "No change; \"1e5\" is accepted by design and documented in EDGE.",
+      "verified_by": "Reading",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:copy]+1088",
+      "change": "No change; fallback select() moves focus, status message still announces the result.",
+      "verified_by": "Reading",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:format]+616",
+      "change": "No change; long digits now bounded by MAX_RESULT_PCT for percents.",
+      "verified_by": "Reading",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:compute-change], [SEC:compute-margin]",
+      "change": "Confirmed closed in browser: A=1e-305/1e-320 (change) and price/cost=1e-320 (margin) return invalid state without overflow.",
+      "verified_by": "Antigravity (Gemini) browser probes",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "6",
+      "step": 5,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:parse-number]+480",
+      "change": "Agreed with Accepted reason: scientific notation is intended and documented.",
+      "verified_by": "Antigravity (Gemini)",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:copy]+1088",
+      "change": "Agreed with Accepted reason: fallback focus shift is minor and status message announces result.",
+      "verified_by": "Antigravity (Gemini)",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:format]+616",
+      "change": "Agreed with Accepted reason: percent output is bounded by MAX_RESULT_PCT.",
+      "verified_by": "Antigravity (Gemini)",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "9",
+      "step": 7,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:constants]+392; [SEC:messages]+400-404; [SEC:compute-change]+535-537; [SEC:compute-margin]+603-608",
+      "change": "Rechecked range guards: non-finite/over-limit percentages return field errors before formatting; 1e15 cap prevents rounding overflow. No source changes.",
+      "verified_by": "Codex source review and 22 isolated Node guard/formula assertions; no browser rerun",
+      "round": 1,
+      "status": "Fixed"
+    }
+  ]
+}

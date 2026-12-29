@@ -1,0 +1,1698 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Word Search & Crossword Maker
+Tool Slug:        puzzle-maker
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Manual grid + word placement search (own code, ported from the live HelperCove puzzle maker); crypto.getRandomValues for layouts
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (builder subagent)  2026-12-27  reports/review/puzzle-maker-build.md
+  Lead:      pending  2026-12-27  pending  findings n / fixed n / accepted n
+  Security:  pending  2026-12-27  pending  rounds n
+  QA:        pending  2026-12-27  pending  Big5 pending  Fallback n/a
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Word Search &amp; Crossword Maker - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    .tab{border-radius:28px;padding:.5rem 1rem;font-weight:700}
+    .tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+    .fields label.check{display:inline-flex;align-items:center;gap:.4rem;font-weight:600;margin:0;min-height:44px}
+    .fields .checks{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding-top:1.2rem}
+    .sheets{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-top:16px}
+    @media(min-width:860px){.sheets.two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+    .sheet{border:var(--bw) solid var(--line);border-radius:var(--r);padding:12px;background:var(--bg);color:var(--ink);min-width:0}
+    .sheet h3{margin:0 0 .1em;font-size:1.05rem}
+    .sheet h4{margin:0 0 .5em;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+    .gridwrap{overflow-x:auto;max-width:100%}
+    table.pz{border-collapse:collapse;margin:0 auto;table-layout:fixed}
+    table.pz td{border:1px solid var(--line);width:1.7em;height:1.7em;min-width:1.4em;text-align:center;font-weight:700;padding:0;position:relative;font-family:var(--body);line-height:1.2}
+    table.pz td.blk{background:var(--ink);border-color:var(--ink)}
+    table.pz td.hl{background:var(--focus);color:var(--bg)}
+    .cw-num{position:absolute;top:1px;left:2px;font-size:.55rem;font-weight:700;line-height:1}
+    .ws-words,.answers{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.95rem}
+    .placements{list-style:none;padding:0;margin:10px 0 0;font-size:.9rem}
+    .placements li{margin:2px 0}
+    .cluelists{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+    .cluelists ol{margin:.2rem 0 0;padding-left:2.2rem}
+    .cluelists h5{margin:.4rem 0 .1rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.05em}
+    .cw-rows{display:grid;gap:6px;margin-top:6px}
+    .cw-row{display:flex;align-items:center;gap:8px;margin:0}
+    .cw-row span{min-width:4.2rem;font-weight:700;font-size:.9rem}
+    .cw-clues{display:grid;gap:8px;margin-top:6px}
+    .clue{display:flex;align-items:center;gap:8px;margin:0}
+    .clue span{min-width:6.6rem;font-weight:700;font-size:.9rem}
+    .subhead{margin:16px 0 4px;font-size:1rem}
+    @media(max-width:560px){.fields{grid-template-columns:minmax(0,1fr)}.cluelists{grid-template-columns:minmax(0,1fr)}}
+    @media print{
+      .head,.band,.keep,.foot,.prose,.no-print,.skip,.status,.note{display:none!important}
+      body{background:#fff;color:#000}
+      .wrap{max-width:none;padding:0}
+      .controls{border:0;padding:0}
+      .sheets,.sheets.two{display:block}
+      .sheet{border:0;padding:0;margin:0 0 24px;background:#fff;color:#000;break-inside:avoid}
+      table.pz td{border:1px solid #000;color:#000}
+      table.pz td.blk{background:#000;border-color:#000}
+      table.pz td.hl{background:#d9d9d9;color:#000}
+      .sheet h4,.note{color:#000}
+    }
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#text" data-category>Writing, code and study</a></p>
+      <h1>Word Search &amp; Crossword Maker</h1>
+      <p>Make printable word searches and crosswords with checked answer keys. No signup. Your words stay in your browser.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="controls" aria-label="Tool workspace">
+        <div class="tabs" role="tablist" aria-label="Puzzle type">
+          <button type="button" class="tab" id="tab-wordsearch" role="tab" aria-selected="true" aria-controls="panel-wordsearch" data-tab="wordsearch">Word Search</button>
+          <button type="button" class="tab" id="tab-crossword" role="tab" aria-selected="false" aria-controls="panel-crossword" data-tab="crossword">Crossword</button>
+        </div>
+
+        <!-- Word search panel -->
+        <div id="panel-wordsearch" role="tabpanel" aria-labelledby="tab-wordsearch" data-panel="wordsearch">
+          <div class="fields">
+            <div>
+              <label for="wsTitle">Puzzle title</label>
+              <input id="wsTitle" type="text" maxlength="60" value="Animal Word Search" autocomplete="off">
+            </div>
+            <div>
+              <label for="wsTheme">Starter theme</label>
+              <select id="wsTheme">
+                <option value="animals">Animals (starter list)</option>
+                <option value="school">School (starter list)</option>
+                <option value="holidays">Holidays (starter list)</option>
+                <option value="custom">Custom (keep my words)</option>
+              </select>
+            </div>
+            <div class="full">
+              <label for="wsWords">Words (one per line, 2&ndash;30 words; spaces and hyphens are removed)</label>
+              <textarea id="wsWords" rows="4" spellcheck="false" placeholder="One word per line"></textarea>
+            </div>
+            <div>
+              <label for="wsSize">Grid size</label>
+              <select id="wsSize">
+                <option value="auto">Auto</option>
+                <option value="10">10 &times; 10</option>
+                <option value="11">11 &times; 11</option>
+                <option value="12">12 &times; 12</option>
+                <option value="13">13 &times; 13</option>
+                <option value="14">14 &times; 14</option>
+                <option value="15">15 &times; 15</option>
+                <option value="16">16 &times; 16</option>
+                <option value="18">18 &times; 18</option>
+                <option value="20">20 &times; 20</option>
+              </select>
+            </div>
+            <div>
+              <label for="wsDirections">Directions</label>
+              <select id="wsDirections">
+                <option value="horizontal">Horizontal only</option>
+                <option value="vertical" selected>Horizontal + vertical</option>
+                <option value="diagonal">Add diagonals</option>
+              </select>
+            </div>
+            <div class="checks">
+              <label class="check"><input type="checkbox" id="wsForward" checked> Forward</label>
+              <label class="check"><input type="checkbox" id="wsBackward"> Backward</label>
+            </div>
+            <div>
+              <label for="wsCase">Letter case</label>
+              <select id="wsCase">
+                <option value="upper">UPPERCASE</option>
+                <option value="lower">lowercase</option>
+              </select>
+            </div>
+            <div>
+              <label for="wsFill">Filler for empty cells</label>
+              <select id="wsFill">
+                <option value="random">Random letters</option>
+                <option value="letter">One chosen letter</option>
+              </select>
+            </div>
+            <div>
+              <label for="wsFillLetter">Filler letter (for the option above)</label>
+              <input id="wsFillLetter" type="text" maxlength="1" placeholder="e.g. X" autocomplete="off">
+            </div>
+          </div>
+          <div class="actions">
+            <button id="wsGenerateBtn" type="button" class="btn-main">Generate puzzle</button>
+            <button id="wsTxtBtn" type="button">Download .txt</button>
+            <button id="wsPrintBtn" type="button">Print</button>
+            <button id="wsResetBtn" type="button">Reset</button>
+          </div>
+          <div id="wsMsg" class="status" role="status" aria-live="polite"></div>
+          <p id="wsStatus" class="note"></p>
+          <div id="wsPreview" class="sheets two" aria-label="Word search preview"></div>
+        </div>
+
+        <!-- Crossword panel -->
+        <div id="panel-crossword" role="tabpanel" aria-labelledby="tab-crossword" data-panel="crossword" hidden>
+          <div class="fields">
+            <div class="full">
+              <label for="cwTitle">Puzzle title</label>
+              <input id="cwTitle" type="text" maxlength="60" value="Animal Crossword" autocomplete="off">
+            </div>
+            <div>
+              <label for="cwStarter">Starter grid</label>
+              <select id="cwStarter">
+                <option value="animals">Animals (starter)</option>
+                <option value="school">School (starter)</option>
+                <option value="space">Space (starter)</option>
+                <option value="custom">Custom (keep my grid)</option>
+              </select>
+            </div>
+            <div>
+              <label for="cwSize">Grid size</label>
+              <select id="cwSize">
+                <option value="5">5 &times; 5</option>
+                <option value="7" selected>7 &times; 7</option>
+                <option value="9">9 &times; 9</option>
+                <option value="11">11 &times; 11</option>
+                <option value="13">13 &times; 13</option>
+                <option value="15">15 &times; 15</option>
+                <option value="17">17 &times; 17</option>
+                <option value="19">19 &times; 19</option>
+                <option value="21">21 &times; 21</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="cwValidateBtn" type="button" class="btn-main">Validate puzzle</button>
+            <button id="cwTxtBtn" type="button">Download .txt</button>
+            <button id="cwPrintBtn" type="button">Print</button>
+            <button id="cwClearBtn" type="button">Clear grid</button>
+          </div>
+          <div id="cwMsg" class="status" role="status" aria-live="polite"></div>
+          <p class="note">Grid rows: type letters A&ndash;Z and use # for a block. Shorter rows are padded with blocks. Then add a clue for each Across and Down slot.</p>
+          <h2 class="subhead">Grid rows</h2>
+          <div id="cwRows" class="cw-rows"></div>
+          <h2 class="subhead">Clues</h2>
+          <div id="cwClues" class="cw-clues"></div>
+          <p id="cwStatus" class="note"></p>
+          <div id="cwPreview" class="sheets two" aria-label="Crossword preview"></div>
+        </div>
+      </section>
+
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 &mdash; check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="puzzle-maker.html" download="helpercove-puzzle-maker.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/puzzle-maker.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+
+      <section class="prose">
+        <h2>How it works</h2>
+        <p>Word Search: type one word per line (2&ndash;30 words). Spaces and hyphens are removed and only letters A&ndash;Z are used. Pick a grid size or Auto, a direction preset, forward and backward directions, letter case, and a filler for empty cells. The preview shows the puzzle, the word list and a separate answer key. If a word does not fit, the status line names it. Every placement is checked against the grid before you download or print.</p>
+        <p>Crossword: type your own grid, one row per line with letters and # for blocks, or load a starter grid. The tool numbers the Across and Down slots as you type. Add a clue for each slot. Validation reports missing clues, stray letters and rows that are too long.</p>
+        <h2>Limits</h2>
+        <table>
+          <thead><tr><th>Item</th><th>Limit</th></tr></thead>
+          <tbody>
+            <tr><td>Words</td><td>2 to 30, up to 40 letters each, word box up to 20,000 characters</td></tr>
+            <tr><td>Word search grid</td><td>10 &times; 10 to 25 &times; 25 (Auto grows from the longest word up to 25)</td></tr>
+            <tr><td>Crossword grid</td><td>5 &times; 5 to 21 &times; 21, clues up to 160 characters</td></tr>
+            <tr><td>Privacy</td><td>No network requests, no storage, no accounts. Layouts use crypto.getRandomValues.</td></tr>
+          </tbody>
+        </table>
+        <p>Starter word lists and starter grids are original to this tool. They are generic lists made for this page; no outside puzzle databases are used.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/puzzle-maker/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [LIMIT] Word search: 2-30 words, 40 letters max per word, 20,000 chars max in the box, grid 10-25.
+    const WS_MIN_WORDS = 2;
+    const WS_MAX_WORDS = 30;
+    const WS_MIN_GRID = 10;
+    const WS_MAX_GRID = 25;
+    const WS_MAX_WORD_LEN = 40;
+    const WS_MAX_TEXT_CHARS = 20000;
+    // [LIMIT] Crossword: grid 5-21 per side, clue text 160 chars, title 60 chars.
+    const CW_MIN_GRID = 5;
+    const CW_MAX_GRID = 21;
+    const CW_CLUE_MAX = 160;
+    const TITLE_MAX = 60;
+    const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    // [SEC:messages]
+    // WHY: one table for every user-facing message so reviewers see the text together.
+    const MSG = {
+      defaultTitle: "Word Search",
+      cwDefaultTitle: "Crossword",
+      badType: "Invalid input type.",
+      textTooLong: `The word list is longer than ${WS_MAX_TEXT_CHARS} characters. Shorten it before you generate.`,
+      tooManyWords: `Only the first ${WS_MAX_WORDS} different words are used. Remove extra lines to clear this warning.`,
+      lineNotLetters: (n, w) => `Line ${n} ("${w}"): use letters A-Z only. Spaces and hyphens are removed.`,
+      lineTooShort: (n, w) => `Line ${n} ("${w}"): words need at least 2 letters.`,
+      lineTooLong: (n, w, max) => `Line ${n} ("${w}"): words can have at most ${max} letters.`,
+      needMoreWords: (n, found) => `Add at least ${n} different words (${found} found).`,
+      noWords: "Add words before you generate a puzzle.",
+      tooManyForGen: `Too many words (max ${WS_MAX_WORDS}).`,
+      noDirection: "Turn on forward or backward directions (at least one).",
+      gridRangeWs: `Grid size must be ${WS_MIN_GRID} to ${WS_MAX_GRID}.`,
+      noFit: (size) => `No words fit in a ${size} x ${size} grid. Use a larger grid or shorter words.`,
+      fillerLetter: "Enter one filler letter (A-Z), or use random letters.",
+      rngFail: "Secure random numbers are not available in this browser.",
+      keyCheckFail: (t) => `Answer key check failed: ${t}`,
+      unplacedWarn: "Some words did not fit. They are listed below and left out of the puzzle.",
+      wsReady: "Puzzle ready. Press Generate puzzle again for a new layout.",
+      wsStatus: (placed, total, size) => `Placed ${placed} of ${total} words on a ${size} x ${size} grid.`,
+      wsNotPlaced: (t) => `Not placed: ${t}. Use a larger grid or shorter words.`,
+      dupSkipped: (t) => `Repeated words were skipped: ${t}.`,
+      wsNoPuzzle: "Generate a puzzle first.",
+      downloaded: (n) => `Downloaded ${n}.`,
+      downloadFail: "Could not create the download.",
+      cwGridRange: `Grid size must be ${CW_MIN_GRID} to ${CW_MAX_GRID}.`,
+      cwNoRows: "No grid rows.",
+      cwTooManyRows: (n) => `The grid has more than ${n} rows.`,
+      cwRowTooLong: (n, size) => `Row ${n} has more than ${size} characters.`,
+      cwBadChar: (r, c) => `Row ${r}, column ${c}: use letters A-Z or # for a block.`,
+      cwAddLetters: "Add letters to the grid. Use # for blocks.",
+      cwIsolated: (r, c) => `Cell at row ${r}, column ${c} is not part of any word. Add a letter next to it or mark it as a block (#).`,
+      cwNeedWord: "Add a word of at least 2 letters.",
+      cwNeedClue: (num, dir) => `Add a clue for ${num} ${dir}.`,
+      cwAnswerMismatch: (num, dir) => `Answer letters do not match the grid for ${num} ${dir}.`,
+      cwNoSlots: "No clues yet. Add letters or load a starter grid.",
+      cwNoClueYet: "(no clue yet)",
+      cwValid: (n) => `Puzzle is valid: ${n} slot(s), every slot has a clue, and the answer grid matches the letters.`,
+      cwFixFirst: (t) => `Fix these before downloading: ${t}`,
+      cwStatusSlots: (slots, across, down, filled) => `Slots: ${slots} (${across} across, ${down} down) - Clues: ${filled} of ${slots}.`,
+      cwStatusNone: "No slots yet. Type letters in the grid rows.",
+      cwStray: (n) => `Stray letters: ${n}.`,
+      cwMore: (n) => `(+${n} more)`,
+      starterLoaded: "Starter grid loaded. Edit rows and clues freely.",
+      gridCleared: "Grid cleared. Type your letters and # for blocks.",
+      gridResized: (n) => `Grid resized to ${n} x ${n}. Rows beyond ${n} and columns beyond ${n} were trimmed.`,
+      wordsPrompt: "Press Generate puzzle to apply your word changes.",
+      resetDone: "Reset to the starter word list.",
+      cleared: "Cleared."
+    };
+
+    // [SEC:rng]
+    /**
+     * Return a random number from the browser secure generator.
+     * @returns {number} value in [0, 1).
+     * EDGE: throws when crypto.getRandomValues is missing (old browser).
+     * WHY: layouts use the browser secure generator so they are not predictable or seedable.
+     */
+    function cryptoRng() {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const a = new Uint32Array(1);
+        window.crypto.getRandomValues(a);
+        return a[0] / 4294967296;
+      }
+      throw new Error(MSG.rngFail);
+    }
+
+    /**
+     * Return a whole number from 0 to n-1 using the given random function.
+     * @param {function():number} rng - returns a value in [0, 1).
+     * @param {number} n - upper bound, positive integer.
+     * @returns {number} random index in [0, n).
+     * EDGE: n <= 0 returns 0 (never NaN).
+     * WHY: all placement picks go through one bounded index function.
+     */
+    function randInt(rng, n) {
+      if (!(n > 0)) return 0;
+      return Math.floor(rng() * n);
+    }
+
+    /**
+     * Pad a number to two digits.
+     * @param {number} n - 0 to 99.
+     * @returns {string} two-character decimal text.
+     * EDGE: values under 10 get a leading zero.
+     * WHY: date stamps in file names need fixed width.
+     */
+    function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+
+    /**
+     * Make a YYYYMMDD date stamp for file names.
+     * @param {Date} d - date to stamp.
+     * @returns {string} 8-digit stamp from local time.
+     * EDGE: a non-Date falls back to the current date.
+     * WHY: the live tool named files with today's date.
+     */
+    function fileStamp(d) {
+      const x = d instanceof Date ? d : new Date();
+      return "" + x.getFullYear() + pad2(x.getMonth() + 1) + pad2(x.getDate());
+    }
+
+    /**
+     * Make the fixed puzzle text file name.
+     * @param {Date} d - date to stamp.
+     * @returns {string} helpercove-puzzles-YYYYMMDD.txt.
+     * EDGE: bad date falls back to today.
+     * WHY: a fixed, safe download name with no user text.
+     */
+    function puzzleFilename(d) { return "helpercove-puzzles-" + fileStamp(d) + ".txt"; }
+
+    /**
+     * Change a letter's case for display.
+     * @param {string} letter - one uppercase letter.
+     * @param {boolean} lower - true for lowercase display.
+     * @returns {string} the letter in the chosen case.
+     * EDGE: empty letter returns empty text.
+     * WHY: the grid keeps uppercase internally; display case is a view choice.
+     */
+    function displayCase(letter, lower) { return lower ? String(letter).toLowerCase() : String(letter); }
+
+    // [SEC:parse-words]
+    // [SECURITY] User text is trimmed, length-capped, cleaned and matched with a linear regex before any placement.
+    /**
+     * Parse the word list text into clean uppercase words.
+     * @param {string} text - one word per line.
+     * @returns {{words:string[],errors:string[],duplicates:string[]}} clean words plus user messages.
+     * EDGE: non-string, empty, oversize text, long lines, digits, short words, duplicates, over 30 words.
+     * WHY: words are normalized and bounded before any placement work starts.
+     */
+    function parseWordList(text) {
+      if (typeof text !== "string") return { words: [], errors: [MSG.badType], duplicates: [] };
+      if (text.length > WS_MAX_TEXT_CHARS) return { words: [], errors: [MSG.textTooLong], duplicates: [] };
+      const lines = text.split(/\r?\n/);
+      const words = [];
+      const errors = [];
+      const duplicates = [];
+      const seen = new Set();
+      let overCap = false;
+      for (let idx = 0; idx < lines.length; idx++) {
+        const t = lines[idx].trim();
+        if (!t) continue;
+        if (words.length >= WS_MAX_WORDS) {
+          if (!overCap) errors.push(MSG.tooManyWords);
+          overCap = true;
+          continue;
+        }
+        const cleaned = t.replace(/[\s-]+/g, "");
+        const shown = t.slice(0, 24);
+        if (cleaned.length > WS_MAX_WORD_LEN) { errors.push(MSG.lineTooLong(idx + 1, shown, WS_MAX_WORD_LEN)); continue; }
+        if (!/^[A-Za-z]+$/.test(cleaned)) { errors.push(MSG.lineNotLetters(idx + 1, shown)); continue; }
+        if (cleaned.length < 2) { errors.push(MSG.lineTooShort(idx + 1, shown)); continue; }
+        const w = cleaned.toUpperCase();
+        if (seen.has(w)) { duplicates.push(w); continue; }
+        seen.add(w);
+        words.push(w);
+      }
+      if (words.length < WS_MIN_WORDS) errors.push(MSG.needMoreWords(WS_MIN_WORDS, words.length));
+      return { words, errors, duplicates };
+    }
+
+    // [SEC:compute-ws]
+    /**
+     * Make the direction vectors for a preset and the forward/backward switches.
+     * @param {string} preset - horizontal, vertical or diagonal.
+     * @param {boolean} forward - include the forward directions.
+     * @param {boolean} backward - include the reversed directions.
+     * @returns {number[][]} list of [rowStep, colStep] pairs.
+     * EDGE: an unknown preset counts as diagonal; no switches gives an empty list.
+     * WHY: the live tool offered three direction presets with two direction switches.
+     */
+    function directionVectors(preset, forward, backward) {
+      let base;
+      if (preset === "horizontal") base = [[0, 1]];
+      else if (preset === "vertical") base = [[0, 1], [1, 0]];
+      else base = [[0, 1], [1, 0], [1, 1], [-1, 1]];
+      let out = [];
+      if (forward !== false) out = out.concat(base);
+      if (backward) out = out.concat(base.map((d) => [d[0] === 0 ? 0 : -d[0], d[1] === 0 ? 0 : -d[1]]));
+      return out;
+    }
+
+    /**
+     * Place every word on a grid of one size by random valid placements.
+     * @param {number} size - grid side in cells.
+     * @param {number[][]} dirs - direction vectors.
+     * @param {string[]} order - words longest first.
+     * @param {function():number} rng - random source.
+     * @returns {{size:number,grid:string[][],placed:object[],missing:string[]}} placement result.
+     * EDGE: a word with no valid spot is reported in missing, never dropped silently.
+     * WHY: longest-first random placement matches the live puzzle maker.
+     */
+    function placeWords(size, dirs, order, rng) {
+      const grid = [];
+      for (let i = 0; i < size; i++) grid.push(new Array(size).fill(""));
+      const byWord = new Map();
+      for (const word of order) {
+        const cands = [];
+        for (const d of dirs) {
+          const dr = d[0];
+          const dc = d[1];
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              const er = r + dr * (word.length - 1);
+              const ec = c + dc * (word.length - 1);
+              if (er < 0 || er >= size || ec < 0 || ec >= size) continue;
+              let ok = true;
+              for (let k = 0; k < word.length; k++) {
+                const cell = grid[r + dr * k][c + dc * k];
+                if (cell && cell !== word[k]) { ok = false; break; }
+              }
+              if (ok) cands.push({ r, c, dr, dc });
+            }
+          }
+        }
+        if (!cands.length) continue;
+        const pick = cands[randInt(rng, cands.length)];
+        const cells = [];
+        for (let k = 0; k < word.length; k++) {
+          const rr = pick.r + pick.dr * k;
+          const cc = pick.c + pick.dc * k;
+          grid[rr][cc] = word[k];
+          cells.push([rr, cc]);
+        }
+        byWord.set(word, { word, placed: true, row: pick.r, col: pick.c, dr: pick.dr, dc: pick.dc, cells });
+      }
+      const placed = [];
+      const missing = [];
+      for (const w of order) {
+        if (byWord.has(w)) placed.push(byWord.get(w));
+        else missing.push(w);
+      }
+      return { size, grid, placed, missing };
+    }
+
+    /**
+     * Generate a word search puzzle from the options.
+     * @param {object} opts - words, gridSize (auto or 10-25), directions, forward, backward, lower, fillMode, fillLetter.
+     * @param {function():number} [rng] - random source; defaults to cryptoRng.
+     * @returns {object} {error} on bad input, else the puzzle with grid, placed words and unplaced list.
+     * EDGE: no words, bad size, no direction, no filler letter, no placement at all, random failure.
+     * WHY: ports the live generateWordSearch; Auto grows the grid up to 25 until all words fit.
+     */
+    function generateWordSearch(opts, rng) {
+      const o = opts || {};
+      const rnd = typeof rng === "function" ? rng : cryptoRng;
+      const words = (Array.isArray(o.words) ? o.words : []).map((w) => String(w).toUpperCase());
+      if (!words.length) return { error: MSG.noWords };
+      if (words.length > WS_MAX_WORDS) return { error: MSG.tooManyForGen };
+      const forward = o.forward !== false;
+      const backward = !!o.backward;
+      const dirs = directionVectors(o.directions || "vertical", forward, backward);
+      if (!dirs.length) return { error: MSG.noDirection };
+      const maxLen = Math.max.apply(null, words.map((w) => w.length));
+      const explicit = !(o.gridSize === "auto" || o.gridSize == null || o.gridSize === "");
+      let startSize;
+      if (explicit) {
+        startSize = Number(o.gridSize);
+        if (!(Number.isInteger(startSize) && startSize >= WS_MIN_GRID && startSize <= WS_MAX_GRID)) return { error: MSG.gridRangeWs };
+      } else {
+        startSize = Math.max(WS_MIN_GRID, Math.min(WS_MAX_GRID, maxLen + 2));
+      }
+      const order = words.slice().sort((a, b) => b.length - a.length);
+      let best = null;
+      if (explicit) {
+        best = placeWords(startSize, dirs, order, rnd);
+      } else {
+        for (let sz = startSize; sz <= WS_MAX_GRID; sz++) {
+          const attempt = placeWords(sz, dirs, order, rnd);
+          if (!best || attempt.placed.length > best.placed.length) best = attempt;
+          if (attempt.placed.length === words.length) { best = attempt; break; }
+        }
+      }
+      const size = best.size;
+      const grid = best.grid;
+      if (!best.placed.length) return { error: MSG.noFit(size), size, unplaced: best.missing };
+      const fillMode = o.fillMode === "letter" ? "letter" : "random";
+      const fillLetter = String(o.fillLetter || "").trim().toUpperCase();
+      if (fillMode === "letter" && !/^[A-Z]$/.test(fillLetter)) return { error: MSG.fillerLetter };
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (!grid[r][c]) grid[r][c] = fillMode === "letter" ? fillLetter : ALPHABET.charAt(randInt(rnd, 26));
+        }
+      }
+      return {
+        ok: true, size, grid, words: best.placed, wordOrder: words.slice(),
+        unplaced: best.missing, placedCount: best.placed.length, lower: !!o.lower,
+        directions: o.directions || "vertical", forward, backward,
+        fillMode, fillLetter: fillMode === "letter" ? fillLetter : ""
+      };
+    }
+
+    // [SEC:validate-ws]
+    /**
+     * Read the letters of one placed word from the grid.
+     * @param {object} p - puzzle with size and grid.
+     * @param {object} entry - placement with word, row, col, dr, dc.
+     * @returns {string|null} word letters, or null when a cell is outside the grid.
+     * EDGE: missing rows or columns return null instead of throwing.
+     * WHY: validation compares the grid letters with the answer key.
+     */
+    function readGridWord(p, entry) {
+      let out = "";
+      for (let k = 0; k < entry.word.length; k++) {
+        const rr = entry.row + entry.dr * k;
+        const cc = entry.col + entry.dc * k;
+        if (rr < 0 || rr >= p.size || cc < 0 || cc >= p.size || !p.grid[rr]) return null;
+        out += p.grid[rr][cc];
+      }
+      return out;
+    }
+
+    /**
+     * Check that a word search grid and answer key agree in every cell.
+     * @param {object} p - puzzle object from generateWordSearch.
+     * @returns {{ok:boolean,errors:string[]}} ok true when every cell and placement matches.
+     * EDGE: missing grid, wrong size, bad letters, bad direction, placed/unplaced conflicts.
+     * WHY: the live tool never downloads a puzzle whose answer key fails this check.
+     */
+    function validateWordSearch(p) {
+      const errors = [];
+      if (!p || !Array.isArray(p.grid) || typeof p.size !== "number") return { ok: false, errors: ["No word search puzzle."] };
+      if (p.size < WS_MIN_GRID || p.size > WS_MAX_GRID) errors.push("Grid size out of range.");
+      if (p.grid.length !== p.size) errors.push("Grid row count does not match size.");
+      for (let r = 0; r < p.grid.length; r++) {
+        if (!Array.isArray(p.grid[r]) || p.grid[r].length !== p.size) { errors.push("Row " + (r + 1) + " does not match grid size."); continue; }
+        for (let c = 0; c < p.size; c++) {
+          if (!/^[A-Z]$/.test(String(p.grid[r][c]))) errors.push("Bad letter at row " + (r + 1) + ", column " + (c + 1) + ".");
+        }
+      }
+      const seen = new Set();
+      const placedSet = new Set();
+      for (const e of p.words || []) {
+        if (!e || typeof e.word !== "string" || !/^[A-Z]{2,}$/.test(e.word)) { errors.push("Bad word entry."); continue; }
+        if (seen.has(e.word)) errors.push("Duplicate word " + e.word + ".");
+        seen.add(e.word);
+        placedSet.add(e.word);
+        if (!(e.dr === 0 || e.dr === 1 || e.dr === -1) || !(e.dc === 0 || e.dc === 1 || e.dc === -1) || (e.dr === 0 && e.dc === 0)) { errors.push(e.word + ": bad direction."); continue; }
+        if (e.word.length !== e.cells.length) errors.push(e.word + ": cell count does not match word length.");
+        for (let k = 0; k < e.word.length; k++) {
+          const rr = e.row + e.dr * k;
+          const cc = e.col + e.dc * k;
+          if (rr < 0 || rr >= p.size || cc < 0 || cc >= p.size) { errors.push(e.word + ": placement is outside the grid."); break; }
+          if (e.cells[k] && (e.cells[k][0] !== rr || e.cells[k][1] !== cc)) { errors.push(e.word + ": cells do not match direction."); break; }
+          if (p.grid[rr] && p.grid[rr][cc] !== e.word[k]) { errors.push(e.word + ": grid letter does not match answer key."); break; }
+        }
+        if (readGridWord(p, e) !== e.word) errors.push(e.word + ": answer key does not match the grid.");
+      }
+      for (const w of p.unplaced || []) if (placedSet.has(w)) errors.push(w + ": listed as both placed and unplaced.");
+      for (const w of p.wordOrder || []) {
+        if (!placedSet.has(w) && (p.unplaced || []).indexOf(w) < 0) errors.push(w + ": word is neither placed nor reported as unplaced.");
+      }
+      return { ok: errors.length === 0, errors };
+    }
+
+    // [SEC:ws-keys]
+    /**
+     * Build the set of grid cells used by placed words for the answer key view.
+     * @param {object} p - puzzle object.
+     * @returns {Set<string>} "row,col" keys of highlighted cells.
+     * EDGE: a puzzle with no placed words returns an empty set.
+     * WHY: one lookup set keeps the answer key render linear in grid size.
+     */
+    function wordSearchKeyCellSet(p) {
+      const set = new Set();
+      for (const e of p.words || []) {
+        for (const cell of e.cells || []) set.add(cell[0] + "," + cell[1]);
+      }
+      return set;
+    }
+
+    /**
+     * Describe where a placed word starts and which way it runs.
+     * @param {object} entry - placement with row, col, dr, dc.
+     * @returns {string} plain text like "Row 2, column 3, down".
+     * EDGE: any step combination gets a label; (0,0) never reaches here.
+     * WHY: the answer key lists plain text so screen readers can read it.
+     */
+    function placementText(entry) {
+      let dir;
+      if (entry.dr === 0) dir = entry.dc === 1 ? "across (left to right)" : "across (right to left)";
+      else if (entry.dc === 0) dir = entry.dr === 1 ? "down" : "up";
+      else if (entry.dr === 1) dir = entry.dc === 1 ? "diagonal down-right" : "diagonal down-left";
+      else dir = entry.dc === 1 ? "diagonal up-right" : "diagonal up-left";
+      return "Row " + (entry.row + 1) + ", column " + (entry.col + 1) + ", " + dir;
+    }
+
+    // [SEC:parse-grid]
+    // [SECURITY] Row text is upper-cased, cut to the grid width and checked per character; unknown chars become blocks and add a message.
+    /**
+     * Parse crossword row text into a square grid of letters and blocks.
+     * @param {string[]} rows - one string per row, letters or # (also . _ space count as blocks).
+     * @param {number|string} size - grid side, 5 to 21.
+     * @returns {{grid?:string[][],errors?:string[],size?:number,error?:string}} grid or errors.
+     * EDGE: too many rows, long rows, bad characters; short rows are padded with blocks.
+     * WHY: the live crossword is a manual grid editor with # blocks.
+     */
+    function parseCrosswordRows(rows, size) {
+      const N = Number(size);
+      if (!(Number.isInteger(N) && N >= CW_MIN_GRID && N <= CW_MAX_GRID)) return { error: MSG.cwGridRange };
+      if (!Array.isArray(rows)) return { error: MSG.cwNoRows };
+      const errors = [];
+      if (rows.length > N) errors.push(MSG.cwTooManyRows(N));
+      const grid = [];
+      for (let r = 0; r < N; r++) {
+        const raw = String(rows[r] == null ? "" : rows[r]).trim().toUpperCase();
+        if (raw.length > N) errors.push(MSG.cwRowTooLong(r + 1, N));
+        const line = [];
+        for (let c = 0; c < N; c++) {
+          const ch = raw.charAt(c);
+          if (ch === "" || ch === "#" || ch === "." || ch === "_" || ch === " ") line.push("#");
+          else if (/[A-Z]/.test(ch)) line.push(ch);
+          else { errors.push(MSG.cwBadChar(r + 1, c + 1)); line.push("#"); }
+        }
+        grid.push(line);
+      }
+      return { grid, errors, size: N };
+    }
+
+    // [SEC:compute-cw]
+    /**
+     * Number the Across and Down slots of a crossword grid.
+     * @param {string[][]} grid - square grid of letters and # blocks.
+     * @returns {{slots:object[],numbers:Object<string,number>,isolated:object[],size:number}} slots and numbers.
+     * EDGE: a single letter with no neighbour is reported in isolated, not as a slot.
+     * WHY: standard crossword numbering: a cell numbers when an Across or Down word starts there.
+     */
+    function computeCrosswordSlots(grid) {
+      const N = grid.length;
+      const slots = [];
+      const numbers = {};
+      const covered = new Set();
+      let num = 0;
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (grid[r][c] === "#") continue;
+          const startA = (c === 0 || grid[r][c - 1] === "#") && c + 1 < N && grid[r][c + 1] !== "#";
+          const startD = (r === 0 || grid[r - 1][c] === "#") && r + 1 < N && grid[r + 1][c] !== "#";
+          if (startA || startD) { num++; numbers[r + "," + c] = num; }
+          if (startA) {
+            let letters = "";
+            const cells = [];
+            for (let x = c; x < N && grid[r][x] !== "#"; x++) { letters += grid[r][x]; cells.push([r, x]); covered.add(r + "," + x); }
+            slots.push({ num, dir: "across", row: r, col: c, len: letters.length, answer: letters, cells, key: "across:" + r + ":" + c });
+          }
+          if (startD) {
+            let letters = "";
+            const cells = [];
+            for (let y = r; y < N && grid[y][c] !== "#"; y++) { letters += grid[y][c]; cells.push([y, c]); covered.add(y + "," + c); }
+            slots.push({ num, dir: "down", row: r, col: c, len: letters.length, answer: letters, cells, key: "down:" + r + ":" + c });
+          }
+        }
+      }
+      const isolated = [];
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (grid[r][c] !== "#" && !covered.has(r + "," + c)) isolated.push({ row: r, col: c });
+        }
+      }
+      return { slots, numbers, isolated, size: N };
+    }
+
+    // [SEC:validate-cw]
+    /**
+     * Check crossword rows and clues for a complete, consistent puzzle.
+     * @param {string[]} rows - grid row strings.
+     * @param {Object<string,string>} clues - clue text keyed by slot key.
+     * @param {number|string} size - grid side.
+     * @returns {{ok:boolean,errors:string[],grid?:string[][],slots?:object[],numbers?:object,clues?:object,size?:number}} check result.
+     * EDGE: no letters, stray cells, missing clues, answer/grid mismatch, bad characters.
+     * WHY: the live tool blocks download when any slot has no clue or the answer grid disagrees.
+     */
+    function validateCrossword(rows, clues, size) {
+      const parsed = parseCrosswordRows(rows, size);
+      if (parsed.error) return { ok: false, errors: [parsed.error], slots: [], grid: [], numbers: {}, clues: clues || {} };
+      const info = computeCrosswordSlots(parsed.grid);
+      const errors = parsed.errors.slice();
+      let letters = 0;
+      for (const row of parsed.grid) for (const ch of row) if (ch !== "#") letters++;
+      if (!letters) errors.push(MSG.cwAddLetters);
+      if (letters > 0) {
+        for (const cell of info.isolated) errors.push(MSG.cwIsolated(cell.row + 1, cell.col + 1));
+        if (!info.slots.length && !info.isolated.length) errors.push(MSG.cwNeedWord);
+      }
+      for (const s of info.slots) {
+        const dir = s.dir === "across" ? "Across" : "Down";
+        const clue = String((clues && clues[s.key]) || "").trim();
+        if (!clue) errors.push(MSG.cwNeedClue(s.num, dir));
+        let read = "";
+        for (const cell of s.cells) read += parsed.grid[cell[0]][cell[1]];
+        if (read !== s.answer) errors.push(MSG.cwAnswerMismatch(s.num, dir));
+      }
+      return { ok: errors.length === 0, errors, grid: parsed.grid, slots: info.slots, numbers: info.numbers, clues: clues || {}, size: parsed.size };
+    }
+
+    // [SEC:export]
+    /**
+     * Build the plain-text file for a word search (puzzle, word list, answer key).
+     * @param {object} p - valid word search puzzle.
+     * @param {string} title - puzzle title.
+     * @returns {string} text with line breaks.
+     * EDGE: missing unplaced list is skipped; lower case applies to every letter shown.
+     * WHY: a .txt copy prints and pastes anywhere with no PDF library.
+     */
+    function wsToText(p, title) {
+      const lines = [title || MSG.defaultTitle, ""];
+      for (const row of p.grid) lines.push(row.map((ch) => displayCase(ch, p.lower)).join(" "));
+      lines.push("", "Words:");
+      for (const e of p.words) lines.push("- " + displayCase(e.word, p.lower));
+      if (p.unplaced.length) lines.push("", "Not placed: " + p.unplaced.join(", "));
+      lines.push("", "Answer key");
+      for (const e of p.words) lines.push(displayCase(e.word, p.lower) + " - " + placementText(e));
+      return lines.join("\n") + "\n";
+    }
+
+    /**
+     * Build the plain-text file for a crossword (blank grid, clues, answer key).
+     * @param {string} title - puzzle title.
+     * @param {string[][]} grid - validated crossword grid.
+     * @param {object[]} slots - numbered slots from validateCrossword.
+     * @param {Object<string,string>} clues - clue text keyed by slot key.
+     * @returns {string} text with line breaks.
+     * EDGE: a slot with no clue prints the placeholder text.
+     * WHY: same fixed text format as the word search copy; no PDF library is shipped.
+     */
+    function cwToText(title, grid, slots, clues) {
+      const lines = [title || MSG.cwDefaultTitle, ""];
+      for (const row of grid) lines.push(row.map((ch) => (ch === "#" ? "#" : ".")).join(""));
+      lines.push("");
+      for (const dir of ["across", "down"]) {
+        lines.push(dir === "across" ? "Across" : "Down");
+        for (const s of slots) {
+          if (s.dir !== dir) continue;
+          const clue = String((clues && clues[s.key]) || "").trim();
+          lines.push(s.num + ". " + (clue || MSG.cwNoClueYet));
+        }
+        lines.push("");
+      }
+      lines.push("Answer key");
+      for (const row of grid) lines.push(row.join(""));
+      lines.push("");
+      for (const s of slots) lines.push(s.num + " " + (s.dir === "across" ? "Across" : "Down") + ": " + s.answer);
+      return lines.join("\n") + "\n";
+    }
+
+    // [SEC:starters]
+    // [DECISION] Starter word lists and grids are original to this tool; no outside puzzle databases.
+    const WORD_THEMES = {
+      animals: { label: "Animals", words: ["TIGER", "ELEPHANT", "GIRAFFE", "DOLPHIN", "PENGUIN", "RABBIT", "MONKEY", "KITTEN", "PUPPY", "ZEBRA", "LION", "BEAR", "CAMEL", "OTTER", "WHALE", "PANDA", "KOALA", "HORSE", "SHEEP", "OWL"] },
+      school: { label: "School", words: ["PENCIL", "RULER", "NOTEBOOK", "TEACHER", "CLASSROOM", "LIBRARY", "HOMEWORK", "SCIENCE", "HISTORY", "READING", "WRITING", "MATH", "ART", "MUSIC", "DESK", "CHALK", "ERASER", "PAPER", "LESSON", "QUIZ"] },
+      holidays: { label: "Holidays", words: ["GIFT", "CANDLE", "FEAST", "FAMILY", "FRIEND", "WINTER", "SNOWFLAKE", "COOKIE", "LANTERN", "PARADE", "MUSIC", "DANCE", "GREETING", "HOLIDAY", "SEASON", "WISH", "JOY", "CELEBRATE", "DECORATE", "MEMORY"] }
+    };
+    const CROSSWORD_STARTERS = {
+      animals: {
+        label: "Animals", title: "Animal Crossword", size: 7,
+        rows: ["CAT####", "O#I####", "W#G####", "#HEN###", "##R####", "###FROG", "PIG####"],
+        clues: {
+          "across:0:0": "Small pet that says meow", "down:0:0": "Farm animal that gives milk",
+          "down:0:2": "Striped big cat", "across:3:1": "Female chicken",
+          "across:5:3": "Green leaping amphibian", "across:6:0": "Pink farm animal"
+        }
+      },
+      school: {
+        label: "School", title: "School Crossword", size: 9,
+        rows: ["MATH#PEN#", "#R#######", "#TEST####", "####A####", "####BOOK#", "####L####", "###READ##", "#########", "CLASS####"],
+        clues: {
+          "across:0:0": "Numbers and shapes subject", "down:0:1": "Painting and drawing subject",
+          "across:0:5": "Ink writing tool", "across:2:1": "Quiz to check learning",
+          "across:4:4": "Pages you read", "across:6:3": "Look at words and understand", "down:2:4": "Rows and columns of data",
+          "across:8:0": "Group of students"
+        }
+      },
+      space: {
+        label: "Space", title: "Space Crossword", size: 9,
+        rows: ["SPACE####", "######O##", "STAR##R##", "######B##", "######I##", "#ROCKET##", "#########", "MOON#SUN#", "#########"],
+        clues: {
+          "across:0:0": "The area beyond Earth", "down:1:6": "Path around a planet or star",
+          "across:2:0": "Bright point in the night sky", "across:5:1": "Vehicle that launches into space",
+          "across:7:0": "Orbits Earth", "across:7:5": "Star at the center of our solar system"
+        }
+      }
+    };
+    /* ===== ZONE 3 END ===== */
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    // WHY: memory only (no storage allowed under P0): a reload starts a fresh page, the .txt download keeps a copy.
+    const state = {
+      tab: "wordsearch",
+      ws: null,
+      wsTitle: "Animal Word Search",
+      wsTheme: "animals",
+      cw: { size: 7, rows: [], clues: {}, title: "Animal Crossword", starter: "animals" },
+      cwSlotSig: ""
+    };
+
+    // [SEC:dom-helpers]
+    /**
+     * Shorthand for document.getElementById.
+     * @param {string} id - element id.
+     * @returns {HTMLElement|null} the element, or null when missing.
+     * EDGE: a missing id fails soft so a bad selector never throws.
+     * WHY: the whole controller reads controls by id.
+     */
+    function $(id) { return document.getElementById(id); }
+
+    /**
+     * Remove every child of a node.
+     * @param {Node} node - element to empty.
+     * @returns {void}
+     * EDGE: an empty node is unchanged.
+     * WHY: previews are rebuilt from data on each change.
+     */
+    function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+    /**
+     * Create an element with safe props and text children (textContent only).
+     * @param {string} tag - element name.
+     * @param {object} [attrs] - text, class, hidden/checked/disabled, value, type, dataset or attributes.
+     * @param {Array} [kids] - child nodes or plain strings.
+     * @returns {HTMLElement} the new node.
+     * EDGE: null/false props are skipped; strings become text nodes, never HTML.
+     * WHY: one builder keeps every render XSS-safe with text nodes only.
+     */
+    // [SECURITY] Every value is set with textContent, properties or setAttribute; no markup string is ever parsed.
+    function el(tag, attrs, kids) {
+      const node = document.createElement(tag);
+      if (attrs) {
+        for (const k of Object.keys(attrs)) {
+          const v = attrs[k];
+          if (v === null || v === undefined || v === false) continue;
+          if (k === "text") node.textContent = String(v);
+          else if (k === "class") node.className = String(v);
+          else if (k === "hidden" || k === "checked" || k === "disabled") node[k] = !!v;
+          else if (k === "value") node.value = v;
+          else if (k === "type") node.type = v;
+          else if (k === "dataset") { for (const dk of Object.keys(v)) node.dataset[dk] = String(v[dk]); }
+          else node.setAttribute(k, String(v));
+        }
+      }
+      for (const c of kids || []) {
+        if (c == null) continue;
+        node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+      }
+      return node;
+    }
+
+    /**
+     * Show a status message under a panel.
+     * @param {string} id - element id (wsMsg or cwMsg).
+     * @param {string} text - message text; empty clears it.
+     * @param {string} kind - "ok", "err" or "".
+     * @returns {void}
+     * EDGE: a missing node is ignored.
+     * WHY: all results and errors share one status line per panel.
+     */
+    function setStatus(id, text, kind) {
+      const node = $(id);
+      if (!node) return;
+      node.textContent = text || "";
+      node.className = "status" + (kind ? " " + kind : "");
+    }
+
+    /**
+     * Set the plain status note line under a panel.
+     * @param {string} id - element id (wsStatus or cwStatus).
+     * @param {string} text - note text.
+     * @param {boolean} warn - true to show the warning colour.
+     * @returns {void}
+     * EDGE: a missing node is ignored.
+     * WHY: counts and warnings sit next to the preview.
+     */
+    function setNote(id, text, warn) {
+      const node = $(id);
+      if (!node) return;
+      node.textContent = text || "";
+      node.className = "note" + (warn ? " warn" : "");
+    }
+
+    // [SEC:download]
+    // [SECURITY] Uses a Blob object URL with a fixed file name; the URL is revoked after the click.
+    /**
+     * Save text as a file through a Blob URL, then revoke the URL.
+     * @param {string} filename - fixed safe file name.
+     * @param {string} text - file content.
+     * @returns {void}
+     * EDGE: throws when Blob or the object URL API is missing; the caller shows an error.
+     * WHY: a temporary object URL keeps the download local; the name never uses user text.
+     */
+    function downloadText(filename, text) {
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        if (a.parentNode) a.parentNode.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 500);
+    }
+
+    // [SEC:render-ws]
+    /**
+     * Pick a cell font size for a word search grid of this side length.
+     * @param {number} size - grid side, 10 to 25.
+     * @returns {string} CSS font size.
+     * EDGE: sizes below 13 use the largest font.
+     * WHY: big grids need smaller letters so a 320 px screen does not scroll sideways.
+     */
+    function wsFontSize(size) {
+      if (size >= 20) return "9px";
+      if (size >= 16) return "11px";
+      if (size >= 13) return "13px";
+      return "14px";
+    }
+
+    /**
+     * Build one word search sheet (grid table with heading).
+     * @param {object} p - word search puzzle.
+     * @param {string} heading - "Word search" or "Answer key".
+     * @param {boolean} highlight - true to colour the placed-word cells.
+     * @param {Set<string>} keySet - "row,col" keys of placed cells.
+     * @returns {HTMLElement} the sheet node.
+     * EDGE: a cell outside keySet is not highlighted.
+     * WHY: puzzle and answer key share one table builder.
+     */
+    function wsSheet(p, heading, highlight, keySet) {
+      const fs = wsFontSize(p.size);
+      const table = el("table", { class: "pz", "aria-label": state.wsTitle + " " + heading + " grid" });
+      for (let r = 0; r < p.size; r++) {
+        const tr = el("tr");
+        for (let c = 0; c < p.size; c++) {
+          const cls = highlight && keySet.has(r + "," + c) ? "hl" : "";
+          tr.appendChild(el("td", { class: cls, style: "font-size:" + fs, text: displayCase(p.grid[r][c], p.lower) }));
+        }
+        table.appendChild(tr);
+      }
+      return el("div", { class: "sheet" }, [
+        el("h3", { text: state.wsTitle }),
+        el("h4", { text: heading }),
+        el("div", { class: "gridwrap" }, [table])
+      ]);
+    }
+
+    /**
+     * Draw the word search preview: puzzle sheet, word list, answer key sheet.
+     * @returns {void}
+     * EDGE: no puzzle yet leaves the preview empty.
+     * WHY: the preview is always rebuilt from state.ws so it cannot drift from the answer key.
+     */
+    function renderWsPreview() {
+      const wrap = $("wsPreview");
+      clear(wrap);
+      const p = state.ws;
+      if (!p) return;
+      const keySet = wordSearchKeyCellSet(p);
+      const s1 = wsSheet(p, "Word search", false, keySet);
+      const wordList = el("ul", { class: "ws-words" });
+      for (const e of p.words) wordList.appendChild(el("li", { text: displayCase(e.word, p.lower) }));
+      s1.appendChild(wordList);
+      const s2 = wsSheet(p, "Answer key", true, keySet);
+      const placements = el("ul", { class: "placements" });
+      for (const e of p.words) placements.appendChild(el("li", { text: displayCase(e.word, p.lower) + " - " + placementText(e) }));
+      s2.appendChild(placements);
+      wrap.appendChild(s1);
+      wrap.appendChild(s2);
+    }
+
+    // [SEC:render-cw]
+    /**
+     * Build the row input boxes for the current crossword size.
+     * @returns {void}
+     * EDGE: rows past the stored list start empty; input is cleaned to A-Z and # on each keystroke.
+     * WHY: the live crossword is edited as one text row per grid line.
+     */
+    function buildCwRowInputs() {
+      const wrap = $("cwRows");
+      clear(wrap);
+      const N = state.cw.size;
+      for (let row = 0; row < N; row++) {
+        const inp = el("input", {
+          type: "text", class: "cw-row-input", maxlength: String(N), value: state.cw.rows[row] || "",
+          placeholder: "Row " + (row + 1) + " (letters, # = block)", autocomplete: "off", spellcheck: "false",
+          "aria-label": "Crossword row " + (row + 1)
+        });
+        // [SECURITY] Row input: cleans text with a bounded regex, updates state.cw.rows, calls refreshCw; bad text shows in #cwStatus. cleans text, updates state.cw.rows, calls refreshCw; bad text shows in #cwStatus.
+        inp.addEventListener("input", () => {
+          const raw = inp.value.toUpperCase().replace(/[^A-Z#._ ]/g, "").slice(0, N);
+          if (inp.value !== raw) inp.value = raw;
+          state.cw.rows[row] = raw;
+          if ($("cwStarter").value !== "custom") { $("cwStarter").value = "custom"; state.cw.starter = "custom"; }
+          refreshCw(true);
+        });
+        wrap.appendChild(el("label", { class: "cw-row" }, [el("span", { text: "Row " + (row + 1) }), inp]));
+      }
+    }
+
+    /**
+     * Build one clue input per crossword slot.
+     * @param {object[]} slots - numbered slots from computeCrosswordSlots.
+     * @returns {void}
+     * EDGE: no slots shows a plain note; clue text is capped at CW_CLUE_MAX.
+     * WHY: clues stay keyed by slot start cell so they return when the grid is edited back.
+     */
+    function buildCwClueInputs(slots) {
+      const wrap = $("cwClues");
+      clear(wrap);
+      if (!slots.length) {
+        wrap.appendChild(el("p", { class: "note", text: MSG.cwNoSlots }));
+        return;
+      }
+      for (const s of slots) {
+        const label = s.num + " " + (s.dir === "across" ? "Across" : "Down");
+        const inp = el("input", {
+          type: "text", value: state.cw.clues[s.key] || "", maxlength: String(CW_CLUE_MAX), autocomplete: "off",
+          placeholder: "Clue for " + label, "aria-label": "Clue for " + label, dataset: { slotKey: s.key }
+        });
+        // Clue input: stores text in state.cw.clues and calls refreshCw; missing clues show in #cwStatus. stores text in state.cw.clues and calls refreshCw; missing clues show in #cwStatus.
+        inp.addEventListener("input", () => {
+          state.cw.clues[s.key] = inp.value.slice(0, CW_CLUE_MAX);
+          refreshCw(false);
+        });
+        wrap.appendChild(el("label", { class: "clue" }, [el("span", { text: label }), inp]));
+      }
+    }
+
+    /**
+     * Build one crossword grid table, blank or filled, with slot numbers.
+     * @param {string[][]} grid - validated or parsed grid of letters and #.
+     * @param {object} info - output of computeCrosswordSlots (slots, numbers, isolated).
+     * @param {number} N - grid side.
+     * @param {boolean} withLetters - true for the answer key grid.
+     * @returns {HTMLElement} the grid table.
+     * EDGE: missing cells count as blocks; blocks are solid ink cells.
+     * WHY: puzzle and answer key share one table builder.
+     */
+    function cwGridTable(grid, info, N, withLetters) {
+      const fs = wsFontSize(N);
+      const numFs = N >= 15 ? "7px" : "9px";
+      const table = el("table", { class: "pz", "aria-label": withLetters ? "Answer grid" : "Puzzle grid" });
+      for (let r = 0; r < N; r++) {
+        const tr = el("tr");
+        for (let c = 0; c < N; c++) {
+          const ch = (grid[r] && grid[r][c]) || "#";
+          if (ch === "#") {
+            tr.appendChild(el("td", { class: "blk", "aria-label": "block" }));
+          } else {
+            const num = info.numbers[r + "," + c];
+            const kids = [];
+            if (num) kids.push(el("span", { class: "cw-num", style: "font-size:" + numFs, text: String(num) }));
+            kids.push(el("span", { style: "display:block;min-height:1.1em", text: withLetters ? ch : "" }));
+            tr.appendChild(el("td", { style: "font-size:" + fs }, kids));
+          }
+        }
+        table.appendChild(tr);
+      }
+      return table;
+    }
+
+    /**
+     * Build the ordered clue list for one direction.
+     * @param {object[]} slots - slots to list (already filtered by direction).
+     * @param {Object<string,string>} clues - clue text keyed by slot key.
+     * @returns {HTMLElement} an ordered list with the crossword numbers.
+     * EDGE: an empty clue prints the placeholder text.
+     * WHY: the printable puzzle page lists clues in standard Across/Down order.
+     */
+    function clueList(slots, clues) {
+      const ol = el("ol");
+      for (const s of slots) {
+        const clue = String(clues[s.key] || "").trim();
+        const li = el("li", { text: clue || MSG.cwNoClueYet });
+        li.value = s.num;
+        ol.appendChild(li);
+      }
+      return ol;
+    }
+
+    /**
+     * Draw the crossword preview: blank numbered grid with clues, then the answer key.
+     * @param {string[][]} grid - parsed grid.
+     * @param {object} info - output of computeCrosswordSlots.
+     * @param {object[]} slots - slot list.
+     * @returns {void}
+     * EDGE: no slots skips the clue lists.
+     * WHY: the preview is rebuilt from state on every edit.
+     */
+    function renderCwPreview(grid, info, slots) {
+      const wrap = $("cwPreview");
+      clear(wrap);
+      const N = state.cw.size;
+      const across = slots.filter((s) => s.dir === "across");
+      const down = slots.filter((s) => s.dir === "down");
+      const s1 = el("div", { class: "sheet" }, [
+        el("h3", { text: state.cw.title }),
+        el("h4", { text: "Puzzle" }),
+        el("div", { class: "gridwrap" }, [cwGridTable(grid, info, N, false)])
+      ]);
+      if (slots.length) {
+        s1.appendChild(el("div", { class: "cluelists" }, [
+          el("div", {}, [el("h5", { text: "Across" }), clueList(across, state.cw.clues)]),
+          el("div", {}, [el("h5", { text: "Down" }), clueList(down, state.cw.clues)])
+        ]));
+      }
+      const s2 = el("div", { class: "sheet" }, [
+        el("h3", { text: state.cw.title }),
+        el("h4", { text: "Answer key" }),
+        el("div", { class: "gridwrap" }, [cwGridTable(grid, info, N, true)])
+      ]);
+      if (slots.length) {
+        const answers = el("ul", { class: "answers" });
+        for (const s of slots) {
+          answers.appendChild(el("li", { text: s.num + " " + (s.dir === "across" ? "A" : "D") + ": " + s.answer }));
+        }
+        s2.appendChild(answers);
+      }
+      wrap.appendChild(s1);
+      wrap.appendChild(s2);
+    }
+
+    /**
+     * Re-parse the crossword grid, rebuild clues when slots change and redraw previews.
+     * @param {boolean} rebuildClues - true to rebuild the clue inputs even when slots match.
+     * @returns {void}
+     * EDGE: bad rows show the first parse error in the status note; clues stay keyed by start cell.
+     * WHY: every grid or clue edit goes through this one refresh.
+     */
+    function refreshCw(rebuildClues) {
+      const size = state.cw.size;
+      state.cw.title = ($("cwTitle").value.trim() || MSG.cwDefaultTitle).slice(0, TITLE_MAX);
+      const parsed = parseCrosswordRows(state.cw.rows, size);
+      const grid = parsed.grid || [];
+      const info = grid.length ? computeCrosswordSlots(grid) : { slots: [], numbers: {}, isolated: [] };
+      const slots = info.slots;
+      const sig = slots.map((s) => s.key).join("|");
+      if (rebuildClues || sig !== state.cwSlotSig) {
+        state.cwSlotSig = sig;
+        buildCwClueInputs(slots);
+      }
+      const across = slots.filter((s) => s.dir === "across").length;
+      const filled = slots.filter((s) => String(state.cw.clues[s.key] || "").trim()).length;
+      let status = slots.length ? MSG.cwStatusSlots(slots.length, across, slots.length - across, filled) : MSG.cwStatusNone;
+      if (parsed.errors && parsed.errors.length) status += " " + parsed.errors[0];
+      if (info.isolated.length) status += " " + MSG.cwStray(info.isolated.length);
+      const warn = (parsed.errors && parsed.errors.length) || info.isolated.length || (slots.length && filled < slots.length);
+      setNote("cwStatus", status, !!warn);
+      renderCwPreview(grid, info, slots);
+    }
+
+    /**
+     * Load one starter crossword grid and its clues into the editor.
+     * @param {string} key - animals, school or space.
+     * @returns {void}
+     * EDGE: an unknown key does nothing.
+     * WHY: starter grids give a ready puzzle for a quick print.
+     */
+    function cwStarterLoad(key) {
+      const s = CROSSWORD_STARTERS[key];
+      if (!s) return;
+      state.cw.size = s.size;
+      state.cw.rows = s.rows.slice();
+      state.cw.clues = Object.assign({}, s.clues);
+      state.cw.title = s.title;
+      state.cw.starter = key;
+      $("cwSize").value = String(s.size);
+      $("cwTitle").value = s.title;
+      $("cwStarter").value = key;
+      buildCwRowInputs();
+      refreshCw(true);
+    }
+
+    // [SEC:events-ws]
+    /**
+     * Read the word search controls, generate a puzzle and check its answer key.
+     * @returns {boolean} true when a valid puzzle was made.
+     * EDGE: bad words, bad size, no direction, missing filler letter and random failure show an error and keep the old preview.
+     * WHY: every word search control change calls this one function.
+     */
+    function generateWs() {
+      const parsed = parseWordList($("wsWords").value);
+      state.wsTitle = ($("wsTitle").value.trim() || MSG.defaultTitle).slice(0, TITLE_MAX);
+      if (parsed.errors.length) {
+        setStatus("wsMsg", parsed.errors.slice(0, 3).join(" "), "err");
+        setNote("wsStatus", "", false);
+        return false;
+      }
+      let res;
+      try {
+        res = generateWordSearch({
+          words: parsed.words,
+          gridSize: $("wsSize").value,
+          directions: $("wsDirections").value,
+          forward: $("wsForward").checked,
+          backward: $("wsBackward").checked,
+          lower: $("wsCase").value === "lower",
+          fillMode: $("wsFill").value === "letter" ? "letter" : "random",
+          fillLetter: $("wsFillLetter").value
+        });
+      } catch (err) {
+        setStatus("wsMsg", err && err.message ? err.message : MSG.rngFail, "err");
+        setNote("wsStatus", "", false);
+        return false;
+      }
+      if (res.error) {
+        setStatus("wsMsg", res.error, "err");
+        setNote("wsStatus", "", false);
+        return false;
+      }
+      const check = validateWordSearch(res);
+      if (!check.ok) {
+        setStatus("wsMsg", MSG.keyCheckFail(check.errors.slice(0, 2).join(" ")), "err");
+        return false;
+      }
+      state.ws = res;
+      $("wsGenerateBtn").textContent = "Regenerate (new layout)";
+      let status = MSG.wsStatus(res.placedCount, res.wordOrder.length, res.size);
+      if (res.unplaced.length) status += " " + MSG.wsNotPlaced(res.unplaced.join(", "));
+      if (parsed.duplicates.length) status += " " + MSG.dupSkipped(parsed.duplicates.join(", "));
+      setNote("wsStatus", status, res.unplaced.length > 0);
+      setStatus("wsMsg", res.unplaced.length ? MSG.unplacedWarn : MSG.wsReady, res.unplaced.length ? "err" : "ok");
+      renderWsPreview();
+      return true;
+    }
+
+    /**
+     * Reset the word search controls to the Animals starter and generate again.
+     * @returns {void}
+     * EDGE: unsaved custom words are lost (the tool stores nothing).
+     * WHY: the Reset button must restore a known good page state.
+     */
+    function resetWs() {
+      $("wsTitle").value = "Animal Word Search";
+      $("wsTheme").value = "animals";
+      $("wsWords").value = WORD_THEMES.animals.words.join("\n");
+      $("wsSize").value = "auto";
+      $("wsDirections").value = "vertical";
+      $("wsForward").checked = true;
+      $("wsBackward").checked = false;
+      $("wsCase").value = "upper";
+      $("wsFill").value = "random";
+      $("wsFillLetter").value = "";
+      state.wsTheme = "animals";
+      generateWs();
+      setStatus("wsMsg", MSG.resetDone, "ok");
+      $("wsWords").focus();
+    }
+
+    /**
+     * Download the current word search as a text file after re-checking its answer key.
+     * @returns {void}
+     * EDGE: no puzzle, failed check or missing Blob API shows an error and saves nothing.
+     * WHY: the live PDF is replaced by a plain text copy with no extra library.
+     */
+    function exportWs() {
+      const p = state.ws;
+      if (!p) { setStatus("wsMsg", MSG.wsNoPuzzle, "err"); return; }
+      const check = validateWordSearch(p);
+      if (!check.ok) { setStatus("wsMsg", MSG.keyCheckFail(check.errors.slice(0, 3).join(" ")), "err"); return; }
+      const name = puzzleFilename(new Date());
+      try {
+        downloadText(name, wsToText(p, state.wsTitle));
+        setStatus("wsMsg", MSG.downloaded(name), "ok");
+      } catch (e) {
+        setStatus("wsMsg", MSG.downloadFail, "err");
+      }
+    }
+
+    /**
+     * Wire the word search panel controls (form, title, buttons, options).
+     * @returns {void}
+     * EDGE: word edits mark the theme as custom; filler letter keeps one A-Z character.
+     * WHY: all word search events live in one binder under the events-ws anchor.
+     */
+    function bindWsEvents() {
+      // #wsTheme change -> loads a starter list and calls generateWs; bad list shows in #wsMsg.
+      $("wsTheme").addEventListener("change", () => {
+        const theme = $("wsTheme").value;
+        state.wsTheme = theme;
+        if (theme === "custom") return;
+        const t = WORD_THEMES[theme];
+        if (!t) return;
+        $("wsWords").value = t.words.join("\n");
+        const title = t.label + " Word Search";
+        $("wsTitle").value = title;
+        state.wsTitle = title;
+        generateWs();
+      });
+      // #wsTitle input -> updates the title and redraws the preview; empty title uses the default.
+      $("wsTitle").addEventListener("input", () => {
+        state.wsTitle = ($("wsTitle").value.trim() || MSG.defaultTitle).slice(0, TITLE_MAX);
+        if (state.ws) renderWsPreview();
+      });
+      // #wsGenerateBtn click -> generateWs; errors show in #wsMsg.
+      $("wsGenerateBtn").addEventListener("click", () => { generateWs(); });
+      // #wsTxtBtn click -> exportWs; errors show in #wsMsg.
+      $("wsTxtBtn").addEventListener("click", () => { exportWs(); });
+      // #wsPrintBtn click -> opens the browser print dialog for the preview sheets.
+      $("wsPrintBtn").addEventListener("click", () => { window.print(); });
+      // #wsResetBtn click -> resetWs; restores the starter list.
+      $("wsResetBtn").addEventListener("click", () => { resetWs(); });
+      for (const id of ["wsSize", "wsDirections", "wsForward", "wsBackward", "wsCase", "wsFill"]) {
+        // option change -> generateWs; errors show in #wsMsg.
+        $(id).addEventListener("change", () => { generateWs(); });
+      }
+      // #wsWords input -> marks the theme custom and asks for Generate; no data is lost.
+      $("wsWords").addEventListener("input", () => {
+        if ($("wsTheme").value !== "custom") { $("wsTheme").value = "custom"; state.wsTheme = "custom"; }
+        setStatus("wsMsg", MSG.wordsPrompt, "");
+        $("wsGenerateBtn").textContent = "Generate puzzle";
+      });
+      // #wsFillLetter input -> keeps one A-Z letter and regenerates when that filler mode is on.
+      $("wsFillLetter").addEventListener("input", () => {
+        const v = $("wsFillLetter").value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 1);
+        if ($("wsFillLetter").value !== v) $("wsFillLetter").value = v;
+        if ($("wsFill").value === "letter") generateWs();
+      });
+    }
+
+    // [SEC:events-cw]
+    /**
+     * Validate the crossword and show the result in the status line.
+     * @returns {object} the validateCrossword result.
+     * EDGE: more than three errors are counted, not listed.
+     * WHY: the Validate button must report every missing clue and mismatch.
+     */
+    function cwValidate() {
+      const res = validateCrossword(state.cw.rows, state.cw.clues, state.cw.size);
+      if (res.ok) {
+        setStatus("cwMsg", MSG.cwValid(res.slots.length), "ok");
+      } else {
+        let errs = res.errors.slice(0, 3).join(" ");
+        if (res.errors.length > 3) errs += " " + MSG.cwMore(res.errors.length - 3);
+        setStatus("cwMsg", errs, "err");
+      }
+      return res;
+    }
+
+    /**
+     * Download the current crossword as text after validating clues and answer grid.
+     * @returns {void}
+     * EDGE: validation errors or a missing Blob API show an error and save nothing.
+     * WHY: the live PDF is replaced by a plain text copy with no extra library.
+     */
+    function exportCw() {
+      state.cw.title = ($("cwTitle").value.trim() || MSG.cwDefaultTitle).slice(0, TITLE_MAX);
+      const res = validateCrossword(state.cw.rows, state.cw.clues, state.cw.size);
+      if (!res.ok) {
+        let errs = res.errors.slice(0, 3).join(" ");
+        if (res.errors.length > 3) errs += " " + MSG.cwMore(res.errors.length - 3);
+        setStatus("cwMsg", MSG.cwFixFirst(errs), "err");
+        return;
+      }
+      const name = puzzleFilename(new Date());
+      try {
+        downloadText(name, cwToText(state.cw.title, res.grid, res.slots, res.clues));
+        setStatus("cwMsg", MSG.downloaded(name), "ok");
+      } catch (e) {
+        setStatus("cwMsg", MSG.downloadFail, "err");
+      }
+    }
+
+    /**
+     * Wire the crossword panel controls (starter, size, title, buttons).
+     * @returns {void}
+     * EDGE: a size change trims or pads rows and marks the starter custom.
+     * WHY: all crossword events live in one binder under the events-cw anchor.
+     */
+    function bindCwEvents() {
+      // #cwStarter change -> cwStarterLoad; custom keeps the current grid.
+      $("cwStarter").addEventListener("change", () => {
+        const key = $("cwStarter").value;
+        if (key === "custom") { state.cw.starter = "custom"; return; }
+        cwStarterLoad(key);
+        setStatus("cwMsg", MSG.starterLoaded, "ok");
+      });
+      // #cwSize change -> resizes rows, rebuilds inputs, calls refreshCw; trim message in #cwMsg.
+      $("cwSize").addEventListener("change", () => {
+        const N = Number($("cwSize").value);
+        if (!(Number.isInteger(N) && N >= CW_MIN_GRID && N <= CW_MAX_GRID)) { setStatus("cwMsg", MSG.cwGridRange, "err"); $("cwSize").value = String(state.cw.size); return; }
+        state.cw.size = N;
+        state.cw.rows = state.cw.rows.slice(0, N);
+        while (state.cw.rows.length < N) state.cw.rows.push("");
+        if ($("cwStarter").value !== "custom") { $("cwStarter").value = "custom"; state.cw.starter = "custom"; }
+        buildCwRowInputs();
+        refreshCw(true);
+        setStatus("cwMsg", MSG.gridResized(N), "");
+      });
+      // #cwTitle input -> updates the title and redraws the preview.
+      $("cwTitle").addEventListener("input", () => {
+        state.cw.title = ($("cwTitle").value.trim() || MSG.cwDefaultTitle).slice(0, TITLE_MAX);
+        if ($("cwPreview").firstChild) refreshCw(false);
+      });
+      // #cwClearBtn click -> empties rows and clues, then refreshCw; message in #cwMsg.
+      $("cwClearBtn").addEventListener("click", () => {
+        const N = state.cw.size;
+        state.cw.rows = [];
+        for (let i = 0; i < N; i++) state.cw.rows.push("");
+        state.cw.clues = {};
+        $("cwStarter").value = "custom";
+        state.cw.starter = "custom";
+        buildCwRowInputs();
+        refreshCw(true);
+        setStatus("cwMsg", MSG.gridCleared, "ok");
+      });
+      // #cwValidateBtn click -> cwValidate; errors show in #cwMsg.
+      $("cwValidateBtn").addEventListener("click", () => { cwValidate(); });
+      // #cwTxtBtn click -> exportCw; errors show in #cwMsg.
+      $("cwTxtBtn").addEventListener("click", () => { exportCw(); });
+      // #cwPrintBtn click -> opens the browser print dialog for the preview sheets.
+      $("cwPrintBtn").addEventListener("click", () => { window.print(); });
+    }
+
+    // [SEC:events-tabs]
+    /**
+     * Show one puzzle tab panel and hide the other.
+     * @param {string} tab - "wordsearch" or "crossword".
+     * @returns {void}
+     * EDGE: any other value shows the crossword panel.
+     * WHY: both tools share one workspace card like the live page.
+     */
+    function setTab(tab) {
+      state.tab = tab;
+      const isWs = tab === "wordsearch";
+      $("tab-wordsearch").setAttribute("aria-selected", String(isWs));
+      $("tab-crossword").setAttribute("aria-selected", String(!isWs));
+      $("panel-wordsearch").hidden = !isWs;
+      $("panel-crossword").hidden = isWs;
+    }
+
+    // [SEC:events-keys]
+    /**
+     * Wire tab clicks, tab arrow keys and the Escape key.
+     * @returns {void}
+     * EDGE: Escape blurs the focused field and clears the status lines only; it never deletes data.
+     * WHY: one small binder for page-level keyboard behaviour.
+     */
+    function bindPageEvents() {
+      // #tab-wordsearch click -> setTab("wordsearch").
+      $("tab-wordsearch").addEventListener("click", () => { setTab("wordsearch"); });
+      // #tab-crossword click -> setTab("crossword").
+      $("tab-crossword").addEventListener("click", () => { setTab("crossword"); });
+      // Tab arrow keys -> moves focus and switches the panel.
+      document.querySelectorAll(".tab").forEach((btn) => {
+        btn.addEventListener("keydown", (e) => {
+          if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+          const tabs = Array.from(document.querySelectorAll(".tab"));
+          const i = tabs.indexOf(btn);
+          const next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+          e.preventDefault();
+          next.focus();
+          setTab(next.dataset.tab);
+        });
+      });
+      // Document Escape key -> blurs the field and clears status text; data stays.
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        const ae = document.activeElement;
+        if (ae && ae !== document.body && typeof ae.blur === "function") ae.blur();
+        setStatus("wsMsg", "", "");
+        setStatus("cwMsg", "", "");
+      });
+    }
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      let choice = null;
+      const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Media query change handler -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - change event with matches.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        const followSystem = (ev) => { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      // #themeBtn click -> flips light/dark for this page view only.
+      document.getElementById("themeBtn").addEventListener("click", () => {
+        const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach((node) => { node.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach((a) => { a.removeAttribute("href"); });
+    })();
+
+    // [SEC:init]
+    /**
+     * Build the first puzzle, load the starter crossword and wire every control.
+     * @returns {void}
+     * EDGE: a failed first generation shows its error in #wsMsg and leaves the page usable.
+     * WHY: one start-up function makes the load order easy to review.
+     */
+    (function initPage() {
+      bindPageEvents();
+      bindWsEvents();
+      bindCwEvents();
+      $("wsTheme").value = "animals";
+      $("wsWords").value = WORD_THEMES.animals.words.join("\n");
+      generateWs();
+      cwStarterLoad("animals");
+      setTab("wordsearch");
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

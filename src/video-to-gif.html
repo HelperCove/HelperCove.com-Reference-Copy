@@ -1,0 +1,2349 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Video to GIF
+Tool Slug:        video-to-gif
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Port of the live HelperCove VideoToGif tool (gif-core.js + video-gif.js):
+                  median-cut 256-color palette, 5-5-5 nearest-color LUT, Floyd-Steinberg error
+                  diffusion, GIF89a LZW encoder whose dictionary follows the GIF89a spec (section 22).
+CSP profile:      P2 (connect-src 'none'; WASM/worker/blob media allowed)
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Step 1 BUILDER / SELF_SMOKE)  2026-12-28  reports/review/video-to-gif-build.md
+  Lead:      pending  pending  pending  findings 0 / fixed 0 / accepted 0
+  Security:  pending  pending  pending  rounds 0
+  QA:        pending  pending  pending  Big5 pending  Fallback n/a
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; worker-src blob:; media-src blob:;">
+  <title>Video to GIF - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .drop{border:2px dashed var(--line);border-radius:var(--r);padding:16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+    .drop p{margin:0}
+    .drop.drag{border-style:solid;background:var(--bg)}
+    .preview{margin-top:14px;border:2px solid var(--line);border-radius:var(--r);background:#000;display:flex;align-items:center;justify-content:center;min-height:160px;overflow:hidden}
+    .preview video{display:block;max-width:100%;height:auto}
+    .preview .ph{color:#fff;text-align:center;padding:16px;display:flex;flex-direction:column;gap:.25rem}
+    .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:.95rem}
+    .badge{border:2px solid var(--line);border-radius:24px;padding:.1rem .6rem;font-weight:700}
+    .track{position:relative;height:8px;border-radius:6px;background:var(--line);margin:14px 0 6px}
+    .mark{position:absolute;top:-6px;width:4px;height:20px;background:var(--hue);border:1px solid var(--line);border-radius:2px;left:0}
+    .mark.set{display:block}
+    .transport{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+    .trim{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+    .trim .pic{display:flex;flex-direction:column;gap:6px}
+    .plan{margin-top:12px}
+    .result{margin-top:16px;border-top:2px solid var(--line);padding-top:12px}
+    .result img{display:block;max-width:100%;height:auto;border:2px solid var(--line);border-radius:var(--r);margin-bottom:10px}
+    .prog{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px}
+    .prog progress{width:100%;max-width:320px;height:18px;accent-color:var(--hue)}
+    .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-av">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#av" data-category>Audio and video</a></p>
+      <h1>Video to GIF</h1>
+      <p>Turn a short local clip into an animated GIF. Trim the range, pick frame rate, width, and loop. Everything runs in your browser with no upload and no watermark.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage" aria-label="Video to GIF workspace">
+        <div class="controls">
+          <div class="drop" id="dropzone">
+            <p><strong>Drop a video here</strong><br><span class="note">MP4, WebM, MOV, or M4V. The file stays on this device.</span></p>
+            <button type="button" id="chooseBtn">Choose video</button>
+          </div>
+          <input type="file" id="fileInput" class="visually-hidden" accept="video/*,.mp4,.webm,.mov,.m4v" tabindex="-1" aria-hidden="true">
+          <p class="note" id="fileInfo" hidden></p>
+
+          <div class="preview" id="viewport">
+            <video id="video" muted playsinline preload="auto" hidden aria-label="Loaded video preview"></video>
+            <div class="ph" id="videoPlaceholder"><strong id="phTitle">No video loaded yet</strong><span id="phHint">Drop a local MP4, WebM, MOV, or M4V file, or click Choose video.</span></div>
+          </div>
+
+          <div class="row">
+            <span class="badge" id="resolutionBadge">No video</span>
+            <span class="badge" id="durationBadge">0.0 s</span>
+            <span id="timecode">00:00.0 / 00:00.0</span>
+          </div>
+
+          <div class="track" aria-hidden="true"><span class="mark" id="markIn"></span><span class="mark" id="markOut"></span></div>
+          <label class="visually-hidden" for="scrubber">Seek video</label>
+          <input type="range" id="scrubber" min="0" max="1" step="0.001" value="0" disabled>
+
+          <div class="transport">
+            <button type="button" id="playBtn" disabled>Play</button>
+            <span class="note" id="markerLabel">In 0.0 s &#183; Out 0.0 s</span>
+          </div>
+
+          <div class="trim">
+            <div class="pic">
+              <label for="startInput">Start (seconds)</label>
+              <input type="number" id="startInput" min="0" step="0.1" value="0" inputmode="decimal" disabled>
+              <button type="button" id="setStartBtn" disabled>Start at playhead</button>
+            </div>
+            <div class="pic">
+              <label for="endInput">End (seconds)</label>
+              <input type="number" id="endInput" min="0" step="0.1" value="0" inputmode="decimal" disabled>
+              <button type="button" id="setEndBtn" disabled>End at playhead</button>
+            </div>
+          </div>
+          <p class="note" id="trimNote">Trim range: 0.1 to 30 seconds. The clip end is the shorter of 5 seconds or the video length by default.</p>
+
+          <div class="fields">
+            <div>
+              <label for="fpsSelect">Frame rate</label>
+              <select id="fpsSelect" disabled>
+                <option value="8">8 fps</option>
+                <option value="10">10 fps</option>
+                <option value="12" selected>12 fps</option>
+                <option value="15">15 fps</option>
+              </select>
+            </div>
+            <div>
+              <label for="widthSelect">Output width</label>
+              <select id="widthSelect" disabled>
+                <option value="640">640 px</option>
+                <option value="480" selected>480 px</option>
+                <option value="360">360 px</option>
+                <option value="240">240 px</option>
+                <option value="original">Original (max 960 px)</option>
+              </select>
+            </div>
+            <div>
+              <label for="loopSelect">Loop</label>
+              <select id="loopSelect" disabled>
+                <option value="0" selected>Forever</option>
+                <option value="1">Play once</option>
+              </select>
+            </div>
+            <div>
+              <label for="ditherCheck">Dithering</label>
+              <input type="checkbox" id="ditherCheck" disabled>
+            </div>
+          </div>
+
+          <p class="plan" id="planInfo">Load a video to see the output plan.</p>
+          <p class="warn" id="planWarning" hidden></p>
+
+          <div class="actions">
+            <button id="run-btn" type="button" class="btn-main">Create GIF</button>
+            <button id="cancel-btn" type="button" hidden>Cancel</button>
+            <button id="reset-btn" type="button">Reset</button>
+          </div>
+
+          <div class="prog">
+            <progress id="progress" max="100" value="0" aria-label="GIF conversion progress" hidden></progress>
+            <span id="progressText" role="status" aria-live="polite"></span>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+
+          <div class="result" id="resultWrap" hidden>
+            <h2>GIF preview</h2>
+            <img id="resultImg" alt="Preview of the converted GIF">
+            <p id="resultMeta"></p>
+            <button id="downloadBtn" type="button" class="btn-main">Download GIF</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 &#8212; check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="video-to-gif.html" download="helpercove-video-to-gif.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/video-to-gif.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+
+      <section class="prose" aria-label="About this tool">
+        <h2>How to make a GIF from a video</h2>
+        <ol>
+          <li><strong>Add a video:</strong> drop an MP4, WebM, MOV, or M4V file on the box, or click <strong>Choose video</strong>.</li>
+          <li><strong>Trim the clip:</strong> move the playhead and click <strong>Start at playhead</strong> or <strong>End at playhead</strong>, or type Start and End seconds. Keep the clip to 30 seconds or less (360 frames at most).</li>
+          <li><strong>Pick the output:</strong> choose frame rate (8, 10, 12, or 15 fps), width (640, 480, 360, 240, or Original), loop (forever or once), and optional dithering. The plan line shows the frame count, output size, and effective frame delay before you start.</li>
+          <li><strong>Create and save:</strong> click <strong>Create GIF</strong>, watch the progress, then preview the animated result and click <strong>Download GIF</strong>.</li>
+        </ol>
+        <h2>Timing, size, and limits</h2>
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Rule</th></tr></thead>
+          <tbody>
+            <tr><td>Frame delay</td><td>GIF stores delays in hundredths of a second (10 ms steps). 8 fps gives 130 ms, 10 fps 100 ms, 12 fps 80 ms, 15 fps 70 ms. The plan line shows the delay the file will contain.</td></tr>
+            <tr><td>Width</td><td>The chosen width caps the longest edge and never upscales. Original caps the longest edge at 960 px. Frames are fitted inside with black padding, so the aspect ratio is kept.</td></tr>
+            <tr><td>Palette</td><td>Up to 12 evenly spaced frames build one shared 256-color palette by median cut. Dithering adds Floyd-Steinberg error diffusion for smoother gradients, with a larger file.</td></tr>
+            <tr><td>Limits</td><td>Clip 0.1 to 30 seconds, at most 360 frames, at most 150,000,000 total pixels (width x height x frames). Reduce width, frame rate, or trim length when a limit is reached.</td></tr>
+            <tr><td>Videos</td><td>Anything your browser can play, usually MP4 (H.264) and WebM. Some codecs, such as HEVC in MOV files, may not decode; the page tells you when that happens. GIF has no sound, so audio is ignored.</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Nothing is uploaded. The video opens as a local object URL and is decoded by your browser's own video engine; frame capture, palette building, and GIF writing all run in this tab.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/video-to-gif/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [LIMIT] Clip and export limits (seconds, frames, pixels) are shared by the plan line and the encoder.
+    var LIMITS = {
+      MIN_CLIP_SECONDS: 0.1,
+      MAX_CLIP_SECONDS: 30,
+      MAX_FRAMES: 360,
+      MAX_EXPORT_PIXELS: 150000000,
+      MAX_ORIGINAL_LONG_EDGE: 960,
+      DEFAULT_CLIP_SECONDS: 5,
+      MIN_DELAY_CS: 2,
+      MAX_DELAY_CS: 1000,
+      MAX_PALETTE_COLORS: 256,
+      MAX_PALETTE_SAMPLES: 12,
+      SEEK_TIMEOUT_MS: 8000,
+      MAX_URLS: 4,
+      // [LIMIT] Input and output caps: source file bytes, decoded source pixels (8K UHD), GIF output bytes.
+      MAX_FILE_BYTES: 2147483648,
+      MAX_SOURCE_PIXELS: 33177600,
+      MAX_OUTPUT_BYTES: 268435456
+    };
+    var FRAME_RATES = [8, 10, 12, 15];
+    var WIDTHS = [640, 480, 360, 240];
+    var LOOP_FOREVER = 0;
+    var LOOP_ONCE = 1;
+    var VIDEO_EXTENSIONS = /\.(mp4|m4v|webm|mov|mkv|ogv)$/i;
+    var CANCEL_CODE = "CANCELLED";
+    var BACKGROUND = "#000000";
+
+    // [SEC:messages]
+    // All user-facing text lives here so a reviewer can read every message in one place.
+    var MSG = {
+      loading: "Loading video\u2026",
+      loaded: "Video loaded. Set the trim range and options, then click Create GIF.",
+      noVideo: "Choose a video first.",
+      badFile: "Choose a video file such as MP4 or WebM.",
+      badLength: "Could not read this video's length.",
+      badSize: "Could not read this video's dimensions.",
+      fileTooLarge: "This video file is larger than 2 GB. Choose a smaller file or trim it first.",
+      sourceTooLarge: "This video is larger than 8K (33 million pixels per frame). Choose a smaller video.",
+      outputTooLarge: "The GIF would be larger than 256 MB. Reduce width, fps, or trim length.",
+      badCodec: "This browser can't decode this video's codec. Try MP4 (H.264) or WebM.",
+      planIdle: "Load a video to see the output plan.",
+      planBroken: "No output plan yet - fix the trim range or options below.",
+      planLine: function (frames, w, h, delayCs, loopOnce, srcW, srcH, fps) {
+        return frames + " " + (frames === 1 ? "frame" : "frames") + " \u00b7 " + w + " \u00d7 " + h + " px" +
+          " \u00b7 " + delayCs + " cs (" + (delayCs * 10) + " ms) per frame \u00b7 " +
+          (loopOnce ? "plays once" : "loops forever") + " \u00b7 source " + srcW + " \u00d7 " + srcH + " at " + fps + " fps";
+      },
+      clipTooShort: "Clip must be at least 0.1 seconds - set a later End or an earlier Start.",
+      clipTooLong: "Shorten the trim range (max 30 s / 360 frames).",
+      badFps: "Choose a frame rate of 8, 10, 12, or 15 fps.",
+      badWidth: "Choose an output width of 640, 480, 360, 240, or Original.",
+      overBudget: "Reduce width, fps, or trim length.",
+      busyDrop: "Wait for the current conversion to finish, or click Cancel.",
+      preparing: "Preparing conversion\u2026",
+      building: "Building the GIF in this browser\u2026",
+      phasePalette: function (i, n) { return "Sampling colors for the palette (" + i + " of " + n + ")\u2026"; },
+      phaseRender: function (i, n) { return "Rendering frame " + i + " of " + n + "\u2026"; },
+      phaseEncode: "Encoding GIF\u2026",
+      doneSize: function (size) { return "Done: " + size; },
+      failed: "Conversion failed.",
+      cancelled: "Cancelled. No file was created.",
+      cancelling: "Cancelling\u2026",
+      defaultError: "Could not create the GIF. Try a shorter clip or a smaller width.",
+      ready: function (name, frames, w, h, size) {
+        return "GIF ready: " + name + " \u00b7 " + frames + " " + (frames === 1 ? "frame" : "frames") +
+          " \u00b7 " + w + " \u00d7 " + h + " \u00b7 " + size + ". Click Download GIF to save it.";
+      },
+      meta: function (w, h, frames, delayCs, ms, size, name) {
+        return w + " \u00d7 " + h + " px \u00b7 " + frames + " " + (frames === 1 ? "frame" : "frames") +
+          " \u00b7 " + delayCs + " cs (" + ms + " ms) per frame \u00b7 " + size + " \u00b7 " + name;
+      },
+      downloaded: function (name, size) { return "Downloaded " + name + " \u00b7 " + size + "."; },
+      reset: "Reset. Choose a video to start again.",
+      play: "Play",
+      pause: "Pause",
+      playLabel: "Play video preview",
+      pauseLabel: "Pause video preview",
+      noVideoBadge: "No video",
+      zeroDuration: "0.0 s",
+      zeroTime: "00:00.0 / 00:00.0",
+      markersEmpty: "In 0.0 s \u00b7 Out 0.0 s",
+      markers: function (inSec, outSec) { return "In " + inSec.toFixed(1) + " s \u00b7 Out " + outSec.toFixed(1) + " s"; },
+      imgAlt: "Preview of the converted GIF",
+      engineNoBrowser: "Video conversion needs a browser.",
+      engineBadClip: "Choose a valid clip before converting.",
+      engineNoCanvas: "Could not start the frame renderer in this browser.",
+      engineFrame: function (n) { return "Could not read frame " + n + " - try a different format or trim range."; },
+      engineDecode: "Video decode error.",
+      engineSeekTimeout: "Seek timed out."
+    };
+
+    // [SEC:number-helpers]
+    /**
+     * Clamp a number to a range; non-finite input becomes 0.
+     * @param {number} value - candidate number.
+     * @param {number} min - lowest allowed value.
+     * @param {number} max - highest allowed value.
+     * @returns {number} value inside [min, max].
+     * EDGE: NaN, Infinity, numeric strings -> 0 if not finite.
+     * WHY: every limit check and slider position uses one clamp.
+     */
+    function clamp(value, min, max) {
+      value = Number(value);
+      if (!isFinite(value)) value = 0;
+      return Math.min(max, Math.max(min, value));
+    }
+
+    /**
+     * Pad a whole number to two digits.
+     * @param {number} value - number below 100.
+     * @returns {string} zero-padded text.
+     * EDGE: negative or >99 values return as text unchanged.
+     * WHY: file names and timecodes need fixed-width fields.
+     */
+    function pad2(value) {
+      return (value < 10 ? "0" : "") + value;
+    }
+
+    /**
+     * Pad a whole number to four digits (years).
+     * @param {number} value - number to pad.
+     * @returns {string} at least four digits.
+     * EDGE: values over 9999 are kept whole.
+     * WHY: GIF file names carry a YYYYMMDD-HHMM UTC stamp.
+     */
+    function pad4(value) {
+      var text = String(value);
+      while (text.length < 4) text = "0" + text;
+      return text;
+    }
+
+    /**
+     * Format a byte count in B, KB, or MB.
+     * @param {number} bytes - size in bytes, negative values become 0.
+     * @returns {string} readable size text.
+     * EDGE: non-finite input -> 0 B.
+     * WHY: file info, progress and result lines share one format.
+     */
+    function formatBytes(bytes) {
+      var value = Math.max(0, Number(bytes) || 0);
+      if (value < 1024) return Math.round(value) + " B";
+      if (value < 1024 * 1024) return (value / 1024).toFixed(1) + " KB";
+      return (value / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    /**
+     * Format seconds as [MM:]SS.t.
+     * @param {number} seconds - time in seconds, negative values become 0.
+     * @returns {string} timecode text with one decimal.
+     * EDGE: non-finite input -> 00.0.
+     * WHY: the timecode line and time boxes show the same format.
+     */
+    function formatSeconds(seconds) {
+      var value = Math.max(0, Number(seconds) || 0);
+      var whole = Math.floor(value);
+      var mins = Math.floor(whole / 60);
+      var secs = whole % 60;
+      var tenths = Math.floor((value - whole) * 10 + 1e-6);
+      return (mins > 0 ? pad2(mins) + ":" : "") + pad2(secs) + "." + tenths;
+    }
+
+    // [SEC:trim-range]
+    /**
+     * Validate and clamp the trim range for a video.
+     * @param {number} duration - video length in seconds.
+     * @param {number|string} inSec - start seconds; blank uses 0.
+     * @param {number|string} outSec - end seconds; blank uses min(duration, 5).
+     * @returns {{ok:boolean,inSec?:number,outSec?:number,error?:string}} clip range or message key.
+     * EDGE: reversed values are swapped; range must be 0.1 to 30 seconds.
+     * WHY: one validator for the plan line, the encoder and the tests.
+     */
+    function trimRange(duration, inSec, outSec) {
+      duration = Number(duration);
+      if (!isFinite(duration) || duration <= 0) {
+        return { ok: false, error: MSG.badLength };
+      }
+      var hasIn = inSec !== "" && inSec !== null && inSec !== undefined && isFinite(Number(inSec));
+      var hasOut = outSec !== "" && outSec !== null && outSec !== undefined && isFinite(Number(outSec));
+      var a = hasIn ? Number(inSec) : 0;
+      var b = hasOut ? Number(outSec) : Math.min(duration, LIMITS.DEFAULT_CLIP_SECONDS);
+      a = clamp(a, 0, duration);
+      b = clamp(b, 0, duration);
+      if (a > b) {
+        var swap = a;
+        a = b;
+        b = swap;
+      }
+      if (b - a < LIMITS.MIN_CLIP_SECONDS - 1e-9) {
+        return { ok: false, error: MSG.clipTooShort };
+      }
+      if (b - a > LIMITS.MAX_CLIP_SECONDS + 1e-9) {
+        return { ok: false, error: MSG.clipTooLong };
+      }
+      return { ok: true, inSec: a, outSec: b };
+    }
+
+    // [SEC:frame-timestamps]
+    /**
+     * Frame timestamps t_i = inSec + i / fps while t_i < outSec.
+     * @param {number} inSec - clip start seconds.
+     * @param {number} outSec - clip end seconds.
+     * @param {number} fps - frames per second, > 0.
+     * @returns {number[]} timestamps in seconds, rounded to 1 microsecond.
+     * EDGE: fps <= 0 or empty range -> [].
+     * WHY: deterministic frame count so the plan line and the encoder agree.
+     */
+    function frameTimestamps(inSec, outSec, fps) {
+      inSec = Number(inSec) || 0;
+      outSec = Number(outSec) || 0;
+      fps = Number(fps) || 0;
+      if (fps <= 0 || outSec <= inSec) return [];
+      var count = Math.ceil((outSec - inSec) * fps - 1e-9);
+      if (count < 0) count = 0;
+      var out = [];
+      for (var i = 0; i < count; i++) {
+        out.push(Math.round((inSec + i / fps) * 1e6) / 1e6);
+      }
+      return out;
+    }
+
+    // [SEC:output-size]
+    /**
+     * Output dimensions: the long edge is capped at the chosen width, never upscaled.
+     * @param {number} srcW - source width in pixels, >= 1.
+     * @param {number} srcH - source height in pixels, >= 1.
+     * @param {number|string} targetWidth - 640, 480, 360, 240, or "original" (cap 960).
+     * @returns {{w:number,h:number}} rounded output size in pixels.
+     * EDGE: bad target width falls back to the source long edge; missing size -> 1.
+     * WHY: contains frames with black padding and keeps the source aspect ratio.
+     */
+    function outputDimensions(srcW, srcH, targetWidth) {
+      srcW = Math.max(1, Math.round(Number(srcW) || 0));
+      srcH = Math.max(1, Math.round(Number(srcH) || 0));
+      var longEdge = Math.max(srcW, srcH);
+      var cap;
+      if (targetWidth === "original" || targetWidth === undefined || targetWidth === null || targetWidth === "") {
+        cap = Math.min(longEdge, LIMITS.MAX_ORIGINAL_LONG_EDGE);
+      } else {
+        var chosen = Number(targetWidth);
+        if (!isFinite(chosen) || chosen <= 0) cap = longEdge;
+        else cap = Math.min(chosen, longEdge);
+      }
+      if (!(cap > 0)) cap = longEdge;
+      var scale = cap / longEdge;
+      return {
+        w: Math.max(1, Math.round(srcW * scale)),
+        h: Math.max(1, Math.round(srcH * scale))
+      };
+    }
+
+    // [SEC:delay]
+    /**
+     * GIF frame delay in centiseconds (10 ms units), from the frame rate.
+     * @param {number} fps - frames per second.
+     * @returns {number} delay in 1/100 s, at least 2.
+     * EDGE: fps <= 0 -> minimum delay.
+     * WHY: GIF stores delays in hundredths of a second; 12 fps -> 8 cs (80 ms).
+     */
+    function delayCentiseconds(fps) {
+      fps = Number(fps) || 0;
+      if (fps <= 0) return LIMITS.MIN_DELAY_CS;
+      return Math.max(LIMITS.MIN_DELAY_CS, Math.round(100 / fps));
+    }
+
+    /**
+     * Effective frame delay in milliseconds.
+     * @param {number} fps - frames per second.
+     * @returns {number} delay in ms (delayCentiseconds * 10).
+     * EDGE: fps <= 0 -> 20 ms.
+     * WHY: the plan line and result line show milliseconds.
+     */
+    function effectiveDelayMs(fps) {
+      return delayCentiseconds(fps) * 10;
+    }
+
+    // [SEC:loop-bytes]
+    /**
+     * NETSCAPE2.0 looping extension bytes.
+     * @param {number} loop - 0 = forever, 1 = play once (no extension), 2..65535 = repeats.
+     * @returns {number[]} 19 bytes, or [] for play once.
+     * EDGE: negative -> 0; >65535 -> 65535; non-finite -> 0.
+     * WHY: loop forever writes the extension; play once omits it (GIF89a spec).
+     */
+    function loopExtensionBytes(loop) {
+      loop = Number(loop);
+      if (!isFinite(loop)) loop = 0;
+      loop = Math.round(loop);
+      if (loop === 1) return [];
+      if (loop < 0) loop = 0;
+      if (loop > 65535) loop = 65535;
+      return [
+        0x21, 0xFF, 0x0B,
+        0x4E, 0x45, 0x54, 0x53, 0x43, 0x41, 0x50, 0x45, 0x32, 0x2E, 0x30,
+        0x03, 0x01,
+        loop & 0xFF, (loop >> 8) & 0xFF,
+        0x00
+      ];
+    }
+
+    // [SEC:budget]
+    // [LIMIT] Total decoded pixels per export = width x height x frames, max 150,000,000.
+    /**
+     * Check the total pixel budget for an export.
+     * @param {number} width - output width in pixels.
+     * @param {number} height - output height in pixels.
+     * @param {number} frames - frame count.
+     * @returns {boolean} true when width * height * frames <= 150,000,000.
+     * EDGE: negative or non-finite values are treated as 0.
+     * WHY: bounds memory and time for one conversion on a normal laptop.
+     */
+    function withinBudget(width, height, frames) {
+      width = Math.max(0, Math.round(Number(width) || 0));
+      height = Math.max(0, Math.round(Number(height) || 0));
+      frames = Math.max(0, Math.round(Number(frames) || 0));
+      return width * height * frames <= LIMITS.MAX_EXPORT_PIXELS;
+    }
+
+    // [SEC:width-choice]
+    /**
+     * Normalize the width select value.
+     * @param {string|number} value - "original", 640, 480, 360, 240, or "".
+     * @returns {string|number|null} "original", an allowed width number, or null when invalid.
+     * EDGE: undefined, null, "" -> "original".
+     * WHY: only the listed widths are accepted by the plan.
+     */
+    function normalizeWidthChoice(value) {
+      if (value === "original" || value === undefined || value === null || value === "") return "original";
+      var num = Number(value);
+      if (WIDTHS.indexOf(num) !== -1) return num;
+      return null;
+    }
+
+    // [SEC:plan]
+    /**
+     * Full export plan from video duration, trim range, fps, width option, and source size.
+     * @param {{duration:number,inSec:number|string,outSec:number|string,fps:number,width:string|number,srcW:number,srcH:number}} options - inputs.
+     * @returns {{ok:boolean,error?:string,inSec?:number,outSec?:number,frames?:number,width?:number,height?:number,delayCs?:number}} plan or message.
+     * EDGE: invalid fps/width/trim, 0 frames, >360 frames, over pixel budget -> ok:false with a message.
+     * WHY: all validation lives here so the UI, the engine and the tests agree.
+     */
+    function planExport(options) {
+      options = options || {};
+      var fps = Number(options.fps);
+      if (FRAME_RATES.indexOf(fps) === -1) {
+        return { ok: false, error: MSG.badFps };
+      }
+      var widthChoice = normalizeWidthChoice(options.width);
+      if (widthChoice === null) {
+        return { ok: false, error: MSG.badWidth };
+      }
+      var trim = trimRange(options.duration, options.inSec, options.outSec);
+      if (!trim.ok) return { ok: false, error: trim.error };
+      var frames = frameTimestamps(trim.inSec, trim.outSec, fps).length;
+      if (frames < 1) {
+        return { ok: false, error: MSG.clipTooShort };
+      }
+      if (frames > LIMITS.MAX_FRAMES) {
+        return { ok: false, error: MSG.clipTooLong };
+      }
+      var dims = outputDimensions(options.srcW, options.srcH, widthChoice);
+      if (!withinBudget(dims.w, dims.h, frames)) {
+        return { ok: false, error: MSG.overBudget };
+      }
+      return {
+        ok: true,
+        inSec: trim.inSec,
+        outSec: trim.outSec,
+        frames: frames,
+        width: dims.w,
+        height: dims.h,
+        delayCs: delayCentiseconds(fps)
+      };
+    }
+
+    // [SEC:file-check]
+    /**
+     * True when the file looks like a video by MIME type or extension.
+     * @param {{type?:string,name?:string}} file - File object or plain object.
+     * @returns {boolean} true for video/* or .mp4/.m4v/.webm/.mov/.mkv/.ogv.
+     * EDGE: null file -> false; empty type uses the name.
+     * WHY: drag and drop can deliver a file with an empty MIME type.
+     */
+    function isVideoFile(file) {
+      if (!file) return false;
+      var type = String(file.type || "").toLowerCase();
+      if (type.indexOf("video/") === 0) return true;
+      return VIDEO_EXTENSIONS.test(String(file.name || ""));
+    }
+
+    /**
+     * Build the GIF file name from a UTC timestamp.
+     * @param {Date} date - timestamp source; invalid date uses now.
+     * @returns {string} helpercove-video-to-gif-YYYYMMDD-HHMM.gif.
+     * EDGE: invalid Date -> new Date().
+     * WHY: stable, readable local file name with no user text.
+     */
+    function gifFileName(date) {
+      var d = date instanceof Date ? date : new Date();
+      if (isNaN(d.getTime())) d = new Date();
+      return "helpercove-video-to-gif-" +
+        pad4(d.getUTCFullYear()) + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) + "-" +
+        pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + ".gif";
+    }
+
+    // [SEC:sample-indices]
+    // [DECISION] Encoding runs on the main thread with yields between frames (no worker): the 360-frame and
+    // 150 MP caps keep one job short, and no second copy of the frame buffers is needed.
+    /**
+     * Evenly spaced frame positions used to sample colors for the shared palette.
+     * @param {number} total - total frame count.
+     * @param {number} maxSamples - most samples to pick (default 12).
+     * @returns {number[]} sorted frame indices.
+     * EDGE: total <= maxSamples returns every index; total 0 -> [].
+     * WHY: palette samples must span the whole clip without decoding every frame.
+     */
+    function sampleFrameIndices(total, maxSamples) {
+      total = Math.max(0, Math.floor(Number(total) || 0));
+      maxSamples = Math.max(1, Math.floor(Number(maxSamples) || LIMITS.MAX_PALETTE_SAMPLES));
+      if (total <= maxSamples) {
+        var all = [];
+        for (var i = 0; i < total; i++) all.push(i);
+        return all;
+      }
+      var out = [];
+      for (var k = 0; k < maxSamples; k++) {
+        var idx = Math.round((k * (total - 1)) / (maxSamples - 1));
+        if (out[out.length - 1] !== idx) out.push(idx);
+      }
+      return out;
+    }
+
+    // [SEC:palette]
+    // [DECISION] One shared 256-color palette (median cut) for every frame, not a palette per frame:
+    // smaller files and a single 5-5-5 lookup table; dithering stays optional per run.
+    /**
+     * Measure one color box: per-channel bounds, widest channel, and its pixels.
+     * @param {number[][]} pixels - list of [r, g, b] triples.
+     * @returns {{pixels:number[][],range:number,channel:number}} box description.
+     * EDGE: empty list keeps min 255 / max 0 -> range 0.
+     * WHY: median cut splits the box with the widest color range first.
+     */
+    function boxFromPixels(pixels) {
+      var rMin = 255, gMin = 255, bMin = 255;
+      var rMax = 0, gMax = 0, bMax = 0;
+      for (var i = 0; i < pixels.length; i++) {
+        var p = pixels[i];
+        if (p[0] < rMin) rMin = p[0];
+        if (p[0] > rMax) rMax = p[0];
+        if (p[1] < gMin) gMin = p[1];
+        if (p[1] > gMax) gMax = p[1];
+        if (p[2] < bMin) bMin = p[2];
+        if (p[2] > bMax) bMax = p[2];
+      }
+      var rR = rMax - rMin, gR = gMax - gMin, bR = bMax - bMin;
+      var range, channel;
+      if (gR >= rR && gR >= bR) { range = gR; channel = 1; }
+      else if (rR >= bR) { range = rR; channel = 0; }
+      else { range = bR; channel = 2; }
+      return { pixels: pixels, range: range, channel: channel };
+    }
+
+    /**
+     * Split a color box at its median along its widest channel.
+     * @param {{pixels:number[][],channel:number}} box - box from boxFromPixels.
+     * @returns {Array|null} two boxes, or null when the box cannot split.
+     * EDGE: a one-pixel box returns null.
+     * WHY: median cut doubles the palette size one box at a time.
+     */
+    function splitBox(box) {
+      var channel = box.channel;
+      var sorted = box.pixels.slice().sort(function (a, b) { return a[channel] - b[channel]; });
+      var mid = sorted.length >> 1;
+      if (mid < 1 || mid >= sorted.length) return null;
+      return [boxFromPixels(sorted.slice(0, mid)), boxFromPixels(sorted.slice(mid))];
+    }
+
+    // [PERF] Sampling caps at ~24,000 pixels (step = totalPixels / 24000) so palette build stays fast.
+    /**
+     * Build a palette of at most maxColors colors by median cut.
+     * @param {Array[]} rgbaList - one RGBA array or a list of RGBA arrays (Uint8ClampedArray/number[]).
+     * @param {number} maxColors - palette size, 2..256.
+     * @returns {number[][]} list of [r, g, b] triples.
+     * EDGE: no opaque pixels -> black and white; odd array lengths are ignored.
+     * WHY: one shared palette keeps every GIF frame small and consistent.
+     */
+    function buildPalette(rgbaList, maxColors) {
+      maxColors = Math.max(2, Math.min(LIMITS.MAX_PALETTE_COLORS, Math.floor(Number(maxColors) || LIMITS.MAX_PALETTE_COLORS)));
+      var list = Array.isArray(rgbaList) && rgbaList.length && !(typeof rgbaList[0] === "number") ? rgbaList : [rgbaList];
+      var totalPixels = 0;
+      for (var l = 0; l < list.length; l++) {
+        var arr = list[l];
+        if (arr && arr.length) totalPixels += Math.floor(arr.length / 4);
+      }
+      if (!totalPixels) return [[0, 0, 0], [255, 255, 255]];
+
+      var step = Math.max(1, Math.floor(totalPixels / 24000));
+      var samples = [];
+      var seen = 0;
+      for (var a = 0; a < list.length; a++) {
+        var data = list[a];
+        if (!data || !data.length) continue;
+        for (var i = 0; i + 3 < data.length; i += 4) {
+          if (seen++ % step !== 0) continue;
+          if (data[i + 3] < 128) continue;
+          samples.push([data[i], data[i + 1], data[i + 2]]);
+        }
+      }
+      if (!samples.length) samples.push([0, 0, 0]);
+
+      var boxes = [boxFromPixels(samples)];
+      while (boxes.length < maxColors) {
+        var best = -1;
+        var bestScore = -1;
+        for (var b = 0; b < boxes.length; b++) {
+          var box = boxes[b];
+          if (box.pixels.length < 2 || box.range <= 0) continue;
+          var score = box.range * box.pixels.length;
+          if (score > bestScore) { bestScore = score; best = b; }
+        }
+        if (best === -1) break;
+        var pair = splitBox(boxes[best]);
+        if (!pair) break;
+        boxes.splice(best, 1, pair[0], pair[1]);
+      }
+
+      var palette = boxes.map(function (bx) {
+        var n = bx.pixels.length;
+        var r = 0, g = 0, bl = 0;
+        for (var k = 0; k < n; k++) {
+          r += bx.pixels[k][0];
+          g += bx.pixels[k][1];
+          bl += bx.pixels[k][2];
+        }
+        return [Math.round(r / n), Math.round(g / n), Math.round(bl / n)];
+      });
+      if (palette.length > maxColors) palette.length = maxColors;
+      return palette;
+    }
+
+    /**
+     * Build a 32x32x32 nearest-color lookup table for a palette (top 5 bits per channel).
+     * @param {number[][]} palette - list of [r, g, b] triples.
+     * @returns {Uint8Array} 32768 palette indexes.
+     * EDGE: empty palette returns an all-zero table.
+     * WHY: per-pixel mapping must be fast enough for up to 360 frames.
+     */
+    function buildLut(palette) {
+      var lut = new Uint8Array(32768);
+      var n = palette.length;
+      if (!n) return lut;
+      for (var r = 0; r < 32; r++) {
+        var rr = (r << 3) | 4;
+        for (var g = 0; g < 32; g++) {
+          var gg = (g << 3) | 4;
+          for (var b = 0; b < 32; b++) {
+            var bb = (b << 3) | 4;
+            var best = 0;
+            var bestDist = Infinity;
+            for (var i = 0; i < n; i++) {
+              var p = palette[i];
+              var dr = rr - p[0], dg = gg - p[1], db = bb - p[2];
+              var d = dr * dr + dg * dg + db * db;
+              if (d < bestDist) {
+                bestDist = d;
+                best = i;
+                if (d === 0) break;
+              }
+            }
+            lut[(r << 10) | (g << 5) | b] = best;
+          }
+        }
+      }
+      return lut;
+    }
+
+    // [SEC:map-frame]
+    // [PERF] One output frame at a time; worst case 480x270 or 960x540 under the 150 MP export budget.
+    /**
+     * Map one RGBA frame to palette indexes, optionally with Floyd-Steinberg dithering.
+     * @param {Uint8ClampedArray} rgba - RGBA pixels, length >= width * height * 4.
+     * @param {number} width - frame width in pixels.
+     * @param {number} height - frame height in pixels.
+     * @param {number[][]} palette - palette triples.
+     * @param {{dither?:boolean,lut?:Uint8Array}} options - dithering flag and optional prebuilt LUT.
+     * @returns {Uint8Array} one palette index per pixel.
+     * EDGE: short pixel data or empty palette throws an Error.
+     * WHY: dithering spreads error 7/16, 3/16, 5/16, 1/16 to neighbor pixels.
+     */
+    function mapFrame(rgba, width, height, palette, options) {
+      options = options || {};
+      var count = width * height;
+      if (!rgba || rgba.length < count * 4) throw new Error("Frame pixel data is too short.");
+      if (!palette || !palette.length) throw new Error("A palette is required to map a frame.");
+      var lut = options.lut || buildLut(palette);
+      var out = new Uint8Array(count);
+      var i, j, idx, p;
+      if (!options.dither) {
+        for (i = 0; i < count; i++) {
+          j = i * 4;
+          out[i] = lut[((rgba[j] >> 3) << 10) | ((rgba[j + 1] >> 3) << 5) | (rgba[j + 2] >> 3)];
+        }
+        return out;
+      }
+
+      var buf = new Float32Array(count * 3);
+      for (i = 0; i < count; i++) {
+        j = i * 4;
+        buf[i * 3] = rgba[j];
+        buf[i * 3 + 1] = rgba[j + 1];
+        buf[i * 3 + 2] = rgba[j + 2];
+      }
+      for (var y = 0; y < height; y++) {
+        for (var x = 0; x < width; x++) {
+          var pi = y * width + x;
+          var bi = pi * 3;
+          var r = Math.round(buf[bi]);
+          var g = Math.round(buf[bi + 1]);
+          var b = Math.round(buf[bi + 2]);
+          r = r < 0 ? 0 : r > 255 ? 255 : r;
+          g = g < 0 ? 0 : g > 255 ? 255 : g;
+          b = b < 0 ? 0 : b > 255 ? 255 : b;
+          idx = lut[((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3)];
+          out[pi] = idx;
+          p = palette[idx];
+          var er = r - p[0], eg = g - p[1], eb = b - p[2];
+          if (x + 1 < width) {
+            var k = bi + 3;
+            buf[k] += er * 7 / 16;
+            buf[k + 1] += eg * 7 / 16;
+            buf[k + 2] += eb * 7 / 16;
+          }
+          if (y + 1 < height) {
+            var dn = bi + width * 3;
+            if (x > 0) {
+              var dl = dn - 3;
+              buf[dl] += er * 3 / 16;
+              buf[dl + 1] += eg * 3 / 16;
+              buf[dl + 2] += eb * 3 / 16;
+            }
+            buf[dn] += er * 5 / 16;
+            buf[dn + 1] += eg * 5 / 16;
+            buf[dn + 2] += eb * 5 / 16;
+            if (x + 1 < width) {
+              var dr = dn + 3;
+              buf[dr] += er * 1 / 16;
+              buf[dr + 1] += eg * 1 / 16;
+              buf[dr + 2] += eb * 1 / 16;
+            }
+          }
+        }
+      }
+      return out;
+    }
+
+    // [SEC:lzw]
+    /**
+     * Write a 16-bit little-endian value to a byte list.
+     * @param {number[]} out - output byte list.
+     * @param {number} value - value 0..65535.
+     * @returns {void}
+     * EDGE: higher bits are dropped by the masks.
+     * WHY: GIF89a stores sizes and delays little-endian.
+     */
+    function writeU16(out, value) {
+      out.push(value & 0xFF, (value >> 8) & 0xFF);
+    }
+
+    /**
+     * Append ASCII text bytes to a byte list.
+     * @param {number[]} out - output byte list.
+     * @param {string} text - ASCII text.
+     * @returns {void}
+     * EDGE: non-ASCII characters use their low byte (headers are ASCII only).
+     * WHY: GIF header and NETSCAPE2.0 identifier are ASCII.
+     */
+    function pushString(out, text) {
+      for (var i = 0; i < text.length; i++) out.push(text.charCodeAt(i));
+    }
+
+    /**
+     * Append a list of byte values to a byte list.
+     * @param {number[]} out - output byte list.
+     * @param {number[]|Uint8Array} bytes - bytes to append.
+     * @returns {void}
+     * EDGE: empty input adds nothing.
+     * WHY: header, table and extension bytes are built separately.
+     */
+    function pushBytes(out, bytes) {
+      for (var i = 0; i < bytes.length; i++) out.push(bytes[i]);
+    }
+
+    // [PERF] LZW dictionary stops at 4096 codes and clears; output is one Uint8Array per frame.
+    /**
+     * LZW-compress one frame's palette indexes into GIF image sub-blocks.
+     * @param {Uint8Array} indices - one palette index per pixel.
+     * @param {number} minCodeSize - LZW minimum code size (8 for a 256-color table).
+     * @returns {Uint8Array} sub-blocks up to 255 bytes each plus the 0 terminator.
+     * EDGE: empty indices writes only clear + end codes.
+     * WHY: GIF89a section 22 LZW; clear code resets the dictionary at 4096 entries.
+     */
+    function lzwEncode(indices, minCodeSize) {
+      minCodeSize = minCodeSize || 8;
+      var clearCode = 1 << minCodeSize;
+      var eoiCode = clearCode + 1;
+      var codeSize = minCodeSize + 1;
+      var nextCode = eoiCode + 1;
+      var dict = new Map();
+      var bytes = [];
+      var bitBuffer = 0;
+      var bitCount = 0;
+
+      /**
+       * Append one LZW code to the bit buffer and flush full bytes.
+       * @param {number} code - LZW code written at the current code size (3..12 bits).
+       * @returns {void}
+       * EDGE: bitBuffer stays under 2^24 because full bytes flush every call.
+       * WHY: GIF packs LZW codes LSB-first across byte boundaries.
+       */
+      function emit(code) {
+        bitBuffer |= code << bitCount;
+        bitCount += codeSize;
+        while (bitCount >= 8) {
+          bytes.push(bitBuffer & 0xFF);
+          bitBuffer >>>= 8;
+          bitCount -= 8;
+        }
+      }
+
+      emit(clearCode);
+      if (indices && indices.length) {
+        var current = indices[0];
+        for (var i = 1; i < indices.length; i++) {
+          var k = indices[i];
+          var key = (current << 8) | k;
+          var found = dict.get(key);
+          if (found !== undefined) {
+            current = found;
+          } else {
+            emit(current);
+            if (nextCode < 4096) {
+              dict.set(key, nextCode);
+              nextCode++;
+              if (nextCode > (1 << codeSize) && codeSize < 12) codeSize++;
+            } else {
+              emit(clearCode);
+              dict.clear();
+              nextCode = eoiCode + 1;
+              codeSize = minCodeSize + 1;
+            }
+            current = k;
+          }
+        }
+        emit(current);
+        emit(eoiCode);
+      } else {
+        emit(eoiCode);
+      }
+      if (bitCount > 0) bytes.push(bitBuffer & 0xFF);
+
+      var blockBytes = [];
+      for (var offset = 0; offset < bytes.length; offset += 255) {
+        var end = Math.min(bytes.length, offset + 255);
+        blockBytes.push(end - offset);
+        for (var b = offset; b < end; b++) blockBytes.push(bytes[b]);
+      }
+      blockBytes.push(0);
+      return new Uint8Array(blockBytes);
+    }
+
+    // [SEC:gif-palette]
+    /**
+     * Build the default 6x6x6 color cube plus 40 grays (256 colors).
+     * @returns {number[][]} 256 [r, g, b] triples.
+     * EDGE: none; always returns 256 entries.
+     * WHY: the GIF89a global table must have 256 entries.
+     */
+    function defaultPalette() {
+      var palette = [];
+      for (var i = 0; i < 256; i++) {
+        if (i < 216) {
+          var r = Math.floor(i / 36) % 6;
+          var g = Math.floor(i / 6) % 6;
+          var b = i % 6;
+          palette.push([Math.round(r * 255 / 5), Math.round(g * 255 / 5), Math.round(b * 255 / 5)]);
+        } else {
+          var gray = Math.round((i - 216) * 255 / 39);
+          palette.push([gray, gray, gray]);
+        }
+      }
+      return palette;
+    }
+
+    /**
+     * Normalize a palette argument into a list of at most 256 RGB triples.
+     * @param {Array|Uint8Array|Uint8ClampedArray} palette - triples, flat bytes, or null.
+     * @returns {number[][]} 1..256 triples (default cube when missing or empty).
+     * EDGE: flat byte lists are read in threes; extra entries are dropped.
+     * WHY: encodeGif accepts both list forms the engine and tests use.
+     */
+    function normalizePalette(palette) {
+      if (!palette) return defaultPalette();
+      if (palette instanceof Uint8Array || palette instanceof Uint8ClampedArray) {
+        var list = [];
+        for (var i = 0; i + 2 < palette.length && list.length < LIMITS.MAX_PALETTE_COLORS; i += 3) {
+          list.push([palette[i], palette[i + 1], palette[i + 2]]);
+        }
+        return list.length ? list : defaultPalette();
+      }
+      if (Array.isArray(palette) && palette.length) {
+        if (typeof palette[0] === "number") {
+          var flat = [];
+          for (var f = 0; f + 2 < palette.length && flat.length < LIMITS.MAX_PALETTE_COLORS; f += 3) {
+            flat.push([palette[f], palette[f + 1], palette[f + 2]]);
+          }
+          return flat.length ? flat : defaultPalette();
+        }
+        return palette.slice(0, LIMITS.MAX_PALETTE_COLORS);
+      }
+      return defaultPalette();
+    }
+
+    // [SEC:gif-write]
+    // [DECISION] Audio is ignored and frames are fitted on black (contain): GIF has no audio track and
+    // the padding keeps the source aspect ratio.
+    /**
+     * Assemble a GIF89a file from palette-indexed frames.
+     * @param {{width:number,height:number,frames:Array<{indices:Uint8Array,delayMs:number}>,loop?:number,palette?:Array}} options - GIF parts.
+     * @returns {Uint8Array} complete GIF89a file bytes.
+     * EDGE: bad size, no frames, or a frame with the wrong pixel count throws an Error.
+     * WHY: one writer for the whole file: header, global table, loop, GCE per frame, image data.
+     */
+    function encodeGif(options) {
+      options = options || {};
+      var width = Math.round(Number(options.width) || 0);
+      var height = Math.round(Number(options.height) || 0);
+      var frames = options.frames || [];
+      var loop = options.loop === undefined ? 0 : Number(options.loop);
+      if (!isFinite(loop)) loop = 0;
+      loop = Math.max(0, Math.round(loop));
+      if (width < 1 || height < 1 || width > 65535 || height > 65535) {
+        throw new Error("GIF dimensions are out of range.");
+      }
+      if (!frames.length) throw new Error("At least one frame is required for a GIF.");
+
+      var palette = normalizePalette(options.palette);
+      var tableSize = LIMITS.MAX_PALETTE_COLORS;
+      var table = new Uint8Array(tableSize * 3);
+      for (var i = 0; i < palette.length && i < tableSize; i++) {
+        var c = palette[i];
+        table[i * 3] = clamp(c[0], 0, 255);
+        table[i * 3 + 1] = clamp(c[1], 0, 255);
+        table[i * 3 + 2] = clamp(c[2], 0, 255);
+      }
+
+      var chunks = [];
+      var total = 0;
+      /**
+       * Store one finished chunk as bytes and enforce the output byte cap.
+       * @param {number[]} part - bytes of the header or one frame.
+       * @returns {void}
+       * EDGE: over MAX_OUTPUT_BYTES throws MSG.outputTooLarge.
+       * WHY: bounded typed chunks avoid one huge number array.
+       */
+      function flush(part) {
+        total += part.length;
+        if (total > LIMITS.MAX_OUTPUT_BYTES) throw new Error(MSG.outputTooLarge);
+        chunks.push(new Uint8Array(part));
+      }
+      var out = [];
+      pushString(out, "GIF89a");
+      writeU16(out, width);
+      writeU16(out, height);
+      out.push(0xF7, 0, 0);
+      pushBytes(out, table);
+
+      if (loop !== LOOP_ONCE) {
+        pushBytes(out, loopExtensionBytes(loop));
+      }
+      flush(out);
+
+      frames.forEach(function (frame, index) {
+        var indices = frame.indices;
+        if (!indices || indices.length !== width * height) {
+          throw new Error("GIF frame " + (index + 1) + " has the wrong pixel count.");
+        }
+        var delayCs = clamp(Math.round((Number(frame.delayMs) || 80) / 10), LIMITS.MIN_DELAY_CS, LIMITS.MAX_DELAY_CS);
+        out = [];
+        out.push(0x21, 0xF9, 0x04, 0x04);
+        writeU16(out, delayCs);
+        out.push(0x00, 0x00);
+        out.push(0x2C);
+        writeU16(out, 0);
+        writeU16(out, 0);
+        writeU16(out, width);
+        writeU16(out, height);
+        out.push(0x00);
+        out.push(8);
+        pushBytes(out, lzwEncode(indices, 8));
+        flush(out);
+      });
+
+      flush([0x3B]);
+      var result = new Uint8Array(total);
+      var offset = 0;
+      for (var k = 0; k < chunks.length; k++) {
+        result.set(chunks[k], offset);
+        offset += chunks[k].length;
+      }
+      return result;
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    // Memory-only state: nothing is written to storage. jobId drops late results of an old run.
+    var DEFAULTS = { fps: "12", width: "480", loop: "0" };
+    var state = {
+      url: null,
+      gifUrl: null,
+      gifBlob: null,
+      gifName: "helpercove-video-to-gif.gif",
+      ready: false,
+      busy: false,
+      duration: 0,
+      srcW: 0,
+      srcH: 0,
+      fileName: "",
+      jobId: 0,
+      cancelRequested: false,
+      planOk: false
+    };
+    var els = {};
+
+    /**
+     * Return the element with the given id.
+     * @param {string} id - element id.
+     * @returns {HTMLElement|null} element or null.
+     * EDGE: missing id returns null.
+     * WHY: one short helper for the DOM lookups below.
+     */
+    function $(id) { return document.getElementById(id); }
+
+    /**
+     * Cache every element the controller touches by id.
+     * @returns {void}
+     * EDGE: missing ids stay undefined and are skipped by the guards.
+     * WHY: lookups run once, so event handlers stay cheap.
+     */
+    function cacheElements() {
+      [
+        "dropzone", "fileInput", "chooseBtn", "fileInfo", "viewport", "video",
+        "videoPlaceholder", "phTitle", "phHint", "resolutionBadge", "durationBadge",
+        "scrubber", "markIn", "markOut", "timecode", "playBtn", "markerLabel",
+        "startInput", "setStartBtn", "endInput", "setEndBtn", "trimNote",
+        "fpsSelect", "widthSelect", "loopSelect", "ditherCheck", "planInfo",
+        "planWarning", "run-btn", "cancel-btn", "reset-btn", "progress",
+        "progressText", "resultWrap", "resultImg", "resultMeta", "downloadBtn",
+        "status-msg"
+      ].forEach(function (id) { els[id] = $(id); });
+    }
+
+    // [SEC:busy-ui]
+    /**
+     * Show a status message under the workspace.
+     * @param {string} message - text to show.
+     * @param {string} tone - "" (plain), "ok", or "err".
+     * @returns {void}
+     * EDGE: missing status element does nothing.
+     * WHY: every action reports through one live region using textContent only.
+     */
+    function setStatus(message, tone) {
+      if (!els["status-msg"]) return;
+      els["status-msg"].textContent = message || "";
+      els["status-msg"].className = "status" + (tone ? " " + tone : "");
+    }
+
+    /**
+     * Format seconds for the number boxes (two decimals, never negative).
+     * @param {number} seconds - time in seconds.
+     * @returns {string} decimal text, for example "1.25".
+     * EDGE: non-finite input -> "0".
+     * WHY: start and end boxes show a clean value after clamping.
+     */
+    function formatSecondsInput(seconds) {
+      var value = Math.max(0, Math.round((Number(seconds) || 0) * 100) / 100);
+      return String(value);
+    }
+
+    // [SEC:cleanup]
+    /**
+     * Drop the GIF result blob, URL and preview.
+     * @returns {void}
+     * EDGE: safe when nothing is shown.
+     * WHY: one revoke point stops blob URL leaks.
+     */
+    function clearResult() {
+      if (state.gifUrl) {
+        URL.revokeObjectURL(state.gifUrl);
+        state.gifUrl = null;
+      }
+      state.gifBlob = null;
+      if (els.resultImg) els.resultImg.removeAttribute("src");
+      if (els.resultImg) els.resultImg.alt = MSG.imgAlt;
+      if (els.resultMeta) els.resultMeta.textContent = "";
+      if (els.resultWrap) els.resultWrap.hidden = true;
+    }
+
+    /**
+     * Drop the loaded video element, its blob URL and the placeholder text.
+     * @returns {void}
+     * EDGE: play()/load() failures are ignored.
+     * WHY: resetting frees the object URL and the browser decoder.
+     */
+    function clearMedia() {
+      if (state.gifUrl) {
+        URL.revokeObjectURL(state.gifUrl);
+        state.gifUrl = null;
+      }
+      if (els.video) {
+        try { els.video.pause(); } catch (e) { /* ignore */ }
+        els.video.removeAttribute("src");
+        try { els.video.load(); } catch (e) { /* ignore */ }
+        els.video.hidden = true;
+      }
+      if (state.url) {
+        URL.revokeObjectURL(state.url);
+        state.url = null;
+      }
+      if (els.videoPlaceholder) {
+        els.videoPlaceholder.hidden = false;
+        if (els.phTitle) els.phTitle.textContent = "No video loaded yet";
+        if (els.phHint) els.phHint.textContent = "Drop a local MP4, WebM, MOV, or M4V file, or click Choose video.";
+      }
+    }
+
+    /**
+     * Clear the media facts in memory after a reset or a failed load.
+     * @returns {void}
+     * EDGE: none.
+     * WHY: keeps ready/plan flags in step with the cleared elements.
+     */
+    function resetState() {
+      state.ready = false;
+      state.duration = 0;
+      state.srcW = 0;
+      state.srcH = 0;
+      state.fileName = "";
+      state.planOk = false;
+    }
+
+    /**
+     * Return the UI to the empty state and show why the load failed.
+     * @param {string} message - error text for the status line.
+     * @returns {void}
+     * EDGE: none.
+     * WHY: a failed or unsupported video never leaves half-filled controls.
+     */
+    function failLoad(message) {
+      clearMedia();
+      clearResult();
+      resetState();
+      if (els.fileInfo) els.fileInfo.hidden = true;
+      if (els.resolutionBadge) els.resolutionBadge.textContent = MSG.noVideoBadge;
+      if (els.durationBadge) els.durationBadge.textContent = MSG.zeroDuration;
+      if (els.timecode) els.timecode.textContent = MSG.zeroTime;
+      if (els.scrubber) els.scrubber.value = 0;
+      clearMarkers();
+      updatePlan();
+      syncControls();
+      setStatus(message, "err");
+    }
+
+    // [SEC:file-load]
+    // [SECURITY] User file -> object URL only; the browser decodes it; no upload and no name-based path use.
+    /**
+     * Load a chosen or dropped video file into the preview element.
+     * @param {File} file - local video file.
+     * @returns {void}
+     * EDGE: busy -> ignored; non-video -> message; any video type the browser can play.
+     * WHY: the file never leaves the device; a blob URL feeds the <video> engine.
+     */
+    function loadFile(file) {
+      if (state.busy) return;
+      if (!file) return;
+      if (!isVideoFile(file)) {
+        setStatus(MSG.badFile, "err");
+        return;
+      }
+      if (Number(file.size) > LIMITS.MAX_FILE_BYTES) {
+        setStatus(MSG.fileTooLarge, "err");
+        return;
+      }
+      clearMedia();
+      clearResult();
+      resetState();
+      state.fileName = String(file.name || "");
+      if (els.fileInfo) {
+        els.fileInfo.textContent = state.fileName + " \u00b7 " + formatBytes(file.size);
+        els.fileInfo.hidden = false;
+      }
+      state.url = URL.createObjectURL(file);
+      els.video.hidden = false;
+      els.video.src = state.url;
+      els.video.muted = true;
+      try { els.video.load(); } catch (e) { /* ignore */ }
+      if (els.scrubber) els.scrubber.disabled = true;
+      updatePlan();
+      syncControls();
+      setStatus(MSG.loading, "");
+    }
+
+    /**
+     * Event handler for the video element "loadedmetadata": read length and size, set trim defaults.
+     * @returns {void}
+     * EDGE: zero/NaN duration or zero size -> failLoad message.
+     * WHY: every later step (plan, seek, frame count) starts from these facts.
+     */
+    function handleLoadedMetadata() {
+      var duration = Number(els.video.duration);
+      if (!isFinite(duration) || duration <= 0) {
+        failLoad(MSG.badLength);
+        return;
+      }
+      var srcW = Number(els.video.videoWidth) || 0;
+      var srcH = Number(els.video.videoHeight) || 0;
+      if (!srcW || !srcH) {
+        failLoad(MSG.badSize);
+        return;
+      }
+      if (srcW * srcH > LIMITS.MAX_SOURCE_PIXELS) {
+        failLoad(MSG.sourceTooLarge);
+        return;
+      }
+      state.ready = true;
+      state.duration = duration;
+      state.srcW = srcW;
+      state.srcH = srcH;
+
+      if (els.videoPlaceholder) els.videoPlaceholder.hidden = true;
+      if (els.resolutionBadge) els.resolutionBadge.textContent = srcW + " \u00d7 " + srcH;
+      if (els.durationBadge) els.durationBadge.textContent = duration.toFixed(1) + " s";
+      if (els.scrubber) {
+        els.scrubber.min = "0";
+        els.scrubber.max = String(duration);
+        els.scrubber.step = "0.001";
+        els.scrubber.value = "0";
+      }
+      if (els.startInput) {
+        els.startInput.min = "0";
+        els.startInput.max = String(duration);
+        els.startInput.value = "0";
+      }
+      if (els.endInput) {
+        els.endInput.min = "0";
+        els.endInput.max = String(duration);
+        els.endInput.value = formatSecondsInput(Math.min(duration, LIMITS.DEFAULT_CLIP_SECONDS));
+      }
+      if (els.playBtn) els.playBtn.textContent = MSG.play;
+      updateTimecode();
+      updatePlan();
+      syncControls();
+      setStatus(MSG.loaded, "");
+    }
+
+    /**
+     * Event handler for the video element "error": unsupported codec or corrupt file.
+     * @returns {void}
+     * EDGE: ignored when no video URL is loaded (for example after clearMedia).
+     * WHY: the browser, not this page, decides which codecs decode.
+     */
+    function handleVideoError() {
+      if (!state.url) return;
+      failLoad(MSG.badCodec);
+    }
+
+    // [SEC:playback]
+    /**
+     * Update the timecode line from the current playhead.
+     * @returns {void}
+     * EDGE: before load shows 00:00.0 / 00:00.0.
+     * WHY: the same format appears during playback and scrubbing.
+     */
+    function updateTimecode() {
+      if (!els.timecode) return;
+      var t = state.ready ? clamp(els.video.currentTime || 0, 0, state.duration) : 0;
+      var d = state.ready ? state.duration : 0;
+      els.timecode.textContent = formatSeconds(t) + " / " + formatSeconds(d);
+    }
+
+    /**
+     * Sync the Play/Pause button text and label with the video state.
+     * @returns {void}
+     * EDGE: hidden disabled button keeps "Play".
+     * WHY: one place sets text and aria-label so they never disagree.
+     */
+    function updatePlayButton() {
+      if (!els.playBtn) return;
+      var playing = !els.video.paused && !els.video.ended;
+      els.playBtn.textContent = playing ? MSG.pause : MSG.play;
+      els.playBtn.setAttribute("aria-label", playing ? MSG.pauseLabel : MSG.playLabel);
+    }
+
+    /**
+     * Event handler for #playBtn click: start or pause the muted preview.
+     * @returns {void}
+     * EDGE: busy -> ignored; blocked play() promise is ignored.
+     * WHY: the preview is muted for autoplay rules and has no audio use.
+     */
+    function togglePlay() {
+      if (!state.ready || state.busy) return;
+      if (els.video.paused || els.video.ended) {
+        var p = els.video.play();
+        if (p && typeof p.catch === "function") p.catch(function () { /* ignore */ });
+      } else {
+        els.video.pause();
+      }
+      updatePlayButton();
+    }
+
+    /**
+     * Event handler for the #scrubber range input: seek the preview to the slider time.
+     * @returns {void}
+     * EDGE: ignored while busy or before load.
+     * WHY: the user picks the trim points by eye before typing exact seconds.
+     */
+    function handleScrub() {
+      if (!state.ready || state.busy) return;
+      var value = clamp(Number(els.scrubber.value) || 0, 0, state.duration);
+      try { els.video.currentTime = value; } catch (e) { /* ignore */ }
+      updateTimecode();
+    }
+
+    // [SEC:markers]
+    /**
+     * Hide the trim markers and reset the marker text.
+     * @returns {void}
+     * EDGE: missing elements are skipped.
+     * WHY: reset and failed load must clear the old clip range.
+     */
+    function clearMarkers() {
+      if (els.markIn) els.markIn.className = "mark";
+      if (els.markOut) els.markOut.className = "mark";
+      if (els.markerLabel) els.markerLabel.textContent = MSG.markersEmpty;
+    }
+
+    /**
+     * Place the in/out markers on the track and write the marker label.
+     * @param {number} inSec - clip start seconds.
+     * @param {number} outSec - clip end seconds.
+     * @returns {void}
+     * EDGE: duration 0 clears the markers.
+     * WHY: markers show the clip range as a share of the full video.
+     */
+    function updateMarkers(inSec, outSec) {
+      if (!state.duration) {
+        clearMarkers();
+        return;
+      }
+      var pctIn = clamp((inSec / state.duration) * 100, 0, 100);
+      var pctOut = clamp((outSec / state.duration) * 100, 0, 100);
+      els.markIn.style.left = pctIn + "%";
+      els.markOut.style.left = pctOut + "%";
+      els.markIn.className = "mark set";
+      els.markOut.className = "mark set";
+      els.markerLabel.textContent = MSG.markers(inSec, outSec);
+    }
+
+    // [SEC:trim-ui]
+    /**
+     * Event handler for startInput/endInput "change": clamp and tidy the typed values.
+     * @returns {void}
+     * EDGE: invalid range leaves the typed values and shows the plan warning.
+     * WHY: swapped or out-of-range values are fixed once the user leaves the box.
+     */
+    function normalizeTrimInputs() {
+      if (!state.ready) return;
+      var trim = trimRange(state.duration, els.startInput.value, els.endInput.value);
+      if (trim.ok) {
+        els.startInput.value = formatSecondsInput(trim.inSec);
+        els.endInput.value = formatSecondsInput(trim.outSec);
+      }
+      updatePlan();
+    }
+
+    /**
+     * Event handler for #setStartBtn / #setEndBtn click: copy the playhead time into a trim box.
+     * @param {string} which - "start" or "end".
+     * @returns {void}
+     * EDGE: busy or not ready -> ignored; the video pauses first.
+     * WHY: the buttons read the paused playhead so the frame cannot move while copying.
+     */
+    function setFromPlayhead(which) {
+      if (!state.ready || state.busy) return;
+      try { els.video.pause(); } catch (e) { /* ignore */ }
+      var t = clamp(els.video.currentTime || 0, 0, state.duration);
+      var rounded = Math.round(t * 100) / 100;
+      if (which === "start") els.startInput.value = formatSecondsInput(rounded);
+      else els.endInput.value = formatSecondsInput(rounded);
+      normalizeTrimInputs();
+      updatePlayButton();
+    }
+
+    // [SEC:plan-ui]
+    /**
+     * Read the current trim and option controls into the plan input shape.
+     * @returns {{duration:number,inSec:string,outSec:string,fps:number,width:string,srcW:number,srcH:number}} inputs.
+     * EDGE: values are raw strings; planExport validates them.
+     * WHY: one read path keeps the plan line and the encoder on the same inputs.
+     */
+    function currentInputs() {
+      return {
+        duration: state.duration,
+        inSec: els.startInput.value,
+        outSec: els.endInput.value,
+        fps: Number(els.fpsSelect.value),
+        width: els.widthSelect.value,
+        srcW: state.srcW,
+        srcH: state.srcH
+      };
+    }
+
+    /**
+     * Compute the export plan for the current inputs.
+     * @returns {{ok:boolean,error?:string}} plan result from planExport, or ok:false before load.
+     * EDGE: not ready -> ok:false with no error text.
+     * WHY: the plan is recomputed on each change and reused when converting.
+     */
+    function computePlan() {
+      if (!state.ready) return { ok: false, error: "" };
+      return planExport(currentInputs());
+    }
+
+    /**
+     * Event handler for every trim and option change: refresh the plan line, warning and markers.
+     * @returns {void}
+     * EDGE: invalid plan shows the warning and keeps the Create GIF click explaining the issue.
+     * WHY: the user sees frame count, size and delay before starting a conversion.
+     */
+    function updatePlan() {
+      if (!state.ready) {
+        state.planOk = false;
+        if (els.planInfo) els.planInfo.textContent = MSG.planIdle;
+        if (els.planWarning) { els.planWarning.hidden = true; els.planWarning.textContent = ""; }
+        updateMarkers(0, 0);
+        return;
+      }
+      var plan = computePlan();
+      if (!plan.ok) {
+        state.planOk = false;
+        if (els.planInfo) els.planInfo.textContent = MSG.planBroken;
+        if (els.planWarning) {
+          els.planWarning.textContent = plan.error;
+          els.planWarning.hidden = false;
+        }
+        var raw = trimRange(state.duration, els.startInput.value, els.endInput.value);
+        if (raw.ok) updateMarkers(raw.inSec, raw.outSec);
+        return;
+      }
+      state.planOk = true;
+      var fps = Number(els.fpsSelect.value);
+      var loopOnce = els.loopSelect.value === "1";
+      if (els.planInfo) {
+        els.planInfo.textContent = MSG.planLine(plan.frames, plan.width, plan.height, plan.delayCs, loopOnce, state.srcW, state.srcH, fps);
+      }
+      if (els.planWarning) { els.planWarning.hidden = true; els.planWarning.textContent = ""; }
+      updateMarkers(plan.inSec, plan.outSec);
+    }
+
+    // [SEC:render-controls]
+    /**
+     * Enable or disable controls from ready/busy state. Create GIF stays clickable so an empty
+     * click always gets a clear message instead of a dead button.
+     * @returns {void}
+     * EDGE: busy locks every input and shows Cancel; idle leaves Create GIF clickable.
+     * WHY: one sync point after each state change avoids stale buttons.
+     */
+    function syncControls() {
+      var busy = state.busy;
+      var ready = state.ready && !busy;
+      if (els.fileInput) els.fileInput.disabled = busy;
+      if (els.chooseBtn) els.chooseBtn.disabled = busy;
+      [
+        els.startInput, els.endInput, els.setStartBtn, els.setEndBtn,
+        els.fpsSelect, els.widthSelect, els.loopSelect, els.ditherCheck,
+        els.playBtn, els.scrubber
+      ].forEach(function (el) { if (el) el.disabled = !ready; });
+      if (els["run-btn"]) els["run-btn"].disabled = busy;
+      if (els["cancel-btn"]) {
+        els["cancel-btn"].hidden = !busy;
+        els["cancel-btn"].disabled = busy && state.cancelRequested;
+      }
+      if (els["reset-btn"]) els["reset-btn"].disabled = busy;
+      if (els.downloadBtn) els.downloadBtn.disabled = !state.gifBlob || busy;
+    }
+
+    // [SEC:engine-seek]
+    /**
+     * Seek the video element and resolve when the frame at that time is ready.
+     * @param {HTMLVideoElement} video - decoding element.
+     * @param {number} time - target time in seconds.
+     * @param {number} timeoutMs - give up after this many ms.
+     * @returns {Promise<void>} resolves on "seeked", rejects on timeout or error.
+     * EDGE: already at the target time and readyState >= 2 -> resolves next tick.
+     * WHY: frame capture must wait for the decoder to show the requested frame.
+     */
+    function seekVideo(video, time, timeoutMs) {
+      return new Promise(function (resolve, reject) {
+        var done = false;
+        var target = Math.max(0, Number(time) || 0);
+        var timer = null;
+
+        /**
+         * Remove the seek listeners and the timeout timer.
+         * @returns {void}
+         * EDGE: safe to call twice (removeEventListener ignores missing listeners).
+         * WHY: one cleanup keeps the promise from leaking listeners across seeks.
+         */
+        function cleanup() {
+          video.removeEventListener("seeked", onSeeked);
+          video.removeEventListener("error", onError);
+          if (timer) clearTimeout(timer);
+        }
+        /**
+         * Settle the seek promise exactly once and clean up.
+         * @param {Error|null} error - rejection reason, or null for success.
+         * @returns {void}
+         * EDGE: later calls after the first are ignored.
+         * WHY: seeked, error and timeout can fire in any order.
+         */
+        function finish(error) {
+          if (done) return;
+          done = true;
+          cleanup();
+          if (error) reject(error);
+          else resolve();
+        }
+        /**
+         * Event handler for the video element "seeked": the frame is ready.
+         * @returns {void}
+         * EDGE: ignored after finish.
+         * WHY: only settle the promise when the browser says the frame is decoded.
+         */
+        function onSeeked() { finish(null); }
+        /**
+         * Event handler for the video element "error" during a seek.
+         * @returns {void}
+         * EDGE: ignored after finish.
+         * WHY: a decoder error must reject the seek, not hang it.
+         */
+        function onError() { finish(new Error(MSG.engineDecode)); }
+
+        if (video.readyState >= 2 && Math.abs((video.currentTime || 0) - target) < 0.0002) {
+          setTimeout(function () { finish(null); }, 0);
+          return;
+        }
+        timer = setTimeout(function () { finish(new Error(MSG.engineSeekTimeout)); }, timeoutMs || LIMITS.SEEK_TIMEOUT_MS);
+        video.addEventListener("seeked", onSeeked);
+        video.addEventListener("error", onError);
+        try {
+          video.currentTime = target;
+        } catch (error) {
+          finish(error);
+        }
+      });
+    }
+
+    /**
+     * Seek with one retry at +1 ms when a frame seek fails or times out.
+     * @param {HTMLVideoElement} video - decoding element.
+     * @param {number} time - target time in seconds.
+     * @param {number} frameNumber - 1-based frame number for the error message.
+     * @param {number} minSec - clip start (retry stays >= this).
+     * @param {number} maxSec - clip end (retry stays <= this).
+     * @returns {Promise<void>} resolves on success, rejects with a readable error.
+     * EDGE: two failures in a row reject with MSG.engineFrame.
+     * WHY: some browsers miss one seek near a keyframe boundary.
+     */
+    function seekWithRetry(video, time, frameNumber, minSec, maxSec) {
+      return seekVideo(video, time).catch(function () {
+        var retryAt = time + 0.001;
+        if (isFinite(maxSec)) retryAt = Math.min(retryAt, maxSec);
+        if (isFinite(minSec)) retryAt = Math.max(retryAt, minSec);
+        return seekVideo(video, retryAt).catch(function () {
+          throw new Error(MSG.engineFrame(frameNumber));
+        });
+      });
+    }
+
+    // [SEC:engine-draw]
+    // [SECURITY] Only the local <video> frame is drawn to a local canvas; nothing is fetched.
+    /**
+     * Draw the current video frame into the output canvas using a contain fit on black.
+     * @param {CanvasRenderingContext2D} ctx - target 2D context.
+     * @param {HTMLVideoElement} video - decoding element.
+     * @param {number} width - canvas width in pixels.
+     * @param {number} height - canvas height in pixels.
+     * @param {string} background - padding color, default black.
+     * @returns {boolean} false when the video has no frame size yet.
+     * EDGE: zero videoWidth/Height returns false.
+     * WHY: keeps the source aspect ratio with letterbox or pillarbox padding.
+     */
+    function drawContain(ctx, video, width, height, background) {
+      ctx.fillStyle = background || BACKGROUND;
+      ctx.fillRect(0, 0, width, height);
+      var vw = Number(video.videoWidth) || 0;
+      var vh = Number(video.videoHeight) || 0;
+      if (!vw || !vh) return false;
+      var scale = Math.min(width / vw, height / vh);
+      var dw = Math.max(1, Math.round(vw * scale));
+      var dh = Math.max(1, Math.round(vh * scale));
+      var dx = Math.floor((width - dw) / 2);
+      var dy = Math.floor((height - dh) / 2);
+      ctx.drawImage(video, dx, dy, dw, dh);
+      return true;
+    }
+
+    // [SEC:engine-encode]
+    // [PERF] Yields to the event loop between frames so the page stays responsive; cap 360 frames / 150 MP.
+    /**
+     * Render the trimmed clip to a GIF: sample frames, build a palette, map frames, write GIF bytes.
+     * @param {{video:HTMLVideoElement,plan:object,fps:number,loop:number,dither:boolean,onProgress?:Function,isCancelled?:Function}} options - job parts.
+     * @returns {Promise<{bytes:Uint8Array,width:number,height:number,frames:number,delayCs:number,delayMs:number,paletteSize:number}>} GIF data.
+     * EDGE: cancels throw an Error with code "CANCELLED"; canvas and frames are freed in finally.
+     * WHY: one shared 256-color palette keeps the file small; yields keep the UI alive.
+     */
+    async function encodeVideoToGif(options) {
+      options = options || {};
+      var video = options.video;
+      var plan = options.plan;
+      if (!video || !plan || !plan.ok) throw new Error(MSG.engineBadClip);
+      if (typeof document === "undefined") throw new Error(MSG.engineNoBrowser);
+      var fps = Number(options.fps);
+      var loop = Number(options.loop) === LOOP_ONCE ? LOOP_ONCE : LOOP_FOREVER;
+      var dither = !!options.dither;
+      var onProgress = typeof options.onProgress === "function" ? options.onProgress : function () {};
+      var isCancelled = typeof options.isCancelled === "function" ? options.isCancelled : function () { return false; };
+
+      var times = frameTimestamps(plan.inSec, plan.outSec, fps);
+      if (!times.length) {
+        throw new Error(MSG.clipTooShort);
+      }
+      var total = times.length;
+      var width = plan.width;
+      var height = plan.height;
+      var canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      var ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) {
+        canvas.width = 0;
+        canvas.height = 0;
+        throw new Error(MSG.engineNoCanvas);
+      }
+
+      var frames = [];
+      var prevTime = video.currentTime;
+      var delayCs = delayCentiseconds(fps);
+      var delayMs = delayCs * 10;
+
+      try {
+        var sampleIdx = sampleFrameIndices(total, LIMITS.MAX_PALETTE_SAMPLES);
+        var cache = total <= sampleIdx.length ? {} : null;
+        var samples = [];
+        for (var s = 0; s < sampleIdx.length; s++) {
+          if (isCancelled()) throw makeCancelError();
+          var si = sampleIdx[s];
+          await seekWithRetry(video, times[si], si + 1, plan.inSec, plan.outSec);
+          if (isCancelled()) throw makeCancelError();
+          if (!drawContain(ctx, video, width, height)) {
+            throw new Error(MSG.engineFrame(si + 1));
+          }
+          var sampleData = ctx.getImageData(0, 0, width, height).data;
+          samples.push(sampleData);
+          if (cache) cache[si] = sampleData;
+          onProgress({ phase: "palette", frame: s + 1, total: sampleIdx.length });
+          await yieldTick();
+        }
+
+        if (isCancelled()) throw makeCancelError();
+        var palette = buildPalette(samples, LIMITS.MAX_PALETTE_COLORS);
+        samples.length = 0;
+        var lut = buildLut(palette);
+
+        for (var i = 0; i < total; i++) {
+          if (isCancelled()) throw makeCancelError();
+          var frameData;
+          if (cache && cache[i]) {
+            frameData = cache[i];
+          } else {
+            await seekWithRetry(video, times[i], i + 1, plan.inSec, plan.outSec);
+            if (isCancelled()) throw makeCancelError();
+            if (!drawContain(ctx, video, width, height)) {
+              throw new Error(MSG.engineFrame(i + 1));
+            }
+            frameData = ctx.getImageData(0, 0, width, height).data;
+          }
+          frames.push({
+            indices: mapFrame(frameData, width, height, palette, { dither: dither, lut: lut }),
+            delayMs: delayMs
+          });
+          onProgress({ phase: "render", frame: i + 1, total: total });
+          await yieldTick();
+        }
+        cache = null;
+
+        if (isCancelled()) throw makeCancelError();
+        onProgress({ phase: "encode", frame: total, total: total });
+        await yieldTick();
+
+        var bytes = encodeGif({
+          width: width,
+          height: height,
+          frames: frames,
+          loop: loop,
+          palette: palette
+        });
+        return {
+          bytes: bytes,
+          width: width,
+          height: height,
+          frames: total,
+          delayCs: delayCs,
+          delayMs: delayMs,
+          paletteSize: palette.length
+        };
+      } catch (error) {
+        frames.length = 0;
+        throw error;
+      } finally {
+        frames.length = 0;
+        canvas.width = 0;
+        canvas.height = 0;
+        if (video && isFinite(prevTime)) {
+          try { video.currentTime = clamp(prevTime, 0, isFinite(video.duration) ? video.duration : prevTime); } catch (e) { /* ignore */ }
+        }
+      }
+    }
+
+    /**
+     * Build the cancel error the encoder throws on purpose.
+     * @returns {Error} error with code CANCELLED.
+     * EDGE: none.
+     * WHY: cancellation is told apart from real failures by its code.
+     */
+    function makeCancelError() {
+      var err = new Error("Cancelled");
+      err.code = CANCEL_CODE;
+      return err;
+    }
+
+    /**
+     * True when an error came from the user cancel action.
+     * @param {Error} error - thrown value.
+     * @returns {boolean} true when error.code is CANCELLED.
+     * EDGE: null or non-object -> false.
+     * WHY: Cancel must show a neutral message, not an error.
+     */
+    function isCancelError(error) {
+      return !!(error && error.code === CANCEL_CODE);
+    }
+
+    /**
+     * Yield to the event loop so the browser can repaint between frames.
+     * @returns {Promise<void>} resolves on the next timer tick.
+     * EDGE: none.
+     * WHY: [PERF] keeps the page responsive while frames are mapped on the main thread.
+     */
+    function yieldTick() {
+      return new Promise(function (resolve) { setTimeout(resolve, 0); });
+    }
+
+    // [SEC:progress]
+    /**
+     * Event handler for engine progress: update the progress bar and its live text.
+     * @param {{phase:string,frame:number,total:number}} info - progress event.
+     * @returns {void}
+     * EDGE: missing elements are skipped.
+     * WHY: palette 0-10%, render 10-90%, encode 94%, done 100%.
+     */
+    function handleProgress(info) {
+      if (!els.progress || !els.progressText) return;
+      var pct;
+      if (info.phase === "palette") {
+        pct = Math.round((info.frame / info.total) * 10);
+        els.progressText.textContent = MSG.phasePalette(info.frame, info.total);
+      } else if (info.phase === "render") {
+        pct = 10 + Math.round((info.frame / info.total) * 80);
+        els.progressText.textContent = MSG.phaseRender(info.frame, info.total);
+      } else {
+        pct = 94;
+        els.progressText.textContent = MSG.phaseEncode;
+      }
+      els.progress.value = pct;
+    }
+
+    // [SEC:convert]
+    /**
+     * Event handler for #run-btn click: validate the plan, run the encoder, show the GIF result.
+     * @returns {Promise<void>} resolves when the job ends (done, cancelled or failed).
+     * EDGE: not ready -> "Choose a video first."; invalid plan -> plan warning and message; a late result
+     * from an older job is dropped by jobId.
+     * WHY: one job at a time; all cleanup runs in finally so controls always return.
+     */
+    async function handleConvert() {
+      if (state.busy) return;
+      if (!state.ready) {
+        setStatus(MSG.noVideo, "err");
+        return;
+      }
+      var plan = computePlan();
+      if (!plan.ok) {
+        updatePlan();
+        setStatus(plan.error || MSG.badClip, "err");
+        return;
+      }
+      var jobId = ++state.jobId;
+      state.busy = true;
+      state.cancelRequested = false;
+      clearResult();
+      try { els.video.pause(); } catch (e) { /* ignore */ }
+      updatePlayButton();
+      if (els.progress) {
+        els.progress.hidden = false;
+        els.progress.value = 0;
+      }
+      if (els.progressText) els.progressText.textContent = MSG.preparing;
+      syncControls();
+      setStatus(MSG.building, "");
+
+      try {
+        var result = await encodeVideoToGif({
+          video: els.video,
+          plan: plan,
+          fps: Number(els.fpsSelect.value),
+          loop: els.loopSelect.value === "1" ? LOOP_ONCE : LOOP_FOREVER,
+          dither: !!els.ditherCheck.checked,
+          onProgress: handleProgress,
+          isCancelled: function () { return state.cancelRequested || jobId !== state.jobId; }
+        });
+        if (jobId !== state.jobId) return;
+        var blob = new Blob([result.bytes], { type: "image/gif" });
+        state.gifBlob = blob;
+        state.gifName = gifFileName(new Date());
+        state.gifUrl = URL.createObjectURL(blob);
+        els.resultImg.src = state.gifUrl;
+        els.resultImg.alt = "Preview of " + state.gifName;
+        els.resultMeta.textContent = MSG.meta(result.width, result.height, result.frames, result.delayCs, result.delayMs, formatBytes(blob.size), state.gifName);
+        els.resultWrap.hidden = false;
+        if (els.progress) els.progress.value = 100;
+        if (els.progressText) els.progressText.textContent = MSG.doneSize(formatBytes(blob.size));
+        setStatus(MSG.ready(state.gifName, result.frames, result.width, result.height, formatBytes(blob.size)), "ok");
+      } catch (error) {
+        if (jobId !== state.jobId) return;
+        if (isCancelError(error)) {
+          if (els.progressText) els.progressText.textContent = MSG.cancelled;
+          setStatus(MSG.cancelled, "");
+        } else {
+          var message = error && error.message ? error.message : MSG.defaultError;
+          if (els.progressText) els.progressText.textContent = MSG.failed;
+          setStatus(message, "err");
+        }
+      } finally {
+        if (jobId === state.jobId) {
+          state.busy = false;
+          state.cancelRequested = false;
+          if (els.progress) els.progress.hidden = true;
+          syncControls();
+          updatePlan();
+        }
+      }
+    }
+
+    /**
+     * Event handler for #cancel-btn click: ask the running conversion to stop after the current frame.
+     * @returns {void}
+     * EDGE: ignored when idle or already cancelling.
+     * WHY: the encoder checks the flag between seeks and frames.
+     */
+    function handleCancel() {
+      if (!state.busy || state.cancelRequested) return;
+      state.cancelRequested = true;
+      if (els["cancel-btn"]) els["cancel-btn"].disabled = true;
+      if (els.progressText) els.progressText.textContent = MSG.cancelling;
+      setStatus(MSG.cancelling, "");
+    }
+
+    // [SEC:download]
+    // [SECURITY] Download uses a temporary blob URL of the generated GIF only; no user text in the link.
+    /**
+     * Click a hidden temporary link to save a blob under the given file name.
+     * @param {Blob} blob - data to save.
+     * @param {string} filename - safe generated file name.
+     * @returns {void}
+     * EDGE: the link and URL are removed after 10 seconds.
+     * WHY: one download path for the GIF; the anchor is never added to the visible layout.
+     */
+    function triggerDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.rel = "noopener";
+      link.style.display = "none";
+      link.setAttribute("aria-hidden", "true");
+      link.tabIndex = -1;
+      document.body.appendChild(link);
+      link.click();
+      setTimeout(function () {
+        URL.revokeObjectURL(url);
+        if (link.parentNode) link.parentNode.removeChild(link);
+      }, 10000);
+    }
+
+    /**
+     * Event handler for #downloadBtn click: save the ready GIF and confirm in the status line.
+     * @returns {void}
+     * EDGE: nothing ready or busy -> ignored.
+     * WHY: the blob is kept in memory until Reset or a new run.
+     */
+    function handleDownload() {
+      if (!state.gifBlob || state.busy) return;
+      triggerDownload(state.gifBlob, state.gifName);
+      setStatus(MSG.downloaded(state.gifName, formatBytes(state.gifBlob.size)), "ok");
+    }
+
+    // [SEC:reset]
+    /**
+     * Event handler for #reset-btn click: stop any job, clear media, result, options and messages.
+     * @returns {void}
+     * EDGE: ignored while busy so a running job is cancelled first; options go back to defaults.
+     * WHY: one clean start again state with every blob URL revoked.
+     */
+    function handleReset() {
+      if (state.busy) return;
+      state.jobId++;
+      clearMedia();
+      clearResult();
+      resetState();
+      if (els.fileInfo) els.fileInfo.hidden = true;
+      if (els.resolutionBadge) els.resolutionBadge.textContent = MSG.noVideoBadge;
+      if (els.durationBadge) els.durationBadge.textContent = MSG.zeroDuration;
+      if (els.timecode) els.timecode.textContent = MSG.zeroTime;
+      if (els.scrubber) els.scrubber.value = 0;
+      if (els.startInput) els.startInput.value = "0";
+      if (els.endInput) els.endInput.value = "0";
+      if (els.fpsSelect) els.fpsSelect.value = DEFAULTS.fps;
+      if (els.widthSelect) els.widthSelect.value = DEFAULTS.width;
+      if (els.loopSelect) els.loopSelect.value = DEFAULTS.loop;
+      if (els.ditherCheck) els.ditherCheck.checked = false;
+      if (els.playBtn) els.playBtn.textContent = MSG.play;
+      if (els.progress) { els.progress.hidden = true; els.progress.value = 0; }
+      if (els.progressText) els.progressText.textContent = "";
+      clearMarkers();
+      updatePlan();
+      syncControls();
+      setStatus(MSG.reset, "");
+    }
+
+    // [SEC:events-wire]
+    /**
+     * Load the first file of a file list (from the picker or a drop).
+     * @param {FileList|File[]} fileList - chosen files.
+     * @returns {void}
+     * EDGE: empty list -> ignored.
+     * WHY: the tool converts one video at a time.
+     */
+    function handleFiles(fileList) {
+      if (!fileList || !fileList.length) return;
+      loadFile(fileList[0]);
+    }
+
+    /**
+     * Event handler for the "drop" event on #dropzone: load the dropped video unless busy.
+     * @param {DragEvent} event - drop event.
+     * @returns {void}
+     * EDGE: busy drop shows a wait message; missing dataTransfer is ignored.
+     * WHY: drag and drop is the quickest way to add a local file.
+     */
+    function handleDrop(event) {
+      event.preventDefault();
+      els.dropzone.classList.remove("drag");
+      if (state.busy) {
+        setStatus(MSG.busyDrop, "");
+        return;
+      }
+      if (event.dataTransfer && event.dataTransfer.files) handleFiles(event.dataTransfer.files);
+    }
+
+    /**
+     * Attach every event handler: picker, drop zone, video events, trim, options and buttons.
+     * @returns {void}
+     * EDGE: each handler is bound once in init; the pagehide handler revokes blob URLs.
+     * WHY: one place lists every listener for review.
+     */
+    function bindEvents() {
+      els.chooseBtn.addEventListener("click", function () {
+        if (state.busy) return;
+        els.fileInput.value = "";
+        els.fileInput.click();
+      });
+      els.fileInput.addEventListener("change", function () {
+        var files = Array.prototype.slice.call(els.fileInput.files || []);
+        els.fileInput.value = "";
+        handleFiles(files);
+      });
+
+      ["dragenter", "dragover"].forEach(function (name) {
+        els.dropzone.addEventListener(name, function (event) {
+          if (state.busy) return;
+          event.preventDefault();
+          if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+          els.dropzone.classList.add("drag");
+        });
+      });
+      ["dragleave", "dragend"].forEach(function (name) {
+        els.dropzone.addEventListener(name, function (event) {
+          if (event.target === els.dropzone) els.dropzone.classList.remove("drag");
+        });
+      });
+      els.dropzone.addEventListener("drop", handleDrop);
+
+      els.video.addEventListener("loadedmetadata", handleLoadedMetadata);
+      els.video.addEventListener("error", handleVideoError);
+      els.video.addEventListener("play", updatePlayButton);
+      els.video.addEventListener("pause", function () {
+        updatePlayButton();
+        updateTimecode();
+      });
+      els.video.addEventListener("ended", function () {
+        updatePlayButton();
+        updateTimecode();
+      });
+      els.video.addEventListener("timeupdate", function () {
+        updateTimecode();
+        if (state.ready && !state.busy && document.activeElement !== els.scrubber) {
+          els.scrubber.value = String(clamp(els.video.currentTime || 0, 0, state.duration));
+        }
+      });
+
+      els.playBtn.addEventListener("click", togglePlay);
+      els.scrubber.addEventListener("input", handleScrub);
+      els.scrubber.addEventListener("change", handleScrub);
+
+      els.startInput.addEventListener("input", updatePlan);
+      els.endInput.addEventListener("input", updatePlan);
+      els.startInput.addEventListener("change", normalizeTrimInputs);
+      els.endInput.addEventListener("change", normalizeTrimInputs);
+      els.setStartBtn.addEventListener("click", function () { setFromPlayhead("start"); });
+      els.setEndBtn.addEventListener("click", function () { setFromPlayhead("end"); });
+
+      els.fpsSelect.addEventListener("change", function () { updatePlan(); syncControls(); });
+      els.widthSelect.addEventListener("change", function () { updatePlan(); syncControls(); });
+      els.loopSelect.addEventListener("change", function () { updatePlan(); syncControls(); });
+      els.ditherCheck.addEventListener("change", updatePlan);
+
+      els["run-btn"].addEventListener("click", handleConvert);
+      els["cancel-btn"].addEventListener("click", handleCancel);
+      els.downloadBtn.addEventListener("click", handleDownload);
+      els["reset-btn"].addEventListener("click", handleReset);
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !state.busy) els["reset-btn"].click();
+      });
+
+      window.addEventListener("pagehide", function () {
+        state.jobId++;
+        if (state.url) URL.revokeObjectURL(state.url);
+        if (state.gifUrl) URL.revokeObjectURL(state.gifUrl);
+        state.url = null;
+        state.gifUrl = null;
+      });
+    }
+
+    /**
+     * Start the page: cache elements, bind events, draw the idle state.
+     * @returns {void}
+     * EDGE: missing core elements -> does nothing.
+     * WHY: one entry point runs after the script at the end of body.
+     */
+    function init() {
+      cacheElements();
+      if (!els.video || !els["status-msg"]) return;
+      bindEvents();
+      updatePlan();
+      syncControls();
+      document.documentElement.setAttribute("data-vtg-ready", "true");
+    }
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+
+    init();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

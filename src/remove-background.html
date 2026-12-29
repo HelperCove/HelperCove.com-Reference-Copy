@@ -1,0 +1,2000 @@
+<!--
+/* ===== ZONE 1 START: Metadata & Audit Receipt ===== */
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Remove Background (Plain-Background Cutout Studio)
+Tool Slug:        remove-background
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Plain-JavaScript cutout engine. Mask helpers (feather,
+                  keep-largest, bounds, erase/restore brushes, compositing) are
+                  adapted from HelperCove's own BackgroundRemover
+                  assets/cutout-engine.js and assets/app.js (AGPL-3.0, same project).
+                  Decode, canvas safety, encode and metadata strip use the shared
+                  v2 helper HCImg (src/_shared/image-io.js). No third-party
+                  library, no AI model and no network.
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Claude)  2026-12-24  reports/review/remove-background-build.md
+  Lead:      <model>  <date>  <verdict>  findings n / fixed n / accepted n
+  Security:  <model>  <date>  <verdict>  rounds n
+  QA:        <model>  <date>  <verdict>  Big5 PASS  Fallback n/a
+  Fix rounds: n    Final sign-off: <model> <date>
+SHA-256 (dist):   PENDING_STAMP
+/* ===== ZONE 1 END ===== */
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Remove Background - Transparent PNG or Color Fill - HelperCove v2 (Private, Offline)</title>
+  <meta name="description" content="Remove the background from a product, pet, or object photo in your browser. Plain-background auto mode with tolerance, erase and restore brushes, transparent PNG, solid color, or blurred background. No upload, no account, no watermark, zero ads.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "Is my photo uploaded?", "acceptedAnswer": { "@type": "Answer", "text": "No. The image is opened, processed, and exported in your browser. HelperCove v2 has no neural model to download and makes no network requests, so your photo never leaves your device." } },
+      { "@type": "Question", "name": "Does it cost credits or need an account?", "acceptedAnswer": { "@type": "Answer", "text": "No. There is no account, no credit system, no watermark, and no signup. The tool is free." } },
+      { "@type": "Question", "name": "What images work best?", "acceptedAnswer": { "@type": "Answer", "text": "Automatic mode works best on plain or evenly lit backgrounds that contrast with the subject, such as a product on white or a person against a wall. Busy backgrounds, shadows, and subjects that share colors with the background will need the Erase and Restore brushes." } },
+      { "@type": "Question", "name": "Can I get a transparent PNG?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Choose Transparent as the background and PNG as the format. Choose White, Custom color, or Blur original background, and download PNG or JPG, to get an opaque picture." } },
+      { "@type": "Question", "name": "Does it work offline?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Everything is inside this one file, including the cutout engine. There is no model or runtime to download, and the page works with no connection at all." } },
+      { "@type": "Question", "name": "Does it work on a phone?", "acceptedAnswer": { "@type": "Answer", "text": "It works on phones for images up to 12 megapixels. Larger images are blocked on phone-width screens to avoid running out of memory; on a desktop they are downscaled to 12 megapixels with a notice." } }
+    ]
+  }
+  </script>
+  <style>
+    /* ===== ZONE 2 START: CSS ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* ---------- Page CSS: design B "Signs"; uses only the shared variables ---------- */
+    /* [DECISION] The plain-JS cutout ships now as remove-background (P0); the AI twin (P1) is a later follow-up. */
+
+    /* Drop zone */
+    .drop { border: 3px dashed var(--line); border-radius: var(--r); padding: 16px; background: var(--bg); display: flex; flex-direction: column; gap: .6rem; }
+    .drop.is-dragover { border-color: var(--hue); border-style: solid; }
+    .drop-copy { display: flex; flex-direction: column; gap: .15rem; }
+    .drop-copy strong { font-size: 1.05rem; }
+    .drop-hint { font-size: .9rem; color: var(--muted); }
+    .drop-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .plain-note { margin: 0; font-size: .88rem; color: var(--muted); }
+
+    /* Actions: base button style comes from the shared CSS. */
+    .actions button { flex: 0 1 auto; }
+    .editor .actions .btn-main { flex: 1 1 220px; }
+
+    /* Status, errors and progress */
+    .status { margin: .8rem 0 0; font-size: .93rem; color: var(--muted); min-height: 1.4em; overflow-wrap: anywhere; }
+    .status.is-success { color: var(--ok); }
+    .status.is-warn { color: var(--warn); font-weight: 700; }
+    .status.is-error { color: var(--err); font-weight: 700; }
+    .field-error { margin: .2rem 0 0; font-size: .86rem; color: var(--err); font-weight: 700; min-height: 1.1em; }
+    .progress-row { margin-top: .6rem; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+    .progress-row progress { flex: 1 1 160px; height: 14px; accent-color: var(--hue); }
+    .progress-row span { font-size: .88rem; color: var(--muted); }
+
+    /* Editor panes */
+    .editor { margin-top: .9rem; }
+    .pane-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .8rem; align-items: start; }
+    .pane { border: var(--bw) solid var(--line); border-radius: var(--r); padding: .6rem; min-width: 0; }
+    .pane h3 { margin: 0 0 .4rem; font-size: .95rem; }
+    .canvas-wrap { min-height: 150px; display: flex; align-items: center; justify-content: center; border-radius: 8px; overflow: hidden; padding: .25rem; }
+    /* Checkerboard and overlay text keep their own light colours so the cutout is easy to see in both themes. */
+    .canvas-wrap.checker { background: repeating-conic-gradient(#cbd5e1 0% 25%, #f1f5f9 0% 50%) 50% / 18px 18px; }
+    .canvas-wrap canvas { display: block; max-width: 100%; max-height: 52vh; width: auto; height: auto; border-radius: 4px; }
+    #resultCanvas { cursor: crosshair; touch-action: none; }
+    .pane-empty { margin: 0; padding: 1.1rem .5rem; color: #334155; font-size: .88rem; text-align: center; }
+    .pane-meta { margin: .4rem 0 0; font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; }
+    .hint-line { margin: .55rem 0 0; font-size: .86rem; color: var(--muted); }
+
+    /* Controls: the .fields grid comes from the shared CSS. */
+    .fields { margin-top: .9rem; }
+    .field { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+    .group-label { font-weight: 700; margin-bottom: .25rem; }
+    .range-row { display: flex; align-items: center; gap: .5rem; }
+    .range-row input[type="range"] { flex: 1 1 auto; min-width: 0; }
+    .range-row output { font-weight: 800; font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: right; }
+    .check-field { flex-direction: row; align-items: center; gap: .5rem; min-height: 44px; }
+    .check-field input { width: 22px; height: 22px; accent-color: var(--accent); }
+    .check-field label { margin: 0; font-weight: 600; }
+    input[type="color"] { width: 100%; min-height: 44px; padding: .15rem; }
+    .limit-note { margin: .8rem 0 0; font-size: .86rem; color: var(--warn); font-weight: 700; }
+    .privacy-note { margin: .8rem 0 0; font-size: .86rem; color: var(--muted); }
+
+    /* Guide and FAQ */
+    .prose h2 { margin: 1.2rem 0 .4rem; font-size: 1.15rem; }
+    .prose h2:first-child { margin-top: 0; }
+    .prose p, .prose li { font-size: .95rem; }
+    .prose ul, .prose ol { margin: .3rem 0 .6rem; padding-left: 1.25rem; }
+    .prose li { margin-bottom: .3rem; }
+    .prose details { margin-top: .5rem; }
+
+    /* Responsive (375 px and 320 px) */
+    @media (max-width: 760px) {
+      .pane-grid { grid-template-columns: minmax(0, 1fr); }
+      .canvas-wrap canvas { max-height: 44vh; }
+    }
+    @media (max-width: 460px) {
+      .actions button { flex: 1 1 100%; }
+      .fields { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 360px) {
+      .wrap { padding-inline: 10px; }
+    }
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-img">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="head">
+    <div class="wrap">
+      <a class="brand" href="index.html"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+      <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+      <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="band">
+      <div class="wrap">
+        <p><a href="index.html#img">Images and design</a></p>
+        <h1>Remove Background - Transparent PNG, Color Fill, or Blurred Backdrop</h1>
+        <p>Cut a product, pet, or object out of a plain-background photo in your browser: no upload, no account, no model download.</p>
+        <p>Auto mode samples the border colours and removes matching background from the edges, then you tidy up with Erase and Restore brushes. Automatic mode works best on plain or contrasting backgrounds and is not AI subject detection. No credits, no watermark.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <section class="stage" aria-label="Background remover workspace">
+        <div class="controls">
+          <h2 id="pageHeading" class="sr">Background remover workspace</h2>
+
+          <div class="drop" id="dropZone">
+            <div class="drop-copy">
+              <strong>Drop an image here or choose a file</strong>
+              <span class="drop-hint">JPG, PNG, or WebP &middot; one image at a time &middot; up to 40 MB &middot; images above 12 MP are downscaled on desktop and blocked on phones</span>
+            </div>
+            <div class="drop-actions">
+              <button type="button" id="chooseBtn">Choose image</button>
+            </div>
+            <input type="file" id="fileInput" class="sr" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" tabindex="-1" aria-hidden="true">
+            <p class="plain-note"><strong>How auto mode works:</strong> there is no neural network in this page. It samples the colours along the picture's edges, removes connected areas close to those colours (using the Tolerance slider), and softens the boundary by colour distance. Plain, evenly lit backgrounds with a contrasting subject come out best; use the brushes for anything busier.</p>
+          </div>
+
+          <p class="status" id="status" role="status" aria-live="polite">Choose an image to start.</p>
+          <p class="field-error" id="loadError" role="alert"></p>
+
+          <div class="editor" id="editorArea" hidden>
+            <div class="pane-grid">
+              <div class="pane">
+                <h3>Original</h3>
+                <div class="canvas-wrap"><canvas id="originalCanvas" width="1" height="1" aria-label="Original image preview"></canvas></div>
+                <p class="pane-meta" id="originalInfo"></p>
+              </div>
+              <div class="pane">
+                <h3>Result</h3>
+                <div class="canvas-wrap checker">
+                  <canvas id="resultCanvas" width="1" height="1" aria-label="Result preview. Drag on the image with the Erase or Restore brush to edit the mask." hidden></canvas>
+                  <p class="pane-empty" id="resultEmpty">Removing background...</p>
+                </div>
+                <p class="pane-meta" id="resultInfo"></p>
+                <p class="field-error" id="maskWarning" role="status" hidden></p>
+              </div>
+            </div>
+            <p class="hint-line" id="brushHint">Drag on the Result image to erase leftover background or restore parts auto mode removed by mistake.</p>
+
+            <div class="fields">
+              <div class="field">
+                <label for="tolerance">Tolerance</label>
+                <div class="range-row">
+                  <input type="range" id="tolerance" min="0" max="100" step="1" value="30">
+                  <output id="toleranceOut" for="tolerance">30</output>
+                </div>
+              </div>
+              <div class="field">
+                <label for="feather">Edge feather</label>
+                <div class="range-row">
+                  <input type="range" id="feather" min="0" max="5" step="1" value="0">
+                  <output id="featherOut" for="feather">0 px</output>
+                </div>
+              </div>
+              <div class="field">
+                <label for="fillMode">Background</label>
+                <select id="fillMode">
+                  <option value="transparent" selected>Transparent</option>
+                  <option value="white">White</option>
+                  <option value="custom">Custom color</option>
+                  <option value="blur">Blur original background</option>
+                </select>
+              </div>
+              <div class="field" id="customColorField" hidden>
+                <label for="customColor">Color</label>
+                <input type="color" id="customColor" value="#1d4ed8">
+              </div>
+              <div class="field">
+                <span class="group-label" id="brushLabel">Brush tool</span>
+                <div class="chips" role="group" aria-labelledby="brushLabel">
+                  <button type="button" id="brushErase" aria-pressed="true">Erase brush</button>
+                  <button type="button" id="brushRestore" aria-pressed="false">Restore (keep) brush</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="brushSize">Brush size</label>
+                <div class="range-row">
+                  <input type="range" id="brushSize" min="4" max="96" step="1" value="24">
+                  <output id="brushOut" for="brushSize">24 px</output>
+                </div>
+              </div>
+              <div class="field check-field">
+                <input type="checkbox" id="keepLargest">
+                <label for="keepLargest">Keep largest subject only</label>
+              </div>
+              <div class="field check-field">
+                <input type="checkbox" id="cropSubject">
+                <label for="cropSubject">Crop to subject</label>
+              </div>
+              <div class="field">
+                <label for="exportFormat">Format</label>
+                <select id="exportFormat">
+                  <option value="png" selected>PNG</option>
+                  <option value="jpg">JPG</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button type="button" id="runBtn">Remove background</button>
+              <button type="button" id="resetMask">Reset mask</button>
+              <button type="button" class="btn-main" id="downloadBtn" disabled>Download cutout</button>
+              <button type="button" id="cancelExportBtn" hidden>Cancel export</button>
+              <button type="button" id="cancelBtn" hidden>Cancel</button>
+              <button type="button" id="replaceBtn">New image</button>
+            </div>
+            <p class="field-error" id="exportError" role="alert"></p>
+            <div class="progress-row">
+              <progress id="workProgress" max="100" value="0" aria-label="Background removal progress" hidden></progress>
+              <span id="workText" role="status" aria-live="polite"></span>
+            </div>
+            <p class="limit-note">Check the result before sharing. Plain backgrounds come out cleanest; fine hair, glass, transparent objects, shadows, and busy backgrounds will be rough. Only edit photos you have permission to use.</p>
+          </div>
+
+          <p class="privacy-note"><strong>Local only.</strong> The image is decoded, masked, brushed, and exported inside this page. There is no model download and nothing is uploaded; the page's security policy blocks every network connection, and the file works offline.</p>
+        </div>
+      </section>
+
+      <div class="keep" data-web-only>
+        <div><h2>Keep a copy</h2><p>One file. Works without internet.</p></div>
+        <div class="get">
+          <a class="pill" href="remove-background.html" download="helpercove-remove-background.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/remove-background.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+
+      <section class="prose" aria-label="Background remover guide">
+        <h2>How to remove an image background</h2>
+        <ol>
+          <li><strong>Open a photo:</strong> drop a JPG, PNG, or WebP, or choose a file. The page immediately samples the border colours and runs the plain-background cutout. Images above 12 megapixels are downscaled on a desktop and blocked on phone-width screens with a message.</li>
+          <li><strong>Check the cutout:</strong> the original and the result sit side by side, with the result on a checkerboard. Pick Transparent, White, Custom color, or Blur original background. Add edge feather, keep only the largest subject region, or crop to the subject.</li>
+          <li><strong>Tune the Tolerance slider:</strong> higher values remove more shades close to the border colours (useful for soft gradients and JPEG noise); lower values keep more. Changing it re-runs auto mode and clears brush strokes.</li>
+          <li><strong>Fix small misses:</strong> drag the <strong>Erase brush</strong> over leftover background or the <strong>Restore (keep) brush</strong> over parts that were removed by mistake, then download PNG or JPG.</li>
+        </ol>
+
+        <h2>Tips for better cutouts</h2>
+        <ul>
+          <li>Use a clear subject that fills a good part of the frame, with a plain background that contrasts with it.</li>
+          <li>Good, even light helps. Hard shadows and busy backgrounds confuse edge-based colour matching.</li>
+          <li>For products, a plain white or single-colour backdrop gives the cleanest edge.</li>
+          <li>If two different background shades meet, or the background has a gradient, raise Tolerance until both are removed, then use the Restore brush to bring back any subject areas that were touched.</li>
+          <li>Use the Erase and Restore brushes for small misses; a brush stroke is kept when you change feather, fill colour, crop, or export. Press <strong>Reset mask</strong> to return to the automatic result.</li>
+        </ul>
+
+        <h2>Honest limits: what changed from the neural version</h2>
+        <p>The earlier HelperCove background remover shipped a 4.6 MB neural model (U-2-Net) and a compiled runtime. Neither can fit or run in a single offline file under v2's strict security policy, so this version replaces AI subject detection with a plain-JavaScript colour-distance cutout engine.</p>
+        <ul>
+          <li><strong>Works well:</strong> products on white or solid-colour backdrops, people or pets against a plain wall, logos and objects on flat backgrounds.</li>
+          <li><strong>Will be rough:</strong> photos with busy backgrounds, multiple objects of similar colour to the background, glass, transparent objects, fine hair, motion blur, and strong shadows. Use the Erase and Restore brushes, or a neural tool, for those photos.</li>
+          <li><strong>How it decides:</strong> it samples up to eight common colours along the four image edges, measures every pixel's colour distance to the nearest of them, and flood-fills background inward from the border through pixels within the tolerance. That removes connected background only, so enclosed background gaps stay unless you erase them. Boundary pixels get a soft alpha based on how far their colour is from the background colour.</li>
+          <li><strong>Limits:</strong> up to 40 MB and 64 megapixels per input file; the working image is capped at 12 megapixels (about 4000 &times; 3000) and masked at about 1.2 megapixels before being smoothly upscaled, so edges are soft at pixel level. Images above 12 megapixels are blocked on phone-width screens to avoid running out of memory.</li>
+          <li><strong>Privacy:</strong> no upload, no account, no credits, no watermark, no downloads, no tracking. The page makes zero network requests and works offline.</li>
+        </ul>
+
+        <h2 id="faqHeading">Frequently asked questions</h2>
+        <details>
+          <summary>Is my photo uploaded?</summary>
+          <p>No. The image is opened, processed, and exported in your browser. HelperCove v2 has no neural model to download and makes no network requests, so your photo never leaves your device.</p>
+        </details>
+        <details>
+          <summary>Does it cost credits or need an account?</summary>
+          <p>No. There is no account, no credit system, no watermark, and no signup. The tool is free.</p>
+        </details>
+        <details>
+          <summary>What images work best?</summary>
+          <p>Automatic mode works best on plain or evenly lit backgrounds that contrast with the subject, such as a product on white or a person against a wall. Busy backgrounds, shadows, and subjects that share colors with the background will need the Erase and Restore brushes.</p>
+        </details>
+        <details>
+          <summary>Can I get a transparent PNG?</summary>
+          <p>Yes. Choose Transparent as the background and PNG as the format. Choose White, Custom color, or Blur original background, and download PNG or JPG, to get an opaque picture.</p>
+        </details>
+        <details>
+          <summary>Does it work offline?</summary>
+          <p>Yes. Everything is inside this one file, including the cutout engine. There is no model or runtime to download, and the page works with no connection at all.</p>
+        </details>
+        <details>
+          <summary>Does it work on a phone?</summary>
+          <p>It works on phones for images up to 12 megapixels. Larger images are blocked on phone-width screens to avoid running out of memory; on a desktop they are downscaled to 12 megapixels with a notice.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/remove-background/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+      <details>
+        <summary>Verify privacy</summary>
+        <p>Press <strong>F12</strong> &rarr; open the <strong>Network</strong> tab &rarr; run this tool &rarr; confirm <strong>0 requests</strong> are made. This file enforces <code>connect-src 'none'</code> in its Content Security Policy, so the browser itself blocks any external network call. You can also disconnect Wi-Fi and run the file offline.</p>
+      </details>
+      <details>
+        <summary>Support HelperCove</summary>
+        <p>This tool is free public utility software. If it saved you time, you can support ongoing audits on GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+      </details>
+    </div>
+  </footer>
+  <!-- ===== ZONE 2 END ===== -->
+
+  <script>
+    "use strict";
+/*@include _shared/image-io.js*/
+
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    /* Plain-JS cutout engine (no DOM writes, no network): border colour sampling, colour-distance map,
+     * flood fill from the image border, colour-aware soft edge, feather, largest-region keeper, brush
+     * strokes and compositing. Mask helpers adapted from HelperCove BackgroundRemover
+     * assets/cutout-engine.js (AGPL-3.0, same project). */
+    // [SEC:constants] [LIMIT] named caps with units; every limit shown on the page comes from here.
+    var MAX_FILE_BYTES = 40 * 1024 * 1024;      /* [LIMIT] largest accepted input file, 40 MB */
+    var MAX_BASE_PIXELS = 12000000;             /* [LIMIT] working/output cap, 12 MP; keeps every buffer inside the 256 MB budget */
+    var MOBILE_MAX_PIXELS = 12000000;           /* [LIMIT] larger photos are refused on phone-width screens (12 MP) */
+    var WORK_MAX_PIXELS = 1200000;              /* [LIMIT] auto mask is computed at about 1.2 MP, then upscaled smoothly */
+    var PREVIEW_MAX = 1400;                     /* [LIMIT] longest side of either preview canvas, px */
+    var MAX_SEEDS = 8;                          /* [LIMIT] border colour clusters kept as background seeds */
+    var FEATHER_MAX = 5;                        /* [LIMIT] edge feather slider max, output pixels */
+    var BLUR_FULL_PX = 18;                      /* blur radius at full output resolution, px */
+    var MIN_TOLERANCE = 0, MAX_TOLERANCE = 100; /* [LIMIT] Tolerance slider range, 0..100 */
+    var STRIP_BUDGET_BYTES = 4 * 1024 * 1024;   /* [LIMIT] export strip buffers stay within 4 MB */
+    var EXPORT_MEMORY_MB = 256;                 /* [LIMIT] shared HCImg working-memory pool, MB */
+    var FIXED_RESERVE_BYTES = 2 * 1400 * 1400 * 4 + 1200000 * 6; /* [LIMIT] two preview canvases (PREVIEW_MAX squared, 4 B/px) + small mask and its temporary RGBA (WORK_MAX_PIXELS) */
+    var CANVAS_LIMIT_MP = 16.7;                /* [LIMIT] largest canvas the browser is asked for, MP (message text) */
+    var JPEG_QUALITY = 0.92;                    /* JPG export quality, 0..1 */
+    var KEEP_LARGEST_THRESHOLD = 128;           /* alpha level (0..255) that counts as subject for keep-largest */
+    var BOUNDS_THRESHOLD = 8;                   /* alpha level (0..255) that counts as visible for crop-to-subject */
+    var MIN_BRUSH = 1, MAX_BRUSH = 200, DEFAULT_BRUSH = 24; /* [LIMIT] brush size bounds used by the slider clamp, px */
+
+    // [SEC:messages] Every user-facing message lives here (doc 01 s6.8). Fragments are joined with values at the call site.
+    /* [DECISION] No AI model ships in this P0 file; the AI twin (remove-background-ai, P1) comes later. */
+    var MSG = {
+      WORK_BUSY: "Removing background from the edges...",
+      WORK_EXPORT: "Exporting the image...",
+      CANVAS_MISSING: "2D canvas is not available in this browser.",
+      MASK_BUILD_FAIL: "Could not build the mask for this image.",
+      REMOVING: "Removing background...",
+      NO_CUTOUT: "No cutout yet. Press Remove background, or adjust the Tolerance slider.",
+      OUTPUT_PRE: "Output: ",
+      DIM: " \u00d7 ",
+      DIM_TIGHT: "\u00d7",
+      OUTPUT_MID: " px \u00b7 ",
+      WORKING_SIZE_PRE: " \u00b7 working size ",
+      MODE_TRANSPARENT: "transparent",
+      MODE_BLUR: "blurred background",
+      MODE_WHITE: "white background",
+      MODE_CUSTOM: "custom colour",
+      JPG_WHITE_NOTE: " \u00b7 JPG fills transparent areas white",
+      PREVIEW_FAIL: "Preview unavailable right now: ",
+      PREVIEW_MEMORY: "not enough working memory.",
+      CANCELED: "Canceled.",
+      FINDING: "Finding the background...",
+      MASK_WARN_ALL_PRE: "Warning: almost the whole image was made transparent (",
+      MASK_WARN_ALL_POST: "%). Try a lower Tolerance, or paint the subject back with the Restore brush before downloading.",
+      MASK_WARN_NONE_PRE: "Warning: very little was made transparent (",
+      MASK_WARN_NONE_POST: "%). The background may be too busy; try a higher Tolerance or the Erase brush before downloading.",
+      READY: "Automatic preview ready. Check the subject and edges before downloading.",
+      CANCELED_RUN: "Canceled. Press Remove background to try again, or change the Tolerance slider.",
+      AUTO_FAIL: "Could not remove the background from this image.",
+      BAD_TYPE: "Unsupported file. Choose a JPG, PNG, or WebP image.",
+      EMPTY_FILE: "That file is empty. Choose another image.",
+      FILE_TOO_BIG: "This file is larger than 40 MB. Resize or compress it first.",
+      OPENING: "Opening image locally...",
+      OPEN_FAIL: "Could not open this image. It may be corrupt or an unsupported format.",
+      OPEN_TOO_LARGE: "Could not open this image. It may be too large for this browser.",
+      PHONE_PRE: "This image is ",
+      PHONE_POST: ", which is large for a phone. Use a desktop for best results, or choose a smaller image.",
+      ORIGINAL_PRE: "Original: ",
+      ORIGINAL_MID: " px (",
+      ORIGINAL_WORK_PRE: " \u00b7 working copy ",
+      ORIGINAL_WORK_POST: " px (12 MP limit)",
+      LOADED_PRE: "Image loaded ",
+      LOADED_DOWN_PRE: ". Downscaled to ",
+      LOADED_DOWN_POST: " (12 MP limit).",
+      LOADED_END: ".",
+      BRUSH_ERASE: "Erase brush is active. Drag on the Result image to make leftover background transparent.",
+      BRUSH_RESTORE: "Restore (keep) brush is active. Drag on the Result image to bring back parts auto mode removed by mistake.",
+      WAIT_FOR_MASK: "Wait for the background removal to finish.",
+      PREPARING: "Preparing ",
+      PREPARING_END: "...",
+      CANVAS_LIMIT_PRE: "This output (",
+      CANVAS_LIMIT_POST: ") is over the 16.7 MP canvas limit. Turn off Crop to subject or use a smaller image.",
+      EXPORT_MEM_PRE: "This export needs about ",
+      EXPORT_MEM_MID: " MB of working memory, more than the 256 MB limit",
+      EXPORT_MEM_BLUR: " with a blurred background. Choose Transparent, White, or Custom colour, or turn on Crop to subject.",
+      EXPORT_MEM_POST: ". Turn on Crop to subject or use a smaller image.",
+      EXPORT_FAIL: "Export failed. Try PNG instead.",
+      EXPORT_FAIL_PRE: "Export failed: ",
+      DOWNLOADED_PRE: "Downloaded ",
+      DOWNLOADED_MID: " (",
+      DOWNLOADED_PX: " px, ",
+      DOWNLOADED_END: ").",
+      BLUR_UNAVAILABLE: "Background blur is not available in this browser. Choose Transparent, White, or Custom color.",
+      MASK_RESET: "Mask reset to the automatic result.",
+      CANCELING: "Canceling...",
+      EXPORT_CANCELED: "Export canceled. No download will be saved.",
+      BRUSH_APPLIED: "Brush applied. Use Reset mask to return to the automatic result."
+    };
+
+    // [SEC:clamp]
+    /**
+     * Clamp a number between lo and hi.
+     * @param {number} v - value to clamp.
+     * @param {number} lo - lowest allowed value.
+     * @param {number} hi - highest allowed value.
+     * @returns {number} v inside [lo, hi].
+     * EDGE: NaN is not handled here; callers pass Number(value) || default first.
+     * WHY: one guard keeps slider, brush and threshold values inside their documented range.
+     */
+    function clampNum(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+    // [SEC:hex-color] [SECURITY] user-picked colour text is matched against a strict hex pattern before parsing.
+    /**
+     * Parse #RGB or #RRGGBB into [r, g, b].
+     * @param {string} hex - colour text from the color input.
+     * @returns {number[]|null} three channels 0..255, or null for anything else.
+     * EDGE: empty, short, long, non-hex and missing "#" text returns null; 3-digit hex expands to 6.
+     * WHY: validates with a fixed regex before parseInt so malformed input never becomes a colour.
+     */
+    function parseHexColor(hex) {
+      var h = String(hex || "").trim().replace("#", "");
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      if (!/^[0-9a-fA-F]{6}$/.test(h)) return null;
+      var n = parseInt(h, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    // [SEC:downscale-dims] [LIMIT] working copy stays within MAX_BASE_PIXELS (12 MP); aspect kept, sides floored to whole pixels.
+    /**
+     * Downscale dimensions so width x height stays within maxPixels, keeping the aspect ratio.
+     * @param {number} w - source width, px (> 0).
+     * @param {number} h - source height, px (> 0).
+     * @param {number} [maxPixels] - pixel cap; defaults to MAX_BASE_PIXELS (12 MP).
+     * @returns {{w: number, h: number, scale: number, downscaled: boolean}} new size, linear scale and flag.
+     * EDGE: sizes at or under the cap return unchanged; an empty cap falls back to MAX_BASE_PIXELS.
+     * WHY: one helper applies the 12 MP working limit to every image before any canvas is made.
+     */
+    function downscaleDims(w, h, maxPixels) {
+      var maxP = maxPixels || MAX_BASE_PIXELS;
+      var px = w * h;
+      if (px <= maxP) return { w: w, h: h, scale: 1, downscaled: false };
+      var s = Math.sqrt(maxP / px);
+      return { w: Math.max(1, Math.floor(w * s)), h: Math.max(1, Math.floor(h * s)), scale: s, downscaled: true };
+    }
+
+    // [SEC:tolerance-map]
+    /**
+     * Map the Tolerance slider (0..100) to an RGB colour-distance threshold: 10 + 1.5 x tolerance (10..160).
+     * @param {number} tolerance - slider value, clamped to MIN_TOLERANCE..MAX_TOLERANCE.
+     * @returns {number} distance threshold in RGB units (0..441 scale).
+     * EDGE: text or NaN becomes 0; out-of-range numbers are clamped.
+     * WHY: the linear map keeps the default value (30 -> 55) forgiving for JPEG noise.
+     */
+    function toleranceToThreshold(tolerance) {
+      var t = clampNum(Number(tolerance) || 0, MIN_TOLERANCE, MAX_TOLERANCE);
+      return 10 + t * 1.5;
+    }
+
+    // [SEC:border-seeds]
+    /**
+     * Sample background seed colours. Seeds come first from the top edge and the upper halves
+     * of the left/right edges, which are background for almost every portrait. Bottom-edge
+     * pixels are added as samples only when their RGB distance to those top/side seeds is
+     * within the threshold, so a subject that touches the bottom border (shirt, shoulders,
+     * a pet's body) is never learned as background.
+     * @param {Uint8ClampedArray} rgba @param {number} w @param {number} h @param {number} [maxSeeds] @param {number} [threshold]
+     * @returns {number[][]} Array of [r,g,b] seed colours (never empty for non-empty buffers).
+     * EDGE: empty or 1-pixel buffers fall back to the first pixel; maxSeeds is clamped to 1..16; a bad threshold becomes 60.
+     * WHY: bottom-touching subjects (shirts, shoulders) must not be learned as background, so bottom samples need a top/side match.
+     * [PERF] samples at most about 600 pixels per pass, stepped by min(w, h) / 120.
+     */
+    function sampleBorderSeeds(rgba, w, h, maxSeeds, threshold) {
+      var limit = Math.max(1, Math.min(Number(maxSeeds) || MAX_SEEDS, 16));
+      var th = isFinite(Number(threshold)) && Number(threshold) > 0 ? Number(threshold) : 60;
+      var th2 = th * th;
+      var counts = new Map();
+      var stride = Math.max(1, Math.floor(Math.min(w, h) / 120));
+      // [SEC:seed-count]
+      /**
+       * Add one sampled pixel's colour to its 4-bit-per-channel bucket.
+       * @param {number} x - column, px.
+       * @param {number} y - row, px.
+       * @returns {void}
+       * EDGE: x and y must be inside the image; all callers loop within bounds.
+       * WHY: bucket sums keep the seed table tiny and average out JPEG noise.
+       */
+      function add(x, y) {
+        var i = (y * w + x) * 4;
+        var r = rgba[i], g = rgba[i + 1], b = rgba[i + 2];
+        var key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+        var entry = counts.get(key);
+        if (!entry) { entry = { n: 0, r: 0, g: 0, b: 0 }; counts.set(key, entry); }
+        entry.n += 1; entry.r += r; entry.g += g; entry.b += b;
+      }
+      /**
+       * Turn the colour buckets into up to limit averaged seed colours, most common first.
+       * @returns {number[][]} seeds as [r, g, b].
+       * EDGE: an empty bucket map returns an empty list; the caller adds a fallback seed.
+       * WHY: sorting by count picks the background colour first on plain backdrops.
+       */
+      function buildSeeds() {
+        var list = [];
+        counts.forEach(function (e) { list.push(e); });
+        list.sort(function (a, b) { return b.n - a.n; });
+        var out = [];
+        for (var k = 0; k < list.length && k < limit; k++) {
+          var e = list[k];
+          out.push([Math.round(e.r / e.n), Math.round(e.g / e.n), Math.round(e.b / e.n)]);
+        }
+        return out;
+      }
+      /* Pass 1: top edge and the upper halves of the left and right edges (never the bottom edge). */
+      for (var x = 0; x < w; x += stride) add(x, 0);
+      var upper = Math.max(1, Math.ceil(h / 2));
+      for (var y = 0; y < upper; y += stride) { add(0, y); add(w - 1, y); }
+      var topSeeds = buildSeeds();
+      /* Pass 2: bottom-edge samples count only when they already match a top/side background seed. */
+      for (var xb = 0; xb < w; xb += stride) {
+        var bi = ((h - 1) * w + xb) * 4;
+        var br = rgba[bi], bg = rgba[bi + 1], bb = rgba[bi + 2];
+        for (var s = 0; s < topSeeds.length; s++) {
+          var dr = br - topSeeds[s][0], dg = bg - topSeeds[s][1], db = bb - topSeeds[s][2];
+          if (dr * dr + dg * dg + db * db <= th2) { add(xb, h - 1); break; }
+        }
+      }
+      var seeds = buildSeeds();
+      if (!seeds.length) seeds.push([rgba[0], rgba[1], rgba[2]]);
+      return seeds;
+    }
+
+    // [SEC:color-cost]
+    /**
+     * For every pixel, the Euclidean RGB distance to the nearest background seed colour.
+     * @param {Uint8ClampedArray} rgba @param {number} w @param {number} h @param {number[][]} seeds
+     * @returns {Float32Array} distance per pixel (0..441)
+     * EDGE: an empty seed list gives distance 0 for every pixel; callers always pass at least one seed.
+     * WHY: squared distances are compared first and only one square root is taken per pixel.
+     * [PERF] one pass over the ~1.2 MP working mask, at most MAX_SEEDS (8) seeds per pixel.
+     */
+    function computeColorCost(rgba, w, h, seeds) {
+      var n = w * h;
+      var cost = new Float32Array(n);
+      var count = seeds.length;
+      var sr = new Float32Array(count), sg = new Float32Array(count), sb = new Float32Array(count);
+      for (var s = 0; s < count; s++) { sr[s] = seeds[s][0]; sg[s] = seeds[s][1]; sb[s] = seeds[s][2]; }
+      for (var i = 0, j = 0; i < n; i++, j += 4) {
+        var r = rgba[j], g = rgba[j + 1], b = rgba[j + 2];
+        var best = 1e9;
+        for (var k = 0; k < count; k++) {
+          var dr = r - sr[k], dg = g - sg[k], db = b - sb[k];
+          var d = dr * dr + dg * dg + db * db;
+          if (d < best) best = d;
+        }
+        cost[i] = Math.sqrt(best);
+      }
+      return cost;
+    }
+
+    // [SEC:flood-fill]
+    /**
+     * Flood-fill the background inward from every border pixel whose colour cost is within
+     * the threshold. Uses an explicit Int32Array stack (no recursion) and yields to the page
+     * every 65,536 pops, stopping when isCancelled() turns true.
+     * @param {Float32Array} cost @param {number} w @param {number} h @param {number} threshold
+     * @param {{isCancelled?: function(): boolean, onProgress?: function(number): void}} [opts]
+     * @returns {Promise<Uint8Array>} 1 for background pixels connected to the border, else 0
+     * EDGE: an empty buffer returns an empty map; Cancel turns into an HCImg "canceled" error; bottom pixels seed only when already within threshold.
+     * WHY: an explicit Int32Array stack (no recursion) cannot overflow the call stack on a 1.2 MP mask.
+     * [PERF] O(pixels); yields to the page every 65,535 pops.
+     */
+    async function floodBackground(cost, w, h, threshold, opts) {
+      opts = opts || {};
+      var isCancelled = opts.isCancelled || function () { return false; };
+      var n = w * h;
+      var bg = new Uint8Array(n);
+      var stack = new Int32Array(n);
+      var sp = 0;
+      /**
+       * Mark a border pixel as background and push it when its colour cost is within the threshold.
+       * @param {number} idx - pixel index in the flat cost array.
+       * @returns {void}
+       * EDGE: pixels already marked or above the threshold are ignored.
+       * WHY: one helper is used for all four borders.
+       */
+      function seed(idx) { if (!bg[idx] && cost[idx] <= threshold) { bg[idx] = 1; stack[sp++] = idx; } }
+      /* Top, left and right borders always seed the flood fill. Bottom-border pixels seed it
+       * only when they already match the background colour model (cost within threshold), so
+       * a subject touching the bottom edge is not erased from the bottom up. */
+      for (var x = 0; x < w; x++) {
+        seed(x);
+        var bottom = (h - 1) * w + x;
+        if (cost[bottom] <= threshold) seed(bottom);
+      }
+      for (var y = 0; y < h; y++) { seed(y * w); seed(y * w + w - 1); }
+      var pops = 0;
+      while (sp > 0) {
+        var idx = stack[--sp];
+        var px = idx % w;
+        if (px > 0) { var l = idx - 1; if (!bg[l] && cost[l] <= threshold) { bg[l] = 1; stack[sp++] = l; } }
+        if (px < w - 1) { var r = idx + 1; if (!bg[r] && cost[r] <= threshold) { bg[r] = 1; stack[sp++] = r; } }
+        if (idx >= w) { var u = idx - w; if (!bg[u] && cost[u] <= threshold) { bg[u] = 1; stack[sp++] = u; } }
+        if (idx < n - w) { var d = idx + w; if (!bg[d] && cost[d] <= threshold) { bg[d] = 1; stack[sp++] = d; } }
+        pops += 1;
+        if ((pops & 0xFFFF) === 0xFFFF) {
+          if (opts.onProgress) opts.onProgress(pops);
+          await HCImg.nextTick();
+          if (isCancelled()) throw HCImg.fail(MSG.CANCELED, "canceled");
+        }
+      }
+      return bg;
+    }
+
+    // [SEC:soft-mask]
+    /**
+     * Turn the background map into a 0..255 foreground mask. Background pixels are 0,
+     * interior foreground pixels are 255, and foreground pixels touching background get a
+     * soft alpha from their colour distance (edge-aware feathering): 15% alpha at the
+     * threshold rising to 100% at 1.8x the threshold.
+     * @param {Float32Array} cost @param {Uint8Array} bg @param {number} w @param {number} h @param {number} threshold
+     * @returns {Uint8ClampedArray}
+     * EDGE: all-background or all-foreground maps return 0 or 255 everywhere; non-edge pixels stay 255.
+     * WHY: the linear ramp (0.15 + 0.85 x distance / band) softens the cut edge without a blur pass.
+     * [PERF] one pass over the working mask; band is 0.8 x threshold.
+     */
+    function buildSoftMask(cost, bg, w, h, threshold) {
+      var n = w * h;
+      var alpha = new Uint8ClampedArray(n);
+      var band = Math.max(1, threshold * 0.8);
+      for (var y = 0; y < h; y++) {
+        var row = y * w;
+        for (var x = 0; x < w; x++) {
+          var i = row + x;
+          if (bg[i]) { alpha[i] = 0; continue; }
+          var edge = (x > 0 && bg[i - 1]) || (x < w - 1 && bg[i + 1]) || (y > 0 && bg[i - w]) || (y < h - 1 && bg[i + w]);
+          if (!edge) { alpha[i] = 255; continue; }
+          var f = clampNum((cost[i] - threshold) / band, 0, 1);
+          alpha[i] = Math.round(255 * (0.15 + 0.85 * f));
+        }
+      }
+      return alpha;
+    }
+
+    // [SEC:feather-mask]
+    /**
+     * Box-blur an alpha mask with radius 0..5 px using sliding-window sums (O(n), two passes).
+     * @param {Uint8ClampedArray} alpha @param {number} w @param {number} h @param {number} radius
+     * @returns {Uint8ClampedArray} new mask (input unchanged)
+     * EDGE: radius 0 returns a copy unchanged; a NaN radius becomes 0; radius is clamped to FEATHER_MAX.
+     * WHY: sliding-window sums replace a per-pixel window loop so a 12 MP mask stays fast.
+     * [PERF] O(pixels) over at most 12 MP, two passes, one Float32Array temporary.
+     */
+    function featherAlpha(alpha, w, h, radius) {
+      var r = Math.max(0, Math.min(FEATHER_MAX, Math.round(Number(radius) || 0)));
+      var out = new Uint8ClampedArray(alpha);
+      if (r === 0) return out;
+      var tmp = new Float32Array(w * h);
+      var x, y, k, sum, count, add, rem;
+      for (y = 0; y < h; y++) {
+        var row = y * w;
+        sum = 0; count = 0;
+        for (k = 0; k <= Math.min(w - 1, r); k++) { sum += alpha[row + k]; count++; }
+        for (x = 0; x < w; x++) {
+          if (x > 0) {
+            add = x + r; if (add < w) { sum += alpha[row + add]; count++; }
+            rem = x - r - 1; if (rem >= 0) { sum -= alpha[row + rem]; count--; }
+          }
+          tmp[row + x] = sum / count;
+        }
+      }
+      for (x = 0; x < w; x++) {
+        sum = 0; count = 0;
+        for (k = 0; k <= Math.min(h - 1, r); k++) { sum += tmp[k * w + x]; count++; }
+        for (y = 0; y < h; y++) {
+          if (y > 0) {
+            add = y + r; if (add < h) { sum += tmp[add * w + x]; count++; }
+            rem = y - r - 1; if (rem >= 0) { sum -= tmp[rem * w + x]; count--; }
+          }
+          out[y * w + x] = Math.round(sum / count);
+        }
+      }
+      return out;
+    }
+
+    // [SEC:keep-largest]
+    /**
+     * Keep only the largest 4-connected foreground region above threshold; zero the rest.
+     * Iterative flood on an Int32Array stack (no recursion). Meant for the ~1.2 MP working mask.
+     * @param {Uint8ClampedArray} alpha @param {number} w @param {number} h @param {number} [threshold]
+     * @returns {Uint8ClampedArray} new mask
+     * EDGE: an empty or all-transparent mask returns a new empty mask; ties keep the first region found.
+     * WHY: removes stray cutout islands from busy backgrounds while keeping the main subject.
+     * [PERF] runs on the ~1.2 MP working mask only; labels and stack are Int32Array, no recursion.
+     */
+    function keepLargestComponent(alpha, w, h, threshold) {
+      var th = threshold == null ? 128 : threshold;
+      var n = w * h;
+      var out = new Uint8ClampedArray(n);
+      var labels = new Int32Array(n);
+      var stack = new Int32Array(n);
+      var bestLabel = 0, bestSize = 0, label = 0;
+      for (var start = 0; start < n; start++) {
+        if (labels[start] !== 0 || alpha[start] < th) continue;
+        label += 1;
+        var sp = 0, size = 0;
+        stack[sp++] = start; labels[start] = label;
+        while (sp > 0) {
+          var idx = stack[--sp];
+          size += 1;
+          var px = idx % w;
+          if (px > 0) { var l = idx - 1; if (labels[l] === 0 && alpha[l] >= th) { labels[l] = label; stack[sp++] = l; } }
+          if (px < w - 1) { var rr = idx + 1; if (labels[rr] === 0 && alpha[rr] >= th) { labels[rr] = label; stack[sp++] = rr; } }
+          if (idx >= w) { var u = idx - w; if (labels[u] === 0 && alpha[u] >= th) { labels[u] = label; stack[sp++] = u; } }
+          if (idx < n - w) { var d = idx + w; if (labels[d] === 0 && alpha[d] >= th) { labels[d] = label; stack[sp++] = d; } }
+        }
+        if (size > bestSize) { bestSize = size; bestLabel = label; }
+      }
+      if (bestLabel === 0) return out;
+      for (var i = 0; i < n; i++) if (labels[i] === bestLabel) out[i] = alpha[i];
+      return out;
+    }
+
+    // [SEC:alpha-bounds] [LIMIT] threshold defaults to BOUNDS_THRESHOLD (8 of 255) so faint edge pixels do not stretch the crop.
+    /**
+     * Tight bounding box of pixels with alpha >= threshold.
+     * @param {Uint8ClampedArray} alpha - 0..255 mask, one per pixel.
+     * @param {number} w - mask width, px.
+     * @param {number} h - mask height, px.
+     * @param {number} [threshold] - lowest alpha that counts as visible (default 8).
+     * @returns {{x: number, y: number, w: number, h: number}|null} box in mask pixels, or null when empty.
+     * EDGE: an empty mask returns null; a single visible pixel returns a 1 x 1 box.
+     * WHY: preview and export share this box so crop-to-subject gives the same result in both.
+     */
+    function alphaBounds(alpha, w, h, threshold) {
+      var th = threshold == null ? 8 : threshold;
+      var minX = w, minY = h, maxX = -1, maxY = -1;
+      for (var y = 0; y < h; y++) {
+        var row = y * w;
+        for (var x = 0; x < w; x++) {
+          if (alpha[row + x] >= th) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (maxX < 0) return null;
+      return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+    }
+
+    // [SEC:brush-stamp]
+    /**
+     * Paint one soft round brush stamp into workingAlpha in place and record it in the
+     * stroke overlay arrays so feather / largest-region changes can re-apply it.
+     * @param {Uint8ClampedArray} workingAlpha @param {Uint8Array} touched @param {Uint8ClampedArray} brushVal
+     * @param {number} w @param {number} h @param {number} cx @param {number} cy @param {number} radius
+     * @param {"erase"|"restore"} mode - erase sets alpha to 0, restore sets it to 255
+     * @returns {void}
+     * EDGE: the stamp box is clipped to the image; radius below 1 becomes 1; a soft edge covers the outer 35% of the radius.
+     * WHY: recording the value per pixel lets feather and keep-largest changes re-apply the same stroke.
+     * [PERF] touches only the (2r x 2r) box around the pointer.
+     */
+    function applyBrush(workingAlpha, touched, brushVal, w, h, cx, cy, radius, mode) {
+      var r = Math.max(1, Number(radius) || 12);
+      var x0 = Math.max(0, Math.floor(cx - r)), x1 = Math.min(w - 1, Math.ceil(cx + r));
+      var y0 = Math.max(0, Math.floor(cy - r)), y1 = Math.min(h - 1, Math.ceil(cy + r));
+      var target = mode === "restore" ? 255 : 0;
+      var soft = Math.max(1, r * 0.35);
+      for (var y = y0; y <= y1; y++) {
+        for (var x = x0; x <= x1; x++) {
+          var dx = x - cx, dy = y - cy;
+          var d = Math.sqrt(dx * dx + dy * dy);
+          if (d > r) continue;
+          var k = clampNum((r - d) / soft, 0, 1);
+          var idx = y * w + x;
+          var nv = Math.round(workingAlpha[idx] * (1 - k) + target * k);
+          workingAlpha[idx] = nv;
+          touched[idx] = 1;
+          brushVal[idx] = nv;
+        }
+      }
+    }
+
+    // [SEC:brush-overlay]
+    /**
+     * Re-apply recorded brush values over a freshly recomputed alpha mask.
+     * @param {Uint8ClampedArray} alpha - mask rebuilt by feather and keep-largest, changed in place.
+     * @param {Uint8Array} touched - 1 for every pixel any brush stroke has painted.
+     * @param {Uint8ClampedArray} brushVal - recorded alpha value per touched pixel.
+     * @returns {Uint8ClampedArray} the same alpha array.
+     * EDGE: with no strokes it copies nothing; arrays must be the same length (checked by construction).
+     * WHY: brush edits survive feather, keep-largest and tolerance re-runs.
+     * [PERF] one pass over the working mask.
+     */
+    function applyBrushOverlay(alpha, touched, brushVal) {
+      for (var i = 0; i < alpha.length; i++) if (touched[i]) alpha[i] = brushVal[i];
+      return alpha;
+    }
+
+    // [SEC:brush-clear]
+    /**
+     * Forget all recorded brush strokes.
+     * @param {Uint8Array} touched - stroke overlay flags, cleared in place.
+     * @param {Uint8ClampedArray} brushVal - recorded alpha values, cleared in place.
+     * @returns {void}
+     * EDGE: safe when no stroke exists; callers pass the same arrays that were filled by applyBrush.
+     * WHY: Reset mask returns to the automatic result without re-running the flood fill.
+     */
+    function clearBrush(touched, brushVal) { touched.fill(0); brushVal.fill(0); }
+
+    // [SEC:sample-alpha]
+    /**
+     * Sample an alpha map for a crop rectangle into an outW x outH mask (nearest neighbour
+     * at the crop centre of each output pixel; used for previews and exports).
+     * @param {Uint8ClampedArray} alpha @param {number} aw @param {number} ah
+     * @param {{x: number, y: number, w: number, h: number}} crop @param {number} outW @param {number} outH
+     * @returns {Uint8ClampedArray}
+     * EDGE: sample positions are clamped inside the mask; a 1 px crop or output still works.
+     * WHY: preview and export strips reuse this so both show the same mask values.
+     * [PERF] nearest-neighbour over outW x outH only (preview size or one export strip), never the full image at once.
+     */
+    function sampleAlpha(alpha, aw, ah, crop, outW, outH) {
+      var out = new Uint8ClampedArray(outW * outH);
+      var sxScale = crop.w / outW, syScale = crop.h / outH;
+      for (var y = 0; y < outH; y++) {
+        var sy = Math.min(ah - 1, Math.max(0, Math.floor(crop.y + (y + 0.5) * syScale)));
+        var row = sy * aw;
+        for (var x = 0; x < outW; x++) {
+          var sx = Math.min(aw - 1, Math.max(0, Math.floor(crop.x + (x + 0.5) * sxScale)));
+          out[y * outW + x] = alpha[row + sx];
+        }
+      }
+      return out;
+    }
+
+    // [SEC:composite]
+    /**
+     * Composite RGBA base pixels (in place) with a same-size alpha map. Three modes:
+     * fill = [r,g,b] blends the subject over a solid colour and writes opaque alpha;
+     * backdrop = RGBA pixels puts the subject over another picture (a blurred background,
+     * itself blended over opts.backdropFill [default white] by its own alpha before use);
+     * neither keeps the subject pixels and writes the cutout alpha (transparent).
+     * The source image's own alpha is preserved and multiplied into the mask for every
+     * mode, so an existing transparent hole never turns opaque black.
+     * @param {Uint8ClampedArray} rgba - Base RGBA pixels, modified and returned.
+     * @param {Uint8ClampedArray} alpha - 0..255 mask, one per pixel.
+     * @param {number} w @param {number} h
+     * @param {{fill?: number[]|null, backdrop?: Uint8ClampedArray|null, backdropFill?: number[]}} [opts]
+     * @returns {Uint8ClampedArray} the same rgba buffer
+     * EDGE: with no fill and no backdrop the cutout alpha is written; a missing backdropFill defaults to white.
+     * WHY: the subject's own alpha is multiplied into every mode so a transparent hole never turns opaque black.
+     * [PERF] one pass over the preview or one export strip.
+     */
+    function compositePixels(rgba, alpha, w, h, opts) {
+      opts = opts || {};
+      var fill = opts.fill || null;
+      var backdrop = opts.backdrop || null;
+      var backdropFill = opts.backdropFill || [255, 255, 255];
+      for (var i = 0, j = 0; i < w * h; i++, j += 4) {
+        var a = (alpha[i] / 255) * (rgba[j + 3] / 255);
+        var r = rgba[j], g = rgba[j + 1], b = rgba[j + 2];
+        if (fill) {
+          rgba[j] = Math.round(r * a + fill[0] * (1 - a));
+          rgba[j + 1] = Math.round(g * a + fill[1] * (1 - a));
+          rgba[j + 2] = Math.round(b * a + fill[2] * (1 - a));
+          rgba[j + 3] = 255;
+        } else if (backdrop) {
+          /* A partially transparent backdrop pixel is first placed over the defined fill colour. */
+          var ba = backdrop[j + 3] / 255;
+          var br = backdrop[j] * ba + backdropFill[0] * (1 - ba);
+          var bg = backdrop[j + 1] * ba + backdropFill[1] * (1 - ba);
+          var bb = backdrop[j + 2] * ba + backdropFill[2] * (1 - ba);
+          rgba[j] = Math.round(r * a + br * (1 - a));
+          rgba[j + 1] = Math.round(g * a + bg * (1 - a));
+          rgba[j + 2] = Math.round(b * a + bb * (1 - a));
+          rgba[j + 3] = 255;
+        } else {
+          rgba[j] = r; rgba[j + 1] = g; rgba[j + 2] = b; rgba[j + 3] = Math.round(a * 255);
+        }
+      }
+      return rgba;
+    }
+
+    // [SEC:download-name] [SECURITY] fixed ASCII prefix and digits only; ext comes from the caller's png/jpg choice.
+    /**
+     * Build the download name helpercove-cutout-YYYYMMDD-HHMM.ext.
+     * @param {Date} date - local date and time for the name.
+     * @param {string} ext - "png" or "jpg"; anything else becomes "png".
+     * @returns {string} safe file name with no user text in it.
+     * EDGE: a non-Date value uses the current time; undefined ext becomes "png".
+     * WHY: fixed parts and digits only mean no file name can carry markup or path characters.
+     */
+    function formatCutoutName(date, ext) {
+      var d = date instanceof Date ? date : new Date();
+      /**
+       * Pad a number to two digits for the file name.
+       * @param {number} n - value 0..59.
+       * @returns {string} two-digit text.
+       * EDGE: values over 99 are not shortened, so they show as-is.
+       * WHY: fixed-width date parts keep names sortable.
+       */
+      var pad2 = function (n) { return String(n).padStart(2, "0"); };
+      return "helpercove-cutout-" + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + "-" + pad2(d.getHours()) + pad2(d.getMinutes()) + "." + (ext || "png");
+    }
+
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    /* Thin DOM layer (textContent and createElement only, no storage): loading, the auto-mask job with
+     * progress and cancel, preview drawing, brushes, fill modes, crop and export. */
+    // [SEC:controller-init]
+    /**
+     * Start the page controller and bind all controls.
+     * @returns {void}
+     * EDGE: runs once at page load; a missing element makes the first lookup fail loudly.
+     * WHY: one closure keeps element refs and the mutable state private to this page.
+     */
+    (function initRemoveBackground() {
+      /**
+       * Look up one element by id.
+       * @param {string} id - element id in this page.
+       * @returns {HTMLElement|null} the element, or null when missing.
+       * EDGE: unknown ids return null; the markup is expected to hold every id used here.
+       * WHY: short alias keeps the element table readable.
+       */
+      var $ = function (id) { return document.getElementById(id); };
+      // [SEC:element-refs] All element lookups in one place.
+      var E = {
+        dropZone: $("dropZone"), chooseBtn: $("chooseBtn"), fileInput: $("fileInput"), loadError: $("loadError"),
+        status: $("status"), editorArea: $("editorArea"),
+        originalCanvas: $("originalCanvas"), originalInfo: $("originalInfo"),
+        resultCanvas: $("resultCanvas"), resultEmpty: $("resultEmpty"), resultInfo: $("resultInfo"), maskWarning: $("maskWarning"), brushHint: $("brushHint"),
+        tolerance: $("tolerance"), toleranceOut: $("toleranceOut"),
+        feather: $("feather"), featherOut: $("featherOut"),
+        fillMode: $("fillMode"), customColorField: $("customColorField"), customColor: $("customColor"),
+        brushErase: $("brushErase"), brushRestore: $("brushRestore"), brushSize: $("brushSize"), brushOut: $("brushOut"),
+        keepLargest: $("keepLargest"), cropSubject: $("cropSubject"),
+        exportFormat: $("exportFormat"), exportError: $("exportError"),
+        runBtn: $("runBtn"), resetMask: $("resetMask"), downloadBtn: $("downloadBtn"), cancelExportBtn: $("cancelExportBtn"), cancelBtn: $("cancelBtn"), replaceBtn: $("replaceBtn"),
+        workProgress: $("workProgress"), workText: $("workText"),
+        themeBtn: $("themeBtn"), themeLabel: $("themeLabel")
+      };
+      // [SEC:state] Mutable controller state; canvases and arrays are released on a new image and on pagehide.
+      var state = {
+        baseCanvas: null, arrayReserve: 0, imgW: 0, imgH: 0, origW: 0, origH: 0, downscaled: false,
+        smallMask: null, smallW: 0, smallH: 0, maskVersion: 0, upscaledMask: null, upscaledKey: "",
+        workingAlpha: null, brushTouched: null, brushVal: null,
+        tolerance: 30, feather: 0, keepLargest: false, cropSubject: false,
+        fillMode: "transparent", customColor: "#1d4ed8", brushMode: "erase", brushSize: 24,
+        busy: false, loading: false, cancelRequested: false, exporting: false, exportSeq: 0, activeExport: 0, runSeq: 0, loadSeq: 0, maskWarning: "",
+        crop: { x: 0, y: 0, w: 0, h: 0 }, drawing: false, lastPt: null, renderQueued: false,
+        blurOk: true, toleranceTimer: 0, themeChoice: ""
+      };
+
+      // [SEC:status-helpers] [SECURITY] every message is written with textContent, never innerHTML.
+      /**
+       * Show the status line text and tone class.
+       * @param {string} message - plain text to show (never HTML).
+       * @param {"success"|"warn"|"error"|""} [tone] - visual tone.
+       * @returns {void}
+       * EDGE: markup characters in the message are shown as text; an empty tone leaves the plain style.
+       * WHY: one helper keeps the tone class and the text in step on every path.
+       */
+      function setStatus(message, tone) { E.status.textContent = message; E.status.className = "status" + (tone ? " is-" + tone : ""); }
+      /**
+       * Show or clear the load error line under the drop zone.
+       * @param {string} msg - plain error text, or "" to clear.
+       * @returns {void}
+       * EDGE: undefined or null clears the line.
+       * WHY: load errors sit next to the file picker so they are seen next to the button that caused them.
+       */
+      function showLoadError(msg) { E.loadError.textContent = msg || ""; }
+
+      // [SEC:busy-ui] Buttons, progress bar and cancel visibility follow state.busy / state.exporting / workingAlpha.
+      /**
+       * Sync buttons, progress bar and cancel visibility from busy, exporting and workingAlpha.
+       * @returns {void}
+       * EDGE: while busy or exporting every action button is disabled; Download needs a finished mask.
+       * WHY: one place updates the UI so no path can leave a button wrongly enabled.
+       */
+      function updateBusyUI() {
+        var working = Boolean(state.workingAlpha);
+        E.runBtn.disabled = state.busy || state.exporting || !state.baseCanvas;
+        E.downloadBtn.disabled = state.busy || state.exporting || !working;
+        E.cancelBtn.hidden = !state.busy;
+        E.cancelBtn.disabled = !state.busy;
+        E.cancelExportBtn.hidden = !state.exporting;
+        E.cancelExportBtn.disabled = !state.exporting;
+        E.replaceBtn.disabled = false;
+        E.resetMask.disabled = state.busy || state.exporting || !working;
+        E.maskWarning.hidden = !state.maskWarning;
+        E.maskWarning.textContent = state.maskWarning || "";
+        E.workProgress.hidden = !(state.busy || state.exporting);
+        if (state.busy) {
+          E.workProgress.value = 35;
+          E.workText.textContent = MSG.WORK_BUSY;
+        } else if (state.exporting) {
+          E.workProgress.value = 60;
+          E.workText.textContent = MSG.WORK_EXPORT;
+        } else {
+          E.workProgress.value = 0;
+          E.workText.textContent = "";
+        }
+      }
+
+      // [SEC:file-type-check] [SECURITY] MIME type and file name extension are user input; checked before any decode.
+      /**
+       * True when a file looks like a JPG, PNG, or WebP image.
+       * @param {File} file - chosen or dropped file.
+       * @returns {boolean} true for jpeg, png or webp by MIME type or extension.
+       * EDGE: null, empty type or other MIME types return false; an empty or generic MIME type falls back to the extension.
+       * WHY: gives a friendly message before HCImg.load also checks the real file signature.
+       */
+      function isImageFile(file) {
+        if (!file) return false;
+        var type = String(file.type || "").toLowerCase();
+        if (type === "image/jpeg" || type === "image/png" || type === "image/webp") return true;
+        if (type && type !== "application/octet-stream") return false;
+        var ext = HCImg.extOf(file.name);
+        return ext === "jpg" || ext === "jpeg" || ext === "png" || ext === "webp";
+      }
+
+      // [SEC:upscale-mask] [PERF] two temporary canvases (working size, then output size), both freed in finally; output is at most 12 MP.
+      /**
+       * Upscale the small working mask to full output size with smooth bilinear filtering.
+       * @param {Uint8ClampedArray} maskSmall - mask at working size, 0..255 per pixel.
+       * @param {number} sw - working width, px.
+       * @param {number} sh - working height, px.
+       * @param {number} w - output width, px.
+       * @param {number} h - output height, px.
+       * @returns {Uint8ClampedArray} mask at output size, 0..255 per pixel.
+       * EDGE: a missing 2D context throws MSG.CANVAS_MISSING; temporary canvases are freed even on failure.
+       * WHY: smoothing the ~1.2 MP working mask is faster than masking at full size and hides the resolution gap.
+       */
+      function upscaleMask(maskSmall, sw, sh, w, h) {
+        var sc = document.createElement("canvas");
+        sc.width = sw; sc.height = sh;
+        var sctx = sc.getContext("2d");
+        if (!sctx) throw HCImg.fail(MSG.CANVAS_MISSING);
+        var simg = sctx.createImageData(sw, sh);
+        for (var i = 0; i < sw * sh; i++) {
+          var v = maskSmall[i];
+          simg.data[i * 4] = v; simg.data[i * 4 + 1] = v; simg.data[i * 4 + 2] = v; simg.data[i * 4 + 3] = 255;
+        }
+        sctx.putImageData(simg, 0, 0);
+        var fc = null;
+        var tmpReserve = 0;
+        try {
+          fc = HCImg.makeCanvas(w, h);
+          /* getImageData below makes a temporary RGBA copy (4 B/px); hold it in the pool until it is dropped. */
+          tmpReserve = HCImg.memory.reserve(w * h * 4);
+          var fctx = fc.getContext("2d");
+          if (!fctx) throw HCImg.fail(MSG.CANVAS_MISSING);
+          fctx.imageSmoothingEnabled = true;
+          fctx.imageSmoothingQuality = "high";
+          fctx.drawImage(sc, 0, 0, w, h);
+          var d = fctx.getImageData(0, 0, w, h).data;
+          var out = new Uint8ClampedArray(w * h);
+          for (var j = 0; j < w * h; j++) out[j] = d[j * 4];
+          return out;
+        } finally {
+          if (tmpReserve > 0) HCImg.memory.release(tmpReserve);
+          HCImg.freeCanvas(sc);
+          if (fc) HCImg.freeCanvas(fc);
+        }
+      }
+
+      // [SEC:recompute-alpha] [PERF] the upscaled mask is cached per mask version and keepLargest flag.
+      /**
+       * Rebuild workingAlpha from the small auto mask: keep-largest (if on), smooth upscale, feather, then brush overlay.
+       * @returns {void}
+       * EDGE: no mask yet returns without changes; a canvas or memory error clears workingAlpha and shows MSG.MASK_BUILD_FAIL.
+       * WHY: feather, keep-largest and brush changes must not re-run the slow flood fill.
+       */
+      function recomputeAlpha() {
+        if (!state.smallMask || state.loading) return;
+        var key = state.maskVersion + "|" + (state.keepLargest ? "1" : "0");
+        try {
+          if (state.upscaledKey !== key || !state.upscaledMask) {
+            var small = new Uint8ClampedArray(state.smallMask);
+            if (state.keepLargest) small = keepLargestComponent(small, state.smallW, state.smallH, KEEP_LARGEST_THRESHOLD);
+            state.upscaledMask = upscaleMask(small, state.smallW, state.smallH, state.imgW, state.imgH);
+            state.upscaledKey = key;
+          }
+          var a;
+          if (state.feather > 0) {
+            /* [SEC:feather-mask] featherAlpha holds a 4 B/px Float32Array temporary; the output copy (1 B/px) is already in the load reserve. Reserve it before allocation, release it in finally. */
+            var featherReserve = HCImg.memory.reserve(state.imgW * state.imgH * 4);
+            try { a = featherAlpha(state.upscaledMask, state.imgW, state.imgH, state.feather); }
+            finally { HCImg.memory.release(featherReserve); }
+          } else {
+            a = new Uint8ClampedArray(state.upscaledMask);
+          }
+          applyBrushOverlay(a, state.brushTouched, state.brushVal);
+          state.workingAlpha = a;
+        } catch (error) {
+          state.workingAlpha = null;
+          setStatus(HCImg.messageOf(error, MSG.MASK_BUILD_FAIL), "error");
+        }
+      }
+
+      // [SEC:crop-rect]
+      /**
+       * Current output crop rectangle in base pixels (subject bounds when Crop to subject is on).
+       * @returns {{x: number, y: number, w: number, h: number}} crop box in base image pixels.
+       * EDGE: with no mask, crop off, or an empty mask it returns the whole image.
+       * WHY: preview and export call this so the crop is the same in both.
+       */
+      function getCropRect() {
+        var full = { x: 0, y: 0, w: state.imgW, h: state.imgH };
+        if (!state.cropSubject || !state.workingAlpha) return full;
+        var b = alphaBounds(state.workingAlpha, state.imgW, state.imgH, BOUNDS_THRESHOLD);
+        return b || full;
+      }
+
+      // [SEC:fill-rgb]
+      /**
+       * Solid fill colour for white, custom and transparent modes (JPG turns transparency into white).
+       * @param {boolean} forJpg - true when exporting JPG, which has no alpha channel.
+       * @returns {number[]|null} [r, g, b] fill, or null for a transparent cutout.
+       * EDGE: a custom colour that fails the hex check falls back to the default blue; blur mode returns null.
+       * WHY: one function keeps preview and export fill colours identical.
+       */
+      function getFillRgb(forJpg) {
+        if (state.fillMode === "white") return [255, 255, 255];
+        if (state.fillMode === "custom") return parseHexColor(state.customColor) || [29, 78, 216];
+        if (state.fillMode === "blur") return null;
+        return forJpg ? [255, 255, 255] : null;
+      }
+
+      // [SEC:render-original] [PERF] preview canvas longest side is PREVIEW_MAX (1400 px).
+      /**
+       * Draw a scaled preview of the original image on the left canvas.
+       * @returns {void}
+       * EDGE: does nothing when no image is loaded; very wide or tall images keep their aspect ratio.
+       * WHY: the preview is capped at PREVIEW_MAX so the browser holds far less pixels than the source.
+       */
+      function renderOriginal() {
+        if (!state.baseCanvas) return;
+        var scale = Math.min(1, PREVIEW_MAX / Math.max(state.imgW, state.imgH));
+        var ow = Math.max(1, Math.round(state.imgW * scale)), oh = Math.max(1, Math.round(state.imgH * scale));
+        E.originalCanvas.width = ow; E.originalCanvas.height = oh;
+        var octx = E.originalCanvas.getContext("2d");
+        octx.imageSmoothingEnabled = true;
+        octx.imageSmoothingQuality = "high";
+        octx.drawImage(state.baseCanvas, 0, 0, ow, oh);
+      }
+
+      // [SEC:blur-preview] [PERF] preview-sized canvas only; the blur radius scales with the preview.
+      /**
+       * Draw the blurred backdrop for a preview crop.
+       * @param {{x: number, y: number, w: number, h: number}} crop - crop box in base pixels.
+       * @param {number} pw - preview width, px.
+       * @param {number} ph - preview height, px.
+       * @returns {HTMLCanvasElement} new canvas holding the blurred backdrop; the caller frees it.
+       * EDGE: when canvas filters are missing the backdrop is drawn sharp; blur radius is at least 1 px.
+       * WHY: matches the export backdrop look (BLUR_FULL_PX at full size) at preview scale.
+       */
+      function makeBlurPreview(crop, pw, ph) {
+        var c = HCImg.makeCanvas(pw, ph);
+        var ctx = c.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        if (state.blurOk && typeof ctx.filter === "string") {
+          var px = Math.max(1, Math.round(BLUR_FULL_PX * (pw / crop.w)));
+          ctx.filter = "blur(" + px + "px)";
+        }
+        ctx.drawImage(state.baseCanvas, crop.x, crop.y, crop.w, crop.h, 0, 0, pw, ph);
+        if (typeof ctx.filter === "string") ctx.filter = "none";
+        return c;
+      }
+
+      // [SEC:render-result] [PERF] preview-sized canvases; temporary buffers are freed in finally.
+      /**
+       * Paint the result preview canvas and readouts from the current alpha and fill mode.
+       * @returns {void}
+       * EDGE: no image returns early; no mask shows the removing / no-cutout text; a preview memory error is shown in #resultInfo.
+       * WHY: one function draws the preview for every change (image, mask, fill, crop, format).
+       */
+      function renderResult() {
+        if (!state.baseCanvas) return;
+        if (!state.workingAlpha) {
+          E.resultCanvas.hidden = true;
+          E.resultEmpty.hidden = false;
+          E.resultEmpty.textContent = state.busy ? MSG.REMOVING : MSG.NO_CUTOUT;
+          E.resultInfo.textContent = "";
+          return;
+        }
+        var crop = getCropRect();
+        state.crop = crop;
+        var scale = Math.min(1, PREVIEW_MAX / Math.max(crop.w, crop.h));
+        var pw = Math.max(1, Math.round(crop.w * scale)), ph = Math.max(1, Math.round(crop.h * scale));
+        var tmp = null;
+        var blurCanvas = null;
+        try {
+          tmp = HCImg.makeCanvas(pw, ph);
+          var tctx = tmp.getContext("2d");
+          tctx.imageSmoothingEnabled = true;
+          tctx.imageSmoothingQuality = "high";
+          tctx.drawImage(state.baseCanvas, crop.x, crop.y, crop.w, crop.h, 0, 0, pw, ph);
+          var preview = tctx.getImageData(0, 0, pw, ph);
+          var alphaPreview = sampleAlpha(state.workingAlpha, state.imgW, state.imgH, crop, pw, ph);
+          var opts;
+          if (state.fillMode === "blur") {
+            blurCanvas = makeBlurPreview(crop, pw, ph);
+            opts = { fill: null, backdrop: blurCanvas.getContext("2d").getImageData(0, 0, pw, ph).data };
+          } else {
+            opts = { fill: getFillRgb(false), backdrop: null };
+          }
+          var out = compositePixels(preview.data, alphaPreview, pw, ph, opts);
+          E.resultCanvas.width = pw; E.resultCanvas.height = ph;
+          E.resultCanvas.getContext("2d").putImageData(new ImageData(out, pw, ph), 0, 0);
+          E.resultCanvas.hidden = false;
+          E.resultEmpty.hidden = true;
+          var modeText = state.fillMode === "transparent" ? MSG.MODE_TRANSPARENT : state.fillMode === "blur" ? MSG.MODE_BLUR : state.fillMode === "white" ? MSG.MODE_WHITE : MSG.MODE_CUSTOM;
+          var note = (state.fillMode === "transparent" && E.exportFormat.value === "jpg") ? MSG.JPG_WHITE_NOTE : "";
+          E.resultInfo.textContent = MSG.OUTPUT_PRE + crop.w + MSG.DIM + crop.h + MSG.OUTPUT_MID + modeText + (state.downscaled ? MSG.WORKING_SIZE_PRE + state.imgW + MSG.DIM + state.imgH : "") + note;
+        } catch (error) {
+          /* Preview memory is temporary: report it here instead of letting an export's finally throw uncaught. */
+          E.resultInfo.textContent = MSG.PREVIEW_FAIL + HCImg.messageOf(error, MSG.PREVIEW_MEMORY);
+        } finally {
+          if (tmp) HCImg.freeCanvas(tmp);
+          if (blurCanvas) HCImg.freeCanvas(blurCanvas);
+        }
+      }
+
+      // [SEC:render-queue] one requestAnimationFrame per change.
+      /**
+       * Repaint the result if a frame is not already queued.
+       * @returns {void}
+       * EDGE: many calls in one frame draw once; the queued callback always clears the flag first.
+       * WHY: brush drags and sliders fire many events per second.
+       */
+      function requestRender() {
+        if (state.renderQueued) return;
+        state.renderQueued = true;
+        requestAnimationFrame(function () { state.renderQueued = false; renderResult(); });
+      }
+
+      // [SEC:auto-mask]
+      /**
+       * Compute the automatic mask on a working copy of at most WORK_MAX_PIXELS pixels.
+       * @param {HTMLCanvasElement} baseCanvas @param {number} w @param {number} h @param {number} tolerance
+       * @param {{isCancelled?: function(): boolean}} [opts]
+       * @returns {Promise<{mask: Uint8ClampedArray, w: number, h: number, seeds: number, threshold: number}>}
+       * EDGE: Cancel during the flood fill rejects with an HCImg "canceled" error; a missing 2D context throws MSG.CANVAS_MISSING.
+       * WHY: the flood fill and soft mask run at about 1.2 MP, then upscale, so it stays quick on a laptop CPU.
+       * [SECURITY] reads only the decoded image pixels on a local canvas; [PERF] working copy is at most WORK_MAX_PIXELS (1.2 MP).
+       */
+      async function computeAutoMask(baseCanvas, w, h, tolerance, opts) {
+        opts = opts || {};
+        var scale = Math.min(1, Math.sqrt(WORK_MAX_PIXELS / (w * h)));
+        var aw = Math.max(1, Math.round(w * scale)), ah = Math.max(1, Math.round(h * scale));
+        var small = document.createElement("canvas");
+        small.width = aw; small.height = ah;
+        var sctx = small.getContext("2d");
+        if (!sctx) throw HCImg.fail(MSG.CANVAS_MISSING);
+        sctx.imageSmoothingEnabled = true;
+        sctx.imageSmoothingQuality = "high";
+        sctx.drawImage(baseCanvas, 0, 0, aw, ah);
+        var rgba = sctx.getImageData(0, 0, aw, ah).data;
+        HCImg.freeCanvas(small);
+        await HCImg.nextTick();
+        if (opts.isCancelled && opts.isCancelled()) throw HCImg.fail(MSG.CANCELED, "canceled");
+        var threshold = toleranceToThreshold(tolerance);
+        var seeds = sampleBorderSeeds(rgba, aw, ah, MAX_SEEDS, threshold);
+        var cost = computeColorCost(rgba, aw, ah, seeds);
+        var bg = await floodBackground(cost, aw, ah, threshold, { isCancelled: opts.isCancelled });
+        var mask = buildSoftMask(cost, bg, aw, ah, threshold);
+        return { mask: mask, w: aw, h: ah, seeds: seeds.length, threshold: threshold };
+      }
+
+      // [SEC:run-auto-mask] [PERF] yields to the page while flood-filling; a newer run or Cancel drops stale results.
+      /**
+       * Run the auto cutout for the current image and tolerance. A newer run or Cancel makes older runs drop their results.
+       * @returns {Promise<void>} resolves when the run settles; errors are shown in #status via MSG values.
+       * EDGE: no image returns early; Cancel shows MSG.CANCELED_RUN; a mask that hides over 90% or under 2% shows a warning beside the preview.
+       * WHY: the token (runSeq) lets tolerance changes and Cancel supersede a run that is still working.
+       */
+      async function runAutoMask() {
+        if (!state.baseCanvas || state.loading) return;
+        var token = ++state.runSeq;
+        state.busy = true;
+        state.cancelRequested = false;
+        state.maskWarning = "";
+        showLoadError("");
+        E.exportError.textContent = "";
+        updateBusyUI();
+        renderResult();
+        setStatus(MSG.FINDING);
+        try {
+          var result = await computeAutoMask(state.baseCanvas, state.imgW, state.imgH, state.tolerance, {
+            isCancelled: function () { return token !== state.runSeq || state.cancelRequested; }
+          });
+          if (token !== state.runSeq) return;
+          state.smallMask = result.mask;
+          state.smallW = result.w;
+          state.smallH = result.h;
+          state.maskVersion += 1;
+          state.upscaledKey = "";
+          state.upscaledMask = null;
+          if (state.brushTouched) clearBrush(state.brushTouched, state.brushVal);
+          recomputeAlpha();
+          /* Honest status: this is a plain-JS preview, not a neural cutout. Warn beside the preview when the
+           * mask removed almost everything or almost nothing, so a visibly incomplete cutout never reads as ready. */
+          var maskData = result.mask;
+          var transparentCount = 0;
+          for (var mi = 0; mi < maskData.length; mi++) if (maskData[mi] < 8) transparentCount += 1;
+          var transparentRatio = maskData.length ? transparentCount / maskData.length : 0;
+          if (transparentRatio > 0.9) {
+            state.maskWarning = MSG.MASK_WARN_ALL_PRE + Math.round(transparentRatio * 100) + MSG.MASK_WARN_ALL_POST;
+          } else if (transparentRatio < 0.02) {
+            state.maskWarning = MSG.MASK_WARN_NONE_PRE + Math.round(transparentRatio * 100) + MSG.MASK_WARN_NONE_POST;
+          } else {
+            state.maskWarning = "";
+          }
+          setStatus(MSG.READY, "");
+        } catch (error) {
+          if (token !== state.runSeq) return;
+          if (state.cancelRequested) {
+            setStatus(MSG.CANCELED_RUN, "warn");
+          } else {
+            setStatus(HCImg.messageOf(error, MSG.AUTO_FAIL), "error");
+          }
+        } finally {
+          if (token === state.runSeq) {
+            state.busy = false;
+            updateBusyUI();
+            renderResult();
+          }
+        }
+      }
+
+      // [SEC:file-load]
+      /**
+       * Validate, decode, and load a file as the current image, then run the auto cutout.
+       * Bad files show a clear message and keep the current image.
+       * @param {File} file - chosen or dropped file; type, size and bytes are checked before decode.
+       * @returns {Promise<void>} resolves when the file is loaded and the auto cutout has started.
+       * EDGE: wrong type, empty file, over 40 MB, over 12 MP on a phone, and decode errors keep the current image and show a message.
+       * WHY: [SECURITY] the file goes to HCImg.load (type, size, signature, markup checks); [LIMIT] 40 MB, 12 MP phone block, desktop downscale to 12 MP.
+       */
+      async function loadFile(file) {
+        showLoadError("");
+        if (!isImageFile(file)) {
+          var badType = MSG.BAD_TYPE;
+          showLoadError(badType); setStatus(badType, "error");
+          return;
+        }
+        if (!file.size) { var empty = MSG.EMPTY_FILE; showLoadError(empty); setStatus(empty, "error"); return; }
+        if (file.size > MAX_FILE_BYTES) {
+          var tooBig = MSG.FILE_TOO_BIG;
+          showLoadError(tooBig); setStatus(tooBig, "error");
+          return;
+        }
+        var seq = ++state.loadSeq;
+        /* [SEC:file-load] block mask edits on the old image (feather, keep largest, reset, tolerance timer) while the new file decodes. */
+        state.loading = true;
+        setStatus(MSG.OPENING);
+        var handle;
+        var phoneWidth = Boolean(window.matchMedia && window.matchMedia("(max-width: 767px)").matches);
+        try { handle = await HCImg.load(file, { maxBytes: MAX_FILE_BYTES, maxPixels: phoneWidth ? MOBILE_MAX_PIXELS : undefined, allowed: ["jpeg", "png", "webp"] }); }
+        catch (error) {
+          if (seq !== state.loadSeq) return;
+          state.loading = false;
+          var msg = HCImg.messageOf(error, MSG.OPEN_FAIL);
+          showLoadError(msg); setStatus(msg, "error");
+          return;
+        }
+        if (seq !== state.loadSeq) { handle.close(); return; }
+        var w = handle.width, h = handle.height;
+        var mobile = Boolean(window.matchMedia && window.matchMedia("(max-width: 767px)").matches);
+        if (mobile && w * h > MOBILE_MAX_PIXELS) {
+          handle.close();
+          state.loading = false;
+          var phoneMsg = MSG.PHONE_PRE + w + MSG.DIM_TIGHT + h + MSG.PHONE_POST;
+          showLoadError(phoneMsg); setStatus(phoneMsg, "error");
+          return;
+        }
+        var dims = downscaleDims(w, h, MAX_BASE_PIXELS);
+        var base;
+        var newReserve = 0;
+        try {
+          base = HCImg.makeCanvas(dims.w, dims.h);
+          var bctx = base.getContext("2d");
+          if (!bctx) throw HCImg.fail(MSG.CANVAS_MISSING);
+          bctx.imageSmoothingEnabled = true;
+          bctx.imageSmoothingQuality = "high";
+          HCImg.drawResized(bctx, handle.image, 0, 0, w, h, 0, 0, dims.w, dims.h);
+          /* [SEC:file-load] page-owned arrays (brush touched/value, upscaled mask, working alpha: 4 bytes per pixel) count against the shared pool while the old image is still held. */
+          /* Plus 1 B/px for the alpha copy (feather output or plain copy), and a fixed allowance for the two preview canvases and the small mask. The feather Float32Array (4 B/px) is reserved in recomputeAlpha. */
+          newReserve = HCImg.memory.reserve(dims.w * dims.h * 5 + FIXED_RESERVE_BYTES);
+        } catch (error2) {
+          if (newReserve > 0) HCImg.memory.release(newReserve);
+          if (base) HCImg.freeCanvas(base);
+          handle.close();
+          state.loading = false;
+          var openMsg = HCImg.messageOf(error2, MSG.OPEN_TOO_LARGE);
+          showLoadError(openMsg); setStatus(openMsg, "error");
+          return;
+        }
+        handle.close();
+        /* A new image cancels any export or auto job still running on the previous image. */
+        state.exportSeq += 1;
+        state.activeExport = 0;
+        state.exporting = false;
+        state.runSeq += 1;
+        state.busy = false;
+        state.loading = false;
+        state.maskWarning = "";
+        if (state.baseCanvas && state.baseCanvas !== base) HCImg.freeCanvas(state.baseCanvas);
+        state.baseCanvas = base;
+        if (state.arrayReserve > 0) HCImg.memory.release(state.arrayReserve);
+        state.arrayReserve = newReserve;
+        state.imgW = dims.w; state.imgH = dims.h; state.origW = w; state.origH = h; state.downscaled = dims.downscaled;
+        state.smallMask = null; state.smallW = 0; state.smallH = 0; state.maskVersion += 1;
+        state.upscaledMask = null; state.upscaledKey = ""; state.workingAlpha = null;
+        state.brushTouched = new Uint8Array(dims.w * dims.h);
+        state.brushVal = new Uint8ClampedArray(dims.w * dims.h);
+        state.crop = { x: 0, y: 0, w: dims.w, h: dims.h };
+        state.drawing = false; state.lastPt = null;
+        E.exportError.textContent = "";
+        E.resultCanvas.width = 1; E.resultCanvas.height = 1;
+        E.resultCanvas.hidden = true;
+        E.resultEmpty.hidden = false;
+        E.editorArea.hidden = false;
+        E.dropZone.hidden = true;
+        E.originalInfo.textContent = MSG.ORIGINAL_PRE + w + MSG.DIM + h + MSG.ORIGINAL_MID + HCImg.formatBytes(file.size) + ")" + (dims.downscaled ? MSG.ORIGINAL_WORK_PRE + dims.w + MSG.DIM + dims.h + MSG.ORIGINAL_WORK_POST : "");
+        renderOriginal();
+        updateBusyUI();
+        if (dims.downscaled) setStatus(MSG.LOADED_PRE + w + MSG.DIM_TIGHT + h + MSG.LOADED_DOWN_PRE + dims.w + MSG.DIM_TIGHT + dims.h + MSG.LOADED_DOWN_POST);
+        else setStatus(MSG.LOADED_PRE + dims.w + MSG.DIM_TIGHT + dims.h + MSG.LOADED_END);
+        runAutoMask();
+      }
+
+      // [SEC:brush-mode]
+      /**
+       * Switch the active brush tool, pressed states and the hint line.
+       * @param {"erase"|"restore"} mode - any other value selects erase.
+       * @returns {void}
+       * EDGE: unknown values fall back to erase; both chip buttons always match the mode.
+       * WHY: one function keeps aria-pressed, the hint text and the paint mode in step.
+       */
+      function setBrushMode(mode) {
+        state.brushMode = mode === "restore" ? "restore" : "erase";
+        var erase = state.brushMode === "erase";
+        E.brushErase.classList.toggle("is-active", erase);
+        E.brushRestore.classList.toggle("is-active", !erase);
+        E.brushErase.setAttribute("aria-pressed", erase ? "true" : "false");
+        E.brushRestore.setAttribute("aria-pressed", !erase ? "true" : "false");
+        E.brushHint.textContent = erase ? MSG.BRUSH_ERASE : MSG.BRUSH_RESTORE;
+      }
+
+      // [SEC:brush-point] [SECURITY] pointer coordinates are user input, mapped to pixels inside the current crop box.
+      /**
+       * Map a pointer event on the result canvas to base-image pixel coordinates.
+       * @param {PointerEvent} event - pointer event on #resultCanvas.
+       * @returns {{x: number, y: number}|null} base-image pixel position, or null when the canvas has no size.
+       * EDGE: a hidden or zero-size canvas returns null; points outside the canvas are clamped by applyBrush.
+       * WHY: the preview is scaled and cropped, so the same mapping is needed for every pointer event.
+       */
+      function brushPoint(event) {
+        var rect = E.resultCanvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return null;
+        var crop = state.crop;
+        return {
+          x: (event.clientX - rect.left) / rect.width * crop.w + crop.x,
+          y: (event.clientY - rect.top) / rect.height * crop.h + crop.y
+        };
+      }
+
+      // [SEC:brush-stroke] [PERF] stamps every brushSize / 3 px along the drag, inside the 12 MP working mask.
+      /**
+       * Paint brush stamps from the last point to pt along the stroke.
+       * @param {{x: number, y: number}} pt - new pointer position in base-image pixels.
+       * @returns {void}
+       * EDGE: no mask or brush arrays returns early; the first point of a stroke stamps once at pt.
+       * WHY: spacing stamps by a third of the brush size makes a fast drag look like one solid stroke.
+       */
+      function strokeTo(pt) {
+        if (!state.workingAlpha || !state.brushTouched) return;
+        var last = state.lastPt || pt;
+        var dx = pt.x - last.x, dy = pt.y - last.y;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        var step = Math.max(1, state.brushSize / 3);
+        var n = Math.max(1, Math.ceil(dist / step));
+        for (var i = 1; i <= n; i++) {
+          var t = i / n;
+          applyBrush(state.workingAlpha, state.brushTouched, state.brushVal, state.imgW, state.imgH, last.x + dx * t, last.y + dy * t, state.brushSize, state.brushMode);
+        }
+        state.lastPt = pt;
+        requestRender();
+      }
+
+      // [SEC:blur-backdrop] [PERF] full export-size canvas, freed before return.
+      /**
+       * Draw a blurred backdrop at full export resolution for the crop.
+       * @param {{x: number, y: number, w: number, h: number}} crop - crop box in base pixels.
+       * @param {number} cw - export width, px.
+       * @param {number} ch - export height, px.
+       * @returns {Uint8ClampedArray|null} RGBA pixels of the backdrop, or null when no canvas can be made.
+       * EDGE: temporary canvas is freed on success; a missing 2D context returns null and the export fails cleanly.
+       * WHY: the caller blends these pixels strip by strip, so the full backdrop is never needed at once.
+       */
+      function makeBlurBackdrop(crop, cw, ch) {
+        var c;
+        try { c = HCImg.makeCanvas(cw, ch); } catch (e) { return null; }
+        var ctx = c.getContext("2d");
+        if (!ctx) { HCImg.freeCanvas(c); return null; }
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        if (state.blurOk && typeof ctx.filter === "string") ctx.filter = "blur(" + BLUR_FULL_PX + "px)";
+        ctx.drawImage(state.baseCanvas, crop.x, crop.y, crop.w, crop.h, 0, 0, cw, ch);
+        if (typeof ctx.filter === "string") ctx.filter = "none";
+        var data = ctx.getImageData(0, 0, cw, ch).data;
+        HCImg.freeCanvas(c);
+        return data;
+      }
+
+      // [SEC:export-image]
+      /**
+       * Export the cutout as PNG or JPG. The base canvas, mask, crop, and fill choice are
+       * captured before the first await; a new image, Cancel export or a newer export makes
+       * this run stop cleanly without saving. Working memory is budgeted first against the
+       * shared 256 MB job pool: everything already reserved, mask and brush arrays, both
+       * persistent preview canvases, both full-size export canvases, every strip buffer
+       * live in one pass (input RGBA, output RGBA, blur backdrop RGBA, sampled alpha) and
+       * the encoded output estimate. Pixels are composed in bounded row strips into one
+       * output canvas: yield and cancel are checked between strips, and the output canvas
+       * is always freed in finally.
+       * @returns {Promise<void>} resolves when the export settles; errors show in #exportError and #status via MSG values.
+       * EDGE: busy or no mask returns early; a newer export, a new image or Cancel makes this run stop without saving; memory refusal shows the MSG.EXPORT_MEM_PRE text.
+       * WHY: inputs are captured before the first await so one export stays consistent while the user keeps editing.
+       * [SECURITY] output goes through HCImg.encode and HCImg.saveBlob (object URL, no network); [LIMIT] 16.7 MP canvas, 256 MB memory pool, 4 MB strips.
+       */
+      async function exportImage() {
+        if (state.busy || state.exporting) return;
+        if (!state.workingAlpha || !state.baseCanvas) { setStatus(MSG.WAIT_FOR_MASK); return; }
+        var fmt = E.exportFormat.value === "jpg" ? "jpg" : "png";
+        var token = ++state.exportSeq;
+        var baseCanvas = state.baseCanvas;
+        var alpha = state.workingAlpha;
+        var imgW = state.imgW, imgH = state.imgH;
+        var fillMode = state.fillMode;
+        var fill = getFillRgb(fmt === "jpg");
+        var crop = { x: 0, y: 0, w: imgW, h: imgH };
+        if (state.cropSubject) { var b = alphaBounds(alpha, imgW, imgH, BOUNDS_THRESHOLD); if (b) crop = b; }
+        state.activeExport = token;
+        state.exporting = true;
+        E.exportError.textContent = "";
+        updateBusyUI();
+        setStatus(MSG.PREPARING + (fmt === "jpg" ? "JPG" : "PNG") + MSG.PREPARING_END);
+        var outCanvas = null, blurCanvas = null, blurCtx = null, blobReserve = 0;
+        try {
+          await HCImg.nextTick();
+          if (token !== state.exportSeq) return;
+          var cw = crop.w, ch = crop.h;
+          if (!HCImg.fitsCanvas(cw, ch)) throw HCImg.fail(MSG.CANVAS_LIMIT_PRE + cw + MSG.DIM + ch + MSG.CANVAS_LIMIT_POST);
+          /* Budget the whole export peak before making any new surface: what the shared
+           * ledger already holds (base canvas, plus anything else reserved on the page),
+           * mask and brush arrays the ledger does not track, both persistent preview
+           * canvases (original + result), the export canvases, every strip buffer live in
+           * one loop pass, and the encoded output estimate. */
+          var usedNow = HCImg.memory.used();
+          /* Mask/brush arrays and both preview canvases are already in usedNow (state.arrayReserve, taken at load), so they are not added again. */
+          var outBytes = cw * ch * 4;
+          /* One strip pass holds: source RGBA strip (4 B/px), composite output RGBA strip
+           * (4 B/px), blurred backdrop RGBA strip (blur only, 4 B/px) and sampled alpha strip
+           * (1 B/px) = 13 B/px for blur, 9 B/px otherwise. All strip buffers together stay
+           * within one 4 MB allowance, and rowsPerStrip below is planned from that. */
+          var stripPixelBytes = fillMode === "blur" ? 13 : 9;
+          var rowsPerStrip = Math.max(1, Math.min(ch, Math.floor(STRIP_BUDGET_BYTES / Math.max(1, cw * stripPixelBytes))));
+          var stripBytes = cw * Math.min(ch, rowsPerStrip) * stripPixelBytes;
+          var blobEstimate = fmt === "jpg" ? Math.ceil(cw * ch * 2) + 65536 : outBytes + 65536;
+          var peakBytes = usedNow + outBytes + (fillMode === "blur" ? outBytes : 0) + stripBytes + blobEstimate;
+          if (peakBytes > HCImg.memory.budget) {
+            throw HCImg.fail(MSG.EXPORT_MEM_PRE + Math.ceil(peakBytes / (1024 * 1024)) + MSG.EXPORT_MEM_MID + (fillMode === "blur" ? MSG.EXPORT_MEM_BLUR : MSG.EXPORT_MEM_POST));
+          }
+          /* Reserve the encoded output estimate from the shared pool; the canvases reserve themselves in makeCanvas(). */
+          blobReserve = HCImg.memory.reserve(blobEstimate);
+          if (fillMode === "blur") {
+            blurCanvas = HCImg.makeCanvas(cw, ch);
+            blurCtx = blurCanvas.getContext("2d");
+            if (!blurCtx) throw HCImg.fail(MSG.CANVAS_MISSING);
+            blurCtx.imageSmoothingEnabled = true;
+            blurCtx.imageSmoothingQuality = "high";
+            if (state.blurOk && typeof blurCtx.filter === "string") blurCtx.filter = "blur(" + BLUR_FULL_PX + "px)";
+            blurCtx.drawImage(baseCanvas, crop.x, crop.y, cw, ch, 0, 0, cw, ch);
+            if (typeof blurCtx.filter === "string") blurCtx.filter = "none";
+          }
+          outCanvas = HCImg.makeCanvas(cw, ch);
+          var octx = outCanvas.getContext("2d");
+          if (!octx) throw HCImg.fail(MSG.CANVAS_MISSING);
+          var baseCtx = baseCanvas.getContext("2d");
+          /* Compose in bounded row strips: only one strip pass of pixels is held at a time. */
+          for (var y = 0; y < ch; y += rowsPerStrip) {
+            if (token !== state.exportSeq) return;
+            var rows = Math.min(rowsPerStrip, ch - y);
+            var stripImage = baseCtx.getImageData(crop.x, crop.y + y, cw, rows);
+            var alphaStrip = sampleAlpha(alpha, imgW, imgH, { x: crop.x, y: crop.y + y, w: cw, h: rows }, cw, rows);
+            var stripOpts;
+            if (fillMode === "blur" && blurCtx) stripOpts = { fill: null, backdrop: blurCtx.getImageData(0, y, cw, rows).data };
+            else stripOpts = { fill: fillMode === "blur" ? [255, 255, 255] : fill, backdrop: null };
+            var outStrip = compositePixels(stripImage.data, alphaStrip, cw, rows, stripOpts);
+            octx.putImageData(new ImageData(outStrip, cw, rows), 0, y);
+            await HCImg.nextTick();
+            if (token !== state.exportSeq) return;
+          }
+          if (blurCanvas) { HCImg.freeCanvas(blurCanvas); blurCanvas = null; blurCtx = null; }
+          var blob = await HCImg.encode(outCanvas, fmt === "jpg" ? "jpeg" : "png", fmt === "jpg" ? JPEG_QUALITY : undefined);
+          if (token !== state.exportSeq) return;
+          HCImg.memory.release(blobReserve); blobReserve = 0;
+          var name = formatCutoutName(new Date(), fmt);
+          HCImg.saveBlob(blob, name);
+          setStatus(MSG.DOWNLOADED_PRE + name + MSG.DOWNLOADED_MID + cw + MSG.DIM + ch + MSG.DOWNLOADED_PX + HCImg.formatBytes(blob.size) + MSG.DOWNLOADED_END, "success");
+        } catch (error) {
+          if (token !== state.exportSeq) return;
+          var emsg = HCImg.messageOf(error, MSG.EXPORT_FAIL);
+          E.exportError.textContent = emsg;
+          setStatus(MSG.EXPORT_FAIL_PRE + emsg, "error");
+        } finally {
+          if (blobReserve > 0) HCImg.memory.release(blobReserve);
+          if (blurCanvas) HCImg.freeCanvas(blurCanvas);
+          if (outCanvas) HCImg.freeCanvas(outCanvas);
+          /* Only the export that still owns the latch releases it; a canceled or replaced
+           * export keeps the busy state until it settles here. */
+          if (state.activeExport === token) { state.activeExport = 0; state.exporting = false; updateBusyUI(); renderResult(); }
+        }
+      }
+
+      // [SEC:events-file] File picker buttons and the hidden input.
+      /* #chooseBtn click -> opens the hidden #fileInput; no failure message needed. */
+      E.chooseBtn.addEventListener("click", function () { E.fileInput.click(); });
+      /* #replaceBtn click -> opens the hidden #fileInput; no failure message needed. */
+      E.replaceBtn.addEventListener("click", function () { E.fileInput.click(); });
+      /* #fileInput change -> loadFile(first file); load failure shows text in #loadError and #status via MSG. */
+      E.fileInput.addEventListener("change", function () {
+        if (E.fileInput.files && E.fileInput.files[0]) loadFile(E.fileInput.files[0]);
+        E.fileInput.value = "";
+      });
+      // [SEC:events-dragdrop] [SECURITY] dropped files are user input and go through the loadFile checks.
+      /* #dropZone / #editorArea dragenter and dragover -> prevent default and mark the drop zone; no message. */
+      ["dragenter", "dragover"].forEach(function (name) {
+        E.dropZone.addEventListener(name, function (event) { event.preventDefault(); E.dropZone.classList.add("is-dragover"); });
+        E.editorArea.addEventListener(name, function (event) { event.preventDefault(); });
+      });
+      /* #dropZone dragleave -> removes the drop-zone mark; no message. */
+      E.dropZone.addEventListener("dragleave", function () { E.dropZone.classList.remove("is-dragover"); });
+      /* #dropZone drop -> loadFile(first dropped file); failure shows MSG text in #loadError and #status. */
+      E.dropZone.addEventListener("drop", function (event) {
+        event.preventDefault();
+        E.dropZone.classList.remove("is-dragover");
+        var files = event.dataTransfer && event.dataTransfer.files;
+        if (files && files[0]) loadFile(files[0]);
+      });
+      /* #editorArea drop -> loadFile(first dropped file) for a new image; failure shows MSG text. */
+      E.editorArea.addEventListener("drop", function (event) {
+        event.preventDefault();
+        var files = event.dataTransfer && event.dataTransfer.files;
+        if (files && files[0]) loadFile(files[0]);
+      });
+      /* Off-target drops anywhere on the page never navigate away (that would discard brush work);
+       * a drop outside the drop zone / editor opens the dropped file here instead. */
+      /* document dragover -> cancels the browser default while files are dragged; no message. */
+      document.addEventListener("dragover", function (event) {
+        if (event.dataTransfer && Array.prototype.indexOf.call(event.dataTransfer.types || [], "Files") >= 0) event.preventDefault();
+      });
+      /* document drop -> loadFile(first dropped file) when no zone handled it; failure shows MSG text. */
+      document.addEventListener("drop", function (event) {
+        if (event.defaultPrevented) return;
+        event.preventDefault();
+        var files = event.dataTransfer && event.dataTransfer.files;
+        if (files && files[0]) loadFile(files[0]);
+      });
+
+      // [SEC:events-controls] Sliders, checkboxes, selects and colour input update state and redraw.
+      /* #tolerance input -> clamps the value, waits 180 ms, then runAutoMask; failure shows MSG text in #status. */
+      E.tolerance.addEventListener("input", function () {
+        state.tolerance = clampNum(Number(E.tolerance.value) || 0, MIN_TOLERANCE, MAX_TOLERANCE);
+        E.toleranceOut.textContent = String(state.tolerance);
+        if (!state.baseCanvas) return;
+        window.clearTimeout(state.toleranceTimer);
+        state.toleranceTimer = window.setTimeout(function () {
+          if (state.baseCanvas && !state.exporting && !state.loading) runAutoMask();
+        }, 180);
+      });
+      /* #feather input -> clamps the value, recomputeAlpha + requestRender; mask errors show MSG.MASK_BUILD_FAIL. */
+      E.feather.addEventListener("input", function () {
+        state.feather = clampNum(Number(E.feather.value) || 0, 0, FEATHER_MAX);
+        E.featherOut.textContent = state.feather + " px";
+        if (state.smallMask && !state.busy) { recomputeAlpha(); requestRender(); }
+      });
+      /* #keepLargest change -> recomputeAlpha + requestRender; mask errors show MSG.MASK_BUILD_FAIL. */
+      E.keepLargest.addEventListener("change", function () {
+        state.keepLargest = E.keepLargest.checked;
+        if (state.smallMask && !state.busy) { recomputeAlpha(); requestRender(); }
+      });
+      /* #cropSubject change -> requestRender; no failure message. */
+      E.cropSubject.addEventListener("change", function () {
+        state.cropSubject = E.cropSubject.checked;
+        requestRender();
+      });
+      /* #fillMode change -> updates the fill mode and shows #customColorField; missing blur shows MSG.BLUR_UNAVAILABLE. */
+      E.fillMode.addEventListener("change", function () {
+        state.fillMode = E.fillMode.value;
+        if (state.fillMode === "blur" && !state.blurOk) {
+          state.fillMode = "transparent";
+          E.fillMode.value = "transparent";
+          setStatus(MSG.BLUR_UNAVAILABLE, "warn");
+        }
+        E.customColorField.hidden = state.fillMode !== "custom";
+        requestRender();
+      });
+      /* #customColor input -> updates state.customColor and redraws in custom mode; no failure message. */
+      E.customColor.addEventListener("input", function () {
+        state.customColor = E.customColor.value;
+        if (state.fillMode === "custom") requestRender();
+      });
+      /* #exportFormat change -> updateBusyUI + renderResult; no failure message. */
+      E.exportFormat.addEventListener("change", function () { updateBusyUI(); renderResult(); });
+      setBrushMode("erase");
+      /* #brushErase click -> setBrushMode("erase"); no failure message. */
+      E.brushErase.addEventListener("click", function () { setBrushMode("erase"); });
+      /* #brushRestore click -> setBrushMode("restore"); no failure message. */
+      E.brushRestore.addEventListener("click", function () { setBrushMode("restore"); });
+      /* #brushSize input -> clamps 1..200 px and updates the readout; no failure message. */
+      E.brushSize.addEventListener("input", function () {
+        state.brushSize = clampNum(Number(E.brushSize.value) || DEFAULT_BRUSH, MIN_BRUSH, MAX_BRUSH);
+        E.brushOut.textContent = String(state.brushSize) + " px";
+      });
+      /* #resetMask click -> clearBrush + recomputeAlpha + renderResult; shows MSG.MASK_RESET on success, mask errors via MSG.MASK_BUILD_FAIL. */
+      E.resetMask.addEventListener("click", function () {
+        if (!state.smallMask || state.busy) return;
+        clearBrush(state.brushTouched, state.brushVal);
+        recomputeAlpha();
+        renderResult();
+        setStatus(MSG.MASK_RESET, "success");
+      });
+      /* #runBtn click -> runAutoMask; failure shows MSG text in #status. */
+      E.runBtn.addEventListener("click", function () {
+        if (state.busy || state.exporting || !state.baseCanvas) return;
+        runAutoMask();
+      });
+      /* #cancelBtn click -> marks the running auto job as canceled; shows MSG.CANCELING. */
+      E.cancelBtn.addEventListener("click", function () {
+        if (!state.busy) return;
+        state.cancelRequested = true;
+        E.workText.textContent = MSG.CANCELING;
+        setStatus(MSG.CANCELING);
+      });
+      /* #downloadBtn click -> exportImage; failure shows MSG text in #exportError and #status. */
+      E.downloadBtn.addEventListener("click", exportImage);
+      /* #cancelExportBtn click -> makes the running export stale; shows MSG.EXPORT_CANCELED. */
+      E.cancelExportBtn.addEventListener("click", function () {
+        if (!state.exporting) return;
+        state.exportSeq += 1;
+        setStatus(MSG.EXPORT_CANCELED, "warn");
+      });
+
+      // [SEC:events-brush] [SECURITY] pointer positions are mapped to image pixels before painting.
+      /* #resultCanvas pointerdown -> starts a stroke with the active brush; no failure message. */
+      E.resultCanvas.addEventListener("pointerdown", function (event) {
+        if (!state.workingAlpha || state.busy || state.exporting || event.button !== 0) return;
+        event.preventDefault();
+        var pt = brushPoint(event);
+        if (!pt) return;
+        state.drawing = true;
+        state.lastPt = pt;
+        try { E.resultCanvas.setPointerCapture(event.pointerId); } catch (e) { /* ignore */ }
+        strokeTo(pt);
+      });
+      /* #resultCanvas pointermove -> strokeTo while drawing; no failure message. */
+      E.resultCanvas.addEventListener("pointermove", function (event) {
+        if (!state.drawing) return;
+        var pt = brushPoint(event);
+        if (pt) strokeTo(pt);
+      });
+      /**
+       * Finish the current brush stroke and show the applied message.
+       * @returns {void}
+       * EDGE: does nothing when no stroke is active; a pointerleave with a button held keeps the stroke open.
+       * WHY: pointerup, pointercancel and pointerleave share one end path.
+       */
+      function endBrush() {
+        if (!state.drawing) return;
+        state.drawing = false;
+        state.lastPt = null;
+        requestRender();
+        setStatus(MSG.BRUSH_APPLIED, "success");
+      }
+      /* #resultCanvas pointerup and pointercancel -> endBrush; shows MSG.BRUSH_APPLIED. */
+      E.resultCanvas.addEventListener("pointerup", endBrush);
+      E.resultCanvas.addEventListener("pointercancel", endBrush);
+      /* #resultCanvas pointerleave -> endBrush only when no button is held; shows MSG.BRUSH_APPLIED. */
+      E.resultCanvas.addEventListener("pointerleave", function (event) { if (event.buttons === 0) endBrush(); });
+
+      // [SEC:theme] Light / dark theme: follows the system setting; the toggle is in-memory only.
+      /**
+       * Apply a theme to the page and sync the toggle label.
+       * @param {"light"|"dark"} theme - theme to apply.
+       * @returns {void}
+       * EDGE: any value other than "dark" is treated as light for the label.
+       * WHY: one function sets the attribute and label so they never disagree.
+       */
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        E.themeBtn.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+        E.themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+      }
+      /**
+       * Pick the first theme from the system setting and follow later system changes until the user toggles.
+       * @returns {void}
+       * EDGE: without matchMedia the page starts dark; old browsers use addListener instead of addEventListener.
+       * WHY: the theme stays in memory only, so the page stores nothing on the device.
+       */
+      (function initTheme() {
+        var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+        applyTheme(mq && mq.matches ? "light" : "dark");
+        if (mq) {
+          /**
+           * Event handler for a system colour-scheme change -> applyTheme unless the user toggled.
+           * @param {MediaQueryListEvent} ev - media query change event.
+           * @returns {void}
+           * EDGE: ignored after a manual toggle (state.themeChoice is set).
+           * WHY: follows the system until the user picks a theme for this visit.
+           */
+          var followSystem = function (ev) { if (!state.themeChoice) applyTheme(ev.matches ? "light" : "dark"); };
+          if (mq.addEventListener) mq.addEventListener("change", followSystem);
+          else if (mq.addListener) mq.addListener(followSystem);
+        }
+      })();
+      /* #themeBtn click -> flips between light and dark and remembers the choice for this page view. */
+      E.themeBtn.addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+        state.themeChoice = current === "dark" ? "light" : "dark";
+        applyTheme(state.themeChoice);
+      });
+
+      // [SEC:web-only] A saved file:// copy has no home page and nothing to download: hide .keep and the nav, and drop link targets.
+      /**
+       * Hide web-only elements and remove brand and category link targets when the page runs from file://.
+       * @returns {void}
+       * EDGE: over http(s) it changes nothing; a page without those links still runs.
+       * WHY: a downloaded single file should not show dead "All tools" or download links.
+       */
+      (function initWebOnly() {
+        if (location.protocol !== "file:") return;
+        var nodes = document.querySelectorAll("[data-web-only]");
+        for (var i = 0; i < nodes.length; i++) nodes[i].hidden = true;
+        var links = document.querySelectorAll("a.brand, .band a");
+        for (var j = 0; j < links.length; j++) links[j].removeAttribute("href");
+      })();
+
+      // [SEC:boot] Hide the blur option when canvas filters are missing, then sync the buttons.
+      /**
+       * Probe canvas filter support, hide the blur option when missing, and sync the buttons once at load.
+       * @returns {void}
+       * EDGE: a browser without canvas filters hides and disables the blur option; blur stays off.
+       * WHY: an option that cannot work should not be offered.
+       */
+      (function probeBlur() {
+        try {
+          var c = document.createElement("canvas");
+          var ctx = c.getContext("2d");
+          state.blurOk = Boolean(ctx && typeof ctx.filter === "string");
+        } catch (e) { state.blurOk = false; }
+        if (!state.blurOk) {
+          Array.prototype.forEach.call(E.fillMode.options, function (opt) {
+            if (opt.value === "blur") { opt.disabled = true; opt.hidden = true; }
+          });
+        }
+        updateBusyUI();
+      })();
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

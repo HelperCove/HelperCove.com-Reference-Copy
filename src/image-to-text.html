@@ -1,0 +1,1020 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Image to Text - Read and Type (No AI)
+Tool Slug:        image-to-text   (AI twin: image-to-text-ai)
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Own code (AGPL-3.0, same project). Viewer transforms, pixel filters
+                  (ITU-R BT.709 luma, CSS Filter Effects contrast formula), crop
+                  and word count are plain JavaScript plus canvas 2D. File checks
+                  and download use the shared v2 helper HCImg. No OCR, no model,
+                  no third-party library, no network.
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (claude-sonnet-4-5)  2026-12-24  reports/review/image-to-text-build.md
+  Lead:      <model>  <date>  <verdict>  findings n / fixed n / accepted n
+  Security:  <model>  <date>  <verdict>  rounds n
+  QA:        <model>  <date>  <verdict>  Big5 PASS  Fallback n/a
+  Fix rounds: n    Final sign-off: <model> <date>
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Image to Text - Read and Type (No AI) - HelperCove v2 (Private, Offline)</title>
+  <meta name="description" content="Read text from a picture and type it yourself. Zoom, rotate, crop, grayscale, contrast, invert and threshold an image on one side and type in a text box on the other. No AI, no upload, works offline.">
+  <style>
+    /* ===== ZONE 2 START: CSS ===== */
+    /* Shared design B "Signs" CSS (links, panels, controls, category hues). Identical on every page. */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .drop{border:3px dashed var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:.5rem}
+    .drop.is-dragover{border-color:var(--hue);border-style:solid}
+    .drop-hint,.file-meta,.meta,.crop-hint{color:var(--muted);font-size:.92rem;margin:0}
+    .drop-actions,.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .toolbar input[type=range]{width:auto;flex:1 1 90px;min-width:80px}
+    .toolbar output{font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+    .check{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;font-weight:700}
+    .check input{width:1.1rem;height:1.1rem}
+    .stage > .full{grid-column:1/-1}
+    .viewer-pane,.text-pane{display:flex;flex-direction:column;gap:.55rem;min-width:0}
+    .canvas-wrap{position:relative;min-height:240px;display:flex;align-items:center;justify-content:center;background:var(--bg);border:var(--bw) solid var(--line);border-radius:10px;padding:.35rem;overflow:hidden}
+    .view-canvas{display:block;max-width:100%;height:auto;border-radius:4px;cursor:grab;touch-action:none;background:var(--bg)}
+    .view-canvas.is-cropping{cursor:crosshair}
+    .view-placeholder{color:var(--muted);font-size:.9rem;text-align:center;padding:1.4rem .6rem;margin:0}
+    .text-pane label{font-weight:700;font-size:.9rem}
+    .text-pane textarea{min-height:260px;resize:vertical}
+    .status{margin-top:.75rem;font-size:.93rem;color:var(--muted);min-height:1.4em}
+    .status.is-success{color:var(--ok)}
+    .status.is-warn{color:var(--warn)}
+    .status.is-error{color:var(--err);font-weight:700}
+    .privacy-note{margin:16px 0 0;font-size:.9rem;color:var(--muted)}
+    .prose h2{margin:1.4rem 0 .4rem;font-size:1.25rem}
+    .prose p,.prose li{font-size:.96rem}
+    .prose ul,.prose ol{margin:.3rem 0 .7rem;padding-left:1.25rem}
+    .prose li{margin-bottom:.3rem}
+    @media(max-width:859px){.text-pane textarea{min-height:180px}}
+    @media(max-width:460px){.drop-actions button,.actions button{flex:1 1 100%}}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-pdf">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#pdf" data-home>PDF and documents</a></p>
+      <h1>Image to Text - Read and Type</h1>
+      <p>No AI: this helps you read and type; it does not recognise text for you.</p>
+    </div></div>
+
+    <div class="wrap">
+      <section class="stage two" aria-labelledby="toolHeading">
+        <h2 id="toolHeading" class="sr">Image reader and text typing workspace</h2>
+
+        <div class="controls full">
+          <div class="drop" id="dropzone" tabindex="0" role="group" aria-label="Drop an image here or press Enter to choose a file">
+            <strong>Drop an image here or choose a file</strong>
+            <span class="drop-hint">PNG, JPG or WebP, up to 50 MB and 64 megapixels. Press Ctrl+V to paste an image. Files stay on this device.</span>
+            <div class="drop-actions">
+              <button type="button" id="chooseBtn">Choose image</button>
+              <button type="button" id="sampleBtn">Try sample image</button>
+            </div>
+            <input type="file" id="fileInput" class="sr" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" tabindex="-1" aria-hidden="true">
+            <p class="file-meta" id="fileMeta" hidden></p>
+          </div>
+          <p class="status" id="status-msg" role="status" aria-live="polite">Choose an image to start, or try the sample.</p>
+        </div>
+
+        <div class="controls viewer-pane" aria-label="Image viewer">
+          <div class="toolbar" role="group" aria-label="Zoom and rotation">
+            <button type="button" id="zoomOutBtn" aria-label="Zoom out">-</button>
+            <input type="range" id="zoomRange" min="0.5" max="4" step="0.05" value="1" aria-label="Zoom">
+            <output id="zoomOut" for="zoomRange">100%</output>
+            <button type="button" id="zoomInBtn" aria-label="Zoom in">+</button>
+            <button type="button" id="rotateLeftBtn">Rotate left</button>
+            <button type="button" id="rotateRightBtn">Rotate right</button>
+            <button type="button" id="resetViewBtn">Reset view</button>
+          </div>
+          <div class="canvas-wrap" id="stage">
+            <p class="view-placeholder" id="viewPlaceholder">Your picture appears here. Choose an image or try the sample.</p>
+            <canvas id="viewCanvas" class="view-canvas" width="960" height="640" role="img" aria-label="Image viewer. Drag to pan while zoomed in." hidden></canvas>
+          </div>
+          <div class="toolbar" role="group" aria-label="Image clean-up filters">
+            <label class="check"><input type="checkbox" id="grayCheck"> Grayscale</label>
+            <label class="check"><input type="checkbox" id="invertCheck"> Invert</label>
+            <label class="check"><input type="checkbox" id="thresholdCheck"> Threshold</label>
+            <input type="range" id="thresholdRange" min="0" max="255" step="1" value="128" aria-label="Threshold level">
+            <output id="thresholdOut" for="thresholdRange">128</output>
+          </div>
+          <div class="toolbar" role="group" aria-label="Contrast">
+            <label for="contrastRange">Contrast</label>
+            <input type="range" id="contrastRange" min="50" max="200" step="5" value="100">
+            <output id="contrastOut" for="contrastRange">100%</output>
+            <button type="button" id="resetFiltersBtn">Reset filters</button>
+          </div>
+          <div class="toolbar" role="group" aria-label="Crop">
+            <button type="button" id="cropStartBtn">Select area to crop</button>
+            <button type="button" id="cropApplyBtn" class="btn-main" hidden>Apply crop</button>
+            <button type="button" id="cropCancelBtn" hidden>Cancel crop</button>
+          </div>
+          <p class="crop-hint" id="cropHint">Tip: drag inside the picture to pan. Crop keeps the area exactly as shown in the preview.</p>
+        </div>
+
+        <div class="controls text-pane">
+          <label for="textArea">Your text</label>
+          <textarea id="textArea" rows="14" spellcheck="true" placeholder="Type the words you read from the picture here..."></textarea>
+          <p class="meta" id="wordCount" aria-live="polite">0 words &middot; 0 characters</p>
+          <div class="actions">
+            <button type="button" class="btn-main" id="run-btn">Download .txt</button>
+            <button type="button" id="copyBtn">Copy text</button>
+            <button type="button" id="clearTextBtn">Clear text</button>
+          </div>
+        </div>
+      </section>
+
+      <p class="privacy-note"><strong>Local only.</strong> The picture is decoded and drawn inside this page. Your typing stays in this tab. The page's security policy blocks every network connection.</p>
+
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="image-to-text.html" download="helpercove-image-to-text.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/image-to-text.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+
+      <section class="prose" aria-label="How to use this tool">
+        <p>Open a picture on the left. Zoom, rotate and clean it up, then type the words you read into the text box on the right. The text is yours to copy or download. 100% on your device. Nothing is uploaded. No ads. No tracking. Works offline. Need automatic text recognition? <a href="image-to-text-ai.html" data-home>Open the AI version</a> (it downloads a small text-recognition model once). This page never loads a model.</p>
+        <h2>How to use this tool</h2>
+        <ol>
+          <li><strong>Open a picture.</strong> Drag a PNG, JPG or WebP file in, choose a file, or press Ctrl+V to paste an image from the clipboard.</li>
+          <li><strong>Make the text easier to read.</strong> Zoom in, rotate a tilted photo, switch on grayscale, raise the contrast, invert a dark screenshot, or use the threshold slider to separate dark text from the background.</li>
+          <li><strong>Crop if you need to.</strong> Select <strong>Select area to crop</strong>, drag a box over the part you need, then choose <strong>Apply crop</strong>. The crop keeps the picture exactly as shown, including rotation and filters.</li>
+          <li><strong>Type what you read.</strong> Type in the text box. The word and character counts update as you type. Use <strong>Copy text</strong> or <strong>Download .txt</strong> when you are done.</li>
+        </ol>
+        <h2>What this tool does not do</h2>
+        <p>This page does not read text for you. It is not OCR and it has no AI model. It is a clear reader and a clean typing box, made for short passages, receipts, labels or handwriting that a person reads faster than a machine. If you want automatic text recognition, use the <a href="image-to-text-ai.html" data-home>AI version</a>.</p>
+        <h2>Privacy</h2>
+        <p>Your picture and your text never leave your device. There is no server, no account and no network request. You can disconnect from the internet and this page still works.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/image-to-text/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details>
+      <summary>Verify privacy</summary>
+      <p>Press <strong>F12</strong> &rarr; open the <strong>Network</strong> tab &rarr; use this tool &rarr; confirm <strong>0 requests</strong> are made. The page sets <code>connect-src 'none'</code> in its Content Security Policy, so the browser blocks any network call. You can also disconnect Wi-Fi and run it offline.</p>
+    </details>
+    <details>
+      <summary>Support HelperCove</summary>
+      <p>This tool is free public utility software. If it saved you time, you can support ongoing audits on GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+
+
+  <script>
+    "use strict";
+/*@include _shared/image-io.js*/
+
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    /* Constants and messages for the viewer, filters and text export. */
+    var MAX_FILE_MB = 50;                          /* [LIMIT] largest accepted image file, MB */
+    var MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
+    var MAX_PIXELS = 64000000;                     /* [LIMIT] largest accepted image, 64 megapixels */
+    var ALLOWED_FORMATS = ["jpeg", "png", "webp"];
+    var VIEW_WIDTH = 960;                          /* preview canvas width, px */
+    var VIEW_HEIGHT = 640;                         /* preview canvas height, px */
+    var MIN_ZOOM = 0.5;                            /* zoom relative to fit, 0.5x */
+    var MAX_ZOOM = 4;                              /* zoom relative to fit, 4x */
+    var ZOOM_STEP = 0.25;
+    var MIN_CONTRAST = 50;                         /* contrast filter, percent */
+    var MAX_CONTRAST = 200;
+    var DEFAULT_CONTRAST = 100;
+    var MIN_THRESHOLD = 0;                         /* threshold level, 0..255 luma */
+    var MAX_THRESHOLD = 255;
+    var DEFAULT_THRESHOLD = 128;
+    var SAMPLE_WIDTH = 900;                        /* sample image size, px */
+    var SAMPLE_HEIGHT = 420;
+    var MSG = {
+      NO_FILE: "Choose an image first.",
+      NOT_IMAGE: "That file is not an image this page can open. Choose a PNG, JPG or WebP file.",
+      FILE_EMPTY: "That file is empty. Choose another image.",
+      FILE_TOO_BIG: "That image is over 50 MB. Choose a smaller file.",
+      DECODE_FAIL: "Could not open this image. It may be corrupt or an unsupported format.",
+      LOADING: "Opening image locally...",
+      LOADED: "Image loaded. Zoom in or clean it up, then type what you read.",
+      SAMPLE_FAIL: "Could not create the sample image in this browser.",
+      NO_TEXT: "There is no text to export yet. Type the words you read first.",
+      CLEARED: "Text cleared.",
+      COPIED: "Text copied to the clipboard.",
+      COPY_FAIL: "Could not copy automatically. Select the text and press Ctrl+C.",
+      DOWNLOADED: "Download started: ",
+      CROP_ON: "Crop mode on. Drag a box over the part you want to keep, then choose Apply crop.",
+      CROP_TOO_SMALL: "That crop area is too small. Drag a larger box.",
+      CROP_NONE: "Drag a box over the picture first.",
+      CROP_DONE: "Crop applied. The new picture is exactly the area you selected.",
+      CROP_CANCELLED: "Crop cancelled.",
+      FILTERS_OFF: "Filters reset."
+    };
+
+    // [SEC:clamp]
+    /**
+     * Clamp a number into a range; non-finite input gives the minimum.
+     * @param {*} value - number to clamp.
+     * @param {number} min - lowest allowed value.
+     * @param {number} max - highest allowed value.
+     * @returns {number} value inside [min, max].
+     * EDGE: NaN, Infinity, null and text fall back to min; min > max is not expected by callers.
+     * WHY: every slider and zoom value passes through here so no NaN reaches a canvas call.
+     */
+    function clampNumber(value, min, max) {
+      var n = Number(value);
+      if (!isFinite(n)) return min;
+      return Math.min(max, Math.max(min, n));
+    }
+
+    // [SEC:zoom-label]
+    /**
+     * Format a zoom factor as a percent label (1 -> "100%").
+     * @param {number} zoom - zoom relative to fit, 0.5..4.
+     * @returns {string} label such as "100%" or "125%".
+     * EDGE: non-finite input is shown as "100%".
+     * WHY: users think in percent, and 100% always means "fits the preview".
+     */
+    function zoomLabel(zoom) {
+      var n = Number(zoom);
+      if (!isFinite(n) || n <= 0) n = 1;
+      return Math.round(n * 100) + "%";
+    }
+
+    // [SEC:word-count]
+    /**
+     * Count words and characters in the typed text.
+     * @param {string} text - text typed by the user.
+     * @returns {{words: number, chars: number}} word count and character count.
+     * EDGE: empty or whitespace-only text gives 0 words; emoji count as characters; non-string text gives zeros.
+     * WHY: words are runs of non-space characters (whitespace split), the common word-processor rule.
+     */
+    function wordStats(text) {
+      if (typeof text !== "string") return { words: 0, chars: 0 };
+      var trimmed = text.trim();
+      var words = trimmed ? trimmed.split(/\s+/).length : 0;
+      return { words: words, chars: text.length };
+    }
+
+    // [SEC:download-name] [SECURITY]
+    /**
+     * Build a safe .txt download name from the opened image name.
+     * @param {string} imageName - original file name, may hold emoji or markup.
+     * @returns {string} ASCII-safe name ending in "-text.txt".
+     * EDGE: empty or unicode-only names fall back to "helpercove-text.txt"; path characters are stripped by HCImg.
+     * WHY: user-controlled file names are sanitised before they reach the download attribute.
+     */
+    function textDownloadName(imageName) {
+      var base = HCImg.asciiBaseName(imageName || "", "image");
+      return HCImg.sanitizeFileName((base || "image") + "-text.txt", "helpercove-text.txt");
+    }
+
+    // [SEC:view-transform]
+    /**
+     * Compute how the source image is drawn inside the preview canvas.
+     * @param {number} imageW - source width, px (> 0).
+     * @param {number} imageH - source height, px (> 0).
+     * @param {number} rotation - clockwise quarter turns, 0..3 (each 90 degrees).
+     * @param {number} zoom - zoom relative to fit, 0.5..4.
+     * @param {number} panX - horizontal pan offset from center, preview px.
+     * @param {number} panY - vertical pan offset from center, preview px.
+     * @returns {{ok: boolean, angle: number, cx: number, cy: number, drawW: number, drawH: number}} draw data; ok:false on bad sizes.
+     * EDGE: zero, negative or non-finite image sizes return {ok:false}; rotation is wrapped to 0..3.
+     * WHY: one pure function keeps drawImage, hit testing and crop math in the same coordinate system.
+     */
+    function computeViewTransform(imageW, imageH, rotation, zoom, panX, panY) {
+      var w = Number(imageW);
+      var h = Number(imageH);
+      if (!isFinite(w) || !isFinite(h) || w <= 0 || h <= 0) return { ok: false, angle: 0, cx: 0, cy: 0, drawW: 0, drawH: 0 };
+      var turns = ((Math.round(Number(rotation) || 0) % 4) + 4) % 4;
+      var sideways = turns === 1 || turns === 3;
+      var rotatedW = sideways ? h : w;
+      var rotatedH = sideways ? w : h;
+      var fit = Math.min(VIEW_WIDTH / rotatedW, VIEW_HEIGHT / rotatedH);
+      var scale = fit * clampNumber(zoom, MIN_ZOOM, MAX_ZOOM);
+      return {
+        ok: true,
+        angle: turns * Math.PI / 2,
+        cx: VIEW_WIDTH / 2 + (isFinite(Number(panX)) ? Number(panX) : 0),
+        cy: VIEW_HEIGHT / 2 + (isFinite(Number(panY)) ? Number(panY) : 0),
+        drawW: w * scale,
+        drawH: h * scale
+      };
+    }
+
+    // [SEC:pixel-filters] [PERF] [LIMIT] runs on the 960 x 640 preview canvas only (at most 614,400 pixels), never on the full source.
+    /**
+     * Apply grayscale, invert, contrast and threshold to RGBA pixels in place.
+     * @param {Uint8ClampedArray} data - RGBA pixel bytes from getImageData (length = 4 x pixels).
+     * @param {{gray: boolean, invert: boolean, contrast: number, thresholdOn: boolean, threshold: number}} filters - active filters.
+     * @returns {{ok: boolean}} ok:false for a missing or short buffer.
+     * EDGE: fully transparent pixels are left untouched so the checkerboard still shows; contrast is clamped at 50..200; threshold uses luma 0..255.
+     * WHY: [DECISION] a plain byte loop is used instead of ctx.filter because some browsers lack canvas filter support; order is grayscale, invert, contrast, then threshold. Grayscale uses ITU-R BT.709 luma (0.2126 R + 0.7152 G + 0.0722 B); contrast uses the CSS Filter Effects contrast formula (out = c x in + 128 x (1 - c)).
+     */
+    function applyPixelFilters(data, filters) {
+      if (!data || !data.length || data.length % 4 !== 0) return { ok: false };
+      var f = filters || {};
+      var gray = !!f.gray;
+      var invert = !!f.invert;
+      var contrast = clampNumber(f.contrast, MIN_CONTRAST, MAX_CONTRAST) / 100;
+      var thresholdOn = !!f.thresholdOn;
+      var threshold = clampNumber(f.threshold, MIN_THRESHOLD, MAX_THRESHOLD);
+      var applyContrast = contrast !== 1;
+      var intercept = 128 * (1 - contrast);
+      if (!gray && !invert && !applyContrast && !thresholdOn) return { ok: true };
+      for (var i = 0; i < data.length; i += 4) {
+        if (data[i + 3] === 0) continue;
+        var r = data[i];
+        var g = data[i + 1];
+        var b = data[i + 2];
+        if (gray) {
+          var y = Math.round(0.2126 * r + 0.7152 * g + 0.0722 * b);
+          r = y; g = y; b = y;
+        }
+        if (invert) { r = 255 - r; g = 255 - g; b = 255 - b; }
+        if (applyContrast) {
+          r = contrast * r + intercept;
+          g = contrast * g + intercept;
+          b = contrast * b + intercept;
+        }
+        if (thresholdOn) {
+          var luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          var pick = luma >= threshold ? 255 : 0;
+          r = pick; g = pick; b = pick;
+        }
+        data[i] = r;
+        data[i + 1] = g;
+        data[i + 2] = b;
+      }
+      return { ok: true };
+    }
+
+    // [SEC:crop-rect]
+    /**
+     * Normalize a drag between two preview-canvas points into a whole-pixel rectangle inside the canvas.
+     * @param {number} x0 - first corner x, preview px.
+     * @param {number} y0 - first corner y, preview px.
+     * @param {number} x1 - opposite corner x, preview px.
+     * @param {number} y1 - opposite corner y, preview px.
+     * @param {number} maxW - canvas width, px.
+     * @param {number} maxH - canvas height, px.
+     * @returns {{x: number, y: number, w: number, h: number}|null} clamped rectangle, or null when it is under 1 px.
+     * EDGE: drags in any direction work; points outside the canvas are clamped; zero-size drags return null.
+     * WHY: the crop is taken straight from the preview pixels, so the rectangle must live in canvas coordinates.
+     */
+    function normalizeCropRect(x0, y0, x1, y1, maxW, maxH) {
+      var w = Math.max(1, Math.round(Number(maxW) || 0));
+      var h = Math.max(1, Math.round(Number(maxH) || 0));
+      var ax = clampNumber(Math.round(x0), 0, w);
+      var ay = clampNumber(Math.round(y0), 0, h);
+      var bx = clampNumber(Math.round(x1), 0, w);
+      var by = clampNumber(Math.round(y1), 0, h);
+      var left = Math.min(ax, bx);
+      var top = Math.min(ay, by);
+      var rw = Math.abs(bx - ax);
+      var rh = Math.abs(by - ay);
+      if (rw < 1 || rh < 1) return null;
+      return { x: left, y: top, w: Math.min(rw, w - left), h: Math.min(rh, h - top) };
+    }
+
+    // [SEC:status-message]
+    /**
+     * Show a status message with a tone class in the live status line.
+     * @param {string} message - plain text to show (never HTML).
+     * @param {"success"|"warn"|"error"|""} [tone] - visual tone.
+     * @returns {void}
+     * EDGE: empty message clears the line; any markup characters are shown as text via textContent.
+     * WHY: [SECURITY] every message goes through textContent, never innerHTML.
+     */
+    function setStatus(message, tone) {
+      var el = document.getElementById("status-msg");
+      el.textContent = message || "";
+      el.className = "status" + (tone ? " is-" + tone : "");
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    /* [SEC:controller] Thin DOM layer: owns the viewer canvas, crop mode, text box and downloads. */
+    (function initImageToText() {
+      var E = {
+        dropzone: document.getElementById("dropzone"), chooseBtn: document.getElementById("chooseBtn"),
+        sampleBtn: document.getElementById("sampleBtn"), fileInput: document.getElementById("fileInput"),
+        fileMeta: document.getElementById("fileMeta"), statusMsg: document.getElementById("status-msg"),
+        viewPlaceholder: document.getElementById("viewPlaceholder"), viewCanvas: document.getElementById("viewCanvas"),
+        zoomOutBtn: document.getElementById("zoomOutBtn"), zoomInBtn: document.getElementById("zoomInBtn"),
+        zoomRange: document.getElementById("zoomRange"), zoomOut: document.getElementById("zoomOut"),
+        rotateLeftBtn: document.getElementById("rotateLeftBtn"), rotateRightBtn: document.getElementById("rotateRightBtn"),
+        resetViewBtn: document.getElementById("resetViewBtn"),
+        grayCheck: document.getElementById("grayCheck"), invertCheck: document.getElementById("invertCheck"),
+        thresholdCheck: document.getElementById("thresholdCheck"), thresholdRange: document.getElementById("thresholdRange"),
+        thresholdOut: document.getElementById("thresholdOut"), contrastRange: document.getElementById("contrastRange"),
+        contrastOut: document.getElementById("contrastOut"), resetFiltersBtn: document.getElementById("resetFiltersBtn"),
+        cropStartBtn: document.getElementById("cropStartBtn"), cropApplyBtn: document.getElementById("cropApplyBtn"),
+        cropCancelBtn: document.getElementById("cropCancelBtn"), cropHint: document.getElementById("cropHint"),
+        textArea: document.getElementById("textArea"), wordCount: document.getElementById("wordCount"),
+        copyBtn: document.getElementById("copyBtn"), downloadBtn: document.getElementById("run-btn"),
+        clearTextBtn: document.getElementById("clearTextBtn"),
+        themeBtn: document.getElementById("themeBtn"), themeLabel: document.getElementById("themeLabel")
+      };
+      var state = {
+        handle: null, name: "", zoom: 1, panX: 0, panY: 0, rotation: 0,
+        filters: { gray: false, invert: false, contrast: DEFAULT_CONTRAST, thresholdOn: false, threshold: DEFAULT_THRESHOLD },
+        cropMode: false, cropRect: null, cropStart: null, panLast: null, loadSeq: 0
+      };
+
+      /**
+       * Release the loaded image handle and any memory it holds.
+       * @returns {void}
+       * EDGE: safe when no image is loaded; errors from close() are ignored.
+       * WHY: closing the decoded bitmap or crop canvas frees the shared 256 MB budget before the next file loads.
+       */
+      function disposeImage() {
+        if (state.handle && typeof state.handle.close === "function") { try { state.handle.close(); } catch (e) { /* already freed */ } }
+        state.handle = null;
+      }
+
+      /** Read the current filter settings from the controls into state. @returns {void} */
+      function readFilterControls() {
+        state.filters.gray = E.grayCheck.checked;
+        state.filters.invert = E.invertCheck.checked;
+        state.filters.thresholdOn = E.thresholdCheck.checked;
+        state.filters.contrast = clampNumber(E.contrastRange.value, MIN_CONTRAST, MAX_CONTRAST);
+        state.filters.threshold = clampNumber(E.thresholdRange.value, MIN_THRESHOLD, MAX_THRESHOLD);
+        E.contrastOut.textContent = Math.round(state.filters.contrast) + "%";
+        E.thresholdOut.textContent = String(Math.round(state.filters.threshold));
+      }
+
+      /**
+       * Draw the source image plus active filters (and crop box when cropping) into the preview canvas.
+       * @param {boolean} [withoutOverlay] - when true, skip the crop box so the pixels can be copied cleanly.
+       * @returns {void}
+       * EDGE: returns early when no image is loaded or a 2D context is unavailable; transparent pixels keep the checkerboard.
+       * WHY: the preview is fixed at 960 x 640 so pixel filtering stays cheap on any photo size; the crop is read from these exact pixels.
+       */
+      function renderView(withoutOverlay) {
+        if (!state.handle) return;
+        var canvas = E.viewCanvas;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        var t = computeViewTransform(state.handle.width, state.handle.height, state.rotation, state.zoom, state.panX, state.panY);
+        if (!t.ok) return;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.save();
+        ctx.translate(t.cx, t.cy);
+        ctx.rotate(t.angle);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(state.handle.image, -t.drawW / 2, -t.drawH / 2, t.drawW, t.drawH);
+        ctx.restore();
+        if (state.filters.gray || state.filters.invert || state.filters.thresholdOn || state.filters.contrast !== DEFAULT_CONTRAST) {
+          var frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          applyPixelFilters(frame.data, state.filters);
+          ctx.putImageData(frame, 0, 0);
+        }
+        if (state.cropMode && state.cropRect && !withoutOverlay) {
+          var r = state.cropRect;
+          ctx.save();
+          ctx.fillStyle = "rgba(8, 15, 30, 0.55)";
+          ctx.fillRect(0, 0, canvas.width, r.y);
+          ctx.fillRect(0, r.y + r.h, canvas.width, canvas.height - r.y - r.h);
+          ctx.fillRect(0, r.y, r.x, r.h);
+          ctx.fillRect(r.x + r.w, r.y, canvas.width - r.x - r.w, r.h);
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(r.x + 1, r.y + 1, Math.max(0, r.w - 2), Math.max(0, r.h - 2));
+          ctx.restore();
+        }
+      }
+
+      /** Sync zoom controls and crop button visibility with state, then redraw. @returns {void} */
+      function refreshViewer() {
+        E.zoomRange.value = String(state.zoom);
+        E.zoomOut.textContent = zoomLabel(state.zoom);
+        E.cropApplyBtn.hidden = !state.cropMode;
+        E.cropCancelBtn.hidden = !state.cropMode;
+        E.cropStartBtn.hidden = state.cropMode;
+        E.viewCanvas.classList.toggle("is-cropping", state.cropMode);
+        renderView(false);
+      }
+
+      /** Update the word and character count from the text box. @returns {void} */
+      function updateWordCount() {
+        var s = wordStats(E.textArea.value);
+        E.wordCount.textContent = s.words + (s.words === 1 ? " word" : " words") + " \u00b7 " + s.chars + (s.chars === 1 ? " character" : " characters");
+      }
+
+      /**
+       * Validate, decode and show a chosen image file. Bad files show a message and keep the current image.
+       * @param {File} file - image from the picker, drop or clipboard.
+       * @returns {Promise<void>} never throws.
+       * EDGE: empty, over 50 MB, over 64 MP, non-image, markup and corrupt files show MSG values and leave the old picture in place.
+       * WHY: [SECURITY] HCImg.load checks the file signature and header size before any decoder runs; stale loads are dropped by sequence number.
+       */
+      async function loadImageFile(file) {
+        if (!file) { setStatus(MSG.NO_FILE, "error"); return; }
+        var seq = ++state.loadSeq;
+        var basic = HCImg.checkFile(file, { maxBytes: MAX_FILE_BYTES });
+        if (!basic.ok) { setStatus(basic.error || MSG.NO_FILE, "error"); return; }
+        setStatus(MSG.LOADING, "");
+        var handle;
+        try {
+          handle = await HCImg.load(file, { maxBytes: MAX_FILE_BYTES, maxPixels: MAX_PIXELS, allowed: ALLOWED_FORMATS });
+        } catch (error) {
+          if (seq !== state.loadSeq) return;
+          setStatus(HCImg.messageOf(error, MSG.DECODE_FAIL), "error");
+          return;
+        }
+        if (seq !== state.loadSeq) { handle.close(); return; }
+        disposeImage();
+        state.handle = handle;
+        state.name = String(file.name || handle.name || "image");
+        state.zoom = 1; state.panX = 0; state.panY = 0; state.rotation = 0;
+        state.cropMode = false; state.cropRect = null; state.cropStart = null; state.panLast = null;
+        E.grayCheck.checked = false; E.invertCheck.checked = false; E.thresholdCheck.checked = false;
+        E.contrastRange.value = String(DEFAULT_CONTRAST); E.thresholdRange.value = String(DEFAULT_THRESHOLD);
+        readFilterControls();
+        E.viewPlaceholder.hidden = true;
+        E.viewCanvas.hidden = false;
+        E.fileMeta.hidden = false;
+        E.fileMeta.textContent = "Loaded: " + state.name + " (" + handle.width + " \u00d7 " + handle.height + " px, " + HCImg.formatBytes(handle.size) + ")";
+        setStatus(MSG.LOADED, "success");
+        refreshViewer();
+      }
+
+      /**
+       * Draw a simple printed-text sample on a canvas and load it as a PNG file.
+       * @returns {void}
+       * EDGE: shows MSG.SAMPLE_FAIL when the browser cannot make a canvas or blob.
+       * WHY: gives every user a test picture with known words, including one tilted line to try the rotate buttons.
+       */
+      function makeSampleImage() {
+        var canvas = document.createElement("canvas");
+        canvas.width = SAMPLE_WIDTH;
+        canvas.height = SAMPLE_HEIGHT;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) { setStatus(MSG.SAMPLE_FAIL, "error"); return; }
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT);
+        ctx.fillStyle = "#111827";
+        ctx.font = "700 40px system-ui, sans-serif";
+        ctx.fillText("HelperCove sample page", 40, 74);
+        ctx.font = "24px system-ui, sans-serif";
+        ctx.fillText("Read the words in this picture and type them in the box.", 40, 140);
+        ctx.fillText("Turn on grayscale or threshold to make them clearer.", 40, 182);
+        ctx.fillText("No AI is used on this page. You do the reading.", 40, 224);
+        ctx.save();
+        ctx.translate(450, 330);
+        ctx.rotate(-0.12);
+        ctx.font = "700 28px system-ui, sans-serif";
+        ctx.fillText("This line is tilted: use Rotate to straighten it.", -400, 0);
+        ctx.restore();
+        HCImg.toBlob(canvas, "image/png", 0.95).then(function (blob) {
+          HCImg.freeCanvas(canvas);
+          if (!blob) { setStatus(MSG.SAMPLE_FAIL, "error"); return; }
+          loadImageFile(new File([blob], "sample-page.png", { type: "image/png" }));
+        }, function () {
+          HCImg.freeCanvas(canvas);
+          setStatus(MSG.SAMPLE_FAIL, "error");
+        });
+      }
+
+      /**
+       * Start a new crop selection: clear old box and switch the canvas to crosshair drag.
+       * @returns {void}
+       * EDGE: shows MSG.NO_FILE and stays off crop mode when no image is loaded.
+       * WHY: crop is an explicit mode so a normal drag pans and a crop drag never moves the picture.
+       */
+      function startCrop() {
+        if (!state.handle) { setStatus(MSG.NO_FILE, "error"); return; }
+        state.cropMode = true;
+        state.cropRect = null;
+        state.cropStart = null;
+        setStatus(MSG.CROP_ON, "");
+        refreshViewer();
+      }
+
+      /** Leave crop mode without changing the picture. @returns {void} */
+      function cancelCrop() {
+        if (!state.cropMode) return;
+        state.cropMode = false;
+        state.cropRect = null;
+        state.cropStart = null;
+        setStatus(MSG.CROP_CANCELLED, "");
+        refreshViewer();
+      }
+
+      /**
+       * Replace the current picture with the selected crop, taken pixel-for-pixel from the preview canvas.
+       * @returns {void}
+       * EDGE: no image, no box or a box under 1 px shows a message; the new canvas reserves memory through HCImg.makeCanvas and throws a readable error when over budget.
+       * WHY: [DECISION] the crop keeps exactly what is shown (rotation and filters baked in) so readers can crop a tilted or thresholded part without extra coordinate math; view settings reset afterwards.
+       */
+      function applyCrop() {
+        if (!state.handle) { setStatus(MSG.NO_FILE, "error"); return; }
+        var r = state.cropRect;
+        if (!r || r.w < 1 || r.h < 1) {
+          setStatus(state.cropStart ? MSG.CROP_TOO_SMALL : MSG.CROP_NONE, "error");
+          return;
+        }
+        renderView(true);
+        var next;
+        try {
+          next = HCImg.makeCanvas(r.w, r.h);
+          var nctx = next.getContext("2d");
+          if (!nctx) throw new Error("no 2d context");
+          nctx.drawImage(E.viewCanvas, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
+        } catch (error) {
+          if (next) HCImg.freeCanvas(next);
+          setStatus(HCImg.messageOf(error, MSG.SAMPLE_FAIL), "error");
+          return;
+        }
+        var old = state.handle;
+        state.handle = { image: next, width: r.w, height: r.h, close: function () { HCImg.freeCanvas(next); } };
+        if (old && typeof old.close === "function") { try { old.close(); } catch (e) { /* already freed */ } }
+        state.zoom = 1; state.panX = 0; state.panY = 0; state.rotation = 0;
+        state.cropMode = false; state.cropRect = null; state.cropStart = null; state.panLast = null;
+        state.filters = { gray: false, invert: false, contrast: DEFAULT_CONTRAST, thresholdOn: false, threshold: DEFAULT_THRESHOLD };
+        E.grayCheck.checked = false; E.invertCheck.checked = false; E.thresholdCheck.checked = false;
+        E.contrastRange.value = String(DEFAULT_CONTRAST); E.thresholdRange.value = String(DEFAULT_THRESHOLD);
+        readFilterControls();
+        E.fileMeta.textContent = "Loaded: " + state.name + " (cropped to " + r.w + " \u00d7 " + r.h + " px)";
+        setStatus(MSG.CROP_DONE, "success");
+        refreshViewer();
+      }
+
+      /** Reset zoom, pan and rotation. @returns {void} */
+      function resetView() {
+        state.zoom = 1; state.panX = 0; state.panY = 0; state.rotation = 0;
+        refreshViewer();
+      }
+
+      /** Reset all filter controls and redraw. @returns {void} */
+      function resetFilters() {
+        E.grayCheck.checked = false; E.invertCheck.checked = false; E.thresholdCheck.checked = false;
+        E.contrastRange.value = String(DEFAULT_CONTRAST);
+        E.thresholdRange.value = String(DEFAULT_THRESHOLD);
+        readFilterControls();
+        refreshViewer();
+        setStatus(MSG.FILTERS_OFF, "");
+      }
+
+      /**
+       * Copy the typed text to the clipboard, with a selection fallback for older browsers.
+       * @returns {Promise<void>} never throws.
+       * EDGE: empty text shows MSG.NO_TEXT; blocked clipboard API selects the text and shows MSG.COPY_FAIL.
+       * WHY: [SECURITY] only the user's own text leaves through the clipboard, and only after a click.
+       */
+      async function copyText() {
+        var text = E.textArea.value;
+        if (!text.trim()) { setStatus(MSG.NO_TEXT, "error"); return; }
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(text);
+            setStatus(MSG.COPIED, "success");
+            return;
+          }
+        } catch (e) { /* fall through to the selection hint */ }
+        E.textArea.focus();
+        E.textArea.select();
+        setStatus(MSG.COPY_FAIL, "warn");
+      }
+
+      /**
+       * Save the typed text as a UTF-8 .txt file.
+       * @returns {void}
+       * EDGE: empty text shows MSG.NO_TEXT and starts no download; odd image names are sanitised.
+       * WHY: a plain .txt file is the simplest format to open anywhere.
+       */
+      function downloadTxt() {
+        var text = E.textArea.value;
+        if (!text.trim()) { setStatus(MSG.NO_TEXT, "error"); return; }
+        var name = textDownloadName(state.name);
+        var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        HCImg.saveBlob(blob, name);
+        setStatus(MSG.DOWNLOADED + name, "success");
+      }
+
+      /* ---------- Event handlers ---------- */
+
+      /* chooseBtn click -> opens the hidden file picker; the chosen file then goes through the fileInput change handler. */
+      E.chooseBtn.addEventListener("click", function () { E.fileInput.click(); });
+
+      /* sampleBtn click -> makeSampleImage -> draws the sample and loads it; shows MSG.SAMPLE_FAIL on failure. */
+      E.sampleBtn.addEventListener("click", makeSampleImage);
+
+      /* fileInput change -> loadImageFile(file) -> shows decode/limit errors in #status-msg. */
+      E.fileInput.addEventListener("change", function () {
+        if (E.fileInput.files && E.fileInput.files[0]) loadImageFile(E.fileInput.files[0]);
+      });
+
+      /* dropzone keydown (Enter/Space, only when the zone itself has focus) -> opens the hidden file picker; no click handler (use Choose image). */
+      E.dropzone.addEventListener("keydown", function (event) {
+        if (event.target !== E.dropzone) return;
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); E.fileInput.click(); }
+      });
+
+      /* dropzone dragover -> adds the highlight class only; no status change. */
+      E.dropzone.addEventListener("dragover", function (event) { event.preventDefault(); E.dropzone.classList.add("is-dragover"); });
+
+      /* dropzone dragleave -> removes the highlight class only. */
+      E.dropzone.addEventListener("dragleave", function () { E.dropzone.classList.remove("is-dragover"); });
+
+      /* dropzone drop -> loadImageFile(first file) -> invalid files show errors in #status-msg and keep the old picture. */
+      E.dropzone.addEventListener("drop", function (event) {
+        event.preventDefault();
+        E.dropzone.classList.remove("is-dragover");
+        var files = event.dataTransfer && event.dataTransfer.files;
+        if (files && files[0]) loadImageFile(files[0]);
+        else setStatus(MSG.NO_FILE, "error");
+      });
+
+      /* document dragover/drop -> stops the browser from navigating to a dropped file. */
+      document.addEventListener("dragover", function (event) { event.preventDefault(); });
+      document.addEventListener("drop", function (event) { event.preventDefault(); });
+
+      /* document paste -> picks the first image item from the clipboard; non-image paste is ignored (no message) and paste inside the text box stays normal text paste. */
+      document.addEventListener("paste", function (event) {
+        if (event.target === E.textArea) return;
+        var items = event.clipboardData && event.clipboardData.items;
+        if (!items) return;
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].kind === "file" && String(items[i].type || "").indexOf("image/") === 0) {
+            var file = items[i].getAsFile();
+            if (file) { event.preventDefault(); loadImageFile(file); return; }
+          }
+        }
+      });
+
+      /* zoomRange input -> updates state.zoom then refreshViewer; out-of-range values are clamped. */
+      E.zoomRange.addEventListener("input", function () { state.zoom = clampNumber(E.zoomRange.value, MIN_ZOOM, MAX_ZOOM); refreshViewer(); });
+
+      /* zoomOutBtn click -> lowers zoom by one step; clamps at MIN_ZOOM. */
+      E.zoomOutBtn.addEventListener("click", function () { state.zoom = clampNumber(state.zoom - ZOOM_STEP, MIN_ZOOM, MAX_ZOOM); refreshViewer(); });
+
+      /* zoomInBtn click -> raises zoom by one step; clamps at MAX_ZOOM. */
+      E.zoomInBtn.addEventListener("click", function () { state.zoom = clampNumber(state.zoom + ZOOM_STEP, MIN_ZOOM, MAX_ZOOM); refreshViewer(); });
+
+      /* rotateLeftBtn click -> one quarter turn counter-clockwise and recenters pan. */
+      E.rotateLeftBtn.addEventListener("click", function () {
+        if (!state.handle) { setStatus(MSG.NO_FILE, "error"); return; }
+        state.rotation = (state.rotation + 3) % 4; state.panX = 0; state.panY = 0; refreshViewer();
+      });
+
+      /* rotateRightBtn click -> one quarter turn clockwise and recenters pan. */
+      E.rotateRightBtn.addEventListener("click", function () {
+        if (!state.handle) { setStatus(MSG.NO_FILE, "error"); return; }
+        state.rotation = (state.rotation + 1) % 4; state.panX = 0; state.panY = 0; refreshViewer();
+      });
+
+      /* resetViewBtn click -> resetView; clears crop selection overlay but keeps the loaded picture. */
+      E.resetViewBtn.addEventListener("click", function () { state.cropRect = null; resetView(); });
+
+      /* filter controls input/change -> readFilterControls then refreshViewer; redraw only. */
+      E.grayCheck.addEventListener("change", function () { readFilterControls(); refreshViewer(); });
+      E.invertCheck.addEventListener("change", function () { readFilterControls(); refreshViewer(); });
+      E.thresholdCheck.addEventListener("change", function () { readFilterControls(); refreshViewer(); });
+      E.thresholdRange.addEventListener("input", function () { readFilterControls(); refreshViewer(); });
+      E.contrastRange.addEventListener("input", function () { readFilterControls(); refreshViewer(); });
+
+      /* resetFiltersBtn click -> resetFilters; shows MSG.FILTERS_OFF. */
+      E.resetFiltersBtn.addEventListener("click", resetFilters);
+
+      /* cropStartBtn / cropCancelBtn / cropApplyBtn click -> crop mode handlers; failures show their MSG values. */
+      E.cropStartBtn.addEventListener("click", startCrop);
+      E.cropCancelBtn.addEventListener("click", cancelCrop);
+      E.cropApplyBtn.addEventListener("click", applyCrop);
+
+      /* viewCanvas pointerdown -> starts a crop box in crop mode, else starts panning; no image shows MSG.NO_FILE. */
+      E.viewCanvas.addEventListener("pointerdown", function (event) {
+        if (!state.handle || event.button !== 0) return;
+        event.preventDefault();
+        var rect = E.viewCanvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        var x = (event.clientX - rect.left) * E.viewCanvas.width / rect.width;
+        var y = (event.clientY - rect.top) * E.viewCanvas.height / rect.height;
+        try { E.viewCanvas.setPointerCapture(event.pointerId); } catch (e) { /* pointer capture is optional */ }
+        if (state.cropMode) {
+          state.cropStart = { x: x, y: y };
+          state.cropRect = null;
+        } else {
+          state.panLast = { x: event.clientX, y: event.clientY };
+        }
+      });
+
+      /* viewCanvas pointermove -> updates the crop box or pans with the pointer, then redraws. */
+      E.viewCanvas.addEventListener("pointermove", function (event) {
+        if (!state.handle) return;
+        if (state.cropMode && state.cropStart) {
+          var rect = E.viewCanvas.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          var x = (event.clientX - rect.left) * E.viewCanvas.width / rect.width;
+          var y = (event.clientY - rect.top) * E.viewCanvas.height / rect.height;
+          state.cropRect = normalizeCropRect(state.cropStart.x, state.cropStart.y, x, y, E.viewCanvas.width, E.viewCanvas.height);
+          renderView(false);
+        } else if (state.panLast) {
+          state.panX += event.clientX - state.panLast.x;
+          state.panY += event.clientY - state.panLast.y;
+          state.panLast = { x: event.clientX, y: event.clientY };
+          renderView(false);
+        }
+      });
+
+      /* viewCanvas pointerup/pointercancel -> finishes the crop box or stops panning. */
+      function endPointer() {
+        state.panLast = null;
+        if (state.cropMode && state.cropStart) state.cropStart = null;
+      }
+      E.viewCanvas.addEventListener("pointerup", endPointer);
+      E.viewCanvas.addEventListener("pointercancel", endPointer);
+
+      /* textArea input -> updateWordCount; shows live word and character totals. */
+      E.textArea.addEventListener("input", updateWordCount);
+
+      /* copyBtn / run-btn / clearTextBtn click -> copyText / downloadTxt / clear text; failures show their MSG values. */
+      E.copyBtn.addEventListener("click", copyText);
+      E.downloadBtn.addEventListener("click", downloadTxt);
+      E.clearTextBtn.addEventListener("click", function () {
+        E.textArea.value = "";
+        updateWordCount();
+        setStatus(MSG.CLEARED, "");
+        E.textArea.focus();
+      });
+
+      /* document keydown (Escape) -> cancelCrop when crop mode is on. */
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape" && state.cropMode) cancelCrop(); });
+
+      /* pagehide -> drop the decoded image so memory is released when the tab closes. */
+      window.addEventListener("pagehide", function () { state.loadSeq += 1; disposeImage(); });
+
+      /* ---------- Light / dark theme: follows the system setting; toggle is in-memory only ---------- */
+      var userTheme = null;
+      // [SEC:theme]
+      /**
+       * Apply a theme to the page and sync the toggle label.
+       * @param {"light"|"dark"} theme - theme to apply.
+       * @returns {void}
+       * EDGE: any value other than "dark" is treated as light for the label.
+       * WHY: one function sets the attribute and label so they never disagree.
+       */
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        E.themeBtn.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+        E.themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+      }
+      /**
+       * Pick the first theme from the system setting and follow later system changes until the user toggles.
+       * @returns {void}
+       * EDGE: without matchMedia the page starts dark; old browsers use addListener instead of addEventListener.
+       * WHY: [DECISION] the theme stays in memory only, so the page stores nothing on the device (signs-1).
+       */
+      (function initTheme() {
+        var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+        applyTheme(mq && mq.matches ? "light" : "dark");
+        if (mq) {
+          /**
+           * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+           * @param {MediaQueryListEvent} ev - media query change event.
+           * @returns {void}
+           * EDGE: ignored after a manual toggle (userTheme is set).
+           * WHY: follows the system until the user picks a theme for this visit.
+           */
+          var followSystem = function (ev) { if (!userTheme) applyTheme(ev.matches ? "light" : "dark"); };
+          if (mq.addEventListener) mq.addEventListener("change", followSystem);
+          else if (mq.addListener) mq.addListener(followSystem);
+        }
+      })();
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark and remembers the choice for this page view.
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      E.themeBtn.addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+        userTheme = current === "dark" ? "light" : "dark";
+        applyTheme(userTheme);
+      });
+
+      // [SEC:web-only]
+      /**
+       * Hide web-only links when the page is opened from disk (file:) and unhook the brand, category and cross-page links.
+       * @returns {void}
+       * EDGE: does nothing on http(s); safe when no matching elements exist.
+       * WHY: a saved single file has no index.html or sibling pages, so those links would dead-end (signs-1).
+       */
+      function applyWebOnly() {
+        if (location.protocol !== "file:") return;
+        Array.prototype.forEach.call(document.querySelectorAll("[data-web-only]"), function (el) { el.hidden = true; });
+        Array.prototype.forEach.call(document.querySelectorAll("a[data-home]"), function (a) { a.removeAttribute("href"); });
+      }
+      applyWebOnly();
+
+      /* Start-up: sync filter readouts, zoom buttons and canvas state. */
+      readFilterControls();
+      refreshViewer();
+      updateWordCount();
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

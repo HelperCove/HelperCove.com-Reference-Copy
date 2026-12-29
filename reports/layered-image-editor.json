@@ -1,0 +1,158 @@
+{
+  "slug": "layered-image-editor",
+  "name": "Photo Editor (layered, browser)",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-28",
+      "report": "reports/review/layered-image-editor-build.md",
+      "verdict": "DRAFT"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-27",
+      "report": "reports/review/layered-image-editor-lead.md",
+      "verdict": "FIXED 3"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-27",
+      "report": "reports/review/layered-image-editor-security.md",
+      "verdict": "FAIL 2"
+    },
+    "qa": {
+      "model": "Antigravity (Gemini)",
+      "date": "2026-12-27",
+      "report": "reports/review/layered-image-editor-qa.md",
+      "verdict": "CLEAN"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-27",
+      "report": "audit/layered-image-editor/AUDIT.md",
+      "verdict": "PASS"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2026-12-27",
+      "report": "reports/review/batch-23-pr.md",
+      "verdict": "n/a"
+    }
+  },
+  "findings": {
+    "total": 4,
+    "fixed": 3,
+    "accepted": 1,
+    "fix_rounds": 1
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "654cd684166edde5bfeef94a8751e7adb80e60e453a4171f8f4e767805a40d5e",
+  "final_signoff": "PASS",
+  "batch": "batch-23",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 2",
+    "3_lead_fix": "OK FIXED 3",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "OK FIXED 2 (round 2; S2-1, S2-2)",
+    "7_recheck": "CLEAN (round 2)",
+    "8_pr": "n/a (no PR review; PR #19 open, CI passed)",
+    "9_final": "PASS (pass 10)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1 + L3-1",
+      "severity": "Med",
+      "where": "[SEC:project-files] openProjectFile",
+      "change": "80 MB file cap, fflate unzip filter (64 MB per entry, 256 MB total), project.json required, 100-layer cap",
+      "verified_by": "Code read; node --check not run (no shell)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:project-files] openProjectFile, pngPixels",
+      "change": "Integer width/height within 60 MP; PNG IHDR pixel budget (400 MP total) checked before any decode",
+      "verified_by": "Code read; not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:project-files] openProjectFile",
+      "change": "Opacity coerced to a clamped number; unknown blendMode becomes normal",
+      "verified_by": "Code read; not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:messages]",
+      "change": "MSG holds theme text only; live strings stay verbatim by builder DECISION",
+      "verified_by": "Reason recorded",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 5,
+      "finding_id": "S2-1 + L3-1",
+      "severity": "Med",
+      "where": "[SEC:project-files] openProjectFile",
+      "change": "Confirmed 101-layer project rejected and 80 MB/filter caps present",
+      "verified_by": "Playwright Chromium file:// probe + code check",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "6",
+      "step": 5,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:project-files] openProjectFile, pngPixels",
+      "change": "Confirmed width 1e100 and 50000x50000 PNG IHDR rejected before decode",
+      "verified_by": "Playwright Chromium file:// probe",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:project-files] openProjectFile",
+      "change": "Confirmed string opacity and unknown blendMode coerced safely",
+      "verified_by": "Playwright Chromium file:// probe",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:messages]",
+      "change": "Agreed: live controller strings must stay verbatim per builder DECISION",
+      "verified_by": "Antigravity (Gemini) Step 5 review",
+      "round": 1,
+      "status": "Accepted"
+    }
+  ]
+}

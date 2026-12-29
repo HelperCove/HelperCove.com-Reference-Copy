@@ -1,0 +1,1350 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Roth vs. Traditional IRA Calculator
+Tool Slug:        roth-ira-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Ordinary annuity FV = C * ((1 + g)^N - 1) / g (end-of-year contributions, annual compounding); live HelperCove Roth vs. Traditional IRA tool (row 17, reviewed 2026-12-16)
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Step 1 BUILDER / SELF_SMOKE)  2026-12-26  reports/review/roth-ira-calculator-build.md
+  Lead:      pending
+  Security:  pending
+  QA:        pending
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Roth vs. Traditional IRA Calculator - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .field.invalid input{border-color:var(--err);border-style:dashed}
+    .field .error{margin:.25rem 0 0;color:var(--err);font-weight:700;font-size:.92rem}
+    .toggle-row{margin-top:14px}
+    .toggle{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+    .toggle input{margin-top:.3rem;flex:0 0 auto}
+    .toggle strong{display:block}
+    .toggle-note{display:block;color:var(--muted);font-size:.92rem}
+    .error-summary{margin-top:14px;border:3px dashed var(--err);border-radius:var(--r);padding:12px 14px}
+    .error-summary p{margin:0 0 .4rem;font-weight:700;color:var(--err)}
+    .error-summary ul{margin:0;padding-left:1.2rem}
+    .res{border:3px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+    .eyebrow{margin:0 0 .25rem;font-size:.85rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+    .verdict{border-left:8px solid var(--line);padding-left:12px;margin-bottom:16px}
+    .verdict.win-roth{border-left-color:var(--ok)}
+    .verdict.win-trad{border-left-color:var(--money,#9c3d00);border-left-color:var(--warn)}
+    .verdict-title{margin:0;font:800 1.35rem/1.2 var(--display)}
+    .verdict-line{margin:.35rem 0 0}
+    .compare{display:grid;gap:12px}
+    @media(min-width:560px){.compare{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .card{border:2px solid var(--line);border-radius:var(--r);padding:12px}
+    .card h3{margin:0 0 .5rem;font-size:1.05rem}
+    .card.roth{border-top:8px solid var(--ok)}
+    .card.trad{border-top:8px solid var(--warn)}
+    .card dl{margin:0;display:grid;gap:6px}
+    .card dl>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px}
+    .card dt{color:var(--muted);font-size:.92rem}
+    .card dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+    .card .total{border-top:2px solid var(--line);padding-top:6px}
+    .card-note{margin:.6rem 0 0;font-size:.85rem;color:var(--muted)}
+    .crossover{margin-top:16px;border:2px solid var(--line);border-radius:var(--r);padding:12px}
+    .crossover-main{margin:0;font-weight:800}
+    .crossover-note{margin:.35rem 0 0;font-size:.92rem}
+    .chart-card{margin-top:16px;border:2px solid var(--line);border-radius:var(--r);padding:12px}
+    .chart-head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between}
+    .chart-head h3{margin:0;font-size:1rem}
+    .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.85rem}
+    .legend-item{display:inline-flex;align-items:center;gap:6px}
+    .swatch{display:inline-block;width:14px;height:14px;border-radius:3px}
+    .swatch.roth{background:var(--ok)}
+    .swatch.trad{background:var(--warn)}
+    .chart-wrap{margin-top:8px}
+    .chart-wrap svg{display:block;width:100%;height:auto}
+    .chart-grid{stroke:var(--muted);stroke-width:1;opacity:.45}
+    .chart-axis{stroke:var(--muted);stroke-width:1}
+    .chart-tick{fill:var(--muted);font-size:10px}
+    .chart-line-roth{fill:none;stroke:var(--ok);stroke-width:2.5;stroke-linecap:round}
+    .chart-line-trad{fill:none;stroke:var(--warn);stroke-width:2.5;stroke-dasharray:6 4;stroke-linecap:round}
+    .chart-cross{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+    .chart-dot-roth{fill:var(--ok);stroke:var(--bg);stroke-width:1.5}
+    .chart-dot-trad{fill:var(--warn);stroke:var(--bg);stroke-width:1.5}
+    .chart-cross-dot{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+    .chart-label{fill:var(--ink);font-size:10px;font-weight:700}
+    .copy-fallback{margin-top:14px;border:2px dashed var(--line);border-radius:var(--r);padding:12px}
+    .copy-fallback p{margin:0 0 .5rem}
+    .copy-fallback textarea{min-height:120px;font-family:inherit}
+    .disclaimer{margin:16px 0 0;font-size:.85rem;color:var(--muted)}
+    .rules-note{margin:.4rem 0 0;font-size:.85rem;color:var(--muted)}
+    .formula{font-family:ui-monospace,Consolas,monospace;font-size:.95em}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-money">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#money" data-category>Money</a></p>
+      <h1>Roth vs. Traditional IRA Calculator</h1>
+      <p>Compare after-tax retirement value under your current and retirement tax rates, and see the exact rate where the two accounts tie.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage two" aria-label="Tool workspace">
+        <div class="controls">
+          <form id="calcForm" novalidate autocomplete="off">
+            <div class="fields">
+              <div class="field full">
+                <label for="contribution">Annual contribution ($)</label>
+                <input id="contribution" name="contribution" type="text" inputmode="decimal" value="7000" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="contributionError">
+                <p class="error" id="contributionError" hidden></p>
+              </div>
+              <div class="field">
+                <label for="years">Years to withdrawal</label>
+                <input id="years" name="years" type="text" inputmode="numeric" value="30" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="yearsError">
+                <p class="error" id="yearsError" hidden></p>
+              </div>
+              <div class="field">
+                <label for="rate">Expected return (%)</label>
+                <input id="rate" name="rate" type="text" inputmode="decimal" value="7" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="rateError">
+                <p class="error" id="rateError" hidden></p>
+              </div>
+              <div class="field">
+                <label for="taxNow">Current tax rate (%)</label>
+                <input id="taxNow" name="taxNow" type="text" inputmode="decimal" value="24" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="taxNowError">
+                <p class="error" id="taxNowError" hidden></p>
+              </div>
+              <div class="field full">
+                <label for="taxRet">Retirement tax rate (%)</label>
+                <input id="taxRet" name="taxRet" type="text" inputmode="decimal" value="22" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="taxRetError">
+                <p class="error" id="taxRetError" hidden></p>
+              </div>
+            </div>
+
+            <div class="toggle-row">
+              <label class="toggle" for="equalCost">
+                <input type="checkbox" id="equalCost" name="equalCost" checked>
+                <span>
+                  <strong>Equal out-of-pocket cost</strong>
+                  <span class="toggle-note">Adds the upfront tax savings to the Traditional side so both options cost you the same today.</span>
+                </span>
+              </label>
+            </div>
+          </form>
+
+          <div class="actions">
+            <button type="button" class="btn-main" id="copyBtn">Copy summary</button>
+            <button type="button" id="downloadBtn">Download .txt</button>
+            <button type="button" id="resetBtn">Reset</button>
+          </div>
+          <p class="note" id="actionStatus" role="status" aria-live="polite"></p>
+
+          <div class="error-summary" id="errorSummary" role="alert" hidden>
+            <p id="errorTitle">Check these fields to see your comparison:</p>
+            <ul id="errorList"></ul>
+          </div>
+
+          <div class="copy-fallback" id="copyFallback" hidden>
+            <p id="copyFallbackNote">Clipboard access is blocked in this browser. Select the text below and copy it manually (Ctrl+C on Windows or Cmd+C on Mac).</p>
+            <label for="copyFallbackText">Calculator summary text</label>
+            <textarea id="copyFallbackText" readonly rows="6"></textarea>
+          </div>
+          <span class="sr" id="copyAnnounce" role="status" aria-live="polite"></span>
+          <span class="sr" id="resultAnnounce" role="status" aria-live="polite"></span>
+        </div>
+
+        <div class="res" id="resultPanel" aria-label="Results">
+          <div class="verdict win-trad" id="verdictBox">
+            <p class="eyebrow">After-tax result at retirement</p>
+            <p class="verdict-title" id="verdictTitle">Traditional IRA wins</p>
+            <p class="verdict-line" id="verdictLine"></p>
+          </div>
+
+          <div class="compare" id="compareGrid">
+            <article class="card roth">
+              <h3>Roth IRA</h3>
+              <dl>
+                <div>
+                  <dt>Annual contribution (after tax)</dt>
+                  <dd id="rothAnnual">$7,000.00</dd>
+                </div>
+                <div class="total">
+                  <dt>After-tax value at retirement</dt>
+                  <dd id="rothValue">$0.00</dd>
+                </div>
+              </dl>
+              <p class="card-note">Qualified withdrawals are assumed tax-free.</p>
+            </article>
+            <article class="card trad">
+              <h3>Traditional IRA</h3>
+              <dl>
+                <div>
+                  <dt>Annual contribution <span id="tradBasisTag">(pre-tax equivalent)</span></dt>
+                  <dd id="tradAnnual">$9,210.53</dd>
+                </div>
+                <div>
+                  <dt>Value before tax</dt>
+                  <dd id="tradGross">$0.00</dd>
+                </div>
+                <div>
+                  <dt>Tax at withdrawal (<span id="tradTaxRate">22%</span>)</dt>
+                  <dd id="tradTax">-$0.00</dd>
+                </div>
+                <div class="total">
+                  <dt>After-tax value at retirement</dt>
+                  <dd id="tradAfterTax">$0.00</dd>
+                </div>
+              </dl>
+            </article>
+          </div>
+
+          <div class="crossover">
+            <p class="eyebrow">Tax-rate crossover</p>
+            <p class="crossover-main" id="crossoverMain">Tie at a 24% retirement tax rate</p>
+            <p class="crossover-note" id="crossoverNote"></p>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-head">
+              <h3>After-tax value by retirement tax rate</h3>
+              <div class="legend" aria-hidden="true">
+                <span class="legend-item"><span class="swatch roth"></span>Roth IRA</span>
+                <span class="legend-item"><span class="swatch trad"></span>Traditional IRA</span>
+              </div>
+            </div>
+            <div class="chart-wrap" id="chartWrap" role="img" aria-label="Chart of after-tax value by retirement tax rate"></div>
+          </div>
+
+          <p class="disclaimer">Educational estimate only - not tax, legal, or investment advice. Tax laws and contribution limits vary by year and by personal situation. Confirm current IRS rules or consult a qualified tax or investment professional.</p>
+          <p class="rules-note" id="rulesNote"></p>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 - check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="roth-ira-calculator.html" download="helpercove-roth-ira-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/roth-ira-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+
+      <section class="prose" aria-label="How this calculator works">
+        <h2>How this Roth vs. Traditional IRA calculator works</h2>
+        <p>A Roth IRA and a Traditional IRA can hold the same investments, but they tax your money at different times. A Roth IRA takes after-tax dollars now, and qualified withdrawals at retirement are tax-free. A Traditional IRA takes pre-tax dollars now, and withdrawals are taxed at your retirement rate. This calculator puts both accounts side by side and shows the after-tax spending power each one gives you.</p>
+        <p>For every input, the tool compounds your annual contribution at your expected annual return. It uses an ordinary annuity formula with end-of-year contributions and annual compounding: <span class="formula">FV = C x ((1 + g)^N - 1) / g</span>, where C is the annual contribution, g is the annual return, and N is the number of years. When the return is 0%, the balance is simply the annual contribution times the number of years.</p>
+
+        <h2>Equal out-of-pocket cost vs. same nominal contribution</h2>
+        <p>Comparing pre-tax and after-tax accounts is only fair when both options cost you the same amount today. With <strong>Equal out-of-pocket cost</strong> turned on, the calculator grosses up the Traditional contribution by 1 / (1 - current tax rate). For example, at a 24% current tax rate, a $7,000 Roth contribution costs the same after tax as a $9,210.53 Traditional contribution. The Traditional side then pays its tax at withdrawal, and the two after-tax values are directly comparable.</p>
+        <p>Turn the toggle off to compare the same nominal annual contribution in each account. That mode adds no tax savings to the Traditional side, so the Roth account wins at any retirement tax rate above 0%. It is useful for seeing why the like-for-like comparison matters.</p>
+
+        <h2>What the crossover tax rate tells you</h2>
+        <p>Under equal out-of-pocket cost, the two accounts tie when your retirement tax rate equals your current marginal tax rate. If you expect a higher rate later, the Roth side wins because you paid tax at today's lower rate. If you expect a lower rate later, the Traditional side wins because you deferred tax to a cheaper period. The chart above plots this tradeoff with your retirement tax rate on the horizontal axis and after-tax value on the vertical axis.</p>
+        <p>Real life adds details that a calculator cannot see: changing tax brackets, required minimum distributions, state income tax, early-withdrawal penalties, and contribution or income limits. Use the result as a starting point and ask a tax professional about your own situation.</p>
+
+        <h2>Assumptions and limits</h2>
+        <ul>
+          <li>Contributions are made at the end of each year and grow at the same annual return with annual compounding.</li>
+          <li>The Roth account is assumed to qualify for tax-free withdrawals. Non-qualified withdrawals can be taxed and may face a penalty.</li>
+          <li>The Traditional account pays tax on the full balance at your retirement tax rate when withdrawn.</li>
+          <li>State taxes, fees, investment taxes, and required minimum distributions are not modeled.</li>
+          <li>IRA contribution limits, catch-up amounts, and Roth income limits are not enforced. Enter the amount you want to model.</li>
+        </ul>
+
+        <h2>Frequently asked questions</h2>
+        <details>
+          <summary>Does a Roth or Traditional IRA give more money at retirement?</summary>
+          <p>It depends on your tax rates. Under equal out-of-pocket cost, a Roth IRA gives more after-tax value when your retirement tax rate is higher than your current marginal rate. A Traditional IRA gives more when your retirement tax rate is lower.</p>
+        </details>
+        <details>
+          <summary>What is the crossover tax rate?</summary>
+          <p>The crossing point is the retirement tax rate where both accounts give the same after-tax value. With equal out-of-pocket cost, it equals your current marginal tax rate. For example, if your current rate is 24%, the two accounts tie at a 24% retirement rate.</p>
+        </details>
+        <details>
+          <summary>What does equal out-of-pocket cost mean?</summary>
+          <p>It means both options cost you the same amount today. The calculator grosses up the Traditional contribution by 1 divided by (1 minus your current tax rate), so its after-tax cost matches the Roth contribution. This is the fair way to compare pre-tax and after-tax accounts.</p>
+        </details>
+        <details>
+          <summary>Does the calculator apply IRA contribution limits or income limits?</summary>
+          <p>No. It models any annual amount you enter. Contribution limits, catch-up amounts, Roth income limits, and required minimum distributions can change your real result. Check current IRS rules or ask a tax professional.</p>
+        </details>
+        <details>
+          <summary>What if I enter 0 years, a 0% return, or a 0% tax rate?</summary>
+          <p>The calculator handles each case without errors. With 0 years, both balances are $0.00. With a 0% return, the balance is the annual contribution times the years. With a 0% current tax rate, the Traditional gross-up matches the Roth contribution.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/roth-ira-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:config]
+    /**
+     * Stored limits and known field names for one plan.
+     * @typedef {Object} Plan
+     * @property {number} contribution - after-tax annual contribution in dollars (0..1,000,000).
+     * @property {number} years - whole years until withdrawal (0..80).
+     * @property {number} rate - expected annual return in percent (0..50).
+     * @property {number} taxNow - current marginal tax rate in percent (0..<100).
+     * @property {number} taxRet - retirement tax rate in percent (0..100).
+     * @property {boolean} equalCost - true = gross up the Traditional side for equal out-of-pocket cost.
+     */
+
+    /* [LIMIT] Hard caps: raw input length, dollar and percent ranges, whole years. */
+    const CONFIG = {
+      updated: "2026-12-16",
+      defaults: { contribution: 7000, years: 30, rate: 7, taxNow: 24, taxRet: 22, equalCost: true },
+      limits: {
+        contributionMin: 0, contributionMax: 1000000,
+        yearsMin: 0, yearsMax: 80,
+        rateMin: 0, rateMax: 50,
+        taxNowMin: 0, taxNowMaxExclusive: 100,
+        taxRetMin: 0, taxRetMax: 100
+      }
+    };
+    /* [LIMIT] Raw text longer than this is rejected before any regex runs (matches input maxlength). */
+    const MAX_INPUT_CHARS = 32;
+    /* [ASSUME] A difference under half a cent counts as a tie between the two accounts. */
+    const TIE_FLOOR = 0.005;
+    /* [DECISION] Chart x-axis spans at least 0..40% retirement tax rate; it grows to show the user's rates. */
+    const CHART_MIN_RATE = 40;
+    const CHART_MAX_RATE = 100;
+    const CHART_W = 340;
+    const CHART_H = 214;
+    const CHART_PAD = { left: 52, right: 12, top: 14, bottom: 34 };
+    const FIELD_NAMES = ["contribution", "years", "rate", "taxNow", "taxRet"];
+
+    // [SEC:messages]
+    /* [DECISION] Every user-facing message and label lives in this one object so reviewers read all text together. */
+    const MSG = {
+      tooLong: "Use 32 characters or fewer.",
+      cEmpty: "Enter an annual contribution.", cNaN: "Enter a number, like 7000.",
+      cNeg: "Contribution cannot be negative.", cMax: "Contribution must be $1,000,000 or less.",
+      yEmpty: "Enter years until withdrawal.", yNaN: "Enter a whole number of years, like 30.",
+      yWhole: "Enter whole years, like 30.", yNeg: "Years cannot be negative.", yMax: "Enter 80 years or less.",
+      rEmpty: "Enter an expected annual return.", rNaN: "Enter a number, like 7.",
+      rNeg: "Return cannot be negative.", rMax: "Return must be 50% or less.",
+      nEmpty: "Enter your current tax rate.", nNaN: "Enter a number, like 24.",
+      nNeg: "Tax rate cannot be negative.", nMax: "Current tax rate must be less than 100%.",
+      tEmpty: "Enter a retirement tax rate.", tNaN: "Enter a number, like 22.",
+      tNeg: "Tax rate cannot be negative.", tMax: "Retirement tax rate must be 100% or less.",
+      titleRoth: "Roth IRA wins", titleTrad: "Traditional IRA wins", titleTie: "It is a tie",
+      nameRoth: "Roth IRA", nameTrad: "Traditional IRA",
+      zeroYears: "With 0 years until withdrawal, both accounts end at $0.00.",
+      zeroContrib: "With a $0.00 annual contribution, both accounts end at $0.00.",
+      tieAt: "Both accounts give the same after-tax value at a {rate} retirement tax rate.",
+      wins: "{name} gives {amount} more after-tax value at a {rate} retirement tax rate.",
+      crossTie: "Tie at a {rate} retirement tax rate",
+      crossZero: "Tie only at a 0% retirement tax rate",
+      crossZeroYears: "With 0 years until withdrawal, both accounts end at $0.00 at any tax rate.",
+      crossZeroContrib: "With a $0.00 annual contribution, both accounts end at $0.00 at any tax rate.",
+      crossEqualZero: "Roth wins at any retirement tax rate above 0%. With a 0% current rate, the Traditional account never gets ahead under equal out-of-pocket cost.",
+      crossEqual: "Roth wins if your retirement tax rate is above {rate}. Traditional wins if it is below {rate}. The crossover equals your current marginal tax rate.",
+      crossNominal: "Both accounts receive the same nominal contribution without adding the Traditional tax savings, so Roth wins at any retirement tax rate above 0%. Turn on equal out-of-pocket cost for a like-for-like comparison.",
+      tagEquivalent: "(pre-tax equivalent)", tagNominal: "(same nominal amount)",
+      chartDesc: "Line chart of after-tax value by retirement tax rate. The Roth IRA value stays at {roth} at every retirement tax rate. The Traditional IRA after-tax value falls from {tradStart} at 0% tax to {tradEnd} at {maxRate} tax. The lines cross at {cross} retirement tax rate. At your {taxRet} retirement tax rate, Roth is {roth} and Traditional is {tradAfter}.",
+      chartLabel: "Retirement tax rate", chartCrossLabel: "Tie {rate}",
+      dash: "-", zeroMoney: "$0",
+      rulesNote: "Defaults and limits last reviewed {updated}. This tool uses your own tax rates and does not hardcode federal tax brackets or contribution limits.",
+      copied: "Summary copied to the clipboard.", copiedBtn: "Copied!",
+      copyBlocked: "Clipboard access is blocked. A text box with the summary is shown so you can copy it manually.",
+      downloaded: "Summary saved as a text file.",
+      resetDone: "Reset to the example values.",
+      copyBtn: "Copy summary",
+      sum: {
+        title: "Roth vs. Traditional IRA", inputs: "Inputs",
+        contribution: "Annual contribution: ", years: "Years until withdrawal: ",
+        rate: "Expected annual return: ", taxNow: "Current marginal tax rate: ",
+        taxRet: "Retirement tax rate: ", basis: "Comparison basis: ",
+        basisEqual: "Equal out-of-pocket cost", basisNominal: "Same nominal contribution",
+        results: "Results", rothAnnual: "Roth IRA annual contribution: ",
+        rothAfter: "Roth IRA after-tax value: ", tradAnnual: "Traditional IRA annual contribution: ",
+        tradGross: "Traditional IRA value before tax: ",
+        tradTax: "Tax at withdrawal ({rate}): ", tradAfter: "Traditional IRA after-tax value: ",
+        result: "Result: ", crossover: "Crossover: ",
+        assumptions: "Assumptions: end-of-year contributions, annual compounding, qualified Roth withdrawals tax-free, no penalties or state taxes, contribution and income limits not applied.",
+        disclaimer: "Educational estimate only - not tax, legal, or investment advice."
+      }
+    };
+
+    // [SEC:parse-number]
+    /**
+     * Parse one user number: optional $ prefix, % suffix, thousands commas, plain decimals.
+     * @param {string|number} raw - text from an input box (or a number).
+     * @returns {number} finite number, or NaN when the text is not a number. Never throws.
+     * EDGE: empty, padded spaces, '$7,000', '7%', '1e3' (rejected), 'Infinity', text over 32 chars (rejected).
+     * WHY: one parser for every field keeps rounding and -0 handling identical to the live tool.
+     */
+    // [SECURITY] Raw text is length-capped before any regex; only plain decimal shapes pass.
+    function parseNumeric(raw) {
+      if (typeof raw === "number") {
+        if (!Number.isFinite(raw)) return NaN;
+        return raw === 0 ? 0 : raw;
+      }
+      if (typeof raw !== "string") return NaN;
+      if (raw.length > MAX_INPUT_CHARS) return NaN;
+      let s = raw.trim();
+      if (!s) return NaN;
+      s = s.replace(/^\$\s*/, "");
+      s = s.replace(/\s*%$/, "");
+      s = s.trim();
+      if (!s) return NaN;
+      const grouped = /^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/;
+      const plain = /^[+-]?(\d+(\.\d*)?|\.\d+)$/;
+      if (grouped.test(s)) s = s.replace(/,/g, "");
+      else if (!plain.test(s)) return NaN;
+      const n = Number(s);
+      if (!Number.isFinite(n)) return NaN;
+      return n === 0 ? 0 : n;
+    }
+
+    // [SEC:validate-inputs]
+    /**
+     * Check the five raw field strings and the toggle; one error message per bad field.
+     * @param {Object} raw - raw text values plus equalCost boolean.
+     * @returns {{ok:boolean, errors:Object, values:Plan}} ok=false with field errors, or parsed values.
+     * EDGE: empty, non-number, negative, over cap, fraction of a year, 100% current rate, text over 32 chars.
+     * WHY: ranges come from the live tool limits (CONFIG.limits); every message lives in MSG.
+     */
+    function validateInputs(raw) {
+      const input = raw || {};
+      const L = CONFIG.limits;
+      const errors = {};
+      const values = { contribution: NaN, years: NaN, rate: NaN, taxNow: NaN, taxRet: NaN, equalCost: !!input.equalCost };
+      /**
+       * Turn one raw field value into text for length and empty checks.
+       * @param {*} v - raw value.
+       * @returns {string} '' for null/undefined, else the text form.
+       * EDGE: numbers and booleans become their text form.
+       * WHY: field checks work on text so pasted values get the same rules.
+       */
+      const text = (v) => (v === undefined || v === null ? "" : String(v));
+
+      const cStr = text(input.contribution);
+      if (cStr.length > MAX_INPUT_CHARS) errors.contribution = MSG.tooLong;
+      else if (cStr.trim() === "") errors.contribution = MSG.cEmpty;
+      else {
+        const c = parseNumeric(cStr);
+        if (Number.isNaN(c)) errors.contribution = MSG.cNaN;
+        else if (c < L.contributionMin) errors.contribution = MSG.cNeg;
+        else if (c > L.contributionMax) errors.contribution = MSG.cMax;
+        else values.contribution = c;
+      }
+
+      const yStr = text(input.years);
+      if (yStr.length > MAX_INPUT_CHARS) errors.years = MSG.tooLong;
+      else if (yStr.trim() === "") errors.years = MSG.yEmpty;
+      else {
+        const y = parseNumeric(yStr);
+        if (Number.isNaN(y)) errors.years = MSG.yNaN;
+        else if (Math.floor(y) !== y) errors.years = MSG.yWhole;
+        else if (y < L.yearsMin) errors.years = MSG.yNeg;
+        else if (y > L.yearsMax) errors.years = MSG.yMax;
+        else values.years = y;
+      }
+
+      const gStr = text(input.rate);
+      if (gStr.length > MAX_INPUT_CHARS) errors.rate = MSG.tooLong;
+      else if (gStr.trim() === "") errors.rate = MSG.rEmpty;
+      else {
+        const g = parseNumeric(gStr);
+        if (Number.isNaN(g)) errors.rate = MSG.rNaN;
+        else if (g < L.rateMin) errors.rate = MSG.rNeg;
+        else if (g > L.rateMax) errors.rate = MSG.rMax;
+        else values.rate = g;
+      }
+
+      const nStr = text(input.taxNow);
+      if (nStr.length > MAX_INPUT_CHARS) errors.taxNow = MSG.tooLong;
+      else if (nStr.trim() === "") errors.taxNow = MSG.nEmpty;
+      else {
+        const n = parseNumeric(nStr);
+        if (Number.isNaN(n)) errors.taxNow = MSG.nNaN;
+        else if (n < L.taxNowMin) errors.taxNow = MSG.nNeg;
+        else if (n >= L.taxNowMaxExclusive) errors.taxNow = MSG.nMax;
+        else values.taxNow = n;
+      }
+
+      const rStr = text(input.taxRet);
+      if (rStr.length > MAX_INPUT_CHARS) errors.taxRet = MSG.tooLong;
+      else if (rStr.trim() === "") errors.taxRet = MSG.tEmpty;
+      else {
+        const r = parseNumeric(rStr);
+        if (Number.isNaN(r)) errors.taxRet = MSG.tNaN;
+        else if (r < L.taxRetMin) errors.taxRet = MSG.tNeg;
+        else if (r > L.taxRetMax) errors.taxRet = MSG.tMax;
+        else values.taxRet = r;
+      }
+
+      return { ok: Object.keys(errors).length === 0, errors: errors, values: values };
+    }
+
+    // [SEC:compute]
+    /**
+     * Future value of an ordinary annuity with end-of-year contributions and annual compounding.
+     * @param {number} annual - yearly contribution in dollars (0 or more).
+     * @param {number} ratePct - annual return in percent (0..50).
+     * @param {number} years - whole years (0..80).
+     * @returns {number} balance at the end of the last year.
+     * EDGE: 0 contribution or 0 years gives 0; a return under 1e-12 is treated as 0% and uses annual * years.
+     * WHY: standard ordinary annuity formula FV = C * ((1 + g)^N - 1) / g, g = ratePct / 100 (live tool source);
+     * written with expm1/log1p so tiny rates do not lose precision to cancellation.
+     */
+    function futureValue(annual, ratePct, years) {
+      if (!(annual > 0) || !(years > 0)) return 0;
+      const g = ratePct / 100;
+      if (Math.abs(g) < 1e-12) return annual * years;
+      return annual * Math.expm1(years * Math.log1p(g)) / g;
+    }
+
+    /**
+     * Compare the after-tax retirement value of both accounts under one plan.
+     * @param {Plan} values - validated input plan.
+     * @returns {Object} contributions, balances, tax, difference, winner, crossover rate.
+     * EDGE: 0 years, $0 contribution and 0% rates are handled without NaN; tiny differences under half a cent are a tie.
+     * WHY: equal out-of-pocket cost grosses the Traditional side up by 1 / (1 - taxNow) so both cost the same today.
+     */
+    function compute(values) {
+      const tNow = values.taxNow / 100;
+      const tRet = values.taxRet / 100;
+      const rothAnnual = values.contribution;
+      const tradAnnual = values.equalCost ? values.contribution / (1 - tNow) : values.contribution;
+      const rothFV = futureValue(rothAnnual, values.rate, values.years);
+      const tradGrossFV = futureValue(tradAnnual, values.rate, values.years);
+      const tradTax = tradGrossFV * tRet;
+      const tradAfterTax = tradGrossFV - tradTax;
+      const rothAfterTax = rothFV;
+      const diff = tradAfterTax - rothAfterTax;
+      const tolerance = Math.max(TIE_FLOOR, Math.abs(rothAfterTax) * 1e-9);
+      let winner = "tie";
+      if (diff > tolerance) winner = "traditional";
+      else if (diff < -tolerance) winner = "roth";
+      /* [ASSUME] With equal out-of-pocket cost the accounts tie when the retirement rate equals the current rate;
+         without it they tie only at 0%. */
+      const crossover = values.equalCost ? values.taxNow : 0;
+      return {
+        contribution: values.contribution, years: values.years, rate: values.rate,
+        taxNow: values.taxNow, taxRet: values.taxRet, equalCost: values.equalCost,
+        rothAnnual: rothAnnual, tradAnnual: tradAnnual,
+        rothFV: rothFV, rothAfterTax: rothAfterTax,
+        tradGrossFV: tradGrossFV, tradTax: tradTax, tradAfterTax: tradAfterTax,
+        diff: diff, winner: winner, crossover: crossover
+      };
+    }
+
+    // [SEC:format]
+    /**
+     * Round a number to two decimal places (half up for positive values).
+     * @param {number} v - value to round.
+     * @returns {number} value rounded to cents.
+     * EDGE: -0 becomes 0.
+     * WHY: shared by the percentage label so 7.125 and 24.005 show the same as the live tool.
+     */
+    function round2(v) {
+      const r = Math.round((v + Number.EPSILON) * 100) / 100;
+      return r === 0 ? 0 : r;
+    }
+
+    /**
+     * Format a dollar amount for people (US dollars, two decimals).
+     * @param {number} v - dollar amount.
+     * @returns {string} like '$7,000.00' or '-' for a non-finite value.
+     * EDGE: NaN or Infinity gives '-'; -0 and tiny values show as $0.00.
+     * WHY: Intl.NumberFormat with en-US keeps group separators and cents stable.
+     */
+    function formatMoney(v) {
+      if (typeof v !== "number" || !Number.isFinite(v)) return MSG.dash;
+      const n = Math.abs(v) < 0.005 ? 0 : v;
+      const out = n.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return out === "-$0.00" ? "$0.00" : out;
+    }
+
+    /**
+     * Remove trailing zeros from a decimal string.
+     * @param {string} s - decimal text.
+     * @returns {string} text without a trailing '.0' or extra zeros.
+     * EDGE: text with no dot is returned unchanged.
+     * WHY: percentages read '24%' not '24.00%' (live tool display rule).
+     */
+    function trimZeros(s) {
+      if (s.indexOf(".") === -1) return s;
+      return s.replace(/\.?0+$/, "");
+    }
+
+    /**
+     * Format a percentage for people.
+     * @param {number} v - percent value (24 means 24%).
+     * @returns {string} like '24%' or '-' for a non-finite value.
+     * EDGE: NaN or Infinity gives '-'; -0 shows 0%.
+     * WHY: trimZeros keeps whole rates clean while small rates keep up to two decimals.
+     */
+    function formatPercent(v) {
+      if (typeof v !== "number" || !Number.isFinite(v)) return MSG.dash;
+      const n = Math.abs(v) < 0.005 ? 0 : round2(v);
+      return trimZeros(n.toFixed(2)) + "%";
+    }
+
+    /**
+     * Compact dollar label for the chart axis.
+     * @param {number} v - dollar amount.
+     * @returns {string} like '$1.2M', '$950K' or '$0'.
+     * EDGE: non-finite gives '$0'; values 999.5 units and up roll to the next unit; huge values use Sp/Sx/Qi/Q/T/B/M/K.
+     * WHY: long axis labels would overflow the SVG, so large amounts are shortened.
+     */
+    function formatCompactMoney(v) {
+      if (typeof v !== "number" || !Number.isFinite(v)) return MSG.zeroMoney;
+      const sign = v < 0 ? "-" : "";
+      const abs = Math.abs(v);
+      if (abs < 1) return MSG.zeroMoney;
+      if (abs < 1000) return sign + "$" + Math.round(abs);
+      const units = [[1e24, "Sp"], [1e21, "Sx"], [1e18, "Qi"], [1e15, "Q"], [1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]];
+      for (let i = 0; i < units.length; i += 1) {
+        if (abs >= units[i][0]) {
+          let n = abs / units[i][0];
+          let suffix = units[i][1];
+          if (n >= 999.5 && i > 0) {
+            n = abs / units[i - 1][0];
+            suffix = units[i - 1][1];
+          }
+          const shown = n >= 100 ? String(Math.round(n)) : trimZeros(n.toFixed(1));
+          return sign + "$" + shown + suffix;
+        }
+      }
+      return sign + "$" + Math.round(abs);
+    }
+
+    // [SEC:verdict-text]
+    /**
+     * Replace {name} placeholders in a message template.
+     * @param {string} tpl - template text with {key} placeholders.
+     * @param {Object} kv - key/value pairs to insert.
+     * @returns {string} filled text; unknown keys stay as written.
+     * EDGE: a value containing '$' is inserted as plain text (no regex replacement patterns).
+     * WHY: keeps all wording in MSG while still filling numbers.
+     */
+    function fill(tpl, kv) {
+      return tpl.replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(kv, k) ? String(kv[k]) : m));
+    }
+
+    /**
+     * Short verdict for the result panel.
+     * @param {Object} result - output of compute().
+     * @returns {string} 'Roth IRA wins', 'Traditional IRA wins' or 'It is a tie'.
+     * EDGE: any unknown winner value is treated as a tie.
+     * WHY: the title and the summary use the same words.
+     */
+    function verdictTitle(result) {
+      if (result.winner === "roth") return MSG.titleRoth;
+      if (result.winner === "traditional") return MSG.titleTrad;
+      return MSG.titleTie;
+    }
+
+    /**
+     * One sentence that says who wins and by how much.
+     * @param {Object} result - output of compute().
+     * @returns {string} the verdict sentence.
+     * EDGE: 0 years or $0 contribution gets its own sentence instead of a $0.00 win.
+     * WHY: gives the dollar difference and the retirement rate that produced it.
+     */
+    function verdictLine(result) {
+      if (result.years === 0) return MSG.zeroYears;
+      if (result.contribution === 0) return MSG.zeroContrib;
+      const rate = formatPercent(result.taxRet);
+      if (result.winner === "tie") return fill(MSG.tieAt, { rate: rate });
+      const name = result.winner === "roth" ? MSG.nameRoth : MSG.nameTrad;
+      return fill(MSG.wins, { name: name, amount: formatMoney(Math.abs(result.diff)), rate: rate });
+    }
+
+    /**
+     * Headline of the crossover box.
+     * @param {Object} result - output of compute().
+     * @returns {string} the crossover headline.
+     * EDGE: without equal out-of-pocket cost the tie is always at 0%.
+     * WHY: states the retirement tax rate where both accounts give the same value.
+     */
+    function crossoverHeadline(result) {
+      if (result.equalCost) return fill(MSG.crossTie, { rate: formatPercent(result.crossover) });
+      return MSG.crossZero;
+    }
+
+    /**
+     * Explanation of the crossover and which rate favors which account.
+     * @param {Object} result - output of compute().
+     * @returns {string} the crossover note.
+     * EDGE: 0 years or $0 contribution, a 0% current rate, and the nominal mode each get their own text.
+     * WHY: tells the user which side wins above and below the crossover rate.
+     */
+    function crossoverNote(result) {
+      if (result.years === 0) return MSG.crossZeroYears;
+      if (result.contribution === 0) return MSG.crossZeroContrib;
+      if (result.equalCost) {
+        if (result.crossover === 0) return MSG.crossEqualZero;
+        return fill(MSG.crossEqual, { rate: formatPercent(result.crossover) });
+      }
+      return MSG.crossNominal;
+    }
+
+    /**
+     * Plain-text summary for Copy summary and Download .txt.
+     * @param {Plan} values - validated input plan.
+     * @param {Object} result - output of compute().
+     * @returns {string} multi-line text with inputs, results and assumptions.
+     * EDGE: works for ties, 0 years and $0 contributions (the verdict sentences handle those).
+     * WHY: one summary function feeds both copy and file output so they never differ.
+     */
+    function buildSummary(values, result) {
+      const S = MSG.sum;
+      const lines = [];
+      lines.push(S.title, "");
+      lines.push(S.inputs);
+      lines.push(S.contribution + formatMoney(values.contribution));
+      lines.push(S.years + values.years);
+      lines.push(S.rate + formatPercent(values.rate));
+      lines.push(S.taxNow + formatPercent(values.taxNow));
+      lines.push(S.taxRet + formatPercent(values.taxRet));
+      lines.push(S.basis + (result.equalCost ? S.basisEqual : S.basisNominal), "");
+      lines.push(S.results);
+      lines.push(S.rothAnnual + formatMoney(result.rothAnnual));
+      lines.push(S.rothAfter + formatMoney(result.rothAfterTax));
+      lines.push(S.tradAnnual + formatMoney(result.tradAnnual) + (result.equalCost ? " " + MSG.tagEquivalent : ""));
+      lines.push(S.tradGross + formatMoney(result.tradGrossFV));
+      lines.push(fill(S.tradTax, { rate: formatPercent(values.taxRet) }) + formatMoney(-result.tradTax));
+      lines.push(S.tradAfter + formatMoney(result.tradAfterTax), "");
+      lines.push(S.result + verdictTitle(result));
+      lines.push(verdictLine(result));
+      lines.push(S.crossover + crossoverHeadline(result) + ". " + crossoverNote(result), "");
+      lines.push(S.assumptions, S.disclaimer);
+      return lines.join("\n");
+    }
+
+    // [SEC:chart-data]
+    /**
+     * Numbers the chart draws: axis maximum, line end values and a text description.
+     * @param {Object} result - output of compute().
+     * @returns {Object} maxRate, yMax, tradEnd, crossRate, crossValue, description.
+     * EDGE: very small or tie-only plans keep a positive yMax so lines stay inside the plot.
+     * WHY: keeps chart math testable without the DOM; the DOM controller only positions the shapes.
+     */
+    function buildChartModel(result) {
+      const top = Math.max(result.taxRet, result.taxNow, result.crossover) + 5;
+      const maxRate = Math.max(CHART_MIN_RATE, Math.min(CHART_MAX_RATE, Math.ceil(top / 10) * 10));
+      const yMax = Math.max(result.tradGrossFV, result.rothAfterTax, 1);
+      const tradEnd = result.tradGrossFV * (1 - maxRate / 100);
+      const crossRate = Math.max(0, Math.min(maxRate, result.crossover));
+      const crossValue = result.tradGrossFV * (1 - crossRate / 100);
+      const description = fill(MSG.chartDesc, {
+        roth: formatMoney(result.rothAfterTax), tradStart: formatMoney(result.tradGrossFV),
+        tradEnd: formatMoney(tradEnd), maxRate: formatPercent(maxRate), cross: formatPercent(crossRate),
+        taxRet: formatPercent(result.taxRet), tradAfter: formatMoney(result.tradAfterTax)
+      });
+      return { maxRate: maxRate, yMax: yMax, tradEnd: tradEnd, crossRate: crossRate, crossValue: crossValue, description: description };
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    /* [ASSUME] All state lives in memory for this page view: no storage, no URL state (live spec needs none). */
+    const state = { touched: {}, lastValues: null, lastResult: null, lastVerdictAnnounce: "", copySeq: 0, copiedTimer: null, announceTimer: null };
+    const els = {};
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const DOWNLOAD_NAME = "helpercove-roth-ira-calculator.txt";
+
+    /**
+     * Look up one element id once and cache it.
+     * @param {string} id - element id in the page.
+     * @returns {HTMLElement} the element, or null when it is missing.
+     * EDGE: a missing id returns null and later calls fail loudly in the console instead of guessing.
+     * WHY: every controller function reads the cache, so lookups stay cheap and simple.
+     */
+    function byId(id) {
+      return document.getElementById(id);
+    }
+
+    /**
+     * Cache every element the controller reads or writes.
+     * @returns {void}
+     * EDGE: runs once at init, after the DOM is ready.
+     * WHY: one list of ids keeps the controller and the markup in step.
+     */
+    function cacheEls() {
+      FIELD_NAMES.forEach(function (name) {
+        els[name] = byId(name);
+        els[name + "Error"] = byId(name + "Error");
+      });
+      ["equalCost", "calcForm", "resultPanel", "errorSummary", "errorList", "verdictBox", "verdictTitle", "verdictLine",
+        "copyBtn", "downloadBtn", "resetBtn", "actionStatus", "copyFallback", "copyFallbackText", "copyAnnounce",
+        "resultAnnounce", "rothAnnual", "rothValue", "tradAnnual", "tradBasisTag", "tradGross", "tradTaxRate",
+        "tradTax", "tradAfterTax", "crossoverMain", "crossoverNote", "chartWrap", "rulesNote"
+      ].forEach(function (id) { els[id] = byId(id); });
+      els.themeBtn = byId("themeBtn");
+      els.themeLabel = byId("themeLabel");
+    }
+
+    /**
+     * Text shown in a field when the page first loads or resets.
+     * @param {string} name - field name in CONFIG.defaults.
+     * @returns {string} the default value as text.
+     * EDGE: boolean defaults are not used here (only the toggle reads equalCost directly).
+     * WHY: one source of defaults keeps reset and first load identical.
+     */
+    function defaultText(name) {
+      return String(CONFIG.defaults[name]);
+    }
+
+    /**
+     * Read the five field strings and the toggle from the page.
+     * @returns {Object} raw contribution, years, rate, taxNow, taxRet and equalCost.
+     * EDGE: returns whatever the user typed, including spaces and bad text.
+     * WHY: validation works on raw strings so error messages can name the bad field.
+     */
+    function readRaw() {
+      return {
+        contribution: els.contribution.value, years: els.years.value, rate: els.rate.value,
+        taxNow: els.taxNow.value, taxRet: els.taxRet.value, equalCost: els.equalCost.checked
+      };
+    }
+
+    /**
+     * Clear the copy button feedback and hide the manual-copy box.
+     * @returns {void}
+     * EDGE: cancels a running 2-second reset timer; bumps copySeq so an old clipboard promise is ignored.
+     * WHY: editing or copying again must not leave a stale 'Copied!' label.
+     */
+    function clearCopyFeedback() {
+      state.copySeq += 1;
+      if (state.copiedTimer) {
+        clearTimeout(state.copiedTimer);
+        state.copiedTimer = null;
+      }
+      els.copyBtn.textContent = MSG.copyBtn;
+      els.copyFallback.hidden = true;
+      els.copyFallbackText.value = "";
+    }
+
+    /**
+     * Show a short status line under the action buttons.
+     * @param {string} text - message to show (empty clears it).
+     * @returns {void}
+     * EDGE: empty text hides the line.
+     * WHY: the visible confirmation for copy, download and reset lives in one place.
+     */
+    function setActionStatus(text) {
+      els.actionStatus.textContent = text || "";
+    }
+
+    /**
+     * Announce the new verdict to screen readers after a short pause.
+     * @param {string} text - verdict sentence to announce.
+     * @returns {void}
+     * EDGE: a new call replaces a pending announcement so fast typing does not flood the reader.
+     * WHY: users who cannot see the verdict box still hear the latest result.
+     */
+    function scheduleAnnounce(text) {
+      if (state.announceTimer) clearTimeout(state.announceTimer);
+      state.announceTimer = setTimeout(function () {
+        state.announceTimer = null;
+        els.resultAnnounce.textContent = text;
+      }, 350);
+    }
+
+    // [SEC:errors]
+    /**
+     * Show or clear one field error and its invalid styling.
+     * @param {string} name - field name.
+     * @param {string} message - error text, or '' for valid.
+     * @returns {void}
+     * EDGE: an untouched field never shows an error even when it is invalid.
+     * WHY: per-field errors point at the field the user must change.
+     */
+    function showFieldError(name, message) {
+      const errorEl = els[name + "Error"];
+      errorEl.textContent = message;
+      errorEl.hidden = !message;
+      els[name].parentNode.classList.toggle("invalid", !!message);
+      els[name].setAttribute("aria-invalid", message ? "true" : "false");
+    }
+
+    /**
+     * On input or blur: mark the field touched, clear copy feedback and recalculate.
+     * @param {string} name - field name that changed.
+     * @returns {void}
+     * EDGE: shows errors for touched fields only; untouched fields stay quiet.
+     * WHY: live recalculation with errors only on fields the user has edited.
+     */
+    function onEdit(name) {
+      state.touched[name] = true;
+      clearCopyFeedback();
+      setActionStatus("");
+      els.copyAnnounce.textContent = "";
+      render(true);
+    }
+
+    // [SEC:render]
+    /**
+     * Validate the inputs and update the whole result panel.
+     * @param {boolean} announce - true to announce the verdict to screen readers.
+     * @returns {void}
+     * EDGE: invalid input hides the result panel and disables both output buttons.
+     * WHY: one render path for typing, toggling, reset and first load.
+     */
+    function render(announce) {
+      const raw = readRaw();
+      const checked = validateInputs(raw);
+      FIELD_NAMES.forEach(function (name) {
+        showFieldError(name, state.touched[name] && checked.errors[name] ? checked.errors[name] : "");
+      });
+      const visibleErrors = [];
+      FIELD_NAMES.forEach(function (name) {
+        if (state.touched[name] && checked.errors[name]) visibleErrors.push(checked.errors[name]);
+      });
+      if (!checked.ok) {
+        if (state.announceTimer) {
+          clearTimeout(state.announceTimer);
+          state.announceTimer = null;
+        }
+        els.errorList.textContent = "";
+        visibleErrors.forEach(function (msg) {
+          const li = document.createElement("li");
+          li.textContent = msg;
+          els.errorList.appendChild(li);
+        });
+        els.errorSummary.hidden = visibleErrors.length === 0;
+        els.resultPanel.hidden = true;
+        els.copyBtn.disabled = true;
+        els.downloadBtn.disabled = true;
+        state.lastValues = null;
+        state.lastResult = null;
+        state.lastVerdictAnnounce = "";
+        return;
+      }
+      els.errorSummary.hidden = true;
+      const result = compute(checked.values);
+      state.lastValues = checked.values;
+      state.lastResult = result;
+      els.resultPanel.hidden = false;
+      els.copyBtn.disabled = false;
+      els.downloadBtn.disabled = false;
+      renderResult(checked.values, result);
+      if (announce) {
+        const text = verdictTitle(result) + ". " + verdictLine(result);
+        if (text !== state.lastVerdictAnnounce) {
+          state.lastVerdictAnnounce = text;
+          scheduleAnnounce(text);
+        }
+      }
+    }
+
+    /**
+     * Write one computed result into the result panel and redraw the chart.
+     * @param {Plan} values - validated input plan.
+     * @param {Object} result - output of compute().
+     * @returns {void}
+     * EDGE: all text is set with textContent only; no HTML string is parsed.
+     * WHY: one place sets every result field so the cards and summary always match.
+     */
+    function renderResult(values, result) {
+      els.verdictBox.classList.remove("win-roth", "win-trad", "win-tie");
+      els.verdictBox.classList.add(result.winner === "roth" ? "win-roth" : result.winner === "traditional" ? "win-trad" : "win-tie");
+      els.verdictTitle.textContent = verdictTitle(result);
+      els.verdictLine.textContent = verdictLine(result);
+      els.rothAnnual.textContent = formatMoney(result.rothAnnual);
+      els.rothValue.textContent = formatMoney(result.rothAfterTax);
+      els.tradAnnual.textContent = formatMoney(result.tradAnnual);
+      els.tradBasisTag.textContent = result.equalCost ? MSG.tagEquivalent : MSG.tagNominal;
+      els.tradGross.textContent = formatMoney(result.tradGrossFV);
+      els.tradTaxRate.textContent = formatPercent(result.taxRet);
+      els.tradTax.textContent = formatMoney(-result.tradTax);
+      els.tradAfterTax.textContent = formatMoney(result.tradAfterTax);
+      els.crossoverMain.textContent = crossoverHeadline(result);
+      els.crossoverNote.textContent = crossoverNote(result);
+      renderChart(result);
+    }
+
+    // [SEC:chart-render]
+    /**
+     * Create one SVG element with attributes and optional text.
+     * @param {string} tag - SVG tag name.
+     * @param {Object} attrs - attribute name/value pairs.
+     * @param {string} [text] - text content for text nodes.
+     * @returns {SVGElement} the new element.
+     * EDGE: attributes are set with setAttribute and text with textContent only.
+     * WHY: SVG needs createElementNS; no HTML parsing is involved.
+     */
+    function svgEl(tag, attrs, text) {
+      const el = document.createElementNS(SVG_NS, tag);
+      if (attrs) Object.keys(attrs).forEach(function (key) { el.setAttribute(key, attrs[key]); });
+      if (text !== undefined) el.textContent = text;
+      return el;
+    }
+
+    /**
+     * Draw the SVG line chart of after-tax value against retirement tax rate.
+     * @param {Object} result - output of compute().
+     * @returns {void}
+     * EDGE: the plot keeps a positive maximum so 0-value plans still draw; the aria-label describes the chart.
+     * WHY: an inline SVG adds no requests and works offline.
+     */
+    function renderChart(result) {
+      const wrap = els.chartWrap;
+      while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+      const model = buildChartModel(result);
+      const W = CHART_W, H = CHART_H;
+      const padL = CHART_PAD.left, padR = CHART_PAD.right, padT = CHART_PAD.top, padB = CHART_PAD.bottom;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const baseY = padT + plotH;
+      /**
+       * Map a retirement tax rate to an x coordinate inside the chart plot.
+       * @param {number} ratePct - percent from 0 to model.maxRate.
+       * @returns {number} x in viewBox units.
+       * EDGE: values outside the axis are clamped by the caller.
+       * WHY: keeps the line, tick and marker positions on the same scale.
+       */
+      const xPos = function (ratePct) { return padL + (ratePct / model.maxRate) * plotW; };
+      /**
+       * Map a dollar value to a y coordinate inside the chart plot (0 at the bottom).
+       * @param {number} val - dollar amount.
+       * @returns {number} y in viewBox units.
+       * EDGE: negative values sit on the bottom axis.
+       * WHY: keeps the grid, lines and markers on the same vertical scale.
+       */
+      const yPos = function (val) { return padT + plotH - (Math.max(val, 0) / model.yMax) * plotH; };
+      const svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "xMidYMid meet", "aria-hidden": "true", focusable: "false" });
+
+      [0, 0.5, 1].forEach(function (fraction) {
+        const value = model.yMax * fraction;
+        const y = yPos(value);
+        svg.appendChild(svgEl("line", { x1: padL, y1: y, x2: padL + plotW, y2: y, "class": "chart-grid" }));
+        svg.appendChild(svgEl("text", { x: padL - 6, y: y + 3.5, "text-anchor": "end", "class": "chart-tick" }, formatCompactMoney(value)));
+      });
+      svg.appendChild(svgEl("line", { x1: padL, y1: baseY, x2: padL + plotW, y2: baseY, "class": "chart-axis" }));
+      [0, model.maxRate / 2, model.maxRate].forEach(function (rateTick) {
+        const x = xPos(rateTick);
+        svg.appendChild(svgEl("line", { x1: x, y1: baseY, x2: x, y2: baseY + 4, "class": "chart-axis" }));
+        svg.appendChild(svgEl("text", { x: x, y: baseY + 15, "text-anchor": "middle", "class": "chart-tick" }, formatPercent(rateTick)));
+      });
+      svg.appendChild(svgEl("text", { x: padL + plotW / 2, y: H - 3, "text-anchor": "middle", "class": "chart-tick" }, MSG.chartLabel));
+
+      const rothY = yPos(result.rothAfterTax);
+      svg.appendChild(svgEl("polyline", { points: xPos(0) + "," + rothY + " " + xPos(model.maxRate) + "," + rothY, "class": "chart-line-roth" }));
+      svg.appendChild(svgEl("polyline", { points: xPos(0) + "," + yPos(result.tradGrossFV) + " " + xPos(model.maxRate) + "," + yPos(model.tradEnd), "class": "chart-line-trad" }));
+
+      const crossX = xPos(model.crossRate);
+      const crossY = yPos(model.crossValue);
+      svg.appendChild(svgEl("line", { x1: crossX, y1: padT, x2: crossX, y2: baseY, "class": "chart-cross" }));
+      svg.appendChild(svgEl("circle", { cx: crossX, cy: crossY, r: 4.5, "class": "chart-cross-dot" }));
+      const anchor = crossX > padL + plotW * 0.72 ? "end" : "start";
+      svg.appendChild(svgEl("text", { x: anchor === "end" ? crossX - 7 : crossX + 7, y: padT + 8, "text-anchor": anchor, "class": "chart-label" }, fill(MSG.chartCrossLabel, { rate: formatPercent(model.crossRate) })));
+
+      const curRate = Math.max(0, Math.min(model.maxRate, result.taxRet));
+      const curX = xPos(curRate);
+      svg.appendChild(svgEl("circle", { cx: curX, cy: rothY, r: 3.5, "class": "chart-dot-roth" }));
+      svg.appendChild(svgEl("circle", { cx: curX, cy: yPos(result.tradAfterTax), r: 3.5, "class": "chart-dot-trad" }));
+      wrap.appendChild(svg);
+      wrap.setAttribute("aria-label", model.description);
+    }
+
+    // [SEC:copy]
+    /**
+     * Copy the summary text to the clipboard; on failure show a selectable text box.
+     * @returns {void}
+     * EDGE: blocked or missing clipboard shows the fallback box and focuses it; an old promise is ignored.
+     * WHY: users who cannot copy can still select the summary by hand.
+     */
+    function handleCopy() {
+      if (!state.lastResult || !state.lastValues) return;
+      const summary = buildSummary(state.lastValues, state.lastResult);
+      if (state.copiedTimer) {
+        clearTimeout(state.copiedTimer);
+        state.copiedTimer = null;
+      }
+      const seq = state.copySeq + 1;
+      state.copySeq = seq;
+      els.copyBtn.textContent = MSG.copyBtn;
+      els.copyFallback.hidden = true;
+
+      /**
+       * Handle the clipboard writeText success: announce it and show 'Copied!' for 2 seconds.
+       * @returns {void}
+       * EDGE: ignored when a newer copy or edit happened meanwhile (seq differs).
+       * WHY: one timer returns the button label to normal.
+       */
+      function success() {
+        if (seq !== state.copySeq) return;
+        els.copyAnnounce.textContent = MSG.copied;
+        setActionStatus(MSG.copied);
+        els.copyBtn.textContent = MSG.copiedBtn;
+        state.copiedTimer = setTimeout(function () {
+          if (seq !== state.copySeq) return;
+          els.copyBtn.textContent = MSG.copyBtn;
+        }, 2000);
+      }
+
+      /**
+       * Handle a blocked or missing clipboard: show the summary text box and focus it.
+       * @returns {void}
+       * EDGE: ignored when a newer copy or edit happened meanwhile (seq differs).
+       * WHY: the user can still select and copy the summary by hand.
+       */
+      function failure() {
+        if (seq !== state.copySeq) return;
+        els.copyFallbackText.value = summary;
+        els.copyFallback.hidden = false;
+        els.copyAnnounce.textContent = MSG.copyBlocked;
+        setActionStatus(MSG.copyBlocked);
+        try {
+          els.copyFallbackText.focus();
+          els.copyFallbackText.select();
+        } catch (e) {
+          /* Selection is a convenience only. */
+        }
+      }
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          navigator.clipboard.writeText(summary).then(success, failure);
+        } catch (e) {
+          failure();
+        }
+      } else {
+        failure();
+      }
+    }
+
+    // [SEC:export]
+    /**
+     * Save the summary as a fixed-name .txt file in the browser.
+     * @returns {void}
+     * EDGE: no summary yet does nothing; the object URL is revoked shortly after the click so memory is freed.
+     * WHY: the download uses a Blob URL only (connect-src 'none'); no upload, fixed file name.
+     */
+    function handleDownload() {
+      if (!state.lastResult || !state.lastValues) return;
+      const summary = buildSummary(state.lastValues, state.lastResult);
+      const blob = new Blob([summary], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = DOWNLOAD_NAME;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      setActionStatus(MSG.downloaded);
+    }
+
+    // [SEC:reset]
+    /**
+     * Put every field back to its default example value and recalculate.
+     * @returns {void}
+     * EDGE: clears touched flags, timers, copy feedback and announcements; focus returns to the first field.
+     * WHY: reset gives a clean example plan without a page reload.
+     */
+    function handleReset() {
+      FIELD_NAMES.forEach(function (name) {
+        els[name].value = defaultText(name);
+        state.touched[name] = false;
+      });
+      els.equalCost.checked = !!CONFIG.defaults.equalCost;
+      if (state.announceTimer) {
+        clearTimeout(state.announceTimer);
+        state.announceTimer = null;
+      }
+      clearCopyFeedback();
+      els.copyAnnounce.textContent = "";
+      els.resultAnnounce.textContent = "";
+      state.lastVerdictAnnounce = "";
+      render(false);
+      setActionStatus(MSG.resetDone);
+      els.contribution.focus();
+    }
+
+    // [SEC:controller]
+    /**
+     * Wire the form, toggle, buttons, Escape key and theme; show the reviewed date, then draw the first result.
+     * @returns {void}
+     * EDGE: form submit is blocked so Enter never reloads the page; Escape acts as Reset.
+     * WHY: one init function keeps all event wiring in one readable place.
+     */
+    function init() {
+      cacheEls();
+      FIELD_NAMES.forEach(function (name) {
+        els[name].value = defaultText(name);
+        els[name].addEventListener("input", function () { onEdit(name); });
+        els[name].addEventListener("blur", function () { onEdit(name); });
+      });
+      els.equalCost.checked = !!CONFIG.defaults.equalCost;
+      els.equalCost.addEventListener("change", function () { onEdit("equalCost"); });
+      els.calcForm.addEventListener("submit", function (event) { event.preventDefault(); });
+      els.copyBtn.addEventListener("click", handleCopy);
+      els.downloadBtn.addEventListener("click", handleDownload);
+      els.resetBtn.addEventListener("click", handleReset);
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") handleReset();
+      });
+      els.rulesNote.textContent = fill(MSG.rulesNote, { updated: CONFIG.updated });
+      render(false);
+    }
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than 'dark' is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      let choice = null;
+      const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Follow a system color-scheme change until the user toggles the theme.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: the page follows the system theme without any storage.
+         */
+        const followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

@@ -1,0 +1,1608 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        HELOC Calculator
+Tool Slug:        heloc-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Standard amortization M = P * r(1+r)^n / ((1+r)^n - 1); HELOC draw and repayment simulated month by month
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Freebuff)  2026-12-26  reports/review/heloc-calculator-build.md
+  Lead:      pending
+  Security:  pending
+  QA:        pending
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>HELOC Calculator - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .sec-title{font-size:1.15rem;margin:0 0 .75rem}
+    .field{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+    .field label,.field .lab{display:block;font-weight:700;margin-bottom:0}
+    .affix-wrap{display:flex;align-items:center;overflow:hidden;border:var(--bw) solid var(--line);border-radius:var(--r);background:var(--bg)}
+    .affix-wrap:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+    .affix-wrap input{border:0;min-height:44px;padding-inline:.5rem;flex:1 1 auto;width:100%;min-width:0}
+    .affix-wrap input:focus-visible{outline:none}
+    .affix{padding-inline:.6rem;font-weight:700;color:var(--muted)}
+    .affix-wrap .affix:first-child{padding-right:0}
+    .affix-wrap .affix:last-child{padding-left:0}
+    .field-error{color:var(--err);font-weight:700;margin:.1rem 0 0;font-size:.92rem}
+    input.invalid{border-color:var(--err);border-style:dashed}
+    .affix-wrap input.invalid{border:0}
+    fieldset.group{border:0;padding:0;margin:0;min-width:0}
+    fieldset.group legend{font-weight:700;padding:0;margin-bottom:.35rem}
+    .chk-row{display:flex;flex-wrap:wrap;gap:8px}
+    .chk{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.35rem .8rem;border:var(--bw) solid var(--line);border-radius:28px;font-weight:700;cursor:pointer;margin:0}
+    .chk input{width:auto;min-height:0;accent-color:var(--accent);margin:0}
+    .slider-row{display:flex;flex-direction:column;gap:.25rem}
+    .slider-row input[type=range]{width:100%}
+    .slider-scale{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;gap:.5rem}
+    .result-card .amount{font-weight:800;font-size:1.05rem;margin:0 0 .75rem}
+    .tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+    .tile{border:var(--bw) solid var(--line);border-radius:var(--r);padding:12px;min-width:0}
+    .tile-label{margin:0;font-weight:700;font-size:.9rem}
+    .tile-value{margin:.2rem 0;font-size:1.3rem;font-weight:900;font-family:var(--display)}
+    .tile-sub{margin:0;color:var(--muted);font-size:.85rem}
+    .interest-row{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}
+    .mini{border-top:var(--bw) solid var(--line);padding-top:.5rem;min-width:0}
+    .mini-label{display:block;font-size:.85rem;color:var(--muted)}
+    .mini-value{display:block;font-size:1.05rem}
+    .diff-line{margin:.6rem 0 0;font-weight:600}
+    .callout{border:var(--bw) solid var(--line);border-left-width:8px;border-radius:var(--r);padding:12px;margin-top:14px}
+    .callout p{margin:0}
+    .callout-title{font-weight:800}
+    .callout.alert{border-left-color:var(--err)}
+    .callout.relief{border-left-color:var(--ok)}
+    .callout.calm{border-left-color:var(--hue)}
+    .tbl-wrap{overflow-x:auto;max-width:100%}
+    table.cmp{width:100%;border-collapse:collapse;font-size:.95rem}
+    table.cmp th,table.cmp td{text-align:left;vertical-align:top;padding:.5rem .4rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+    table.cmp thead th{font-weight:800}
+    table.cmp tbody th{font-weight:700}
+    .cell-main{display:block;font-weight:700}
+    .cell-note{display:block;color:var(--muted);font-size:.85rem}
+    .fallback{margin-top:10px}
+    .prose h2{margin-top:28px}
+    .prose h3{margin-top:16px}
+    .prose ul{padding-left:1.2rem}
+    .disclaimer{margin-top:20px;padding:12px;border:var(--bw) solid var(--line);border-radius:var(--r)}
+    @media(max-width:420px){.fields{grid-template-columns:minmax(0,1fr)}.interest-row{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:minmax(0,1fr)}table.cmp{font-size:.82rem}}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-money">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#money" data-category>Money</a></p>
+      <h1>HELOC Calculator</h1>
+      <p>Compare a fixed home equity loan with a HELOC draw period and repayment period. See the payment jump before you borrow.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage two" aria-label="Tool workspace">
+        <div class="controls">
+          <h2 class="sec-title">Loan details</h2>
+          <div class="fields">
+            <div class="field full">
+              <label for="amount">Amount borrowed / drawn</label>
+              <div class="affix-wrap"><span class="affix" aria-hidden="true">$</span><input id="amount" name="amount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="60000" aria-describedby="amountErr"></div>
+              <p class="field-error" id="amountErr" hidden></p>
+            </div>
+            <div class="field">
+              <label for="loanApr">Fixed loan APR</label>
+              <div class="affix-wrap"><input id="loanApr" name="loanApr" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="8.25" aria-describedby="loanAprErr"><span class="affix" aria-hidden="true">%</span></div>
+              <p class="field-error" id="loanAprErr" hidden></p>
+            </div>
+            <fieldset class="group">
+              <legend id="loanTermLabel">Loan term</legend>
+              <div class="chk-row" role="radiogroup" aria-labelledby="loanTermLabel">
+                <label class="chk"><input type="radio" name="loanYears" value="10"><span>10 yr</span></label>
+                <label class="chk"><input type="radio" name="loanYears" value="15" checked><span>15 yr</span></label>
+                <label class="chk"><input type="radio" name="loanYears" value="20"><span>20 yr</span></label>
+              </div>
+            </fieldset>
+            <div class="field">
+              <label for="helocInitialApr">HELOC initial / current APR</label>
+              <div class="affix-wrap"><input id="helocInitialApr" name="helocInitialApr" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="8.75" aria-describedby="helocInitialAprErr"><span class="affix" aria-hidden="true">%</span></div>
+              <p class="field-error" id="helocInitialAprErr" hidden></p>
+            </div>
+            <div class="field full">
+              <label for="helocPostDrawApr">Post-draw APR (stress test)</label>
+              <div class="affix-wrap"><input id="helocPostDrawApr" name="helocPostDrawApr" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="9.75" aria-describedby="helocPostDrawAprErr"><span class="affix" aria-hidden="true">%</span></div>
+              <div class="slider-row">
+                <input type="range" id="postDrawSlider" min="5" max="15" step="0.05" value="9.75" aria-label="Post-draw APR stress-test slider, 5% to 15%">
+                <div class="slider-scale" aria-hidden="true"><span>5%</span><span>Stress-test range</span><span>15%</span></div>
+              </div>
+              <p class="field-error" id="helocPostDrawAprErr" hidden></p>
+            </div>
+            <fieldset class="group">
+              <legend id="drawTermLabel">Draw period</legend>
+              <div class="chk-row" role="radiogroup" aria-labelledby="drawTermLabel">
+                <label class="chk"><input type="radio" name="drawYears" value="5"><span>5 yr</span></label>
+                <label class="chk"><input type="radio" name="drawYears" value="10" checked><span>10 yr</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="group">
+              <legend id="drawModeLabel">During draw</legend>
+              <div class="chk-row" role="radiogroup" aria-labelledby="drawModeLabel">
+                <label class="chk"><input type="radio" name="drawMode" value="interest-only" checked><span>Interest only</span></label>
+                <label class="chk"><input type="radio" name="drawMode" value="principal-and-interest"><span>Principal + interest</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="group">
+              <legend id="repayTermLabel">Repayment period after draw</legend>
+              <div class="chk-row" role="radiogroup" aria-labelledby="repayTermLabel">
+                <label class="chk"><input type="radio" name="repayYears" value="10" checked><span>10 yr</span></label>
+                <label class="chk"><input type="radio" name="repayYears" value="20"><span>20 yr</span></label>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+        <div aria-label="Comparison results">
+          <section class="controls result-card" aria-labelledby="heroHeading">
+            <h2 class="sec-title" id="heroHeading">Your comparison</h2>
+            <p class="amount" id="heroAmount">Based on $60,000.00</p>
+            <div class="tiles">
+              <div class="tile">
+                <p class="tile-label">Home equity loan</p>
+                <p class="tile-value" id="valLoanPayment">$582.08</p>
+                <p class="tile-sub" id="subLoan">Fixed 8.25% · 15 yr</p>
+              </div>
+              <div class="tile">
+                <p class="tile-label">HELOC draw</p>
+                <p class="tile-value" id="valHelocDraw">$437.50</p>
+                <p class="tile-sub" id="subHelocDraw">Interest only · years 1–10</p>
+              </div>
+              <div class="tile">
+                <p class="tile-label">HELOC repay</p>
+                <p class="tile-value" id="valHelocRepay">$784.62</p>
+                <p class="tile-sub" id="subHelocRepay">Years 11–20 · 9.75%</p>
+              </div>
+            </div>
+            <div class="interest-row">
+              <div class="mini"><span class="mini-label">Loan total interest</span><strong class="mini-value" id="valLoanInterest">$44,775.16</strong></div>
+              <div class="mini"><span class="mini-label">HELOC total interest</span><strong class="mini-value" id="valHelocInterest">$86,654.57</strong></div>
+            </div>
+            <p class="diff-line" id="interestDiff">HELOC total interest is $41,879.42 more than the loan over each plan’s full schedule.</p>
+            <div class="callout alert" id="shiftCallout">
+              <p class="callout-title" id="calloutTitle">Payment jump alert</p>
+              <p id="calloutText">Your HELOC payment rises from $437.50 to $784.62 when repayment starts in year 11 — up $347.12 (79.3%) a month. Post-draw rate: 9.75% vs. 8.75% (1 percentage point higher).</p>
+            </div>
+            <p class="note" style="margin-top:12px">Estimate only. Actual terms depend on credit score, combined loan-to-value (CLTV), lender caps, and variable rate indexes.</p>
+          </section>
+          <section class="controls" aria-labelledby="cmpHeading" style="margin-top:20px">
+            <h2 class="sec-title" id="cmpHeading">Side-by-side comparison</h2>
+            <div class="tbl-wrap">
+              <table class="cmp">
+                <caption class="sr">Home equity loan vs. HELOC payments, balance, and total cost</caption>
+                <thead>
+                  <tr><th scope="col"><span class="sr">Item</span></th><th scope="col">Home equity loan</th><th scope="col">HELOC</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Initial monthly payment</th>
+                    <td><span class="cell-main" id="tblLoanInitial">$582.08</span><span class="cell-note" id="tblLoanInitialNote">Fixed 8.25%</span></td>
+                    <td><span class="cell-main" id="tblHelocInitial">$437.50</span><span class="cell-note" id="tblHelocInitialNote">Interest-only draw</span></td></tr>
+                  <tr><th scope="row">Payment after draw</th>
+                    <td><span class="cell-main" id="tblLoanAfter">$582.08</span><span class="cell-note" id="tblLoanAfterNote">Fixed for full term</span></td>
+                    <td><span class="cell-main" id="tblHelocAfter">$784.62</span><span class="cell-note" id="tblHelocAfterNote">Repayment at 9.75%</span></td></tr>
+                  <tr><th scope="row">Balance entering repayment</th>
+                    <td><span class="cell-main" id="tblLoanBalance">—</span><span class="cell-note" id="tblLoanBalanceNote">Amortized from day one</span></td>
+                    <td><span class="cell-main" id="tblHelocBalance">$60,000.00</span><span class="cell-note" id="tblHelocBalanceNote">Unchanged during draw</span></td></tr>
+                  <tr><th scope="row">Schedule length</th>
+                    <td><span class="cell-main" id="tblLoanSchedule">15 years</span><span class="cell-note" id="tblLoanScheduleNote">180 monthly payments</span></td>
+                    <td><span class="cell-main" id="tblHelocSchedule">20 years</span><span class="cell-note" id="tblHelocScheduleNote">10 draw + 10 repay</span></td></tr>
+                  <tr><th scope="row">Total interest</th>
+                    <td><span class="cell-main" id="tblLoanInterest">$44,775.16</span></td>
+                    <td><span class="cell-main" id="tblHelocInterest">$86,654.57</span></td></tr>
+                  <tr><th scope="row">Total paid</th>
+                    <td><span class="cell-main" id="tblLoanTotal">$104,775.16</span></td>
+                    <td><span class="cell-main" id="tblHelocTotal">$146,654.57</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="actions">
+              <button id="copyBtn" type="button" class="btn-main" disabled>Copy summary</button>
+              <button id="dlBtn" type="button" disabled>Download .txt</button>
+              <button id="resetBtn" type="button">Reset defaults</button>
+            </div>
+            <p id="status-msg" class="status" role="status" aria-live="polite"></p>
+            <textarea id="fallbackBox" class="fallback" rows="6" readonly hidden aria-label="Copyable summary"></textarea>
+          </section>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="heloc-calculator.html" download="helpercove-heloc-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/heloc-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <article class="prose">
+        <h2>Fixed home equity loan vs. HELOC</h2>
+        <p>Both options let you borrow against the equity in your home, but they work in different ways. A home equity loan gives you a lump sum at a fixed rate. A HELOC gives you a line of credit you can draw from, usually at a variable rate, with a draw period followed by a repayment period.</p>
+        <h3>Fixed home equity loan</h3>
+        <p>Fixed interest rate and a fixed monthly payment for the whole term (10, 15, or 20 years). You receive the full amount at closing and start paying it back right away. Predictable, but you pay interest on the full balance from day one.</p>
+        <h3>HELOC (home equity line of credit)</h3>
+        <p>Variable rate tied to an index such as the U.S. prime rate. During the draw period (often 5 or 10 years) you can borrow as needed. An interest-only draw keeps payments low, but the balance does not go down. When repayment starts, the balance is paid back over a shorter term, often 10 or 20 years.</p>
+
+        <h2>Preparing for the HELOC repayment period</h2>
+        <p>The end of the draw period is where many HELOC budgets get tight. Use these steps to plan for it:</p>
+        <ul>
+          <li><strong>Find your repayment term and payment.</strong> Lenders usually set the repayment period when you open the line. A 10-year repayment on the same balance costs much more each month than a 20-year repayment.</li>
+          <li><strong>Stress-test the rate.</strong> A HELOC rate can rise with the index. Move the post-draw slider to 12% or 15% to see how a higher rate changes the repayment payment and total interest.</li>
+          <li><strong>Pay principal during the draw if you can.</strong> Paying a little principal during the draw lowers the balance that gets amortized at repayment. Switch to Principal + interest during draw to compare.</li>
+          <li><strong>Check the payment jump.</strong> If an interest-only payment of $437.50 becomes $784.62 at repayment, plan for that higher amount before the draw period ends.</li>
+          <li><strong>Ask about caps and terms.</strong> HELOC agreements may include rate caps, a balloon payment at the end of the repayment period, or a minimum payment option. Actual terms depend on your credit score, combined loan-to-value (CLTV), lender caps, and the variable rate index.</li>
+        </ul>
+
+        <h2>How this calculator estimates your payments</h2>
+        <p>The home equity loan payment uses the standard amortization formula on the amount you enter, the fixed APR, and the loan term. The HELOC is simulated month by month. During the draw period, an interest-only HELOC pays the monthly interest on the balance at the initial APR. With principal + interest during draw, the payment is based on the full draw plus repayment term at the initial APR, and the remaining balance is then repaid over the repayment period at the post-draw APR.</p>
+        <p>Total interest adds up every month’s interest across each plan’s full schedule. The comparison does not include closing costs, annual fees, appraisals, late fees, or taxes, and it assumes the rate stays constant within each period and no new draws during repayment.</p>
+
+        <h2>Frequently asked questions</h2>
+        <h3>What is the difference between a home equity loan and a HELOC?</h3>
+        <p>A home equity loan is a fixed-rate lump sum with a fixed monthly payment over a set term. A HELOC is a revolving line of credit with a variable rate, a draw period, and a repayment period. A HELOC may let you borrow only what you need, but its payment can change when the draw period ends or when rates move.</p>
+        <h3>Why does my HELOC payment jump when repayment starts?</h3>
+        <p>With an interest-only draw, you pay only interest during the draw period, so the balance stays the same. When repayment starts, the lender amortizes that full balance over the repayment period, which is usually shorter than the full draw plus repayment term. A higher post-draw rate can raise the payment further.</p>
+        <h3>How does the post-draw stress test work?</h3>
+        <p>Enter the rate you expect after the draw period, from 0% to 30% (the slider covers 5% to 15%). The calculator uses that rate for every repayment-period month and shows the new payment, the payment jump, and total interest.</p>
+        <h3>What if I pay principal and interest during the draw period?</h3>
+        <p>Choose Principal + interest during draw. The calculator sets the draw payment as if the loan were amortized over the draw plus repayment term at the initial rate. Your balance falls during the draw, and the repayment payment is recalculated on the remaining balance at the post-draw rate for the repayment years.</p>
+        <h3>Does the comparison include closing costs or fees?</h3>
+        <p>No. The estimate covers principal and interest only. Closing costs, annual fees, appraisal fees, and taxes vary by lender and are not included. Actual loan and HELOC terms depend on credit score, combined loan-to-value (CLTV), lender caps, and variable rate indexes.</p>
+        <h3>How is total interest calculated?</h3>
+        <p>For the home equity loan, total interest is the sum of monthly interest over the loan term. For the HELOC, the calculator simulates each month of the draw period and the repayment period, adds each month’s interest, and compares the two totals over each plan’s full schedule.</p>
+        <h3>Is this tool free, and is anything uploaded?</h3>
+        <p>Yes. It is free to use with no monthly fee. Everything runs in your browser with no upload: your files and inputs stay on your device.</p>
+
+        <div class="disclaimer"><strong>Estimate only.</strong> This tool is for educational comparison and is not a loan offer or financial advice. Actual HELOC and loan terms depend on credit score, combined loan-to-value (CLTV), lender caps, and variable rate indexes. Rates, fees, and terms vary by lender.</div>
+      </article>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/heloc-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+"use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    /* [LIMIT] Hard caps: amount up to $100,000,000, any APR 0%..30%, raw numeric text at most 32 characters. */
+    const LIMITS = Object.freeze({
+      maxAmount: 100000000,
+      maxApr: 30,
+      sliderMin: 5,
+      sliderMax: 15,
+      maxNumberChars: 32
+    });
+    /* [DECISION] Option sets match the live tool (10/15/20 yr loan, 5/10 yr draw, 10/20 yr repayment). */
+    const OPTIONS = Object.freeze({
+      loanYears: [10, 15, 20],
+      drawYears: [5, 10],
+      repayYears: [10, 20],
+      drawModes: ["interest-only", "principal-and-interest"]
+    });
+    /* [DECISION] Defaults match the live tool so the first view is the same comparison. */
+    const DEFAULTS = Object.freeze({
+      amount: 60000,
+      loanApr: 8.25,
+      loanYears: 15,
+      helocInitialApr: 8.75,
+      helocPostDrawApr: 9.75,
+      drawYears: 10,
+      drawMode: "interest-only",
+      repayYears: 10
+    });
+    /* [LIMIT] Download name and currency format are fixed text; nothing comes from user input. */
+    const DOWNLOAD_NAME = "heloc-calculator-summary.txt";
+    const USD_FORMAT = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    // [SEC:messages]
+    /* [DECISION] Every text the page shows lives in one object (docs/01 rule 8). */
+    const MSG = Object.freeze({
+      amountEmpty: "Enter the amount you want to borrow.",
+      amountNaN: "Enter the amount as a number, like 60000.",
+      amountNegative: "Amount cannot be negative.",
+      amountTooBig: "Enter an amount up to $100,000,000.",
+      aprEmpty: "Enter the {label}.",
+      aprNaN: "Enter the {label} as a number, like 8.25.",
+      aprRange: "{label} must be from 0% to 30%.",
+      loanYears: "Choose a loan term of 10, 15, or 20 years.",
+      drawYears: "Choose a draw period of 5 or 10 years.",
+      repayYears: "Choose a repayment period of 10 or 20 years.",
+      drawMode: "Choose how you pay during the draw period.",
+      noShiftTitle: "No payment shift to show",
+      noShiftText: "Enter an amount above $0 to compare the loan and HELOC payments.",
+      noJumpTitle: "No payment jump at repayment",
+      noJumpText: "Your HELOC payment stays at about {repay} when repayment starts in year {year}.",
+      alertTitle: "Payment jump alert",
+      alertText: "Your HELOC payment rises from {draw} to {repay} when repayment starts in year {year} — up {jump}{pct} a month.",
+      reliefTitle: "Payment relief at repayment",
+      reliefText: "Your HELOC payment falls from {draw} to {repay} when repayment starts in year {year} — down {jump}{pct} a month.",
+      pctText: " ({pct}%)",
+      rateHigher: " Post-draw rate: {post} vs. {init} ({n} higher).",
+      rateLower: " Post-draw rate: {post} vs. {init} ({n} lower).",
+      rateSame: " Assumes your rate stays at {init}.",
+      onePoint: "1 percentage point",
+      manyPoints: "{n} percentage points",
+      diffNone: "Enter an amount above $0 to compare total interest.",
+      diffSame: "Both options cost about the same in total interest over their full schedules.",
+      diffMore: "HELOC total interest is {amount} more than the loan over each plan\u2019s full schedule.",
+      diffLess: "HELOC total interest is {amount} less than the loan over each plan\u2019s full schedule.",
+      diffHorizon: "Interest totals cover each plan\u2019s full schedule: a {loan}-year loan vs. a {draw}-year draw plus {repay}-year repayment ({total}-year HELOC).",
+      sumTitle: "Home Equity Loan vs. HELOC Comparison",
+      sumAmount: "Amount borrowed: {v}",
+      sumLoanHead: "Home equity loan (fixed {apr}, {years} years)",
+      sumMonthly: "  Monthly payment: {v}",
+      sumTotalInterest: "  Total interest: {v}",
+      sumTotalPaid: "  Total paid: {v}",
+      sumHelocHead: "HELOC ({init} during draw, {post} after draw)",
+      sumDraw: "  Draw period: {years} years, {mode}, payment: {v}",
+      sumRepay: "  Repayment period: {years} years, payment: {v}",
+      sumBalance: "  Balance entering repayment: {v}",
+      sumModePI: "principal + interest",
+      sumModeIO: "interest only",
+      summaryDisclaimer: "Estimate only. Actual terms depend on credit score, combined loan-to-value (CLTV), lender caps, and variable rate indexes. This does not include closing costs, fees, or taxes.",
+      invalidHero: "Based on —",
+      invalidNote: "Fix the highlighted fields above to update the comparison.",
+      calloutCheckTitle: "Check your inputs",
+      dash: "—",
+      enterAprTerm: "Enter a valid APR and term",
+      enterHelocApr: "Enter a valid HELOC APR",
+      copied: "Copied!",
+      copySummary: "Copy summary",
+      statusCopied: "Summary copied to clipboard.",
+      statusCopyFailed: "Copy failed. Please try again.",
+      statusFixFirst: "Fix the highlighted inputs before copying.",
+      statusFallback: "Copy is blocked in this browser. The summary is selected below — press Ctrl+C (or Cmd+C) to copy.",
+      statusDownloaded: "Summary download started.",
+      statusDownloadFailed: "Download failed in this browser. Copy the summary instead.",
+      statusReset: "Defaults restored.",
+      statusDownloadEmpty: "Nothing to download yet. Fix the highlighted fields first."
+    });
+
+    /**
+     * Fill {name} placeholders in a message template from a plain object.
+     * @param {string} template - message text with {name} placeholders.
+     * @param {Object} map - values keyed by placeholder name.
+     * @returns {string} text with every placeholder replaced.
+     * EDGE: unknown placeholders stay as written; missing keys become "".
+     * WHY: keeps all wording in MSG without string concatenation at each call site.
+     */
+    function fillTemplate(template, map) {
+      /**
+       * Replace one {name} placeholder with its value.
+       * @param {string} whole - the full matched placeholder.
+       * @param {string} key - the placeholder name.
+       * @returns {string} replacement text (empty when the key is missing).
+       * EDGE: unknown placeholder names become empty text.
+       * WHY: named callback so every function carries its own header.
+       */
+      function insert(whole, key) {
+        return Object.prototype.hasOwnProperty.call(map, key) ? String(map[key]) : "";
+      }
+      return String(template).replace(/\{([a-zA-Z0-9_]+)\}/g, insert);
+    }
+
+    /**
+     * True when v is a real finite number (not NaN, not Infinity, not a string).
+     * @param {*} v - value to test.
+     * @returns {boolean} True for finite numbers only.
+     * EDGE: strings, null and NaN return false; 0 and negative numbers return true.
+     * WHY: every guard uses one test so bad input never becomes NaN in results.
+     */
+    function isFiniteNumber(v) {
+      return typeof v === "number" && Number.isFinite(v);
+    }
+
+    /**
+     * Monthly interest rate as a decimal from an annual percentage rate.
+     * @param {number} annualAprPct - annual rate in percent, 0 to 30.
+     * @returns {number} monthly rate (apr / 100 / 12).
+     * EDGE: non-numeric input gives NaN; callers validate first.
+     * WHY: standard lender convention: monthly rate = annual percent / 12.
+     */
+    function monthlyRate(annualAprPct) {
+      return (Number(annualAprPct) / 100) / 12;
+    }
+
+    // [SEC:compute-loan]
+    /**
+     * Fixed monthly payment for a fully amortizing loan.
+     * @param {number} principal - amount borrowed, 0 to 100,000,000.
+     * @param {number} annualAprPct - annual rate in percent, 0 to 30.
+     * @param {number} months - number of monthly payments, positive.
+     * @returns {number} monthly payment (0 when principal or months is not positive).
+     * EDGE: 0% rate uses principal / months; bad inputs return 0 instead of NaN; tiny rates use log1p/expm1 so they stay finite.
+     * WHY: M = P * r(1+r)^n / ((1+r)^n - 1) amortization formula, computed with expm1 to avoid 1+r rounding to 1.
+     */
+    function pmt(principal, annualAprPct, months) {
+      const P = Number(principal);
+      const n = Number(months);
+      if (!isFiniteNumber(P) || !isFiniteNumber(n) || P <= 0 || n <= 0) return 0;
+      const r = monthlyRate(annualAprPct);
+      if (!(r > 0)) return P / n;
+      const growth = n * Math.log1p(r);
+      const f = Math.exp(growth);
+      const pay = P * (r * f) / Math.expm1(growth);
+      return Number.isFinite(pay) ? pay : P / n;
+    }
+
+    /**
+     * Simulate a fixed-rate loan month by month and total its interest and payments.
+     * @param {number} amount - principal, 0 to 100,000,000.
+     * @param {number} aprPct - annual rate in percent, 0 to 30.
+     * @param {number} months - term in months (loan years * 12).
+     * @returns {{payment:number,totalInterest:number,totalPaid:number,months:number,remaining:number}} schedule totals (all 0 for non-positive input).
+     * EDGE: the last payment clears the balance exactly; 0% rate has no interest.
+     * WHY: summing each month's interest equals the amortization totals and stays exact at payoff.
+     */
+    function simulateLoan(amount, aprPct, months) {
+      const P = Math.max(0, Number(amount) || 0);
+      const n = Math.max(0, Math.round(Number(months) || 0));
+      if (P <= 0 || n <= 0) {
+        return { payment: 0, totalInterest: 0, totalPaid: 0, months: n, remaining: 0 };
+      }
+      const r = monthlyRate(aprPct);
+      const scheduled = pmt(P, aprPct, n);
+      let balance = P;
+      let totalInterest = 0;
+      let totalPaid = 0;
+      for (let m = 1; m <= n; m++) {
+        const interest = balance * r;
+        let pay = scheduled;
+        let principalPart = pay - interest;
+        if (m === n || principalPart >= balance) {
+          principalPart = balance;
+          pay = balance + interest;
+        }
+        if (principalPart < 0) principalPart = 0;
+        balance -= principalPart;
+        if (balance < 0) balance = 0;
+        totalInterest += interest;
+        totalPaid += pay;
+      }
+      return { payment: scheduled, totalInterest: totalInterest, totalPaid: totalPaid, months: n, remaining: Math.max(0, balance) };
+    }
+
+    // [SEC:compute-heloc]
+    /**
+     * Simulate a HELOC: draw period at the initial rate, then repayment at the post-draw rate.
+     * @param {number} amount - amount drawn, 0 to 100,000,000.
+     * @param {number} initialAprPct - rate during the draw period, 0 to 30.
+     * @param {number} postDrawAprPct - stress-test rate during repayment, 0 to 30.
+     * @param {number} drawMonths - draw period in months (draw years * 12).
+     * @param {number} repayMonths - repayment period in months (repay years * 12).
+     * @param {string} drawMode - "interest-only" or "principal-and-interest" during the draw.
+     * @returns {{drawPayment:number,repayPayment:number,remainingAfterDraw:number,totalInterest:number,totalPaid:number,drawMonths:number,repayMonths:number,totalMonths:number,drawMode:string}} simulated totals.
+     * EDGE: non-positive amount or terms return zeros; unknown mode falls back to interest-only; final payment clears the balance.
+     * WHY: a month-by-month simulation covers both draw modes and the rate change with one model.
+     */
+    function simulateHeloc(amount, initialAprPct, postDrawAprPct, drawMonths, repayMonths, drawMode) {
+      const P = Math.max(0, Number(amount) || 0);
+      const d = Math.max(0, Math.round(Number(drawMonths) || 0));
+      const q = Math.max(0, Math.round(Number(repayMonths) || 0));
+      const mode = drawMode === "principal-and-interest" ? "principal-and-interest" : "interest-only";
+      if (P <= 0 || d <= 0 || q <= 0) {
+        return { drawPayment: 0, repayPayment: 0, remainingAfterDraw: 0, totalInterest: 0, totalPaid: 0, drawMonths: d, repayMonths: q, totalMonths: d + q, drawMode: mode };
+      }
+      const rDraw = monthlyRate(initialAprPct);
+      const rRepay = monthlyRate(postDrawAprPct);
+      let balance = P;
+      let drawPayment = 0;
+      let repayPayment = 0;
+      let totalInterest = 0;
+      let totalPaid = 0;
+      if (mode === "principal-and-interest") {
+        drawPayment = pmt(P, initialAprPct, d + q);
+        for (let m = 1; m <= d; m++) {
+          const iDraw = balance * rDraw;
+          let payDraw = drawPayment;
+          let prDraw = payDraw - iDraw;
+          if (prDraw >= balance) {
+            prDraw = balance;
+            payDraw = balance + iDraw;
+          }
+          if (prDraw < 0) prDraw = 0;
+          balance -= prDraw;
+          if (balance < 0) balance = 0;
+          totalInterest += iDraw;
+          totalPaid += payDraw;
+        }
+      } else {
+        drawPayment = P * rDraw;
+        for (let m = 1; m <= d; m++) {
+          const iOnly = balance * rDraw;
+          totalInterest += iOnly;
+          totalPaid += iOnly;
+        }
+      }
+      const remaining = Math.max(0, balance);
+      if (remaining > 1e-9) {
+        repayPayment = pmt(remaining, postDrawAprPct, q);
+        for (let m = 1; m <= q; m++) {
+          const iRep = balance * rRepay;
+          let payRep = repayPayment;
+          let prRep = payRep - iRep;
+          if (m === q || prRep >= balance) {
+            prRep = balance;
+            payRep = balance + iRep;
+          }
+          if (prRep < 0) prRep = 0;
+          balance -= prRep;
+          if (balance < 0) balance = 0;
+          totalInterest += iRep;
+          totalPaid += payRep;
+        }
+      }
+      return { drawPayment: drawPayment, repayPayment: repayPayment, remainingAfterDraw: remaining, totalInterest: totalInterest, totalPaid: totalPaid, drawMonths: d, repayMonths: q, totalMonths: d + q, drawMode: mode };
+    }
+
+    // [SEC:compute-all]
+    /**
+     * Run both plans for the same amount and compare payments and total interest.
+     * @param {Object} values - validated inputs (amount, loanApr, loanYears, helocInitialApr, helocPostDrawApr, drawYears, drawMode, repayYears).
+     * @returns {Object} loan and HELOC results plus interestDifference, paymentJump, paymentJumpPct and scheduleDiffMonths.
+     * EDGE: amount 0 returns zeros; paymentJumpPct is null when there is no draw payment.
+     * WHY: one entry point so the page shows one consistent snapshot of both plans.
+     */
+    function calculateAll(values) {
+      const amount = Math.max(0, Number(values.amount) || 0);
+      const loanYears = Number(values.loanYears);
+      const drawYears = Number(values.drawYears);
+      const repayYears = Number(values.repayYears);
+      const loan = simulateLoan(amount, values.loanApr, Math.round(loanYears * 12));
+      const heloc = simulateHeloc(amount, values.helocInitialApr, values.helocPostDrawApr, Math.round(drawYears * 12), Math.round(repayYears * 12), values.drawMode);
+      const paymentJump = heloc.repayPayment - heloc.drawPayment;
+      const paymentJumpPct = heloc.drawPayment > 0 ? (paymentJump / heloc.drawPayment) * 100 : null;
+      return {
+        amount: amount,
+        inputs: {
+          loanApr: Number(values.loanApr),
+          loanYears: loanYears,
+          helocInitialApr: Number(values.helocInitialApr),
+          helocPostDrawApr: Number(values.helocPostDrawApr),
+          drawYears: drawYears,
+          drawMode: values.drawMode === "principal-and-interest" ? "principal-and-interest" : "interest-only",
+          repayYears: repayYears
+        },
+        loan: loan,
+        heloc: heloc,
+        interestDifference: heloc.totalInterest - loan.totalInterest,
+        paymentJump: paymentJump,
+        paymentJumpPct: paymentJumpPct,
+        scheduleDiffMonths: heloc.totalMonths - loan.months
+      };
+    }
+
+    // [SEC:parse-number]
+    /**
+     * Parse user text into a finite number. Accepts $, commas, spaces and a trailing % only.
+     * @param {string|number} raw - user input or number.
+     * @returns {number} parsed number, or NaN when the text is not a plain decimal.
+     * EDGE: text longer than 32 characters is rejected BEFORE trim and comma removal; only digits, one dot, sign, $, comma and % are allowed.
+     * WHY: [SECURITY] the length cap runs first; the strict pattern blocks exponents, hex and script text.
+     */
+    function parseNumber(raw) {
+      if (typeof raw === "number") return Number.isFinite(raw) ? raw : NaN;
+      if (raw === null || raw === undefined) return NaN;
+      const text = String(raw);
+      if (text.length > LIMITS.maxNumberChars) return NaN;
+      let s = text.trim();
+      if (!s) return NaN;
+      s = s.replace(/[$,\s]/g, "");
+      if (/%$/.test(s)) s = s.slice(0, -1);
+      if (!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+      const v = Number(s);
+      return Number.isFinite(v) ? v : NaN;
+    }
+
+    // [SEC:validate-inputs]
+    /**
+     * Check every field and return clean values plus per-field errors.
+     * @param {Object} raw - raw strings and radio values read from the page.
+     * @returns {{valid:boolean,errors:Object,values:Object}} valid flag, field messages and parsed values.
+     * EDGE: blank, non-numeric, negative, over-limit and out-of-range values each get their own message.
+     * WHY: one validator keeps error text and accepted ranges in step with the live tool.
+     */
+    function validateInputs(raw) {
+      const input = raw || {};
+      const errors = {};
+      const values = {};
+      /**
+       * True when a raw field is missing or only whitespace.
+       * @param {*} v - raw field value.
+       * @returns {boolean} True for null, undefined or blank text.
+       * EDGE: 0 and "0" are not blank.
+       * WHY: blank fields get a different hint than malformed text.
+       */
+      function isBlank(v) {
+        return v === null || v === undefined || String(v).trim() === "";
+      }
+      const amount = parseNumber(input.amount);
+      if (Number.isNaN(amount)) {
+        errors.amount = isBlank(input.amount) ? MSG.amountEmpty : MSG.amountNaN;
+      } else if (amount < 0) {
+        errors.amount = MSG.amountNegative;
+      } else if (amount > LIMITS.maxAmount) {
+        errors.amount = MSG.amountTooBig;
+      } else {
+        values.amount = amount;
+      }
+      /**
+       * Validate one APR field (0% to 30%) and record its value or message.
+       * @param {string} key - field name (loanApr, helocInitialApr or helocPostDrawApr).
+       * @param {string} emptyLabel - phrase used when the field is blank.
+       * @param {string} rangeLabel - label used in the range message.
+       * @returns {void}
+       * EDGE: blank, non-numeric and out-of-range values get different messages.
+       * WHY: the three APR fields share the same cap and wording pattern.
+       */
+      function checkApr(key, emptyLabel, rangeLabel) {
+        const v = parseNumber(input[key]);
+        if (Number.isNaN(v)) {
+          errors[key] = fillTemplate(isBlank(input[key]) ? MSG.aprEmpty : MSG.aprNaN, { label: emptyLabel });
+          return;
+        }
+        if (v < 0 || v > LIMITS.maxApr) {
+          errors[key] = fillTemplate(MSG.aprRange, { label: rangeLabel });
+          return;
+        }
+        values[key] = v;
+      }
+      checkApr("loanApr", "fixed loan APR", "Fixed APR");
+      checkApr("helocInitialApr", "current HELOC APR", "HELOC APR");
+      checkApr("helocPostDrawApr", "post-draw APR", "Post-draw APR");
+      /**
+       * Validate one radio field against its allowed option list.
+       * @param {string} key - field name (loanYears, drawYears, repayYears).
+       * @param {number[]} options - allowed numbers.
+       * @param {string} message - error text when the value is not allowed.
+       * @returns {void}
+       * EDGE: missing radio or a value outside the list is rejected.
+       * WHY: terms are fixed choices, so only listed values are accepted.
+       */
+      function checkOption(key, options, message) {
+        const n = Number(input[key]);
+        if (options.indexOf(n) === -1) {
+          errors[key] = message;
+        } else {
+          values[key] = n;
+        }
+      }
+      checkOption("loanYears", OPTIONS.loanYears, MSG.loanYears);
+      checkOption("drawYears", OPTIONS.drawYears, MSG.drawYears);
+      checkOption("repayYears", OPTIONS.repayYears, MSG.repayYears);
+      const mode = input.drawMode;
+      if (OPTIONS.drawModes.indexOf(mode) === -1) {
+        errors.drawMode = MSG.drawMode;
+      } else {
+        values.drawMode = mode;
+      }
+      return { valid: Object.keys(errors).length === 0, errors: errors, values: values };
+    }
+
+    // [SEC:format]
+    /**
+     * Format a number as US dollars with two decimals.
+     * @param {number} v - value to show.
+     * @returns {string} text like $1,234.56 (bad input shows $0.00).
+     * EDGE: NaN, Infinity and -0 are shown as $0.00; negative values use the minus sign.
+     * WHY: one formatter keeps every money cell identical.
+     */
+    function fmtMoney(v) {
+      let n = Number(v);
+      if (!isFiniteNumber(n)) n = 0;
+      if (Object.is(n, -0)) n = 0;
+      return USD_FORMAT.format(n);
+    }
+
+    /**
+     * Round a number to at most three decimals and drop trailing zeros.
+     * @param {number} n - value to trim.
+     * @returns {string} short numeric text.
+     * EDGE: tiny values round to 0; non-finite input is the caller's job.
+     * WHY: APR values like 8.25 stay short without a fixed decimal count.
+     */
+    function trimNumber(n) {
+      return String(Math.round(n * 1000) / 1000);
+    }
+
+    /**
+     * Format an APR percentage for display.
+     * @param {number} v - annual rate in percent.
+     * @returns {string} text like 8.25% (bad or negative input shows 0%).
+     * EDGE: non-finite and negative values fall back to 0%.
+     * WHY: APRs appear in tiles, table notes and the summary with the same format.
+     */
+    function fmtApr(v) {
+      let n = Number(v);
+      if (!isFiniteNumber(n) || n < 0) n = 0;
+      return trimNumber(n) + "%";
+    }
+
+    /**
+     * Format a rate difference in percentage points for the callout note.
+     * @param {number} v - difference in percentage points.
+     * @returns {string} short text like 1 or 1.25 (absolute value, bad input gives 0).
+     * EDGE: negative text is not shown because the caller already chose higher or lower.
+     * WHY: the callout says "percentage point" or "percentage points" depending on this value.
+     */
+    function fmtPoints(v) {
+      return trimNumber(Math.abs(Number(v) || 0));
+    }
+
+    // [SEC:describe]
+    /**
+     * Build the payment-shift callout: title, tone and one sentence with the rate note.
+     * @param {Object} result - output of calculateAll.
+     * @returns {{tone:string,title:string,text:string}} callout content (tone: calm, alert or relief).
+     * EDGE: amount 0 gives the calm prompt; a jump under half a cent counts as no jump; equal rates get a flat-rate note.
+     * WHY: the jump from draw payment to repayment payment is the tool's main warning.
+     */
+    function describeShift(result) {
+      const heloc = result.heloc;
+      const inputs = result.inputs;
+      if (!(result.amount > 0)) {
+        return { tone: "calm", title: MSG.noShiftTitle, text: MSG.noShiftText };
+      }
+      const drawP = heloc.drawPayment;
+      const repP = heloc.repayPayment;
+      const jump = result.paymentJump;
+      const repayYear = inputs.drawYears + 1;
+      const pctValue = result.paymentJumpPct === null ? null : Math.round(Math.abs(result.paymentJumpPct) * 10) / 10;
+      const pctText = pctValue === null ? "" : fillTemplate(MSG.pctText, { pct: pctValue });
+      const pointsDiff = Math.abs(inputs.helocPostDrawApr - inputs.helocInitialApr);
+      const pointsTxt = fmtPoints(pointsDiff);
+      const pointsWord = pointsTxt === "1" ? MSG.onePoint : fillTemplate(MSG.manyPoints, { n: pointsTxt });
+      let rateNote = "";
+      if (inputs.helocPostDrawApr > inputs.helocInitialApr + 0.0001) {
+        rateNote = fillTemplate(MSG.rateHigher, { post: fmtApr(inputs.helocPostDrawApr), init: fmtApr(inputs.helocInitialApr), n: pointsWord });
+      } else if (inputs.helocPostDrawApr < inputs.helocInitialApr - 0.0001) {
+        rateNote = fillTemplate(MSG.rateLower, { post: fmtApr(inputs.helocPostDrawApr), init: fmtApr(inputs.helocInitialApr), n: pointsWord });
+      } else {
+        rateNote = fillTemplate(MSG.rateSame, { init: fmtApr(inputs.helocInitialApr) });
+      }
+      const base = { draw: fmtMoney(drawP), repay: fmtMoney(repP), year: repayYear, jump: fmtMoney(Math.abs(jump)), pct: pctText };
+      if (Math.abs(jump) < 0.005) {
+        return { tone: "calm", title: MSG.noJumpTitle, text: fillTemplate(MSG.noJumpText, base) + rateNote };
+      }
+      if (jump > 0) {
+        return { tone: "alert", title: MSG.alertTitle, text: fillTemplate(MSG.alertText, base) + rateNote };
+      }
+      return { tone: "relief", title: MSG.reliefTitle, text: fillTemplate(MSG.reliefText, base) + rateNote };
+    }
+
+    /**
+     * One sentence that compares the two plans' total interest.
+     * @param {Object} result - output of calculateAll.
+     * @returns {string} sentence for the hero and the summary.
+     * EDGE: amount 0 asks for an amount; totals within half a cent count as the same.
+     * WHY: the interest gap is the second key number after the payment jump.
+     */
+    function describeInterestDiff(result) {
+      if (!(result.amount > 0)) return MSG.diffNone;
+      const diff = result.interestDifference;
+      if (Math.abs(diff) < 0.005) return MSG.diffSame;
+      if (diff > 0) return fillTemplate(MSG.diffMore, { amount: fmtMoney(diff) });
+      return fillTemplate(MSG.diffLess, { amount: fmtMoney(-diff) });
+    }
+
+    /**
+     * One sentence that states the two schedule lengths behind the interest totals.
+     * @param {Object} result - output of calculateAll.
+     * @returns {string} horizon sentence.
+     * EDGE: only called with validated inputs; a loan shorter or longer than the HELOC reads the same.
+     * WHY: total interest is compared over each plan's full schedule, not a shared date.
+     */
+    function describeHorizon(result) {
+      const i = result.inputs;
+      return fillTemplate(MSG.diffHorizon, {
+        loan: i.loanYears,
+        draw: i.drawYears,
+        repay: i.repayYears,
+        total: i.drawYears + i.repayYears
+      });
+    }
+
+    // [SEC:summary]
+    /**
+     * Build the plain-text summary that Copy and Download use.
+     * @param {Object} values - validated inputs.
+     * @param {Object} result - output of calculateAll.
+     * @returns {string} multi-line summary text.
+     * EDGE: called only for valid inputs; text contains no user-written characters except numbers it formatted.
+     * WHY: the copied and downloaded text is one function so both stay identical.
+     */
+    function buildSummaryText(values, result) {
+      const shift = describeShift(result);
+      const modeText = values.drawMode === "principal-and-interest" ? MSG.sumModePI : MSG.sumModeIO;
+      const lines = [
+        MSG.sumTitle,
+        fillTemplate(MSG.sumAmount, { v: fmtMoney(result.amount) }),
+        "",
+        fillTemplate(MSG.sumLoanHead, { apr: fmtApr(values.loanApr), years: values.loanYears }),
+        fillTemplate(MSG.sumMonthly, { v: fmtMoney(result.loan.payment) }),
+        fillTemplate(MSG.sumTotalInterest, { v: fmtMoney(result.loan.totalInterest) }),
+        fillTemplate(MSG.sumTotalPaid, { v: fmtMoney(result.loan.totalPaid) }),
+        "",
+        fillTemplate(MSG.sumHelocHead, { init: fmtApr(values.helocInitialApr), post: fmtApr(values.helocPostDrawApr) }),
+        fillTemplate(MSG.sumDraw, { years: values.drawYears, mode: modeText, v: fmtMoney(result.heloc.drawPayment) }),
+        fillTemplate(MSG.sumRepay, { years: values.repayYears, v: fmtMoney(result.heloc.repayPayment) }),
+        fillTemplate(MSG.sumBalance, { v: fmtMoney(result.heloc.remainingAfterDraw) }),
+        fillTemplate(MSG.sumTotalInterest, { v: fmtMoney(result.heloc.totalInterest) }),
+        fillTemplate(MSG.sumTotalPaid, { v: fmtMoney(result.heloc.totalPaid) }),
+        "",
+        shift.title + ": " + shift.text,
+        describeInterestDiff(result),
+        describeHorizon(result),
+        "",
+        MSG.summaryDisclaimer
+      ];
+      return lines.join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    /* [ASSUME] Memory only: nothing is saved on the device; a reload returns to the HTML defaults. */
+    const state = { lastSummary: "", copyTimer: 0, statusTimer: 0 };
+    const el = {};
+
+    /**
+     * Shorthand for document.getElementById.
+     * @param {string} id - element id on this page.
+     * @returns {HTMLElement|null} the element, or null when it is missing.
+     * EDGE: a missing id returns null; callers own the ids they ask for.
+     * WHY: one lookup helper keeps every element id in a single list.
+     */
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    /**
+     * Set the text of one element.
+     * @param {string} id - target element id.
+     * @param {string} text - plain text to show.
+     * @returns {void}
+     * EDGE: a missing element is ignored.
+     * WHY: [SECURITY] textContent never parses markup, so every shown value stays plain text.
+     */
+    function setText(id, text) {
+      const node = $(id);
+      if (node) node.textContent = text;
+    }
+
+    /**
+     * Set a table cell's main value and its small note under it.
+     * @param {string} id - id of the main value span.
+     * @param {string} main - main cell text.
+     * @param {string} [note] - optional note text for the "<id>Note" span.
+     * @returns {void}
+     * EDGE: when note is left out the note span is not touched.
+     * WHY: most comparison cells pair a bold value with one muted line.
+     */
+    function setCell(id, main, note) {
+      setText(id, main);
+      if (note !== undefined) setText(id + "Note", note);
+    }
+
+    /**
+     * Show a status line under the actions; it clears itself after a moment.
+     * @param {string} text - message from MSG.
+     * @param {boolean} isError - true adds the error colour and weight.
+     * @returns {void}
+     * EDGE: empty text clears the line at once; the timer clears only its own text.
+     * WHY: one polite live region reports copy, download and reset results.
+     */
+    function setStatus(text, isError) {
+      const node = el.status;
+      node.textContent = text;
+      node.className = "status" + (isError ? " err" : text ? " ok" : "");
+      if (state.statusTimer) {
+        window.clearTimeout(state.statusTimer);
+        state.statusTimer = 0;
+      }
+      if (text) state.statusTimer = window.setTimeout(clearStatusIfSame, 4500, text);
+    }
+
+    /**
+     * Clear the status line when it still shows the text that armed the timer.
+     * @param {string} text - the text that was shown when the timer started.
+     * @returns {void}
+     * EDGE: a newer message is left alone.
+     * WHY: an older timer must not wipe a newer status message.
+     */
+    function clearStatusIfSame(text) {
+      if (el.status.textContent === text) {
+        el.status.textContent = "";
+        el.status.className = "status";
+      }
+    }
+
+    /**
+     * Put the Copy button back to its normal label and style.
+     * @returns {void}
+     * EDGE: safe to call when the button already shows the normal label.
+     * WHY: shared by the copied timer, reset and invalid states.
+     */
+    function resetCopyButton() {
+      el.copyBtn.textContent = MSG.copySummary;
+      el.copyBtn.classList.remove("copied");
+    }
+
+    /**
+     * Read the checked radio value for one field name.
+     * @param {string} name - radio group name.
+     * @returns {string} checked value, or an empty string when none is checked.
+     * EDGE: no checked radio returns "" and the validator reports the field.
+     * WHY: all four radio groups read the same way.
+     */
+    function checkedValue(name) {
+      const node = document.querySelector("input[name=\"" + name + "\"]:checked");
+      return node ? node.value : "";
+    }
+
+    /**
+     * Read every raw field value from the page.
+     * @returns {Object} raw strings and radio values for validateInputs.
+     * EDGE: values are not cleaned here; validation does all parsing.
+     * WHY: one reader keeps run() and reset behaviour in step with the markup.
+     */
+    function readRaw() {
+      return {
+        amount: el.amount.value,
+        loanApr: el.loanApr.value,
+        loanYears: checkedValue("loanYears"),
+        helocInitialApr: el.helocInitialApr.value,
+        helocPostDrawApr: el.helocPostDrawApr.value,
+        drawYears: checkedValue("drawYears"),
+        drawMode: checkedValue("drawMode"),
+        repayYears: checkedValue("repayYears")
+      };
+    }
+
+    // [SEC:render-errors]
+    /**
+     * Show or clear the inline error under each numeric field and mark invalid inputs.
+     * @param {Object} errorMap - field name to message, from validateInputs.
+     * @returns {void}
+     * EDGE: a field with no message loses its error text and aria-invalid.
+     * WHY: screen readers learn which field is wrong from aria-invalid and the described-by link.
+     */
+    function showErrors(errorMap) {
+      const keys = ["amount", "loanApr", "helocInitialApr", "helocPostDrawApr"];
+      for (let i = 0; i < keys.length; i++) {
+        const key = keys[i];
+        const input = el[key];
+        const err = $(key + "Err");
+        const msg = errorMap[key];
+        if (msg) {
+          err.textContent = msg;
+          err.hidden = false;
+          input.classList.add("invalid");
+          input.setAttribute("aria-invalid", "true");
+        } else {
+          err.textContent = "";
+          err.hidden = true;
+          input.classList.remove("invalid");
+          input.removeAttribute("aria-invalid");
+        }
+      }
+    }
+
+    /**
+     * Blank the result area when any field is invalid and turn Copy and Download off.
+     * @returns {void}
+     * EDGE: Copy keeps its label; the disabled state blocks clicks.
+     * WHY: stale numbers must never look valid after an input becomes invalid.
+     */
+    function renderInvalid() {
+      setText("heroAmount", MSG.invalidHero);
+      setText("valLoanPayment", MSG.dash);
+      setText("valHelocDraw", MSG.dash);
+      setText("valHelocRepay", MSG.dash);
+      setText("subLoan", MSG.enterAprTerm);
+      setText("subHelocDraw", MSG.enterHelocApr);
+      setText("subHelocRepay", MSG.enterHelocApr);
+      setText("valLoanInterest", MSG.dash);
+      setText("valHelocInterest", MSG.dash);
+      setText("interestDiff", MSG.invalidNote);
+      el.shiftCallout.className = "callout calm";
+      setText("calloutTitle", MSG.calloutCheckTitle);
+      setText("calloutText", MSG.invalidNote);
+      const mainIds = ["tblLoanInitial", "tblLoanAfter", "tblLoanBalance", "tblLoanSchedule", "tblLoanInterest", "tblLoanTotal", "tblHelocInitial", "tblHelocAfter", "tblHelocBalance", "tblHelocSchedule", "tblHelocInterest", "tblHelocTotal"];
+      for (let i = 0; i < mainIds.length; i++) setText(mainIds[i], MSG.dash);
+      const noteIds = ["tblLoanInitial", "tblLoanAfter", "tblLoanBalance", "tblLoanSchedule", "tblHelocInitial", "tblHelocAfter", "tblHelocBalance", "tblHelocSchedule"];
+      for (let i = 0; i < noteIds.length; i++) setText(noteIds[i] + "Note", "");
+      state.lastSummary = "";
+      el.copyBtn.disabled = true;
+      el.dlBtn.disabled = true;
+      resetCopyButton();
+    }
+
+    // [SEC:render-hero]
+    /**
+     * Fill the hero tiles, the interest line and the payment-shift callout.
+     * @param {Object} values - validated inputs.
+     * @param {Object} result - output of calculateAll.
+     * @returns {void}
+     * EDGE: labels come from the same validated values that produced the numbers.
+     * WHY: the hero is the one glance view of both plans and the jump warning.
+     */
+    function renderHero(values, result) {
+      const loan = result.loan;
+      const heloc = result.heloc;
+      const drawYears = values.drawYears;
+      const totalYears = drawYears + values.repayYears;
+      const interestOnly = values.drawMode === "interest-only";
+      setText("heroAmount", "Based on " + fmtMoney(result.amount));
+      setText("valLoanPayment", fmtMoney(loan.payment));
+      setText("subLoan", "Fixed " + fmtApr(values.loanApr) + " \u00b7 " + values.loanYears + " yr");
+      setText("valHelocDraw", fmtMoney(heloc.drawPayment));
+      setText("subHelocDraw", (interestOnly ? "Interest only" : "Principal + interest") + " \u00b7 years 1\u2013" + drawYears);
+      setText("valHelocRepay", fmtMoney(heloc.repayPayment));
+      setText("subHelocRepay", "Years " + (drawYears + 1) + "\u2013" + totalYears + " \u00b7 " + fmtApr(values.helocPostDrawApr));
+      setText("valLoanInterest", fmtMoney(loan.totalInterest));
+      setText("valHelocInterest", fmtMoney(heloc.totalInterest));
+      setText("interestDiff", describeInterestDiff(result));
+      const shift = describeShift(result);
+      el.shiftCallout.className = "callout " + shift.tone;
+      setText("calloutTitle", shift.title);
+      setText("calloutText", shift.text);
+    }
+
+    // [SEC:render-table]
+    /**
+     * Fill every row of the side-by-side comparison table.
+     * @param {Object} values - validated inputs.
+     * @param {Object} result - output of calculateAll.
+     * @returns {void}
+     * EDGE: a 0 amount shows $0.00 cells and the calm notes.
+     * WHY: the table holds the full payment, balance and total cost comparison.
+     */
+    function renderTable(values, result) {
+      const loan = result.loan;
+      const heloc = result.heloc;
+      const drawYears = values.drawYears;
+      const repayYears = values.repayYears;
+      const totalYears = drawYears + repayYears;
+      const interestOnly = values.drawMode === "interest-only";
+      setCell("tblLoanInitial", fmtMoney(loan.payment), "Fixed " + fmtApr(values.loanApr));
+      setCell("tblHelocInitial", fmtMoney(heloc.drawPayment), interestOnly ? "Interest-only draw" : "Principal + interest draw");
+      setCell("tblLoanAfter", fmtMoney(loan.payment), "Fixed for full term");
+      setCell("tblHelocAfter", fmtMoney(heloc.repayPayment), "Repayment at " + fmtApr(values.helocPostDrawApr));
+      setCell("tblLoanBalance", MSG.dash, "Amortized from day one");
+      setCell("tblHelocBalance", fmtMoney(heloc.remainingAfterDraw), interestOnly ? "Unchanged during draw" : "After draw payments");
+      setCell("tblLoanSchedule", values.loanYears + " years", loan.months + " monthly payments");
+      setCell("tblHelocSchedule", totalYears + " years", drawYears + " draw + " + repayYears + " repay");
+      setCell("tblLoanInterest", fmtMoney(loan.totalInterest));
+      setCell("tblHelocInterest", fmtMoney(heloc.totalInterest));
+      setCell("tblLoanTotal", fmtMoney(loan.totalPaid));
+      setCell("tblHelocTotal", fmtMoney(heloc.totalPaid));
+    }
+
+    /**
+     * Validate the current inputs and redraw either the results or the blank state.
+     * @returns {void}
+     * EDGE: invalid input disables Copy and Download until the fields are fixed.
+     * WHY: every input, radio and reset change ends in this one function.
+     */
+    function run() {
+      const check = validateInputs(readRaw());
+      showErrors(check.errors);
+      if (check.valid) {
+        const result = calculateAll(check.values);
+        renderHero(check.values, result);
+        renderTable(check.values, result);
+        state.lastSummary = buildSummaryText(check.values, result);
+        el.copyBtn.disabled = false;
+        el.dlBtn.disabled = false;
+        resetCopyButton();
+      } else {
+        renderInvalid();
+      }
+    }
+
+    /**
+     * Hide the fallback box and clear any status text after the user edits a field.
+     * @returns {void}
+     * EDGE: a pending status timer is cancelled so it cannot clear a later message.
+     * WHY: old copy hints should not stay next to fresh results.
+     */
+    function clearTransientStatus() {
+      if (el.fallback.hidden === false) {
+        el.fallback.hidden = true;
+        el.fallback.value = "";
+      }
+      if (el.status.textContent) {
+        el.status.textContent = "";
+        el.status.className = "status";
+      }
+      if (state.statusTimer) {
+        window.clearTimeout(state.statusTimer);
+        state.statusTimer = 0;
+      }
+    }
+
+    /**
+     * Move the stress-test slider to the typed post-draw APR, clamped to 5%..15%.
+     * @returns {void}
+     * EDGE: non-numeric text leaves the slider alone; out-of-range numbers clamp.
+     * WHY: the slider and the number field show the same post-draw rate.
+     */
+    function syncSliderFromNumber() {
+      const v = parseNumber(el.helocPostDrawApr.value);
+      if (Number.isNaN(v)) return;
+      el.slider.value = String(Math.min(LIMITS.sliderMax, Math.max(LIMITS.sliderMin, v)));
+    }
+
+    // [SEC:events-form]
+    /**
+     * Input handler for the four number fields and the slider -> sync the pair, then run.
+     * @param {Event} event - input event from the field or slider.
+     * @returns {void}
+     * EDGE: slider moves round the rate to two decimals; typing outside 5..15 clamps only the slider.
+     * WHY: results update live as the user types or drags.
+     */
+    function handleInput(event) {
+      const target = event.target;
+      if (target === el.slider) {
+        const v = Number(el.slider.value);
+        el.helocPostDrawApr.value = String(Math.round(v * 100) / 100);
+      } else if (target === el.helocPostDrawApr) {
+        syncSliderFromNumber();
+      }
+      clearTransientStatus();
+      run();
+    }
+
+    /**
+     * Change handler for any term or draw-mode radio -> clear hints, then run.
+     * @returns {void}
+     * EDGE: fires only for the radio groups wired in init.
+     * WHY: radio changes do not fire input events in every browser.
+     */
+    function handleRadioChange() {
+      clearTransientStatus();
+      run();
+    }
+
+    // [SEC:copy]
+    /**
+     * Legacy copy path: select a hidden textarea and ask the browser to copy it.
+     * @param {string} text - plain summary text.
+     * @returns {boolean} True when the browser reported a successful copy.
+     * EDGE: any exception returns false; the temporary textarea is always removed.
+     * WHY: [SECURITY] the textarea holds .value text only and is removed at once.
+     */
+    function legacyCopy(text) {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      temp.setAttribute("readonly", "");
+      temp.style.position = "fixed";
+      temp.style.top = "0";
+      temp.style.left = "-9999px";
+      document.body.appendChild(temp);
+      temp.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (err) {
+        ok = false;
+      }
+      document.body.removeChild(temp);
+      return ok;
+    }
+
+    /**
+     * Show the fallback box with the summary selected for a manual copy.
+     * @param {string} text - plain summary text.
+     * @returns {void}
+     * EDGE: the box is read-only; it is hidden again on the next edit or reset.
+     * WHY: [SECURITY] the fallback uses a textarea .value, never markup.
+     */
+    function showFallback(text) {
+      resetCopyButton();
+      el.fallback.value = text;
+      el.fallback.hidden = false;
+      el.fallback.focus();
+      el.fallback.select();
+      setStatus(MSG.statusFallback, true);
+    }
+
+    /**
+     * Mark a copy as done: label, status and a short reset timer.
+     * @returns {void}
+     * EDGE: the status line clears itself after about four seconds.
+     * WHY: one place owns the copied look for both copy paths.
+     */
+    function copySuccess() {
+      el.copyBtn.textContent = MSG.copied;
+      if (state.copyTimer) window.clearTimeout(state.copyTimer);
+      state.copyTimer = window.setTimeout(resetCopyButton, 2000);
+      el.fallback.hidden = true;
+      setStatus(MSG.statusCopied, false);
+    }
+
+    /**
+     * Report a copy attempt that failed.
+     * @returns {void}
+     * EDGE: the Copy button is ready to try again.
+     * WHY: keeps the failure wording in MSG.
+     */
+    function copyFailed() {
+      resetCopyButton();
+      setStatus(MSG.statusCopyFailed, true);
+    }
+
+    /**
+     * Copy handler for the async Clipboard API resolving successfully.
+     * @returns {void}
+     * EDGE: none; the text was copied.
+     * WHY: named callback keeps the promise wiring short and documented.
+     */
+    function onCopyResolved() {
+      copySuccess();
+    }
+
+    /**
+     * Copy handler for the async Clipboard API rejecting -> legacy path, then fallback.
+     * @returns {void}
+     * EDGE: if the legacy path fails too, the fallback box shows the summary.
+     * WHY: some browsers block the async clipboard on pages opened from disk.
+     */
+    function onCopyRejected() {
+      if (legacyCopy(state.lastSummary)) {
+        copySuccess();
+      } else if (state.lastSummary) {
+        showFallback(state.lastSummary);
+      } else {
+        copyFailed();
+      }
+    }
+
+    /**
+     * Copy the current summary with the best path this browser offers.
+     * @param {string} text - summary text from state.lastSummary.
+     * @returns {void}
+     * EDGE: empty text shows a hint; blocked clipboard ends in the fallback box.
+     * WHY: [SECURITY] the copied text is the plain summary built from numbers only.
+     */
+    function copySummary(text) {
+      if (!text) {
+        setStatus(MSG.statusFixFirst, true);
+        return;
+      }
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(text).then(onCopyResolved, onCopyRejected);
+      } else if (legacyCopy(text)) {
+        copySuccess();
+      } else {
+        showFallback(text);
+      }
+    }
+
+    // [SEC:download]
+    /**
+     * Release a Blob URL after the download click has used it.
+     * @param {string} url - object URL to revoke.
+     * @returns {void}
+     * EDGE: a bad URL is ignored by the browser.
+     * WHY: [SECURITY] each download creates one URL and frees it right after the click.
+     */
+    function revokeObjectUrl(url) {
+      URL.revokeObjectURL(url);
+    }
+
+    /**
+     * Download the summary as a plain-text file with the fixed DOWNLOAD_NAME.
+     * @param {string} text - summary text from state.lastSummary.
+     * @returns {void}
+     * EDGE: empty text shows a hint; a blocked download reports the failure in the status line.
+     * WHY: [SECURITY] fixed file name, plain text Blob, no user text in the file path.
+     */
+    function downloadSummary(text) {
+      if (!text) {
+        setStatus(MSG.statusDownloadEmpty, true);
+        return;
+      }
+      let url = "";
+      try {
+        const blob = new Blob([text + "\n"], { type: "text/plain;charset=utf-8" });
+        url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = DOWNLOAD_NAME;
+        link.rel = "noopener";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.setTimeout(revokeObjectUrl, 1000, url);
+        setStatus(MSG.statusDownloaded, false);
+      } catch (err) {
+        if (url) URL.revokeObjectURL(url);
+        setStatus(MSG.statusDownloadFailed, true);
+      }
+    }
+
+    // [SEC:events-actions]
+    /**
+     * Click handler for #copyBtn -> copy the current summary.
+     * @returns {void}
+     * EDGE: the button is disabled while inputs are invalid.
+     * WHY: keeps event wiring to one line in init.
+     */
+    function handleCopyClick() {
+      copySummary(state.lastSummary);
+    }
+
+    /**
+     * Click handler for #dlBtn -> download the current summary.
+     * @returns {void}
+     * EDGE: the button is disabled while inputs are invalid.
+     * WHY: keeps event wiring to one line in init.
+     */
+    function handleDownloadClick() {
+      downloadSummary(state.lastSummary);
+    }
+
+    /**
+     * Check one radio in a named group by value.
+     * @param {string} name - radio group name.
+     * @param {string} value - value of the radio to check.
+     * @returns {void}
+     * EDGE: a missing radio is ignored.
+     * WHY: reset picks defaults for four radio groups the same way.
+     */
+    function checkRadio(name, value) {
+      const node = document.querySelector("input[name=\"" + name + "\"][value=\"" + value + "\"]");
+      if (node) node.checked = true;
+    }
+
+    // [SEC:reset]
+    /**
+     * Restore every field, radio, slider and result to the DEFAULTS values.
+     * @returns {void}
+     * EDGE: hidden fallback box and old errors are cleared; status says defaults restored.
+     * WHY: the live tool's Reset defaults button keeps the same starting comparison.
+     */
+    function resetDefaults() {
+      el.amount.value = String(DEFAULTS.amount);
+      el.loanApr.value = String(DEFAULTS.loanApr);
+      el.helocInitialApr.value = String(DEFAULTS.helocInitialApr);
+      el.helocPostDrawApr.value = String(DEFAULTS.helocPostDrawApr);
+      checkRadio("loanYears", String(DEFAULTS.loanYears));
+      checkRadio("drawYears", String(DEFAULTS.drawYears));
+      checkRadio("drawMode", DEFAULTS.drawMode);
+      checkRadio("repayYears", String(DEFAULTS.repayYears));
+      el.slider.value = String(DEFAULTS.helocPostDrawApr);
+      el.fallback.hidden = true;
+      el.fallback.value = "";
+      showErrors({});
+      run();
+      setStatus(MSG.statusReset, false);
+    }
+
+    /**
+     * Click handler for #resetBtn -> resetDefaults.
+     * @returns {void}
+     * EDGE: none.
+     * WHY: keeps event wiring to one line in init.
+     */
+    function handleResetClick() {
+      resetDefaults();
+    }
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+
+    /**
+     * Event handler for #themeBtn click -> flips between light and dark for this page view.
+     * @returns {void}
+     * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+     * WHY: users can override the system theme without any storage.
+     */
+    function handleThemeClick() {
+      const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+      themeChoice = current === "dark" ? "light" : "dark";
+      applyTheme(themeChoice);
+    }
+
+    /* [ASSUME] themeChoice is null until the user toggles, so the page follows the system theme until then. */
+    let themeChoice = null;
+
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    function initTheme() {
+      const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * System theme change handler -> apply unless the user picked a theme.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (themeChoice is set).
+         * WHY: follows the system until the user overrides it.
+         */
+        const followSystem = function (ev) { if (!themeChoice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      document.getElementById("themeBtn").addEventListener("click", handleThemeClick);
+    }
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      const hide = document.querySelectorAll("[data-web-only]");
+      for (let i = 0; i < hide.length; i++) hide[i].hidden = true;
+      const links = document.querySelectorAll(".brand, a[data-category]");
+      for (let i = 0; i < links.length; i++) links[i].removeAttribute("href");
+    }
+
+    // [SEC:init]
+    /**
+     * Collect element references, wire every handler once, then run the first render.
+     * @returns {void}
+     * EDGE: if any required element is missing the page stays static instead of throwing.
+     * WHY: one start point makes the event wiring easy to audit.
+     */
+    function init() {
+      el.amount = $("amount");
+      el.loanApr = $("loanApr");
+      el.helocInitialApr = $("helocInitialApr");
+      el.helocPostDrawApr = $("helocPostDrawApr");
+      el.slider = $("postDrawSlider");
+      el.copyBtn = $("copyBtn");
+      el.dlBtn = $("dlBtn");
+      el.resetBtn = $("resetBtn");
+      el.status = $("status-msg");
+      el.fallback = $("fallbackBox");
+      el.shiftCallout = $("shiftCallout");
+      if (!el.amount || !el.loanApr || !el.helocInitialApr || !el.helocPostDrawApr || !el.slider || !el.copyBtn || !el.dlBtn || !el.resetBtn || !el.status || !el.fallback || !el.shiftCallout) return;
+      el.amount.addEventListener("input", handleInput);
+      el.loanApr.addEventListener("input", handleInput);
+      el.helocInitialApr.addEventListener("input", handleInput);
+      el.helocPostDrawApr.addEventListener("input", handleInput);
+      el.slider.addEventListener("input", handleInput);
+      const radios = document.querySelectorAll("input[name=\"loanYears\"], input[name=\"drawYears\"], input[name=\"drawMode\"], input[name=\"repayYears\"]");
+      for (let i = 0; i < radios.length; i++) radios[i].addEventListener("change", handleRadioChange);
+      el.copyBtn.addEventListener("click", handleCopyClick);
+      el.dlBtn.addEventListener("click", handleDownloadClick);
+      el.resetBtn.addEventListener("click", handleResetClick);
+      el.slider.value = String(DEFAULTS.helocPostDrawApr);
+      run();
+    }
+
+    initTheme();
+    hideWebOnlyOnFile();
+    init();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

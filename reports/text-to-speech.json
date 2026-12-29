@@ -1,0 +1,154 @@
+{
+  "slug": "text-to-speech",
+  "name": "Text to Speech",
+  "version": "v2.0.0",
+  "csp_profile": "P2",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-28",
+      "report": "reports/review/text-to-speech-build.md"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-28",
+      "report": "reports/review/text-to-speech-lead.md"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-28",
+      "report": "reports/review/text-to-speech-security.md"
+    },
+    "qa": {
+      "model": "Codex (QA fallback; Antigravity quota)",
+      "date": "2026-12-28",
+      "report": "reports/review/text-to-speech-qa.md"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-28",
+      "report": "audit/text-to-speech/AUDIT.md",
+      "verdict": "PASS"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2026-12-28",
+      "report": "reports/review/batch-25-pr.md",
+      "verdict": "n/a"
+    }
+  },
+  "findings": {
+    "total": 3,
+    "fixed": 2,
+    "accepted": 1,
+    "fix_rounds": 2
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "PASS",
+  "sha256_dist": "d63e1ebb049c0b36d3bcd480625771c532b2f6bde846cfe0cd1ec226fecdda06",
+  "final_signoff": "PASS",
+  "batch": "batch-25",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 1",
+    "3_lead_fix": "OK (FIXED 3)",
+    "4_gate": "OK",
+    "5_qa": "CLEAN Q5-1 verified in Step 6 round 2; earlier QA evidence retained",
+    "6_fix": "CLEAN QA recheck round 2; Chromium 7/7 focused checks",
+    "7_recheck": "CLEAN (security round 2; QA round 2 Q5-1 browser 7/7)",
+    "8_pr": "n/a (no PR review; PR #21 open, CI passed)",
+    "9_final": "PASS (pass 12)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:voices]+605; [SEC:speak]+703-707",
+      "change": "Only localService voices listed; speakChunk fails closed with MSG.NO_LOCAL, no default fallback",
+      "verified_by": "Static read of edited blocks",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:speak]+713",
+      "change": "Status set before speakChunk in onend",
+      "verified_by": "Static read",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:voices]+628",
+      "change": "None: rare voice index shift after late voiceschanged; local check still enforced",
+      "verified_by": "Static read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "4",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:voices]+605; [SEC:speak]+703-707",
+      "change": "Reopened as Q5-1: empty selection coerces to voice index 0; local-only privacy checks pass but missing-selection fail-closed requirement remains incomplete",
+      "verified_by": "Chromium mocked speech: empty select value still calls speak with first local voice",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "5",
+      "step": 5,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:speak]+715-716",
+      "change": "Confirmed status precedes next chunk; thrown speak error remains visible",
+      "verified_by": "Chromium mocked onend then speak throw preserves MSG.START_ERROR",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "6",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:voices]+628",
+      "change": "Accepted: rare late voice reorder; every offered voice remains local and Stop/Play recovers",
+      "verified_by": "Static voice rebuild plus mocked local-only filtering; reason agreed",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "10",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:speak]+703-705",
+      "change": "Q5-1 digit-only selection gate present; browser recheck blocked by Chromium spawn EPERM",
+      "verified_by": "Codex (QA fallback; Antigravity quota); static inspection only; browser launch failed",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "11",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:speak]+703-705",
+      "change": "Q5-1 verified fixed; empty/invalid selections show MSG.NO_LOCAL with zero speak calls; valid local index speaks once",
+      "verified_by": "Codex (QA fallback; Antigravity quota); Playwright Chromium 7/7 focused browser cases",
+      "round": 2,
+      "status": "Fixed"
+    }
+  ]
+}

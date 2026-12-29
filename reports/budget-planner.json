@@ -1,0 +1,202 @@
+{
+  "slug": "budget-planner",
+  "name": "Budget Planner",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-27",
+      "report": "reports/review/budget-planner-build.md",
+      "verdict": "DRAFT"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-27",
+      "report": "reports/review/budget-planner-lead.md",
+      "verdict": "FIXED 6"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-27",
+      "report": "reports/review/budget-planner-security.md",
+      "verdict": "FAIL 6"
+    },
+    "qa": {
+      "model": "Antigravity (Gemini)",
+      "date": "2026-12-27",
+      "report": "reports/review/budget-planner-qa.md",
+      "verdict": "CLEAN"
+    },
+    "pr_reviewer": {
+      "model": "GitHub Copilot (skipped by owner)",
+      "date": "2026-12-27",
+      "report": "reports/review/batch-14-pr.md",
+      "verdict": "n/a"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-27",
+      "report": "audit/budget-planner/AUDIT.md",
+      "verdict": "PASS"
+    }
+  },
+  "findings": {
+    "total": 6,
+    "fixed": 6,
+    "accepted": 0,
+    "fix_rounds": 1
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "95ca3cdad6b4f95ebb10a2cb7bbd8535d5bfb86d9dcd17c08b399b74639d2caa",
+  "final_signoff": "PASS",
+  "batch": "batch-14",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 6",
+    "3_lead_fix": "OK (FIXED 6)",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "OK FIXED 1 (round 4; rounds 2-4, S2-2 and S2-3)",
+    "7_recheck": "CLEAN (round 4, Codex)",
+    "8_pr": "n/a (owner skip: Copilot review not available for this account; PR #9 open, CI passed)",
+    "9_final": "PASS",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:goals] validateGoal",
+      "change": "null saved amount is now an error (blank still maps to 0 in the form handler)",
+      "verified_by": "Code read; browser not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:constants] MAX_MONEY_CENTS",
+      "change": "Limit lowered to 9e10 cents ($900,000,000.00) so 100,000 rows sum below 2^53; amount table text updated",
+      "verified_by": "Arithmetic: 9e10 x 1e5 = 9e15 < 9.007e15; not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:csv-parse] parseCSV; [SEC:import-ui] setupMapping",
+      "change": "Size guard before parsing, 100-column cap per row, parse stops past IMPORT_CAP + 1 rows; mapping shows the guard message",
+      "verified_by": "Code read; not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "S2-4 / L3-2",
+      "severity": "Med",
+      "where": "[SEC:backup] parseBackup",
+      "change": "Row cap counts nested income and categories before mapping",
+      "verified_by": "Code read; not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "5",
+      "step": 3,
+      "finding_id": "S2-5 / L3-1 / L3-3",
+      "severity": "Med",
+      "where": "[SEC:backup] parseBackup; [SEC:messages]",
+      "change": "Version must equal VERSION (new MSG.backupWrongVersion); planned cents >= 0; dates checked with parseDateToISO",
+      "verified_by": "Code read; not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "6",
+      "step": 3,
+      "finding_id": "S2-6",
+      "severity": "Med",
+      "where": "[SEC:csv-export] csvCell",
+      "change": "Guard also covers leading whitespace/control characters and tab/CR/LF starters",
+      "verified_by": "Regex read; not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:goals] validateGoal",
+      "change": "Confirmed closed: null currentCents rejected; UI rejects saved='abc' and accepts blank as 0",
+      "verified_by": "Antigravity (Gemini) (Node + Playwright)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:constants] MAX_MONEY_CENTS",
+      "change": "Confirmed closed: MAX_MONEY_CENTS=9e10; 900000000.01 rejected in Zone 3 and UI",
+      "verified_by": "Antigravity (Gemini) (Node + Playwright)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "9",
+      "step": 5,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:csv-parse] parseCSV",
+      "change": "Confirmed closed: >8MB CSV rejected with error; 150-column header capped <=100",
+      "verified_by": "Antigravity (Gemini) (Node)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "10",
+      "step": 5,
+      "finding_id": "S2-4 / L3-2",
+      "severity": "Med",
+      "where": "[SEC:backup] parseBackup",
+      "change": "Confirmed closed: 100,001 nested income rows rejected",
+      "verified_by": "Antigravity (Gemini) (Node)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "11",
+      "step": 5,
+      "finding_id": "S2-5 / L3-1 / L3-3",
+      "severity": "Med",
+      "where": "[SEC:backup] parseBackup",
+      "change": "Confirmed closed: version 999, negative planned, and date 2026-99-99 rejected",
+      "verified_by": "Antigravity (Gemini) (Node)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "12",
+      "step": 5,
+      "finding_id": "S2-6",
+      "severity": "Med",
+      "where": "[SEC:csv-export] csvCell",
+      "change": "Confirmed closed: leading tab/space + '=1+1' prefixed with quote",
+      "verified_by": "Antigravity (Gemini) (Node)",
+      "round": 1,
+      "status": "Fixed"
+    }
+  ]
+}

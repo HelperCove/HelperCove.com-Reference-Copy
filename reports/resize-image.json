@@ -1,0 +1,125 @@
+{
+  "slug": "resize-image",
+  "name": "resize-image",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff Desktop (Claude)",
+      "date": "2026-12-24",
+      "report": "reports/review/resize-image-build.md",
+      "verdict": "DRAFT"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-25",
+      "report": "reports/review/resize-image-security.md",
+      "verdict": "FAIL 1"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-25",
+      "report": "reports/review/resize-image-lead.md",
+      "verdict": "FIXED 3"
+    },
+    "qa": {
+      "model": "Antigravity (Gemini)",
+      "date": "2026-12-25",
+      "report": "reports/review/resize-image-qa.md",
+      "verdict": "CLEAN"
+    },
+    "pr_reviewer": {
+      "model": "GitHub Copilot (skipped by owner)",
+      "date": "2026-12-26",
+      "report": "reports/review/batch-01-pr.md",
+      "verdict": "n/a"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-26",
+      "report": "audit/resize-image/AUDIT.md",
+      "verdict": "PASS"
+    }
+  },
+  "findings": {
+    "total": 4,
+    "fixed": 2,
+    "accepted": 2,
+    "fix_rounds": 1
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "5c373f72c9247dc7dc52d98be186ac2731341d899520d39ea2b9c8231d1a0760",
+  "final_signoff": "PASS",
+  "batch": "batch-01",
+  "steps": {
+    "1_build": "OK (backfilled from build report; not re-run)",
+    "2_security": "FAIL 1 (Low; Pass #2)",
+    "3_lead_fix": "OK (Pass #3 FAIL 3, Pass #4 FIXED 3; 2 fixed, 2 accepted)",
+    "4_gate": "OK (49/49 passed; batch-01-gate.txt)",
+    "5_qa": "CLEAN (Pass #5; 0 findings)",
+    "6_fix": "n/a",
+    "7_recheck": "CLEAN (round 1; Pass #6; S2-1 fixed/accepted)",
+    "8_pr": "n/a (owner skip: Copilot review not available for this account; PR #1 open, CI passed)",
+    "9_final": "PASS (Pass #8)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "F1",
+      "step": 3,
+      "finding_id": "L3-1",
+      "severity": "Med",
+      "where": "Zone 2 Markup <body> L171",
+      "change": "Added class=\"hue-img\" to body",
+      "verified_by": "Step 5 QA (dist runtime & contrast check)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F2",
+      "step": 3,
+      "finding_id": "L3-2 / S2-1",
+      "severity": "Low",
+      "where": "[SEC:sample-image] L999-1068",
+      "change": "Added sampleBusy latch, cleared on success and error paths; error path frees canvas",
+      "verified_by": "Step 5 QA (source + rapid double-click runtime check)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "F3",
+      "step": 3,
+      "finding_id": "S2-1 (HCImg.makeCanvas part)",
+      "severity": "Low",
+      "where": "[SEC:sample-image]",
+      "change": "None. One 6.4 MB canvas at a time is far under the 256 MB budget; HCImg is out of scope",
+      "verified_by": "Step 5 QA (agreed)",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "F4",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "CSS .field.is-disabled L152",
+      "change": "None. Disabled controls are exempt from contrast; QA checks",
+      "verified_by": "Step 5 QA (agreed)",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "F5",
+      "step": 7,
+      "finding_id": "S2-1 / L3-2",
+      "severity": "Low",
+      "where": "[SEC:sample-image] L1000-L1069; [SEC:events-load] L1266",
+      "change": "Rechecked latch and success/null/rejection cleanup: overlap component Fixed. Carry forward F3 acceptance of the single 6.4 MB sample canvas outside HCImg accounting; exact aggregate budget remains unenforced for this canvas",
+      "verified_by": "Codex source inspection + isolated Node VM checks (all passed); no browser run",
+      "round": 1,
+      "status": "Accepted"
+    }
+  ]
+}

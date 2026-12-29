@@ -1,0 +1,9 @@
+# Fixes: 1099-quarterly-tax-calculator (batch-07, Step 3 FIXER / DEPENDENT_REVIEW, Claude Sonnet, 2026-12-26)
+Merged lead L3-1/L3-2 with security S2-1/S2-2 (same defects). Only `src/1099-quarterly-tax-calculator.html` edited.
+- L3-1 / S2-1 (Med): `roundHalfAway` now snaps the product with `Number(x.toPrecision(15))` before `Math.round`, so 1.005 x 100 (100.49999999999999) rounds to 101. Checked by reading the arithmetic; Node was not available in this session, so it was not run. Fixed.
+- L3-2 / S2-2 (Low): added `MAX_MONEY_TEXT_LENGTH = 40` with a `[LIMIT]` tag in `[SEC:constants]`; `parseMoney` uses it. Fixed.
+- L3-3 (Low): Escape reset from any focus is a kept live-tool shortcut. Accepted.
+- L3-4 (Low): Blob URL revoke right after click needs a real-browser check; left for Step 5 QA. Accepted.
+- Step 6 round 1: S2-1 (Med, reopened by Step 7): `parseMoney` in `[SEC:parse-money]` now rounds the decimal text itself (integer digits + first 2 fraction digits as cents, +1 cent when the 3rd fraction digit is >= 5), so 1.005 gives 1.01 and 1.004999999999999 gives 1.00. `roundHalfAway` is kept for computed values. Checked by reading the arithmetic; Node was not run. Fixed, pending Step 7 round 2 recheck.
+- Step 6 round 2: S2-1 (Med, still open after Step 7 round 2): `roundHalfAway` in `[SEC:parse-money]` no longer uses `toPrecision(15)`, which promoted 1.004999999999999 to 1.01. It now rounds the shortest decimal text of the value (digit after the step >= 5 adds one step; sign applied after), so 1.005 gives 1.01 and 1.004999999999999 gives 1.00 for both signs. Exponent-form values fall back to `Math.round`. Checked by reading the arithmetic; Node was not run. Fixed, pending Step 7 round 3 recheck. S2-2 stays Fixed.
+Shared-file changes needed: none. Build report tag table: line numbers for the [LIMIT] at 499 now point at the `MAX_MONEY_TEXT_LENGTH` use (shifted by +3 lines); the report was not edited.

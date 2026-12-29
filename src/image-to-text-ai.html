@@ -1,0 +1,1150 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2) - LOCAL AI TOOL (P1)
+Tool Name:        Image to Text (Local AI OCR)
+Tool Slug:        image-to-text-ai   (no-AI twin: image-to-text)
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Tesseract OCR engine via the tesseract.js 6.0.1 worker
+                  protocol (Apache-2.0) and tesseract.js-core 6.0.0 SIMD LSTM
+                  wasm build (Apache-2.0). English model eng.traineddata from
+                  tesseract-ocr/tessdata_fast commit 87416418 (Apache-2.0).
+                  Image decode, preview, bounds and .txt download use the shared
+                  v2 helper HCImg (AGPL-3.0, same project). No third-party service.
+CSP profile:      P1 (local AI: connect-src 'self' for model files only)
+Model(s):         tesseract-eng-fast-v1  (registry: manifests/models.json)
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (claude-sonnet-4-5)  2026-12-24  reports/review/image-to-text-ai-build.md
+  Lead:      <model>  <date>  <verdict>  findings n / fixed n / accepted n
+  Security:  <model>  <date>  <verdict>  rounds n
+  QA:        <model>  <date>  <verdict>  Big5 PASS  Fallback PASS|FAIL
+  Fix rounds: n    Final sign-off: <model> <date>
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'self'; worker-src blob:; media-src blob:;">
+  <meta name="hc-models" content="tesseract-eng-fast-v1">
+  <meta name="hc-fallback" content="image-to-text">
+  <title>Image to Text (Local AI OCR) - HelperCove v2 (Private, Offline)</title>
+  <meta name="description" content="Read printed English text from a PNG, JPG or WebP picture with a small OCR model that runs only on your device. One-time local model download, no upload, no account, works offline.">
+  <style>
+    /* ===== ZONE 2 START: CSS ===== */
+    /* Shared design B "Signs" CSS (links, panels, controls, category hues). Identical on every page. */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .drop{border:3px dashed var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:.5rem}
+    .drop.is-dragover{border-color:var(--hue);border-style:solid}
+    .drop-hint,.file-meta,.meta,.crop-hint{color:var(--muted);font-size:.92rem;margin:0}
+    .drop-actions,.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .toolbar input[type=range]{width:auto;flex:1 1 90px;min-width:80px}
+    .toolbar output{font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+    .check{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;font-weight:700}
+    .check input{width:1.1rem;height:1.1rem}
+    .stage > .full{grid-column:1/-1}
+    .viewer-pane,.text-pane{display:flex;flex-direction:column;gap:.55rem;min-width:0}
+    .canvas-wrap{position:relative;min-height:240px;display:flex;align-items:center;justify-content:center;background:var(--bg);border:var(--bw) solid var(--line);border-radius:10px;padding:.35rem;overflow:hidden}
+    .view-canvas{display:block;max-width:100%;height:auto;border-radius:4px;cursor:grab;touch-action:none;background:var(--bg)}
+    .view-canvas.is-cropping{cursor:crosshair}
+    .view-placeholder{color:var(--muted);font-size:.9rem;text-align:center;padding:1.4rem .6rem;margin:0}
+    .text-pane label{font-weight:700;font-size:.9rem}
+    .text-pane textarea{min-height:260px;resize:vertical}
+    .status{margin-top:.75rem;font-size:.93rem;color:var(--muted);min-height:1.4em}
+    .status.is-success{color:var(--ok)}
+    .status.is-warn{color:var(--warn)}
+    .status.is-error{color:var(--err);font-weight:700}
+    .privacy-note{margin:16px 0 0;font-size:.9rem;color:var(--muted)}
+    .prose h2{margin:1.4rem 0 .4rem;font-size:1.25rem}
+    .prose p,.prose li{font-size:.96rem}
+    .prose ul,.prose ol{margin:.3rem 0 .7rem;padding-left:1.25rem}
+    .prose li{margin-bottom:.3rem}
+    @media(max-width:859px){.text-pane textarea{min-height:180px}}
+    @media(max-width:460px){.drop-actions button,.actions button{flex:1 1 100%}}
+    #model-box{margin-bottom:20px}
+    #model-box p{margin:.35rem 0}
+    #model-box h2{margin:0 0 .4rem;font-size:1.15rem}
+    progress{width:100%;height:14px;margin-top:.5rem;accent-color:var(--accent)}
+    .stage{margin-top:20px}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-pdf">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#pdf" data-home>PDF and documents</a></p>
+      <h1>Image to Text (Local AI OCR) <small style="font-weight:400">local AI</small></h1>
+      <p>Local OCR: reads printed English text from a picture on your device.</p>
+    </div></div>
+
+    <div class="wrap">
+      <div class="controls" id="model-box" aria-label="OCR model details">
+        <h2>OCR model</h2>
+        <p><strong id="model-name">Tesseract English OCR (tessdata_fast)</strong> &middot; <span id="model-size">7.8 MB</span> &middot; licence <span id="model-licence">Apache-2.0</span></p>
+        <p class="note" id="model-quality"></p>
+        <p class="note">Runs only on your device. The file is downloaded once from this site and never leaves your browser. English text only.</p>
+        <div class="actions">
+          <button type="button" id="model-load-btn">Download model and enable AI</button>
+          <button type="button" id="model-cancel-btn" hidden>Cancel</button>
+        </div>
+        <progress id="model-progress" max="100" value="0" hidden aria-label="Model download progress"></progress>
+        <p class="note" id="model-status" aria-live="polite"></p>
+        <p class="note">No AI? <a id="fallback-link" href="image-to-text.html">Use the no-AI version to read and type yourself</a>.</p>
+      </div>
+
+      <section class="stage two" aria-labelledby="toolHeading">
+        <h2 id="toolHeading" class="sr">Local OCR workspace</h2>
+
+        <div class="controls full">
+          <div class="drop" id="dropzone" tabindex="0" role="group" aria-label="Drop an image here or press Enter to choose a file">
+            <strong>Drop an image here or choose a file</strong>
+            <span class="drop-hint">PNG, JPG or WebP, up to 50 MB and 64 megapixels. Press Ctrl+V to paste an image. OCR reads at most 12 megapixels; larger pictures are scaled down first. Files stay on this device.</span>
+            <div class="drop-actions">
+              <button type="button" id="chooseBtn">Choose image</button>
+              <button type="button" id="sampleBtn">Try sample image</button>
+            </div>
+            <input type="file" id="fileInput" class="sr" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" tabindex="-1" aria-hidden="true">
+            <p class="file-meta" id="fileMeta" hidden></p>
+          </div>
+          <p class="status" id="status-msg" role="status" aria-live="polite">Choose an image, download the model, then choose Read text from image.</p>
+        </div>
+
+        <div class="controls viewer-pane" aria-label="Image preview">
+          <div class="canvas-wrap" id="stage">
+            <p class="view-placeholder" id="viewPlaceholder">Your picture appears here. Choose an image or try the sample.</p>
+            <canvas id="previewCanvas" class="view-canvas" width="900" height="600" role="img" aria-label="Preview of the chosen picture" hidden></canvas>
+          </div>
+          <p class="meta" id="imageMeta">No image loaded.</p>
+        </div>
+
+        <div class="controls text-pane">
+          <div class="actions">
+            <button type="button" class="btn-main" id="run-btn">Read text from image</button>
+            <button type="button" id="cancelOcrBtn" hidden>Cancel</button>
+          </div>
+          <p class="meta" id="confidenceLine">Confidence: -</p>
+          <label for="tool-input">Recognised text (you can edit it)</label>
+          <textarea id="tool-input" rows="14" spellcheck="true" placeholder="The words read from your picture appear here. You can fix mistakes before copying."></textarea>
+          <div class="actions">
+            <button type="button" id="copyBtn">Copy text</button>
+            <button type="button" id="downloadBtn">Download .txt</button>
+            <button type="button" id="clearBtn">Clear text</button>
+          </div>
+        </div>
+      </section>
+
+      <p class="privacy-note"><strong>Local only.</strong> The picture is decoded and the OCR runs inside this tab. The page may only request the model files listed above from this same site. Your picture and text are never uploaded.</p>
+
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>The AI version needs its model files from this site. You can download the no-AI version.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="image-to-text.html" download="helpercove-image-to-text.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download the no-AI version</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/image-to-text-ai.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+
+      <section class="prose" aria-label="How to use this tool">
+        <p>Choose a PNG, JPG or WebP picture. A small OCR model reads the words and puts them in a text box you can edit, copy or download. Nothing is uploaded. Model files come from this site only, after you click the button below. No ads. No tracking. No account. Want to read and type yourself instead? <a href="image-to-text.html" data-home>Open the no-AI version</a>. It never loads a model.</p>
+        <h2>How to use this tool</h2>
+        <ol>
+          <li><strong>Download the model once.</strong> Select <strong>Download model and enable AI</strong>. The page downloads about 7.8 MB of model files from this site, checks each file's SHA-256 checksum, and keeps them in this tab. Nothing starts until you click.</li>
+          <li><strong>Add a picture.</strong> Drag a PNG, JPG or WebP file into the box, choose a file, press Ctrl+V to paste one, or try the sample image. Phone photos are turned upright before OCR.</li>
+          <li><strong>Read the text.</strong> Select <strong>Read text from image</strong>. The model runs in a background worker so the page stays responsive. Select <strong>Cancel</strong> to stop it.</li>
+          <li><strong>Check and use the text.</strong> Fix any mistakes in the text box, then use <strong>Copy text</strong> or <strong>Download .txt</strong>. The confidence value is the average confidence of the recognised words.</li>
+        </ol>
+        <h2>Limits and what this model is bad at</h2>
+        <ul>
+          <li><strong>Limits:</strong> images up to 50 MB and 64 megapixels are accepted; OCR runs on at most 12 megapixels and 6,000 px per side, so larger pictures are scaled down first. English only.</li>
+          <li><strong>Quality:</strong> good on clean, straight, printed English text. Weak on handwriting, receipts, heavy skew, dense tables and non-English text.</li>
+        </ul>
+        <h2>Privacy</h2>
+        <p>Your picture and text never leave your device. The page sets <code>connect-src 'self'</code> in its Content Security Policy, so it can fetch only its own model files from this site. It makes no other network request. After the model is in the page memory, it works with no connection at all.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/image-to-text-ai/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details>
+      <summary>Verify privacy</summary>
+      <p>Press <strong>F12</strong> &rarr; open the <strong>Network</strong> tab &rarr; select <strong>Download model and enable AI</strong>. The only requests are the model files from this site's <code>models/</code> folder. Run OCR and confirm no new requests are made. You can also disconnect Wi-Fi after the model loads and it still works.</p>
+    </details>
+    <details>
+      <summary>Support HelperCove</summary>
+      <p>This tool is free public utility software. If it saved you time, you can support ongoing audits on GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+
+
+  <script>
+    "use strict";
+/*@include _shared/image-io.js*/
+
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    /* Constants and messages for model loading, image scaling and OCR. */
+    var MODEL_ID = "tesseract-eng-fast-v1";          /* registry id in manifests/models.json */
+    var MAX_FILE_MB = 50;                            /* [LIMIT] largest accepted image file, MB */
+    var MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;  /* [LIMIT] same cap in bytes */
+    var MAX_SOURCE_PIXELS = 64000000;                /* [LIMIT] largest accepted source image, 64 megapixels */
+    var OCR_MAX_PIXELS = 12000000;                   /* [LIMIT] OCR input cap, 12 megapixels */
+    var OCR_MAX_SIDE = 6000;                         /* [LIMIT] OCR input cap, px per side */
+    var ALLOWED_FORMATS = ["jpeg", "png", "webp"];
+    var WORKER_ID = "w1";                            /* worker protocol id used by tesseract.js */
+    var MB_DIVISOR = 1048576;                        /* bytes per MB, for the size label */
+    var SAMPLE_WIDTH = 1200;                         /* sample picture width, px */
+    var SAMPLE_HEIGHT = 850;                         /* sample picture height, px */
+    var MSG = {
+      NO_FILE: "Choose an image first.",
+      NOT_LOADED: "AI model not loaded yet. Click 'Download model and enable AI', or use the no-AI version.",
+      LOADING_IMAGE: "Opening image locally...",
+      DECODE_FAIL: "Could not open this image. It may be corrupt or an unsupported format.",
+      LOADED_IMAGE: "Image loaded. Choose Read text from image.",
+      NO_IMAGE: "Choose an image first, then choose Read text from image.",
+      LOADING_MODEL: "Downloading model... ",
+      VERIFYING_MODEL: "Checking model checksum...",
+      MODEL_READY: "Model ready. Runs only on your device.",
+      LOAD_FAIL: "Could not load the model files. Check that the models folder is beside this page and try again. The no-AI version still works.",
+      HASH_FAIL: "Model checksum does not match. Refusing to use it. The no-AI version still works.",
+      OOM: "Not enough memory for this model. Try a smaller image, or close other tabs. The no-AI version still works.",
+      CANCELLED: "Model download cancelled. Nothing was loaded. The no-AI version still works.",
+      ENGINE_START: "Starting the OCR engine on your device...",
+      READING: "Reading text from the image on your device...",
+      DONE: "Done. Text recognised on your device in ",
+      EMPTY_RESULT: "No text was found in this picture. Try a clearer, larger or less tilted image.",
+      RECOGNIZE_FAIL: "Text recognition failed. Try again, or use the no-AI version to read and type yourself.",
+      OCR_CANCELLED: "Recognition cancelled.",
+      ENCODE_FAIL: "Could not prepare this image for OCR. Try another PNG, JPG or WebP file.",
+      BAD_SIZE: "This image has no usable size. Choose another picture.",
+      SAMPLE_FAIL: "Could not create the sample image in this browser.",
+      NO_TEXT: "There is no text to export yet. Choose Read text from image first.",
+      COPIED: "Text copied to the clipboard.",
+      COPY_FAIL: "Could not copy automatically. Select the text and press Ctrl+C.",
+      DOWNLOADED: "Download started: ",
+      CLEARED: "Text cleared.",
+      FILE_MODE: "The AI needs its model files from this site and cannot run from a saved copy. Use the no-AI version link in the model box."
+    };
+
+    // [SEC:model-table] [MODEL]
+    // Injected by scripts/build_and_stamp.py from manifests/models.json (id -> files with bytes + sha256). Never hand-edit.
+    const MODEL_TABLE = /*@models-json*/{};
+
+    // [SEC:hash] [MODEL] [SECURITY]
+    /**
+     * SHA-256 of bytes as lowercase hex.
+     * @param {ArrayBuffer} buf - file bytes.
+     * @returns {Promise<string>} hex digest.
+     * EDGE: digest failure rejects through the promise; empty buffer gives the known empty hash.
+     * WHY: model files are verified against the registry hash before any use (doc 01 s10).
+     */
+    async function sha256Hex(buf) {
+      var digest = await crypto.subtle.digest("SHA-256", buf);
+      var bytes = new Uint8Array(digest);
+      var hex = "";
+      for (var i = 0; i < bytes.length; i++) hex += bytes[i].toString(16).padStart(2, "0");
+      return hex;
+    }
+
+    // [SEC:model-size]
+    /**
+     * Total download size of a model entry in bytes.
+     * @param {{files: Array<{bytes: number}>}} entry - MODEL_TABLE entry.
+     * @returns {number} sum of listed file sizes in bytes, 0 for bad input.
+     * EDGE: missing or empty file list returns 0.
+     * WHY: the page shows one honest size in MB for the whole model folder.
+     */
+    function modelTotalBytes(entry) {
+      if (!entry || !Array.isArray(entry.files)) return 0;
+      var total = 0;
+      for (var i = 0; i < entry.files.length; i++) total += Number(entry.files[i].bytes) || 0;
+      return total;
+    }
+
+    // [SEC:model-size-label]
+    /**
+     * Format a byte count as a one-decimal MB label ("7.8 MB").
+     * @param {number} bytes - size in bytes, >= 0.
+     * @returns {string} label in MB; non-finite or negative input gives "0.0 MB".
+     * EDGE: NaN, negative and huge values all return a readable label.
+     * WHY: the model box must show the size in MB (doc 01 s10).
+     */
+    function formatMB(bytes) {
+      var n = Number(bytes);
+      if (!isFinite(n) || n < 0) n = 0;
+      return (n / MB_DIVISOR).toFixed(1) + " MB";
+    }
+
+    // [SEC:model-fetch] [MODEL] [FALLBACK] [LIMIT] [SECURITY]
+    /**
+     * Fetch every file of a model from 'self', check its size and SHA-256.
+     * @param {string} id - model id, key in MODEL_TABLE.
+     * @param {AbortSignal} signal - cancels the download.
+     * @param {(done:number,total:number)=>void} onProgress - bytes loaded so far.
+     * @returns {Promise<{ok:boolean,files?:Object,error?:string}>} never throws; error is a MSG value.
+     * EDGE: missing file, wrong size, one flipped byte, blocked connection, abort and out of memory each give their own MSG.
+     * WHY: [LIMIT] only files listed in the manifest are requested, and none is used before its hash matches.
+     */
+    async function loadModel(id, signal, onProgress) {
+      var entry = MODEL_TABLE[id];
+      if (!entry || !Array.isArray(entry.files)) return { ok: false, error: MSG.LOAD_FAIL };
+      var total = modelTotalBytes(entry);
+      var done = 0;
+      var files = {};
+      try {
+        for (var i = 0; i < entry.files.length; i++) {
+          var f = entry.files[i];
+          var res = await fetch(entry.base + f.path, { signal: signal });
+          if (!res.ok) return { ok: false, error: MSG.LOAD_FAIL };
+          var buf = await res.arrayBuffer();
+          if (buf.byteLength !== f.bytes || (await sha256Hex(buf)) !== f.sha256) return { ok: false, error: MSG.HASH_FAIL };
+          files[f.path] = buf;
+          done += buf.byteLength;
+          if (onProgress) onProgress(done, total);
+        }
+        return { ok: true, files: files };
+      } catch (error) {
+        if (error && error.name === "AbortError") return { ok: false, error: MSG.CANCELLED };
+        if (error instanceof RangeError) return { ok: false, error: MSG.OOM };
+        return { ok: false, error: MSG.LOAD_FAIL };
+      }
+    }
+
+    // [SEC:ocr-scale] [LIMIT]
+    /**
+     * Size to draw a source image at before OCR, capped at 12 MP and 6,000 px per side.
+     * @param {number} width - source width, px (> 0).
+     * @param {number} height - source height, px (> 0).
+     * @returns {{ok:boolean,width:number,height:number,scale:number,scaled:boolean}} target size; ok:false on bad input.
+     * EDGE: zero, negative, NaN or non-finite sizes return ok:false; small images keep scale 1.
+     * WHY: [LIMIT] OCR time and worker memory grow with pixels, so the page scales down instead of refusing.
+     */
+    function scaleForOcr(width, height) {
+      var w = Number(width);
+      var h = Number(height);
+      if (!isFinite(w) || !isFinite(h) || w < 1 || h < 1) return { ok: false, width: 0, height: 0, scale: 0, scaled: false };
+      var scale = Math.min(1, Math.sqrt(OCR_MAX_PIXELS / (w * h)), OCR_MAX_SIDE / Math.max(w, h));
+      return {
+        ok: true,
+        width: Math.max(1, Math.floor(w * scale)),
+        height: Math.max(1, Math.floor(h * scale)),
+        scale: scale,
+        scaled: scale < 1
+      };
+    }
+
+    // [SEC:worker-source] [MODEL] [SECURITY]
+    /**
+     * Build the blob: Worker script from the verified core and worker files.
+     * @param {string} coreText - tesseract-core-simd-lstm.wasm.js source text.
+     * @param {string} workerText - tesseract.js worker.min.js source text.
+     * @returns {string} one classic worker script.
+     * EDGE: empty inputs still return a string; the worker then fails to start and the caller shows MSG.LOAD_FAIL.
+     * WHY: the core file defines global TesseractCore, so the worker's getCore skips importScripts (blocked by P1 script-src).
+     */
+    function buildWorkerSource(coreText, workerText) {
+      return String(coreText) + "\n;\n" + String(workerText);
+    }
+
+    // [SEC:worker-client] [MODEL] [PERF]
+    /**
+     * Small client for the tesseract.js worker message protocol.
+     * @param {Worker} worker - running blob worker.
+     * @returns {{call: function(string, Object, Function=): Promise<*>, abort: function(): void}} request helper.
+     * EDGE: worker crash rejects every waiting job; abort marks rejections with err.aborted = true.
+     * WHY: the main library wrapper uses importScripts(blobUrl), which the P1 CSP blocks, so the page speaks the protocol itself.
+     */
+    function createOcrClient(worker) {
+      var seq = 0;
+      var jobs = new Map();
+      worker.onmessage = function (event) {
+        var m = event.data || {};
+        var job = jobs.get(m.jobId);
+        if (!job) return;
+        if (m.status === "progress") { if (job.onProgress) job.onProgress(m.data || {}); return; }
+        jobs.delete(m.jobId);
+        if (m.status === "resolve") job.resolve(m.data);
+        else job.reject(new Error(typeof m.data === "string" ? m.data : "OCR worker rejected the job."));
+      };
+      worker.onerror = function (event) {
+        var err = new Error((event && event.message) || "OCR worker crashed.");
+        jobs.forEach(function (job) { job.reject(err); });
+        jobs.clear();
+      };
+      return {
+        call: function (action, payload, onProgress) {
+          return new Promise(function (resolve, reject) {
+            var jobId = "job" + (++seq);
+            jobs.set(jobId, { resolve: resolve, reject: reject, onProgress: onProgress || null });
+            worker.postMessage({ workerId: WORKER_ID, jobId: jobId, action: action, payload: payload });
+          });
+        },
+        abort: function () {
+          var err = new Error("aborted");
+          err.aborted = true;
+          jobs.forEach(function (job) { job.reject(err); });
+          jobs.clear();
+        }
+      };
+    }
+
+    // [SEC:engine-start] [MODEL] [FALLBACK] [PERF]
+    /**
+     * Start the OCR worker from verified model bytes and load English into it.
+     * @param {Object} files - verified ArrayBuffers keyed by manifest path.
+     * @returns {Promise<{ok:boolean,worker?:Worker,client?:Object,error?:string}>} never throws.
+     * EDGE: missing core/worker/language bytes, wasm init failure and out of memory return MSG values; partial workers are always terminated.
+     * WHY: language bytes are passed in memory (cacheMethod none, gzip false) so the worker makes no fetch and no IndexedDB write.
+     */
+    async function startOcrEngine(files) {
+      if (!files) return { ok: false, error: MSG.LOAD_FAIL };
+      var coreBuf = files["tesseract-core-simd-lstm.wasm.js"];
+      var workerBuf = files["worker.min.js"];
+      var trainedBuf = files["eng.traineddata"];
+      if (!coreBuf || !workerBuf || !trainedBuf) return { ok: false, error: MSG.LOAD_FAIL };
+      var workerUrl = "";
+      var worker = null;
+      try {
+        var source = buildWorkerSource(new TextDecoder().decode(coreBuf), new TextDecoder().decode(workerBuf));
+        workerUrl = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
+        worker = new Worker(workerUrl);
+        var client = createOcrClient(worker);
+        await client.call("load", { options: { lstmOnly: true, corePath: null, logging: false } });
+        await client.call("loadLanguage", {
+          langs: [{ code: "eng", data: new Uint8Array(trainedBuf) }],
+          options: { langPath: "", dataPath: null, cachePath: null, cacheMethod: "none", gzip: false, lstmOnly: true }
+        });
+        await client.call("initialize", { langs: "eng", oem: 1, config: {} });
+        URL.revokeObjectURL(workerUrl);
+        return { ok: true, worker: worker, client: client };
+      } catch (error) {
+        if (worker) worker.terminate();
+        if (workerUrl) URL.revokeObjectURL(workerUrl);
+        if (error instanceof RangeError) return { ok: false, error: MSG.OOM };
+        return { ok: false, error: MSG.LOAD_FAIL };
+      }
+    }
+
+    // [SEC:output-text] [SECURITY]
+    /**
+     * Clean the raw OCR text result into plain text for the edit box.
+     * @param {*} result - worker recognize result, expected {text: string}.
+     * @returns {string} text with Windows line ends fixed and trailing spaces trimmed; "" for bad input.
+     * EDGE: missing result, non-string text and empty output give ""; emoji and markup are kept as plain characters.
+     * WHY: [SECURITY] model output is untrusted text; it is only ever placed in a textarea value, never parsed as HTML.
+     */
+    function outputText(result) {
+      if (!result || typeof result.text !== "string") return "";
+      var lines = result.text.replace(/\r\n/g, "\n").split("\n");
+      var out = [];
+      for (var i = 0; i < lines.length; i++) {
+        var end = lines[i].length;
+        while (end > 0 && (lines[i].charCodeAt(end - 1) === 32 || lines[i].charCodeAt(end - 1) === 9)) end--;
+        out.push(lines[i].slice(0, end));
+      }
+      var first = 0;
+      var last = out.length;
+      while (first < last && out[first] === "") first++;
+      while (last > first && out[last - 1] === "") last--;
+      return out.slice(first, last).join("\n");
+    }
+
+    // [SEC:confidence-label]
+    /**
+     * Build the confidence line from the model's mean word confidence.
+     * @param {*} confidence - MeanTextConf value from the OCR worker, 0..100.
+     * @param {boolean} hasText - true when at least one character was recognised.
+     * @returns {string} confidence label, or a dash with a reason when not available.
+     * EDGE: non-finite or out-of-range values show a dash; no text shows "no text found".
+     * WHY: the model only reports a meaningful confidence when it found words.
+     */
+    function confidenceLabel(confidence, hasText) {
+      if (!hasText) return "Confidence: - (no text found)";
+      var n = Number(confidence);
+      if (!isFinite(n)) return "Confidence: -";
+      return "Confidence: " + Math.round(Math.min(100, Math.max(0, n))) + "% (average of recognised words)";
+    }
+
+    // [SEC:download-name] [SECURITY]
+    /**
+     * Build a safe .txt download name from the opened image name.
+     * @param {string} imageName - original file name, may hold emoji or markup.
+     * @returns {string} ASCII-safe name ending in "-ocr.txt".
+     * EDGE: empty or unicode-only names fall back to "image-ocr.txt"; path characters are stripped by HCImg.
+     * WHY: user-controlled names are sanitised before they reach the download attribute.
+     */
+    function textDownloadName(imageName) {
+      var base = HCImg.asciiBaseName(imageName || "", "image");
+      return HCImg.sanitizeFileName((base || "image") + "-ocr.txt", "helpercove-ocr.txt");
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    /* [SEC:controller] Thin DOM layer: owns the model box, picture preview, OCR calls and text export. */
+    (function initImageToTextAi() {
+      var E = {
+        modelName: document.getElementById("model-name"),
+        modelSize: document.getElementById("model-size"),
+        modelLicence: document.getElementById("model-licence"),
+        modelQuality: document.getElementById("model-quality"),
+        modelStatus: document.getElementById("model-status"),
+        modelProgress: document.getElementById("model-progress"),
+        modelLoadBtn: document.getElementById("model-load-btn"),
+        modelCancelBtn: document.getElementById("model-cancel-btn"),
+        statusLine: document.getElementById("status-msg"),
+        dropzone: document.getElementById("dropzone"),
+        chooseBtn: document.getElementById("chooseBtn"),
+        sampleBtn: document.getElementById("sampleBtn"),
+        fileInput: document.getElementById("fileInput"),
+        fileMeta: document.getElementById("fileMeta"),
+        viewPlaceholder: document.getElementById("viewPlaceholder"),
+        previewCanvas: document.getElementById("previewCanvas"),
+        imageMeta: document.getElementById("imageMeta"),
+        runBtn: document.getElementById("run-btn"),
+        cancelOcrBtn: document.getElementById("cancelOcrBtn"),
+        confidenceLine: document.getElementById("confidenceLine"),
+        toolInput: document.getElementById("tool-input"),
+        copyBtn: document.getElementById("copyBtn"),
+        downloadBtn: document.getElementById("downloadBtn"),
+        clearBtn: document.getElementById("clearBtn"),
+        themeBtn: document.getElementById("themeBtn"), themeLabel: document.getElementById("themeLabel")
+      };
+      var state = {
+        model: null,          /* {files: {path: ArrayBuffer}} after checksum verification */
+        engine: null,         /* {worker, client} running OCR worker */
+        modelCtl: null,       /* AbortController for the model download */
+        modelLoading: false,
+        fileMode: false,      /* true when opened from file: (no model files reachable) */
+        source: null,        /* HCImg handle of the loaded picture */
+        sourceName: "",
+        loading: false,
+        loadSeq: 0,
+        ocrBusy: false,
+        ocrSeq: 0
+      };
+
+      /**
+       * Set the main status line text and tone.
+       * @param {string} message - text to show.
+       * @param {string} [tone] - "", "success", "warn" or "error".
+       * @returns {void}
+       * EDGE: missing tone clears the colour class; text is set with textContent only.
+       * WHY: one place owns #status-msg so every failure is shown in the same spot.
+       */
+      function setStatus(message, tone) {
+        E.statusLine.textContent = message;
+        E.statusLine.className = "status" + (tone ? " is-" + tone : "");
+      }
+
+      /**
+       * Set the model box helper line.
+       * @param {string} message - short progress or error text.
+       * @returns {void}
+       * EDGE: empty string clears the line.
+       * WHY: model download progress lives next to the button that started it.
+       */
+      function setModelStatus(message) {
+        E.modelStatus.textContent = message || "";
+      }
+
+      /**
+       * Fill the model box (name, size, licence, quality note) from MODEL_TABLE.
+       * @returns {void}
+       * EDGE: absent entry leaves the static fallback text in place.
+       * WHY: doc 01 s10 requires the model name, MB size, licence and quality note before any download.
+       */
+      function showModelInfo() {
+        var entry = MODEL_TABLE[MODEL_ID];
+        if (!entry) return;
+        E.modelName.textContent = entry.name || MODEL_ID;
+        E.modelSize.textContent = formatMB(modelTotalBytes(entry));
+        E.modelLicence.textContent = entry.licence || "-";
+        E.modelQuality.textContent = entry.quality_note || "";
+      }
+
+      /**
+       * Toggle the model download controls and progress bar.
+       * @param {boolean} loading - true while a download is running.
+       * @returns {void}
+       * EDGE: both states keep the buttons visible; Cancel is hidden when idle.
+       * WHY: users can start one download and must be able to cancel it.
+       */
+      function updateModelControls(loading) {
+        E.modelLoadBtn.disabled = loading || state.fileMode;
+        E.modelCancelBtn.hidden = !loading;
+        E.modelProgress.hidden = !loading;
+        if (!loading) { E.modelProgress.value = 0; }
+      }
+
+      /**
+       * Toggle OCR controls while a recognition job runs.
+       * @returns {void}
+       * EDGE: keeps Read text clickable only when idle; shows Cancel only while busy.
+       * WHY: one OCR job at a time keeps worker memory and status messages predictable.
+       */
+      function updateOcrControls() {
+        E.runBtn.disabled = state.ocrBusy || state.loading || state.modelLoading;
+        E.cancelOcrBtn.hidden = !state.ocrBusy;
+      }
+
+      /**
+       * Stop and forget the running OCR worker.
+       * @returns {void}
+       * EDGE: safe when no worker exists; rejects any waiting job with err.aborted.
+       * WHY: cancel, crash recovery and page unload all use one cleanup path.
+       */
+      function dropEngine() {
+        if (!state.engine) return;
+        try { state.engine.client.abort(); } catch (e) { /* client may already be dead */ }
+        try { state.engine.worker.terminate(); } catch (e2) { /* worker may already be dead */ }
+        state.engine = null;
+      }
+
+      /**
+       * Start the OCR worker on first use from the verified model bytes.
+       * @returns {Promise<{ok:boolean,error?:string}>} ok:true when the engine is ready.
+       * EDGE: no verified model returns MSG.NOT_LOADED; worker init failure returns MSG.LOAD_FAIL or MSG.OOM.
+       * WHY: keeping the worker alive between runs makes repeat OCR fast while cancel can always rebuild it.
+       */
+      async function ensureEngine() {
+        if (state.engine) return { ok: true };
+        if (!state.model) return { ok: false, error: MSG.NOT_LOADED };
+        setStatus(MSG.ENGINE_START, "");
+        var started = await startOcrEngine(state.model.files);
+        if (!started.ok) return { ok: false, error: started.error || MSG.LOAD_FAIL };
+        state.engine = started;
+        return { ok: true };
+      }
+
+      /* [SEC:model-load-handler] model-load-btn click -> loadModel + startOcrEngine -> progress in #model-status and #status-msg; failure shows MSG in #status-msg, keeps #fallback-link and leaves the model unloaded. */
+      /**
+       * Download, verify and enable the OCR model after the user clicks the button.
+       * @returns {Promise<void>} never throws.
+       * EDGE: missing file, checksum mismatch, cancel, out of memory and worker start failure all leave state.model null with a clear message.
+       * WHY: no model byte is fetched or run until the user clicks, and nothing runs before every SHA-256 matches.
+       */
+      async function handleModelLoad() {
+        if (state.modelLoading) return;
+        if (state.fileMode) { setStatus(MSG.FILE_MODE, "error"); return; }
+        state.modelLoading = true;
+        state.model = null;
+        dropEngine();
+        state.modelCtl = new AbortController();
+        updateModelControls(true);
+        updateOcrControls();
+        setModelStatus(MSG.LOADING_MODEL + "0%");
+        setStatus(MSG.LOADING_MODEL + "0%", "");
+        var result = await loadModel(MODEL_ID, state.modelCtl.signal, function (done, total) {
+          var pct = total > 0 ? Math.round((100 * done) / total) : 0;
+          E.modelProgress.value = pct;
+          setModelStatus(MSG.LOADING_MODEL + pct + "%");
+          setStatus(MSG.LOADING_MODEL + pct + "%", "");
+        });
+        if (!result.ok) {
+          state.modelLoading = false;
+          state.modelCtl = null;
+          updateModelControls(false);
+          updateOcrControls();
+          setModelStatus(result.error);
+          setStatus(result.error, "error");
+          return;
+        }
+        setModelStatus(MSG.VERIFYING_MODEL);
+        setStatus(MSG.ENGINE_START, "");
+        var started = await startOcrEngine(result.files);
+        state.modelLoading = false;
+        state.modelCtl = null;
+        updateModelControls(false);
+        if (!started.ok) {
+          state.model = null;
+          updateOcrControls();
+          setModelStatus(started.error || MSG.LOAD_FAIL);
+          setStatus(started.error || MSG.LOAD_FAIL, "error");
+          return;
+        }
+        state.model = { files: result.files };
+        state.engine = started;
+        updateOcrControls();
+        setModelStatus(MSG.MODEL_READY);
+        setStatus(MSG.MODEL_READY, "success");
+      }
+
+      /* [SEC:model-cancel-handler] model-cancel-btn click -> aborts state.modelCtl; handleModelLoad shows MSG.CANCELLED and keeps the no-AI link. */
+      /**
+       * Cancel a running model download.
+       * @returns {void}
+       * EDGE: click while idle does nothing; the abort error is reported by handleModelLoad.
+       * WHY: doc 01 s10 requires a Cancel control during download.
+       */
+      function handleModelCancel() {
+        if (state.modelCtl) state.modelCtl.abort();
+      }
+
+      /**
+       * Close the current source picture and clear the preview.
+       * @returns {void}
+       * EDGE: safe when nothing is loaded.
+       * WHY: frees the decoded bitmap and shared memory budget before a new picture is kept.
+       */
+      function disposeSource() {
+        if (state.source && typeof state.source.close === "function") state.source.close();
+        state.source = null;
+      }
+
+      /**
+       * Draw the loaded picture into the preview canvas, fitted to its box.
+       * @param {Object} handle - HCImg handle with width, height and image.
+       * @returns {void}
+       * EDGE: returns early when the 2D context is missing; never draws above 900 x 600 preview pixels.
+       * WHY: [PERF] the preview is capped so a 64 MP photo stays cheap; OCR draws its own 12 MP canvas.
+       */
+      function renderPreview(handle) {
+        var canvas = E.previewCanvas;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        var fit = HCImg.fitCanvasSize(handle.width, handle.height, { maxSide: 900, maxArea: 900 * 600 });
+        if (!fit.ok) return;
+        canvas.width = fit.width;
+        canvas.height = fit.height;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, fit.width, fit.height);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(handle.image, 0, 0, fit.width, fit.height);
+      }
+
+      /* [SEC:file-handler] fileInput change / dropzone drop / document paste / sample-btn click -> handleFile -> decode via HCImg; bad files show a message in #status-msg and keep the old picture. */
+      /**
+       * Validate, decode and show a chosen image file.
+       * @param {File} file - image from picker, drop, paste or the sample button.
+       * @returns {Promise<void>} never throws.
+       * EDGE: missing, empty, over 50 MB, over 64 MP, non-image, markup and corrupt files show a clear message and keep the old picture.
+       * WHY: [SECURITY] HCImg.load checks signature and header size before decoding; a sequence number drops stale loads.
+       */
+      async function handleFile(file) {
+        if (!file) { setStatus(MSG.NO_FILE, "error"); return; }
+        var seq = ++state.loadSeq;
+        var basic = HCImg.checkFile(file, { maxBytes: MAX_FILE_BYTES });
+        if (!basic.ok) { setStatus(basic.error || MSG.NO_FILE, "error"); return; }
+        state.loading = true;
+        updateOcrControls();
+        setStatus(MSG.LOADING_IMAGE, "");
+        var handle;
+        try {
+          handle = await HCImg.load(file, { maxBytes: MAX_FILE_BYTES, maxPixels: MAX_SOURCE_PIXELS, allowed: ALLOWED_FORMATS });
+        } catch (error) {
+          if (seq !== state.loadSeq) return;
+          state.loading = false;
+          updateOcrControls();
+          setStatus(HCImg.messageOf(error, MSG.DECODE_FAIL), "error");
+          return;
+        }
+        if (seq !== state.loadSeq) { handle.close(); return; }
+        state.loading = false;
+        disposeSource();
+        state.source = handle;
+        state.sourceName = String(file.name || handle.name || "image");
+        var target = scaleForOcr(handle.width, handle.height);
+        E.viewPlaceholder.hidden = true;
+        E.previewCanvas.hidden = false;
+        E.fileMeta.hidden = false;
+        E.fileMeta.textContent = "Loaded: " + state.sourceName + " (" + handle.width + " \u00d7 " + handle.height + " px, " + HCImg.formatBytes(handle.size) + ")";
+        E.imageMeta.textContent = target.ok && target.scaled
+          ? "OCR will read this at " + target.width + " \u00d7 " + target.height + " px (scaled down from " + handle.width + " \u00d7 " + handle.height + ")."
+          : "OCR will read this at " + handle.width + " \u00d7 " + handle.height + " px.";
+        renderPreview(handle);
+        updateOcrControls();
+        setStatus(MSG.LOADED_IMAGE, "success");
+      }
+
+      /**
+       * Draw a printed-text sample on a canvas and load it as a PNG file.
+       * @returns {void}
+       * EDGE: shows MSG.SAMPLE_FAIL when the browser cannot make the canvas or blob.
+       * WHY: gives users and tests a known English text picture without needing a file.
+       */
+      function makeSampleImage() {
+        var canvas = document.createElement("canvas");
+        canvas.width = SAMPLE_WIDTH;
+        canvas.height = SAMPLE_HEIGHT;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) { setStatus(MSG.SAMPLE_FAIL, "error"); return; }
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT);
+        ctx.fillStyle = "#111827";
+        ctx.font = "700 48px Arial, sans-serif";
+        ctx.fillText("HelperCove OCR sample page", 50, 100);
+        ctx.font = "32px Arial, sans-serif";
+        ctx.fillText("The quick brown fox jumps over the lazy dog.", 50, 190);
+        ctx.fillText("Invoices are due on the first Monday of each month.", 50, 250);
+        ctx.fillText("Please call 555-0142 before 5 PM for support.", 50, 310);
+        ctx.fillText("Local tools keep your pictures private and offline.", 50, 370);
+        ctx.fillText("Read text from image to see these lines in the box.", 50, 430);
+        HCImg.toBlob(canvas, "image/png").then(function (blob) {
+          HCImg.freeCanvas(canvas);
+          if (!blob) { setStatus(MSG.SAMPLE_FAIL, "error"); return; }
+          handleFile(new File([blob], "sample-page.png", { type: "image/png" }));
+        }, function () {
+          HCImg.freeCanvas(canvas);
+          setStatus(MSG.SAMPLE_FAIL, "error");
+        });
+      }
+
+      // [SEC:prepare-image] [PERF] [LIMIT]
+      /**
+       * Draw the source picture scaled for OCR and encode it as PNG bytes.
+       * @param {Object} handle - HCImg handle of the loaded picture.
+       * @returns {Promise<{ok:boolean,bytes?:Uint8Array,width?:number,height?:number,scaled?:boolean,error?:string}>} never throws.
+       * EDGE: bad sizes return MSG.BAD_SIZE; missing context or PNG encode returns MSG.ENCODE_FAIL; transparent areas become white.
+       * WHY: [LIMIT] the OCR worker gets an upright PNG of at most 12 MP, and the temporary canvas is freed at once.
+       */
+      async function prepareOcrImage(handle) {
+        var size = scaleForOcr(handle && handle.width, handle && handle.height);
+        if (!size.ok) return { ok: false, error: MSG.BAD_SIZE };
+        var canvas = document.createElement("canvas");
+        canvas.width = size.width;
+        canvas.height = size.height;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) { HCImg.freeCanvas(canvas); return { ok: false, error: MSG.ENCODE_FAIL }; }
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size.width, size.height);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(handle.image, 0, 0, size.width, size.height);
+        var blob = null;
+        try { blob = await HCImg.toBlob(canvas, "image/png"); } catch (error) { blob = null; }
+        HCImg.freeCanvas(canvas);
+        if (!blob) return { ok: false, error: MSG.ENCODE_FAIL };
+        try {
+          var bytes = new Uint8Array(await blob.arrayBuffer());
+          return { ok: true, bytes: bytes, width: size.width, height: size.height, scaled: size.scaled };
+        } catch (error2) {
+          return { ok: false, error: MSG.ENCODE_FAIL };
+        }
+      }
+
+      /* [SEC:ocr-handler] run-btn click -> checks model and picture, ensureEngine, prepareOcrImage, client recognize -> result in #tool-input, confidence in #confidenceLine, progress/errors in #status-msg; Cancel or failure keeps the old text and shows a clear message. */
+      /**
+       * Run OCR on the loaded picture and show the recognised text.
+       * @returns {Promise<void>} never throws.
+       * EDGE: model not loaded shows MSG.NOT_LOADED; no picture shows MSG.NO_IMAGE; blank page gives MSG.EMPTY_RESULT; cancel, worker crash and out of memory show their MSG values.
+       * WHY: the model check runs first so a wrong or missing model never touches the picture, and a job token makes a late worker reply harmless.
+       */
+      async function runOcr() {
+        if (state.ocrBusy) return;
+        if (!state.model) { setStatus(MSG.NOT_LOADED, "error"); return; }
+        if (state.loading) { setStatus(MSG.LOADING_IMAGE, "warn"); return; }
+        if (!state.source) { setStatus(MSG.NO_IMAGE, "error"); return; }
+        var token = ++state.ocrSeq;
+        state.ocrBusy = true;
+        updateOcrControls();
+        E.confidenceLine.textContent = "Confidence: -";
+        try {
+          var ready = await ensureEngine();
+          if (token !== state.ocrSeq) return;
+          if (!ready.ok) { setStatus(ready.error || MSG.LOAD_FAIL, "error"); return; }
+          setStatus(MSG.READING, "");
+          var prepared = await prepareOcrImage(state.source);
+          if (token !== state.ocrSeq) return;
+          if (!prepared.ok) { setStatus(prepared.error || MSG.ENCODE_FAIL, "error"); return; }
+          var startedAt = performance.now();
+          var result = await state.engine.client.call("recognize", {
+            image: prepared.bytes,
+            options: {},
+            output: { text: true, tsv: false, blocks: false, hocr: false }
+          });
+          if (token !== state.ocrSeq) return;
+          var elapsed = Math.round(performance.now() - startedAt);
+          var text = outputText(result);
+          E.toolInput.value = text;
+          E.confidenceLine.textContent = confidenceLabel(result && result.confidence, text.length > 0);
+          if (!text) {
+            setStatus(MSG.EMPTY_RESULT, "warn");
+          } else {
+            var sizeNote = prepared.scaled ? " (read at " + prepared.width + " \u00d7 " + prepared.height + " px)" : "";
+            setStatus(MSG.DONE + elapsed + " ms" + sizeNote + ".", "success");
+          }
+        } catch (error) {
+          if (token !== state.ocrSeq) return;
+          dropEngine();
+          if (error instanceof RangeError) setStatus(MSG.OOM, "error");
+          else setStatus(MSG.RECOGNIZE_FAIL, "error");
+        } finally {
+          if (token === state.ocrSeq) {
+            state.ocrBusy = false;
+            updateOcrControls();
+          }
+        }
+      }
+
+      /* [SEC:ocr-cancel-handler] cancelOcrBtn click -> bumps ocrSeq and drops the worker; runOcr ignores the late reply, #status-msg shows MSG.OCR_CANCELLED. */
+      /**
+       * Cancel the OCR job that is running now.
+       * @returns {void}
+       * EDGE: click while idle does nothing; the worker is rebuilt from verified bytes on the next run.
+       * WHY: Cancel must stop the work at once even when the model is busy on a large picture.
+       */
+      function handleOcrCancel() {
+        if (!state.ocrBusy) return;
+        state.ocrSeq += 1;
+        state.ocrBusy = false;
+        dropEngine();
+        updateOcrControls();
+        setStatus(MSG.OCR_CANCELLED, "warn");
+      }
+
+      /* [SEC:copy-handler] copy-btn click -> navigator.clipboard.writeText of #tool-input value -> MSG.COPIED or MSG.COPY_FAIL in #status-msg. */
+      /**
+       * Copy the text box contents to the clipboard.
+       * @returns {Promise<void>} never throws.
+       * EDGE: empty text shows MSG.NO_TEXT; blocked clipboard shows MSG.COPY_FAIL.
+       * WHY: the Clipboard API needs a user click and may be denied, so both outcomes are reported.
+       */
+      async function copyText() {
+        var text = E.toolInput.value;
+        if (!text.trim()) { setStatus(MSG.NO_TEXT, "error"); return; }
+        try {
+          if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") throw new Error("clipboard unavailable");
+          await navigator.clipboard.writeText(text);
+          setStatus(MSG.COPIED, "success");
+        } catch (error) {
+          setStatus(MSG.COPY_FAIL, "error");
+        }
+      }
+
+      /* [SEC:download-handler] download-btn click -> Blob + HCImg.saveBlob of #tool-input value -> MSG.DOWNLOADED or MSG.NO_TEXT in #status-msg. */
+      /**
+       * Download the text box contents as a plain .txt file.
+       * @returns {void}
+       * EDGE: empty text shows MSG.NO_TEXT; the file name is derived from the picture name and sanitised.
+       * WHY: [SECURITY] the text is saved as a Blob with a text/plain type and a safe ASCII file name.
+       */
+      function downloadText() {
+        var text = E.toolInput.value;
+        if (!text.trim()) { setStatus(MSG.NO_TEXT, "error"); return; }
+        var name = textDownloadName(state.sourceName);
+        var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        if (!HCImg.saveBlob(blob, name)) { setStatus(MSG.NO_TEXT, "error"); return; }
+        setStatus(MSG.DOWNLOADED + name, "success");
+      }
+
+      /* [SEC:clear-handler] clear-btn click -> empties #tool-input and resets #confidenceLine -> MSG.CLEARED in #status-msg. */
+      /**
+       * Clear the recognised text box and confidence line.
+       * @returns {void}
+       * EDGE: keeps the loaded picture and the loaded model.
+       * WHY: users may want to clear an old result before reading a new picture.
+       */
+      function clearText() {
+        E.toolInput.value = "";
+        E.confidenceLine.textContent = "Confidence: -";
+        setStatus(MSG.CLEARED, "");
+        E.toolInput.focus();
+      }
+
+      /* ---------- Events ---------- */
+      E.modelLoadBtn.addEventListener("click", handleModelLoad);
+      E.modelCancelBtn.addEventListener("click", handleModelCancel);
+      E.runBtn.addEventListener("click", runOcr);
+      E.cancelOcrBtn.addEventListener("click", handleOcrCancel);
+      E.chooseBtn.addEventListener("click", function () { E.fileInput.click(); });
+      E.sampleBtn.addEventListener("click", makeSampleImage);
+      E.fileInput.addEventListener("change", function () { if (E.fileInput.files && E.fileInput.files[0]) handleFile(E.fileInput.files[0]); });
+      E.copyBtn.addEventListener("click", copyText);
+      E.downloadBtn.addEventListener("click", downloadText);
+      E.clearBtn.addEventListener("click", clearText);
+      E.dropzone.addEventListener("keydown", function (event) {
+        if (event.target !== E.dropzone) return;
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); E.fileInput.click(); }
+      });
+      E.dropzone.addEventListener("dragover", function (event) { event.preventDefault(); E.dropzone.classList.add("is-dragover"); });
+      E.dropzone.addEventListener("dragleave", function () { E.dropzone.classList.remove("is-dragover"); });
+      E.dropzone.addEventListener("drop", function (event) {
+        event.preventDefault();
+        E.dropzone.classList.remove("is-dragover");
+        var files = event.dataTransfer && event.dataTransfer.files;
+        if (files && files[0]) handleFile(files[0]);
+      });
+      document.addEventListener("dragover", function (event) { event.preventDefault(); });
+      document.addEventListener("drop", function (event) { event.preventDefault(); });
+      document.addEventListener("paste", function (event) {
+        var items = event.clipboardData && event.clipboardData.items;
+        if (!items) return;
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].kind === "file" && String(items[i].type || "").indexOf("image/") === 0) {
+            var file = items[i].getAsFile();
+            if (file) { event.preventDefault(); handleFile(file); return; }
+          }
+        }
+      });
+      window.addEventListener("pagehide", function () {
+        state.loadSeq += 1;
+        state.ocrSeq += 1;
+        if (state.modelCtl) state.modelCtl.abort();
+        dropEngine();
+        disposeSource();
+      });
+
+      /* ---------- Light / dark theme: follows the system setting; toggle is in-memory only ---------- */
+      var userTheme = null;
+      // [SEC:theme]
+      /**
+       * Apply a theme to the page and sync the toggle label.
+       * @param {"light"|"dark"} theme - theme to apply.
+       * @returns {void}
+       * EDGE: any value other than "dark" is treated as light for the label.
+       * WHY: one function sets the attribute and label so they never disagree.
+       */
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        E.themeBtn.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+        E.themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+      }
+      /**
+       * Pick the first theme from the system setting and follow later system changes until the user toggles.
+       * @returns {void}
+       * EDGE: without matchMedia the page starts dark; old browsers use addListener instead of addEventListener.
+       * WHY: [DECISION] the theme stays in memory only, so the page stores nothing on the device (signs-1).
+       */
+      (function initTheme() {
+        var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+        applyTheme(mq && mq.matches ? "light" : "dark");
+        if (mq) {
+          /**
+           * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+           * @param {MediaQueryListEvent} ev - media query change event.
+           * @returns {void}
+           * EDGE: ignored after a manual toggle (userTheme is set).
+           * WHY: follows the system until the user picks a theme for this visit.
+           */
+          var followSystem = function (ev) { if (!userTheme) applyTheme(ev.matches ? "light" : "dark"); };
+          if (mq.addEventListener) mq.addEventListener("change", followSystem);
+          else if (mq.addListener) mq.addListener(followSystem);
+        }
+      })();
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark and remembers the choice for this page view.
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      E.themeBtn.addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+        userTheme = current === "dark" ? "light" : "dark";
+        applyTheme(userTheme);
+      });
+
+      // [SEC:web-only]
+      /**
+       * Hide web-only links when the page is opened from disk (file:), unhook the brand and category links, keep the no-AI twin link and turn the AI off.
+       * @returns {void}
+       * EDGE: does nothing on http(s); safe when no matching elements exist; #fallback-link has no data-home so its href stays.
+       * WHY: a saved single file has no index.html and no model files, so it shows the no-AI twin link instead of running the AI (signs-1).
+       */
+      function applyWebOnly() {
+        if (location.protocol !== "file:") return;
+        state.fileMode = true;
+        setModelStatus(MSG.FILE_MODE);
+        setStatus(MSG.FILE_MODE, "warn");
+        Array.prototype.forEach.call(document.querySelectorAll("[data-web-only]"), function (el) { el.hidden = true; });
+        Array.prototype.forEach.call(document.querySelectorAll("a[data-home]"), function (a) { a.removeAttribute("href"); });
+      }
+      applyWebOnly();
+
+      showModelInfo();
+      updateModelControls(false);
+      updateOcrControls();
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

@@ -1,0 +1,987 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Duplicate Line Remover & List Sorter
+Tool Slug:        duplicate-line-remover
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Ported from the live HelperCove Duplicate Line Remover (assets/logic.js, assets/app.js, 2026-12-16); split, trim, dedupe (Set, first copy kept), sort (localeCompare en, sensitivity base), mulberry32 seeded Fisher-Yates shuffle
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Step 1 builder subagent)  2026-12-27  reports/review/duplicate-line-remover-build.md
+  Lead:      pending  pending  pending  findings 0 / fixed 0 / accepted 0
+  Security:  pending  pending  pending  rounds 0
+  QA:        pending  pending  pending  Big5 n/a  Fallback n/a
+  Fix rounds: 0    Final sign-off: pending pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Duplicate Line Remover &amp; List Sorter - HelperCove (Private, Offline)</title>
+  <style>
+/* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .field-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 .25rem}
+    .field-head label{margin:0}
+    .count-pill{display:inline-block;border:var(--bw) solid var(--line);border-radius:28px;padding:.15rem .7rem;font-weight:700;font-size:.9rem;white-space:nowrap}
+    .opts,.sorts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0}
+    fieldset{border:0;padding:0;margin:0;min-width:0}
+    legend{font-weight:700;padding:0;margin-bottom:.25rem}
+    label.opt,label.sort-opt{display:inline-flex;align-items:center;gap:.45rem;font-weight:600;margin:0;min-height:44px;cursor:pointer}
+    .sort-opt input{min-height:0}
+    .stack{display:grid;gap:0;grid-template-columns:minmax(0,1fr)}
+    .stack .field-head{margin-top:14px}
+    @media(max-width:420px){.count-pill{font-size:.82rem;padding:.1rem .55rem}}
+  </style>
+</head>
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#text" data-category>Writing, code and study</a></p>
+      <h1>Duplicate Line Remover &amp; List Sorter</h1>
+      <p>Paste a list to remove duplicate and blank lines, trim extra spaces, and sort it in one click. Everything runs in your browser.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage" aria-label="Duplicate line remover and list sorter">
+        <div class="controls">
+          <div class="stack">
+            <div class="field-head">
+              <label for="list-input">Paste your list</label>
+              <span class="count-pill" id="before-count">0 lines</span>
+            </div>
+            <textarea id="list-input" rows="6" placeholder="Paste your list here — one item per line…" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="summary"></textarea>
+
+            <fieldset class="opts" aria-label="Cleaning options">
+              <legend class="sr">Cleaning options</legend>
+              <label class="opt" for="chk-duplicates"><input type="checkbox" id="chk-duplicates" checked> Remove duplicates</label>
+              <label class="opt" for="chk-case"><input type="checkbox" id="chk-case"> Ignore case</label>
+              <label class="opt" for="chk-empty"><input type="checkbox" id="chk-empty" checked> Remove blanks</label>
+              <label class="opt" for="chk-trim"><input type="checkbox" id="chk-trim" checked> Trim spaces</label>
+            </fieldset>
+
+            <fieldset class="sorts" aria-label="Sort order">
+              <legend class="sr">Sort order</legend>
+              <label class="sort-opt"><input type="radio" name="sort" value="original" checked> Original</label>
+              <label class="sort-opt"><input type="radio" name="sort" value="az"> A–Z</label>
+              <label class="sort-opt"><input type="radio" name="sort" value="za"> Z–A</label>
+              <label class="sort-opt"><input type="radio" name="sort" value="short"> Short–Long</label>
+              <label class="sort-opt"><input type="radio" name="sort" value="shuffle"> Shuffle</label>
+            </fieldset>
+
+            <div class="field-head">
+              <label for="output">Cleaned list</label>
+              <span class="count-pill" id="after-count">0 lines</span>
+            </div>
+            <textarea id="output" rows="6" readonly placeholder="Your cleaned list will appear here." aria-describedby="summary"></textarea>
+
+            <div class="actions">
+              <button id="copy-btn" type="button" class="btn-main" disabled>Copy list</button>
+              <button id="download-btn" type="button" disabled>Download .txt</button>
+              <button id="shuffle-again" type="button" hidden>Shuffle again</button>
+              <button id="reset-btn" type="button">Reset</button>
+            </div>
+            <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+            <p class="note" id="summary">Paste a list to see line counts and removed items.</p>
+            <p class="note" id="copy-feedback" role="status" hidden></p>
+            <span class="sr" id="copy-live" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="duplicate-line-remover.html" download="helpercove-duplicate-line-remover.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/duplicate-line-remover.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+
+      <article class="prose">
+        <h2>How to clean and sort a list</h2>
+        <ol>
+          <li><strong>Paste your list.</strong> Put one item on each line: keywords, tags, names, emails, prompt fragments, notes, or URLs.</li>
+          <li><strong>Choose your options.</strong> Remove duplicates, ignore case, remove blanks, and trim spaces are on or off with one tap. Pick a sort order if you want the list reordered.</li>
+          <li><strong>Copy or download the cleaned list.</strong> The counts show how many lines went in, how many came out, and what was removed. Press <strong>Copy list</strong> or <strong>Download .txt</strong>.</li>
+        </ol>
+
+        <h2>What the cleaner does, step by step</h2>
+        <p>The tool splits your text at line breaks and then applies your choices in a fixed order, so every run gives the same result for the same input and settings:</p>
+        <ol>
+          <li><strong>Trim spaces</strong> removes leading and trailing spaces, tabs, and other invisible edge whitespace from each line. Spaces inside a line are kept.</li>
+          <li><strong>Remove blanks</strong> drops lines that are empty. If trimming is on, a line that held only spaces becomes blank and is dropped too.</li>
+          <li><strong>Remove duplicates</strong> keeps the first copy of each line and removes later copies. Case-sensitive matching is the default; <em>Ignore case</em> treats lines that differ only in upper and lower case as the same item.</li>
+          <li><strong>Sort</strong> reorders the remaining lines with the mode you picked, or leaves them in their original order.</li>
+        </ol>
+        <p>A single line break at the very end of your paste counts as the end of the last line, not as an extra blank line. Extra blank lines in the middle or at the end are counted and removed as usual.</p>
+
+        <h2>Sort modes</h2>
+        <ul>
+          <li><strong>Original</strong> keeps the order you pasted, so deduplication keeps the first appearance of each item.</li>
+          <li><strong>A–Z</strong> sorts alphabetically and ignores upper and lower case while ordering. Lines are compared as text, so “10” comes before “2”.</li>
+          <li><strong>Z–A</strong> reverses the alphabetical order.</li>
+          <li><strong>Short–Long</strong> puts the shortest lines first and counts characters, not words. Lines of equal length are ordered from A to Z.</li>
+          <li><strong>Shuffle</strong> puts the lines in random order. Press <strong>Shuffle again</strong> for a new order.</li>
+        </ul>
+
+        <h2>Which duplicate is kept?</h2>
+        <p>The first one in the list you pasted. Deduplication runs before sorting, so turning on A–Z does not change which copy survives; it only changes the final position of that kept line. With <em>Ignore case</em> on, “Coffee” and “coffee” are treated as one item and the first spelling and capitalisation are kept. Turn on <em>Trim spaces</em> as well when lines may carry stray spaces, because trimmed lines are what the duplicate check compares.</p>
+
+        <h2>Limits</h2>
+        <table>
+          <thead><tr><th>Limit</th><th>Value</th><th>What happens past the limit</th></tr></thead>
+          <tbody>
+            <tr><td>Input text</td><td>2,000,000 characters</td><td>The tool shows a message and leaves the list unchanged.</td></tr>
+            <tr><td>Input lines</td><td>100,000 lines</td><td>The tool shows a message and leaves the list unchanged.</td></tr>
+          </tbody>
+        </table>
+
+        <h2>Built for everyday lists</h2>
+        <p>Use the cleaner for keyword lists, tags, email lists, inventory items, survey answers, writing prompts, or notes copied from a spreadsheet. The counters refresh as you type. A single-item list works too: it just stays as one line unless sorting or shuffling applies.</p>
+
+        <h2>Privacy: your list stays on your device</h2>
+        <p>This is a local-only tool. Your text is processed in your browser with JavaScript and is never uploaded, saved, or shared. There is no account, no sign-up, and no server step. Close the tab and the list is gone.</p>
+
+        <h2>Frequently asked questions</h2>
+        <div class="faq-item">
+          <h3>Is this duplicate line remover free to use?</h3>
+          <p>Yes. The tool is free, needs no account or sign-up, and has no usage limit. Paste a list and copy the cleaned result.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Does the tool upload my list to a server?</h3>
+          <p>No. Cleaning, deduplication, sorting, and shuffling all run locally in your browser with JavaScript. Your text is not sent anywhere, and the page makes no network requests with your input.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Does it keep the first or the last copy of a duplicate line?</h3>
+          <p>It keeps the first copy in the order you pasted and removes the later copies. Deduplication runs before sorting, so the kept copy is always the first one from your original list.</p>
+        </div>
+        <div class="faq-item">
+          <h3>What does case-insensitive dedup do?</h3>
+          <p>When it is on, lines that differ only in upper and lower case count as the same item. For example, “Coffee” and “coffee” become one line, and the first spelling is kept. The option only applies while Remove duplicates is on.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How do I remove blank lines and extra spaces?</h3>
+          <p>Keep Trim spaces and Remove blanks on. Trim spaces removes leading and trailing spaces and tabs from each line. Remove blanks then drops any line that is blank, including whitespace-only lines that became blank after trimming.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Can I sort a list without removing duplicates?</h3>
+          <p>Yes. Turn off Remove duplicates, choose A–Z, Z–A, Short–Long, or Shuffle, and the sorter keeps every line while changing the order.</p>
+        </div>
+      </article>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/duplicate-line-remover/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [LIMIT] Caps keep one synchronous pass fast on a phone and stop very large pastes.
+    // [LIMIT] MAX_LINE_CHARS shortens any single line longer than 20,000 characters.
+    const MAX_INPUT_CHARS = 2000000;   // pasted list length cap (UTF-16 code units, ~2 MB ASCII)
+    const MAX_LINES = 100000;          // input line cap (lines)
+    const MAX_LINE_CHARS = 20000;      // longest single line kept (chars); longer lines are shortened
+    const DOWNLOAD_NAME = "helpercove-cleaned-list.txt"; // fixed download name (never uses user text)
+    const SORT_MODES = ["original", "az", "za", "short", "shuffle"]; // allowed sort order values
+    const DEFAULT_OPTIONS = { removeDuplicates: true, caseInsensitive: false, removeEmpty: true, trim: true, sort: "original", seed: 1 };
+    const COPY_LABEL = "Copy list";        // copy button label at rest
+    const COPIED_LABEL = "Copied!";        // copy button label after success
+    const COPY_FAIL_LABEL = "Copy failed"; // copy button label after a failed copy
+    const COPY_RESET_MS = 2000;            // time the Copied label stays (ms)
+    const COPY_FAIL_RESET_MS = 4000;       // time the Copy failed label stays (ms)
+
+    // [SEC:messages]
+    // [DECISION] Every user-facing message lives here so reviewers see all text in one block.
+    const MSG = {
+      summaryEmpty: "Paste a list to see line counts and removed items.",
+      invalidType: "The list could not be read as text. Paste the list again.",
+      tooManyChars: "The list is larger than 2,000,000 characters. Shorten it and try again.",
+      tooManyLines: "The list has more than 100,000 lines. Shorten it and try again.",
+      copied: "Cleaned list copied to clipboard.",
+      copyFailed: "Automatic copy did not work. The list is selected — press Ctrl+C (Windows) or ⌘C (Mac) to copy.",
+      nothingToCopy: "There is no cleaned list to copy yet.",
+      downloaded: "Downloaded the cleaned list as a text file.",
+      nothingToDownload: "There is no cleaned list to download yet.",
+      downloadFailed: "The browser could not start the download. Try Copy list instead.",
+      shuffled: "List shuffled again.",
+      cleared: "Cleared. Paste a new list to start again."
+    };
+
+    // [SEC:parse-input]
+    /**
+     * Split pasted text into lines on CRLF or LF line breaks.
+     * @param {string} input - raw pasted text; null or undefined count as empty.
+     * @returns {string[]} lines; a single trailing line break is the terminator, not a blank line.
+     * EDGE: empty input gives an empty list; CR-only line breaks are not split.
+     * WHY: matches the live splitLines rule (\r?\n with one trailing empty line dropped).
+     */
+    function splitLines(input) {
+      const text = input === null || input === undefined ? "" : String(input);
+      if (text === "") return [];
+      const parts = text.split(/\r?\n/);
+      if (parts.length > 1 && parts[parts.length - 1] === "") parts.pop();
+      return parts;
+    }
+
+    /**
+     * Count line breaks quickly without building the line array.
+     * @param {string} text - pasted text (already a string).
+     * @returns {number} line count using the same rule as splitLines.
+     * EDGE: empty text gives 0; a trailing LF does not add a line.
+     * WHY: the line cap is checked before allocation so a huge paste cannot allocate first.
+     */
+    function countLines(text) {
+      if (text === "") return 0;
+      let lines = 1;
+      for (let i = 0; i < text.length; i++) {
+        if (text.charCodeAt(i) === 10) lines++;
+      }
+      if (text.charCodeAt(text.length - 1) === 10) lines--;
+      return lines;
+    }
+
+    /**
+     * Validate the raw input before processing.
+     * @param {string} raw - pasted text from the page.
+     * @returns {{ok:boolean,text?:string,error?:string}} ok with a string, or the error message.
+     * EDGE: non-string values are refused; null and undefined count as empty text.
+     * WHY: keeps type, size and line caps in one place (never throws).
+     */
+    function validateInput(raw) {
+      if (raw !== null && raw !== undefined && typeof raw !== "string") return { ok: false, error: MSG.invalidType };
+      const text = raw === null || raw === undefined ? "" : raw;
+      if (text.length > MAX_INPUT_CHARS) return { ok: false, error: MSG.tooManyChars };
+      if (countLines(text) > MAX_LINES) return { ok: false, error: MSG.tooManyLines };
+      return { ok: true, text: text };
+    }
+
+    /**
+     * Length of a string in Unicode code points.
+     * @param {string} value - text to measure.
+     * @returns {number} code point count (an emoji counts as 1).
+     * EDGE: an unpaired surrogate counts as 1.
+     * WHY: the live Short-Long sort counts characters, not UTF-16 units.
+     */
+    function codePointLength(value) {
+      let count = 0;
+      for (let i = 0; i < value.length; i++) {
+        const code = value.charCodeAt(i);
+        if (code >= 0xD800 && code <= 0xDBFF && i + 1 < value.length) {
+          const next = value.charCodeAt(i + 1);
+          if (next >= 0xDC00 && next <= 0xDFFF) i++;
+        }
+        count++;
+      }
+      return count;
+    }
+
+    // [SEC:sort-compare]
+    /**
+     * Compare two lines alphabetically, ignoring case and accents first.
+     * @param {string} a - first line.
+     * @param {string} b - second line.
+     * @returns {number} negative, zero or positive sort value.
+     * EDGE: ties on base letters fall back to exact code units so the order is stable.
+     * WHY: the live A-Z sort used localeCompare('en', {sensitivity:'base'}) with a tie-breaker.
+     */
+    function alphaCompare(a, b) {
+      const c = a.localeCompare(b, "en", { sensitivity: "base" });
+      if (c !== 0) return c;
+      if (a < b) return -1;
+      if (a > b) return 1;
+      return 0;
+    }
+
+    /**
+     * Small deterministic random generator (mulberry32).
+     * @param {number} seed - any number; converted to an unsigned 32-bit integer.
+     * @returns {function():number} function that returns values in [0, 1).
+     * EDGE: a 0 or NaN seed becomes 0; the sequence is repeatable for one seed.
+     * WHY: seeded shuffle gives the same order for the same seed (ported from the live tool).
+     */
+    function mulberry32(seed) {
+      let t = (Number(seed) >>> 0) || 0;
+      return function () {
+        t = (t + 0x6D2B79F5) >>> 0;
+        let r = Math.imul(t ^ (t >>> 15), 1 | t);
+        r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+        return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    /**
+     * Shuffle a copy of the lines with a seeded Fisher-Yates pass.
+     * @param {string[]} lines - lines to shuffle (not changed).
+     * @param {number} seed - seed for the shuffle.
+     * @returns {string[]} new array in shuffled order.
+     * EDGE: 0 or 1 line returns a copy unchanged.
+     * WHY: one shuffle function keeps Shuffle and Shuffle again reproducible for a seed.
+     */
+    function seededShuffle(lines, seed) {
+      const out = lines.slice();
+      const rng = mulberry32(seed);
+      for (let i = out.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const tmp = out[i];
+        out[i] = out[j];
+        out[j] = tmp;
+      }
+      return out;
+    }
+
+    /**
+     * Clean an options object and fill in the defaults.
+     * @param {object} [options] - partial options; unknown keys are ignored.
+     * @returns {object} complete options with a valid sort mode and an unsigned seed.
+     * EDGE: a bad sort value falls back to "original"; a null or bad seed falls back to 1.
+     * WHY: one place enforces valid option values from the DOM.
+     */
+    function normalizeOptions(options) {
+      const opts = options && typeof options === "object" ? options : {};
+      return {
+        removeDuplicates: opts.removeDuplicates !== undefined ? !!opts.removeDuplicates : DEFAULT_OPTIONS.removeDuplicates,
+        caseInsensitive: opts.caseInsensitive !== undefined ? !!opts.caseInsensitive : DEFAULT_OPTIONS.caseInsensitive,
+        removeEmpty: opts.removeEmpty !== undefined ? !!opts.removeEmpty : DEFAULT_OPTIONS.removeEmpty,
+        trim: opts.trim !== undefined ? !!opts.trim : DEFAULT_OPTIONS.trim,
+        sort: SORT_MODES.indexOf(opts.sort) !== -1 ? opts.sort : DEFAULT_OPTIONS.sort,
+        seed: opts.seed === undefined || opts.seed === null ? DEFAULT_OPTIONS.seed : (Number(opts.seed) >>> 0)
+      };
+    }
+
+    // [SEC:compute-list]
+    /**
+     * Clean a list with the fixed order: split, trim, remove blanks, remove duplicates, sort.
+     * @param {string} input - pasted text.
+     * @param {object} [options] - cleaning and sort options.
+     * @returns {object} {ok:true, text, lines, beforeCount, afterCount, removedTotal, duplicatesRemoved, emptyRemoved, options} or {ok:false, error}.
+     * EDGE: empty input gives ok with 0 lines; over-limit text or over-long lines are refused or shortened; never throws, never NaN.
+     * WHY: ported from the live processList so counts and order match the live tool.
+     */
+    function processList(input, options) {
+      const check = validateInput(input);
+      if (!check.ok) return { ok: false, error: check.error };
+      const opts = normalizeOptions(options);
+      const rawLines = splitLines(check.text);
+      const beforeCount = rawLines.length;
+
+      let lines = opts.trim ? rawLines.map(function (line) { return line.trim(); }) : rawLines.slice();
+      for (let k = 0; k < lines.length; k++) {
+        if (lines[k].length > MAX_LINE_CHARS) lines[k] = lines[k].slice(0, MAX_LINE_CHARS);
+      }
+
+      let emptyRemoved = 0;
+      if (opts.removeEmpty) {
+        const nonEmpty = [];
+        for (let i = 0; i < lines.length; i++) {
+          if (lines[i] === "") emptyRemoved++;
+          else nonEmpty.push(lines[i]);
+        }
+        lines = nonEmpty;
+      }
+
+      let duplicatesRemoved = 0;
+      if (opts.removeDuplicates) {
+        const seen = new Set();
+        const unique = [];
+        for (let j = 0; j < lines.length; j++) {
+          const line = lines[j];
+          const key = opts.caseInsensitive ? line.toLowerCase() : line;
+          if (seen.has(key)) duplicatesRemoved++;
+          else {
+            seen.add(key);
+            unique.push(line);
+          }
+        }
+        lines = unique;
+      }
+
+      let result;
+      if (opts.sort === "az") result = lines.slice().sort(alphaCompare);
+      else if (opts.sort === "za") result = lines.slice().sort(function (a, b) { return -alphaCompare(a, b); });
+      else if (opts.sort === "short") result = lines.slice().sort(function (a, b) {
+        const diff = codePointLength(a) - codePointLength(b);
+        return diff !== 0 ? diff : alphaCompare(a, b);
+      });
+      else if (opts.sort === "shuffle") result = seededShuffle(lines, opts.seed);
+      else result = lines.slice();
+
+      const afterCount = result.length;
+      return {
+        ok: true,
+        text: result.join("\n"),
+        lines: result,
+        beforeCount: beforeCount,
+        afterCount: afterCount,
+        removedTotal: beforeCount - afterCount,
+        duplicatesRemoved: duplicatesRemoved,
+        emptyRemoved: emptyRemoved,
+        options: opts
+      };
+    }
+
+    // [SEC:format-summary]
+    /**
+     * Format a count with its singular or plural noun.
+     * @param {number} count - whole number to show.
+     * @param {string} singular - noun for 1.
+     * @param {string} pluralWord - noun for other counts.
+     * @returns {string} e.g. "1 line" or "3 lines".
+     * EDGE: any count other than 1 uses the plural noun.
+     * WHY: one helper keeps the count pills and summary grammar the same.
+     */
+    function plural(count, singular, pluralWord) {
+      return count + " " + (count === 1 ? singular : pluralWord);
+    }
+
+    /**
+     * Format the line count pill text.
+     * @param {number} count - number of lines.
+     * @returns {string} e.g. "12 lines".
+     * EDGE: 1 gives "1 line".
+     * WHY: both count pills use the same wording as the live tool.
+     */
+    function formatLineCount(count) {
+      return plural(count, "line", "lines");
+    }
+
+    /**
+     * Build the one-line summary under the workspace.
+     * @param {object|null} result - result from processList, or null on error.
+     * @returns {string} plain summary text.
+     * EDGE: no result or 0 lines gives the empty hint; 0 removed says "nothing removed".
+     * WHY: same wording and order as the live formatSummary.
+     */
+    function formatSummary(result) {
+      if (!result || !result.beforeCount) return MSG.summaryEmpty;
+      const head = plural(result.beforeCount, "line", "lines") + " in \u2192 " + plural(result.afterCount, "line", "lines") + " out";
+      if (result.removedTotal === 0) return head + " \u00b7 nothing removed";
+      const parts = [];
+      if (result.duplicatesRemoved > 0) parts.push(plural(result.duplicatesRemoved, "duplicate", "duplicates"));
+      if (result.emptyRemoved > 0) parts.push(plural(result.emptyRemoved, "blank line", "blank lines"));
+      return head + " \u00b7 removed " + result.removedTotal + " (" + parts.join(", ") + ")";
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    // [DECISION] Memory only (P0, no storage): a reload starts with an empty list and seed 1.
+    const state = { seed: DEFAULT_OPTIONS.seed, shuffleCount: 0, copyTimer: null, lastResult: null };
+
+    // [SEC:dom-helpers]
+    /**
+     * Shorthand for document.getElementById.
+     * @param {string} id - element id.
+     * @returns {HTMLElement|null} the element or null.
+     * EDGE: a missing id returns null so the call fails soft.
+     * WHY: the controller reads every control by id.
+     */
+    function $(id) { return document.getElementById(id); }
+
+    // [SEC:status]
+    /**
+     * Show a status line in #status-msg, or clear it with an empty message.
+     * @param {string} message - text to show (never HTML).
+     * @param {"ok"|"err"|""} [kind] - style class.
+     * @returns {void}
+     * EDGE: message is written with textContent only.
+     * WHY: one function keeps the status class and text in sync.
+     */
+    function setStatus(message, kind) {
+      const el = $("status-msg");
+      el.textContent = message || "";
+      el.className = "status" + (kind ? " " + kind : "");
+    }
+
+    /**
+     * Announce text to screen readers through the polite live region.
+     * @param {string} text - text to announce (never HTML).
+     * @returns {void}
+     * EDGE: an empty string clears the region.
+     * WHY: copy and shuffle feedback must be spoken without moving focus.
+     */
+    function announce(text) {
+      $("copy-live").textContent = text || "";
+    }
+
+    // [SEC:render]
+    // [SECURITY] user text goes to textarea value and textContent only; never parsed as HTML markup.
+    /**
+     * Read the current options from the checkboxes, sort radios and state.
+     * @returns {object} options object for processList.
+     * EDGE: no checked radio falls back to "original" through normalizeOptions.
+     * WHY: one function is the only reader of the controls.
+     */
+    function readOptions() {
+      const checked = document.querySelector('input[name="sort"]:checked');
+      return normalizeOptions({
+        removeDuplicates: $("chk-duplicates").checked,
+        caseInsensitive: $("chk-case").checked,
+        removeEmpty: $("chk-empty").checked,
+        trim: $("chk-trim").checked,
+        sort: checked ? checked.value : "original",
+        seed: state.seed
+      });
+    }
+
+    /**
+     * Reset the copy button label and timer to the at-rest state.
+     * @returns {void}
+     * EDGE: a pending timer is cleared so an old reset cannot fire later.
+     * WHY: every new result must not show a stale "Copied!" label.
+     */
+    function clearCopyState() {
+      if (state.copyTimer) {
+        clearTimeout(state.copyTimer);
+        state.copyTimer = null;
+      }
+      const btn = $("copy-btn");
+      btn.classList.remove("is-copied", "is-error");
+      btn.textContent = COPY_LABEL;
+      $("copy-feedback").hidden = true;
+      $("copy-feedback").textContent = "";
+    }
+
+    /**
+     * Process the list and redraw the output, counts, summary and button states.
+     * @returns {void}
+     * EDGE: bad or over-limit input shows the error in #status-msg and empties the output; 0 lines shows the hint.
+     * WHY: one function redraws everything so the page never shows mismatched counts and text.
+     */
+    function updateView() {
+      const opts = readOptions();
+      $("chk-case").disabled = !opts.removeDuplicates;
+      $("shuffle-again").hidden = opts.sort !== "shuffle";
+      const result = processList($("list-input").value, opts);
+      clearCopyState();
+      if (!result.ok) {
+        state.lastResult = null;
+        $("output").value = "";
+        $("before-count").textContent = formatLineCount(0);
+        $("after-count").textContent = formatLineCount(0);
+        $("summary").textContent = MSG.summaryEmpty;
+        $("copy-btn").disabled = true;
+        $("download-btn").disabled = true;
+        setStatus(result.error, "err");
+        return;
+      }
+      state.lastResult = result;
+      $("output").value = result.text;
+      $("before-count").textContent = formatLineCount(result.beforeCount);
+      $("after-count").textContent = formatLineCount(result.afterCount);
+      $("summary").textContent = formatSummary(result);
+      const empty = result.text === "";
+      $("copy-btn").disabled = empty;
+      $("download-btn").disabled = empty;
+      if ($("status-msg").classList.contains("err")) setStatus("", "");
+    }
+
+    // [SEC:clipboard-fallback]
+    // [SECURITY] selects only the page's own output text and copies it; no HTML is ever written.
+    /**
+     * Copy the output text with the old select-and-execCommand path.
+     * @param {string} text - text to copy (already known to be non-empty).
+     * @returns {boolean} true when the browser reports a successful copy.
+     * EDGE: a missing execCommand or a thrown error returns false; the text stays selected.
+     * WHY: some browsers block the async clipboard API on file:// pages.
+     */
+    function legacyCopy(text) {
+      try {
+        const out = $("output");
+        out.focus();
+        out.select();
+        if (typeof out.setSelectionRange === "function") out.setSelectionRange(0, text.length);
+        return typeof document.execCommand === "function" && document.execCommand("copy") === true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    // [SEC:copy]
+    // [SECURITY] reads the output textarea value and writes it to the clipboard as plain text only.
+    /**
+     * Copy the cleaned list to the clipboard and show the result on the button and live region.
+     * @returns {void}
+     * EDGE: empty output shows nothing-to-copy and does nothing; a blocked clipboard falls back to legacyCopy and selects the text.
+     * WHY: matches the live copy flow with the same labels and timings.
+     */
+    function copyList() {
+      const text = $("output").value;
+      if (!text) { setStatus(MSG.nothingToCopy, "err"); return; }
+      clearCopyState();
+      const btn = $("copy-btn");
+      const feedback = $("copy-feedback");
+      /**
+       * Finish the copy attempt by showing success or the manual-copy message.
+       * @param {boolean} ok - true when the text reached the clipboard.
+       * @returns {void}
+       * EDGE: failure selects the output text and leaves the message visible for the longer timer.
+       * WHY: both the async and fallback paths share one result handler.
+       */
+      function finish(ok) {
+        if (ok) {
+          btn.textContent = COPIED_LABEL;
+          btn.classList.add("is-copied");
+          announce(MSG.copied);
+          setStatus(MSG.copied, "ok");
+          state.copyTimer = setTimeout(function () {
+            btn.classList.remove("is-copied");
+            btn.textContent = COPY_LABEL;
+            announce("");
+            state.copyTimer = null;
+          }, COPY_RESET_MS);
+        } else {
+          legacyCopy(text);
+          btn.textContent = COPY_FAIL_LABEL;
+          btn.classList.add("is-error");
+          announce(MSG.copyFailed);
+          setStatus(MSG.copyFailed, "err");
+          feedback.textContent = MSG.copyFailed;
+          feedback.hidden = false;
+          state.copyTimer = setTimeout(function () {
+            btn.classList.remove("is-error");
+            btn.textContent = COPY_LABEL;
+            state.copyTimer = null;
+          }, COPY_FAIL_RESET_MS);
+        }
+      }
+      const clipboard = navigator.clipboard;
+      if (clipboard && typeof clipboard.writeText === "function") {
+        clipboard.writeText(text).then(function () { finish(true); }, function () { finish(legacyCopy(text)); });
+      } else {
+        finish(legacyCopy(text));
+      }
+    }
+
+    // [SEC:download]
+    // [SECURITY] Blob from page text only; fixed file name; object URL revoked after the click.
+    /**
+     * Download the cleaned list as a plain text file with a fixed name.
+     * @returns {void}
+     * EDGE: empty output shows nothing-to-download; a missing Blob or URL API shows the download error.
+     * WHY: fixed name and Blob URL revoked after the click; no user text reaches the file name.
+     */
+    function downloadList() {
+      const text = $("output").value;
+      if (!text) { setStatus(MSG.nothingToDownload, "err"); return; }
+      if (typeof Blob !== "function" || !window.URL || typeof window.URL.createObjectURL !== "function") {
+        setStatus(MSG.downloadFailed, "err");
+        return;
+      }
+      let url = "";
+      try {
+        const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = DOWNLOAD_NAME;
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setStatus(MSG.downloaded, "ok");
+      } catch (err) {
+        setStatus(MSG.downloadFailed, "err");
+      } finally {
+        if (url) setTimeout(function () { window.URL.revokeObjectURL(url); }, 1000);
+      }
+    }
+
+    // [SEC:events-input]
+    /**
+     * Make a new shuffle seed from the clock and a counter.
+     * @returns {number} unsigned 32-bit seed.
+     * EDGE: two calls in the same millisecond still differ because the counter changes.
+     * WHY: Shuffle and Shuffle again need a fresh but finite seed without any storage.
+     */
+    function newSeed() {
+      state.shuffleCount += 1;
+      return ((Date.now() >>> 0) ^ Math.imul(state.shuffleCount, 0x9E3779B9)) >>> 0;
+    }
+
+    /**
+     * Event handler for a sort radio change -> pick a new seed for Shuffle, then redraw.
+     * @param {Event} event - change event from a sort radio.
+     * @returns {void}
+     * EDGE: unchecking the old radio is ignored; shuffle always gets a fresh seed.
+     * WHY: choosing Shuffle should give a new order right away.
+     */
+    function onSortChange(event) {
+      const radio = event.target;
+      if (!radio || !radio.checked) return;
+      if (radio.value === "shuffle") state.seed = newSeed();
+      setStatus("", "");
+      updateView();
+    }
+
+    /**
+     * Event handler for an option checkbox change -> redraw with the new options.
+     * @returns {void}
+     * EDGE: redraw disables Ignore case when Remove duplicates is off.
+     * WHY: every option change must refresh the output at once.
+     */
+    function onOptionChange() {
+      setStatus("", "");
+      updateView();
+    }
+
+    // [SEC:events-actions]
+    /**
+     * Event handler for #shuffle-again click -> new seed, redraw and announce.
+     * @returns {void}
+     * EDGE: the button is only visible in Shuffle mode; it still works if clicked by script.
+     * WHY: one tap gives another random order like the live tool.
+     */
+    function onShuffleAgain() {
+      state.seed = newSeed();
+      updateView();
+      setStatus(MSG.shuffled, "ok");
+    }
+
+    /**
+     * Event handler for #reset-btn click -> clear the list, restore default options and redraw.
+     * @returns {void}
+     * EDGE: the focus returns to the input; seed goes back to 1.
+     * WHY: reset must return the page to the first-visit state without any storage.
+     */
+    function onReset() {
+      $("list-input").value = "";
+      $("chk-duplicates").checked = DEFAULT_OPTIONS.removeDuplicates;
+      $("chk-case").checked = DEFAULT_OPTIONS.caseInsensitive;
+      $("chk-empty").checked = DEFAULT_OPTIONS.removeEmpty;
+      $("chk-trim").checked = DEFAULT_OPTIONS.trim;
+      document.querySelectorAll('input[name="sort"]').forEach(function (radio) {
+        radio.checked = radio.value === DEFAULT_OPTIONS.sort;
+      });
+      state.seed = DEFAULT_OPTIONS.seed;
+      announce("");
+      updateView();
+      setStatus(MSG.cleared, "");
+      $("list-input").focus();
+    }
+
+    // [SEC:events-keys]
+    // [DECISION] Escape never clears the list or output; it only blurs the field and clears the status line.
+    /**
+     * Event handler for Escape -> leave the focused field and clear the status line.
+     * @param {KeyboardEvent} event - keydown event.
+     * @returns {void}
+     * EDGE: never clears the pasted list or the output.
+     * WHY: Escape must not delete user data; it only releases focus and clears the message.
+     */
+    function onKeyDown(event) {
+      if (event.key !== "Escape") return;
+      const active = document.activeElement;
+      if (active && typeof active.blur === "function" && (active.tagName === "TEXTAREA" || active.tagName === "INPUT")) active.blur();
+      setStatus("", "");
+    }
+
+    /**
+     * Wire the list input, option controls and sort radios.
+     * @returns {void}
+     * EDGE: every control redraws; input events ignore non-string values safely.
+     * WHY: live updates on typing are the core behaviour of the tool.
+     */
+    function bindInputEvents() {
+      $("list-input").addEventListener("input", function () { setStatus("", ""); updateView(); });
+      ["chk-duplicates", "chk-case", "chk-empty", "chk-trim"].forEach(function (id) {
+        $(id).addEventListener("change", onOptionChange);
+      });
+      document.querySelectorAll('input[name="sort"]').forEach(function (radio) {
+        radio.addEventListener("change", onSortChange);
+      });
+    }
+
+    /**
+     * Wire the Copy, Download, Shuffle again and Reset buttons, plus the Escape key.
+     * @returns {void}
+     * EDGE: a missing button would throw, so bind only existing elements in the page.
+     * WHY: one binder keeps all action wiring in one place for review.
+     */
+    function bindActionEvents() {
+      $("copy-btn").addEventListener("click", copyList);
+      $("download-btn").addEventListener("click", downloadList);
+      $("shuffle-again").addEventListener("click", onShuffleAgain);
+      $("reset-btn").addEventListener("click", onReset);
+      document.addEventListener("keydown", onKeyDown);
+    }
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      let choice = null;
+      const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        const followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+
+    // [SEC:controller]
+    /**
+     * Start the page: wire events and draw the first empty state.
+     * @returns {void}
+     * EDGE: runs after the elements exist because the script is at the end of the body.
+     * WHY: one init point makes the load order easy to check.
+     */
+    (function init() {
+      bindInputEvents();
+      bindActionEvents();
+      updateView();
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

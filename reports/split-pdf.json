@@ -1,0 +1,287 @@
+{
+  "slug": "split-pdf",
+  "name": "Split PDF",
+  "version": "v2.0.0",
+  "csp_profile": "P2",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-27",
+      "report": "reports/review/split-pdf-build.md"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-27",
+      "report": "reports/review/split-pdf-lead.md"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-27",
+      "report": "reports/review/split-pdf-security.md"
+    },
+    "qa": {
+      "model": "Codex (QA fallback; Antigravity quota)",
+      "date": "2026-12-28",
+      "report": "reports/review/split-pdf-qa.md",
+      "verdict": "CLEAN"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-28",
+      "report": "audit/split-pdf/AUDIT.md",
+      "verdict": "PASS"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2026-12-28",
+      "report": "reports/review/batch-24-pr.md",
+      "verdict": "n/a"
+    }
+  },
+  "findings": {
+    "total": 7,
+    "fixed": 3,
+    "accepted": 4,
+    "fix_rounds": 3
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "PASS",
+  "sha256_dist": "1d764efdc985498f794b7c04786d2b0c23ff6e11deb21e39e5ffc8de22e1d78c",
+  "final_signoff": "PASS",
+  "batch": "batch-24",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 2",
+    "3_lead_fix": "OK (FIXED 2)",
+    "4_gate": "OK",
+    "5_qa": "FAIL 1",
+    "6_fix": "CLEAN (round 3 QA recheck; Q5-1 closed)",
+    "7_recheck": "CLEAN (round 1)",
+    "8_pr": "n/a (no PR review; PR #20 open, CI passed)",
+    "9_final": "PASS",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:range-parse] parsePageRanges",
+      "change": "Text over 2000 chars refused; whitespace normalization now linear (`\\s+` then ` ?- ?`); expansion work budget 2,000,000 page numbers; new MSG.errRangeLong",
+      "verified_by": "Static read only; Node timing/browser run not available in this session",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:compute-zip] buildZipEntries",
+      "change": "Cumulative single-page PDF bytes capped at 256 MB; throws ExportTooBigError before zipSync; mapped to new MSG.errExportBig in explainPdfError",
+      "verified_by": "Static read only; not run with a large PDF",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:errors] explainPdfError",
+      "change": "none: errSaveFailed stays unused as a fallback; split-time errors show the damaged text",
+      "verified_by": "Read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:errors] explainPdfError",
+      "change": "none: cosmetic wording of the empty-file message",
+      "verified_by": "Read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:events-select] range input",
+      "change": "none: grid keeps last valid selection while a range error shows; buttons are disabled, same as live tool",
+      "verified_by": "Read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "6",
+      "step": 3,
+      "finding_id": "L3-4",
+      "severity": "Low",
+      "where": "[SEC:file-load] loadFile",
+      "change": "none: double parse per job kept; memory on very large PDFs to be checked by QA",
+      "verified_by": "Read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:range-parse] parsePageRanges",
+      "change": "Confirmed existing fix; no source change",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Node VM: 40000 spaces+x and expansion budget rejected immediately; valid ranges preserved",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:compute-zip] buildZipEntries",
+      "change": "Confirmed existing fix; no source change",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Node VM: simulated 280 MB cumulative output throws ExportTooBigError before zipSync; real 3-entry ZIP valid",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "9",
+      "step": 5,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:errors] explainPdfError",
+      "change": "misleading generic split-error wording is Low; no output corruption",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Accepted: misleading generic split-error wording is Low; no output corruption",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "10",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:errors] explainPdfError",
+      "change": "quoted generic empty-file wording is cosmetic",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Accepted: quoted generic empty-file wording is cosmetic",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "11",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:events-select] range input",
+      "change": "prior grid selection remains; invalid range blocks export (static event review)",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Accepted: prior grid selection remains; invalid range blocks export (static event review)",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "12",
+      "step": 5,
+      "finding_id": "L3-4",
+      "severity": "Low",
+      "where": "[SEC:file-load] loadFile",
+      "change": "double parsing uses fresh documents; 150 MB input and 256 MB ZIP caps; peak-memory stress remains UNVERIFIED",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Accepted: double parsing uses fresh documents; 150 MB input and 256 MB ZIP caps; peak-memory stress remains UNVERIFIED",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "13",
+      "step": 7,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:range-parse]+464-494",
+      "change": "Rechecked existing fix; no source changes",
+      "verified_by": "Node: 8 assertions; 40000-space input, expansion and repeated-range budgets reject; valid unicode/spaced ranges preserved; 39.6 ms total",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "14",
+      "step": 7,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:compute-zip]+576-595; [SEC:errors]+445-453",
+      "change": "Rechecked existing fix; no source changes",
+      "verified_by": "Node with mocked engines: 256 MiB boundary accepted, 280 MiB rejected before zipSync, stops after second save; error message mapped",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "15",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:theme]+1044; [SEC:web-only]+1086",
+      "change": "No source change: finding is an environment blocker (Chromium spawn EPERM), not a page defect; browser QA must run in a browser-capable environment",
+      "verified_by": "Not verifiable here (no shell or browser this session)",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "16",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:theme]+1044; [SEC:web-only]+1086",
+      "change": "No source change; required browser evidence remains missing",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Chromium launch retried; browserType.launch: spawn EPERM; UI checks UNVERIFIED",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "17",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:theme]+1044; [SEC:web-only]+1086",
+      "change": "No source change (round 2); environment blocker (Chromium spawn EPERM), not a page defect; browser QA must run in a browser-capable environment",
+      "verified_by": "Not verifiable here (no shell or browser this session)",
+      "round": 2,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "18",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:theme]+1044; [SEC:web-only]+1086",
+      "change": "Round 2: no source change; browser QA evidence remains missing",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Chromium launch retried; browserType.launch: spawn EPERM; UI checks UNVERIFIED",
+      "round": 2,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "19",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:theme]+1044; [SEC:web-only]+1086",
+      "change": "No source change (round 3); environment blocker (Chromium spawn EPERM), not a page defect; browser QA must run in a browser-capable environment",
+      "verified_by": "Not verifiable here (no shell or browser this session)",
+      "round": 3,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "20",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:theme]+1044; [SEC:web-only]+1086",
+      "change": "Browser environment now launches; missing browser QA evidence supplied without source changes",
+      "verified_by": "Codex (QA fallback; Antigravity quota): file:// Chromium; Big 5 input classes; 320/768/1280 both themes; contrast; keyboard; local-only request log; PDF/ZIP downloads",
+      "round": 3,
+      "status": "Fixed"
+    }
+  ]
+}

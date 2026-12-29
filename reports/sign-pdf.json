@@ -1,0 +1,397 @@
+{
+  "slug": "sign-pdf",
+  "name": "Sign & Fill PDF",
+  "version": "v2.0.0",
+  "csp_profile": "P2",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-27",
+      "report": "reports/review/sign-pdf-build.md"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-27",
+      "report": "reports/review/sign-pdf-lead.md"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-27",
+      "report": "reports/review/sign-pdf-security.md"
+    },
+    "qa": {
+      "model": "Codex (QA fallback; Antigravity quota)",
+      "date": "2026-12-28",
+      "report": "reports/review/sign-pdf-qa.md",
+      "verdict": "CLEAN (Q6-1 dark/light contrast and export ink verified)"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-28",
+      "report": "audit/sign-pdf/AUDIT.md",
+      "verdict": "PASS"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2026-12-28",
+      "report": "reports/review/batch-24-pr.md",
+      "verdict": "n/a"
+    }
+  },
+  "findings": {
+    "total": 7,
+    "fixed": 5,
+    "accepted": 2,
+    "fix_rounds": 3
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "PASS",
+  "sha256_dist": "7eacf954439de82274c0c993ace5e07a4378d82a9d72d15c05281b0bba6e2d78",
+  "final_signoff": "PASS",
+  "batch": "batch-24",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 2",
+    "3_lead_fix": "OK (FIXED 2)",
+    "4_gate": "OK",
+    "5_qa": "CLEAN (Q6-1 closed; round 3 browser results retained)",
+    "6_fix": "CLEAN (TESTER recheck round 4)",
+    "7_recheck": "CLEAN (round 3)",
+    "8_pr": "n/a (no PR review; PR #20 open, CI passed)",
+    "9_final": "PASS",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:file-load] handleFile",
+      "change": "Added `openGen` token (bumped by resetDocumentState); stale opens commit nothing and destroy their doc; bytes committed only with the current doc",
+      "verified_by": "Static re-read of edited block; no browser run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:constants] LIMITS, [SEC:file-load] page loop, [SEC:viewer] queueRender",
+      "change": "Added LIMITS.pageMaxPt (refuse bad page sizes) and LIMITS.renderMaxPixels (32 MP canvas, scale lowered); page-count cap and canvas release not added",
+      "verified_by": "Static re-read; Step 5 to test",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "build report tag table",
+      "change": "Tag table lines about 7 stale; report not editable here, use [SEC:] anchors",
+      "verified_by": "n/a",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:events-upload]",
+      "change": "Pixel-limit refusal reuses the size message; wording only",
+      "verified_by": "n/a",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 5,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:file-load] L1598-1736",
+      "change": "Confirmed generation guard in isolated actual source functions; browser engine-stage coverage pending",
+      "verified_by": "Codex QA isolated slow-open and remove tests",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "6",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:viewer] L1752-1790 and L1846-1884",
+      "change": "Reopened as Q5-1: per-canvas cap passes; aggregate retained canvas/page budget absent; lazy rendering and input byte limit do not bound retained memory",
+      "verified_by": "Codex QA source review and isolated 80-page/pixel-budget checks",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "build report tag table",
+      "change": "Accepted: documented stale offsets; use named anchors; builder report outside edit scope",
+      "verified_by": "Codex (QA fallback; Antigravity quota)",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:events-upload] pixel-limit refusal",
+      "change": "Accepted: safe refusal reuses size message; cosmetic wording",
+      "verified_by": "Codex (QA fallback; Antigravity quota)",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "9",
+      "step": 5,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:viewer] L1752-1790 and L1846-1884",
+      "change": "Open continuation of S2-1: add aggregate/page-count and canvas-side bounds or evict offscreen backing stores",
+      "verified_by": "Codex (QA fallback; Antigravity quota)",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "10",
+      "step": 7,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:file-load] L1607-1722",
+      "change": "Rechecked openGen invalidation and guards after each asynchronous open stage and in catch paths; stale opens cannot overwrite current bytes/doc/metas",
+      "verified_by": "Codex static review of round 1 fixed block; no browser run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "11",
+      "step": 7,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:constants] L570-571; [SEC:file-load] L1695-1702; [SEC:viewer] L1776-1788, L1846-1874",
+      "change": "Dimension refusal and per-canvas limit confirmed; no page-count/aggregate retained pixel budget or offscreen eviction; remains unresolved",
+      "verified_by": "Codex static review and bounded arithmetic: 80 capped square canvases imply 10237.8 MiB RGBA; no allocation",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "12",
+      "step": 7,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:viewer] L1776-1788, L1846-1874",
+      "change": "Same unresolved resource-budget issue as S2-1; observer skips offscreen entries without releasing backing stores; no Step 6 repair recorded",
+      "verified_by": "Codex round 1 targeted security recheck; duplicate tracking ID counted as one issue",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "13",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:viewer] releaseCanvas, observer, queueRender; [SEC:constants] LIMITS.pageMaxCount; [SEC:file-load] page count check",
+      "change": "Offscreen pages shrink canvas to 1x1 (`meta.near`); queueRender skips/release pages that left the margin; PDFs over 1000 pages refused via pagesFailed",
+      "verified_by": "Static re-read of edited blocks; no browser run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "14",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:viewer], [SEC:constants], [SEC:file-load]",
+      "change": "Same change as Q5-1 (one issue, two IDs): retained canvas memory bounded by pages near viewport (each <= 32 MP) plus page-count cap",
+      "verified_by": "Static re-read of edited blocks; no browser run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "15",
+      "step": 7,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:file-load] L1696-1697; [SEC:viewer] L1785-1787, L1863-1903",
+      "change": "Page-count cap and successful offscreen release confirmed; offscreen getPage completion can allocate a canvas whose rejected render bypasses release in the catch path",
+      "verified_by": "Codex static review plus isolated transcribed queueRender stub: rejected render retains 5792x5792 offscreen canvas; no browser/PDF engine",
+      "round": 2,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "16",
+      "step": 7,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:viewer] L1871-1903",
+      "change": "Same issue as Q5-1: near checked before getPage await only; offscreen release after render await is skipped on rejection; cleanup must run on failure too",
+      "verified_by": "Codex round 2 isolated success/failure checks; pixel cap and successful offscreen release passed; failure cleanup failed",
+      "round": 2,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "17",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:viewer] releaseCanvas and queueRender L1849-1905",
+      "change": "Reopened: offscreen getPage completion followed by render rejection or cancellation bypasses success-only release and retains a 5792x5792 backing store",
+      "verified_by": "Codex (QA fallback; Antigravity quota); isolated actual-source function checks with inert page/canvas stubs; no browser/PDF engine",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "18",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:viewer] releaseCanvas and queueRender L1849-1905",
+      "change": "Reopened: offscreen getPage completion followed by render rejection or cancellation bypasses success-only release and retains a 5792x5792 backing store",
+      "verified_by": "Codex (QA fallback; Antigravity quota); isolated actual-source function checks with inert page/canvas stubs; no browser/PDF engine",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "19",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:viewer] queueRender L1873-1900",
+      "change": "Added near recheck after getPage (no allocation if page left margin); catch path now calls releaseCanvas(meta) so failed or cancelled renders free the backing store",
+      "verified_by": "Static re-read of edited block; no browser run",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "20",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:viewer] queueRender L1873-1900",
+      "change": "Same change as Q5-1 (one issue, two IDs): near recheck after getPage plus release in catch",
+      "verified_by": "Static re-read of edited block; no browser run",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "21",
+      "step": 7,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:viewer] queueRender L1863-1906",
+      "change": "Confirmed near recheck after getPage and releaseCanvas in catch; failure/cancellation no longer retain offscreen backing stores; same resource issue under two IDs",
+      "verified_by": "Codex static review plus 6/6 isolated transcribed-function stub checks; no browser/PDF engine",
+      "round": 3,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "22",
+      "step": 7,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:viewer] queueRender L1863-1906",
+      "change": "Confirmed near recheck after getPage and releaseCanvas in catch; failure/cancellation no longer retain offscreen backing stores; same resource issue under two IDs",
+      "verified_by": "Codex static review plus 6/6 isolated transcribed-function stub checks; no browser/PDF engine",
+      "round": 3,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "23",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:viewer] releaseCanvas/queueRender L1849-1907",
+      "change": "Confirmed near recheck after getPage prevents offscreen allocation; rejection/cancellation catch releases backing store; success cleanup retained",
+      "verified_by": "Codex (QA fallback; Antigravity quota); 8/8 isolated actual-source checks with inert page/canvas stubs; no browser/PDF engine",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "24",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:viewer] releaseCanvas/queueRender L1849-1907",
+      "change": "Confirmed near recheck after getPage prevents offscreen allocation; rejection/cancellation catch releases backing store; success cleanup retained",
+      "verified_by": "Codex (QA fallback; Antigravity quota); 8/8 isolated actual-source checks with inert page/canvas stubs; no browser/PDF engine",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "25",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:viewer] canvas budget and observer release",
+      "change": "Browser confirmed 80-page document retains 2 active canvases at each end; first releases to 1x1; 300% zoom square capped at 5792x5792 = 33547264 pixels; 14400x30-pt PDF renders",
+      "verified_by": "Codex (QA fallback; Antigravity quota); Chromium real PDF/UI round 3",
+      "round": 3,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "26",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:viewer] canvas budget and observer release",
+      "change": "Same issue as Q5-1: real Chromium/PDF engine many-page eviction and extreme-size cap passed",
+      "verified_by": "Codex (QA fallback; Antigravity quota); Chromium real PDF/UI round 3",
+      "round": 3,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "27",
+      "step": 6,
+      "finding_id": "F9-1",
+      "severity": "Med",
+      "where": "Step 9 process: pending browser QA",
+      "change": "Completed browser Big 5, worker failure and saved-copy fallbacks, request/CSP log, responsive themes, keyboard, contrast and export/reopen; new contrast defect Q6-1 prevents CLEAN",
+      "verified_by": "Codex (QA fallback; Antigravity quota); Chromium real PDF/UI round 3",
+      "round": 3,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "28",
+      "step": 6,
+      "finding_id": "Q6-1",
+      "severity": "High",
+      "where": "CSS L155-156; markup #currentSigImg L307; [SEC:sig-image] L1296",
+      "change": "New open QA defect: dark-theme current-signature preview uses opaque ink RGB 17 24 39 on RGB 18 18 18 background (1.056:1), making the selected signature nearly invisible; give the preview a contrasting document-colored backing without changing exported ink",
+      "verified_by": "Codex (QA fallback; Antigravity quota); Chromium real PDF/UI round 3",
+      "round": 3,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "29",
+      "step": 6,
+      "finding_id": "Q6-1",
+      "severity": "High",
+      "where": "CSS .current-sig-box L155",
+      "change": ".current-sig-box background changed from var(--bg) to #ffffff (same light surface as .draw-pad/.type-preview) so the ink RGB 17 24 39 reads at about 17:1 in dark theme; exported ink and [SEC:sig-image] unchanged",
+      "verified_by": "Claude Sonnet; static re-read only, no browser (QA recheck pending)",
+      "round": 3,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "30",
+      "step": 6,
+      "finding_id": "Q6-1",
+      "severity": "High",
+      "where": "CSS L155-156; #currentSigImg L307; [SEC:sig-image] L1296",
+      "change": "Confirmed white preview backing in both themes: RGB 17 24 39 ink on RGB 255 255 255, 17.739717:1; image data unchanged across theme toggle; dark/light export RGB and alpha stream checksums match and ink remains unchanged",
+      "verified_by": "Codex (QA fallback; Antigravity quota); Chromium preview pixel sampling and exported PDF image-stream decoding",
+      "round": 4,
+      "status": "Fixed"
+    }
+  ]
+}

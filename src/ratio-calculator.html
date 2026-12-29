@@ -1,0 +1,1295 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Ratio Calculator
+Tool Slug:        ratio-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   HelperCove RatioCalculator live copy (exact BigInt decimal scaling, gcd, cross-multiplication; original-site/RatioCalculator/assets/calc.js)
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Step 1 BUILDER / SELF_SMOKE)  2026-12-27  reports/review/ratio-calculator-build.md
+  Lead:      pending
+  Security:  pending
+  QA:        pending
+  Fix rounds: n/a    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <meta name="description" content="Simplify a ratio, solve A : B = C : D for a missing term, or scale a ratio. Exact offline math, no sign-up, no tracking.">
+  <title>Ratio Calculator - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    .tabs button{min-height:44px;padding:.45rem .85rem;font-size:.95rem}
+    .tabs button[aria-selected=true]{background:var(--hue);color:var(--on-hue);border-color:var(--hue)}
+    .fields{margin-bottom:4px}
+    .fields.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+    @media(min-width:640px){.fields.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    .fields.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+    @media(min-width:600px){.fields.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    .error-box{border:var(--bw) solid var(--err);color:var(--err);border-radius:var(--r);padding:10px 12px;margin-bottom:14px}
+    .error-box .error-title{margin:0 0 .25rem;font-weight:700}
+    .error-list{margin:0;padding-left:1.2rem}
+    .results{border:3px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+    .results h2{margin:0 0 .3em;font-size:1.15rem}
+    .result-headline{font:800 1.5rem/1.2 var(--display);margin:0 0 .35em;overflow-wrap:anywhere}
+    .result-detail{margin:0}
+    .facts{margin:14px 0 0;display:grid;gap:8px}
+    .fact-row{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:6px}
+    .fact-row dt{font-weight:700}
+    .fact-row dd{margin:0;overflow-wrap:anywhere}
+    .results .actions{margin-top:14px}
+    .prose h2{font-size:1.25rem;margin-top:1.4rem}
+    .prose ul,.prose ol{padding-left:1.25rem}
+    .prose li{margin-bottom:.35rem}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-work">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#math" data-category>Math and time</a></p>
+      <h1>Ratio Calculator</h1>
+      <p>Simplify a ratio, solve A : B = C : D for a missing term, or scale a ratio.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage two" aria-label="Tool workspace">
+        <div class="controls">
+          <form id="ratioForm" novalidate>
+            <div id="modeTabs" class="tabs" role="tablist" aria-label="Ratio mode">
+              <button type="button" id="tab-simplify" role="tab" aria-selected="true" aria-controls="panel-simplify" data-mode="simplify">Simplify ratio</button>
+              <button type="button" id="tab-solve" role="tab" aria-selected="false" aria-controls="panel-solve" data-mode="solve" tabindex="-1">Solve A : B = C : D</button>
+              <button type="button" id="tab-scale" role="tab" aria-selected="false" aria-controls="panel-scale" data-mode="scale" tabindex="-1">Scale ratio</button>
+            </div>
+            <div id="errorBox" class="error-box" role="alert" hidden></div>
+            <div id="panel-simplify" class="mode-panel" data-panel="simplify" role="tabpanel" aria-labelledby="tab-simplify">
+              <div class="fields">
+                <div><label for="sA">A</label><input type="text" id="sA" inputmode="decimal" autocomplete="off" spellcheck="false" value="12"></div>
+                <div><label for="sB">B</label><input type="text" id="sB" inputmode="decimal" autocomplete="off" spellcheck="false" value="18"></div>
+              </div>
+            </div>
+            <div id="panel-solve" class="mode-panel" data-panel="solve" role="tabpanel" aria-labelledby="tab-solve" hidden>
+              <div class="fields four">
+                <div><label for="vA">A</label><input type="text" id="vA" inputmode="decimal" autocomplete="off" spellcheck="false" value="3"></div>
+                <div><label for="vB">B</label><input type="text" id="vB" inputmode="decimal" autocomplete="off" spellcheck="false" value="4"></div>
+                <div><label for="vC">C (leave one blank)</label><input type="text" id="vC" inputmode="decimal" autocomplete="off" spellcheck="false" value="9"></div>
+                <div><label for="vD">D</label><input type="text" id="vD" inputmode="decimal" autocomplete="off" spellcheck="false" value=""></div>
+              </div>
+            </div>
+            <div id="panel-scale" class="mode-panel" data-panel="scale" role="tabpanel" aria-labelledby="tab-scale" hidden>
+              <div class="fields three">
+                <div><label for="kA">A</label><input type="text" id="kA" inputmode="decimal" autocomplete="off" spellcheck="false" value="2"></div>
+                <div><label for="kB">B</label><input type="text" id="kB" inputmode="decimal" autocomplete="off" spellcheck="false" value="3"></div>
+                <div><label for="kFactor">Scale factor</label><input type="text" id="kFactor" inputmode="decimal" autocomplete="off" spellcheck="false" value="4"></div>
+              </div>
+            </div>
+            <p class="note">Use non-negative numbers with up to 12 digits and 6 decimal places. In Solve mode, leave exactly one box blank.</p>
+            <div class="actions">
+              <button id="run-btn" type="submit" class="btn-main">Calculate</button>
+              <button id="reset-btn" type="button">Reset</button>
+            </div>
+            <p id="status-msg" class="status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+        <div id="results" class="results" aria-labelledby="resultsTitle">
+          <h2 id="resultsTitle">Result</h2>
+          <p id="resultHeadline" class="result-headline"></p>
+          <p id="resultDetail" class="result-detail"></p>
+          <dl class="facts" id="detailList"></dl>
+          <div class="actions">
+            <button type="button" id="copyBtn">Copy summary</button>
+          </div>
+          <p id="copyStatus" class="status" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="ratio-calculator.html" download="helpercove-ratio-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/ratio-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <section class="prose" aria-label="About this tool">
+        <h2>How to use</h2>
+        <ol>
+          <li>Pick a mode: <strong>Simplify ratio</strong>, <strong>Solve A : B = C : D</strong>, or <strong>Scale ratio</strong>.</li>
+          <li>Enter non-negative numbers up to 6 decimal places. Commas and spaces are fine, such as 1,200 or 2.5.</li>
+          <li>In Solve mode, leave exactly one of the four boxes blank. The result shows the missing value and the full solved proportion.</li>
+          <li>Press <strong>Calculate</strong> or Enter to update, and <strong>Copy summary</strong> to copy the answer line.</li>
+        </ol>
+        <h2>Limits and safety notes</h2>
+        <ul>
+          <li>Values are non-negative numbers with up to 12 digits and 6 decimal places. Decimals are converted to whole numbers first so results are exact.</li>
+          <li>Simplify divides both parts by their greatest common divisor. 0 : 7 becomes 0 : 1. 7 : 0 stays 7 : 0 and its ratio value is undefined. 0 : 0 is rejected.</li>
+          <li>Solve needs exactly one blank and rejects a zero divisor. Non-whole answers show up to 6 decimal places, rounded half-up, plus a fraction when the reduced denominator is 1,000 or less.</li>
+          <li>Scale multiplies both parts by a factor greater than 0. A zero or negative factor is rejected.</li>
+          <li>The calculation runs in your browser. Nothing you enter is uploaded or stored.</li>
+        </ul>
+        <h2>Worked examples</h2>
+        <table>
+          <thead><tr><th scope="col">Mode</th><th scope="col">Input</th><th scope="col">Result</th></tr></thead>
+          <tbody>
+            <tr><td>Simplify</td><td>12 : 18</td><td>2 : 3</td></tr>
+            <tr><td>Solve</td><td>3 : 4 = 9 : ?</td><td>D = 12</td></tr>
+            <tr><td>Scale</td><td>2 : 3 by 4</td><td>8 : 12</td></tr>
+          </tbody>
+        </table>
+        <p class="note">For general information only. Not professional advice. Verify important values before you rely on them.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/ratio-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [DECISION] Exact BigInt arithmetic ported from the live tool: decimals are scaled to whole numbers so 2.5 : 5 simplifies exactly to 1 : 2 with no floating-point drift.
+    // [LIMIT] Each value: 12 whole digits, 6 decimal places. Ratio value (A / B) shows 4 places. Fraction text shows when the reduced denominator is 1000 or less.
+    const MAX_DIGITS = 12;
+    const MAX_DECIMALS = 6;
+    const RATIO_VALUE_PLACES = 4;
+    const FRACTION_DEN_MAX = 1000;
+    const MODE_SIMPLIFY = "simplify";
+    const MODE_SOLVE = "solve";
+    const MODE_SCALE = "scale";
+    const MODE_ORDER = Object.freeze([MODE_SIMPLIFY, MODE_SOLVE, MODE_SCALE]);
+    const BOXES = Object.freeze(["a", "b", "c", "d"]);
+    const DIVISOR_FOR = Object.freeze({ a: "d", b: "c", c: "b", d: "a" });
+    const FORMULAS = Object.freeze({
+      a: "A = (B × C) ÷ D",
+      b: "B = (A × D) ÷ C",
+      c: "C = (A × D) ÷ B",
+      d: "D = (B × C) ÷ A"
+    });
+    const BIG_ZERO = BigInt(0);
+    const BIG_ONE = BigInt(1);
+    const BIG_TWO = BigInt(2);
+    const BIG_TEN = BigInt(10);
+    const BIG_FRACTION_DEN_MAX = BigInt(FRACTION_DEN_MAX);
+    const DEFAULTS = Object.freeze({
+      simplify: Object.freeze({ a: "12", b: "18" }),
+      solve: Object.freeze({ a: "3", b: "4", c: "9", d: "" }),
+      scale: Object.freeze({ a: "2", b: "3", factor: "4" })
+    });
+
+    // [SEC:messages]
+    // [DECISION] Every user-facing word lives here, ported from the live tool, so reviewers see all messages in one block.
+    const MSG = Object.freeze({
+      empty: "Enter a number.",
+      negative: "Use non-negative numbers only.",
+      badFormat: "Enter a number with up to 12 digits and 6 decimal places.",
+      tooManyDecimals: "Use at most 6 decimal places.",
+      tooManyDigits: "Use at most 12 digits.",
+      oneBlank: "Leave exactly one box blank.",
+      needPositive: "Enter at least one value greater than 0.",
+      factorPositive: "Scale factor must be greater than 0.",
+      unknownMode: "Unknown mode. Choose simplify, solve, or scale.",
+      cannotSolve: "This proportion cannot be solved with the values given.",
+      zeroDivisor: "{box} cannot be 0 when {missing} is the missing term.",
+      boxPrefix: "{box}: {text}",
+      errorTitle: "Check these inputs:",
+      fixInputs: "Fix the listed inputs, then calculate again.",
+      donePrefix: "Done: ",
+      copied: "Summary copied.",
+      copyBlocked: "Copy blocked — select the summary and copy manually.",
+      undefinedText: "undefined",
+      notDefined: "Not defined",
+      factorLabel: "Scale factor",
+      labelSimplified: "Simplified ratio",
+      labelRatioValue: "Ratio value (A / B)",
+      labelSum: "Sum of parts",
+      labelGcd: "Greatest common divisor",
+      labelOriginal: "Original ratio",
+      labelMissing: "Missing term ({box})",
+      labelSolved: "Solved proportion",
+      labelFraction: "Fraction",
+      labelMultiplier: "Multiplier between sides",
+      labelScaled: "Scaled ratio",
+      detailSimplifyZeroB: "The second part is 0, so the ratio is written {z} and the ratio value A / B is undefined.",
+      detailSimplifyZeroA: "0 shares reduce to {z}. The ratio value A / B is {value} and the parts sum to 1.",
+      detailSimplify: "Divide both parts of {orig} by their greatest common divisor {g} to get {simplified}. The ratio value A / B is {value} and the parts sum to {sum}.",
+      detailSolveLead: "Cross-multiply to fill the blank: {formula} = {display}.",
+      detailSolveApprox: "The decimal is rounded half-up to 6 places; the reduced fraction is {fraction}.",
+      detailSolveMultiplier: "The multiplier from the left side to the right side is {display}.",
+      detailScale: "Multiply both parts of {orig} by {factor} to get {scaled}. The ratio value stays the same (A / B = {value}).",
+      summarySolveApprox: "  ({box} ≈ {value}, exact {fraction})"
+    });
+
+    // [SEC:fill-message]
+    /**
+     * Replace {name} tokens in a message template with plain text values.
+     * @param {string} template - text from MSG with {name} tokens.
+     * @param {Object<string,string>} vars - values for the tokens.
+     * @returns {string} text with tokens replaced; an unknown token stays visible.
+     * EDGE: a token with no value stays as-is so a missing word is easy to spot in review.
+     * WHY: keeps all wording in MSG while the numbers stay exact strings.
+     */
+    function fill(template, vars) {
+      let out = "";
+      let index = 0;
+      while (index < template.length) {
+        const open = template.indexOf("{", index);
+        const close = open === -1 ? -1 : template.indexOf("}", open);
+        if (open === -1 || close === -1) {
+          out += template.slice(index);
+          break;
+        }
+        const key = template.slice(open + 1, close);
+        const known = /^[a-z]+$/.test(key) && Object.prototype.hasOwnProperty.call(vars, key);
+        out += template.slice(index, open) + (known ? String(vars[key]) : template.slice(open, close + 1));
+        index = close + 1;
+      }
+      return out;
+    }
+
+    // [SEC:bigint-helpers]
+    /**
+     * Absolute value of a BigInt.
+     * @param {bigint} value - any whole number.
+     * @returns {bigint} the value without its sign.
+     * EDGE: 0 returns 0.
+     * WHY: gcd and formatting ignore the sign.
+     */
+    function absBig(value) {
+      return value < BIG_ZERO ? -value : value;
+    }
+
+    /**
+     * Compute 10 to a non-negative power as a BigInt.
+     * @param {number} exponent - 0 to 12 (MAX_DECIMALS plus a scale factor scale).
+     * @returns {bigint} 10 raised to exponent.
+     * EDGE: exponent 0 returns 1; a negative exponent is not used by callers.
+     * WHY: scaling decimals to whole numbers needs exact powers of ten.
+     */
+    function pow10(exponent) {
+      let result = BIG_ONE;
+      for (let i = 0; i < exponent; i += 1) result *= BIG_TEN;
+      return result;
+    }
+
+    /**
+     * Greatest common divisor of two BigInt values.
+     * @param {bigint} a - first whole number.
+     * @param {bigint} b - second whole number.
+     * @returns {bigint} non-negative greatest common divisor; gcd(0, 0) is 0.
+     * EDGE: zero inputs are handled by the absolute value step and the loop.
+     * WHY: Simplify divides both scaled parts by this value.
+     */
+    function gcdBig(a, b) {
+      let x = absBig(a);
+      let y = absBig(b);
+      while (y !== BIG_ZERO) {
+        const t = x % y;
+        x = y;
+        y = t;
+      }
+      return x;
+    }
+
+    // [SEC:format-scaled]
+    /**
+     * Format a scaled whole number as a plain decimal string without trailing zeros.
+     * @param {bigint} num - scaled value, may be negative.
+     * @param {number} scale - decimal places held by num, 0 to 12.
+     * @returns {string} plain decimal text such as "2.5" or "0".
+     * EDGE: leading zeros are kept until the last digit; trailing fractional zeros drop; zero never gets a minus sign.
+     * WHY: matches the live tool output for exact decimals.
+     */
+    function formatScaled(num, scale) {
+      const negative = num < BIG_ZERO;
+      let text = absBig(num).toString();
+      if (scale > 0) {
+        while (text.length <= scale) text = "0" + text;
+        const fraction = text.slice(text.length - scale).replace(/0+$/, "");
+        const whole = text.slice(0, text.length - scale);
+        text = fraction ? whole + "." + fraction : whole;
+      }
+      return (negative && text !== "0" ? "-" : "") + text;
+    }
+
+    // [SEC:parse-decimal]
+    // [SECURITY] Ticket regex and Number() finite guard on raw user text before BigInt scaling; no eval and no dynamic code.
+    /**
+     * Parse one non-negative decimal into an exact scaled whole number.
+     * @param {string|number} value - user text such as "12", "1,200", or "2.5".
+     * @returns {{ok:boolean,empty?:boolean,error?:string,num?:bigint,scale?:number,normalized?:string}} parsed value or error text.
+     * EDGE: blank, commas/spaces, leading +, negative, more than 6 decimals, more than 12 digits, malformed or huge text.
+     * WHY: the live tool scales decimals to whole numbers so results stay exact.
+     */
+    function parseDecimal(value) {
+      let raw = String(value === undefined || value === null ? "" : value).trim().replace(/[,\s]/g, "");
+      if (raw === "") return { ok: false, empty: true, error: MSG.empty };
+      if (raw.charAt(0) === "-") return { ok: false, error: MSG.negative };
+      if (raw.charAt(0) === "+") raw = raw.slice(1);
+      if (!/^\d+(?:\.\d+)?$/.test(raw)) return { ok: false, error: MSG.badFormat };
+      const parts = raw.split(".");
+      const whole = parts[0];
+      const fraction = parts[1] || "";
+      if (fraction.length > MAX_DECIMALS) return { ok: false, error: MSG.tooManyDecimals };
+      const wholeTrim = whole.replace(/^0+(?=\d)/, "");
+      if (wholeTrim.length > MAX_DIGITS) return { ok: false, error: MSG.tooManyDigits };
+      if (!Number.isFinite(Number(raw))) return { ok: false, error: MSG.badFormat };
+      const digits = (wholeTrim + fraction).replace(/^0+(?=\d)/, "");
+      const num = BigInt(digits || "0");
+      return { ok: true, num: num, scale: fraction.length, normalized: formatScaled(num, fraction.length) };
+    }
+
+    // [SEC:align-pair]
+    /**
+     * Put two parsed decimals on the same decimal scale.
+     * @param {{num:bigint,scale:number}} a - first parsed value.
+     * @param {{num:bigint,scale:number}} b - second parsed value.
+     * @returns {bigint[]} [aWhole, bWhole, scale] with both values whole numbers at that scale.
+     * EDGE: equal scales keep values unchanged; scale is at most MAX_DECIMALS.
+     * WHY: two decimals must share a scale before gcd or ratio division.
+     */
+    function alignPair(a, b) {
+      const scale = Math.max(a.scale, b.scale);
+      return [a.num * pow10(scale - a.scale), b.num * pow10(scale - b.scale), scale];
+    }
+
+    // [SEC:round-ratio]
+    /**
+     * Round a non-negative fraction to a fixed number of decimal places (half-up).
+     * @param {bigint} num - numerator, 0 or more.
+     * @param {bigint} den - denominator, greater than 0.
+     * @param {number} places - decimal places to keep.
+     * @returns {string} fixed decimal text with exactly places digits after the point.
+     * EDGE: values below 1 get a leading zero; rounding carries into the whole part.
+     * WHY: the live tool shows A / B to 4 places with half-up rounding.
+     */
+    function roundRatioFixed(num, den, places) {
+      const factor = pow10(places);
+      const quotient = (num * factor * BIG_TWO + den) / (den * BIG_TWO);
+      let text = quotient.toString();
+      while (text.length <= places) text = "0" + text;
+      return text.slice(0, text.length - places) + "." + text.slice(text.length - places);
+    }
+
+    // [SEC:reduce-rational]
+    /**
+     * Reduce a fraction to lowest terms and keep the denominator positive.
+     * @param {bigint} num - numerator, any sign.
+     * @param {bigint} den - denominator, any sign; 0 returns null.
+     * @returns {{num:bigint,den:bigint}|null} reduced fraction or null when den is 0.
+     * EDGE: 0 / den becomes 0 / 1; a negative denominator flips both signs.
+     * WHY: reduced terms give exact fraction text and show whether the denominator fits the display limit.
+     */
+    function reduceRational(num, den) {
+      let top = num;
+      let bottom = den;
+      if (bottom < BIG_ZERO) {
+        top = -top;
+        bottom = -bottom;
+      }
+      if (bottom === BIG_ZERO) return null;
+      const g = gcdBig(top, bottom);
+      if (g === BIG_ZERO) return { num: BIG_ZERO, den: BIG_ONE };
+      return { num: top / g, den: bottom / g };
+    }
+
+    // [SEC:rational-result]
+    /**
+     * Format a solved fraction as a rounded decimal (up to 6 places) and fraction text.
+     * @param {bigint} num - numerator of the solved value.
+     * @param {bigint} den - denominator of the solved value, not 0.
+     * @returns {{num:bigint,den:bigint,value:string,exact:boolean,approx:boolean,display:string,fraction:string,fractionShown:string|null}|null} solved value or null when den is 0.
+     * EDGE: whole numbers show no decimal; repeating decimals get the ≈ prefix; fraction text shows only when the reduced denominator is 1000 or less.
+     * WHY: matches the live tool rounding and fraction rules.
+     */
+    function rationalResult(num, den) {
+      const reduced = reduceRational(num, den);
+      if (!reduced) return null;
+      const whole = reduced.den === BIG_ONE;
+      let value;
+      let exact = true;
+      if (whole) {
+        value = reduced.num.toString();
+      } else {
+        const scale = pow10(MAX_DECIMALS);
+        const absNum = absBig(reduced.num);
+        const rounded = (absNum * scale * BIG_TWO + reduced.den) / (reduced.den * BIG_TWO);
+        exact = rounded * reduced.den === absNum * scale;
+        value = formatScaled(reduced.num < BIG_ZERO ? -rounded : rounded, MAX_DECIMALS);
+      }
+      const fractionText = whole ? "" : reduced.num.toString() + "/" + reduced.den.toString();
+      const fractionShown = (!whole && reduced.den <= BIG_FRACTION_DEN_MAX) ? fractionText : null;
+      return {
+        num: reduced.num,
+        den: reduced.den,
+        value: value,
+        exact: exact,
+        approx: !exact,
+        display: exact ? value : "≈ " + value,
+        fraction: fractionText,
+        fractionShown: fractionShown
+      };
+    }
+
+    // [SEC:fail-result]
+    /**
+     * Build a failed result from one or more error messages.
+     * @param {string[]} errors - user-facing error messages, first one is primary.
+     * @returns {{ok:false,errors:string[],error:string}} failed result shape shared by all modes.
+     * EDGE: an empty list is never passed; callers always add a message first.
+     * WHY: one result shape keeps the controller simple.
+     */
+    function fail(errors) {
+      return { ok: false, errors: errors, error: errors[0] };
+    }
+
+    // [SEC:simplify]
+    /**
+     * Simplify a ratio A : B to lowest terms and explain the steps.
+     * @param {string} aRaw - first part text, non-negative decimal.
+     * @param {string} bRaw - second part text, non-negative decimal.
+     * @returns {Object} ok result with simplified ratio, ratio value, sum, detail, summary, lines; or fail result.
+     * EDGE: 0 : 7 becomes 0 : 1 with value 0.0000; 7 : 0 stays 7 : 0 with value undefined; 0 : 0 is rejected; decimals are scaled first.
+     * WHY: ports the live Simplify mode (divide both parts by their gcd).
+     */
+    function simplifyRatio(aRaw, bRaw) {
+      const errors = [];
+      const a = parseDecimal(aRaw);
+      if (!a.ok) errors.push(fill(MSG.boxPrefix, { box: "A", text: a.error }));
+      const b = parseDecimal(bRaw);
+      if (!b.ok) errors.push(fill(MSG.boxPrefix, { box: "B", text: b.error }));
+      if (errors.length) return fail(errors);
+      const aligned = alignPair(a, b);
+      const A = aligned[0];
+      const B = aligned[1];
+      if (A === BIG_ZERO && B === BIG_ZERO) return fail([MSG.needPositive]);
+      const original = a.normalized + " : " + b.normalized;
+      const zeroValue = roundRatioFixed(BIG_ZERO, BIG_ONE, RATIO_VALUE_PLACES);
+      if (B === BIG_ZERO) {
+        const z = a.normalized + " : 0";
+        return {
+          ok: true,
+          mode: MODE_SIMPLIFY,
+          simplified: z,
+          parts: [a.normalized, "0"],
+          value: MSG.undefinedText,
+          sumParts: null,
+          original: original,
+          summary: original + " = " + z,
+          headline: z,
+          detail: fill(MSG.detailSimplifyZeroB, { z: z }),
+          lines: [
+            { label: MSG.labelSimplified, value: z },
+            { label: MSG.labelRatioValue, value: MSG.undefinedText },
+            { label: MSG.labelSum, value: MSG.notDefined },
+            { label: MSG.labelOriginal, value: original }
+          ]
+        };
+      }
+      if (A === BIG_ZERO) {
+        const zeroRatio = "0 : 1";
+        return {
+          ok: true,
+          mode: MODE_SIMPLIFY,
+          simplified: zeroRatio,
+          parts: ["0", "1"],
+          value: zeroValue,
+          sumParts: "1",
+          original: original,
+          summary: original + " = " + zeroRatio,
+          headline: zeroRatio,
+          detail: fill(MSG.detailSimplifyZeroA, { z: zeroRatio, value: zeroValue }),
+          lines: [
+            { label: MSG.labelSimplified, value: zeroRatio },
+            { label: MSG.labelRatioValue, value: zeroValue },
+            { label: MSG.labelSum, value: "1" },
+            { label: MSG.labelOriginal, value: original }
+          ]
+        };
+      }
+      const g = gcdBig(A, B);
+      const partA = A / g;
+      const partB = B / g;
+      const simplified = partA.toString() + " : " + partB.toString();
+      const value = roundRatioFixed(A, B, RATIO_VALUE_PLACES);
+      const sum = (partA + partB).toString();
+      return {
+        ok: true,
+        mode: MODE_SIMPLIFY,
+        simplified: simplified,
+        parts: [partA.toString(), partB.toString()],
+        value: value,
+        sumParts: sum,
+        original: original,
+        summary: original + " = " + simplified,
+        headline: simplified,
+        detail: fill(MSG.detailSimplify, { orig: original, g: g.toString(), simplified: simplified, value: value, sum: sum }),
+        lines: [
+          { label: MSG.labelSimplified, value: simplified },
+          { label: MSG.labelRatioValue, value: value },
+          { label: MSG.labelSum, value: sum },
+          { label: MSG.labelGcd, value: g.toString() },
+          { label: MSG.labelOriginal, value: original }
+        ]
+      };
+    }
+
+    // [SEC:solve]
+    /**
+     * Solve A : B = C : D when exactly one of the four boxes is blank.
+     * @param {string} aRaw - box A text (may be blank).
+     * @param {string} bRaw - box B text (may be blank).
+     * @param {string} cRaw - box C text (may be blank).
+     * @param {string} dRaw - box D text (may be blank).
+     * @returns {Object} ok result with missing term, solved proportion, detail, summary, lines; or fail result.
+     * EDGE: blank count other than 1 is rejected; a zero divisor is rejected; repeating decimals round half-up to 6 places with ≈ and show the exact fraction when the reduced denominator is 1000 or less.
+     * WHY: ports the live Solve mode (cross-multiply and divide by the remaining known term).
+     */
+    function solveProportion(aRaw, bRaw, cRaw, dRaw) {
+      const raw = { a: aRaw, b: bRaw, c: cRaw, d: dRaw };
+      const blanks = [];
+      for (let i = 0; i < BOXES.length; i += 1) {
+        const key = BOXES[i];
+        const text = String(raw[key] === undefined || raw[key] === null ? "" : raw[key]).trim();
+        if (text === "") blanks.push(key);
+      }
+      if (blanks.length !== 1) return fail([MSG.oneBlank]);
+      const missing = blanks[0];
+      const vals = {};
+      const errors = [];
+      for (let j = 0; j < BOXES.length; j += 1) {
+        const box = BOXES[j];
+        if (box === missing) continue;
+        const parsed = parseDecimal(raw[box]);
+        if (!parsed.ok) errors.push(fill(MSG.boxPrefix, { box: box.toUpperCase(), text: parsed.error }));
+        else vals[box] = { num: parsed.num, den: pow10(parsed.scale), normalized: parsed.normalized };
+      }
+      if (errors.length) return fail(errors);
+      const divisorBox = DIVISOR_FOR[missing];
+      if (vals[divisorBox].num === BIG_ZERO) {
+        return fail([fill(MSG.zeroDivisor, { box: divisorBox.toUpperCase(), missing: missing.toUpperCase() })]);
+      }
+      let solvedValue;
+      if (missing === "a") {
+        solvedValue = rationalResult(vals.b.num * vals.c.num * vals.d.den, vals.b.den * vals.c.den * vals.d.num);
+      } else if (missing === "b") {
+        solvedValue = rationalResult(vals.a.num * vals.d.num * vals.c.den, vals.a.den * vals.d.den * vals.c.num);
+      } else if (missing === "c") {
+        solvedValue = rationalResult(vals.a.num * vals.d.num * vals.b.den, vals.a.den * vals.d.den * vals.b.num);
+      } else {
+        solvedValue = rationalResult(vals.b.num * vals.c.num * vals.a.den, vals.b.den * vals.c.den * vals.a.num);
+      }
+      if (!solvedValue) return fail([MSG.cannotSolve]);
+      const solvedNums = {};
+      for (let m = 0; m < BOXES.length; m += 1) {
+        const box = BOXES[m];
+        solvedNums[box] = box === missing ? { normalized: solvedValue.value } : vals[box];
+      }
+      const solved = solvedNums.a.normalized + " : " + solvedNums.b.normalized + " = " +
+        solvedNums.c.normalized + " : " + solvedNums.d.normalized;
+      let multiplier = null;
+      if (vals.a) {
+        if (vals.a.num !== BIG_ZERO) {
+          const cNum = vals.c ? vals.c.num : solvedValue.num;
+          const cDen = vals.c ? vals.c.den : solvedValue.den;
+          const multResult = rationalResult(cNum * vals.a.den, cDen * vals.a.num);
+          if (multResult) {
+            multiplier = {
+              value: multResult.value,
+              approx: multResult.approx,
+              display: multResult.display,
+              fractionShown: multResult.fractionShown
+            };
+          }
+        }
+      } else if (vals.b && vals.b.num !== BIG_ZERO && vals.d) {
+        const multResult = rationalResult(vals.d.num * vals.b.den, vals.d.den * vals.b.num);
+        if (multResult) {
+          multiplier = {
+            value: multResult.value,
+            approx: multResult.approx,
+            display: multResult.display,
+            fractionShown: multResult.fractionShown
+          };
+        }
+      }
+      const missingLine = solvedValue.display + (solvedValue.fractionShown ? " (" + solvedValue.fractionShown + ")" : "");
+      const lines = [
+        { label: fill(MSG.labelMissing, { box: missing.toUpperCase() }), value: missingLine },
+        { label: MSG.labelSolved, value: solved }
+      ];
+      if (solvedValue.fractionShown) lines.push({ label: MSG.labelFraction, value: solvedValue.fractionShown });
+      if (multiplier) {
+        const multLine = multiplier.display + (multiplier.fractionShown ? " (" + multiplier.fractionShown + ")" : "");
+        lines.push({ label: MSG.labelMultiplier, value: multLine });
+      }
+      const detailBits = [
+        fill(MSG.detailSolveLead, { formula: FORMULAS[missing], display: solvedValue.display })
+      ];
+      if (solvedValue.approx) detailBits.push(fill(MSG.detailSolveApprox, { fraction: solvedValue.fraction }));
+      if (multiplier) detailBits.push(fill(MSG.detailSolveMultiplier, { display: multiplier.display }));
+      const headline = missing.toUpperCase() + (solvedValue.approx ? " " + solvedValue.display : " = " + solvedValue.display);
+      const summary = solved + (solvedValue.approx
+        ? fill(MSG.summarySolveApprox, { box: missing.toUpperCase(), value: solvedValue.value, fraction: solvedValue.fraction })
+        : "");
+      return {
+        ok: true,
+        mode: MODE_SOLVE,
+        missing: missing,
+        value: solvedValue.value,
+        display: solvedValue.display,
+        approx: solvedValue.approx,
+        exact: solvedValue.exact,
+        fraction: solvedValue.fractionShown,
+        solved: solved,
+        multiplier: multiplier ? multiplier.value : null,
+        multiplierDisplay: multiplier ? multiplier.display : null,
+        headline: headline,
+        detail: detailBits.join(" "),
+        summary: summary,
+        lines: lines
+      };
+    }
+
+    // [SEC:scale]
+    /**
+     * Multiply both parts of a ratio A : B by a positive factor.
+     * @param {string} aRaw - first part text, non-negative decimal.
+     * @param {string} bRaw - second part text, non-negative decimal.
+     * @param {string} factorRaw - scale factor text, greater than 0.
+     * @returns {Object} ok result with scaled ratio, factor, ratio value, detail, summary, lines; or fail result.
+     * EDGE: factor 0 or negative is rejected; 0 : 7 scales to 0 : 28; 7 : 0 keeps the ratio value undefined.
+     * WHY: ports the live Scale mode (exact multiplication of both parts).
+     */
+    function scaleRatio(aRaw, bRaw, factorRaw) {
+      const errors = [];
+      const a = parseDecimal(aRaw);
+      if (!a.ok) errors.push(fill(MSG.boxPrefix, { box: "A", text: a.error }));
+      const b = parseDecimal(bRaw);
+      if (!b.ok) errors.push(fill(MSG.boxPrefix, { box: "B", text: b.error }));
+      const factor = parseDecimal(factorRaw);
+      if (!factor.ok) errors.push(fill(MSG.boxPrefix, { box: MSG.factorLabel, text: factor.error }));
+      if (errors.length) return fail(errors);
+      if (factor.num === BIG_ZERO) return fail([MSG.factorPositive]);
+      const scaledA = formatScaled(a.num * factor.num, a.scale + factor.scale);
+      const scaledB = formatScaled(b.num * factor.num, b.scale + factor.scale);
+      const scaled = scaledA + " : " + scaledB;
+      const original = a.normalized + " : " + b.normalized;
+      const factorText = factor.normalized;
+      let value;
+      if (b.num === BIG_ZERO) value = MSG.undefinedText;
+      else if (a.num === BIG_ZERO) value = roundRatioFixed(BIG_ZERO, BIG_ONE, RATIO_VALUE_PLACES);
+      else value = roundRatioFixed(a.num * pow10(b.scale), b.num * pow10(a.scale), RATIO_VALUE_PLACES);
+      return {
+        ok: true,
+        mode: MODE_SCALE,
+        scaled: scaled,
+        parts: [scaledA, scaledB],
+        factor: factorText,
+        original: original,
+        value: value,
+        headline: scaled,
+        detail: fill(MSG.detailScale, { orig: original, factor: factorText, scaled: scaled, value: value }),
+        summary: original + " × " + factorText + " = " + scaled,
+        lines: [
+          { label: MSG.labelScaled, value: scaled },
+          { label: MSG.labelFactor, value: factorText },
+          { label: MSG.labelRatioValue, value: value },
+          { label: MSG.labelOriginal, value: original }
+        ]
+      };
+    }
+
+    // [SEC:compute]
+    /**
+     * Run the selected mode on one plain input object.
+     * @param {{mode:string,a?:string,b?:string,c?:string,d?:string,factor?:string}} input - mode plus raw field text.
+     * @returns {Object} mode result from simplify, solve, or scale; fail result for an unknown mode.
+     * EDGE: missing input object or mode defaults to simplify; unknown mode text is rejected.
+     * WHY: the controller calls this single pure entry point on every change.
+     */
+    function compute(input) {
+      const data = input || {};
+      const mode = data.mode || MODE_SIMPLIFY;
+      if (mode === MODE_SIMPLIFY) return simplifyRatio(data.a, data.b);
+      if (mode === MODE_SOLVE) return solveProportion(data.a, data.b, data.c, data.d);
+      if (mode === MODE_SCALE) return scaleRatio(data.a, data.b, data.factor);
+      return fail([MSG.unknownMode]);
+    }
+
+    /**
+     * Return fresh copies of the live tool's default example values.
+     * @returns {{mode:string,simplify:Object,solve:Object,scale:Object}} default values for all three modes.
+     * EDGE: a new object every call, so editing a field never changes DEFAULTS.
+     * WHY: Reset restores the same examples as the live page.
+     */
+    function sampleInput() {
+      return {
+        mode: MODE_SIMPLIFY,
+        simplify: { a: DEFAULTS.simplify.a, b: DEFAULTS.simplify.b },
+        solve: { a: DEFAULTS.solve.a, b: DEFAULTS.solve.b, c: DEFAULTS.solve.c, d: DEFAULTS.solve.d },
+        scale: { a: DEFAULTS.scale.a, b: DEFAULTS.scale.b, factor: DEFAULTS.scale.factor }
+      };
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    let currentMode = MODE_SIMPLIFY;
+    let lastResult = null;
+
+    // [SEC:dom-refs]
+    /**
+     * Find one element by its id.
+     * @param {string} id - element id in this page.
+     * @returns {HTMLElement} the element; ids are static and verified in review.
+     * EDGE: returns null only when the markup id is missing.
+     * WHY: a short alias keeps the controller readable.
+     */
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    const els = {
+      form: $("ratioForm"),
+      modeTabs: $("modeTabs"),
+      errorBox: $("errorBox"),
+      results: $("results"),
+      resultHeadline: $("resultHeadline"),
+      resultDetail: $("resultDetail"),
+      detailList: $("detailList"),
+      copyBtn: $("copyBtn"),
+      copyStatus: $("copyStatus"),
+      resetBtn: $("reset-btn"),
+      statusMsg: $("status-msg"),
+      sA: $("sA"),
+      sB: $("sB"),
+      vA: $("vA"),
+      vB: $("vB"),
+      vC: $("vC"),
+      vD: $("vD"),
+      kA: $("kA"),
+      kB: $("kB"),
+      kFactor: $("kFactor")
+    };
+    const INPUT_IDS = ["sA", "sB", "vA", "vB", "vC", "vD", "kA", "kB", "kFactor"];
+
+    // [SEC:dom-helpers]
+    /**
+     * Create an element with an optional class and plain text content.
+     * @param {string} tag - element name such as "li" or "dd".
+     * @param {string} cls - class name, or "" for none.
+     * @param {string|null} text - text content, or null for an empty element.
+     * @returns {HTMLElement} new element built with textContent only.
+     * EDGE: undefined text leaves the element empty; text is never parsed as markup.
+     * WHY: textContent only, so results and errors can never become HTML.
+     */
+    function node(tag, cls, text) {
+      const el = document.createElement(tag);
+      if (cls) el.className = cls;
+      if (text !== undefined && text !== null) el.textContent = text;
+      return el;
+    }
+
+    /**
+     * Remove every child of an element.
+     * @param {HTMLElement} el - element to empty.
+     * @returns {void}
+     * EDGE: an already empty element is unchanged.
+     * WHY: results are rebuilt on each change without touching markup strings.
+     */
+    function clearNode(el) {
+      while (el.firstChild) el.removeChild(el.firstChild);
+    }
+
+    // [SEC:status]
+    /**
+     * Set the live status line text and state colour.
+     * @param {string} message - text from MSG.
+     * @param {string} kind - "ok", "err", or "" for neutral.
+     * @returns {void}
+     * EDGE: an unknown kind adds an unused class only; textContent stays plain.
+     * WHY: role=status announces results and errors to screen readers.
+     */
+    function setStatus(message, kind) {
+      els.statusMsg.textContent = message;
+      els.statusMsg.className = "status" + (kind ? " " + kind : "");
+    }
+
+    // [SEC:render-errors]
+    // [SECURITY] Errors are built with textContent nodes only.
+    /**
+     * Show or hide the error list above the fields.
+     * @param {string[]} errors - messages to list; empty or missing hides the box.
+     * @returns {void}
+     * EDGE: an empty list hides the box; each message becomes one li with textContent.
+     * WHY: role=alert announces input problems next to the fields.
+     */
+    function showErrors(errors) {
+      clearNode(els.errorBox);
+      if (!errors || !errors.length) {
+        els.errorBox.hidden = true;
+        return;
+      }
+      const list = node("ul", "error-list", null);
+      for (let i = 0; i < errors.length; i += 1) list.appendChild(node("li", "", errors[i]));
+      els.errorBox.appendChild(node("p", "error-title", MSG.errorTitle));
+      els.errorBox.appendChild(list);
+      els.errorBox.hidden = false;
+    }
+
+    // [SEC:render]
+    // [SECURITY] Result lines are built with textContent nodes only.
+    /**
+     * Render the result fact rows into the definition list.
+     * @param {{label:string,value:string}[]} lines - label/value pairs from the pure result.
+     * @returns {void}
+     * EDGE: an empty list leaves only the dl element.
+     * WHY: definition rows show every fact the live tool showed.
+     */
+    function renderLines(lines) {
+      clearNode(els.detailList);
+      for (let i = 0; i < lines.length; i += 1) {
+        const row = node("div", "fact-row", null);
+        row.appendChild(node("dt", "", lines[i].label));
+        row.appendChild(node("dd", "", lines[i].value));
+        els.detailList.appendChild(row);
+      }
+    }
+
+    /**
+     * Read the current mode inputs from the visible fields.
+     * @returns {{mode:string,a:string,b:string,c?:string,d?:string,factor?:string}} input object for compute.
+     * EDGE: values are raw text; parseDecimal checks each one.
+     * WHY: compute() is pure and takes one plain object.
+     */
+    function inputModel() {
+      if (currentMode === MODE_SOLVE) {
+        return { mode: MODE_SOLVE, a: els.vA.value, b: els.vB.value, c: els.vC.value, d: els.vD.value };
+      }
+      if (currentMode === MODE_SCALE) {
+        return { mode: MODE_SCALE, a: els.kA.value, b: els.kB.value, factor: els.kFactor.value };
+      }
+      return { mode: MODE_SIMPLIFY, a: els.sA.value, b: els.sB.value };
+    }
+
+    /**
+     * Compute the current inputs and show the result, errors, or status message.
+     * @returns {void}
+     * EDGE: invalid input clears the last summary, hides results, and disables Copy; valid input re-enables Copy.
+     * WHY: one path updates the screen, so inputs and buttons never disagree.
+     */
+    function calculate() {
+      const result = compute(inputModel());
+      if (!result.ok) {
+        lastResult = null;
+        showErrors(result.errors);
+        els.results.hidden = true;
+        els.copyBtn.disabled = true;
+        els.copyStatus.textContent = "";
+        setStatus(MSG.fixInputs, "err");
+        return;
+      }
+      lastResult = result;
+      showErrors([]);
+      els.resultHeadline.textContent = result.headline;
+      els.resultDetail.textContent = result.detail;
+      renderLines(result.lines);
+      els.results.hidden = false;
+      els.copyBtn.disabled = false;
+      els.copyStatus.textContent = "";
+      setStatus(MSG.donePrefix + result.headline + ".", "ok");
+    }
+
+    // [SEC:tabs]
+    /**
+     * Switch the visible mode panel, update tab states, and recalculate.
+     * @param {string} mode - "simplify", "solve", or "scale".
+     * @param {boolean} moveFocus - true when the keyboard moved between tabs.
+     * @returns {void}
+     * EDGE: an unknown mode shows no panel and reports the unknown-mode message through calculate().
+     * WHY: one place owns tab attributes and the hidden panels.
+     */
+    function selectMode(mode, moveFocus) {
+      currentMode = mode;
+      const tabs = els.modeTabs.querySelectorAll("button[data-mode]");
+      for (let i = 0; i < tabs.length; i += 1) {
+        const on = tabs[i].getAttribute("data-mode") === mode;
+        tabs[i].setAttribute("aria-selected", on ? "true" : "false");
+        tabs[i].tabIndex = on ? 0 : -1;
+        if (on && moveFocus) tabs[i].focus();
+      }
+      const panels = document.querySelectorAll(".mode-panel");
+      for (let j = 0; j < panels.length; j += 1) {
+        panels[j].hidden = panels[j].getAttribute("data-panel") !== mode;
+      }
+      calculate();
+    }
+
+    /**
+     * Event handler for click on #modeTabs: selects the clicked tab button.
+     * @param {MouseEvent} event - click event bubbling from a tab button.
+     * @returns {void}
+     * EDGE: clicks on the tab row padding are ignored.
+     * WHY: tabs switch modes with a mouse or touch.
+     */
+    function handleTabClick(event) {
+      const target = event.target;
+      const btn = target && target.closest ? target.closest("button[data-mode]") : null;
+      if (btn) selectMode(btn.getAttribute("data-mode"), false);
+    }
+
+    /**
+     * Event handler for keydown on #modeTabs: Left, Right, Home, and End move between tabs.
+     * @param {KeyboardEvent} event - keydown event from a tab button.
+     * @returns {void}
+     * EDGE: other keys are ignored; focus moves to the newly selected tab.
+     * WHY: follows the tablist keyboard pattern without any library.
+     */
+    function handleTabKeys(event) {
+      const handled = ["ArrowLeft", "ArrowRight", "Home", "End"];
+      if (handled.indexOf(event.key) === -1) return;
+      event.preventDefault();
+      let index = MODE_ORDER.indexOf(currentMode);
+      const fromTab = event.target && event.target.getAttribute ? event.target.getAttribute("data-mode") : null;
+      if (MODE_ORDER.indexOf(fromTab) !== -1) index = MODE_ORDER.indexOf(fromTab);
+      if (event.key === "ArrowLeft") index = (index + MODE_ORDER.length - 1) % MODE_ORDER.length;
+      else if (event.key === "ArrowRight") index = (index + 1) % MODE_ORDER.length;
+      else if (event.key === "Home") index = 0;
+      else index = MODE_ORDER.length - 1;
+      selectMode(MODE_ORDER[index], true);
+    }
+
+    // [SEC:copy]
+    // [SECURITY] Copy uses a plain temporary textarea fallback; it is removed at once and stores nothing.
+    /**
+     * Copy text with a temporary textarea when the clipboard API is missing or blocked.
+     * @param {string} text - plain summary text to copy.
+     * @returns {boolean} true when the browser reports a successful copy.
+     * EDGE: returns false when the copy command is unavailable or rejected.
+     * WHY: a saved file copy may have no clipboard permission, so a fallback keeps Copy usable.
+     */
+    function fallbackCopy(text) {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.top = "-1000px";
+      document.body.appendChild(area);
+      area.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (copyError) {
+        ok = false;
+      }
+      document.body.removeChild(area);
+      return ok;
+    }
+
+    /**
+     * Copy text using the async clipboard when available, else the fallback.
+     * @param {string} text - plain summary text to copy.
+     * @returns {Promise<boolean>} true when the copy succeeded.
+     * EDGE: a missing API, a denied permission, or a rejected promise falls back to the textarea copy.
+     * WHY: Copy summary works in normal browsers and in saved offline copies.
+     */
+    async function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (copyError) {
+          return fallbackCopy(text);
+        }
+      }
+      return fallbackCopy(text);
+    }
+
+    /**
+     * Event handler for #copyBtn click: copies the current summary and shows the copy status.
+     * @returns {Promise<void>} resolves after the copy attempt and status text update.
+     * EDGE: does nothing when no valid result exists; a failed copy shows MSG.copyBlocked.
+     * WHY: the copied line is the same summary the live tool copies.
+     */
+    async function copySummary() {
+      if (!lastResult) return;
+      const ok = await copyText(lastResult.summary);
+      els.copyStatus.textContent = ok ? MSG.copied : MSG.copyBlocked;
+    }
+
+    // [SEC:reset]
+    /**
+     * Restore the live tool's default values for all three modes and show simplify mode.
+     * @returns {void}
+     * EDGE: also clears the error box and copy status through calculate().
+     * WHY: Reset always returns to the same known example state.
+     */
+    function reset() {
+      const sample = sampleInput();
+      els.sA.value = sample.simplify.a;
+      els.sB.value = sample.simplify.b;
+      els.vA.value = sample.solve.a;
+      els.vB.value = sample.solve.b;
+      els.vC.value = sample.solve.c;
+      els.vD.value = sample.solve.d;
+      els.kA.value = sample.scale.a;
+      els.kB.value = sample.scale.b;
+      els.kFactor.value = sample.scale.factor;
+      selectMode(MODE_SIMPLIFY, false);
+    }
+
+    // [SEC:events-form]
+    /**
+     * Event handler for submit on #ratioForm (Calculate button or Enter): recalculates and blocks page reload.
+     * @param {SubmitEvent} event - submit event from the form.
+     * @returns {void}
+     * EDGE: invalid input shows the error list in #errorBox and MSG.fixInputs in #status-msg.
+     * WHY: typing already recalculates; submit refreshes the same result and status.
+     */
+    function handleSubmit(event) {
+      event.preventDefault();
+      calculate();
+    }
+
+    /**
+     * Event handler for click on #reset-btn: calls reset() and restores the default example.
+     * @returns {void}
+     * EDGE: the status line then shows the default simplify result from calculate().
+     * WHY: Reset is a plain button beside Calculate, like the live tool.
+     */
+    function handleResetClick() {
+      reset();
+    }
+
+    /**
+     * Event handler for click on #copyBtn: starts copySummary().
+     * @param {MouseEvent} event - click event (unused).
+     * @returns {void}
+     * EDGE: no valid result means no copy and no status change.
+     * WHY: keeps event wiring separate from the async copy logic.
+     */
+    function handleCopyClick(event) {
+      copySummary();
+    }
+
+    /**
+     * Event handler for keydown on document: Escape calls reset().
+     * @param {KeyboardEvent} event - keydown event from anywhere on the page.
+     * @returns {void}
+     * EDGE: only the Escape key acts; other keys pass through untouched.
+     * WHY: matches the template keyboard shortcut.
+     */
+    function handleEscape(event) {
+      if (event.key === "Escape") reset();
+    }
+
+    /**
+     * Wire the form, tabs, fields, and buttons, then show the default simplify result.
+     * @returns {void}
+     * EDGE: runs after the markup, so every id exists; a missing id would throw at load (caught by QA).
+     * WHY: one explicit start point keeps setup out of top-level statements.
+     */
+    function initRatioTool() {
+      els.form.addEventListener("submit", handleSubmit);
+      els.modeTabs.addEventListener("click", handleTabClick);
+      els.modeTabs.addEventListener("keydown", handleTabKeys);
+      for (let i = 0; i < INPUT_IDS.length; i += 1) els[INPUT_IDS[i]].addEventListener("input", calculate);
+      els.resetBtn.addEventListener("click", handleResetClick);
+      els.copyBtn.addEventListener("click", handleCopyClick);
+      document.addEventListener("keydown", handleEscape);
+      reset();
+    }
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    function initTheme() {
+      let choice = null;
+      const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change: applies the system theme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        const followSystem = function (ev) {
+          if (!choice) applyTheme(ev.matches ? "dark" : "light");
+        };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click: flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function handleThemeClick() {
+        const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    }
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      /**
+       * Hide one site-only element on a saved file copy.
+       * @param {HTMLElement} el - element marked data-web-only.
+       * @returns {void}
+       * EDGE: already hidden elements stay hidden.
+       * WHY: a saved copy shows only what works offline.
+       */
+      const hideNode = function (el) {
+        el.hidden = true;
+      };
+      /**
+       * Remove href from one link that points to a site page missing next to a saved copy.
+       * @param {HTMLElement} link - brand or category link.
+       * @returns {void}
+       * EDGE: a link without href is unchanged.
+       * WHY: an offline copy must not offer dead navigation.
+       */
+      const dropHref = function (link) {
+        link.removeAttribute("href");
+      };
+      document.querySelectorAll("[data-web-only]").forEach(hideNode);
+      document.querySelectorAll(".brand, a[data-category]").forEach(dropHref);
+    }
+
+    initTheme();
+    hideWebOnlyOnFile();
+    initRatioTool();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

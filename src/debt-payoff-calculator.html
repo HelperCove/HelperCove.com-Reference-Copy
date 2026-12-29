@@ -1,0 +1,1663 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Credit Card Payoff / Debt Payoff Calculator
+Tool Slug:        debt-payoff-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Fixed-APR monthly amortization; Avalanche (highest APR first) and Snowball (lowest balance first) roll freed minimums into the next debt
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff (Step 1 BUILDER / SELF_SMOKE)  2026-12-26  reports/review/debt-payoff-calculator-build.md
+  Lead:      pending
+  Security:  pending
+  QA:        pending
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Credit Card Payoff / Debt Payoff Calculator - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(1.7rem,6.5vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok);font-weight:700}
+.status.err{color:var(--err);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .strategy-row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+    .strategy-row fieldset{border:0;padding:0;margin:0;flex:1 1 280px;min-width:0}
+    .strategy-row legend{font-weight:700;margin-bottom:.25rem;padding:0}
+    .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .seg label{position:relative;margin:0;font-weight:400;display:block}
+    .seg input{position:absolute;width:1px;height:1px;opacity:0;margin:0}
+    .seg .seg-box{display:block;border:var(--bw) solid var(--line);border-radius:var(--r);padding:.4rem .5rem;text-align:center;cursor:pointer;min-height:44px}
+    .seg input:checked+.seg-box{background:var(--hue);color:var(--on-hue)}
+    .seg input:focus-visible+.seg-box{outline:3px solid var(--focus);outline-offset:2px}
+    .seg strong{display:block}
+    .seg small{display:block;font-size:.78rem}
+    .field{min-width:0}
+    .affix-wrap{position:relative}
+    .affix-wrap input{padding-left:1.7rem}
+    .affix-wrap.has-suffix input{padding-left:.7rem;padding-right:2rem}
+    .affix{position:absolute;top:50%;transform:translateY(-50%);font-weight:700;pointer-events:none}
+    .affix.pre{left:10px}
+    .affix.suf{right:10px}
+    .err{color:var(--err);font-weight:700;font-size:.9rem;margin:.2rem 0 0}
+    .general-err{color:var(--err);font-weight:700;margin:12px 0 0}
+    .debt-block{border:var(--bw) solid var(--line);border-radius:var(--r);padding:12px;margin:0 0 12px}
+    .debt-head{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+    .debt-head input{flex:1 1 auto;min-width:0}
+    .debt-head .rm{padding:.4rem .8rem;min-height:44px}
+    .debt-fields{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+    .debt-fields>*{min-width:0}
+    @media(max-width:600px){.debt-fields{grid-template-columns:minmax(0,1fr)}}
+    .add-row{margin-top:4px}
+    .results{display:grid;gap:0;min-width:0}
+    .hero{border:3px solid var(--line);border-radius:var(--r);padding:14px 16px}
+    .hero.bad{border-color:var(--err)}
+    .hero.warn{border-color:var(--warn)}
+    .hero small{display:block;font-weight:700;font-size:.95rem}
+    .hero strong{display:block;font:800 clamp(1.4rem,6vw,2rem)/1.2 var(--display);overflow-wrap:anywhere}
+    .warnbox{border:var(--bw) solid var(--warn);border-radius:var(--r);padding:10px 14px;margin-top:12px}
+    .warnbox ul{margin:0;padding-left:1.2em}
+    .warnbox p{margin:.4rem 0 0}
+    .metrics{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-top:14px}
+    .metric{border:var(--bw) solid var(--line);border-radius:var(--r);padding:10px 12px;min-width:0}
+    .metric span{display:block}
+    .metric .metric-label{font-size:.9rem}
+    .metric .metric-sub{font-size:.85rem}
+    .metric strong{display:block;font:800 1.25rem/1.2 var(--display);overflow-wrap:anywhere}
+    .res-err{color:var(--err);font-weight:700;margin:14px 0 0}
+    .subhead{font-size:1.15rem;margin:20px 0 8px}
+    .cmp-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.85rem}
+    .cmp-table th,.cmp-table td{text-align:left;vertical-align:top;padding:.35rem .25rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+    .cmp-table thead th{font-weight:800}
+    .cmp-table th.active{text-decoration:underline;text-underline-offset:.2em}
+    .cmp-note{margin:.6rem 0 0}
+    .order-list{margin:.3rem 0 0;padding-left:1.3em}
+    .copy-out{width:100%;margin-top:10px}
+    .status{margin:.6rem 0 0;min-height:1.4em}
+    .fine{margin-top:16px;font-size:.9rem}
+    .prose h2{margin-top:1.6em;font-size:1.3rem}
+    .prose .key-list{padding-left:1.2em}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-money">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#money" data-category>Money</a></p>
+      <h1>Credit Card Payoff / Debt Payoff Calculator</h1>
+      <p>Compare avalanche and snowball payoff with extra monthly payments. See months to debt-free, total interest, and interest saved.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage two" aria-label="Tool workspace">
+        <div class="controls">
+          <div class="strategy-row">
+            <fieldset>
+              <legend>Payoff strategy</legend>
+              <div class="seg">
+                <label><input type="radio" name="strategy" value="avalanche" checked><span class="seg-box"><strong>Avalanche</strong><small>Highest APR first</small></span></label>
+                <label><input type="radio" name="strategy" value="snowball"><span class="seg-box"><strong>Snowball</strong><small>Lowest balance first</small></span></label>
+              </div>
+            </fieldset>
+            <div class="field">
+              <label for="extra">Extra / month</label>
+              <div class="affix-wrap"><span class="affix pre" aria-hidden="true">$</span><input id="extra" name="extra" type="text" inputmode="decimal" autocomplete="off" value="150" maxlength="40" aria-describedby="err-extra"></div>
+              <p class="err" id="err-extra" hidden></p>
+            </div>
+          </div>
+          <div id="debt-list" aria-label="Your debts"></div>
+          <p class="general-err" id="err-general" hidden></p>
+          <div class="add-row"><button type="button" id="add-debt">Add another debt</button></div>
+        </div>
+        <div class="results" aria-label="Results">
+          <div class="hero" id="hero" role="status" aria-live="polite">
+            <small id="hero-kicker">Debt-free in 2 years, 3 months</small>
+            <strong id="hero-amount">27 months with Avalanche</strong>
+          </div>
+          <div class="warnbox" id="warnbox" hidden>
+            <ul id="warn-list"></ul>
+            <p id="cap-note" hidden></p>
+          </div>
+          <div class="metrics">
+            <div class="metric"><span class="metric-label">Total interest</span><strong id="m-interest">$2,070.97</strong></div>
+            <div class="metric"><span class="metric-label">Interest saved</span><strong id="m-saved">$2,268.98</strong><span class="metric-sub" id="m-saved-sub">vs. minimums</span></div>
+            <div class="metric"><span class="metric-label">Total paid</span><strong id="m-paid">$12,570.97</strong></div>
+          </div>
+          <p class="res-err" id="result-error" role="alert" hidden></p>
+          <div class="actions">
+            <button type="button" class="btn-main" id="copy-btn">Copy summary</button>
+            <button type="button" id="download-btn">Download summary</button>
+            <button type="button" id="reset-btn">Reset</button>
+          </div>
+          <p class="status" id="copy-status" role="status" aria-live="polite"></p>
+          <textarea class="copy-out" id="copy-fallback" readonly aria-label="Summary text to copy" hidden></textarea>
+          <div id="compare-wrap">
+            <h2 class="subhead">Avalanche vs. Snowball</h2>
+            <table class="cmp-table">
+              <thead>
+                <tr><th scope="col">Metric</th><th scope="col" id="th-avalanche" class="active">Avalanche</th><th scope="col" id="th-snowball">Snowball</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Months</th><td id="cmp-av-months">27</td><td id="cmp-sb-months">28</td></tr>
+                <tr><th scope="row">Total interest</th><td id="cmp-av-interest">$2,070.97</td><td id="cmp-sb-interest">$2,617.96</td></tr>
+                <tr><th scope="row">Total paid</th><td id="cmp-av-paid">$12,570.97</td><td id="cmp-sb-paid">$13,117.96</td></tr>
+                <tr><th scope="row">Saved vs. min.</th><td id="cmp-av-saved">$2,268.98</td><td id="cmp-sb-saved">$1,721.99</td></tr>
+              </tbody>
+            </table>
+            <p class="cmp-note" id="compare-note">Avalanche costs $546.99 less in interest than Snowball and finishes 1 month sooner.</p>
+          </div>
+          <div id="order-block">
+            <h2 class="subhead">Payoff order (<span id="order-strategy">Avalanche</span>)</h2>
+            <ol class="order-list" id="payoff-order">
+              <li>Credit card — month 23 ($1,439.78 interest)</li>
+              <li>Personal loan — month 27 ($631.19 interest)</li>
+            </ol>
+          </div>
+          <p class="cmp-note" id="capped-note" hidden></p>
+          <p class="fine">Educational estimate only. Actual lender terms, fees, and payment posting rules vary.</p>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="debt-payoff-calculator.html" download="helpercove-debt-payoff-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/debt-payoff-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <div class="prose">
+        <h2>Avalanche vs. Snowball: which payoff order fits you?</h2>
+        <p>Both methods pay the minimum on every debt each month and send all spare money to one target debt. The difference is how they pick that target. <strong>Avalanche</strong> targets the debt with the highest APR first. That usually reduces total interest because the most expensive balance shrinks fastest. <strong>Snowball</strong> targets the smallest balance first. Clearing a whole debt sooner can give you a quick win, but a lower-rate debt may wait while a higher-rate balance keeps charging interest.</p>
+        <p>The calculator runs both orders on the same debts and the same monthly budget. You can see months to debt-free, total interest, total paid, and interest saved side by side, then choose the plan that fits your situation.</p>
+
+        <h2>How extra monthly payments cut interest</h2>
+        <p>An extra payment goes straight to the priority debt after minimums are paid. When one debt is cleared, its minimum payment is no longer needed there, so the calculator rolls that freed minimum plus your extra payment into the next priority debt. Your total monthly payment stays the same while the debt list gets shorter.</p>
+        <p>That fixed budget is why the payoff speeds up over time. In the first months, most of the payment covers minimums. Later, one or two debts are gone and the full former payment amount attacks what is left. Even a modest extra amount can cut months and interest, so try a few values to see the effect.</p>
+
+        <h2>How the monthly payoff math works</h2>
+        <ul class="key-list">
+          <li><strong>Step 1:</strong> For each debt with a balance, add one month of interest: balance × APR ÷ 12.</li>
+          <li><strong>Step 2:</strong> Pay each debt's minimum, capped at the balance after interest.</li>
+          <li><strong>Step 3:</strong> Send the extra payment plus any freed minimum payments to the priority debt. If that debt is cleared, the rest moves to the next debt in priority order.</li>
+          <li><strong>Step 4:</strong> Repeat month by month until every balance is $0. The last payment on each debt is capped so a balance never goes below zero.</li>
+        </ul>
+        <p>The tool assumes a fixed APR for each debt and no new purchases. Many real card minimums are a percentage of the balance plus new interest, which can produce slightly different month-to-month payments than a fixed dollar minimum.</p>
+
+        <h2>Negative amortization and minimum payment warnings</h2>
+        <p>If a debt's monthly interest is larger than its minimum payment, the balance grows even when you pay on time. This is called negative amortization. The calculator shows a warning for any debt in that state or any debt whose minimum only covers interest. The simulation stops at 600 months (50 years), so the page cannot loop forever. If the plan does not finish by then, increase the minimum or extra payment, or check the warning for that debt.</p>
+
+        <h2>Assumptions and limits</h2>
+        <p>This is an educational estimator, not a payoff quote, debt-management plan, or financial advice. It does not include late fees, annual fees, balance-transfer fees, new purchases, variable or promotional APRs, taxes, or lender-specific payment rules. Actual lender terms, fees, and payment posting rules vary. The tool accepts up to 12 debts, balances up to $100,000,000, APRs from 0% to 100%, a $1,000,000 cap on the extra monthly payment and on each minimum payment, and a 600-month simulation cap for each plan.</p>
+
+        <h2>Frequently asked questions</h2>
+        <details>
+          <summary>Is the avalanche or snowball method better for paying off debt?</summary>
+          <p>Avalanche usually costs less in total interest because it sends extra money to the highest APR first. Snowball pays off the smallest balance first, which can feel faster and keep you motivated. The calculator runs both methods on the same debts and extra payment so you can compare months to debt-free and total interest.</p>
+        </details>
+        <details>
+          <summary>Does an extra monthly payment always save interest?</summary>
+          <p>When the extra payment goes to principal and the monthly budget stays the same, it usually lowers total interest and shortens the payoff time. Actual savings depend on lender rules, payment posting, fees, and whether the loan has a prepayment penalty. Check with each lender before you change a payment.</p>
+        </details>
+        <details>
+          <summary>How does the calculator estimate monthly interest?</summary>
+          <p>Each month it multiplies the remaining balance of each debt by the APR divided by 12. It adds that interest to the balance, applies each minimum payment, and then sends the extra payment plus freed minimum payments to the priority debt.</p>
+        </details>
+        <details>
+          <summary>What happens if a minimum payment is less than the monthly interest?</summary>
+          <p>That is negative amortization: the balance grows even when you pay the minimum. The calculator shows a warning for that debt and caps the simulation at 600 months so the page never loops forever. Add an extra payment or raise the minimum to bring the balance down.</p>
+        </details>
+        <details>
+          <summary>What does interest saved vs. minimums mean?</summary>
+          <p>It compares your chosen strategy, with its extra payment and rolled-over freed minimums, against paying only each debt's minimum with no extra payment and no rollover. If the minimum-only plan cannot pay off every debt within 600 months, the savings figure is not available and shows a dash.</p>
+        </details>
+        <details>
+          <summary>Does this payoff calculator include fees or new purchases?</summary>
+          <p>No. It assumes fixed APRs, on-time monthly payments, no new charges, and no fees. Real lender terms, fees, variable rates, promotional-rate expirations, and payment posting rules vary. Treat the result as an educational estimate, not a payoff quote or financial advice.</p>
+        </details>
+        <details>
+          <summary>Is this tool free, and is anything uploaded?</summary>
+          <p>Yes. It is free to use with no monthly fee. Everything runs in your browser with no upload: inputs stay on your device.</p>
+        </details>
+      </div>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/debt-payoff-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    /* [LIMIT] Hard limits, same values as the live tool. */
+    const LIMITS = Object.freeze({
+      BALANCE_MAX: 100000000,   // dollars, per debt
+      APR_MAX: 100,             // percent per year
+      MIN_PAYMENT_MAX: 1000000, // dollars per month, per debt
+      EXTRA_MAX: 1000000,       // dollars per month
+      MAX_DEBTS: 12,            // debts per comparison
+      MAX_MONTHS: 600,          // simulation cap: 50 years
+      MAX_NAME: 40              // characters kept of a debt name
+    });
+    /* [LIMIT] Characters accepted in one numeric field before it is treated as invalid. */
+    const MAX_INPUT_CHARS = 40;
+    /* Defaults copied from the live example: two debts, $150 extra, Avalanche. */
+    const DEFAULTS = Object.freeze({
+      extra: "150",
+      strategy: "avalanche",
+      debts: Object.freeze([
+        Object.freeze({ name: "Credit card", balance: "6000", apr: "22.9", minPayment: "180" }),
+        Object.freeze({ name: "Personal loan", balance: "4500", apr: "9.5", minPayment: "140" })
+      ])
+    });
+    /* [DECISION] Fixed download file name (same name every run, no date, no user text). */
+    const SUMMARY_FILE = "helpercove-debt-payoff-calculator.txt";
+    /* Numeric tolerances, same as the live engine. */
+    const CENTS_EPS = Number.EPSILON; // cent rounding nudge
+    const BAL_EPS = 1e-9;             // a balance at or below this is zero
+    const RATE_EPS = 1e-7;            // tolerance when comparing first-month interest with the minimum
+    const TIE_CENTS = 0.005;          // plans within half a cent are a tie
+
+    // [SEC:messages]
+    // [SECURITY] every message is plain text written with textContent; page text never becomes markup.
+    /* One MSG object for every string the script writes or formats. Static prose lives in the markup. */
+    const MSG = Object.freeze({
+      dash: "\u2014",
+      defaultName: "Debt {n}",
+      errExtraInvalid: "Enter a valid dollar amount for the extra monthly payment.",
+      errExtraNeg: "The extra monthly payment cannot be negative.",
+      errExtraMax: "Enter $1,000,000 or less for the extra monthly payment.",
+      errNoDebts: "Add at least one debt to compare payoff plans.",
+      errTooMany: "You can compare up to 12 debts at a time.",
+      errBalanceBlank: "Enter the balance (enter 0 if paid off).",
+      errBalanceInvalid: "Enter a valid balance.",
+      errBalanceNeg: "The balance cannot be negative.",
+      errBalanceMax: "Enter $100,000,000 or less.",
+      errAprBlank: "Enter the APR (enter 0 for a 0% rate).",
+      errAprInvalid: "Enter a valid APR.",
+      errAprNeg: "The APR cannot be negative.",
+      errAprMax: "Enter an APR of 100% or less.",
+      errMinInvalid: "Enter a valid minimum payment.",
+      errMinNeg: "The minimum payment cannot be negative.",
+      errMinMax: "Enter $1,000,000 or less.",
+      warnNegative: "{name}: the minimum payment ({min}) is less than the first-month interest ({interest}). Paying only the minimum would make this balance grow.",
+      warnFlat: "{name}: the minimum payment ({min}) only covers the first-month interest ({interest}), so the balance would not fall without extra payments.",
+      warnZeroMin: "{name}: the minimum payment is $0.00, so this balance will not fall unless an extra payment is applied.",
+      strategyAvalanche: "Avalanche",
+      strategySnowball: "Snowball",
+      cmpTie: "Both methods cost about the same total interest for these debts.",
+      cmpAvalanche: "Avalanche costs {diff} less in interest than Snowball{tail}",
+      cmpSnowball: "Snowball costs {diff} less in interest than Avalanche{tail}",
+      cmpAvalancheOnly: "Avalanche pays off all debts within 600 months; Snowball does not.",
+      cmpSnowballOnly: "Snowball pays off all debts within 600 months; Avalanche does not.",
+      cmpNone: "Neither method pays off all debts within 600 months with these payments.",
+      finishSooner: " and finishes {months} sooner.",
+      period: ".",
+      heroAllZeroKicker: "All debts are paid off",
+      heroAllZeroAmount: "Nothing left to repay",
+      heroKicker: "Debt-free in {duration}",
+      heroAmount: "{months} with {strategy}",
+      heroCappedKicker: "Not paid off within 600 months",
+      heroCappedAmount: "Balance left: {amount}",
+      heroErrorKicker: "Check your inputs",
+      savedSubMin: "vs. minimums",
+      savedSubNone: "Minimums alone do not finish",
+      savedSubNoPay: "No payoff needed",
+      capWarning: "These payments do not pay off all debts within 600 months (50 years). Balance left: {amount}. Raise a minimum or the extra payment, or check the warnings above.",
+      errOneField: "Fix the highlighted field to see your comparison.",
+      errManyFields: "Fix the {count} highlighted fields to see your comparison.",
+      notPaid: "Not paid",
+      tableAvalancheLabel: "Avalanche",
+      tableSnowballLabel: "Snowball",
+      orderItem: "{name} \u2014 month {month} ({interest} interest)",
+      cappedNote: "Remaining balances after 600 months \u2014 {list}.",
+      cappedPart: "{name}: {amount}",
+      statusCopied: "Summary copied to clipboard.",
+      statusCopyBlocked: "Clipboard is blocked. Select the text above and copy it manually.",
+      statusReset: "Reset to default values.",
+      statusDownloaded: "Summary downloaded as a text file.",
+      statusDownloadFail: "Download is not available in this browser.",
+      addDebt: "Add another debt",
+      addDebtMax: "Maximum of 12 debts reached",
+      removeDebt: "Remove",
+      removeDebtAria: "Remove this debt",
+      labelName: "Debt name",
+      placeholderName: "Debt name (optional)",
+      labelBalance: "Balance",
+      labelApr: "APR %",
+      labelMin: "Min / mo",
+      sumTitle: "Debt Payoff Comparison",
+      sumHead: "Strategy: {strategy} | Extra monthly payment: {extra}",
+      sumDebts: "Debts:",
+      sumDebtLine: "  {n}. {name} \u2014 balance {balance}, APR {apr}, minimum {min}",
+      sumAllZero: "Result: All debts are already paid off.",
+      sumDebtFree: "Debt-free in: {months} ({duration})",
+      sumTotalInterest: "Total interest: {amount}",
+      sumTotalPaid: "Total paid: {amount}",
+      sumSaved: "Interest saved vs. minimums only: {amount}",
+      sumMonthsSaved: "Months saved vs. minimums only: {months}",
+      sumSavedNA: "Interest saved vs. minimums only: not available (minimums alone do not pay off within 600 months)",
+      sumNotPaid: "Result: Not paid off within 600 months.",
+      sumInterestSoFar: "Interest accrued so far: {amount}",
+      sumBalanceLeft: "Balance still owed: {amount}",
+      sumCompareHead: "Avalanche vs. Snowball:",
+      sumPlan: "  {label}: {months}, interest {interest}, total paid {paid}",
+      sumPlanNA: "  {label}: not paid off within 600 months, balance left {balance}",
+      sumOrderHead: "Payoff order ({strategy}):",
+      sumOrderLine: "  {n}. {name} \u2014 month {month} ({interest} interest)",
+      sumWarnHead: "Warnings:",
+      sumFoot: "Educational estimate only. Actual lender terms, fees, and payment posting rules vary."
+    });
+
+    // [SEC:format]
+    /**
+     * Fill {name} placeholders in one MSG template. Values are inserted as plain text.
+     * @param {string} template - MSG string with {key} placeholders.
+     * @param {Object<string, string|number>} values - replacement values by key.
+     * @returns {string} the filled text; unknown placeholders stay as written.
+     * EDGE: missing key leaves the placeholder visible (never "undefined"); replacement is a function so "$" in money text is literal.
+     * WHY: keeps every message in MSG while money values contain "$" characters.
+     */
+    function fmtText(template, values) {
+      return String(template).replace(/\{(\w+)\}/g, function (match, key) {
+        return Object.prototype.hasOwnProperty.call(values, key) ? String(values[key]) : match;
+      });
+    }
+
+    /**
+     * Round a dollar amount to cents the way the live tool does.
+     * @param {number} n - amount in dollars.
+     * @returns {number} amount rounded to 2 decimals; non-finite input is returned unchanged.
+     * EDGE: NaN and Infinity pass through so callers can show a dash.
+     * WHY: same formula as live calc.js (Math.round((n + Number.EPSILON) * 100) / 100).
+     */
+    function roundCents(n) {
+      if (!Number.isFinite(n)) return n;
+      return Math.round((n + CENTS_EPS) * 100) / 100;
+    }
+
+    // [SEC:format-money]
+    /**
+     * Format a dollar amount as "$1,234.56".
+     * @param {number|null|undefined} n - amount in dollars.
+     * @returns {string} formatted money, a dash for missing/non-finite values, or exponential form at 1e15 and above.
+     * EDGE: negative values keep the minus sign; null/undefined/NaN/Infinity -> dash.
+     * WHY: live formatMoney uses fixed groups of three; amounts at 1e15+ switch to toExponential(2).
+     */
+    function formatMoney(n) {
+      if (n === null || n === undefined) return MSG.dash;
+      let v = roundCents(Number(n));
+      if (!Number.isFinite(v)) return MSG.dash;
+      const neg = v < 0;
+      v = Math.abs(v);
+      if (v >= 1e15) return (neg ? "-$" : "$") + v.toExponential(2);
+      const parts = v.toFixed(2).split(".");
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      return (neg ? "-$" : "$") + parts.join(".");
+    }
+
+    // [SEC:format-apr]
+    /**
+     * Format an APR percent without trailing zeros: 22.90 -> "22.9%".
+     * @param {number} n - APR in percent per year.
+     * @returns {string} percent text, or a dash for missing/non-finite values.
+     * EDGE: 0.00 -> "0%"; -0 -> "0%"; at most 2 decimals.
+     * WHY: live formatApr strips trailing zeros so 9.50 shows as "9.5%".
+     */
+    function formatApr(n) {
+      if (n === null || n === undefined || !Number.isFinite(Number(n))) return MSG.dash;
+      let s = Number(n).toFixed(2).replace(/\.?0+$/, "");
+      if (s === "-0" || s === "") s = "0";
+      return s + "%";
+    }
+
+    /**
+     * Format a month count as "1 month" or "27 months".
+     * @param {number|null|undefined} months - number of months.
+     * @returns {string} month text, a dash for bad input; "0 months" for zero.
+     * EDGE: negative values clamp to 0; decimals round to whole months.
+     * WHY: live formatMonths keeps a single wording for tables and summaries.
+     */
+    function formatMonths(months) {
+      if (months === null || months === undefined || !Number.isFinite(Number(months))) return MSG.dash;
+      const m = Math.max(0, Math.round(Number(months)));
+      return m === 1 ? "1 month" : m + " months";
+    }
+
+    /**
+     * Format a month count as "2 years, 3 months".
+     * @param {number|null|undefined} months - number of months.
+     * @returns {string} duration text; "Already debt-free" for 0; a dash for bad input.
+     * EDGE: negative clamps to 0; exact years drop the month part; 1 uses singular words.
+     * WHY: live formatDuration gives the hero line its "Debt-free in ..." wording.
+     */
+    function formatDuration(months) {
+      if (months === null || months === undefined || !Number.isFinite(Number(months))) return MSG.dash;
+      const m = Math.max(0, Math.round(Number(months)));
+      if (m === 0) return "Already debt-free";
+      const yrs = Math.floor(m / 12);
+      const rem = m % 12;
+      const parts = [];
+      if (yrs > 0) parts.push(yrs + (yrs === 1 ? " year" : " years"));
+      if (rem > 0) parts.push(rem + (rem === 1 ? " month" : " months"));
+      return parts.join(", ");
+    }
+
+    // [SEC:parse-number]
+    // [SECURITY] raw field text is checked against a strict decimal pattern (or rejected) before Number() runs.
+    /**
+     * Parse one money or rate field with a strict decimal pattern.
+     * @param {string|number|null|undefined} raw - field text; commas and spaces are ignored; blank means 0 for the extra payment.
+     * @returns {{blank?:boolean, invalid?:boolean, value?:number}} blank, invalid, or a finite value (-0 becomes 0).
+     * EDGE: blank -> {blank:true}; over MAX_INPUT_CHARS -> invalid; "1e5", "0x10", "Infinity", "12abc" -> invalid; ".5" and "5." accepted.
+     * WHY: live parseNumber regex; the character cap blocks very long digit strings before Number() runs.
+     */
+    function parseAmount(raw) {
+      if (raw === null || raw === undefined) return { blank: true };
+      const s = String(raw).trim();
+      if (s === "") return { blank: true };
+      if (s.length > MAX_INPUT_CHARS) return { invalid: true };
+      const cleaned = s.replace(/,/g, "").replace(/\s+/g, "");
+      if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(cleaned)) return { invalid: true };
+      const n = Number(cleaned);
+      if (!Number.isFinite(n)) return { invalid: true };
+      return { value: n === 0 ? 0 : n };
+    }
+
+    // [SEC:validate]
+    /**
+     * Validate the raw form state and build the debt list used by the engine.
+     * @param {{extra?:string, strategy?:string, debts?:Array<Object>}} raw - form values; unknown strategy falls back to avalanche.
+     * @returns {{strategy:string, extra:number, debts:Array<Object>, errors:Object<string,string>}} normalized state; errors keys: extra, _general, debts.i.balance|apr|minPayment.
+     * EDGE: missing debt name -> "Debt N"; name cut at LIMITS.MAX_NAME; blank minimum -> 0; 0 debts and more than MAX_DEBTS are general errors.
+     * WHY: limits and messages match the live tool; all validation happens before any simulation runs.
+     */
+    function normalizeInput(raw) {
+      const src = raw && typeof raw === "object" ? raw : {};
+      const strategy = src.strategy === "snowball" ? "snowball" : "avalanche";
+      const errors = {};
+      let extraVal = 0;
+
+      const ex = parseAmount(src.extra);
+      if (ex.blank) extraVal = 0;
+      else if (ex.invalid) errors.extra = MSG.errExtraInvalid;
+      else if (ex.value < 0) errors.extra = MSG.errExtraNeg;
+      else if (ex.value > LIMITS.EXTRA_MAX) errors.extra = MSG.errExtraMax;
+      else extraVal = ex.value;
+
+      const rawDebts = Array.isArray(src.debts) ? src.debts : [];
+      if (rawDebts.length === 0) errors._general = MSG.errNoDebts;
+      else if (rawDebts.length > LIMITS.MAX_DEBTS) errors._general = MSG.errTooMany;
+
+      const debts = [];
+      for (let i = 0; i < rawDebts.length; i++) {
+        const rd = rawDebts[i] && typeof rawDebts[i] === "object" ? rawDebts[i] : {};
+        let name = String(rd.name === null || rd.name === undefined ? "" : rd.name).trim();
+        if (name.length > LIMITS.MAX_NAME) name = name.slice(0, LIMITS.MAX_NAME);
+        if (name === "") name = fmtText(MSG.defaultName, { n: i + 1 });
+
+        const bal = parseAmount(rd.balance);
+        const apr = parseAmount(rd.apr);
+        const minPay = parseAmount(rd.minPayment);
+
+        if (bal.blank) errors["debts." + i + ".balance"] = MSG.errBalanceBlank;
+        else if (bal.invalid) errors["debts." + i + ".balance"] = MSG.errBalanceInvalid;
+        else if (bal.value < 0) errors["debts." + i + ".balance"] = MSG.errBalanceNeg;
+        else if (bal.value > LIMITS.BALANCE_MAX) errors["debts." + i + ".balance"] = MSG.errBalanceMax;
+
+        if (apr.blank) errors["debts." + i + ".apr"] = MSG.errAprBlank;
+        else if (apr.invalid) errors["debts." + i + ".apr"] = MSG.errAprInvalid;
+        else if (apr.value < 0) errors["debts." + i + ".apr"] = MSG.errAprNeg;
+        else if (apr.value > LIMITS.APR_MAX) errors["debts." + i + ".apr"] = MSG.errAprMax;
+
+        if (minPay.invalid) errors["debts." + i + ".minPayment"] = MSG.errMinInvalid;
+        else if (minPay.blank) { /* blank minimum = $0 */ }
+        else if (minPay.value < 0) errors["debts." + i + ".minPayment"] = MSG.errMinNeg;
+        else if (minPay.value > LIMITS.MIN_PAYMENT_MAX) errors["debts." + i + ".minPayment"] = MSG.errMinMax;
+
+        debts.push({
+          index: i,
+          name: name,
+          balance: bal.value,
+          apr: apr.value,
+          minPayment: minPay.blank ? 0 : minPay.value
+        });
+      }
+
+      return { strategy: strategy, extra: extraVal, debts: debts, errors: errors };
+    }
+
+    // [SEC:warnings]
+    /**
+     * Build the negative-amortization and zero-minimum warnings for debts with a balance.
+     * @param {Array<Object>} debts - normalized debts (balance, apr, minPayment, name, index).
+     * @returns {Array<{index:number, name:string, type:string, message:string}>} warnings in debt order.
+     * EDGE: zero balance is skipped; interest minus minimum within RATE_EPS counts as "flat"; zero APR with zero minimum warns too.
+     * WHY: live buildWarnings wording; each warning names the debt and both amounts.
+     */
+    function warningsFor(debts) {
+      const warnings = [];
+      debts.forEach(function (d) {
+        if (!(d.balance > 0)) return;
+        const firstInterest = d.balance * (d.apr / 1200);
+        if (firstInterest > d.minPayment + RATE_EPS) {
+          warnings.push({ index: d.index, name: d.name, type: "negative",
+            message: fmtText(MSG.warnNegative, { name: d.name, min: formatMoney(d.minPayment), interest: formatMoney(firstInterest) }) });
+        } else if (firstInterest > 0 && d.minPayment <= firstInterest + RATE_EPS) {
+          warnings.push({ index: d.index, name: d.name, type: "flat",
+            message: fmtText(MSG.warnFlat, { name: d.name, min: formatMoney(d.minPayment), interest: formatMoney(firstInterest) }) });
+        } else if (d.minPayment <= 0 && firstInterest <= 0) {
+          warnings.push({ index: d.index, name: d.name, type: "zero-min", message: fmtText(MSG.warnZeroMin, { name: d.name }) });
+        }
+      });
+      return warnings;
+    }
+
+    // [SEC:priority]
+    /**
+     * Order debts for the rollover step: Avalanche by highest APR, Snowball by lowest balance.
+     * @param {Array<Object>} list - debts with balance, apr, index.
+     * @param {string} strategy - "avalanche" or "snowball".
+     * @returns {Array<Object>} a new sorted array; ties break by the other key, then by original index.
+     * EDGE: equal APR and balance keeps form order, so the result is stable.
+     * WHY: live prioritySort comparator order.
+     */
+    function priorityOrder(list, strategy) {
+      return list.slice().sort(function (a, b) {
+        if (strategy === "snowball") {
+          if (a.balance !== b.balance) return a.balance - b.balance;
+          if (a.apr !== b.apr) return b.apr - a.apr;
+          return a.index - b.index;
+        }
+        if (a.apr !== b.apr) return b.apr - a.apr;
+        if (a.balance !== b.balance) return a.balance - b.balance;
+        return a.index - b.index;
+      });
+    }
+
+    // [SEC:amortize]
+    // [PERF] [LIMIT] at most 600 months x 12 debts per plan (MAX_MONTHS, MAX_DEBTS); the loop always ends.
+    /**
+     * Run one payoff plan month by month until every balance is 0 or LIMITS.MAX_MONTHS is reached.
+     * @param {Array<Object>} debts - normalized debts.
+     * @param {number} extra - extra payment per month in dollars.
+     * @param {string} strategy - "avalanche" or "snowball".
+     * @returns {{complete:boolean, capped:boolean, months:number, totalInterest:number, totalPaid:number, originalPrincipal:number, remainingBalance:number, monthlyPayment:number, payoffOrder:Array<Object>, finalBalances:Array<Object>}} plan result.
+     * EDGE: no debt with a balance -> complete with 0 months; balances under BAL_EPS become 0; loop is capped at 600 months so it always ends.
+     * WHY: live runStrategy: (1) add balance*APR/12, (2) pay minimums capped at balance, (3) roll the rest of the fixed budget to the priority debt, (4) record payoff month.
+     */
+    function amortize(debts, extra, strategy) {
+      const active = debts.filter(function (d) { return d.balance > 0; }).map(function (d) {
+        return { index: d.index, name: d.name, balance: d.balance, apr: d.apr, minPayment: d.minPayment, interest: 0, paidOff: false };
+      });
+      const originalPrincipal = active.reduce(function (sum, d) { return sum + d.balance; }, 0);
+      if (active.length === 0) {
+        return { complete: true, capped: false, months: 0, totalInterest: 0, totalPaid: 0, originalPrincipal: 0,
+          remainingBalance: 0, monthlyPayment: 0, payoffOrder: [], finalBalances: [] };
+      }
+      const fixedBudget = extra + active.reduce(function (sum, d) { return sum + d.minPayment; }, 0);
+      let totalInterest = 0;
+      let totalPaid = 0;
+      let months = 0;
+      let complete = false;
+      const payoffOrder = [];
+
+      for (let m = 1; m <= LIMITS.MAX_MONTHS; m++) {
+        months = m;
+        // 1. Accrue one month of interest on every open balance.
+        for (let i = 0; i < active.length; i++) {
+          const d = active[i];
+          if (d.balance <= 0) continue;
+          const interest = d.balance * (d.apr / 1200);
+          d.interest += interest;
+          d.balance += interest;
+          totalInterest += interest;
+        }
+        // 2. Apply each minimum payment, capped at the balance.
+        let paidMinimums = 0;
+        for (let j = 0; j < active.length; j++) {
+          const dj = active[j];
+          if (dj.balance <= 0) continue;
+          const pay = Math.min(dj.minPayment, dj.balance);
+          if (pay > 0) {
+            dj.balance -= pay;
+            paidMinimums += pay;
+            totalPaid += pay;
+          }
+          if (dj.balance < BAL_EPS) dj.balance = 0;
+        }
+        // 3. Roll the rest of the fixed monthly budget (extra + freed minimums) into the priority debt,
+        //    then into the next debt when the priority debt is cleared.
+        let remaining = fixedBudget - paidMinimums;
+        if (remaining > BAL_EPS) {
+          const order = priorityOrder(active.filter(function (x) { return x.balance > 0; }), strategy);
+          for (let k = 0; k < order.length && remaining > BAL_EPS; k++) {
+            const dk = order[k];
+            const extraPay = Math.min(remaining, dk.balance);
+            if (extraPay > 0) {
+              dk.balance -= extraPay;
+              remaining -= extraPay;
+              totalPaid += extraPay;
+            }
+            if (dk.balance < BAL_EPS) dk.balance = 0;
+          }
+        }
+        // 4. Record debts paid off this month.
+        for (let p = 0; p < active.length; p++) {
+          const dp = active[p];
+          if (dp.balance <= 0 && !dp.paidOff) {
+            dp.paidOff = true;
+            payoffOrder.push({ index: dp.index, name: dp.name, month: m, interestPaid: roundCents(dp.interest) });
+          }
+        }
+        if (active.every(function (x) { return x.balance <= 0; })) {
+          complete = true;
+          break;
+        }
+      }
+
+      const remainingBalance = active.reduce(function (sum, d) { return sum + Math.max(0, d.balance); }, 0);
+      return {
+        complete: complete,
+        capped: !complete,
+        months: months,
+        totalInterest: roundCents(totalInterest),
+        totalPaid: roundCents(totalPaid),
+        originalPrincipal: roundCents(originalPrincipal),
+        remainingBalance: roundCents(remainingBalance),
+        monthlyPayment: roundCents(fixedBudget),
+        payoffOrder: payoffOrder,
+        finalBalances: active.map(function (d) {
+          return { index: d.index, name: d.name, balance: roundCents(Math.max(0, d.balance)), interest: roundCents(d.interest) };
+        })
+      };
+    }
+
+    // [SEC:baseline]
+    /**
+     * Baseline plan: pay only each debt's minimum, with no extra payment and no rollover.
+     * @param {Array<Object>} debts - normalized debts.
+     * @returns {{complete:boolean, capped:boolean, months:number, totalInterest:number, totalPaid:number}} minimum-only result, capped at 600 months.
+     * EDGE: no open balance -> complete with 0 months; growing balances stop at 600 months.
+     * WHY: "interest saved vs. minimums" compares the chosen plan against this baseline (live runMinimumsOnly).
+     */
+    function minimumsOnly(debts) {
+      const active = debts.filter(function (d) { return d.balance > 0; }).map(function (d) {
+        return { balance: d.balance, apr: d.apr, minPayment: d.minPayment };
+      });
+      if (active.length === 0) return { complete: true, capped: false, months: 0, totalInterest: 0, totalPaid: 0 };
+      let totalInterest = 0;
+      let totalPaid = 0;
+      let months = 0;
+      let complete = false;
+      for (let m = 1; m <= LIMITS.MAX_MONTHS; m++) {
+        months = m;
+        for (let i = 0; i < active.length; i++) {
+          const d = active[i];
+          if (d.balance <= 0) continue;
+          const interest = d.balance * (d.apr / 1200);
+          d.balance += interest;
+          totalInterest += interest;
+        }
+        for (let j = 0; j < active.length; j++) {
+          const dj = active[j];
+          if (dj.balance <= 0) continue;
+          const pay = Math.min(dj.minPayment, dj.balance);
+          if (pay > 0) {
+            dj.balance -= pay;
+            totalPaid += pay;
+          }
+          if (dj.balance < BAL_EPS) dj.balance = 0;
+        }
+        if (active.every(function (x) { return x.balance <= 0; })) {
+          complete = true;
+          break;
+        }
+      }
+      return { complete: complete, capped: !complete, months: months, totalInterest: roundCents(totalInterest), totalPaid: roundCents(totalPaid) };
+    }
+
+    // [SEC:compare]
+    /**
+     * Compare the Avalanche and Snowball plans and pick the cheaper one.
+     * @param {Object} av - Avalanche plan from amortize().
+     * @param {Object} sb - Snowball plan from amortize().
+     * @returns {{winner:string, interestDifference:number|null, monthsDifference:number|null, message:string}} winner is "avalanche", "snowball", "tie" or "none".
+     * EDGE: both complete and within half a cent -> tie; one capped -> the other wins; both capped -> none.
+     * WHY: live compute() comparison text; months difference uses the faster plan's month count.
+     */
+    function comparePlans(av, sb) {
+      const out = { winner: "none", interestDifference: null, monthsDifference: null, message: MSG.cmpNone };
+      if (av.complete && sb.complete) {
+        const diff = roundCents(Math.abs(av.totalInterest - sb.totalInterest));
+        const md = Math.abs(av.months - sb.months);
+        out.interestDifference = diff;
+        out.monthsDifference = md;
+        const tail = md > 0 ? fmtText(MSG.finishSooner, { months: formatMonths(md) }) : MSG.period;
+        if (diff < TIE_CENTS) {
+          out.winner = "tie";
+          out.message = MSG.cmpTie;
+        } else if (av.totalInterest < sb.totalInterest) {
+          out.winner = "avalanche";
+          out.message = fmtText(MSG.cmpAvalanche, { diff: formatMoney(diff), tail: tail });
+        } else {
+          out.winner = "snowball";
+          out.message = fmtText(MSG.cmpSnowball, { diff: formatMoney(diff), tail: tail });
+        }
+      } else if (av.complete && !sb.complete) {
+        out.winner = "avalanche";
+        out.message = MSG.cmpAvalancheOnly;
+      } else if (!av.complete && sb.complete) {
+        out.winner = "snowball";
+        out.message = MSG.cmpSnowballOnly;
+      }
+      return out;
+    }
+
+    /**
+     * Add "vs. minimums" savings to a completed plan when the minimum-only baseline also finishes.
+     * @param {Object} plan - a plan from amortize(); mutated with interestSavedVsMinimums and monthsSavedVsMinimums.
+     * @param {Object} baseline - result from minimumsOnly().
+     * @returns {Object} the same plan object.
+     * EDGE: either plan capped -> both savings fields are null (shown as a dash).
+     * WHY: live attachSavings; savings are only meaningful when both plans finish.
+     */
+    function attachSavings(plan, baseline) {
+      if (plan.complete && baseline.complete) {
+        plan.interestSavedVsMinimums = roundCents(baseline.totalInterest - plan.totalInterest);
+        plan.monthsSavedVsMinimums = baseline.months - plan.months;
+      } else {
+        plan.interestSavedVsMinimums = null;
+        plan.monthsSavedVsMinimums = null;
+      }
+      return plan;
+    }
+
+    // [SEC:compute]
+    /**
+     * Full calculation: validate, run both strategies and the minimum-only baseline, compare them.
+     * @param {{extra?:string, strategy?:string, debts?:Array<Object>}} raw - form state.
+     * @returns {Object} {ok:false, errors, strategy, extra} on bad input; otherwise the full result (debts, warnings, baseline, avalanche, snowball, active, activeName, interestSavedVsMinimums, monthsSavedVsMinimums, comparison, allZero).
+     * EDGE: all balances 0 -> allZero true, plans complete at 0 months; bad input never throws.
+     * WHY: live compute(); this is the only function the controller calls for results.
+     */
+    function computePlan(raw) {
+      const norm = normalizeInput(raw);
+      if (Object.keys(norm.errors).length > 0) {
+        return { ok: false, errors: norm.errors, strategy: norm.strategy, extra: norm.extra };
+      }
+      const debts = norm.debts;
+      const warnings = warningsFor(debts);
+      const baseline = minimumsOnly(debts);
+      const avalanche = attachSavings(amortize(debts, norm.extra, "avalanche"), baseline);
+      const snowball = attachSavings(amortize(debts, norm.extra, "snowball"), baseline);
+      const comparison = comparePlans(avalanche, snowball);
+      const snow = norm.strategy === "snowball";
+      const active = snow ? snowball : avalanche;
+      const activeName = snow ? MSG.strategySnowball : MSG.strategyAvalanche;
+      return {
+        ok: true,
+        errors: {},
+        strategy: norm.strategy,
+        strategyName: activeName,
+        extra: norm.extra,
+        debts: debts,
+        warnings: warnings,
+        baseline: baseline,
+        avalanche: avalanche,
+        snowball: snowball,
+        active: active,
+        activeName: activeName,
+        interestSavedVsMinimums: active.interestSavedVsMinimums,
+        monthsSavedVsMinimums: active.monthsSavedVsMinimums,
+        comparison: comparison,
+        allZero: active.originalPrincipal === 0
+      };
+    }
+
+    // [SEC:summary-text]
+    // [SECURITY] summary lines are plain text for Copy and Download (local Blob, fixed file name); no markup, no network.
+    /**
+     * Build one "Avalanche: ..." or "Snowball: ..." line for the summary.
+     * @param {string} label - strategy name from MSG.
+     * @param {Object} plan - plan from amortize().
+     * @returns {string} summary line: months, interest and total paid, or the balance left when capped.
+     * EDGE: capped plan prints "not paid off within 600 months, balance left ...".
+     * WHY: live buildSummary line() helper, lifted out so every function has one JSDoc header.
+     */
+    function summaryPlanLine(label, plan) {
+      if (plan.complete) {
+        return fmtText(MSG.sumPlan, { label: label, months: formatMonths(plan.months), interest: formatMoney(plan.totalInterest), paid: formatMoney(plan.totalPaid) });
+      }
+      return fmtText(MSG.sumPlanNA, { label: label, balance: formatMoney(plan.remainingBalance) });
+    }
+
+    /**
+     * Build the plain-text summary for Copy and Download.
+     * @param {Object} res - result from computePlan() with ok true.
+     * @returns {string} multi-line summary text; empty string for a missing or invalid result.
+     * EDGE: capped plans list the balance left; savings line says "not available" when minimums alone do not finish; all-zero debts say so.
+     * WHY: live buildSummary lines, with every label taken from MSG.
+     */
+    function buildSummary(res) {
+      if (!res || !res.ok) return "";
+      const lines = [];
+      lines.push(MSG.sumTitle);
+      lines.push(fmtText(MSG.sumHead, { strategy: res.activeName, extra: formatMoney(res.extra) }));
+      lines.push("");
+      lines.push(MSG.sumDebts);
+      res.debts.forEach(function (d, i) {
+        lines.push(fmtText(MSG.sumDebtLine, { n: i + 1, name: d.name, balance: formatMoney(d.balance), apr: formatApr(d.apr), min: formatMoney(d.minPayment) }));
+      });
+      lines.push("");
+      const a = res.active;
+      if (res.allZero) {
+        lines.push(MSG.sumAllZero);
+      } else if (a.complete) {
+        lines.push(fmtText(MSG.sumDebtFree, { months: formatMonths(a.months), duration: formatDuration(a.months) }));
+        lines.push(fmtText(MSG.sumTotalInterest, { amount: formatMoney(a.totalInterest) }));
+        lines.push(fmtText(MSG.sumTotalPaid, { amount: formatMoney(a.totalPaid) }));
+        if (a.interestSavedVsMinimums !== null) {
+          lines.push(fmtText(MSG.sumSaved, { amount: formatMoney(a.interestSavedVsMinimums) }));
+          lines.push(fmtText(MSG.sumMonthsSaved, { months: formatMonths(a.monthsSavedVsMinimums) }));
+        } else {
+          lines.push(MSG.sumSavedNA);
+        }
+      } else {
+        lines.push(MSG.sumNotPaid);
+        lines.push(fmtText(MSG.sumInterestSoFar, { amount: formatMoney(a.totalInterest) }));
+        lines.push(fmtText(MSG.sumBalanceLeft, { amount: formatMoney(a.remainingBalance) }));
+      }
+      lines.push("");
+      lines.push(MSG.sumCompareHead);
+      lines.push(summaryPlanLine(MSG.strategyAvalanche, res.avalanche));
+      lines.push(summaryPlanLine(MSG.strategySnowball, res.snowball));
+      lines.push("  " + res.comparison.message);
+      if (res.active.complete && res.active.payoffOrder.length > 0) {
+        lines.push("");
+        lines.push(fmtText(MSG.sumOrderHead, { strategy: res.activeName }));
+        res.active.payoffOrder.forEach(function (p, i) {
+          lines.push(fmtText(MSG.sumOrderLine, { n: i + 1, name: p.name, month: p.month, interest: formatMoney(p.interestPaid) }));
+        });
+      }
+      if (res.warnings.length > 0) {
+        lines.push("");
+        lines.push(MSG.sumWarnHead);
+        res.warnings.forEach(function (w) { lines.push("  - " + w.message); });
+      }
+      lines.push("");
+      lines.push(MSG.sumFoot);
+      return lines.join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:dom-refs]
+    /**
+     * Short document.getElementById helper.
+     * @param {string} id - element id.
+     * @returns {HTMLElement|null} the element, or null when missing.
+     * EDGE: missing id returns null; callers guard before use.
+     * WHY: keeps the refs table readable.
+     */
+    const byId = function (id) { return document.getElementById(id); };
+
+    /* [DECISION] Elements are looked up once at start-up; the script sits at the end of <body>. */
+    const UI = {
+      debtList: byId("debt-list"),
+      addBtn: byId("add-debt"),
+      extra: byId("extra"),
+      errExtra: byId("err-extra"),
+      errGeneral: byId("err-general"),
+      hero: byId("hero"),
+      heroKicker: byId("hero-kicker"),
+      heroAmount: byId("hero-amount"),
+      warnbox: byId("warnbox"),
+      warnList: byId("warn-list"),
+      capNote: byId("cap-note"),
+      mInterest: byId("m-interest"),
+      mSaved: byId("m-saved"),
+      mSavedSub: byId("m-saved-sub"),
+      mPaid: byId("m-paid"),
+      resultError: byId("result-error"),
+      copyBtn: byId("copy-btn"),
+      downloadBtn: byId("download-btn"),
+      resetBtn: byId("reset-btn"),
+      copyStatus: byId("copy-status"),
+      copyFallback: byId("copy-fallback"),
+      compareWrap: byId("compare-wrap"),
+      compareNote: byId("compare-note"),
+      thAvalanche: byId("th-avalanche"),
+      thSnowball: byId("th-snowball"),
+      orderBlock: byId("order-block"),
+      orderStrategy: byId("order-strategy"),
+      payoffOrder: byId("payoff-order"),
+      cappedNote: byId("capped-note"),
+      cmpAv: { months: byId("cmp-av-months"), interest: byId("cmp-av-interest"), paid: byId("cmp-av-paid"), saved: byId("cmp-av-saved") },
+      cmpSb: { months: byId("cmp-sb-months"), interest: byId("cmp-sb-interest"), paid: byId("cmp-sb-paid"), saved: byId("cmp-sb-saved") }
+    };
+    /* Field names inside one debt block, in display order. */
+    const FIELD_KEYS = ["balance", "apr", "minPayment"];
+    /* The two strategy radio inputs (static markup, never rebuilt). */
+    const strategyRadios = document.querySelectorAll('input[name="strategy"]');
+    /* Result of the last computePlan() call; null until the first update(). */
+    let lastResult = null;
+
+    // [SEC:status-line]
+    /**
+     * Show or clear the copy/download/reset status line.
+     * @param {string} text - message to show ("" clears it).
+     * @param {string} kind - "" , "ok" or "err"; mapped to the .status CSS class.
+     * @returns {void}
+     * EDGE: empty text still resets the class, so old colours do not stay.
+     * WHY: one place sets text and class so they never disagree.
+     */
+    function setStatus(text, kind) {
+      UI.copyStatus.textContent = text || "";
+      UI.copyStatus.className = "status" + (kind ? " " + kind : "");
+    }
+
+    /**
+     * Hide and clear the manual copy textarea.
+     * @returns {void}
+     * EDGE: clearing the value keeps the old summary out of the DOM.
+     * WHY: the fallback textarea should only hold text when the clipboard is blocked.
+     */
+    function hideFallback() {
+      UI.copyFallback.hidden = true;
+      UI.copyFallback.value = "";
+    }
+
+    /**
+     * Clear the status line and the manual copy box after a new input.
+     * @returns {void}
+     * WHY: an old "copied" message must not describe a result that just changed.
+     */
+    function clearFeedback() {
+      setStatus("", "");
+      hideFallback();
+    }
+
+    // [SEC:build-row]
+    // [SECURITY] inputs and labels are created with createElement and textContent; form text never becomes markup.
+    /**
+     * Build one labelled numeric field for a debt block, with a $ or % affix and its own error line.
+     * @param {number} rowIndex - position of the debt block (0..MAX_DEBTS-1); ids derive from it.
+     * @param {string} key - field name: balance, apr or minPayment.
+     * @param {string} labelText - visible label from MSG.
+     * @param {string} value - starting value as text ("" for a new debt).
+     * @param {string} affixText - "$" or "%".
+     * @param {string} mode - "pre" (prefix) or "suf" (suffix).
+     * @returns {HTMLElement} a .field block: label, affix wrapper with input, hidden error paragraph.
+     * EDGE: value null/undefined becomes ""; input caps at MAX_INPUT_CHARS; aria-describedby points at its own error id.
+     * WHY: element ids are deterministic (debt-<i>-<key>) so error and value lookups need no row objects.
+     */
+    function buildValueField(rowIndex, key, labelText, value, affixText, mode) {
+      const id = "debt-" + rowIndex + "-" + key;
+      const errId = "err-" + id;
+      const field = document.createElement("div");
+      field.className = "field";
+      const label = document.createElement("label");
+      label.htmlFor = id;
+      label.textContent = labelText;
+      const wrap = document.createElement("div");
+      wrap.className = "affix-wrap" + (mode === "suf" ? " has-suffix" : "");
+      const affix = document.createElement("span");
+      affix.className = "affix " + (mode === "suf" ? "suf" : "pre");
+      affix.setAttribute("aria-hidden", "true");
+      affix.textContent = affixText;
+      const input = document.createElement("input");
+      input.type = "text";
+      input.inputMode = "decimal";
+      input.autocomplete = "off";
+      input.maxLength = MAX_INPUT_CHARS;
+      input.id = id;
+      input.value = (value === null || value === undefined) ? "" : String(value);
+      input.setAttribute("aria-describedby", errId);
+      const err = document.createElement("p");
+      err.className = "err";
+      err.id = errId;
+      err.hidden = true;
+      wrap.appendChild(affix);
+      wrap.appendChild(input);
+      field.appendChild(label);
+      field.appendChild(wrap);
+      field.appendChild(err);
+      return field;
+    }
+
+    // [SEC:build-block]
+    /**
+     * Build one debt block: name field, Remove button and the balance / APR / minimum fields.
+     * @param {number} index - position of the block; used for element ids and for remove.
+     * @param {{name?:string, balance?:string, apr?:string, minPayment?:string}} debt - starting values.
+     * @returns {HTMLElement} a .debt-block element.
+     * EDGE: missing debt fields start blank; Remove is disabled later by syncDebtButtons when it is the only block.
+     * WHY: Remove calls removeDebt(index), and blocks are rebuilt with fresh indexes after every add or remove.
+     */
+    function buildDebtBlock(index, debt) {
+      const block = document.createElement("div");
+      block.className = "debt-block";
+      const head = document.createElement("div");
+      head.className = "debt-head";
+      const nameLabel = document.createElement("label");
+      nameLabel.className = "sr";
+      nameLabel.htmlFor = "debt-" + index + "-name";
+      nameLabel.textContent = MSG.labelName;
+      const nameInput = document.createElement("input");
+      nameInput.type = "text";
+      nameInput.id = "debt-" + index + "-name";
+      nameInput.maxLength = LIMITS.MAX_NAME;
+      nameInput.placeholder = MSG.placeholderName;
+      nameInput.autocomplete = "off";
+      nameInput.value = debt && debt.name ? String(debt.name) : "";
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "rm";
+      rm.textContent = MSG.removeDebt;
+      rm.setAttribute("aria-label", MSG.removeDebtAria);
+      rm.addEventListener("click", function () { removeDebt(index); });
+      head.appendChild(nameLabel);
+      head.appendChild(nameInput);
+      head.appendChild(rm);
+      const grid = document.createElement("div");
+      grid.className = "debt-fields";
+      grid.appendChild(buildValueField(index, "balance", MSG.labelBalance, debt ? debt.balance : "", "$", "pre"));
+      grid.appendChild(buildValueField(index, "apr", MSG.labelApr, debt ? debt.apr : "", "%", "suf"));
+      grid.appendChild(buildValueField(index, "minPayment", MSG.labelMin, debt ? debt.minPayment : "", "$", "pre"));
+      block.appendChild(head);
+      block.appendChild(grid);
+      return block;
+    }
+
+    /**
+     * Redraw the whole debt list from a plain array and refresh button states.
+     * @param {Array<Object>} list - debts with name, balance, apr, minPayment (text or number).
+     * @returns {void}
+     * EDGE: empty or missing list draws nothing; called on start, reset, add and remove only (never on typing, so focus is kept).
+     * WHY: rebuilding rows on structural changes keeps element ids equal to list positions.
+     */
+    function renderDebts(list) {
+      UI.debtList.textContent = "";
+      (list || []).forEach(function (d, i) { UI.debtList.appendChild(buildDebtBlock(i, d)); });
+      syncDebtButtons();
+    }
+
+    /**
+     * Enable/disable Remove buttons and the Add button from the current block count.
+     * @returns {void}
+     * EDGE: one block -> Remove disabled; MAX_DEBTS blocks -> Add disabled and its label changes.
+     * WHY: live syncRows; limits are shown on the button instead of an alert.
+     */
+    function syncDebtButtons() {
+      const blocks = UI.debtList.querySelectorAll(".debt-block");
+      const onlyOne = blocks.length <= 1;
+      blocks.forEach(function (b) {
+        const btn = b.querySelector(".rm");
+        if (btn) btn.disabled = onlyOne;
+      });
+      const maxed = blocks.length >= LIMITS.MAX_DEBTS;
+      UI.addBtn.disabled = maxed;
+      UI.addBtn.textContent = maxed ? MSG.addDebtMax : MSG.addDebt;
+    }
+
+    // [SEC:read-form]
+    /**
+     * Read the current form state as plain text values.
+     * @returns {{extra:string, strategy:string, debts:Array<{name:string, balance:string, apr:string, minPayment:string}>}} raw state for computePlan().
+     * EDGE: missing inputs read as ""; no radio checked falls back to "avalanche".
+     * WHY: validation stays in the pure engine; the DOM only supplies strings.
+     */
+    function readRaw() {
+      const debts = [];
+      const blocks = UI.debtList.querySelectorAll(".debt-block");
+      blocks.forEach(function (_b, i) {
+        const nameEl = byId("debt-" + i + "-name");
+        const balEl = byId("debt-" + i + "-balance");
+        const aprEl = byId("debt-" + i + "-apr");
+        const minEl = byId("debt-" + i + "-minPayment");
+        debts.push({
+          name: nameEl ? nameEl.value : "",
+          balance: balEl ? balEl.value : "",
+          apr: aprEl ? aprEl.value : "",
+          minPayment: minEl ? minEl.value : ""
+        });
+      });
+      let strategy = "avalanche";
+      for (let i = 0; i < strategyRadios.length; i++) {
+        if (strategyRadios[i].checked) strategy = strategyRadios[i].value;
+      }
+      return { extra: UI.extra.value, strategy: strategy, debts: debts };
+    }
+
+    // [SEC:render-errors]
+    /**
+     * Show field errors and aria-invalid flags for the current result.
+     * @param {Object} result - computePlan() result; result.errors may be empty.
+     * @returns {void}
+     * EDGE: empty message hides the paragraph and removes aria-invalid; extra errors and _general use their own lines.
+     * WHY: error keys match the engine ("debts.<i>.<key>") and turn into element ids directly.
+     */
+    function showErrors(result) {
+      const errors = result.errors || {};
+      const extraMsg = errors.extra ? errors.extra : "";
+      UI.errExtra.textContent = extraMsg;
+      UI.errExtra.hidden = !extraMsg;
+      if (extraMsg) UI.extra.setAttribute("aria-invalid", "true");
+      else UI.extra.removeAttribute("aria-invalid");
+      const general = errors._general ? errors._general : "";
+      UI.errGeneral.textContent = general;
+      UI.errGeneral.hidden = !general;
+      const blocks = UI.debtList.querySelectorAll(".debt-block");
+      blocks.forEach(function (_b, i) {
+        FIELD_KEYS.forEach(function (key) {
+          const input = byId("debt-" + i + "-" + key);
+          const err = byId("err-debt-" + i + "-" + key);
+          const msg = errors["debts." + i + "." + key] ? errors["debts." + i + "." + key] : "";
+          if (err) { err.textContent = msg; err.hidden = !msg; }
+          if (input) {
+            if (msg) input.setAttribute("aria-invalid", "true");
+            else input.removeAttribute("aria-invalid");
+          }
+        });
+      });
+    }
+
+    // [SEC:render-result]
+    /**
+     * Fill the four comparison cells of one strategy column.
+     * @param {Object} plan - Avalanche or Snowball plan from the result.
+     * @param {{months:HTMLElement, interest:HTMLElement, paid:HTMLElement, saved:HTMLElement}} cells - target elements.
+     * @returns {void}
+     * EDGE: capped plan shows "Not paid" and a dash for savings; null savings show a dash.
+     * WHY: live fillCompareCell wording.
+     */
+    function fillPlanCells(plan, cells) {
+      if (plan.complete) {
+        cells.months.textContent = formatMonths(plan.months);
+        cells.interest.textContent = formatMoney(plan.totalInterest);
+        cells.paid.textContent = formatMoney(plan.totalPaid);
+        cells.saved.textContent = plan.interestSavedVsMinimums !== null ? formatMoney(plan.interestSavedVsMinimums) : MSG.dash;
+      } else {
+        cells.months.textContent = MSG.notPaid;
+        cells.interest.textContent = formatMoney(plan.totalInterest);
+        cells.paid.textContent = formatMoney(plan.totalPaid);
+        cells.saved.textContent = MSG.dash;
+      }
+    }
+
+    /**
+     * Draw the whole result panel from one computePlan() result.
+     * @param {Object} result - valid or invalid plan result.
+     * @returns {void}
+     * EDGE: invalid input -> error hero, dashes in metrics, Copy and Download disabled, tables hidden; all-zero debts -> "paid off" hero.
+     * WHY: mirrors live renderResult so every state (ok, capped, error, all zero) has one layout.
+     */
+    function renderResult(result) {
+      if (result.ok) {
+        const a = result.active;
+        const cappedOk = Boolean(a.capped && !result.allZero);
+        UI.hero.classList.remove("bad");
+        UI.hero.classList.toggle("warn", cappedOk);
+
+        UI.warnList.textContent = "";
+        result.warnings.forEach(function (w) {
+          const li = document.createElement("li");
+          li.textContent = w.message;
+          UI.warnList.appendChild(li);
+        });
+        if (cappedOk) {
+          UI.capNote.textContent = fmtText(MSG.capWarning, { amount: formatMoney(a.remainingBalance) });
+          UI.capNote.hidden = false;
+        } else {
+          UI.capNote.textContent = "";
+          UI.capNote.hidden = true;
+        }
+        UI.warnbox.hidden = result.warnings.length === 0 && !cappedOk;
+
+        if (result.allZero) {
+          UI.heroKicker.textContent = MSG.heroAllZeroKicker;
+          UI.heroAmount.textContent = MSG.heroAllZeroAmount;
+        } else if (a.complete) {
+          UI.heroKicker.textContent = fmtText(MSG.heroKicker, { duration: formatDuration(a.months) });
+          UI.heroAmount.textContent = fmtText(MSG.heroAmount, { months: formatMonths(a.months), strategy: result.activeName });
+        } else {
+          UI.heroKicker.textContent = MSG.heroCappedKicker;
+          UI.heroAmount.textContent = fmtText(MSG.heroCappedAmount, { amount: formatMoney(a.remainingBalance) });
+        }
+
+        UI.mInterest.textContent = formatMoney(a.totalInterest);
+        UI.mPaid.textContent = formatMoney(a.totalPaid);
+        if (result.allZero) {
+          UI.mSaved.textContent = "$0.00";
+          UI.mSavedSub.textContent = MSG.savedSubNoPay;
+        } else if (a.interestSavedVsMinimums !== null) {
+          UI.mSaved.textContent = formatMoney(a.interestSavedVsMinimums);
+          UI.mSavedSub.textContent = MSG.savedSubMin;
+        } else {
+          UI.mSaved.textContent = MSG.dash;
+          UI.mSavedSub.textContent = MSG.savedSubNone;
+        }
+
+        UI.resultError.hidden = true;
+        UI.resultError.textContent = "";
+        UI.copyBtn.disabled = false;
+        UI.downloadBtn.disabled = false;
+
+        UI.compareWrap.hidden = false;
+        fillPlanCells(result.avalanche, UI.cmpAv);
+        fillPlanCells(result.snowball, UI.cmpSb);
+        UI.thAvalanche.classList.toggle("active", result.strategy === "avalanche");
+        UI.thSnowball.classList.toggle("active", result.strategy === "snowball");
+        UI.compareNote.textContent = result.comparison.message;
+
+        UI.orderStrategy.textContent = result.activeName;
+        UI.payoffOrder.textContent = "";
+        if (a.complete && a.payoffOrder.length > 0) {
+          UI.orderBlock.hidden = false;
+          a.payoffOrder.forEach(function (p) {
+            const li = document.createElement("li");
+            li.textContent = fmtText(MSG.orderItem, { name: p.name, month: p.month, interest: formatMoney(p.interestPaid) });
+            UI.payoffOrder.appendChild(li);
+          });
+          UI.cappedNote.hidden = true;
+          UI.cappedNote.textContent = "";
+        } else if (result.allZero) {
+          UI.orderBlock.hidden = true;
+          UI.cappedNote.hidden = true;
+          UI.cappedNote.textContent = "";
+        } else {
+          UI.orderBlock.hidden = true;
+          const left = a.finalBalances.filter(function (b) { return b.balance > 0; }).map(function (b) {
+            return fmtText(MSG.cappedPart, { name: b.name, amount: formatMoney(b.balance) });
+          });
+          UI.cappedNote.textContent = fmtText(MSG.cappedNote, { list: left.join("; ") });
+          UI.cappedNote.hidden = false;
+        }
+      } else {
+        UI.hero.classList.remove("warn");
+        UI.hero.classList.add("bad");
+        UI.heroKicker.textContent = MSG.heroErrorKicker;
+        UI.heroAmount.textContent = "";
+        UI.warnbox.hidden = true;
+        UI.warnList.textContent = "";
+        UI.capNote.hidden = true;
+        UI.capNote.textContent = "";
+        UI.mInterest.textContent = MSG.dash;
+        UI.mSaved.textContent = MSG.dash;
+        UI.mSavedSub.textContent = "";
+        UI.mPaid.textContent = MSG.dash;
+        const errors = result.errors || {};
+        const count = Object.keys(errors).filter(function (k) { return k.indexOf("debts.") === 0 || k === "extra"; }).length;
+        UI.resultError.textContent = count === 1 ? MSG.errOneField : fmtText(MSG.errManyFields, { count: count });
+        UI.resultError.hidden = false;
+        UI.copyBtn.disabled = true;
+        UI.downloadBtn.disabled = true;
+        UI.compareWrap.hidden = true;
+        UI.orderBlock.hidden = true;
+        UI.cappedNote.hidden = true;
+      }
+    }
+
+    // [SEC:update]
+    /**
+     * Read the form, compute the plan and redraw errors and results.
+     * @param {boolean} [clear] - false keeps the status line (used by Reset, which sets its own message).
+     * @returns {void}
+     * EDGE: invalid input never throws; lastResult stores the invalid result so Copy stays disabled.
+     * WHY: single update path for every input event.
+     */
+    function update(clear) {
+      const result = computePlan(readRaw());
+      lastResult = result;
+      showErrors(result);
+      if (clear !== false) clearFeedback();
+      renderResult(result);
+    }
+
+    // [SEC:copy]
+    /**
+     * Show the summary in the manual textarea when the clipboard API is blocked or missing.
+     * @param {string} text - summary text to select.
+     * @returns {void}
+     * EDGE: focuses and selects the textarea so a manual Ctrl+C works; shows the blocked message as an error.
+     * WHY: live fallbackCopy; works on file:// where clipboard permission can fail.
+     */
+    function fallbackCopy(text) {
+      UI.copyFallback.value = text;
+      UI.copyFallback.hidden = false;
+      UI.copyFallback.focus();
+      UI.copyFallback.select();
+      setStatus(MSG.statusCopyBlocked, "err");
+    }
+
+    /**
+     * Copy the summary text to the clipboard, with the manual textarea as fallback.
+     * @returns {void}
+     * EDGE: no valid result -> does nothing; rejected promise or missing clipboard API -> fallbackCopy.
+     * WHY: live copySummary flow; the summary text is built locally and never leaves the page.
+     */
+    function copySummary() {
+      if (!lastResult || !lastResult.ok) return;
+      const summary = buildSummary(lastResult);
+      if (!summary) return;
+      hideFallback();
+      setStatus("", "");
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(summary).then(function () {
+          setStatus(MSG.statusCopied, "ok");
+        }).catch(function () {
+          fallbackCopy(summary);
+        });
+      } else {
+        fallbackCopy(summary);
+      }
+    }
+
+    // [SEC:download]
+    /**
+     * Download the summary text as a plain .txt file with a fixed name.
+     * @returns {void}
+     * EDGE: no valid result -> does nothing; Blob or URL failure shows an error message (never throws).
+     * WHY: same summary as Copy, saved as SUMMARY_FILE so saved copies differ only by the numbers shown.
+     */
+    function downloadSummary() {
+      if (!lastResult || !lastResult.ok) return;
+      const summary = buildSummary(lastResult);
+      if (!summary) return;
+      try {
+        const blob = new Blob([summary], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = SUMMARY_FILE;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+        setStatus(MSG.statusDownloaded, "ok");
+      } catch (_err) {
+        setStatus(MSG.statusDownloadFail, "err");
+      }
+    }
+
+    // [SEC:add-remove]
+    /**
+     * Add one blank debt block (up to LIMITS.MAX_DEBTS) and move focus to its name field.
+     * @returns {void}
+     * EDGE: at 12 debts does nothing (button is already disabled); current typed values are kept.
+     * WHY: live add button; focus moves so keyboard users can type the new name right away.
+     */
+    function addDebt() {
+      const blocks = UI.debtList.querySelectorAll(".debt-block");
+      if (blocks.length >= LIMITS.MAX_DEBTS) return;
+      const list = readRaw().debts.concat([{ name: "", balance: "", apr: "", minPayment: "" }]);
+      renderDebts(list);
+      update();
+      const nameInput = byId("debt-" + (list.length - 1) + "-name");
+      if (nameInput) nameInput.focus();
+    }
+
+    /**
+     * Remove the debt block at one position, keeping the other typed values.
+     * @param {number} index - position of the block to remove (0-based).
+     * @returns {void}
+     * EDGE: last remaining block is kept; focus moves to the Add button after the redraw.
+     * WHY: live remove button; one debt is the minimum for a comparison.
+     */
+    function removeDebt(index) {
+      const list = readRaw().debts;
+      if (list.length <= 1) return;
+      list.splice(index, 1);
+      renderDebts(list);
+      update();
+      UI.addBtn.focus();
+    }
+
+    // [SEC:reset]
+    /**
+     * Restore the default example (two debts, $150 extra, Avalanche) and show the reset message.
+     * @returns {void}
+     * EDGE: works in any state; keeps the status line visible (update(false)).
+     * WHY: live resetAll; a copy of DEFAULTS is drawn so the frozen defaults are never touched.
+     */
+    function resetAll() {
+      UI.extra.value = DEFAULTS.extra;
+      for (let i = 0; i < strategyRadios.length; i++) {
+        strategyRadios[i].checked = strategyRadios[i].value === DEFAULTS.strategy;
+      }
+      const list = DEFAULTS.debts.map(function (d) {
+        return { name: d.name, balance: d.balance, apr: d.apr, minPayment: d.minPayment };
+      });
+      renderDebts(list);
+      update(false);
+      setStatus(MSG.statusReset, "ok");
+    }
+
+    // [SEC:events-form]
+    /* #debt-list input (typed value in any debt field) -> update() -> field errors and results refresh; bad values show inline .err lines. */
+    /**
+     * Event handler for typing in any debt field (delegated on #debt-list).
+     * @param {Event} e - input event; only <input> targets are used.
+     * @returns {void}
+     * EDGE: non-input targets are ignored; does not rebuild rows, so focus and caret stay.
+     * WHY: one listener covers every current and future debt block.
+     */
+    function onDebtInput(e) {
+      if (e.target && e.target.matches && e.target.matches("input")) update();
+    }
+
+    /* #extra input -> update(); a bad amount shows #err-extra. */
+    /**
+     * Event handler for typing in #extra.
+     * @returns {void}
+     * WHY: named handler keeps the listener list readable.
+     */
+    function onExtraInput() { update(); }
+
+    /* Strategy radios change -> update(); the active column header underline moves. */
+    /**
+     * Event handler for a strategy radio change.
+     * @returns {void}
+     * WHY: one update after the checked radio flips.
+     */
+    function onStrategyChange() { update(); }
+
+    /* document keydown Escape (focus not in a text field) -> resetAll(); shows the reset message. */
+    /**
+     * Event handler for the Escape key outside text fields.
+     * @param {KeyboardEvent} e - keydown event.
+     * @returns {void}
+     * EDGE: ignored while typing in an input or textarea so Escape does not wipe half-typed numbers.
+     * WHY: quick reset without clicking, same as other HelperCove tools.
+     */
+    function onKeyDown(e) {
+      if (e.key !== "Escape") return;
+      const t = e.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
+      resetAll();
+    }
+
+    // [SEC:init]
+    /**
+     * Start the page: draw the default debts, compute once, and attach all listeners.
+     * @returns {void}
+     * EDGE: runs once at load; listeners are attached after the first render so no event is missed.
+     * WHY: the script is at the end of <body>, so every element in UI already exists.
+     */
+    function initDebtTool() {
+      UI.extra.value = DEFAULTS.extra;
+      for (let i = 0; i < strategyRadios.length; i++) {
+        strategyRadios[i].checked = strategyRadios[i].value === DEFAULTS.strategy;
+      }
+      const list = DEFAULTS.debts.map(function (d) {
+        return { name: d.name, balance: d.balance, apr: d.apr, minPayment: d.minPayment };
+      });
+      renderDebts(list);
+      update(false);
+      UI.debtList.addEventListener("input", onDebtInput);
+      UI.extra.addEventListener("input", onExtraInput);
+      for (let j = 0; j < strategyRadios.length; j++) {
+        strategyRadios[j].addEventListener("change", onStrategyChange);
+      }
+      UI.addBtn.addEventListener("click", addDebt);
+      UI.copyBtn.addEventListener("click", copySummary);
+      UI.downloadBtn.addEventListener("click", downloadSummary);
+      UI.resetBtn.addEventListener("click", resetAll);
+      document.addEventListener("keydown", onKeyDown);
+    }
+    initDebtTool();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

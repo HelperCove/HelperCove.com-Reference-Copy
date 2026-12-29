@@ -1,0 +1,1771 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Rent vs Buy Calculator
+Tool Slug:        rent-vs-buy-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Fixed-rate amortization plus a 30-year monthly net-worth simulation, ported from the live RentVsBuyCalculator assets/calc.js (2026-12-16); PMI 0.5%/yr while the balance is over 80% of the price; selling costs 6% of home value by default
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Freebuff)  2026-12-26  reports/review/rent-vs-buy-calculator-build.md
+  Lead:      pending  2026-12-26  pending  findings 0 / fixed 0 / accepted 0
+  Security:  pending  2026-12-26  pending  rounds 0
+  QA:        pending  2026-12-26  pending  Big5 pending  Fallback n/a
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Rent vs Buy Calculator - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .verdict{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:18px}
+    .eyebrow{margin:0 0 .25rem;font-weight:700;color:var(--muted);font-size:.9rem;letter-spacing:.04em;text-transform:uppercase}
+    .verdict-main{margin:0 0 .25rem;font:800 1.35rem/1.25 var(--display)}
+    .verdict-sub{margin:0;font-weight:700}
+    .verdict.is-error .verdict-main{color:var(--err)}
+    .fs{border:3px solid var(--line);border-radius:var(--r);padding:14px;margin:0 0 16px;min-width:0}
+    .fs h2{font-size:1.15rem;margin-bottom:.6rem}
+    @media(max-width:560px){.fields{grid-template-columns:minmax(0,1fr)}}
+    .field{min-width:0}
+    .field-error{color:var(--err);font-weight:700;margin:.25rem 0 0;font-size:.9rem}
+    .field-error:empty{display:none}
+    .hint{color:var(--muted);font-size:.88rem;margin:.25rem 0 0}
+    .is-invalid{border-color:var(--err);border-width:3px}
+    .check-field{margin-top:12px}
+    .check-label{display:flex;gap:.5rem;align-items:center;font-weight:700;margin:0}
+    .check-label input{width:auto;min-height:0}
+    .stats{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px}
+    @media(min-width:760px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    .stat{border:2px solid var(--line);border-radius:var(--r);padding:10px 12px;min-width:0}
+    .stat p{margin:0}
+    .stat-label{font-size:.88rem;color:var(--muted)}
+    .stat-value{font:800 1.15rem/1.3 var(--display);overflow-wrap:anywhere}
+    .subhead{font-size:1.15rem;margin:22px 0 .5rem}
+    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+    .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.9rem;margin:8px 0 6px}
+    .swatch{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+    .swatch-buyer{background:var(--link)}
+    .swatch-renter{background:var(--warn)}
+    .chart-wrap{width:100%;min-width:0;border:2px solid var(--line);border-radius:var(--r);padding:6px}
+    .chart{display:block;width:100%;height:auto}
+    .chart text{fill:var(--muted);font-family:var(--body)}
+    .chart .grid{stroke:var(--line);opacity:.25;stroke-width:1}
+    .chart .axis{stroke:var(--line);stroke-width:1}
+    .chart .series-buyer{fill:none;stroke:var(--link);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+    .chart .series-renter{fill:none;stroke:var(--warn);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+    .chart .breakeven{stroke:var(--ok);stroke-width:1.5;stroke-dasharray:4 4}
+    .chart .breakeven-label{fill:var(--ok);font-weight:700}
+    .table-wrap{overflow-x:auto;border:2px solid var(--line);border-radius:var(--r);margin-top:8px}
+    .table-wrap table{width:100%;border-collapse:collapse;min-width:560px;font-size:.95rem}
+    .table-wrap th,.table-wrap td{padding:.5rem .6rem;white-space:nowrap;border-bottom:1px solid var(--line)}
+    .key-row th,.key-row td{font-weight:800}
+    .pos{color:var(--ok);font-weight:700}
+    .neg{color:var(--err);font-weight:700}
+    .copy-fallback{margin-top:10px}
+    .explain p{margin:.5rem 0}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-money">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#money" data-category>Money</a></p>
+      <h1>Rent vs Buy Calculator</h1>
+      <p>Compare renting and buying over 30 years, with taxes, closing fees, maintenance and lost investment return.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage" aria-label="Tool workspace">
+        <div class="controls">
+          <div class="verdict" id="verdictBox">
+            <p class="eyebrow">Your result</p>
+            <p class="verdict-main" id="verdictText" aria-live="polite">Renting stays ahead at year 30.</p>
+            <p class="verdict-sub" id="verdictSub">10-Year Net Worth Advantage: -$38,703 by Renting</p>
+          </div>
+
+          <fieldset class="fs">
+            <legend class="sr">Renting scenario</legend>
+            <h2 aria-hidden="true">Renting scenario</h2>
+            <div class="fields">
+              <div class="field">
+                <label for="rent">Monthly rent ($)</label>
+                <input id="rent" name="rent" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="20" value="2400" aria-describedby="err-rent">
+                <p class="field-error" id="err-rent"></p>
+              </div>
+              <div class="field">
+                <label for="rentGrowth">Rent increase (% per year)</label>
+                <input id="rentGrowth" name="rentGrowth" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="20" value="3" aria-describedby="err-rentGrowth">
+                <p class="field-error" id="err-rentGrowth"></p>
+              </div>
+              <div class="field">
+                <label for="rentersInsurance">Renter's insurance ($ per month)</label>
+                <input id="rentersInsurance" name="rentersInsurance" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="20" value="20" aria-describedby="err-rentersInsurance">
+                <p class="field-error" id="err-rentersInsurance"></p>
+              </div>
+              <div class="field">
+                <label for="depositMonths">Security deposit (months of rent)</label>
+                <input id="depositMonths" name="depositMonths" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="20" value="1" aria-describedby="depositHint err-depositMonths">
+                <p class="hint" id="depositHint">Refundable when you leave.</p>
+                <p class="field-error" id="err-depositMonths"></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="fs">
+            <legend class="sr">Buying scenario</legend>
+            <h2 aria-hidden="true">Buying scenario</h2>
+            <div class="fields">
+              <div class="field full">
+                <label for="homePrice">Home purchase price ($)</label>
+                <input id="homePrice" name="homePrice" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="20" value="450000" aria-describedby="err-homePrice">
+                <p class="field-error" id="err-homePrice"></p>
+              </div>
+              <div class="field full">
+                <label for="downPct">Down payment (%)</label>
+                <input id="downPct" name="downPct" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="20" value="20" aria-describedby="downAmount pmiHint err-downPct">
+                <p class="hint" id="downAmount">Down payment = $90,000.</p>
+                <p class="hint" id="pmiHint">20% or more: no PMI is assumed.</p>
+                <p class="field-error" id="err-downPct"></p>
+              </div>
+              <div class="field">
+                <label for="mortgageRate">Mortgage rate (% per year)</label>
+                <input id="mortgageRate" name="mortgageRate" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="20" value="6.25" aria-describedby="err-mortgageRate">
+                <p class="field-error" id="err-mortgageRate"></p>
+              </div>
+              <div class="field">
+                <label for="termYears">Loan term</label>
+                <select id="termYears" name="termYears" aria-describedby="err-termYears">
+                  <option value="30" selected>30 years</option>
+                  <option value="15">15 years</option>
+                </select>
+                <p class="field-error" id="err-termYears"></p>
+              </div>
+              <div class="field">
+                <label for="propTaxPct">Property tax (% per year)</label>
+                <input id="propTaxPct" name="propTaxPct" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="20" value="1.1" aria-describedby="err-propTaxPct">
+                <p class="field-error" id="err-propTaxPct"></p>
+              </div>
+              <div class="field">
+                <label for="homeInsAnnual">Home insurance ($ per year)</label>
+                <input id="homeInsAnnual" name="homeInsAnnual" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="20" value="1800" aria-describedby="err-homeInsAnnual">
+                <p class="field-error" id="err-homeInsAnnual"></p>
+              </div>
+              <div class="field">
+                <label for="hoa">Monthly HOA fees ($)</label>
+                <input id="hoa" name="hoa" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="20" value="0" aria-describedby="err-hoa">
+                <p class="field-error" id="err-hoa"></p>
+              </div>
+              <div class="field">
+                <label for="maintPct">Maintenance (% per year)</label>
+                <input id="maintPct" name="maintPct" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="20" value="1" aria-describedby="err-maintPct">
+                <p class="field-error" id="err-maintPct"></p>
+              </div>
+              <div class="field">
+                <label for="buyClosingPct">Buying closing costs (%)</label>
+                <input id="buyClosingPct" name="buyClosingPct" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="20" value="3" aria-describedby="err-buyClosingPct">
+                <p class="field-error" id="err-buyClosingPct"></p>
+              </div>
+              <div class="field">
+                <label for="sellClosingPct">Selling costs (%)</label>
+                <input id="sellClosingPct" name="sellClosingPct" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="20" value="6" aria-describedby="err-sellClosingPct">
+                <p class="field-error" id="err-sellClosingPct"></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="fs">
+            <legend class="sr">Market and tax assumptions</legend>
+            <h2 aria-hidden="true">Market &amp; tax assumptions</h2>
+            <div class="fields">
+              <div class="field">
+                <label for="appreciationPct">Home appreciation (% per year)</label>
+                <input id="appreciationPct" name="appreciationPct" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="20" value="3.5" aria-describedby="err-appreciationPct">
+                <p class="field-error" id="err-appreciationPct"></p>
+              </div>
+              <div class="field">
+                <label for="investReturnPct">Investment return (% per year)</label>
+                <input id="investReturnPct" name="investReturnPct" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="20" value="7.5" aria-describedby="err-investReturnPct">
+                <p class="field-error" id="err-investReturnPct"></p>
+              </div>
+              <div class="field full">
+                <label for="taxRatePct">Marginal tax rate (%)</label>
+                <input id="taxRatePct" name="taxRatePct" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="20" value="24" aria-describedby="taxHint err-taxRatePct" disabled>
+                <p class="hint" id="taxHint">Only used when you itemize deductions.</p>
+                <p class="field-error" id="err-taxRatePct"></p>
+              </div>
+            </div>
+            <div class="check-field">
+              <label class="check-label" for="itemize">
+                <input type="checkbox" id="itemize" name="itemize">
+                <span>Itemize deductions (include the mortgage interest tax benefit)</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="actions">
+            <button id="copyBtn" type="button" class="btn-main">Copy results</button>
+            <button id="downloadBtn" type="button">Download .txt</button>
+            <button id="resetBtn" type="button">Reset</button>
+          </div>
+          <p id="statusMsg" class="status" role="status" aria-live="polite"></p>
+          <div class="copy-fallback" id="copyFallbackWrap" hidden>
+            <label for="copyFallbackText">Select and copy the results</label>
+            <textarea id="copyFallbackText" readonly rows="4" aria-label="Results text"></textarea>
+          </div>
+
+          <h2 class="subhead">At a glance</h2>
+          <div class="stats">
+            <div class="stat">
+              <p class="stat-label">Buyer cost, month 1</p>
+              <p class="stat-value" id="statBuy">$3,154</p>
+            </div>
+            <div class="stat">
+              <p class="stat-label">Renter cost, month 1</p>
+              <p class="stat-value" id="statRent">$2,420</p>
+            </div>
+            <div class="stat">
+              <p class="stat-label">Cash to buy upfront</p>
+              <p class="stat-value" id="statUpfront">$103,500</p>
+            </div>
+            <div class="stat">
+              <p class="stat-label">Price-to-rent ratio</p>
+              <p class="stat-value" id="statRatio">15.6</p>
+            </div>
+          </div>
+
+          <h2 class="subhead" id="chartHeading">Net worth and unrecoverable costs</h2>
+          <div class="tabs" role="group" aria-label="Chart view">
+            <button type="button" id="tabNetWorth" aria-pressed="true">Net worth</button>
+            <button type="button" id="tabUnrecoverable" aria-pressed="false">Unrecoverable costs</button>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span><span class="swatch swatch-buyer"></span><span id="legendBuyer">Buyer net worth (after selling costs)</span></span>
+            <span><span class="swatch swatch-renter"></span><span id="legendRenter">Renter investment portfolio</span></span>
+          </div>
+          <div class="chart-wrap" id="chartWrap">
+            <svg id="chartSvg" class="chart" viewBox="0 0 640 300" role="img" aria-label="Chart of buyer net worth and renter investment portfolio over 30 years"></svg>
+          </div>
+          <p class="note" id="chartNote">Buyer net worth = home value minus mortgage balance minus estimated selling costs. Renter net worth = the invested down payment and closing costs, plus or minus the monthly cost difference, plus the refundable security deposit. The green line marks the lasting break-even month.</p>
+
+          <h2 class="subhead" id="tableHeading">Year-by-year breakdown</h2>
+          <div class="table-wrap">
+            <table>
+              <caption class="sr">Buyer net worth, renter portfolio, difference, and cumulative unrecoverable costs by year</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Year</th>
+                  <th scope="col">Buyer net worth</th>
+                  <th scope="col">Renter net worth</th>
+                  <th scope="col">Difference</th>
+                  <th scope="col">Buyer unrecoverable</th>
+                  <th scope="col">Renter unrecoverable</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody">
+                <tr><th scope="row">Year 1</th><td>$67,218</td><td>$122,770</td><td class="neg">-$55,552</td><td>$74,131</td><td>$29,040</td></tr>
+                <tr><th scope="row">Year 3</th><td>$106,615</td><td>$158,692</td><td class="neg">-$52,076</td><td>$143,487</td><td>$89,738</td></tr>
+                <tr><th scope="row">Year 5</th><td>$149,388</td><td>$197,791</td><td class="neg">-$48,403</td><td>$213,167</td><td>$154,103</td></tr>
+                <tr><th scope="row">Year 7</th><td>$195,854</td><td>$240,432</td><td class="neg">-$44,578</td><td>$283,119</td><td>$222,359</td></tr>
+                <tr class="key-row"><th scope="row">Year 10</th><td>$273,250</td><td>$311,953</td><td class="neg">-$38,703</td><td>$388,405</td><td>$332,560</td></tr>
+                <tr><th scope="row">Year 15</th><td>$426,191</td><td>$455,583</td><td class="neg">-$29,392</td><td>$564,050</td><td>$539,249</td></tr>
+                <tr><th scope="row">Year 20</th><td>$615,803</td><td>$638,674</td><td class="neg">-$22,871</td><td>$738,046</td><td>$778,667</td></tr>
+                <tr><th scope="row">Year 30</th><td>$1,147,124</td><td>$1,184,753</td><td class="neg">-$37,629</td><td>$1,066,524</td><td>$1,377,372</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">The year 10 row is highlighted. On a small screen, swipe the table sideways.</p>
+
+          <h2 class="subhead">Your numbers in plain English</h2>
+          <div class="explain" id="explanation">
+            <p>Renting stays ahead at year 30 under these assumptions. The price-to-rent ratio is 15.6, the assumed investment return is 7.5% a year, and home appreciation is 3.5% a year. With this mix, renting and investing the difference builds more net worth than buying by year 30 ($1,147,124 for the buyer vs. $1,184,753 for the renter).</p>
+            <p>Buying briefly edges ahead around the start of some years (first near month 229, year 20), but renting pulls back ahead by the end of those years and stays ahead at year 30. Try a lower purchase price, a longer stay, or a different investment return to see if buying can take the lead.</p>
+            <p>Buying costs $3,154 in month 1: principal and interest, plus property tax, maintenance, insurance. Renting costs $2,420 in month 1 (rent plus renter's insurance). Rent rises 3% a year while the home value grows 3.5% a year.</p>
+            <p>Upfront cash to buy is $103,500 (20% down payment of $90,000 plus $13,500 in buying closing costs). A renter keeps and invests that same amount, adds or withdraws the monthly difference, and earns 7.5% a year. Selling the home is assumed to cost 6% of its value.</p>
+            <p>Over 30 years, estimated unrecoverable costs are $1,066,524 for the buyer and $1,377,372 for the renter. Unrecoverable costs leave out mortgage principal, which builds equity, and the refundable security deposit.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="rent-vs-buy-calculator.html" download="helpercove-rent-vs-buy-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/rent-vs-buy-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+
+      <section class="prose" aria-label="About this calculator">
+        <h2>How this rent vs. buy calculator works</h2>
+        <p>This calculator runs a month-by-month simulation for 30 years. It starts with the cash you would put into a home: the down payment plus buying closing costs. A renter keeps that same cash and invests it, adds the monthly savings when renting costs less, and withdraws money when renting costs more. Each month, the mortgage payment splits into principal and interest at your fixed rate and term. Rent and home value change once a year at the rates you enter.</p>
+        <p>At the end of every month, the calculator compares two numbers: the buyer's net worth if the home were sold that month (home value minus the loan balance minus selling costs), and the renter's investment portfolio plus the refundable security deposit. The break-even point is the first month where buying leads and stays ahead through year 30. The yearly appreciation step can put the buyer briefly ahead for a month or two; the verdict reports that honestly instead of claiming an early lasting break-even.</p>
+        <h2>What counts as an unrecoverable cost</h2>
+        <ul>
+          <li><strong>Renter:</strong> monthly rent and renter's insurance. The security deposit is refundable, so it is not an unrecoverable cost.</li>
+          <li><strong>Buyer:</strong> mortgage interest, PMI (0.5% a year of the remaining loan balance while it is above 80% of the purchase price), property tax, maintenance, homeowner's insurance, HOA fees (when entered), buying closing costs, and selling costs.</li>
+        </ul>
+        <h2>Assumptions and limits</h2>
+        <ul>
+          <li>The itemized tax shield is mortgage interest times your marginal tax rate. The standard deduction offset, state tax and the SALT cap are not modeled.</li>
+          <li>Rent and home value are fixed monthly values, with a yearly change. No extra repayments, ARM rates, refinancing or tax on investment gains are modeled.</li>
+          <li>The tool runs fully on your device. It saves nothing and makes no network requests.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/rent-vs-buy-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    /* Hard limits and named constants. Units are in the comments. */
+    const LIMITS = {
+      SIM_MONTHS: 360,          // 30 years, one step per month
+      PMI_ANNUAL_RATE: 0.005,   // 0.5% of the remaining loan balance per year
+      PMI_THRESHOLD: 0.8,       // PMI while balance / price is over 80%
+      ZERO_BALANCE: 1e-8,       // USD; below this the loan balance is set to 0
+      ZERO_EPS: 1,              // USD; net-worth difference below $1 reads as tied
+      CHART_TICKS: [0, 5, 10, 15, 20, 25, 30], // year marks on the chart x axis
+      YEAR_STEPS: 4             // grid lines aimed for on the chart y axis
+    };
+    // [LIMIT]
+    /* Caps: 20 chars per text field (input maxlength); field ranges in FIELDS (rent $500-$15,000, price $50,000-$3,000,000, rates 0-50%); 360-month horizon. */
+    // [DECISION]
+    /* The live share-link query state is dropped: v2 stores no page state. Copy results and Download .txt take its place. */
+    // [ASSUME]
+    /* PMI stops when the balance falls to 80% of the price; the itemized tax shield is mortgage interest x marginal rate; the security deposit is refundable at exit; investment gains are not taxed. */
+
+    // [SEC:fields]
+    /* Input descriptors in display order: limits and unit kind for each numeric text field. */
+    const FIELD_ORDER = ["rent", "rentGrowth", "rentersInsurance", "depositMonths", "homePrice", "downPct", "mortgageRate", "propTaxPct", "homeInsAnnual", "hoa", "maintPct", "buyClosingPct", "sellClosingPct", "appreciationPct", "investReturnPct", "taxRatePct"];
+    const FIELDS = {
+      rent: { label: "monthly rent", min: 500, max: 15000, kind: "money" },
+      rentGrowth: { label: "rent increase", min: 0, max: 15, kind: "pct" },
+      rentersInsurance: { label: "renter's insurance", min: 0, max: 2000, kind: "money" },
+      depositMonths: { label: "security deposit months", min: 0, max: 12, kind: "num" },
+      homePrice: { label: "home purchase price", min: 50000, max: 3000000, kind: "money" },
+      downPct: { label: "down payment percentage", min: 0, max: 100, kind: "pct" },
+      mortgageRate: { label: "mortgage interest rate", min: 0, max: 30, kind: "pct" },
+      propTaxPct: { label: "property tax rate", min: 0, max: 10, kind: "pct" },
+      homeInsAnnual: { label: "homeowner's insurance", min: 0, max: 100000, kind: "money" },
+      hoa: { label: "monthly HOA fees", min: 0, max: 5000, kind: "money" },
+      maintPct: { label: "maintenance allowance", min: 0, max: 10, kind: "pct" },
+      buyClosingPct: { label: "buying closing costs", min: 0, max: 10, kind: "pct" },
+      sellClosingPct: { label: "selling closing costs", min: 0, max: 12, kind: "pct" },
+      appreciationPct: { label: "home appreciation", min: -10, max: 15, kind: "pct" },
+      investReturnPct: { label: "investment return", min: 0, max: 20, kind: "pct" },
+      taxRatePct: { label: "marginal tax rate", min: 0, max: 50, kind: "pct" }
+    };
+    const SUMMARY_YEARS = [1, 3, 5, 7, 10, 15, 20, 30];
+    const DEFAULTS = {
+      rent: 2400, rentGrowth: 3, rentersInsurance: 20, depositMonths: 1,
+      homePrice: 450000, downPct: 20, mortgageRate: 6.25, termYears: 30,
+      propTaxPct: 1.1, homeInsAnnual: 1800, hoa: 0, maintPct: 1,
+      buyClosingPct: 3, sellClosingPct: 6, appreciationPct: 3.5,
+      investReturnPct: 7.5, itemize: false, taxRatePct: 24
+    };
+
+    // [SEC:messages]
+    /* Every user-facing string the code writes. Static labels and prose live in the HTML. */
+    const MSG = {
+      errors: {
+        number: (label) => "Enter " + label + " as a number.",
+        empty: (label) => "Enter " + label + ".",
+        range: (label, lo, hi) => "Enter " + label + " from " + lo + " to " + hi + ".",
+        term: "Choose a 30-year or 15-year loan term."
+      },
+      status: {
+        checkFields: "Check the highlighted fields.",
+        checkFieldsSub: "Fix the inputs marked in red to see your break-even year and net worth comparison.",
+        chartEmpty: "Fix the highlighted fields to update the chart.",
+        tableEmpty: "Fix the highlighted fields to see the year-by-year breakdown.",
+        explainEmpty: "Fix the highlighted fields above to see your plain-English breakdown.",
+        reset: "Reset to the default scenario.",
+        copied: "Results copied to clipboard.",
+        copyFail: "Clipboard is blocked here. Select and copy the text below.",
+        downloaded: "Text file saved as helpercove-rent-vs-buy-calculator.txt."
+      },
+      downloadName: "helpercove-rent-vs-buy-calculator.txt",
+      verdict: {
+        rentAhead30: "Renting stays ahead at year 30.",
+        rentAheadAll: "Renting stays ahead for all 30 years.",
+        buyFirst: "Buying beats renting from the first month.",
+        buyAfter: (months) => "Buying beats renting after " + months + "."
+      },
+      advantage: {
+        tied: "10-Year Net Worth Advantage: Tied",
+        line: (amount, who) => "10-Year Net Worth Advantage: " + amount + " by " + who,
+        buyer: "Buying",
+        renter: "Renting"
+      },
+      chart: {
+        legendBuyerNW: "Buyer net worth (after selling costs)",
+        legendRenterNW: "Renter investment portfolio",
+        legendBuyerU: "Buyer unrecoverable costs",
+        legendRenterU: "Renter unrecoverable costs",
+        noteNW: "Buyer net worth = home value minus mortgage balance minus estimated selling costs. Renter net worth = the invested down payment and closing costs, plus or minus the monthly cost difference, plus the refundable security deposit. The green line marks the lasting break-even month.",
+        noteU: "Cumulative money you never get back: rent and renter's insurance vs. mortgage interest, PMI, property tax, maintenance, insurance, HOA fees, and buying and selling closing costs. Mortgage principal builds equity and is not counted.",
+        breakEven: "Break-even",
+        noData: "No data",
+        now: "Now",
+        yearTick: (y) => y + "y",
+        ariaNW: (y10b, y30b, y10r, y30r) => "Line chart of net worth from now to year 30. Buyer net worth after selling costs is " + y10b + " at year 10 and " + y30b + " at year 30. Renter investment portfolio is " + y10r + " at year 10 and " + y30r + " at year 30.",
+        ariaU: (y10b, y30b, y10r, y30r) => "Line chart of cumulative unrecoverable costs from now to year 30. Buyer unrecoverable costs are " + y10b + " at year 10 and " + y30b + " at year 30. Renter unrecoverable costs are " + y10r + " at year 10 and " + y30r + " at year 30."
+      },
+      help: {
+        down: (amount, note) => "Down payment = " + amount + note,
+        noDown: " (no down payment)",
+        allCash: " (all-cash purchase)",
+        pmiOn: "Below 20%: PMI is estimated at 0.5% of the remaining loan balance per year until the balance falls to 80% of the purchase price.",
+        pmiOff: "20% or more: no PMI is assumed."
+      },
+      explain: {
+        rentAhead: (ratio, inv, appr, buyer, renter) => "Renting stays ahead at year 30 under these assumptions. The price-to-rent ratio is " + ratio + ", the assumed investment return is " + inv + " a year, and home appreciation is " + appr + " a year. With this mix, renting and investing the difference builds more net worth than buying by year 30 (" + buyer + " for the buyer vs. " + renter + " for the renter).",
+        buyFirst: (who, amount, buyer, renter) => "Buying beats renting from the first month under these assumptions. At year 10 the " + who + " is " + amount + " ahead (buyer net worth " + buyer + " vs. renter portfolio " + renter + ").",
+        buyAfter: (months, who, amount, buyer, renter) => "Buying beats renting after " + months + ". At year 10 the " + who + " is " + amount + " ahead (buyer net worth " + buyer + " vs. renter portfolio " + renter + ").",
+        briefLead: (month, year, months) => "Buying first edges ahead briefly around month " + month + " (year " + year + "), but it does not stay ahead. The lasting break-even is " + months + ".",
+        briefLeadNoBE: (month, year) => "Buying briefly edges ahead around the start of some years (first near month " + month + ", year " + year + "), but renting pulls back ahead by the end of those years and stays ahead at year 30. Try a lower purchase price, a longer stay, or a different investment return to see if buying can take the lead.",
+        month1: (buyCost, pmi, hoa, shield, rentCost, growth, appr) => "Buying costs " + buyCost + " in month 1: principal and interest, plus property tax, maintenance, insurance" + pmi + hoa + shield + ". Renting costs " + rentCost + " in month 1 (rent plus renter's insurance). Rent rises " + growth + " a year while the home value grows " + appr + " a year.",
+        pmiPart: ", PMI",
+        hoaPart: ", HOA fees",
+        shieldPart: ", minus estimated tax savings from itemizing",
+        upfront: (cash, downPct, down, closing, inv, sell) => "Upfront cash to buy is " + cash + " (" + downPct + " down payment of " + down + " plus " + closing + " in buying closing costs). A renter keeps and invests that same amount, adds or withdraws the monthly difference, and earns " + inv + " a year. Selling the home is assumed to cost " + sell + " of its value.",
+        unrec: (buyerU, renterU) => "Over 30 years, estimated unrecoverable costs are " + buyerU + " for the buyer and " + renterU + " for the renter. Unrecoverable costs leave out mortgage principal, which builds equity, and the refundable security deposit.",
+        whoBuyer: "buyer",
+        whoRenter: "renter"
+      },
+      summary: {
+        title: "Rent vs Buy Calculator - results (HelperCove v2.0.0)",
+        result: "Result: ",
+        advantage: "10-year advantage: ",
+        inputs1: (rent, growth, ins, dep, price, down, rate, term) => "Rent: " + rent + "/mo, +" + growth + "%/yr, renter's insurance " + ins + "/mo, deposit " + dep + " months.",
+        inputs2: (price, down, rate, term, ptax, hins, hoa, maint) => "Home: " + price + ", " + down + "% down, " + rate + "% for " + term + " years, property tax " + ptax + "%/yr, insurance " + hins + "/yr, HOA " + hoa + "/mo, maintenance " + maint + "%/yr.",
+        inputs3: (bclose, sclose, appr, inv, item, tax) => "Buying closing " + bclose + "%, selling " + sclose + "%, appreciation " + appr + "%/yr, investment return " + inv + "%/yr, itemize " + item + " (tax rate " + tax + "%).",
+        yearRow: (yr, buyer, renter, diff, buyerU, renterU) => "Year " + yr + ": buyer " + buyer + " | renter " + renter + " | difference " + diff + " | unrecoverable buyer " + buyerU + " | renter " + renterU,
+        footer: "Runs fully on your device; zero network requests. helpercove.com"
+      }
+    };
+
+    // [SEC:parse-input]
+    /**
+     * Parse one numeric field from user text.
+     * @param {string|number} raw - text from an input; may have a $ prefix, % suffix or thousands commas.
+     * @returns {number} finite number, or NaN on bad input.
+     * EDGE: empty, letters, "1e5", "-", "1,2,3", huge values -> NaN; "-0" -> 0.
+     * WHY: strict regex plus Number() keeps bad text out of the math and never runs it as code.
+     */
+    // [SECURITY]
+    function parseNumber(raw) {
+      if (typeof raw === "number") {
+        if (!isFinite(raw)) return NaN;
+        return raw === 0 ? 0 : raw;
+      }
+      if (raw == null) return NaN;
+      var s = String(raw).trim();
+      if (!s) return NaN;
+      if (s.charAt(0) === "$") s = s.slice(1).trim();
+      if (s.charAt(s.length - 1) === "%") s = s.slice(0, -1).trim();
+      if (!/^[+-]?(\d{1,3}(,\d{3})+|\d*)(\.\d+)?$/.test(s)) return NaN;
+      if (!/\d/.test(s)) return NaN;
+      var n = Number(s.replace(/,/g, ""));
+      if (!isFinite(n)) return NaN;
+      return n === 0 ? 0 : n;
+    }
+
+    // [SEC:format]
+    /**
+     * Insert thousands commas into a plain digit string.
+     * @param {string} str - digits only, no sign or decimals.
+     * @returns {string} digits with commas every three places.
+     * EDGE: strings shorter than 4 digits come back unchanged.
+     * WHY: one helper so every money format groups digits the same way.
+     */
+    function addCommas(str) {
+      return str.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    /**
+     * Format US dollars with no cents.
+     * @param {number} n - amount in USD; any finite number, negatives get a minus sign.
+     * @returns {string} like "$1,234", "-$56", or an em dash for bad input.
+     * EDGE: non-number or infinite -> em dash;-0 and 0 -> "$0"; rounds to the nearest dollar.
+     * WHY: whole-dollar output keeps every result short on small screens.
+     */
+    function formatCurrency(n) {
+      if (typeof n !== "number" || !isFinite(n)) return "—";
+      var r = Math.round(n);
+      if (r === 0) return "$0";
+      var sign = r < 0 ? "-" : "";
+      return sign + "$" + addCommas(String(Math.abs(r)));
+    }
+
+    /**
+     * Format a signed US dollar amount.
+     * @param {number} n - amount in USD.
+     * @returns {string} like "+$1,234", "-$56", "$0", or an em dash for bad input.
+     * EDGE: zero has no plus sign; non-number or infinite -> em dash.
+     * WHY: the difference column needs an explicit plus so the leader is obvious.
+     */
+    function formatSignedCurrency(n) {
+      if (typeof n !== "number" || !isFinite(n)) return "—";
+      var r = Math.round(n);
+      if (r === 0) return "$0";
+      return (r > 0 ? "+" : "") + formatCurrency(r);
+    }
+
+    /**
+     * Format a percent value with up to three decimals.
+     * @param {number} p - percent number, e.g. 7.5 means 7.5%.
+     * @returns {string} like "7.5%", or "-" for bad input.
+     * EDGE: -0 -> "0%"; more than three decimals are rounded.
+     * WHY: the inputs are entered in percent units, so no x100 is applied here.
+     */
+    function formatPct(p) {
+      if (typeof p !== "number" || !isFinite(p)) return "—";
+      var v = Math.round(p * 1000) / 1000;
+      if (v === 0) v = 0;
+      return String(v) + "%";
+    }
+
+    /**
+     * Format a month count as years and months in plain words.
+     * @param {number|null} m - whole months from the start, 0 to 360.
+     * @returns {string} like "19 years and 1 month"; empty string for null.
+     * EDGE: 1 month, 12 months, and 1 year use singular words; 0 -> "0 months".
+     * WHY: a break-even in months reads better as years and months.
+     */
+    function formatMonths(m) {
+      if (m == null) return "";
+      var yrs = Math.floor(m / 12);
+      var mos = m % 12;
+      if (yrs === 0) return mos === 1 ? "1 month" : mos + " months";
+      if (mos === 0) return yrs === 1 ? "1 year" : yrs + " years";
+      return yrs + (yrs === 1 ? " year" : " years") + " and " + mos + (mos === 1 ? " month" : " months");
+    }
+
+    /**
+     * Format a large amount as a short chart label.
+     * @param {number} n - amount in USD.
+     * @returns {string} like "$950", "$56k", "$1.2M", "$3.4B", "$1.2T"; "-" for bad input.
+     * EDGE: negatives keep their sign; values under 1000 print whole dollars.
+     * WHY: y-axis labels must stay narrow at 320 px wide.
+     */
+    function formatCompactMoney(n) {
+      if (typeof n !== "number" || !isFinite(n)) return "—";
+      var v = Math.round(n);
+      if (v === 0) return "$0";
+      var sign = v < 0 ? "-" : "";
+      var abs = Math.abs(v);
+      if (abs >= 1e12) return sign + "$" + (Math.round(abs / 1e11) / 10) + "T";
+      if (abs >= 1e9) return sign + "$" + (Math.round(abs / 1e8) / 10) + "B";
+      if (abs >= 1000000) return sign + "$" + (Math.round(abs / 100000) / 10) + "M";
+      if (abs >= 1000) return sign + "$" + Math.round(abs / 1000) + "k";
+      return sign + "$" + abs;
+    }
+
+    /**
+     * Format a field limit for an error message.
+     * @param {number} n - limit value.
+     * @param {string} kind - "money", "pct" or "num".
+     * @returns {string} formatted limit, number as-is for "num".
+     * EDGE: unknown kind returns the plain number text.
+     * WHY: error text shows limits in the same units as the label.
+     */
+    function fmtBound(n, kind) {
+      if (kind === "money") return formatCurrency(n);
+      if (kind === "pct") return formatPct(n);
+      return String(n);
+    }
+
+    // [SEC:validate]
+    /**
+     * Check every field and return clean numbers or per-field errors.
+     * @param {Object} raw - map of field key to input text; termYears is "30" or "15"; itemize is boolean.
+     * @returns {{ok:boolean, values:Object|null, errors:Object}} values in field units, errors by key.
+     * EDGE: empty text is an error except the tax rate, which is optional when itemize is off.
+     * WHY: one gate before the math, so simulate never sees NaN or out-of-range numbers.
+     */
+    function validateInputs(raw) {
+      raw = raw || {};
+      var values = {};
+      var errors = {};
+      var ok = true;
+      var itemize = raw.itemize === true || raw.itemize === 1 || raw.itemize === "true" || raw.itemize === "1" || raw.itemize === "on";
+
+      FIELD_ORDER.forEach(function (key) {
+        var f = FIELDS[key];
+        var s = raw[key] == null ? "" : String(raw[key]).trim();
+        if (key === "taxRatePct" && !itemize) {
+          var optN = parseNumber(s);
+          values[key] = (!isNaN(optN) && optN >= f.min && optN <= f.max) ? optN : DEFAULTS.taxRatePct;
+          return;
+        }
+        if (s === "") {
+          errors[key] = MSG.errors.empty(f.label);
+          ok = false;
+          return;
+        }
+        var n = parseNumber(s);
+        if (isNaN(n)) {
+          errors[key] = MSG.errors.number(f.label);
+          ok = false;
+          return;
+        }
+        if (n < f.min || n > f.max) {
+          errors[key] = MSG.errors.range(f.label, fmtBound(f.min, f.kind), fmtBound(f.max, f.kind));
+          ok = false;
+          return;
+        }
+        values[key] = n;
+      });
+
+      var term = raw.termYears == null ? "" : String(raw.termYears).trim();
+      if (term !== "30" && term !== "15") {
+        errors.termYears = MSG.errors.term;
+        ok = false;
+      } else {
+        values.termYears = Number(term);
+      }
+      values.itemize = itemize;
+      return { ok: ok, values: ok ? values : null, errors: errors };
+    }
+
+    // [SEC:compute]
+    /**
+     * Run the 30-year month-by-month rent vs buy simulation.
+     * @param {Object} v - validated values from validateInputs (numbers in field units, termYears 15 or 30).
+     * @returns {Object} result: net-worth series, snapshots by year, totals, break-even month and year-10 summary.
+     * EDGE: zero rate -> straight-line split; 0% or 100% down; loan balance under 1e-8 is 0; no lasting break-even -> null.
+     * WHY: month-by-month amortization and a matching investment portfolio show the true cost gap, not just the payment.
+     */
+    function simulate(v) {
+      var monthlyMortgageRate = (v.mortgageRate / 100) / 12;
+      var totalMonths = v.termYears * 12;
+      var monthlyInvestmentRate = Math.pow(1 + (v.investReturnPct / 100), 1 / 12) - 1;
+
+      var downPayment = v.homePrice * (v.downPct / 100);
+      var loanAmount = v.homePrice - downPayment;
+      var buyingClosing = v.homePrice * (v.buyClosingPct / 100);
+
+      var monthlyPI = 0;
+      if (loanAmount > 0) {
+        if (monthlyMortgageRate === 0) {
+          monthlyPI = loanAmount / totalMonths;
+        } else {
+          /* Stable form of r / (1 - (1+r)^-n): log1p/expm1 stay exact when r is tiny. */
+          monthlyPI = loanAmount * monthlyMortgageRate / -Math.expm1(-totalMonths * Math.log1p(monthlyMortgageRate));
+        }
+      }
+
+      var homeValue = v.homePrice;
+      var loanBalance = loanAmount;
+      var currentRent = v.rent;
+      var securityDeposit = v.rent * v.depositMonths;
+      var renterPortfolio = downPayment + buyingClosing;
+
+      var buyerUnrec = buyingClosing;
+      var renterUnrec = 0;
+
+      var buyerNW = homeValue - loanBalance - homeValue * (v.sellClosingPct / 100);
+      var renterNW = renterPortfolio + securityDeposit;
+
+      var monthly = {
+        buyerNW: [buyerNW],
+        renterNW: [renterNW],
+        buyerU: [buyerUnrec + homeValue * (v.sellClosingPct / 100)],
+        renterU: [renterUnrec]
+      };
+
+      var snapshots = [];
+      snapshots[0] = {
+        year: 0,
+        buyerNW: buyerNW,
+        renterNW: renterNW,
+        diff: buyerNW - renterNW,
+        buyerU: monthly.buyerU[0],
+        renterU: 0,
+        homeValue: homeValue,
+        loanBalance: loanBalance,
+        rent: currentRent
+      };
+
+      var firstCrossMonth = null;
+      var lastRenterLeadMonth = 0;
+      var firstYear = null;
+      var totals = {
+        principal: 0, interest: 0, pmi: 0, propTax: 0, maintenance: 0,
+        homeIns: 0, hoa: 0, taxShield: 0, rent: 0, rentersInsurance: 0
+      };
+      var pmiMonths = 0;
+
+      for (var m = 1; m <= LIMITS.SIM_MONTHS; m++) {
+        if (m > 1 && (m - 1) % 12 === 0) {
+          currentRent *= 1 + v.rentGrowth / 100;
+          homeValue *= 1 + v.appreciationPct / 100;
+        }
+
+        var interestPaid = loanBalance * monthlyMortgageRate;
+        var principalPaid = Math.min(loanBalance, monthlyPI - interestPaid);
+        if (principalPaid < 0) principalPaid = 0;
+        loanBalance -= principalPaid;
+        if (loanBalance < LIMITS.ZERO_BALANCE) loanBalance = 0;
+
+        var pmi = (loanBalance / v.homePrice > LIMITS.PMI_THRESHOLD) ? (loanBalance * LIMITS.PMI_ANNUAL_RATE) / 12 : 0;
+        if (pmi > 0) pmiMonths++;
+
+        var propTax = (homeValue * (v.propTaxPct / 100)) / 12;
+        var maintenance = (homeValue * (v.maintPct / 100)) / 12;
+        var homeIns = v.homeInsAnnual / 12;
+        var hoa = v.hoa;
+        var taxShield = v.itemize ? interestPaid * (v.taxRatePct / 100) : 0;
+
+        var totalBuyerMonthlyCost = principalPaid + interestPaid + pmi + propTax + maintenance + homeIns + hoa - taxShield;
+        buyerUnrec += (interestPaid + pmi + propTax + maintenance + homeIns + hoa - taxShield);
+
+        var totalRenterMonthlyCost = currentRent + v.rentersInsurance;
+        renterUnrec += totalRenterMonthlyCost;
+
+        renterPortfolio *= (1 + monthlyInvestmentRate);
+        var diff = totalBuyerMonthlyCost - totalRenterMonthlyCost;
+        renterPortfolio += diff;
+
+        if (m === 1) {
+          firstYear = {
+            principal: principalPaid, interest: interestPaid, pmi: pmi, propTax: propTax,
+            maintenance: maintenance, homeIns: homeIns, hoa: hoa, taxShield: taxShield,
+            outflow: totalBuyerMonthlyCost, rent: currentRent,
+            rentersInsurance: v.rentersInsurance, renterOutflow: totalRenterMonthlyCost
+          };
+        }
+
+        totals.principal += principalPaid;
+        totals.interest += interestPaid;
+        totals.pmi += pmi;
+        totals.propTax += propTax;
+        totals.maintenance += maintenance;
+        totals.homeIns += homeIns;
+        totals.hoa += hoa;
+        totals.taxShield += taxShield;
+        totals.rent += currentRent;
+        totals.rentersInsurance += v.rentersInsurance;
+
+        var sellingCosts = homeValue * (v.sellClosingPct / 100);
+        buyerNW = homeValue - loanBalance - sellingCosts;
+        renterNW = renterPortfolio + securityDeposit;
+
+        monthly.buyerNW.push(buyerNW);
+        monthly.renterNW.push(renterNW);
+        monthly.buyerU.push(buyerUnrec + sellingCosts);
+        monthly.renterU.push(renterUnrec);
+
+        if (buyerNW >= renterNW) {
+          if (firstCrossMonth === null) firstCrossMonth = m;
+        } else {
+          lastRenterLeadMonth = m;
+        }
+
+        if (m % 12 === 0) {
+          var y = m / 12;
+          snapshots[y] = {
+            year: y, buyerNW: buyerNW, renterNW: renterNW, diff: buyerNW - renterNW,
+            buyerU: monthly.buyerU[m], renterU: monthly.renterU[m],
+            homeValue: homeValue, loanBalance: loanBalance, rent: currentRent
+          };
+        }
+      }
+
+      var year10 = snapshots[10];
+      var finalSnap = snapshots[30];
+      /* The yearly appreciation step can put the buyer ahead for a month or two;
+         a lasting break-even must still hold at year 30. */
+      var breakevenMonth = finalSnap.buyerNW >= finalSnap.renterNW ? lastRenterLeadMonth + 1 : null;
+
+      return {
+        inputs: v,
+        months: LIMITS.SIM_MONTHS,
+        downPayment: downPayment,
+        loanAmount: loanAmount,
+        buyingClosing: buyingClosing,
+        monthlyPI: monthlyPI,
+        securityDeposit: securityDeposit,
+        monthlyInvestmentRate: monthlyInvestmentRate,
+        firstYear: firstYear,
+        pmiMonths: pmiMonths,
+        breakevenMonth: breakevenMonth,
+        firstCrossMonth: firstCrossMonth,
+        lastRenterLeadMonth: lastRenterLeadMonth,
+        year10: year10,
+        year10Diff: year10.diff,
+        finalBuyerNW: finalSnap.buyerNW,
+        finalRenterNW: finalSnap.renterNW,
+        finalDiff: finalSnap.diff,
+        finalHomeValue: finalSnap.homeValue,
+        finalLoanBalance: finalSnap.loanBalance,
+        totalBuyerUnrec: monthly.buyerU[LIMITS.SIM_MONTHS],
+        totalRenterUnrec: monthly.renterU[LIMITS.SIM_MONTHS],
+        totals: totals,
+        snapshots: snapshots,
+        monthly: monthly,
+        priceToRentRatio: v.homePrice / (v.rent * 12)
+      };
+    }
+
+    // [SEC:verdict]
+    /**
+     * Build the one-line verdict from a simulation result.
+     * @param {Object|null} res - result from simulate.
+     * @returns {string} short verdict sentence; empty string for null.
+     * EDGE: no lasting lead -> says renting stays ahead; first month lead -> says so.
+     * WHY: the verdict always reflects the year-30 break-even rule, never a brief lead.
+     */
+    function verdictText(res) {
+      if (!res) return "";
+      if (res.breakevenMonth === null) {
+        return res.firstCrossMonth !== null ? MSG.verdict.rentAhead30 : MSG.verdict.rentAheadAll;
+      }
+      if (res.breakevenMonth === 1) return MSG.verdict.buyFirst;
+      return MSG.verdict.buyAfter(formatMonths(res.breakevenMonth));
+    }
+
+    /**
+     * Build the year-10 net-worth advantage line.
+     * @param {Object|null} res - result from simulate.
+     * @returns {string} "10-Year Net Worth Advantage: <signed $> by Buying|Renting", or "Tied".
+     * EDGE: a difference under $1 reads as Tied; null result -> empty string.
+     * WHY: a fixed 10-year checkpoint lets two scenarios compare on the same yardstick.
+     */
+    function advantageText(res) {
+      if (!res) return "";
+      var d = res.year10Diff;
+      if (Math.abs(d) < LIMITS.ZERO_EPS) return MSG.advantage.tied;
+      return MSG.advantage.line(formatSignedCurrency(d), d > 0 ? MSG.advantage.buyer : MSG.advantage.renter);
+    }
+
+    // [SEC:explain]
+    /**
+     * Write the plain-English paragraphs for a result.
+     * @param {Object} res - result from simulate.
+     * @returns {string[]} paragraph strings; always at least three.
+     * EDGE: brief lead with or without a lasting break-even gets its own paragraph.
+     * WHY: the numbers alone do not explain lost investment return or unrecoverable costs.
+     */
+    function buildExplanation(res) {
+      var v = res.inputs;
+      var paras = [];
+
+      if (res.breakevenMonth === null) {
+        paras.push(MSG.explain.rentAhead(res.priceToRentRatio.toFixed(1), formatPct(v.investReturnPct), formatPct(v.appreciationPct), formatCurrency(res.finalBuyerNW), formatCurrency(res.finalRenterNW)));
+      } else {
+        var who = res.year10Diff >= 0 ? MSG.explain.whoBuyer : MSG.explain.whoRenter;
+        var amt = formatCurrency(Math.abs(res.year10Diff));
+        if (res.breakevenMonth === 1) {
+          paras.push(MSG.explain.buyFirst(who, amt, formatCurrency(res.year10.buyerNW), formatCurrency(res.year10.renterNW)));
+        } else {
+          paras.push(MSG.explain.buyAfter(formatMonths(res.breakevenMonth), who, amt, formatCurrency(res.year10.buyerNW), formatCurrency(res.year10.renterNW)));
+        }
+      }
+
+      if (res.breakevenMonth !== null && res.firstCrossMonth !== null && res.firstCrossMonth < res.breakevenMonth) {
+        paras.push(MSG.explain.briefLead(res.firstCrossMonth, Math.ceil(res.firstCrossMonth / 12), formatMonths(res.breakevenMonth)));
+      }
+      if (res.breakevenMonth === null && res.firstCrossMonth !== null) {
+        paras.push(MSG.explain.briefLeadNoBE(res.firstCrossMonth, Math.ceil(res.firstCrossMonth / 12)));
+      }
+
+      paras.push(MSG.explain.month1(
+        formatCurrency(res.firstYear.outflow),
+        res.firstYear.pmi > 0 ? MSG.explain.pmiPart : "",
+        res.firstYear.hoa > 0 ? MSG.explain.hoaPart : "",
+        res.firstYear.taxShield > 0 ? MSG.explain.shieldPart : "",
+        formatCurrency(res.firstYear.renterOutflow),
+        formatPct(v.rentGrowth), formatPct(v.appreciationPct)
+      ));
+
+      paras.push(MSG.explain.upfront(
+        formatCurrency(res.downPayment + res.buyingClosing), formatPct(v.downPct),
+        formatCurrency(res.downPayment), formatCurrency(res.buyingClosing),
+        formatPct(v.investReturnPct), formatPct(v.sellClosingPct)
+      ));
+
+      paras.push(MSG.explain.unrec(formatCurrency(res.totalBuyerUnrec), formatCurrency(res.totalRenterUnrec)));
+      return paras;
+    }
+
+    // [SEC:summary]
+    /**
+     * Build the plain-text summary used by Copy results and Download .txt.
+     * @param {Object} res - result from simulate.
+     * @returns {string} multi-line text: verdict, advantage, inputs, year rows and footer.
+     * EDGE: works for both verdict cases; unused itemize tax rate is still shown.
+     * WHY: one text keeps the clipboard copy and the saved file identical.
+     */
+    function buildSummaryText(res) {
+      var v = res.inputs;
+      var lines = [MSG.summary.title, "", MSG.summary.result + verdictText(res), MSG.summary.advantage + advantageText(res), ""];
+      lines.push(MSG.summary.inputs1(formatCurrency(v.rent), formatPct(v.rentGrowth), formatCurrency(v.rentersInsurance), String(v.depositMonths)));
+      lines.push(MSG.summary.inputs2(formatCurrency(v.homePrice), formatPct(v.downPct), formatPct(v.mortgageRate), String(v.termYears), formatPct(v.propTaxPct), formatCurrency(v.homeInsAnnual), formatCurrency(v.hoa), formatPct(v.maintPct)));
+      lines.push(MSG.summary.inputs3(formatPct(v.buyClosingPct), formatPct(v.sellClosingPct), formatPct(v.appreciationPct), formatPct(v.investReturnPct), v.itemize ? "on" : "off", formatPct(v.taxRatePct)));
+      lines.push("");
+      SUMMARY_YEARS.forEach(function (yr) {
+        var s = res.snapshots[yr];
+        lines.push(MSG.summary.yearRow(yr, formatCurrency(s.buyerNW), formatCurrency(s.renterNW), formatSignedCurrency(s.diff), formatCurrency(s.buyerU), formatCurrency(s.renterU)));
+      });
+      lines.push("", MSG.summary.footer);
+      return lines.join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    /* Controller state for this page view: no storage, nothing survives a reload. */
+    var SVG_NS = "http://www.w3.org/2000/svg";
+    var currentTab = "networth";
+    var lastResult = null;
+    var lastValues = null;
+    var copyTimer = null;
+    var resizeTimer = null;
+    var el = {};
+
+    /**
+     * Find one element by id.
+     * @param {string} id - element id in the page.
+     * @returns {HTMLElement} the element.
+     * EDGE: returns null when the id is missing; callers run only on the shipped markup.
+     * WHY: short alias keeps init and handlers easy to read.
+     */
+    function $(id) { return document.getElementById(id); }
+
+    // [SEC:render-chart]
+    /**
+     * Create one SVG element with attributes.
+     * @param {string} tag - SVG tag name, e.g. "line" or "text".
+     * @param {Object} [attrs] - attribute map.
+     * @returns {SVGElement} the new node; callers set text with textContent.
+     * EDGE: no attributes -> plain element.
+     * WHY: namespace-aware creation avoids markup strings and keeps text safe.
+     */
+    function svgEl(tag, attrs) {
+      var node = document.createElementNS(SVG_NS, tag);
+      if (attrs) {
+        Object.keys(attrs).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+      }
+      return node;
+    }
+
+    // [SEC:events-input]
+    /**
+     * Read all inputs into the raw map that validateInputs expects.
+     * @returns {Object} field key -> input text; termYears string; itemize boolean.
+     * EDGE: missing input elements return ""; only on the shipped markup.
+     * WHY: one reader keeps the validation input identical on every update.
+     */
+    function readRaw() {
+      var raw = {};
+      FIELD_ORDER.forEach(function (key) {
+        var input = el.inputs[key];
+        raw[key] = input ? input.value : "";
+      });
+      raw.termYears = el.termYears.value;
+      raw.itemize = el.itemize.checked;
+      return raw;
+    }
+
+    /**
+     * Copy default or supplied values into the form controls.
+     * @param {Object} values - key -> value map (numbers, termYears, itemize).
+     * @returns {void}
+     * EDGE: keys without an input are skipped.
+     * WHY: start and reset use the same writer, so both show the same defaults.
+     */
+    function setInputs(values) {
+      FIELD_ORDER.forEach(function (key) {
+        var input = el.inputs[key];
+        if (input) input.value = String(values[key]);
+      });
+      el.termYears.value = String(values.termYears);
+      el.itemize.checked = !!values.itemize;
+    }
+
+    /**
+     * Event handler for field edits -> show or clear one error line and its red border.
+     * @param {string} key - field key.
+     * @param {HTMLElement|null} input - the control (null for termYears error styling only).
+     * @param {HTMLElement} errEl - the error paragraph for this field.
+     * @param {string} [message] - error text; empty clears.
+     * @returns {void}
+     * EDGE: missing errEl -> nothing; message -> aria-invalid true on the control.
+     * WHY: each error sits next to its field so the user sees what to fix.
+     */
+    function applyFieldError(key, input, errEl, message) {
+      if (!errEl) return;
+      if (message) {
+        errEl.textContent = message;
+        if (input) {
+          input.classList.add("is-invalid");
+          input.setAttribute("aria-invalid", "true");
+        }
+      } else {
+        errEl.textContent = "";
+        if (input) {
+          input.classList.remove("is-invalid");
+          input.removeAttribute("aria-invalid");
+        }
+      }
+    }
+
+    /**
+     * Show every field error from one validation result.
+     * @param {Object} errors - map of field key to message text.
+     * @returns {void}
+     * EDGE: keys without an error clear the old text; termYears uses the select element.
+     * WHY: old messages must clear as soon as a field becomes valid.
+     */
+    function showErrors(errors) {
+      FIELD_ORDER.forEach(function (key) {
+        applyFieldError(key, el.inputs[key], el.errors[key], errors[key]);
+      });
+      applyFieldError("termYears", el.termYears, el.errors.termYears, errors.termYears);
+    }
+
+    /**
+     * Update the down-payment and PMI hint lines under the down payment input.
+     * @param {Object} raw - raw input map from readRaw.
+     * @returns {void}
+     * EDGE: bad price or percent -> both hints are cleared; 0% and 100% get a short note.
+     * WHY: the user sees the down payment in dollars and whether PMI applies before reading results.
+     */
+    function updateDownHelper(raw) {
+      var price = parseNumber(raw.homePrice);
+      var down = parseNumber(raw.downPct);
+      if (isNaN(price) || isNaN(down) || price <= 0 || down < 0 || down > 100) {
+        el.downAmount.textContent = "";
+        el.pmiHint.textContent = "";
+        el.pmiHint.classList.remove("warn");
+        return;
+      }
+      var dollars = price * down / 100;
+      var suffix = down === 0 ? MSG.help.noDown : down === 100 ? MSG.help.allCash : "";
+      el.downAmount.textContent = MSG.help.down(formatCurrency(Math.round(dollars)), suffix);
+      if (down < 20) {
+        el.pmiHint.textContent = MSG.help.pmiOn;
+        el.pmiHint.classList.add("warn");
+      } else {
+        el.pmiHint.textContent = MSG.help.pmiOff;
+        el.pmiHint.classList.remove("warn");
+      }
+    }
+
+    // [SEC:render-stats]
+    /**
+     * Fill the four at-a-glance stat boxes.
+     * @param {Object|null} res - result from simulate, or null to show dashes.
+     * @returns {void}
+     * EDGE: null clears every value to an em dash.
+     * WHY: one writer keeps the four boxes in step with the verdict.
+     */
+    function setStats(res) {
+      if (!res) {
+        el.statBuy.textContent = "—";
+        el.statRent.textContent = "—";
+        el.statUpfront.textContent = "—";
+        el.statRatio.textContent = "—";
+        return;
+      }
+      el.statBuy.textContent = formatCurrency(res.firstYear.outflow);
+      el.statRent.textContent = formatCurrency(res.firstYear.renterOutflow);
+      el.statUpfront.textContent = formatCurrency(res.downPayment + res.buyingClosing);
+      el.statRatio.textContent = res.priceToRentRatio.toFixed(1);
+    }
+
+    /**
+     * Choose a round step near a raw axis value.
+     * @param {number} raw - wanted step size in USD.
+     * @returns {number} 1, 2, 2.5, 5 or 10 times a power of ten.
+     * EDGE: zero or negative -> 1.
+     * WHY: round grid steps keep the y-axis labels readable.
+     */
+    function niceStep(raw) {
+      if (!(raw > 0)) return 1;
+      var mag = Math.pow(10, Math.floor(Math.log10(raw)));
+      var norm = raw / mag;
+      var step;
+      if (norm <= 1) step = 1;
+      else if (norm <= 2) step = 2;
+      else if (norm <= 2.5) step = 2.5;
+      else if (norm <= 5) step = 5;
+      else step = 10;
+      return step * mag;
+    }
+
+    /**
+     * Split a chart message into short lines.
+     * @param {string} text - message text.
+     * @param {number} maxChars - line length target.
+     * @returns {string[]} wrapped lines.
+     * EDGE: a single over-long word stays on its own line.
+     * WHY: SVG text does not wrap by itself in every browser.
+     */
+    function wrapText(text, maxChars) {
+      var words = String(text).split(" ");
+      var lines = [];
+      var line = "";
+      words.forEach(function (w) {
+        var next = line ? line + " " + w : w;
+        if (next.length > maxChars && line) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = next;
+        }
+      });
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    /**
+     * Draw the buyer vs renter line chart for the current tab.
+     * @param {Object|null} res - result from simulate, or null for the message view.
+     * @param {string} [message] - text to show when res is null.
+     * @returns {void}
+     * EDGE: narrow container switches to a compact layout; fit to the wrap width on resize.
+     * WHY: one chart covers both net worth and unrecoverable costs without any library.
+     */
+    function renderChart(res, message) {
+      var svg = el.chartSvg;
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+      var wrapW = el.chartWrap ? el.chartWrap.clientWidth : 0;
+      if (!wrapW || wrapW < 200) wrapW = 640;
+      var W = Math.max(220, Math.min(720, Math.round(wrapW)));
+      var compact = W < 420;
+      var H = compact ? 250 : 300;
+      var padL = compact ? 52 : 64;
+      var padR = 14;
+      var padT = 20;
+      var padB = 34;
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+
+      if (!res) {
+        var msg = message || MSG.chart.noData;
+        var lines = wrapText(msg, compact ? 34 : 54);
+        lines.forEach(function (ln, i) {
+          var t = svgEl("text", { x: W / 2, y: H / 2 - ((lines.length - 1) * 9) + i * 18, "text-anchor": "middle", "font-size": 13 });
+          t.textContent = ln;
+          svg.appendChild(t);
+        });
+        svg.setAttribute("aria-label", msg);
+        return;
+      }
+
+      var isNW = currentTab === "networth";
+      var buyer = isNW ? res.monthly.buyerNW : res.monthly.buyerU;
+      var renter = isNW ? res.monthly.renterNW : res.monthly.renterU;
+
+      var all = buyer.concat(renter);
+      var minV = Math.min.apply(null, all);
+      var maxV = Math.max.apply(null, all);
+      minV = Math.min(0, minV);
+      var step = niceStep((maxV - minV) / LIMITS.YEAR_STEPS);
+      var yMin = Math.floor(minV / step) * step;
+      var yMax = Math.ceil(maxV / step) * step;
+      if (yMax <= yMin) yMax = yMin + step;
+
+      var x0 = padL;
+      var x1 = W - padR;
+      var yTop = padT;
+      var yBot = H - padB;
+
+      /**
+       * Scale a month index to a chart x position.
+       * @param {number} m - month index from 0 to 360.
+       * @returns {number} x position in viewBox units.
+       * EDGE: m stays inside 0..360 at every call site.
+       * WHY: both series and the break-even line share one time axis.
+       */
+      function sx(m) { return x0 + (m / LIMITS.SIM_MONTHS) * (x1 - x0); }
+      /**
+       * Scale a dollar value to a chart y position.
+       * @param {number} v - USD value.
+       * @returns {number} y position in viewBox units.
+       * EDGE: values outside the axis range are clipped by the SVG viewBox.
+       * WHY: grid lines and both series share one money axis.
+       */
+      function sy(v) { return yBot - ((v - yMin) / (yMax - yMin)) * (yBot - yTop); }
+
+      for (var t = yMin; t <= yMax + step * 0.001; t += step) {
+        var gy = sy(t);
+        var zero = Math.abs(t) < 1e-6 && yMin < 0;
+        svg.appendChild(svgEl("line", { x1: x0, y1: gy, x2: x1, y2: gy, class: zero ? "axis" : "grid" }));
+        var yl = svgEl("text", { x: x0 - 8, y: gy + 4, "text-anchor": "end", "font-size": 11 });
+        yl.textContent = formatCompactMoney(t);
+        svg.appendChild(yl);
+      }
+
+      LIMITS.CHART_TICKS.forEach(function (yr) {
+        var x = sx(yr * 12);
+        var anchor = yr === 0 ? "start" : yr === 30 ? "end" : "middle";
+        var xl = svgEl("text", { x: x, y: yBot + 18, "text-anchor": anchor, "font-size": 11 });
+        xl.textContent = yr === 0 ? MSG.chart.now : MSG.chart.yearTick(yr);
+        svg.appendChild(xl);
+      });
+
+      if (isNW && res.breakevenMonth != null) {
+        var bx = sx(res.breakevenMonth);
+        svg.appendChild(svgEl("line", { x1: bx, y1: yTop, x2: bx, y2: yBot, class: "breakeven" }));
+        var nearRight = bx > x1 - 74;
+        var bl = svgEl("text", { x: nearRight ? bx - 5 : bx + 5, y: yTop + 11, "text-anchor": nearRight ? "end" : "start", "font-size": 11, class: "breakeven-label" });
+        bl.textContent = MSG.chart.breakEven;
+        svg.appendChild(bl);
+      }
+
+      /**
+       * Add one data series as a polyline.
+       * @param {number[]} arr - 361 monthly values in USD.
+       * @param {string} cls - CSS class for the stroke color.
+       * @returns {void}
+       * EDGE: the array always has SIM_MONTHS + 1 points from simulate.
+       * WHY: both lines share one drawing path with different classes.
+       */
+      function drawSeries(arr, cls) {
+        var pts = [];
+        for (var m = 0; m <= LIMITS.SIM_MONTHS; m++) {
+          pts.push(sx(m).toFixed(1) + "," + sy(arr[m]).toFixed(1));
+        }
+        svg.appendChild(svgEl("polyline", { points: pts.join(" "), class: cls }));
+      }
+      drawSeries(renter, "series-renter");
+      drawSeries(buyer, "series-buyer");
+
+      var yr10 = res.year10;
+      var aria;
+      if (isNW) {
+        aria = MSG.chart.ariaNW(formatCurrency(yr10.buyerNW), formatCurrency(res.finalBuyerNW), formatCurrency(yr10.renterNW), formatCurrency(res.finalRenterNW));
+      } else {
+        aria = MSG.chart.ariaU(formatCurrency(yr10.buyerU), formatCurrency(res.totalBuyerUnrec), formatCurrency(yr10.renterU), formatCurrency(res.totalRenterUnrec));
+      }
+      svg.setAttribute("aria-label", aria);
+    }
+
+    /**
+     * Update legend labels and the chart note for the active tab.
+     * @returns {void}
+     * EDGE: reads currentTab; safe before the first result arrives.
+     * WHY: the legend must name the two lines shown in the chart.
+     */
+    function updateLegend() {
+      var isNW = currentTab === "networth";
+      el.legendBuyer.textContent = isNW ? MSG.chart.legendBuyerNW : MSG.chart.legendBuyerU;
+      el.legendRenter.textContent = isNW ? MSG.chart.legendRenterNW : MSG.chart.legendRenterU;
+      el.chartNote.textContent = isNW ? MSG.chart.noteNW : MSG.chart.noteU;
+    }
+
+    /**
+     * Event handler for the chart tab buttons -> switch the chart view.
+     * @param {"networth"|"unrecoverable"} tab - requested view; other values are ignored.
+     * @returns {void}
+     * EDGE: unknown value -> no change; redraws only when a result exists.
+     * WHY: two views share one chart area without reloading the page.
+     */
+    function setTab(tab) {
+      if (tab !== "networth" && tab !== "unrecoverable") return;
+      currentTab = tab;
+      var isNW = tab === "networth";
+      el.tabNetWorth.setAttribute("aria-pressed", isNW ? "true" : "false");
+      el.tabUnrecoverable.setAttribute("aria-pressed", isNW ? "false" : "true");
+      updateLegend();
+      if (lastResult) renderChart(lastResult);
+      else renderChart(null, MSG.status.chartEmpty);
+    }
+
+    // [SEC:render-table]
+    /**
+     * Make one table cell with text set through textContent.
+     * @param {string} tag - "td" or "th".
+     * @param {string} text - cell text.
+     * @param {string} [cls] - optional class name.
+     * @returns {HTMLElement} the new cell.
+     * EDGE: no class -> plain cell.
+     * WHY: keeps the table free of markup strings.
+     */
+    function tableCell(tag, text, cls) {
+      var node = document.createElement(tag);
+      if (cls) node.className = cls;
+      node.textContent = text;
+      return node;
+    }
+
+    /**
+     * Fill the year-by-year table for a result.
+     * @param {Object|null} res - result from simulate, or null for the message row.
+     * @param {string} [message] - message text for the empty state.
+     * @returns {void}
+     * EDGE: null keeps one full-width row; the year 10 row is highlighted.
+     * WHY: the summary years show the long-run trend beside the verdict.
+     */
+    function renderTable(res, message) {
+      var body = el.tableBody;
+      while (body.firstChild) body.removeChild(body.firstChild);
+      if (!res) {
+        var tr0 = document.createElement("tr");
+        var td0 = document.createElement("td");
+        td0.colSpan = 6;
+        td0.textContent = message || MSG.chart.noData;
+        tr0.appendChild(td0);
+        body.appendChild(tr0);
+        return;
+      }
+      SUMMARY_YEARS.forEach(function (yr) {
+        var s = res.snapshots[yr];
+        var tr = document.createElement("tr");
+        if (yr === 10) tr.className = "key-row";
+        var rowHead = tableCell("th", "Year " + yr);
+        rowHead.scope = "row";
+        tr.appendChild(rowHead);
+        tr.appendChild(tableCell("td", formatCurrency(s.buyerNW)));
+        tr.appendChild(tableCell("td", formatCurrency(s.renterNW)));
+        var diffCls = s.diff > 0 ? "pos" : s.diff < 0 ? "neg" : "";
+        tr.appendChild(tableCell("td", formatSignedCurrency(s.diff), diffCls));
+        tr.appendChild(tableCell("td", formatCurrency(s.buyerU)));
+        tr.appendChild(tableCell("td", formatCurrency(s.renterU)));
+        body.appendChild(tr);
+      });
+    }
+
+    // [SEC:render-explanation]
+    /**
+     * Fill the plain-English explanation paragraphs.
+     * @param {Object|null} res - result from simulate, or null for the hint sentence.
+     * @param {string} [message] - message text for the empty state.
+     * @returns {void}
+     * EDGE: paragraphs come from buildExplanation; text only.
+     * WHY: one writer for the paragraphs keeps them aligned with the stats and table.
+     */
+    function renderExplanation(res, message) {
+      var box = el.explanation;
+      while (box.firstChild) box.removeChild(box.firstChild);
+      if (!res) {
+        var p0 = document.createElement("p");
+        p0.textContent = message || MSG.status.explainEmpty;
+        box.appendChild(p0);
+        return;
+      }
+      buildExplanation(res).forEach(function (text) {
+        var p = document.createElement("p");
+        p.textContent = text;
+        box.appendChild(p);
+      });
+    }
+
+    /**
+     * Show one status line under the action buttons.
+     * @param {string} text - message text; empty clears the line.
+     * @param {string} [kind] - "ok", "err" or empty.
+     * @returns {void}
+     * EDGE: unknown kind falls back to plain text.
+     * WHY: copy, download and reset share one polite live region.
+     */
+    function setStatus(text, kind) {
+      el.statusMsg.textContent = text;
+      el.statusMsg.className = "status " + (kind || "");
+    }
+
+    // [SEC:render-verdict]
+    /**
+     * Recompute and redraw the verdict, stats, chart, table and explanation.
+     * @returns {void}
+     * EDGE: invalid fields -> error view and disabled copy/download; valid -> all views update.
+     * WHY: one update path keeps every result view in step with the inputs.
+     */
+    function update() {
+      var raw = readRaw();
+      el.inputs.taxRatePct.disabled = !el.itemize.checked;
+      updateDownHelper(raw);
+      var check = validateInputs(raw);
+      showErrors(check.errors);
+
+      if (!check.ok) {
+        lastResult = null;
+        lastValues = null;
+        el.verdictBox.classList.add("is-error");
+        el.verdictText.textContent = MSG.status.checkFields;
+        el.verdictSub.textContent = MSG.status.checkFieldsSub;
+        el.copyBtn.disabled = true;
+        el.downloadBtn.disabled = true;
+        setStats(null);
+        renderChart(null, MSG.status.chartEmpty);
+        renderTable(null, MSG.status.tableEmpty);
+        renderExplanation(null);
+        return;
+      }
+
+      var res = simulate(check.values);
+      lastResult = res;
+      lastValues = check.values;
+
+      el.verdictBox.classList.remove("is-error");
+      el.verdictText.textContent = verdictText(res);
+      el.verdictSub.textContent = advantageText(res);
+      el.copyBtn.disabled = false;
+      el.downloadBtn.disabled = false;
+      setStats(res);
+      renderChart(res);
+      renderTable(res);
+      renderExplanation(res);
+    }
+
+    // [SEC:copy]
+    /**
+     * Clear the copied state, the fallback box and the old status line.
+     * @returns {void}
+     * EDGE: safe when no copy happened yet.
+     * WHY: the copy button label and fallback box must reset when the inputs change.
+     */
+    function clearCopied() {
+      clearTimeout(copyTimer);
+      el.copyBtn.textContent = "Copy results";
+      el.statusMsg.textContent = "";
+      el.statusMsg.className = "status";
+      el.copyFallbackWrap.hidden = true;
+    }
+
+    /**
+     * Event handler for copy -> copy the results text with a manual fallback.
+     * @returns {void}
+     * EDGE: no result or blocked clipboard -> shows a selectable textarea instead.
+     * WHY: the summary text is the useful thing to paste in a message or notes.
+     */
+    // [SECURITY]
+    function onCopy() {
+      if (!lastResult) return;
+      clearTimeout(copyTimer);
+      el.copyFallbackWrap.hidden = true;
+      var text = buildSummaryText(lastResult);
+
+      /**
+       * Mark the copy as done for two seconds.
+       * @returns {void}
+       * EDGE: a repeated click restarts the two-second timer.
+       * WHY: short button feedback tells the user the text reached the clipboard.
+       */
+      function ok() {
+        el.copyBtn.textContent = "Copied";
+        setStatus(MSG.status.copied, "ok");
+        copyTimer = setTimeout(function () { el.copyBtn.textContent = "Copy results"; }, 2000);
+      }
+
+      /**
+       * Show the fallback textarea when the clipboard is blocked.
+       * @returns {void}
+       * EDGE: selects the text so the user can copy it with the keyboard.
+       * WHY: the results stay copyable even without clipboard permission.
+       */
+      function fail() {
+        el.copyFallbackText.value = text;
+        el.copyFallbackWrap.hidden = false;
+        el.copyFallbackText.focus();
+        el.copyFallbackText.select();
+        setStatus(MSG.status.copyFail, "warn");
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ok, fail);
+      } else {
+        fail();
+      }
+    }
+
+    // [SEC:export-download]
+    /**
+     * Event handler for download -> save the results text as a plain .txt file.
+     * @returns {void}
+     * EDGE: no result -> nothing; the blob URL is revoked right after the click.
+     * WHY: a fixed file name and a clean revoke keep the page private and tidy.
+     */
+    // [SECURITY]
+    function onDownload() {
+      if (!lastResult) return;
+      var blob = new Blob([buildSummaryText(lastResult)], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = MSG.downloadName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      setStatus(MSG.status.downloaded, "ok");
+    }
+
+    // [SEC:events-actions]
+    /**
+     * Event handler for reset -> restore the default scenario and refresh all views.
+     * @returns {void}
+     * EDGE: also clears copied state, fallback box and status line.
+     * WHY: one click returns to a known baseline without a reload.
+     */
+    function onReset() {
+      var initial = {};
+      Object.keys(DEFAULTS).forEach(function (k) { initial[k] = DEFAULTS[k]; });
+      setInputs(initial);
+      clearCopied();
+      setStatus(MSG.status.reset, "");
+      update();
+    }
+
+    /**
+     * Event handler for input edits -> clear old copy state and recompute.
+     * @returns {void}
+     * EDGE: fires on every keystroke; the simulation is small enough for that.
+     * WHY: live updates let the user see the verdict change as they type.
+     */
+    function onEdit() {
+      if (el.copyBtn.textContent !== "Copy results" || el.statusMsg.textContent) clearCopied();
+      update();
+    }
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for a system color-scheme change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (node) { node.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+
+    // [SEC:events-init]
+    /**
+     * Collect elements, fill defaults, wire events and draw the first result.
+     * @returns {void}
+     * EDGE: runs once on load; chart resize is debounced by 150 ms.
+     * WHY: all listeners and the first render live in one place.
+     */
+    function init() {
+      el.verdictBox = $("verdictBox");
+      el.verdictText = $("verdictText");
+      el.verdictSub = $("verdictSub");
+      el.copyBtn = $("copyBtn");
+      el.downloadBtn = $("downloadBtn");
+      el.resetBtn = $("resetBtn");
+      el.statusMsg = $("statusMsg");
+      el.copyFallbackWrap = $("copyFallbackWrap");
+      el.copyFallbackText = $("copyFallbackText");
+      el.downAmount = $("downAmount");
+      el.pmiHint = $("pmiHint");
+      el.statBuy = $("statBuy");
+      el.statRent = $("statRent");
+      el.statUpfront = $("statUpfront");
+      el.statRatio = $("statRatio");
+      el.tabNetWorth = $("tabNetWorth");
+      el.tabUnrecoverable = $("tabUnrecoverable");
+      el.legendBuyer = $("legendBuyer");
+      el.legendRenter = $("legendRenter");
+      el.chartWrap = $("chartWrap");
+      el.chartSvg = $("chartSvg");
+      el.chartNote = $("chartNote");
+      el.tableBody = $("tableBody");
+      el.explanation = $("explanation");
+      el.termYears = $("termYears");
+      el.itemize = $("itemize");
+      el.inputs = {};
+      el.errors = {};
+      FIELD_ORDER.forEach(function (key) {
+        el.inputs[key] = $(key);
+        el.errors[key] = $("err-" + key);
+      });
+      el.errors.termYears = $("err-termYears");
+
+      setInputs(DEFAULTS);
+
+      FIELD_ORDER.forEach(function (key) {
+        var input = el.inputs[key];
+        if (input) input.addEventListener("input", onEdit);
+      });
+      el.termYears.addEventListener("change", onEdit);
+      el.itemize.addEventListener("change", onEdit);
+      el.tabNetWorth.addEventListener("click", function () { setTab("networth"); });
+      el.tabUnrecoverable.addEventListener("click", function () { setTab("unrecoverable"); });
+      el.copyBtn.addEventListener("click", onCopy);
+      el.downloadBtn.addEventListener("click", onDownload);
+      el.resetBtn.addEventListener("click", onReset);
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !el.copyFallbackWrap.hidden) clearCopied(); });
+
+      window.addEventListener("resize", function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+          if (lastResult) renderChart(lastResult);
+          else renderChart(null, MSG.status.chartEmpty);
+        }, 150);
+      });
+
+      currentTab = "networth";
+      el.tabNetWorth.setAttribute("aria-pressed", "true");
+      el.tabUnrecoverable.setAttribute("aria-pressed", "false");
+      updateLegend();
+      update();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+"""
+HelperCove v2 deploy builder (Cloudflare Pages).
+
+Reads  : <dist-repo>/dist/*.html + models/, <dist-repo>/manifests/tools.json, deploy/
+Writes : <out>/index.html, <out>/<slug>.html (hosted copies with PWA hooks),
+         <out>/dist/ (sealed downloads, unchanged), <out>/models/ (same-origin models),
+         <out>/manifest.json, <out>/sw.js, <out>/icon-192.png, <out>/icon-512.png,
+         <out>/_headers, <out>/_redirects
+
+Rule (doc 12 section 6A.1): hosted pages get the PWA CSP split (P0/P1/P2 + manifest-src 'self'
++ worker-src 'self' ...); connect-src is unchanged. Downloaded /dist/*.html files keep their
+exact stamped CSP and are not edited.
+
+Usage: python -I scripts/build_deploy.py --dist-repo PATH --out PATH
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import sys
+
+CSP_RE = re.compile(r'(<meta\s+http-equiv="Content-Security-Policy"\s+content=")([^"]*)(")', re.I)
+PIN_RE = re.compile(r'<a class="pill" href="([a-z0-9-]+)\.html" download=')
+HEAD_RE = re.compile(r'<head[^>]*>', re.I)
+# Hosted pages start in light mode, not the OS theme (owner decision 2026-12-27).
+# The page's own theme button still flips to dark: the fake matchMedia result reports light,
+# so the page's initTheme picks light and the toggle works as written.
+# Two page variants exist: 92 ask matchMedia("(prefers-color-scheme: dark)") and set light when false;
+# 11 ask matchMedia("(prefers-color-scheme: light)") and set light when true. Fake both as light.
+LIGHT_HEAD = ("<script>document.documentElement.dataset.theme='light';(function(){var mm=window.matchMedia;"
+              "if(!mm)return;window.matchMedia=function(q){q=String(q);if(q.indexOf('prefers-color-scheme')!==-1){"
+              "return{matches:q.indexOf('light')!==-1,media:q,addEventListener:function(){},removeEventListener:function(){},"
+              "addListener:function(){},removeListener:function(){},onchange:null};}return mm.call(window,q);};})();</script>")
+# Header brand mark: use the owner icon image instead of the old inline wave SVG (hosted pages only).
+BRAND_RE = re.compile(r'(<a class="brand"[^>]*>)\s*<svg\b.*?</svg>', re.S)
+BRAND_IMG = '<img class="brand-mark" src="/icon-192.png" alt="" width="30" height="30">'
+PWA_HEAD = ('<link rel="icon" type="image/png" href="/icon-192.png">'
+            '<link rel="apple-touch-icon" href="/icon-192.png">'
+            '<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#111111">'
+            '<style>.brand img.brand-mark{width:30px;height:30px;border-radius:7px;flex:none;display:block}'
+            '@media(max-width:420px){.brand img.brand-mark{width:26px;height:26px}}</style>')
+PWA_SCRIPT = ("<script>if('serviceWorker' in navigator){addEventListener('load',"
+              "function(){navigator.serviceWorker.register('/sw.js').catch(function(){})});}</script>")
+SHELL = ["/", "/manifest.json", "/icon-192.png", "/icon-512.png"]
+PRECACHE_MAX_PAGE = 150_000
+PRECACHE_MAX_TOTAL = 4_000_000
+
+
+def fail(msg):
+    raise SystemExit("[FAIL] " + msg)
+
+
+def hosted_csp(csp):
+    parts = [p.strip() for p in csp.strip().rstrip(";").split(";") if p.strip()]
+    out, seen_w, seen_m = [], False, False
+    for p in parts:
+        name, _, val = p.partition(" ")
+        if name == "manifest-src":
+            out.append("manifest-src 'self'")
+            seen_m = True
+        elif name == "worker-src":
+            out.append("worker-src 'self' blob:" if "blob:" in val else "worker-src 'self'")
+            seen_w = True
+        else:
+            out.append(p)
+    if not seen_m:
+        out.append("manifest-src 'self'")
+    if not seen_w:
+        out.append("worker-src 'self'")
+    return "; ".join(out)
+
+
+def hosted_page(html, slug):
+    m = CSP_RE.search(html)
+    if not m:
+        fail(f"{slug}: no CSP meta in dist file")
+    html = html[:m.start()] + m.group(1) + hosted_csp(m.group(2)) + m.group(3) + html[m.end():]
+    if slug != "index":
+        html = PIN_RE.sub(lambda mm: f'<a class="pill" href="/dist/{mm.group(1)}.html" download=', html)
+    head_i = html.rfind("</head>")
+    body_i = html.rfind("</body>")
+    if head_i < 0 or body_i < 0:
+        fail(f"{slug}: </head> or </body> missing in dist file")
+    # Use the LAST closing tags: page scripts may contain the text "</body>" (for example
+    # HTML entity tools), and inserting there would break the script.
+    html = html[:body_i] + PWA_SCRIPT + html[body_i:]
+    html = html[:head_i] + PWA_HEAD + html[head_i:]
+    hm = HEAD_RE.search(html)
+    if hm:
+        html = html[:hm.end()] + LIGHT_HEAD + html[hm.end():]
+    html, nb = BRAND_RE.subn(lambda bm: bm.group(1) + BRAND_IMG, html)
+    if nb != 1:
+        fail(f"{slug}: brand mark match count {nb} (expected 1)")
+    return html
+
+
+def make_icons(deploy_src, out):
+    """Copy the icon PNGs from deploy/ if present."""
+    for name in ("icon-192.png", "icon-512.png"):
+        p = os.path.join(deploy_src, name)
+        if not os.path.isfile(p):
+            fail(f"missing {p}")
+        shutil.copyfile(p, os.path.join(out, name))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dist-repo", required=True)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    dist_src = os.path.join(a.dist_repo, "dist")
+    man_src = os.path.join(a.dist_repo, "manifests", "tools.json")
+    deploy_src = "deploy"
+    if not os.path.isdir(dist_src):
+        fail("dist folder not found: " + dist_src)
+    if not os.path.isfile(man_src):
+        fail("tools.json not found: " + man_src)
+    if not os.path.isdir(deploy_src):
+        fail("deploy folder not found: " + os.path.abspath(deploy_src))
+    out = a.out
+    os.makedirs(out, exist_ok=True)
+    manifest = json.load(open(man_src, encoding="utf-8"))
+    tools = {t["slug"]: t for t in manifest["tools"]}
+
+    # 1. sealed downloads + same-origin models
+    # Cloudflare Pages rejects files over 25 MiB. Larger model files (for example the
+    # Whisper model, 29.3 MiB) move to Cloudflare R2 (doc 12 section 6A.2); skip them
+    # here with a warning so the rest of the site deploys.
+    pages_max_file = 25 * 1024 * 1024
+    skipped = set()
+
+    def ignore_big(directory, names):
+        drop = set()
+        for n in names:
+            p = os.path.join(directory, n)
+            if os.path.isfile(p) and os.path.getsize(p) > pages_max_file:
+                skipped.add((p, os.path.getsize(p)))
+                drop.add(n)
+        return drop
+
+    shutil.copytree(dist_src, os.path.join(out, "dist"), ignore=ignore_big)
+    models = os.path.join(dist_src, "models")
+    if os.path.isdir(models):
+        shutil.copytree(models, os.path.join(out, "models"), ignore=ignore_big)
+    for p, size in sorted(skipped):
+        print(f"[WARN] skipped >25 MiB for Pages (R2 in production): {p} ({size} B)")
+
+    # 2. hosted pages (root) with PWA hooks and the hosted CSP
+    n_hosted = 0
+    for fn in sorted(os.listdir(dist_src)):
+        if not fn.endswith(".html"):
+            continue
+        slug = fn[:-5]
+        html = open(os.path.join(dist_src, fn), encoding="utf-8").read()
+        open(os.path.join(out, fn), "w", encoding="utf-8", newline="").write(hosted_page(html, slug))
+        n_hosted += 1
+
+    # 3. PWA files
+    for name in ("_headers", "_redirects", "manifest.json", "404.html"):
+        shutil.copyfile(os.path.join(deploy_src, name), os.path.join(out, name))
+    make_icons(deploy_src, out)
+
+    # 4. sw.js with precache list: shell + light P0 tools (doc 12 6A.3)
+    precache = list(SHELL)
+    total = 0
+    for slug in sorted(tools):
+        t = tools[slug]
+        if t.get("csp_profile") != "P0":
+            continue
+        size = int(t.get("size_raw_bytes", 0))
+        if size > PRECACHE_MAX_PAGE or total + size > PRECACHE_MAX_TOTAL:
+            continue
+        precache.append("/" + slug)
+        total += size
+    key = hashlib.sha256((json.dumps(precache, separators=(",", ":")) + manifest.get("updated_at", "")).encode()).hexdigest()[:12]
+    sw = open(os.path.join(deploy_src, "sw.js"), encoding="utf-8").read()
+    sw = sw.replace("__VERSION__", key).replace("__PRECACHE__", json.dumps(precache, separators=(",", ":")))
+    open(os.path.join(out, "sw.js"), "w", encoding="utf-8", newline="").write(sw)
+
+    # 5. verify sealed downloads against tools.json (same rule as build_and_stamp.py --verify:
+    #    hash the file text with the 64-hex stamp replaced by PENDING_STAMP)
+    stamp_re = re.compile(r"SHA-256 \(dist\):\s*([0-9a-f]{64})")
+    bad = 0
+    for slug, t in sorted(tools.items()):
+        p = os.path.join(out, "dist", slug + ".html")
+        if not os.path.isfile(p):
+            print("[FAIL] missing dist", slug)
+            bad += 1
+            continue
+        txt = open(p, "r", encoding="utf-8").read()
+        mt = stamp_re.search(txt)
+        if not mt or hashlib.sha256(txt.replace(mt.group(1), "PENDING_STAMP").encode("utf-8")).hexdigest() != t.get("sha256_dist"):
+            print("[FAIL] sha mismatch", slug)
+            bad += 1
+    if bad:
+        fail(f"{bad} sealed dist file(s) do not match tools.json")
+    print(f"[OK] deploy built: {n_hosted} hosted pages, {len(tools)} sealed downloads, "
+          f"{len(precache)} precache entries ({total} B), sw version {key}")
+
+
+if __name__ == "__main__":
+    main()

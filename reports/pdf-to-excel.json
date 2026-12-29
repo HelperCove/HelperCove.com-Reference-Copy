@@ -1,0 +1,220 @@
+{
+  "slug": "pdf-to-excel",
+  "name": "PDF to Excel (Tables)",
+  "version": "v2.0.0",
+  "csp_profile": "P2",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-28",
+      "report": "reports/review/pdf-to-excel-build.md"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-28",
+      "report": "reports/review/pdf-to-excel-lead.md"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-28",
+      "report": "reports/review/pdf-to-excel-security.md"
+    },
+    "qa": {
+      "model": "Codex (QA fallback; Antigravity quota)",
+      "date": "2026-12-28",
+      "report": "reports/review/pdf-to-excel-qa.md"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-28",
+      "report": "audit/pdf-to-excel/AUDIT.md",
+      "verdict": "PASS"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2026-12-28",
+      "report": "reports/review/batch-25-pr.md",
+      "verdict": "n/a"
+    }
+  },
+  "findings": {
+    "total": 5,
+    "fixed": 3,
+    "accepted": 2,
+    "fix_rounds": 3
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "PASS",
+  "sha256_dist": "1364ebe1161b26af258de473c2b9154b13b5055dc734f3534c7cae782d94c7fe",
+  "final_signoff": "PASS",
+  "batch": "batch-25",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 2",
+    "3_lead_fix": "OK (FIXED 2)",
+    "4_gate": "OK",
+    "5_qa": "FAIL 2",
+    "6_fix": "CLEAN round 2 TESTER RE_VERIFY (diff-r3)",
+    "7_recheck": "CLEAN (security round 3)",
+    "8_pr": "n/a (no PR review; PR #21 open, CI passed)",
+    "9_final": "PASS (pass 14)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Med",
+      "where": "[SEC:file-load]+1555",
+      "change": "loadFile bumps extractionSeq and clears scanning/cancelRequested when a scan is running, so the old run exits silently and the new file extracts.",
+      "verified_by": "Code read; not run in a browser.",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:columns]+735, [SEC:normalize-items]+559, [SEC:analyze-pages]+857, [SEC:constants]+388",
+      "change": "Rows and columns cut to 2,000 x 200 before the grid is allocated; new LIMITS.maxItemsPerPage 50,000 per page; table cap checked before conversion. Page-range expansion is bounded by the page count, so left as is.",
+      "verified_by": "Code read; not run (no shell this session).",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "S2-2 / L3-1",
+      "severity": "Low",
+      "where": "build report tag table",
+      "change": "Build report line numbers are about 105 late; report is read-only for this step. Anchor names and count (35) are right.",
+      "verified_by": "Grep of [SEC: anchors.",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:render-preview]+1283",
+      "change": "Up to 400,000 inputs at the caps; same limits as the live copy, which must stay.",
+      "verified_by": "Code read.",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 3,
+      "finding_id": "L3-4",
+      "severity": "Low",
+      "where": "[SEC:csv-guard]+983",
+      "change": "Cells starting with tab or CR not guarded; rare in PDF text.",
+      "verified_by": "Code read.",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "6",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Med",
+      "where": "[SEC:file-load]+1555",
+      "change": "Confirmed second-file cancellation fix; replacement PDF extracts without stale error.",
+      "verified_by": "Chromium file replacement during 35-page extraction.",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:normalize-items]+560\u2013594",
+      "change": "Reopened as Q5-1: inner split loop exceeds item cap; character/aggregate budgets absent.",
+      "verified_by": "Chromium: one item produces 50,002 normalized items.",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "S2-2 / L3-1",
+      "severity": "Low",
+      "where": "build report tag table",
+      "change": "Accepted stale report offsets; documented scope restriction and verified anchor names.",
+      "verified_by": "Source anchor search and report comparison.",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "9",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:render-preview]+1273",
+      "change": "Accepted retained product caps; dense-preview risk remains explicitly documented.",
+      "verified_by": "Reviewed capped allocation path and stated scope.",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "10",
+      "step": 5,
+      "finding_id": "L3-4",
+      "severity": "Low",
+      "where": "[SEC:csv-guard]+985",
+      "change": "Reopened rationale as Q5-2: trimStart already guards tab/CR-prefixed formulas.",
+      "verified_by": "Chromium riskyFormulaText returns true for both prefixes.",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "17",
+      "step": 6,
+      "finding_id": "S2-1 / Q5-1",
+      "severity": "Low",
+      "where": "[SEC:normalize-items]+566\u2013577",
+      "change": "Item caps pass; crossing page budget yields 2,019,999 characters with truncated false.",
+      "verified_by": "Five scoped Node cases; warning propagation read.",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "18",
+      "step": 6,
+      "finding_id": "Q5-2 / L3-4",
+      "severity": "Low",
+      "where": "rationale correction in round 2 fix notes",
+      "change": "Corrected record states trimStart guards tab/CR formulas; old false rationale superseded.",
+      "verified_by": "Scoped correction notes; prior runtime evidence supplied in task.",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "21",
+      "step": 6,
+      "finding_id": "S2-1 / Q5-1",
+      "severity": "Low",
+      "where": "[SEC:normalize-items]+563\u2013608",
+      "change": "Remaining-page-budget clipping verified; exact, crossing, extra-item, split, long-item and item-cap cases pass.",
+      "verified_by": "Six in-memory Node tests against current source.",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "22",
+      "step": 6,
+      "finding_id": "Q5-2 / L3-4",
+      "severity": "Low",
+      "where": "rationale correction (supplied evidence)",
+      "change": "Retained corrected record: trimStart guards tab/CR-prefixed formulas; unchanged guard not reread.",
+      "verified_by": "Supplied correction and prior runtime evidence.",
+      "round": 2,
+      "status": "Fixed"
+    }
+  ]
+}

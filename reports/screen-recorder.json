@@ -1,0 +1,220 @@
+{
+  "slug": "screen-recorder",
+  "name": "Screen Recorder",
+  "version": "v2.0.0",
+  "csp_profile": "P2",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-28",
+      "report": "reports/review/screen-recorder-build.md"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-28",
+      "report": "reports/review/screen-recorder-lead.md"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-28",
+      "report": "reports/review/screen-recorder-security.md"
+    },
+    "qa": {
+      "model": "Codex (QA fallback; Antigravity quota)",
+      "date": "2026-12-28",
+      "report": "reports/review/screen-recorder-qa.md"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-28",
+      "report": "audit/screen-recorder/AUDIT.md",
+      "verdict": "PASS"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2026-12-28",
+      "report": "reports/review/batch-26-pr.md",
+      "verdict": "n/a"
+    }
+  },
+  "findings": {
+    "total": 7,
+    "fixed": 4,
+    "accepted": 3,
+    "fix_rounds": 1
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "PASS",
+  "sha256_dist": "c40fdb50cb51a2a28f00f1f21197ed9e0d378ec28f795ab33618a465554f74ed",
+  "final_signoff": "PASS",
+  "batch": "batch-26",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 4",
+    "3_lead_fix": "OK FIXED 4",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "n/a",
+    "7_recheck": "CLEAN (security round 1)",
+    "8_pr": "n/a (no PR review; PR #22 open, CI passed)",
+    "9_final": "PASS (pass 9)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:start] ~1307",
+      "change": "`state.acquired` now shares the local `acquired` array so the catch path releases the screen stream",
+      "verified_by": "Re-read block; runtime UNVERIFIED",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:preview-cam] ~1040",
+      "change": "Added `previewPending` and `previewToken`; stale preview streams are stopped",
+      "verified_by": "Re-read block; runtime UNVERIFIED",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:start] ~1405",
+      "change": "New `MAX_RECORD_BYTES` 1.5 GiB cap stops recording safely with `MSG.memoryCap`",
+      "verified_by": "Re-read block; runtime UNVERIFIED",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "S2-4",
+      "severity": "Med",
+      "where": "[SEC:export-wav] ~1840",
+      "change": "New `MAX_WAV_SOURCE_SECONDS` 900 s guard before decode; decode context closed in `finally`",
+      "verified_by": "Re-read block; runtime UNVERIFIED",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "5",
+      "step": 3,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:export-trim] ~1700",
+      "change": "Trim playback is audible; muting may drop captured audio",
+      "verified_by": "Reasoned",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "6",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:reset] ~1870",
+      "change": "Record again during trim fails trim cleanly with fallback note",
+      "verified_by": "Reasoned",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "7",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:export-trim] ~1740",
+      "change": "Real-time trim has no cancel; capped at 10 min by design",
+      "verified_by": "Reasoned",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:start] 1321",
+      "change": "Shared acquired array releases screen stream after bubble camera denial",
+      "verified_by": "Chromium: screen track ended; acquired list empty",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "9",
+      "step": 5,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:preview-cam] 1048-1069",
+      "change": "Pending guard serializes preview; token invalidates stale stream",
+      "verified_by": "Chromium: one request after double invocation; stale track ended",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "10",
+      "step": 5,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:start] 1414-1420",
+      "change": "Aggregate byte cap stops recording and retains review/download",
+      "verified_by": "Chromium: injected byte counter at cap; native recorder stopped; review and download worked",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "11",
+      "step": 5,
+      "finding_id": "S2-4",
+      "severity": "Med",
+      "where": "[SEC:export-wav] 1846-1872",
+      "change": "Full-source duration guard precedes copying; context closes on decode failure",
+      "verified_by": "Chromium: 901 s source copied zero bytes; failing decoder closed once",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "12",
+      "step": 5,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:export-trim] 1710-1768",
+      "change": "Accept audible trim playback to preserve captured audio compatibility",
+      "verified_by": "QA agrees with stated tradeoff; real native trim produced nonempty MP4; physical audio unverified",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "13",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:reset] 1885",
+      "change": "Accept handled trim failure after intentional reset; original is intentionally discarded",
+      "verified_by": "QA agrees with stated reason; error fallback restores buttons and exposes full download",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "14",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:export-trim] 1754-1775",
+      "change": "Accept real-time export without cancel: documented 600 s cap and page exit",
+      "verified_by": "QA agrees with stated reason; one-second native trim completed",
+      "round": 1,
+      "status": "Accepted"
+    }
+  ]
+}

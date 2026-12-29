@@ -1,0 +1,1559 @@
+<!--
+/* ===== ZONE 1 START: Metadata & Audit Receipt ===== */
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Resize & Crop Image (Exact Aspect Ratio & Size)
+Tool Slug:        resize-image
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Presets, ratio lock, crop-rectangle math, upscale warning and
+                  file checks adapted from HelperCove's own ImageResizerCropper
+                  assets/calc.js and assets/app.js (AGPL-3.0, same project). Decode,
+                  step-down resize, encode and metadata strip use the shared v2
+                  helper HCImg (canvas built-ins only). No third-party library
+                  and no network is used.
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Claude)  2026-12-24  reports/review/resize-image-build.md
+  Lead:      <model>  <date>  <verdict>  findings n / fixed n / accepted n
+  Security:  <model>  <date>  <verdict>  rounds n
+  QA:        <model>  <date>  <verdict>  Big5 PASS  Fallback n/a
+  Fix rounds: n    Final sign-off: <model> <date>
+SHA-256 (dist):   PENDING_STAMP
+/* ===== ZONE 1 END ===== */
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Resize &amp; Crop Image - Exact Aspect Ratio &amp; Size - HelperCove v2 (Private, Offline)</title>
+  <meta name="description" content="Crop and resize JPG, PNG, and WebP images to exact social sizes or any width and height from 1 to 10,000 px. Drag to pan, zoom, pick aspect ratio, download JPG, PNG, or WebP. No upload, no watermark, zero ads.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "Do my images get uploaded to a server?", "acceptedAnswer": { "@type": "Answer", "text": "No. The image is read and drawn on a canvas inside your browser. No image data is sent to HelperCove or any third party." } },
+      { "@type": "Question", "name": "Which image formats can I crop and resize?", "acceptedAnswer": { "@type": "Answer", "text": "You can open JPG, PNG, and WebP images, and download the result as JPG, PNG, or WebP." } },
+      { "@type": "Question", "name": "What happens if I enlarge a small image?", "acceptedAnswer": { "@type": "Answer", "text": "The tool still creates the exact output size, but it shows a gentle warning when the output is more than 1.25 times wider or taller than the cropped source. Upscaled images can look soft." } },
+      { "@type": "Question", "name": "Which format should I choose: JPG, PNG, or WebP?", "acceptedAnswer": { "@type": "Answer", "text": "Use JPG for photos where a smaller file matters, PNG when you need transparency or crisp text and simple graphics, and WebP for a good balance of small size and quality on the web." } },
+      { "@type": "Question", "name": "Are the files watermarked?", "acceptedAnswer": { "@type": "Answer", "text": "No. HelperCove adds no watermarks, logos, or extra text to the downloaded image." } },
+      { "@type": "Question", "name": "Is this tool free, and is anything uploaded?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is free to use with no monthly fee. Everything runs in your browser with no upload: your files and inputs stay on your device." } }
+    ]
+  }
+  </script>
+  <style>
+    /* ===== ZONE 2 START: CSS ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+    /* resize-image page additions (design B tokens only) */
+    .drop{border:3px dashed var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:.6rem}
+    .drop.is-dragover{border-style:solid;border-color:var(--hue)}
+    .drop-copy{display:flex;flex-direction:column;gap:.15rem}
+    .drop-copy strong{font-size:1.02rem}
+    .drop-hint{font-size:.88rem;color:var(--muted)}
+    .drop-actions{display:flex;flex-wrap:wrap;gap:8px}
+    .file-meta{margin:0;font-size:.86rem;color:var(--muted);overflow-wrap:anywhere}
+    .status{margin:4px 0 0;font-size:.95rem;color:var(--muted);min-height:1.4em}
+    .status.is-success{color:var(--ok)}
+    .status.is-warn{color:var(--warn);font-weight:700}
+    .status.is-error{color:var(--err);font-weight:700}
+    .field-error{margin:0;font-size:.86rem;color:var(--err);min-height:1.1em}
+    .stage.two .controls{display:flex;flex-direction:column;gap:14px;min-width:0}
+    .preview-pane{display:flex;flex-direction:column;gap:10px;min-width:0}
+    .preview-stage{min-height:220px;display:flex;align-items:center;justify-content:center;background:var(--bg);border:2px dashed var(--line);border-radius:8px;padding:.35rem;overflow:hidden}
+    .preview-placeholder{color:var(--muted);font-size:.9rem;text-align:center;padding:1.2rem .6rem;margin:0}
+    .crop-frame{display:inline-block;max-width:100%;line-height:0;cursor:grab;touch-action:none}
+    .crop-frame:active{cursor:grabbing}
+    .crop-frame canvas{display:block;max-width:100%;max-height:58vh;width:auto;height:auto}
+    .preview-meta{display:flex;flex-direction:column;gap:4px}
+    .preview-meta p{margin:0;font-size:.9rem;color:var(--muted)}
+    .preview-meta .output-strong{color:var(--ink);font-weight:700}
+    .upscale-warning{margin:0;font-size:.88rem;color:var(--warn);border:2px solid var(--warn);border-radius:8px;padding:.4rem .55rem}
+    .field{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+    .field.is-disabled{opacity:.55}
+    input[aria-invalid="true"]{border-color:var(--err)}
+    .range-row{display:flex;align-items:center;gap:.5rem}
+    .range-row input[type=range]{flex:1;min-width:0;width:auto}
+    .range-row output{font-weight:800;font-variant-numeric:tabular-nums;min-width:3.4em;text-align:right}
+    .privacy-note{margin:0;font-size:.9rem;color:var(--muted)}
+    .prose h2{margin-top:1.4em}
+    .prose h2:first-child{margin-top:0}
+    .prose ul,.prose ol{margin:.3rem 0 .8rem;padding-left:1.25rem}
+    .prose li{margin-bottom:.3rem}
+    .table-wrap{overflow-x:auto;margin:.5rem 0 .8rem}
+    .prose table{min-width:480px}
+    .prose details{margin-top:.6rem}
+    .prose .faq summary{font-weight:700}
+    @media(max-width:760px){.preview-stage{min-height:160px}.crop-frame canvas{max-height:46vh}}
+    @media(max-width:360px){.fields{grid-template-columns:minmax(0,1fr)}}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-img">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#img">Images and design</a></p>
+      <h1>Resize &amp; Crop Image - Exact Aspect Ratio &amp; Size</h1>
+      <p>Crop to exact aspect ratios or pixel sizes, then download JPG, PNG, or WebP. Everything stays in your browser.</p>
+    </div></div>
+
+    <div class="wrap">
+      <section class="stage two" id="toolCard" aria-label="Image cropper and resizer workspace">
+        <div class="controls">
+          <div class="drop" id="dropzone" tabindex="0" role="group" aria-label="Drop an image here or press Enter to choose a file">
+            <div class="drop-copy">
+              <strong>Drop an image here or choose a file</strong>
+              <span class="drop-hint">JPG, PNG, or WebP, up to 50 MB. Files stay on this device.</span>
+            </div>
+            <div class="drop-actions">
+              <button type="button" id="chooseBtn">Choose image</button>
+              <button type="button" id="sampleBtn">Try sample image</button>
+            </div>
+            <input type="file" id="fileInput" class="sr" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" tabindex="-1" aria-hidden="true">
+            <p class="file-meta" id="fileMeta" hidden></p>
+          </div>
+
+          <p class="status" id="statusLine" role="status" aria-live="polite">Choose an image or try the sample to start.</p>
+          <p class="field-error" id="fileError" role="alert"></p>
+
+          <div class="preview-pane">
+            <div class="preview-stage" id="previewStage">
+              <p class="preview-placeholder" id="previewPlaceholder">Your preview appears here. Choose an image or try the sample.</p>
+              <div class="crop-frame" id="cropFrame" tabindex="0" role="application" aria-label="Image preview. Drag or use the arrow keys to reposition the crop." hidden>
+                <canvas id="previewCanvas" width="640" height="400"></canvas>
+              </div>
+            </div>
+            <div class="preview-meta">
+              <p class="output-strong" id="outputSize">Output size: 1080 &times; 1080 px</p>
+              <p id="sourceCrop">Source crop: -</p>
+              <p>Drag the image inside the frame or use the arrow keys to reposition. Use the zoom slider to crop closer.</p>
+            </div>
+            <p class="upscale-warning" id="upscaleWarning" hidden></p>
+          </div>
+
+          <p class="privacy-note"><strong>Local only.</strong> The image is decoded, previewed, cropped, and encoded inside this page. Nothing is uploaded, and the page's security policy blocks every network connection. 100% browser-based, nothing uploaded, zero watermarks. No account needed.</p>
+        </div>
+
+        <div class="controls">
+          <div class="field">
+            <label for="presetSelect">Preset</label>
+            <select id="presetSelect">
+              <option value="square" selected>1:1 Square (1080&times;1080)</option>
+              <option value="portrait">4:5 Portrait (1080&times;1350)</option>
+              <option value="story">9:16 Vertical / Story (1080&times;1920)</option>
+              <option value="widescreen">16:9 Widescreen / Thumbnail (1280&times;720)</option>
+              <option value="og">1200&times;630 Landscape Banner / OG</option>
+              <option value="custom">Custom Width &times; Height (px)</option>
+            </select>
+          </div>
+          <div class="field">
+            <span class="lab" id="ratioLabel">Aspect ratio</span>
+            <div class="chips" role="group" aria-labelledby="ratioLabel">
+              <button type="button" class="chip" data-ratio="free" aria-pressed="false">Free</button>
+              <button type="button" class="chip" data-ratio="1:1" aria-pressed="true">1:1</button>
+              <button type="button" class="chip" data-ratio="4:5" aria-pressed="false">4:5</button>
+              <button type="button" class="chip" data-ratio="9:16" aria-pressed="false">9:16</button>
+              <button type="button" class="chip" data-ratio="16:9" aria-pressed="false">16:9</button>
+            </div>
+          </div>
+          <div class="fields">
+            <div class="field">
+              <label for="widthInput">Width (px)</label>
+              <input type="number" id="widthInput" inputmode="numeric" min="1" max="10000" step="1" value="1080">
+            </div>
+            <div class="field">
+              <label for="heightInput">Height (px)</label>
+              <input type="number" id="heightInput" inputmode="numeric" min="1" max="10000" step="1" value="1080">
+            </div>
+          </div>
+          <p class="field-error" id="dimError" role="alert"></p>
+          <div class="field">
+            <label for="formatSelect">Format</label>
+            <select id="formatSelect">
+              <option value="jpg" selected>JPG</option>
+              <option value="png">PNG</option>
+              <option value="webp">WebP</option>
+            </select>
+          </div>
+          <div class="field" id="qualityField">
+            <label for="qualityRange">Quality</label>
+            <div class="range-row">
+              <input type="range" id="qualityRange" min="70" max="95" step="1" value="90">
+              <output id="qualityOut" for="qualityRange">90%</output>
+            </div>
+          </div>
+          <div class="field">
+            <label for="zoomRange">Zoom</label>
+            <div class="range-row">
+              <input type="range" id="zoomRange" min="1" max="3" step="0.1" value="1">
+              <output id="zoomOut" for="zoomRange">1x</output>
+            </div>
+          </div>
+          <p class="field-error" id="exportError" role="alert"></p>
+          <div class="actions">
+            <button type="button" class="btn-main" id="downloadBtn" disabled>Download Cropped Image</button>
+            <button type="button" id="cancelExportBtn" hidden>Cancel export</button>
+            <button type="button" id="resetBtn">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="keep" data-web-only>
+        <div><h2>Keep a copy</h2><p>One file. Works without internet.</p><p class="note">Running v2.0.0 — check helpercove.com for updates.</p></div>
+        <div class="get">
+          <a class="pill" href="resize-image.html" download="helpercove-resize-image.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/resize-image.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+
+      <section class="prose" aria-label="Image resizing guide">
+      <h2>How to crop and resize an image</h2>
+      <ol>
+        <li><strong>Add an image.</strong> Drag a JPG, PNG, or WebP file into the dropzone, choose a file, or try the built-in sample image. The file is decoded in your browser only.</li>
+        <li><strong>Pick a size or ratio.</strong> Choose a social preset such as 1:1 Square (1080&times;1080) or 9:16 Story (1080&times;1920), or enter any width and height from 1 to 10,000 px. Use the aspect ratio buttons to lock a common ratio or keep it free.</li>
+        <li><strong>Frame the image.</strong> Drag the image inside the preview to reposition the crop. Use the zoom slider from 1.0x to 3.0x to crop closer to the subject.</li>
+        <li><strong>Choose a format and download.</strong> Pick JPG, PNG, or WebP. Set quality for JPG or WebP, then select <strong>Download Cropped Image</strong>. The file is ready at the exact pixel size shown.</li>
+      </ol>
+
+      <h2>Common aspect ratio cheat sheet</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Ratio</th><th scope="col">Common use</th><th scope="col">Typical pixels</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1:1</strong></td><td>Square social posts, product photos, profile tiles, and marketplace listings</td><td>1080&times;1080</td></tr>
+            <tr><td><strong>4:5</strong></td><td>Portrait feed posts for Instagram, Facebook, and similar social feeds</td><td>1080&times;1350</td></tr>
+            <tr><td><strong>9:16</strong></td><td>Stories, Reels, Shorts, TikTok, and vertical mobile screens</td><td>1080&times;1920</td></tr>
+            <tr><td><strong>16:9</strong></td><td>YouTube thumbnails, presentation slides, widescreen video covers</td><td>1280&times;720</td></tr>
+            <tr><td><strong>1200&times;630</strong></td><td>Link preview and Open Graph (OG) banner images</td><td>1200&times;630</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A ratio is the width compared with the height. Changing a size while keeping the same ratio fills the frame without stretching the image. In this tool, the preview always matches the output ratio, and the crop rectangle is taken from the source pixels.</p>
+
+      <h2>When to use JPG, PNG, or WebP</h2>
+      <ul>
+        <li><strong>JPG:</strong> Best for photographs and busy images when you want a small file. JPG does not support transparency, so transparent areas are filled with white. Quality from 70% to 95% lets you trade file size for detail.</li>
+        <li><strong>PNG:</strong> Best for logos, screenshots, sharp text, simple graphics, and images that need a transparent background. PNG is lossless, so the quality slider is not used.</li>
+        <li><strong>WebP:</strong> A strong web format for both photos and graphics. It supports transparency and usually gives a smaller file than JPG at similar quality. All modern browsers can display it.</li>
+      </ul>
+
+      <h2>Why this image cropper is different</h2>
+      <p>Most online image tools upload your file to a server, process it there, and send a result back. This cropper works the other way. The page runs on your device, reads the image with the browser's own decoder, and draws the cropped result on an HTML canvas. No account is needed, no watermark is added, and no image is sent to HelperCove or any ad network.</p>
+      <p>If you enlarge a small image to a much larger output size, the preview and a short note warn you before download. Enlarging adds pixels that were not in the original, so the result can look soft or blurry. For the sharpest result, keep the output width and height close to the cropped source size.</p>
+
+      <h2>Privacy, EXIF, and browser limits</h2>
+      <ul>
+        <li><strong>Files stay in your browser:</strong> the image is decoded with the browser File API, drawn on canvas, and encoded in memory. Nothing is uploaded.</li>
+        <li><strong>EXIF and metadata:</strong> the cropped image is redrawn on a fresh canvas and re-encoded, so EXIF, GPS, camera, and date metadata from the original are not copied. Phone photos are turned upright before cropping.</li>
+        <li><strong>Formats:</strong> open JPG, PNG, or WebP, and download JPG, PNG, or WebP. Other files show a clear message and keep your current image.</li>
+        <li><strong>Size limits:</strong> up to 50 MB and 64 megapixels per image. Width and height accept 1 to 10,000 px, but one output image can use at most 16.7 megapixels (about 4096 &times; 4096) and 16,384 px per side, the safe canvas limit on phones. Larger outputs show a message before download; pick a smaller size.</li>
+        <li><strong>No watermark:</strong> HelperCove adds no text, logo, or border. The download name is <code>helpercove-image-WxH.jpg</code> (or .png / .webp).</li>
+        <li><strong>Works offline:</strong> everything is inside this one file, so it works with no connection at all.</li>
+      </ul>
+
+      <h2 id="faqHeading">Frequently asked questions</h2>
+      <details class="faq">
+        <summary>Do my images get uploaded to a server?</summary>
+        <p>No. The image is read and drawn on a canvas inside your browser. No image data is sent to HelperCove or any third party.</p>
+      </details>
+      <details class="faq">
+        <summary>Which image formats can I crop and resize?</summary>
+        <p>You can open JPG, PNG, and WebP images, and download the result as JPG, PNG, or WebP.</p>
+      </details>
+      <details class="faq">
+        <summary>What happens if I enlarge a small image?</summary>
+        <p>The tool still creates the exact output size, but it shows a gentle warning when the output is more than 1.25 times wider or taller than the cropped source. Upscaled images can look soft.</p>
+      </details>
+      <details class="faq">
+        <summary>Which format should I choose: JPG, PNG, or WebP?</summary>
+        <p>Use JPG for photos where a smaller file matters, PNG when you need transparency or crisp text and simple graphics, and WebP for a good balance of small size and quality on the web.</p>
+      </details>
+      <details class="faq">
+        <summary>Are the files watermarked?</summary>
+        <p>No. HelperCove adds no watermarks, logos, or extra text to the downloaded image.</p>
+      </details>
+      <details class="faq">
+        <summary>Is this tool free, and is anything uploaded?</summary>
+        <p>Yes. It is free to use with no monthly fee. Everything runs in your browser with no upload: your files and inputs stay on your device.</p>
+      </details>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/resize-image/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details>
+      <summary>Verify privacy</summary>
+      <p>Press <strong>F12</strong> &rarr; open the <strong>Network</strong> tab &rarr; run this tool &rarr; confirm <strong>0 requests</strong> are made. This file enforces <code>connect-src 'none'</code> in its Content Security Policy, so the browser itself blocks any external network call. You can also disconnect Wi-Fi and run the file offline.</p>
+    </details>
+    <details>
+      <summary>Support HelperCove</summary>
+      <p>This tool is free public utility software. If it saved you time, you can support ongoing audits on GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    /* Shared HCImg image I/O library is inlined here by the build script from
+     * src/_shared/image-io.js. It is a pure helper module: no page elements, no events,
+     * no network. Its error text stays with the library because several tools share it;
+     * every message used by this tool lives in MSG below. */
+    /*@include _shared/image-io.js*/
+    // [DECISION] Shared HCImg keeps its own error strings (several tools inline it); only this tool's messages live in MSG.
+
+    // [SEC:constants]
+    /* Tool limits, defaults and magic numbers. Units are noted on each line.
+     * Presets, ratio lock and crop math adapted from HelperCove ImageResizerCropper
+     * assets/calc.js (AGPL-3.0, same project). */
+    var MIN_DIM = 1;                       /* smallest accepted width or height, px */
+    var MAX_DIM = 10000;                   /* largest accepted width or height, px */
+    var MIN_ZOOM = 1;                      /* zoom minimum, x (whole image visible) */
+    var MAX_ZOOM = 3;                      /* zoom maximum, x */
+    var MAX_FILE_BYTES = 50 * 1024 * 1024; /* input file cap, bytes (50 MB) */
+    var UPSCALE_FACTOR = 1.25;             /* warn above this output/source size ratio, x */
+    var PREVIEW_MAX_SIDE = 640;            /* preview canvas long-side cap, px */
+    var SAMPLE_WIDTH = 1600;               /* built-in sample image width, px */
+    var SAMPLE_HEIGHT = 1000;              /* built-in sample image height, px */
+    var SAMPLE_PNG_QUALITY = 0.92;         /* sample PNG encode quality hint, 0..1 */
+    var ZOOM_KEY_STEP_RATIO = 0.03;        /* arrow-key pan step, fraction of smaller crop side */
+    var TENTH_MEGAPIXEL = 100000;          /* pixels per 0.1 MP, for one-decimal MP display */
+    var DEFAULT_WIDTH = 1080;              /* default output width, px */
+    var DEFAULT_HEIGHT = 1080;             /* default output height, px */
+    var DEFAULT_PRESET_ID = "square";      /* preset applied on load and reset */
+    var DEFAULT_FORMAT = "jpg";            /* format applied on load and reset */
+    var DEFAULT_QUALITY = 90;              /* quality slider default, percent */
+    var PRESETS = [
+      { id: "square", ratio: "1:1", width: 1080, height: 1080, label: "1:1 Square (1080x1080)" },
+      { id: "portrait", ratio: "4:5", width: 1080, height: 1350, label: "4:5 Portrait (1080x1350)" },
+      { id: "story", ratio: "9:16", width: 1080, height: 1920, label: "9:16 Vertical / Story (1080x1920)" },
+      { id: "widescreen", ratio: "16:9", width: 1280, height: 720, label: "16:9 Widescreen / Thumbnail (1280x720)" },
+      { id: "og", ratio: "free", width: 1200, height: 630, label: "1200x630 Landscape Banner / OG" },
+      { id: "custom", ratio: "free", width: null, height: null, label: "Custom Width x Height (px)" }
+    ];
+    var RATIOS = { free: null, "1:1": 1, "4:5": 0.8, "9:16": 9 / 16, "16:9": 16 / 9 };
+    var FORMATS = {
+      jpg: { id: "jpg", label: "JPG", mime: "image/jpeg", ext: "jpg", usesQuality: true },
+      png: { id: "png", label: "PNG", mime: "image/png", ext: "png", usesQuality: false },
+      webp: { id: "webp", label: "WebP", mime: "image/webp", ext: "webp", usesQuality: true }
+    };
+    var ALLOWED_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
+    var ALLOWED_MIME = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+
+    // [SEC:messages]
+    /* Every user-facing error and status message of this tool, in one place.
+     * {0}, {1}, ... placeholders are filled by msg(); wording matches the live tool. */
+    var MSG = {
+      DIM_REQUIRED: "{0} is required.",
+      DIM_WHOLE: "{0} must be a whole number.",
+      DIM_RANGE: "{0} must be between 1 and 10,000 px.",
+      WHOLE_NUMBER: "Use a whole number.",
+      WIDTH_RANGE: "Width must be between 1 and 10,000 px.",
+      HEIGHT_RANGE: "Height must be between 1 and 10,000 px.",
+      HEIGHT_OUTSIDE: "Height would be outside 1 to 10,000 px.",
+      WIDTH_OUTSIDE: "Width would be outside 1 to 10,000 px.",
+      NO_FILE: "Choose an image file first.",
+      EMPTY_FILE: "That file is empty. Choose another image.",
+      FILE_TOO_BIG: "That image is over 50 MB. Choose a smaller file.",
+      WRONG_TYPE: "Please choose a JPG, PNG, or WebP image.",
+      SAMPLE_FAIL: "Could not create the sample image in this browser.",
+      OPENING: "Opening image locally...",
+      OPEN_FAIL: "Could not open this image. It may be corrupt or an unsupported format.",
+      LOADED: "Image loaded: {0}. Adjust the size or frame, then download.",
+      RESET_DONE: "Reset to 1080 x 1080 JPG at 90% quality.",
+      IDLE: "Choose an image or try the sample to start.",
+      PREPARING: "Preparing {0} download...",
+      DOWNLOAD_STARTED: "Download started: {0} ({1} \u00d7 {2}, {3}).",
+      EXPORT_FAIL: "Export failed. Try a smaller size or another format.",
+      EXPORT_FAIL_DETAIL: "Could not create the image. Try a smaller size or another format.",
+      EXPORT_CANCELED: "Export canceled. No download will be saved.",
+      CANVAS_LIMIT: "This output is {0} \u00d7 {1} ({2} MP), over the 16.7 MP canvas limit for one image on this browser. Choose a smaller width or height.",
+      CANVAS_LIMIT_SHORT: "This output is over the 16.7 MP canvas limit for one image on this browser. Choose a smaller width or height.",
+      UPSCALE: "This output is larger than the cropped source ({0} \u00d7 {1} px). It will be upscaled and may look soft.",
+      OUTPUT_SIZE: "Output size: {0} \u00d7 {1} px",
+      SOURCE_CROP: "Source crop: {0} \u00d7 {1} px",
+      NONE: "-"
+    };
+
+    // [SEC:message-format]
+    /**
+     * Fill {0}, {1}, ... placeholders in a MSG template.
+     * @param {string} key - key in MSG.
+     * @param {Array<*>|*} [values] - one value or a list, converted with String().
+     * @returns {string} finished message; empty string for an unknown key.
+     * EDGE: unknown key, missing value (placeholder stays), non-array values are safe.
+     * WHY: keeps all wording in MSG without one builder function per message.
+     */
+    function msg(key, values) {
+      var template = MSG[key] || "";
+      if (values === undefined) return template;
+      var list = Array.isArray(values) ? values : [values];
+      return template.replace(/\{(\d+)\}/g, function (match, index) {
+        var value = list[Number(index)];
+        return value === undefined ? match : String(value);
+      });
+    }
+
+    // [SEC:number-guards]
+    /**
+     * True when value converts to a finite number above zero.
+     * @param {*} value - candidate number or numeric string.
+     * @returns {boolean} false for NaN, Infinity, zero, negatives and non-numbers.
+     * EDGE: NaN, Infinity, strings, null and <= 0 all return false.
+     * WHY: guards crop math so no NaN or Infinity can reach canvas drawImage.
+     */
+    function isFinitePositive(value) { var n = Number(value); return isFinite(n) && n > 0; }
+
+    /**
+     * Clamp a number into [min, max]; non-numeric input becomes min.
+     * @param {*} value - value to clamp.
+     * @param {number} min - lower bound, units of the value.
+     * @param {number} max - upper bound, units of the value.
+     * @returns {number} value inside the range.
+     * EDGE: NaN and non-numbers return min; bounds are assumed min <= max.
+     * WHY: pan and zoom share one clamp so the crop stays inside the image.
+     */
+    function clampNumber(value, min, max) { var n = Number(value); if (!isFinite(n)) return min; return Math.min(max, Math.max(min, n)); }
+
+    /**
+     * Parse a whole number from a number or a strict integer string.
+     * @param {*} value - number or text to parse.
+     * @returns {number|null} safe integer, or null when invalid.
+     * EDGE: rejects decimals, blanks, text, unsafe ints and non-string/number types.
+     * WHY: dimension inputs must not accept "12px", "1e3" or 1.5 silently.
+     */
+    function parseStrictInt(value) {
+      if (typeof value === "number") return Math.floor(value) === value && isFinite(value) ? value : null;
+      if (typeof value !== "string") return null;
+      var text = value.trim();
+      if (!/^-?\d+$/.test(text)) return null;
+      var n = Number(text);
+      return Number.isSafeInteger(n) ? n : null;
+    }
+
+    // [SEC:dimension-validation]
+    /**
+     * Validate one width or height field value.
+     * @param {*} value - raw input value.
+     * @param {string} [label] - field name used in messages (default "Value").
+     * @returns {{valid: boolean, value: number|null, error: string}} {ok:false,error} style result, never throws.
+     * EDGE: blank, decimal, text, negative, zero and values over MAX_DIM are rejected with a message.
+     * WHY: both the live inputs and the export path use the same 1..10,000 px rule.
+     */
+    function validateDimension(value, label) {
+      var name = label || "Value";
+      if (typeof value === "string" && value.trim() === "") return { valid: false, value: null, error: msg("DIM_REQUIRED", name) };
+      var n = parseStrictInt(value);
+      if (n === null) return { valid: false, value: null, error: msg("DIM_WHOLE", name) };
+      if (n < MIN_DIM || n > MAX_DIM) return { valid: false, value: null, error: msg("DIM_RANGE", name) };
+      return { valid: true, value: n, error: "" };
+    }
+
+    /**
+     * Validate a width and height pair.
+     * @param {*} width - raw width value.
+     * @param {*} height - raw height value.
+     * @returns {{valid: boolean, width: number|null, height: number|null, error: string}} first error wins.
+     * EDGE: invalid width or height returns valid:false with the matching message.
+     * WHY: one entry point for validation keeps width and height rules identical.
+     */
+    function validateOutput(width, height) {
+      var w = validateDimension(width, "Width");
+      var h = validateDimension(height, "Height");
+      if (!w.valid || !h.valid) return { valid: false, width: w.value, height: h.value, error: w.error || h.error };
+      return { valid: true, width: w.value, height: h.value, error: "" };
+    }
+
+    // [SEC:presets]
+    /**
+     * Find a size preset by id, defaulting to the first preset (square).
+     * @param {string} id - preset id from PRESETS.
+     * @returns {Object} preset record; never null.
+     * EDGE: unknown or empty id returns PRESETS[0] so callers always get a preset.
+     * WHY: the select element and reset path can never leave the UI without a size.
+     */
+    function presetById(id) {
+      for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].id === id) return PRESETS[i];
+      return PRESETS[0];
+    }
+
+    /**
+     * Numeric width/height ratio for a ratio chip key.
+     * @param {string} key - "free", "1:1", "4:5", "9:16" or "16:9".
+     * @returns {number|null} ratio as a number, or null for free / unknown keys.
+     * EDGE: unknown keys are treated as free; inherited object keys are ignored.
+     * WHY: one lookup decides both chip locking and partner-dimension math.
+     */
+    function ratioNumber(key) { return Object.prototype.hasOwnProperty.call(RATIOS, key) ? RATIOS[key] : null; }
+
+    // [SEC:sync-dimensions]
+    /**
+     * Apply a typed dimension and, when a ratio is locked, compute its partner.
+     * @param {"width"|"height"} field - which field the user typed in.
+     * @param {*} value - raw typed value.
+     * @param {number} currentWidth - current width, px.
+     * @param {number} currentHeight - current height, px.
+     * @param {string} ratioKey - active ratio chip key.
+     * @returns {{valid: boolean, width: number, height: number, error: string}} message says which side failed.
+     * EDGE: decimal, text, out-of-range partner or out-of-range typed value returns valid:false.
+     * WHY: locked ratios keep both sides in 1..10,000 px without changing the typed side.
+     */
+    function syncDimensions(field, value, currentWidth, currentHeight, ratioKey) {
+      var n = parseStrictInt(value);
+      if (n === null) return { valid: false, width: currentWidth, height: currentHeight, error: msg("WHOLE_NUMBER") };
+      var width = field === "width" ? n : Number(currentWidth);
+      var height = field === "height" ? n : Number(currentHeight);
+      if (width < MIN_DIM || width > MAX_DIM) return { valid: false, width: width, height: height, error: msg("WIDTH_RANGE") };
+      if (height < MIN_DIM || height > MAX_DIM) return { valid: false, width: width, height: height, error: msg("HEIGHT_RANGE") };
+      var ratio = ratioNumber(ratioKey);
+      if (ratio) {
+        if (field === "width") {
+          var nextHeight = Math.round(n / ratio);
+          if (nextHeight < MIN_DIM || nextHeight > MAX_DIM) return { valid: false, width: width, height: height, error: msg("HEIGHT_OUTSIDE") };
+          height = nextHeight;
+        } else if (field === "height") {
+          var nextWidth = Math.round(n * ratio);
+          if (nextWidth < MIN_DIM || nextWidth > MAX_DIM) return { valid: false, width: width, height: height, error: msg("WIDTH_OUTSIDE") };
+          width = nextWidth;
+        }
+      }
+      return { valid: true, width: width, height: height, error: "" };
+    }
+
+    // [SEC:crop-math]
+    /**
+     * Largest crop of the given aspect ratio that fits inside the image, centered.
+     * @param {number} imageWidth - source width, px.
+     * @param {number} imageHeight - source height, px.
+     * @param {number} aspect - output width / output height.
+     * @returns {{w: number, h: number}|null} crop size in source pixels; null on bad input.
+     * EDGE: zero, negative or NaN arguments return null instead of NaN sizes.
+     * WHY: the crop starts from the biggest possible rectangle, then zoom shrinks it.
+     */
+    function baseCropRect(imageWidth, imageHeight, aspect) {
+      if (!isFinitePositive(imageWidth) || !isFinitePositive(imageHeight) || !isFinitePositive(aspect)) return null;
+      var imageAspect = imageWidth / imageHeight;
+      var w, h;
+      if (imageAspect > aspect) { h = imageHeight; w = imageHeight * aspect; }
+      else { w = imageWidth; h = imageWidth / aspect; }
+      return { w: Math.min(imageWidth, w), h: Math.min(imageHeight, h) };
+    }
+
+    /**
+     * Clamp a zoom value into MIN_ZOOM..MAX_ZOOM.
+     * @param {*} value - slider value or number.
+     * @returns {number} zoom between 1 and 3; non-finite input becomes MIN_ZOOM.
+     * EDGE: NaN, text, below 1 and above 3 all return a valid zoom.
+     * WHY: the zoom slider and state always hold a value the crop math accepts.
+     */
+    function clampZoom(value) { var n = Number(value); if (!isFinite(n)) return MIN_ZOOM; return clampNumber(n, MIN_ZOOM, MAX_ZOOM); }
+
+    /**
+     * Crop rectangle in source pixels for an output shape, zoom and center point.
+     * @param {number} imageWidth - source width, px.
+     * @param {number} imageHeight - source height, px.
+     * @param {number} outputWidth - target width, px.
+     * @param {number} outputHeight - target height, px.
+     * @param {number} zoom - 1..3 magnification.
+     * @param {number} centerX - requested crop center x, px.
+     * @param {number} centerY - requested crop center y, px.
+     * @returns {{sx: number, sy: number, sw: number, sh: number, cx: number, cy: number}|null} crop box, or null.
+     * EDGE: bad sizes return null; a center outside the image is clamped inside it.
+     * WHY: the center is stored (not the corner) so zooming keeps the subject centered.
+     */
+    function getCropRect(imageWidth, imageHeight, outputWidth, outputHeight, zoom, centerX, centerY) {
+      if (!isFinitePositive(imageWidth) || !isFinitePositive(imageHeight) || !isFinitePositive(outputWidth) || !isFinitePositive(outputHeight)) return null;
+      var aspect = outputWidth / outputHeight;
+      var base = baseCropRect(imageWidth, imageHeight, aspect);
+      if (!base) return null;
+      var z = clampZoom(zoom);
+      var sw = base.w / z;
+      var sh = base.h / z;
+      var halfW = sw / 2;
+      var halfH = sh / 2;
+      var requestedX = isFinite(Number(centerX)) ? Number(centerX) : imageWidth / 2;
+      var requestedY = isFinite(Number(centerY)) ? Number(centerY) : imageHeight / 2;
+      var cx = clampNumber(requestedX, halfW, imageWidth - halfW);
+      var cy = clampNumber(requestedY, halfH, imageHeight - halfH);
+      return { sx: cx - halfW, sy: cy - halfH, sw: sw, sh: sh, cx: cx, cy: cy };
+    }
+
+    /**
+     * Move the crop window by a source-pixel delta and return the clamped rectangle.
+     * @param {number} imageWidth - source width, px.
+     * @param {number} imageHeight - source height, px.
+     * @param {number} outputWidth - target width, px.
+     * @param {number} outputHeight - target height, px.
+     * @param {number} zoom - 1..3 magnification.
+     * @param {number} centerX - current crop center x, px.
+     * @param {number} centerY - current crop center y, px.
+     * @param {number} deltaXSource - drag delta x, source px.
+     * @param {number} deltaYSource - drag delta y, source px.
+     * @returns {{sx: number, sy: number, sw: number, sh: number, cx: number, cy: number}|null} new crop, or null.
+     * EDGE: non-finite deltas count as 0; the result is clamped inside the image.
+     * WHY: drag pan and arrow keys share this one function.
+     */
+    function moveCrop(imageWidth, imageHeight, outputWidth, outputHeight, zoom, centerX, centerY, deltaXSource, deltaYSource) {
+      if (!isFinitePositive(imageWidth) || !isFinitePositive(imageHeight)) return null;
+      var current = getCropRect(imageWidth, imageHeight, outputWidth, outputHeight, zoom, centerX, centerY);
+      if (!current) return null;
+      var dx = isFinite(Number(deltaXSource)) ? Number(deltaXSource) : 0;
+      var dy = isFinite(Number(deltaYSource)) ? Number(deltaYSource) : 0;
+      return getCropRect(imageWidth, imageHeight, outputWidth, outputHeight, zoom, current.cx + dx, current.cy + dy);
+    }
+
+    // [SEC:upscale-check]
+    /**
+     * True when the output is over UPSCALE_FACTOR wider or taller than the cropped source.
+     * @param {number} outputWidth - target width, px.
+     * @param {number} outputHeight - target height, px.
+     * @param {number} cropWidth - cropped source width, px.
+     * @param {number} cropHeight - cropped source height, px.
+     * @returns {boolean} true when an upscale warning applies.
+     * EDGE: bad or non-positive sizes return false (no misleading warning).
+     * WHY: 1.25x is the gentle threshold from the live tool's FAQ.
+     */
+    function isUpscale(outputWidth, outputHeight, cropWidth, cropHeight) {
+      if (!isFinitePositive(outputWidth) || !isFinitePositive(outputHeight) || !isFinitePositive(cropWidth) || !isFinitePositive(cropHeight)) return false;
+      return outputWidth > cropWidth * UPSCALE_FACTOR || outputHeight > cropHeight * UPSCALE_FACTOR;
+    }
+
+    // [SEC:format-info]
+    /**
+     * Output format record for a select value, defaulting to JPG.
+     * @param {string} format - "jpg", "png" or "webp" (any case).
+     * @returns {{id: string, label: string, mime: string, ext: string, usesQuality: boolean}} format record.
+     * EDGE: unknown or empty values fall back to JPG so export always has a format.
+     * WHY: MIME type, extension, label and quality use are kept in one table.
+     */
+    function formatInfo(format) { var key = String(format || "jpg").toLowerCase(); return FORMATS[key] || FORMATS.jpg; }
+
+    /**
+     * Build the download file name "helpercove-image-WxH.ext".
+     * @param {number} width - output width, px.
+     * @param {number} height - output height, px.
+     * @param {string} format - format key.
+     * @returns {string} safe file name with the format extension.
+     * EDGE: unknown format uses the JPG extension; numbers are converted to text.
+     * WHY: the visible name always matches the exact pixel size being downloaded.
+     */
+    function downloadName(width, height, format) { var info = formatInfo(format); return "helpercove-image-" + Number(width) + "x" + Number(height) + "." + info.ext; }
+
+    /**
+     * Lower-case extension of a file name, without the dot.
+     * @param {string} name - file name or path.
+     * @returns {string} extension text, or "" when there is none.
+     * EDGE: dot-only names, folders, null and undefined return "".
+     * WHY: file type fallback uses the extension when the browser gives no MIME type.
+     */
+    function extensionOf(name) { var text = String(name || "").toLowerCase(); var dot = text.lastIndexOf("."); return dot >= 0 ? text.slice(dot + 1) : ""; }
+
+    // [SEC:file-validation] [SECURITY] file name, type and size are user input checked before any decode.
+    /**
+     * Validate a chosen file before decoding.
+     * @param {File} file - file from the input, picker or drop event.
+     * @returns {string} empty string when acceptable, else a MSG message.
+     * EDGE: missing file, empty file, over 50 MB, wrong MIME; empty MIME with .jpg/.png/.webp passes.
+     * WHY: cheap checks stop bad files before a decode or canvas buffer is made.
+     */
+    function validateFile(file) {
+      if (!file) return msg("NO_FILE");
+      var size = Number(file.size);
+      if (!isFinite(size) || size <= 0) return msg("EMPTY_FILE");
+      if (size > MAX_FILE_BYTES) return msg("FILE_TOO_BIG");
+      var type = String(file.type || "").toLowerCase();
+      var ext = extensionOf(file.name);
+      if (ALLOWED_MIME.indexOf(type) >= 0) return "";
+      if ((type === "" || type === "application/octet-stream") && ALLOWED_EXTENSIONS.indexOf(ext) >= 0) return "";
+      return msg("WRONG_TYPE");
+    }
+
+    // [SEC:format-zoom]
+    /**
+     * Display a zoom value like "1x" or "1.5x".
+     * @param {number} value - zoom value, x.
+     * @returns {string} text with at most two decimals and no trailing zero.
+     * EDGE: whole values drop the decimal ("2x"); non-finite input shows "NaNx".
+     * WHY: two decimals match the slider step of 0.1 and keep the label short.
+     */
+    function formatZoom(value) {
+      var text = Number(value).toFixed(2);
+      if (text.endsWith("0")) text = text.slice(0, -1);
+      return text + "x";
+    }
+
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    /* Thin DOM layer (textContent and value only, no storage, no network).
+     * Owns file loading, preview pan/zoom, presets, validation and export. */
+
+    // [SEC:controller-init]
+    /**
+     * Start the page controller and bind every control once.
+     * @returns {void} nothing; all state stays in this closure.
+     * EDGE: runs after the markup exists (script is the last element in body).
+     * WHY: one closure keeps element refs, state and handlers together for review.
+     */
+    (function initResizeImage() {
+      // [SEC:element-refs]
+      var E = {
+        dropzone: document.getElementById("dropzone"), chooseBtn: document.getElementById("chooseBtn"),
+        sampleBtn: document.getElementById("sampleBtn"), fileInput: document.getElementById("fileInput"),
+        fileMeta: document.getElementById("fileMeta"), fileError: document.getElementById("fileError"),
+        statusLine: document.getElementById("statusLine"),
+        previewPlaceholder: document.getElementById("previewPlaceholder"), cropFrame: document.getElementById("cropFrame"),
+        previewCanvas: document.getElementById("previewCanvas"), outputSize: document.getElementById("outputSize"),
+        sourceCrop: document.getElementById("sourceCrop"), upscaleWarning: document.getElementById("upscaleWarning"),
+        presetSelect: document.getElementById("presetSelect"), widthInput: document.getElementById("widthInput"),
+        heightInput: document.getElementById("heightInput"), dimError: document.getElementById("dimError"),
+        formatSelect: document.getElementById("formatSelect"), qualityRange: document.getElementById("qualityRange"),
+        qualityOut: document.getElementById("qualityOut"), qualityField: document.getElementById("qualityField"),
+        zoomRange: document.getElementById("zoomRange"), zoomOut: document.getElementById("zoomOut"),
+        exportError: document.getElementById("exportError"), downloadBtn: document.getElementById("downloadBtn"),
+        cancelExportBtn: document.getElementById("cancelExportBtn"), resetBtn: document.getElementById("resetBtn"),
+        themeBtn: document.getElementById("themeBtn"), themeLabel: document.getElementById("themeLabel")
+      };
+      var ratioChips = Array.prototype.slice.call(document.querySelectorAll(".chip[data-ratio]"));
+      // [SEC:state]
+      var state = {
+        source: null, sourceName: "", width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT, ratioKey: "1:1", presetId: DEFAULT_PRESET_ID,
+        zoom: 1, centerX: 0, centerY: 0, crop: null, format: DEFAULT_FORMAT, quality: DEFAULT_QUALITY, exporting: false,
+        exportSeq: 0, activeExport: 0, loadSeq: 0, loading: false, dragging: false, lastX: 0, lastY: 0, themeChoice: ""
+      };
+
+      // [SEC:status-helpers]
+      /**
+       * Set the status line text and tone.
+       * @param {string} message - text shown to the user.
+       * @param {string} [tone] - "success", "warn", "error" or "".
+       * @returns {void}
+       * EDGE: text is set with textContent; any characters are safe.
+       * WHY: one place owns the status element and its CSS class.
+       */
+      function setStatus(message, tone) { E.statusLine.textContent = message; E.statusLine.className = "status" + (tone ? " is-" + tone : ""); }
+      /**
+       * Show or clear a field-level error message.
+       * @param {HTMLElement} el - error paragraph near the field.
+       * @param {string} message - error text; empty or missing clears it.
+       * @returns {void}
+       * EDGE: null message clears the field; textContent keeps user text inert.
+       * WHY: field errors sit next to the control that caused them.
+       */
+      function setFieldError(el, message) { el.textContent = message || ""; }
+      /**
+       * Sync the aria-pressed state of every aspect-ratio chip with state.ratioKey.
+       * @returns {void}
+       * EDGE: unknown state keys leave every chip unpressed.
+       * WHY: pressed state is the only visual cue for the locked ratio.
+       */
+      function syncRatioChips() {
+        ratioChips.forEach(function (button) {
+          var active = button.getAttribute("data-ratio") === state.ratioKey;
+          button.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+      }
+      /**
+       * Free the current source image's bitmap and memory reservation.
+       * @returns {void}
+       * EDGE: safe when no image is loaded or when the source has no close().
+       * WHY: decoded bitmaps hold up to 256 MB of the shared job budget.
+       */
+      function disposeSource() {
+        if (state.source && typeof state.source.close === "function") state.source.close();
+        state.source = null;
+        state.crop = null;
+      }
+      /**
+       * Read the width and height inputs and validate them.
+       * @returns {{valid: boolean, width: number, height: number, error: string}} current size on failure.
+       * EDGE: blank, decimal or out-of-range values return valid:false with the MSG text.
+       * WHY: update() and exportImage() must agree on what a valid size is.
+       */
+      function readValidDimensions() {
+        var v = validateOutput(E.widthInput.value, E.heightInput.value);
+        if (!v.valid) return { valid: false, width: state.width, height: state.height, error: v.error };
+        return { valid: true, width: v.width, height: v.height, error: "" };
+      }
+      // [SEC:preview-render] [PERF] preview canvas is capped at PREVIEW_MAX_SIDE (640 px) on the long side.
+      /**
+       * Draw the current crop into the preview canvas, scaled down to the preview cap.
+       * @param {Object} crop - crop rectangle from getCropRect (sx, sy, sw, sh).
+       * @param {number} width - output width, px.
+       * @param {number} height - output height, px.
+       * @returns {void}
+       * EDGE: no source, no crop or no 2D context returns without drawing.
+       * WHY: the preview is only a guide, so a capped canvas is fast even for 10,000 px outputs.
+       */
+      function renderPreview(crop, width, height) {
+        if (!state.source || !crop) return;
+        var canvas = E.previewCanvas;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        var scale = Math.min(1, PREVIEW_MAX_SIDE / Math.max(width, height));
+        var pw = Math.max(1, Math.round(width * scale));
+        var ph = Math.max(1, Math.round(height * scale));
+        if (canvas.width !== pw) canvas.width = pw;
+        if (canvas.height !== ph) canvas.height = ph;
+        ctx.clearRect(0, 0, pw, ph);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(state.source.image, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, pw, ph);
+      }
+
+      // [SEC:update-ui]
+      /**
+       * Recompute crop rectangle, readouts, warnings, preview and button states from state.
+       * @returns {void}
+       * EDGE: invalid size clears the crop and disables Download; over-limit outputs show an error.
+       * WHY: every control handler ends here, so the page always shows one consistent state.
+       */
+      function update() {
+        var dims = readValidDimensions();
+        E.dimError.textContent = dims.error || "";
+        if (dims.error) { E.widthInput.setAttribute("aria-invalid", "true"); E.heightInput.setAttribute("aria-invalid", "true"); }
+        else { E.widthInput.removeAttribute("aria-invalid"); E.heightInput.removeAttribute("aria-invalid"); }
+        var info = formatInfo(state.format);
+        E.qualityRange.disabled = !info.usesQuality;
+        E.qualityField.classList.toggle("is-disabled", !info.usesQuality);
+        E.qualityOut.textContent = info.usesQuality ? state.quality + "%" : "-";
+        E.zoomOut.textContent = formatZoom(state.zoom);
+        if (state.source && dims.valid) {
+          var crop = getCropRect(state.source.width, state.source.height, dims.width, dims.height, state.zoom, state.centerX, state.centerY);
+          if (crop) {
+            state.crop = crop;
+            state.centerX = crop.cx;
+            state.centerY = crop.cy;
+            E.outputSize.textContent = msg("OUTPUT_SIZE", [dims.width, dims.height]);
+            E.sourceCrop.textContent = msg("SOURCE_CROP", [Math.round(crop.sw), Math.round(crop.sh)]);
+            var upscale = isUpscale(dims.width, dims.height, crop.sw, crop.sh);
+            E.upscaleWarning.hidden = !upscale;
+            E.upscaleWarning.textContent = upscale ? msg("UPSCALE", [Math.round(crop.sw), Math.round(crop.sh)]) : "";
+            renderPreview(crop, dims.width, dims.height);
+            if (!HCImg.fitsCanvas(dims.width, dims.height)) {
+              var megapixels = Math.round(dims.width * dims.height / TENTH_MEGAPIXEL) / 10;
+              setFieldError(E.exportError, msg("CANVAS_LIMIT", [dims.width, dims.height, megapixels]));
+            } else {
+              setFieldError(E.exportError, "");
+            }
+          } else state.crop = null;
+        } else {
+          state.crop = null;
+          E.upscaleWarning.hidden = true;
+          E.upscaleWarning.textContent = "";
+          if (dims.error) { E.outputSize.textContent = "Output size: " + MSG.NONE; E.sourceCrop.textContent = "Source crop: " + MSG.NONE; }
+          else { E.outputSize.textContent = msg("OUTPUT_SIZE", [dims.width, dims.height]); E.sourceCrop.textContent = "Source crop: " + MSG.NONE; }
+        }
+        var overLimit = dims.valid && state.source ? !HCImg.fitsCanvas(dims.width, dims.height) : false;
+        E.downloadBtn.disabled = !state.source || !dims.valid || state.exporting || state.loading || !state.crop || overLimit;
+        E.cancelExportBtn.hidden = !state.exporting;
+        E.cancelExportBtn.disabled = !state.exporting;
+      }
+
+      // [SEC:file-load] [SECURITY] user file goes to a decoder through HCImg.load (signature and size checked); [PERF] decode budget is 64 MP / 256 MB.
+      /**
+       * Validate and load a file as the current image. Bad files show a message and keep
+       * the previous image. A newer file makes older decodes' results be discarded.
+       * @param {File} file - chosen or dropped image file.
+       * @returns {Promise<void>} resolves when loaded, failed or superseded.
+       * EDGE: empty, huge, wrong type, corrupt file, superseded load and busy failure all end with a message.
+       * WHY: the loadSeq counter stops a slow earlier decode from overwriting a newer image.
+       */
+      async function handleFile(file) {
+        setFieldError(E.fileError, "");
+        var basic = validateFile(file);
+        if (basic) {
+          setFieldError(E.fileError, basic);
+          setStatus(basic, "error");
+          return;
+        }
+        var seq = ++state.loadSeq;
+        /* A valid new file invalidates any export of the previous image straight away and
+         * disables Download until this load settles. The previous image stays usable if it fails. */
+        if (state.activeExport) state.exportSeq += 1;
+        state.loading = true;
+        setFieldError(E.fileError, "");
+        setStatus(msg("OPENING"), "");
+        update();
+        var handle;
+        try {
+          handle = await HCImg.load(file, { maxBytes: MAX_FILE_BYTES, allowed: ["jpeg", "png", "webp"] });
+        } catch (error) {
+          if (seq !== state.loadSeq) return;
+          state.loading = false;
+          var message = HCImg.messageOf(error, msg("OPEN_FAIL"));
+          setFieldError(E.fileError, message);
+          setStatus(message, "error");
+          update();
+          return;
+        }
+        if (seq !== state.loadSeq) { handle.close(); return; }
+        state.loading = false;
+        /* A new image cancels any export still running on the previous image (latch stays until it settles). */
+        if (state.activeExport) state.exportSeq += 1;
+        disposeSource();
+        state.source = handle;
+        state.sourceName = handle.name || "image";
+        state.centerX = handle.width / 2;
+        state.centerY = handle.height / 2;
+        state.zoom = 1;
+        E.zoomRange.value = "1";
+        E.previewPlaceholder.hidden = true;
+        E.cropFrame.hidden = false;
+        E.fileMeta.hidden = false;
+        E.fileMeta.textContent = "Loaded: " + state.sourceName + " (" + handle.width + " \u00d7 " + handle.height + " px, " + HCImg.formatBytes(handle.size) + ")";
+        setStatus(msg("LOADED", state.sourceName), "success");
+        update();
+      }
+
+  
+      // [SEC:sample-image] [PERF] fixed SAMPLE_WIDTH x SAMPLE_HEIGHT canvas (6.4 MB RGBA), freed right after encoding.
+      var sampleBusy = false; /* busy latch: one sample canvas at a time (S2-1 / L3-2) */
+      /**
+       * Generate the built-in sample scene and load it as a PNG file.
+       * @returns {void} nothing; errors show in #fileError.
+       * EDGE: no 2D context or a failed encode shows MSG.SAMPLE_FAIL and keeps the current image.
+       * WHY: a built-in picture lets users try the tool without finding a file first.
+       */
+      function makeSampleImage() {
+        if (sampleBusy) return;
+        var canvas = document.createElement("canvas");
+        canvas.width = SAMPLE_WIDTH;
+        canvas.height = SAMPLE_HEIGHT;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) { setFieldError(E.fileError, msg("SAMPLE_FAIL")); return; }
+        sampleBusy = true;
+        var sky = ctx.createLinearGradient(0, 0, 0, 1000);
+        sky.addColorStop(0, "#083344");
+        sky.addColorStop(0.5, "#0b6a7a");
+        sky.addColorStop(0.78, "#fbbf24");
+        sky.addColorStop(1, "#fef3c7");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, 1600, 1000);
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath();
+        ctx.arc(1160, 310, 145, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.moveTo(0, 690);
+        ctx.quadraticCurveTo(330, 500, 640, 640);
+        ctx.quadraticCurveTo(960, 780, 1600, 590);
+        ctx.lineTo(1600, 1000);
+        ctx.lineTo(0, 1000);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#0f766e";
+        ctx.beginPath();
+        ctx.moveTo(0, 790);
+        ctx.quadraticCurveTo(480, 680, 900, 790);
+        ctx.quadraticCurveTo(1260, 885, 1600, 760);
+        ctx.lineTo(1600, 1000);
+        ctx.lineTo(0, 1000);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#14b8a6";
+        ctx.beginPath();
+        ctx.ellipse(800, 900, 560, 120, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        ctx.fillRect(150, 745, 100, 150);
+        ctx.fillRect(290, 700, 100, 195);
+        ctx.fillRect(430, 770, 100, 125);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(365, 655, 70, 240);
+        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        ctx.beginPath();
+        ctx.arc(360, 170, 46, 0, Math.PI * 2);
+        ctx.arc(430, 150, 60, 0, Math.PI * 2);
+        ctx.arc(510, 175, 42, 0, Math.PI * 2);
+        ctx.fill();
+        HCImg.toBlob(canvas, "image/png", SAMPLE_PNG_QUALITY).then(function (blob) {
+          HCImg.freeCanvas(canvas);
+          sampleBusy = false;
+          if (!blob) { setFieldError(E.fileError, msg("SAMPLE_FAIL")); return; }
+          handleFile(new File([blob], "sample-cove.png", { type: "image/png" }));
+        }, function () {
+          HCImg.freeCanvas(canvas);
+          sampleBusy = false;
+          setFieldError(E.fileError, msg("SAMPLE_FAIL"));
+        });
+      }
+
+      /**
+       * Width or height edited: sync the partner side when a ratio is locked, switch to Custom if values leave a preset.
+       * @param {"width"|"height"} field - which input fired.
+       * @returns {void}
+       * EDGE: invalid typed text leaves the partner unchanged until the field is valid.
+       * WHY: keeps a locked ratio true while typing without blocking partial input.
+       */
+      function handleDimensionInput(field) {
+        if (ratioNumber(state.ratioKey)) {
+          var currentWidth = parseStrictInt(E.widthInput.value);
+          var currentHeight = parseStrictInt(E.heightInput.value);
+          var raw = field === "width" ? E.widthInput.value : E.heightInput.value;
+          var synced = syncDimensions(field, raw, currentWidth === null ? MIN_DIM : currentWidth, currentHeight === null ? MIN_DIM : currentHeight, state.ratioKey);
+          if (synced.valid) {
+            if (field === "width") E.heightInput.value = String(synced.height);
+            else E.widthInput.value = String(synced.width);
+          }
+        }
+        var preset = presetById(state.presetId);
+        if (preset.width !== null && (String(preset.width) !== E.widthInput.value || String(preset.height) !== E.heightInput.value)) {
+          state.presetId = "custom";
+          E.presetSelect.value = "custom";
+        }
+        update();
+      }
+
+      /**
+       * Apply a preset's size and ratio.
+       * @param {string} id - preset id from PRESETS.
+       * @returns {void}
+       * EDGE: unknown id falls back to the square preset values.
+       * WHY: presets share the same width, height and ratio fields so no special case is needed.
+       */
+      function applyPreset(id) {
+        var preset = presetById(id);
+        state.presetId = preset.id;
+        if (preset.width !== null && preset.height !== null) {
+          E.widthInput.value = String(preset.width);
+          E.heightInput.value = String(preset.height);
+        }
+        state.ratioKey = preset.ratio;
+        syncRatioChips();
+        update();
+      }
+
+      /**
+       * Apply an aspect ratio chip, syncing height to width when a ratio is locked.
+       * @param {string} key - chip data-ratio value.
+       * @returns {void}
+       * EDGE: if the typed width would push height past 10,000 px, both sides clamp to the largest fitting pair.
+       * WHY: an active ratio chip must never hide mismatched dimensions.
+       */
+      function applyRatio(key) {
+        state.ratioKey = ratioNumber(key) === null ? "free" : key;
+        if (state.ratioKey !== "free") {
+          var widthValue = parseStrictInt(E.widthInput.value);
+          var heightValue = parseStrictInt(E.heightInput.value);
+          if (widthValue !== null) {
+            var synced = syncDimensions("width", widthValue, widthValue, heightValue === null ? widthValue : heightValue, state.ratioKey);
+            if (synced.valid) E.heightInput.value = String(synced.height);
+            else {
+              /* The typed width would push the paired height past 10,000 px: clamp both to the
+               * largest width that keeps this ratio inside the input range instead of silently
+               * keeping mismatched old dimensions under a locked, active ratio chip. */
+              var ratio = ratioNumber(state.ratioKey);
+              if (ratio) {
+                var fitW = Math.max(MIN_DIM, Math.min(MAX_DIM, Math.floor(MAX_DIM * ratio)));
+                E.widthInput.value = String(fitW);
+                E.heightInput.value = String(Math.max(MIN_DIM, Math.min(MAX_DIM, Math.round(fitW / ratio))));
+              }
+            }
+          }
+        }
+        var preset = presetById(state.presetId);
+        if (preset.ratio !== state.ratioKey) {
+          state.presetId = "custom";
+          E.presetSelect.value = "custom";
+        }
+        syncRatioChips();
+        update();
+      }
+
+      /**
+       * Reset every control, keeping the loaded image. An export still running is discarded.
+       * @returns {void}
+       * EDGE: no image loaded still resets to the 1080 x 1080 JPG defaults and the idle message.
+       * WHY: an in-flight export is invalidated before settings change so it cannot save old settings.
+       */
+      function resetAll() {
+        /* Invalidate any in-flight export before the settings change; its latch clears when it settles. */
+        if (state.activeExport) state.exportSeq += 1;
+        state.zoom = 1;
+        state.centerX = state.source ? state.source.width / 2 : 0;
+        state.centerY = state.source ? state.source.height / 2 : 0;
+        state.format = DEFAULT_FORMAT;
+        state.quality = DEFAULT_QUALITY;
+        state.presetId = DEFAULT_PRESET_ID;
+        E.zoomRange.value = "1";
+        E.formatSelect.value = DEFAULT_FORMAT;
+        E.qualityRange.value = String(DEFAULT_QUALITY);
+        E.presetSelect.value = DEFAULT_PRESET_ID;
+        E.widthInput.value = String(DEFAULT_WIDTH);
+        E.heightInput.value = String(DEFAULT_HEIGHT);
+        E.fileInput.value = "";
+        applyPreset(DEFAULT_PRESET_ID);
+        setFieldError(E.exportError, "");
+        setFieldError(E.fileError, "");
+        setStatus(state.source ? msg("RESET_DONE") : msg("IDLE"), "");
+      }
+
+      // [SEC:export-image] [SECURITY] makes a canvas Blob and starts a download through HCImg.saveBlob (object URL, no network); [LIMIT] output is capped by the HCImg canvas limits (16.7 MP, 16,384 px per side).
+      /**
+       * Export the cropped image. The source, crop rectangle and settings are captured
+       * before any await so a reset or new file mid-export cannot mix two images.
+       * @returns {Promise<void>} resolves when saved, failed or canceled.
+       * EDGE: invalid size, over-limit canvas, encode failure and a newer export all end safely.
+       * WHY: the exportSeq token stops a canceled or replaced export from saving a stale download.
+       */
+      async function exportImage() {
+        if (state.exporting || state.loading || !state.source) return;
+        var dims = readValidDimensions();
+        if (!dims.valid) return;
+        var source = state.source;
+        var crop = getCropRect(source.width, source.height, dims.width, dims.height, state.zoom, state.centerX, state.centerY);
+        if (!crop) return;
+        var info = formatInfo(state.format);
+        setFieldError(E.exportError, "");
+        if (!HCImg.fitsCanvas(dims.width, dims.height)) {
+          setFieldError(E.exportError, msg("CANVAS_LIMIT_SHORT"));
+          update();
+          return;
+        }
+        var quality = info.usesQuality ? state.quality : undefined;
+        var filename = downloadName(dims.width, dims.height, state.format);
+        var token = ++state.exportSeq;
+        state.activeExport = token;
+        state.exporting = true;
+        update();
+        setStatus(msg("PREPARING", info.label), "");
+        try {
+          var result = await HCImg.reencode(source.image, dims.width, dims.height, info.id, quality, {
+            sx: crop.sx, sy: crop.sy, sw: crop.sw, sh: crop.sh,
+            background: info.id === "jpg" ? "#ffffff" : null
+          });
+          if (token !== state.exportSeq) return;
+          HCImg.saveBlob(result.blob, filename);
+          setStatus(msg("DOWNLOAD_STARTED", [filename, dims.width, dims.height, HCImg.formatBytes(result.blob.size)]), "success");
+        } catch (error) {
+          if (token !== state.exportSeq) return;
+          setFieldError(E.exportError, HCImg.messageOf(error, msg("EXPORT_FAIL_DETAIL")));
+          setStatus(msg("EXPORT_FAIL"), "error");
+        } finally {
+          /* Only the export that still owns the latch may release it; a canceled/reset export
+           * keeps Download disabled until it settles, then re-enables it without touching status. */
+          if (state.activeExport === token) { state.activeExport = 0; state.exporting = false; update(); }
+        }
+      }
+
+      /**
+       * Pan the crop window by a source-pixel delta and refresh the UI.
+       * @param {number} dx - horizontal delta, source px.
+       * @param {number} dy - vertical delta, source px.
+       * @returns {void}
+       * EDGE: no source, no crop or invalid dimensions returns without moving.
+       * WHY: pointer drag and arrow keys both move in source pixels so zoom needs no conversion here.
+       */
+      function panBySource(dx, dy) {
+        if (!state.source || !state.crop) return;
+        var dims = readValidDimensions();
+        if (!dims.valid) return;
+        var next = moveCrop(state.source.width, state.source.height, dims.width, dims.height, state.zoom, state.centerX, state.centerY, dx, dy);
+        if (!next) return;
+        state.centerX = next.cx;
+        state.centerY = next.cy;
+        update();
+      }
+
+      /* ---------- Events ---------- */
+      // [SEC:events-load] [SECURITY] file input and drag-drop data are user input; all go through handleFile checks.
+      /**
+       * Event handler for #chooseBtn click -> opens the hidden #fileInput picker.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: a second click while the picker is open is harmless.
+       * WHY: a styled button is easier to reach than a visually hidden native input.
+       */
+      E.chooseBtn.addEventListener("click", function () { E.fileInput.click(); });
+      /**
+       * Event handler for #sampleBtn click -> makeSampleImage.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: failure shows MSG.SAMPLE_FAIL in #fileError.
+       * WHY: lets a user test the tool without a file.
+       */
+      E.sampleBtn.addEventListener("click", makeSampleImage);
+      /**
+       * Event handler for #fileInput change -> handleFile with the first chosen file.
+       * @param {Event} event - change event.
+       * @returns {void}
+       * EDGE: canceled picker (no files) does nothing; bad files show a message in #fileError.
+       * WHY: change fires only after the picker closes.
+       */
+      E.fileInput.addEventListener("change", function () { if (E.fileInput.files && E.fileInput.files[0]) handleFile(E.fileInput.files[0]); });
+      /**
+       * Event handler for #dropzone keydown -> opens the file picker on Enter or Space.
+       * @param {KeyboardEvent} event - key event.
+       * @returns {void}
+       * EDGE: keys on child buttons are ignored (target check); default scroll is prevented.
+       * WHY: the drop zone is a focusable group and must work from the keyboard.
+       */
+      E.dropzone.addEventListener("keydown", function (event) {
+        if (event.target !== E.dropzone) return;
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); E.fileInput.click(); }
+      });
+      /**
+       * Event handler for #dropzone dragover -> shows the drag-over style and allows the drop.
+       * @param {DragEvent} event - drag event.
+       * @returns {void}
+       * EDGE: fires repeatedly while dragging over the zone; the class set is idempotent.
+       * WHY: without preventDefault the browser opens the dropped file instead.
+       */
+      E.dropzone.addEventListener("dragover", function (event) { event.preventDefault(); E.dropzone.classList.add("is-dragover"); });
+      /**
+       * Event handler for #dropzone dragleave -> removes the drag-over style.
+       * @param {DragEvent} event - drag event (unused).
+       * @returns {void}
+       * EDGE: leaving over a child element clears the style early but dragover sets it again.
+       * WHY: gives clear feedback that the pointer left the drop zone.
+       */
+      E.dropzone.addEventListener("dragleave", function () { E.dropzone.classList.remove("is-dragover"); });
+      /**
+       * Event handler for #dropzone drop -> handleFile with the first dropped file.
+       * @param {DragEvent} event - drop event.
+       * @returns {void}
+       * EDGE: a drop with no files is ignored; bad files show a message in #fileError.
+       * WHY: dropping an image is the fastest path on desktop.
+       */
+      E.dropzone.addEventListener("drop", function (event) {
+        event.preventDefault();
+        E.dropzone.classList.remove("is-dragover");
+        var files = event.dataTransfer && event.dataTransfer.files;
+        if (files && files[0]) handleFile(files[0]);
+      });
+      /**
+       * Event handler for document dragover -> allows drops anywhere on the page.
+       * @param {DragEvent} event - drag event.
+       * @returns {void}
+       * EDGE: no visual change; prevents the browser from navigating to the file.
+       * WHY: a file dropped just outside the zone must not replace the page.
+       */
+      document.addEventListener("dragover", function (event) { event.preventDefault(); });
+      /**
+       * Event handler for document drop -> blocks the browser's default open-file action.
+       * @param {DragEvent} event - drop event.
+       * @returns {void}
+       * EDGE: drops outside the zone are ignored, not processed.
+       * WHY: a missed drop must not navigate away and lose the loaded image.
+       */
+      document.addEventListener("drop", function (event) { event.preventDefault(); });
+      // [SEC:events-controls]
+      /**
+       * Event handler for #presetSelect change -> applyPreset with the selected id.
+       * @param {Event} event - change event.
+       * @returns {void}
+       * EDGE: unknown value falls back to the square preset; invalid sizes show in #dimError.
+       * WHY: presets are the fastest way to pick a common social size.
+       */
+      E.presetSelect.addEventListener("change", function () { applyPreset(E.presetSelect.value); });
+      /**
+       * Event handler for .chip[data-ratio] click -> applyRatio with the chip's ratio key.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: an out-of-range partner size clamps both sides and shows in #dimError.
+       * WHY: ratio chips lock width and height together.
+       */
+      ratioChips.forEach(function (button) { button.addEventListener("click", function () { applyRatio(button.getAttribute("data-ratio")); }); });
+      /**
+       * Event handler for #widthInput input -> handleDimensionInput("width").
+       * @param {Event} event - input event.
+       * @returns {void}
+       * EDGE: blank, decimal or out-of-range text shows a message in #dimError.
+       * WHY: keeps a locked ratio in sync while typing.
+       */
+      E.widthInput.addEventListener("input", function () { handleDimensionInput("width"); });
+      /**
+       * Event handler for #heightInput input -> handleDimensionInput("height").
+       * @param {Event} event - input event.
+       * @returns {void}
+       * EDGE: blank, decimal or out-of-range text shows a message in #dimError.
+       * WHY: keeps a locked ratio in sync while typing.
+       */
+      E.heightInput.addEventListener("input", function () { handleDimensionInput("height"); });
+      /**
+       * Event handler for #formatSelect change -> updates state.format via formatInfo and refreshes the UI.
+       * @param {Event} event - change event.
+       * @returns {void}
+       * EDGE: unknown value falls back to JPG.
+       * WHY: switching format also toggles the quality slider.
+       */
+      E.formatSelect.addEventListener("change", function () { state.format = formatInfo(E.formatSelect.value).id; update(); });
+      /**
+       * Event handler for #qualityRange input -> updates state.quality (percent) and refreshes the UI.
+       * @param {Event} event - input event.
+       * @returns {void}
+       * EDGE: markup min and max keep the value at 70..95.
+       * WHY: quality only affects JPG and WebP output.
+       */
+      E.qualityRange.addEventListener("input", function () { state.quality = Number(E.qualityRange.value); update(); });
+      /**
+       * Event handler for #zoomRange input -> clamps zoom into 1..3 and refreshes the UI.
+       * @param {Event} event - input event.
+       * @returns {void}
+       * EDGE: non-numeric values become MIN_ZOOM.
+       * WHY: zoom changes the crop size while keeping the center fixed.
+       */
+      E.zoomRange.addEventListener("input", function () { state.zoom = clampZoom(E.zoomRange.value); update(); });
+      // [SEC:events-pan]
+      /**
+       * Event handler for #cropFrame pointerdown -> starts a pan drag with the primary button.
+       * @param {PointerEvent} event - pointer event.
+       * @returns {void}
+       * EDGE: no image or non-primary buttons are ignored; capture failure still pans inside the frame.
+       * WHY: pointer capture keeps the drag alive when the pointer leaves the frame.
+       */
+      E.cropFrame.addEventListener("pointerdown", function (event) {
+        if (!state.source || event.button !== 0) return;
+        event.preventDefault();
+        state.dragging = true;
+        state.lastX = event.clientX;
+        state.lastY = event.clientY;
+        try { E.cropFrame.setPointerCapture(event.pointerId); } catch (e) { /* ignore */ }
+      });
+      /**
+       * Event handler for #cropFrame pointermove -> converts the pointer delta to source pixels and pans via panBySource.
+       * @param {PointerEvent} event - pointer event.
+       * @returns {void}
+       * EDGE: ignored when not dragging, no image, no crop or the canvas has zero size.
+       * WHY: dividing by the shown canvas size maps pointer pixels to source pixels at any zoom.
+       */
+      E.cropFrame.addEventListener("pointermove", function (event) {
+        if (!state.dragging || !state.source || !state.crop) return;
+        var rect = E.previewCanvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        var dxClient = event.clientX - state.lastX;
+        var dyClient = event.clientY - state.lastY;
+        state.lastX = event.clientX;
+        state.lastY = event.clientY;
+        var scale = state.crop.sw / rect.width;
+        panBySource(-dxClient * scale, -dyClient * (state.crop.sh / rect.height));
+      });
+      /**
+       * Event handler for #cropFrame pointerup and pointercancel -> ends the pan drag.
+       * @returns {void}
+       * EDGE: calling it when not dragging is harmless.
+       * WHY: both release events must stop the drag so it cannot stick.
+       */
+      function endDrag() { state.dragging = false; }
+      E.cropFrame.addEventListener("pointerup", endDrag);
+      E.cropFrame.addEventListener("pointercancel", endDrag);
+      /**
+       * Event handler for #cropFrame keydown -> pans the crop with the arrow keys via panBySource.
+       * @param {KeyboardEvent} event - key event.
+       * @returns {void}
+       * EDGE: other keys are ignored; no image or crop does nothing; page scroll stops on arrow keys.
+       * WHY: arrow keys give keyboard users the same framing control as drag.
+       */
+      E.cropFrame.addEventListener("keydown", function (event) {
+        if (!state.source || !state.crop) return;
+        var step = Math.max(1, Math.min(state.crop.sw, state.crop.sh) * ZOOM_KEY_STEP_RATIO);
+        var dx = 0, dy = 0;
+        if (event.key === "ArrowLeft") dx = -step;
+        else if (event.key === "ArrowRight") dx = step;
+        else if (event.key === "ArrowUp") dy = -step;
+        else if (event.key === "ArrowDown") dy = step;
+        else return;
+        event.preventDefault();
+        panBySource(dx, dy);
+      });
+      // [SEC:events-actions]
+      /**
+       * Event handler for #downloadBtn click -> exportImage.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: export failure shows a message in #exportError and #statusLine; the button is disabled while busy.
+       * WHY: the button is the only place a download starts.
+       */
+      E.downloadBtn.addEventListener("click", exportImage);
+      /**
+       * Event handler for #cancelExportBtn click -> invalidates the running export.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: ignored when no export is running.
+       * WHY: increasing exportSeq makes the pending export discard its result.
+       */
+      E.cancelExportBtn.addEventListener("click", function () {
+        if (!state.exporting) return;
+        state.exportSeq += 1;
+        setStatus(msg("EXPORT_CANCELED"), "warn");
+        update();
+      });
+      /**
+       * Event handler for #resetBtn click -> resetAll.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: keeps the loaded image; canceling a running export is handled by resetAll.
+       * WHY: one click returns every control to the default 1080 x 1080 JPG state.
+       */
+      E.resetBtn.addEventListener("click", resetAll);
+      /**
+       * Event handler for window pagehide -> makes pending loads and exports stale and frees the image.
+       * @param {PageTransitionEvent} event - pagehide event (unused).
+       * @returns {void}
+       * EDGE: safe when nothing is loaded or exporting.
+       * WHY: releases decoded bitmap memory when the page is left or restored from cache.
+       */
+      window.addEventListener("pagehide", function () { state.loadSeq += 1; state.exportSeq += 1; disposeSource(); });
+
+      /* ---------- Light / dark theme: follows the system setting; toggle is in-memory only ---------- */
+      // [SEC:theme]
+      /**
+       * Apply a theme to the page and sync the toggle label.
+       * @param {"light"|"dark"} theme - theme to apply.
+       * @returns {void}
+       * EDGE: any value other than "dark" is treated as light for the label.
+       * WHY: one function sets the attribute and label so they never disagree.
+       */
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        E.themeBtn.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+        E.themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+      }
+      /**
+       * Pick the first theme from the system setting and follow later system changes until the user toggles.
+       * @returns {void}
+       * EDGE: without matchMedia the page starts dark; old browsers use addListener instead of addEventListener.
+       * WHY: the theme stays in memory only, so the page stores nothing on the device.
+       */
+      (function initTheme() {
+        var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+        applyTheme(mq && mq.matches ? "light" : "dark");
+        if (mq) {
+          /**
+           * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+           * @param {MediaQueryListEvent} ev - media query change event.
+           * @returns {void}
+           * EDGE: ignored after a manual toggle (state.themeChoice is set).
+           * WHY: follows the system until the user picks a theme for this visit.
+           */
+          var followSystem = function (ev) { if (!state.themeChoice) applyTheme(ev.matches ? "light" : "dark"); };
+          if (mq.addEventListener) mq.addEventListener("change", followSystem);
+          else if (mq.addListener) mq.addListener(followSystem);
+        }
+      })();
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark and remembers the choice for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      E.themeBtn.addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+        state.themeChoice = current === "dark" ? "light" : "dark";
+        applyTheme(state.themeChoice);
+      });
+
+      // [SEC:web-only]
+      /**
+       * Hides web-only links in a saved copy (file://) and removes links to pages it does not have.
+       * @returns {void}
+       * EDGE: runs once at start; on http(s) it does nothing.
+       * WHY: a downloaded file has no "All tools" page and nothing to download (todo/signs-1.md).
+       */
+      (function hideWebOnly() {
+        if (location.protocol !== "file:") return;
+        var nodes = document.querySelectorAll("[data-web-only]");
+        for (var i = 0; i < nodes.length; i++) nodes[i].hidden = true;
+        var links = document.querySelectorAll("a.brand, .band a");
+        for (var j = 0; j < links.length; j++) links[j].removeAttribute("href");
+      })();
+
+      syncRatioChips();
+      update();
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

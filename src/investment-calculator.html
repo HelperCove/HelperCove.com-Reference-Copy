@@ -1,0 +1,1172 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Investment / Savings Growth Calculator
+Tool Slug:        investment-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Future value of a series with monthly compounding: FV = P*(1+i)^n + C*((1+i)^n - 1)/i * (1 + i*b), where i = annual return / 100 / 12, n = years * 12, b = 1 when contributions go in at the beginning of the month. Source: SEC Investor.gov Compound Interest Calculator and the standard future-value-of-annuity formula. Today's dollars: FV / (1 + inflation)^years. Required monthly for a goal: (G - P*(1+i)^n) * i / [((1+i)^n - 1) * (1 + i*b)].
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff (Step 1 BUILDER / SELF_SMOKE)  2026-12-26  reports/review/investment-calculator-build.md
+  Lead:      pending  pending  pending  findings 0 / fixed 0 / accepted 0
+  Security:  pending  pending  pending  rounds 0
+  QA:        pending  pending  pending  Big5 pending  Fallback n/a
+  Fix rounds: 0    Final sign-off: pending pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Investment / Savings Growth Calculator - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .panel{border:3px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+    .panel h2{margin-bottom:.75rem}
+    .controls,.headline strong,.headline span,.row strong,.row span{min-width:0;overflow-wrap:anywhere}
+    .rows,.row{min-width:0}
+    .hint{display:block;color:var(--muted);font-size:.88rem;margin-top:.25rem}
+    .field-error{color:var(--err);font-weight:700;margin:.3rem 0 0;min-height:1.2em}
+    input.is-invalid{border-color:var(--err);border-width:3px}
+    .result-idle{color:var(--muted);margin:0}
+    .headline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.25rem .75rem;border-bottom:2px solid var(--line);padding-bottom:.5rem;margin-bottom:.75rem}
+    .headline span{font-weight:700}
+    .headline strong{font:900 clamp(1.7rem,6vw,2.2rem)/1.1 var(--display);font-variant-numeric:tabular-nums}
+    .rows{display:grid;gap:.45rem;margin:0 0 .5rem}
+    .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2rem .75rem}
+    .row span{color:var(--muted)}
+    .row strong{font-variant-numeric:tabular-nums}
+    .goalbox{border-top:2px solid var(--line);margin-top:.75rem;padding-top:.75rem}
+    .goal-status{margin:0 0 .45rem;font-weight:700;color:var(--ok)}
+    .goal-status.is-short{color:var(--warn)}
+    .disclaimer{border:2px solid var(--line);border-radius:var(--r);padding:.75rem;margin:1rem 0 0;font-size:.92rem}
+    .table-wrap{margin-top:20px;overflow-x:auto;max-width:100%;border:3px solid var(--line);border-radius:var(--r);padding:16px}
+    .table-wrap h3{margin-top:0}
+    .table-wrap table{width:100%;border-collapse:collapse;font-size:.95rem}
+    .table-wrap th,.table-wrap td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--line)}
+    .table-wrap thead th{border-bottom:3px solid var(--line)}
+    .table-wrap td.num,.table-wrap th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+    @media(max-width:420px){.fields{grid-template-columns:minmax(0,1fr)}}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-money">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#money" data-category>Money</a></p>
+      <h1>Investment &amp; Savings Growth Calculator</h1>
+      <p>Project how your savings can grow with monthly contributions and inflation, and see the monthly amount needed to reach a goal.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage two" aria-label="Tool workspace">
+        <div class="controls">
+          <h2 id="calcTitle">Your plan</h2>
+          <div class="fields">
+            <div>
+              <label for="starting">Starting amount ($)</label>
+              <input id="starting" type="text" inputmode="decimal" autocomplete="off" value="0" aria-describedby="startingError">
+              <p class="field-error" id="startingError" role="alert"></p>
+            </div>
+            <div>
+              <label for="monthly">Monthly contribution ($)</label>
+              <input id="monthly" type="text" inputmode="decimal" autocomplete="off" value="0" aria-describedby="monthlyError">
+              <p class="field-error" id="monthlyError" role="alert"></p>
+            </div>
+            <div>
+              <label for="annualRate">Annual return (%)</label>
+              <input id="annualRate" type="text" inputmode="decimal" autocomplete="off" value="" placeholder="e.g. 6" aria-describedby="annualRateError">
+              <p class="field-error" id="annualRateError" role="alert"></p>
+            </div>
+            <div>
+              <label for="inflation">Inflation (%)</label>
+              <input id="inflation" type="text" inputmode="decimal" autocomplete="off" value="0" placeholder="e.g. 2.5" aria-describedby="inflationError inflationHint">
+              <span class="hint" id="inflationHint">Use 0 to ignore inflation</span>
+              <p class="field-error" id="inflationError" role="alert"></p>
+            </div>
+            <div>
+              <label for="years">Time period (years)</label>
+              <input id="years" type="text" inputmode="numeric" autocomplete="off" value="10" aria-describedby="yearsError yearsHint">
+              <span class="hint" id="yearsHint">Whole years, 1 to 60</span>
+              <p class="field-error" id="yearsError" role="alert"></p>
+            </div>
+            <div>
+              <label for="timing">Contribution timing</label>
+              <select id="timing" aria-describedby="timingHint">
+                <option value="end" selected>End of month</option>
+                <option value="begin">Beginning of month</option>
+              </select>
+              <span class="hint" id="timingHint">When each monthly contribution is added</span>
+            </div>
+            <div class="full">
+              <label for="goal">Goal amount (optional, future dollars)</label>
+              <input id="goal" type="text" inputmode="decimal" autocomplete="off" value="" placeholder="e.g. 100000" aria-describedby="goalError goalHint">
+              <span class="hint" id="goalHint">Enter the goal in future dollars - multiply a today's-dollar goal by (1 + inflation)^years first.</span>
+              <p class="field-error" id="goalError" role="alert"></p>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" id="copyBtn" class="btn-main" disabled>Copy Results</button>
+            <button type="button" id="downloadBtn" disabled>Download summary (.txt)</button>
+            <button type="button" id="resetBtn">Reset</button>
+          </div>
+          <p class="status" id="copyStatus" role="status" aria-live="polite"></p>
+        </div>
+        <div class="panel" aria-labelledby="calcTitle">
+          <h2 id="resultHeading">Your projection</h2>
+          <p class="result-idle" id="resultIdle" aria-live="polite">Enter an annual return rate to see your projection.</p>
+          <div id="resultBody" hidden>
+            <div class="headline">
+              <span>Future value (nominal)</span>
+              <strong id="fvValue">&mdash;</strong>
+            </div>
+            <div class="rows" aria-live="polite">
+              <div class="row"><span>Value in today's dollars</span><strong id="realValue">&mdash;</strong></div>
+              <div class="row"><span>Total contributions</span><strong id="contribValue">&mdash;</strong></div>
+              <div class="row"><span>Investment growth</span><strong id="growthValue">&mdash;</strong></div>
+            </div>
+            <p class="note" id="timingNote"></p>
+            <div class="goalbox" id="goalBlock" hidden>
+              <p class="goal-status" id="goalStatus"></p>
+              <div class="row"><span>Required monthly contribution</span><strong id="goalRequired">&mdash;</strong></div>
+            </div>
+          </div>
+          <p class="disclaimer"><strong>Estimate only.</strong> This is a what-if projection from the rates you enter, not investment, tax, or financial advice. Actual returns vary and may be negative.</p>
+        </div>
+      </section>
+      <div class="table-wrap" id="tableWrap" hidden>
+        <h3 id="projectionHeading">Year-by-year projection</h3>
+        <table aria-labelledby="projectionHeading">
+          <thead>
+            <tr>
+              <th scope="col">Year</th>
+              <th scope="col" class="num">Contributions to date</th>
+              <th scope="col" class="num">Growth to date</th>
+              <th scope="col" class="num">Ending balance</th>
+            </tr>
+          </thead>
+          <tbody id="yearBody"></tbody>
+        </table>
+      </div>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 &mdash; check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="investment-calculator.html" download="helpercove-investment-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/investment-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <section class="prose" aria-labelledby="howHeading">
+        <h2 id="howHeading">How to use the investment calculator</h2>
+        <ol>
+          <li>Enter your starting amount and the monthly contribution you plan to add.</li>
+          <li>Type the annual return rate you want to test, and an inflation rate (use 0 to ignore inflation).</li>
+          <li>Choose the time period and whether contributions go in at the start or end of each month.</li>
+          <li>Optionally enter a goal in future dollars to see the monthly amount it would take to reach it.</li>
+        </ol>
+        <h3>How the projection works</h3>
+        <p>The calculator compounds your starting balance and monthly contributions at one twelfth of your annual return each month. Beginning-of-month contributions earn one extra month of growth. "Value in today's dollars" divides the future balance by inflation over the period. When you enter a goal, the required monthly contribution is solved from the same future-value formula.</p>
+        <h2 id="faqHeading">Investment calculator FAQ</h2>
+        <details>
+          <summary>How does the calculator project growth?</summary>
+          <p>It compounds the starting balance and monthly contributions at your annual return divided by 12, with contributions added at the start or end of each month as you choose.</p>
+        </details>
+        <details>
+          <summary>What does "value in today's dollars" mean?</summary>
+          <p>It divides the future balance by inflation over the period, showing what that money could buy at today's prices.</p>
+        </details>
+        <details>
+          <summary>Does it predict real investment returns?</summary>
+          <p>No. It is a what-if calculator using the return and inflation rates you enter; actual returns vary and may be negative.</p>
+        </details>
+        <details>
+          <summary>Is anything uploaded or saved?</summary>
+          <p>No. Every calculation runs in your browser; your amounts and rates are not uploaded, stored, or sent anywhere.</p>
+        </details>
+        <p class="note">For general information only. Not professional advice. Verify important values before you rely on them.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/investment-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    /* Monthly compounding convention: 12 months per year; i = annual return / 100 / 12. */
+    var MONTHS_PER_YEAR = 12;
+    var EPSILON = 1e-9;              // rounding guard for cent rounding
+    var MAX_MONEY_DECIMALS = 2;      // decimals allowed on money inputs
+    var COPY_STATUS_MS = 4000;       // ms before the copy/download status line clears
+    var DOWNLOAD_FILENAME = "helpercove-investment-calculator.txt"; // fixed summary file name
+    var DEFAULTS = Object.freeze({ starting: "0", monthly: "0", annualRate: "", inflation: "0", years: "10", timing: "end", goal: "" });
+    var LIMITS = Object.freeze({
+      startingMax: 10000000,
+      monthlyMax: 100000,
+      rateMax: 30,
+      inflationMax: 15,
+      yearsMin: 1,
+      yearsMax: 60,
+      goalMax: 1000000000
+    });
+    // [LIMIT] 1 to 60 whole years -> at most 720 monthly steps and 60 table rows; money caps live in LIMITS.
+    // [SEC:messages]
+    /* All user-facing messages live here so reviewers see them together (docs/01 rule 8). */
+    var MSG = Object.freeze({
+      errors: Object.freeze({
+        starting: Object.freeze({
+          invalid: "Enter a valid starting amount",
+          negative: "Starting amount can't be negative",
+          tooLarge: "Starting amount is too large (max $10,000,000)",
+          decimals: "Use at most 2 decimals"
+        }),
+        monthly: Object.freeze({
+          invalid: "Enter a valid monthly contribution",
+          negative: "Monthly contribution can't be negative",
+          tooLarge: "Monthly contribution is too large (max $100,000)",
+          decimals: "Use at most 2 decimals"
+        }),
+        annualRate: Object.freeze({
+          required: "Enter an annual return rate",
+          invalid: "Enter a valid annual return rate",
+          negative: "Annual return can't be negative",
+          tooLarge: "Annual return must be between 0% and 30%"
+        }),
+        inflation: Object.freeze({
+          invalid: "Enter a valid inflation rate",
+          negative: "Inflation can't be negative",
+          tooLarge: "Inflation must be between 0% and 15%"
+        }),
+        years: Object.freeze({
+          invalid: "Enter a time period in whole years",
+          whole: "Enter a whole number of years",
+          range: "Time period must be 1 to 60 years"
+        }),
+        goal: Object.freeze({
+          invalid: "Enter a valid goal amount",
+          negative: "Goal amount can't be negative",
+          tooLarge: "Goal amount is too large",
+          decimals: "Use at most 2 decimals"
+        })
+      }),
+      tooLarge: "Numbers are too large",
+      idle: "Enter an annual return rate to see your projection.",
+      emDash: "\u2014",
+      timingBegin: "Contributions added at the beginning of each month.",
+      timingEnd: "Contributions added at the end of each month.",
+      goalCovered: "Goal already covered by starting amount",
+      goalOnTrack: "On track with your current monthly contribution",
+      goalShortfall: function (shortfall, required) { return "Shortfall " + formatUSD(shortfall) + " \u2014 required monthly " + formatUSD(required); },
+      copyOk: "Results copied.",
+      copyFail: "Could not copy. Select the results and copy them manually.",
+      downloadOk: "Summary downloaded as a text file.",
+      downloadFail: "Could not create the download. Use Copy Results instead.",
+      resetOk: "Reset to defaults.",
+      summary: Object.freeze({
+        title: "Investment & Savings Growth Projection",
+        starting: "Starting amount: ",
+        monthly: "Monthly contribution: ",
+        timingBegin: " (beginning of month)",
+        timingEnd: " (end of month)",
+        rate: "Annual return: ",
+        inflation: " \u00b7 Inflation: ",
+        time: " \u00b7 Time: ",
+        years: " years",
+        futureValue: "Future value (nominal): ",
+        realValue: "Value in today's dollars: ",
+        contributions: "Total contributions: ",
+        growth: "Investment growth: ",
+        goal: "Goal: ",
+        goalRequired: " \u00b7 Required monthly: ",
+        disclaimer: "For general information only. Not professional advice. Verify important values before you rely on them."
+      })
+    });
+    // [SECURITY] User text is parsed with a strict decimal regex plus Number() and isFinite; never eval.
+    // [SEC:parse-number]
+    /**
+     * Round a number to cents with an epsilon guard against binary float drift.
+     * @param {number} x - amount in dollars.
+     * @returns {number} amount rounded to 2 decimals.
+     * EDGE: negative values use the same epsilon in the other direction so halves match.
+     * WHY: 0.005-style halves must round the same way in every browser engine.
+     */
+    function roundCents(x) {
+      return Math.round((x + (x >= 0 ? EPSILON : -EPSILON)) * 100) / 100;
+    }
+
+    /**
+     * Parse a decimal string (commas allowed) into a finite number.
+     * @param {string|number} raw - user text or a number.
+     * @returns {number|null} finite number, or null for blank, malformed or non-finite input.
+     * EDGE: non-string, empty, spaces, commas, exponent text, Infinity, NaN and huge strings -> null.
+     * WHY: strict regex + Number() + isFinite check means no NaN or Infinity reaches the formulas.
+     */
+    function parseDecimal(raw) {
+      if (typeof raw === "number") return isFinite(raw) ? raw : null;
+      var s = String(raw == null ? "" : raw).trim();
+      if (s === "") return null;
+      s = s.replace(/,/g, "");
+      if (!/^-?(\d+(\.\d+)?|\.\d+)$/.test(s)) return null;
+      var n = Number(s);
+      return isFinite(n) ? n : null;
+    }
+
+    /**
+     * Tell whether a raw text has more decimal places than allowed.
+     * @param {string|number} raw - user text or a number.
+     * @param {number} maxDecimals - maximum decimal places allowed.
+     * @returns {boolean} true when the text has more decimals than maxDecimals.
+     * EDGE: numbers are converted to text first; text without a dot returns false.
+     * WHY: money inputs are checked on the typed text so 10.005 is rejected before rounding.
+     */
+    function hasMoreDecimals(raw, maxDecimals) {
+      var s = String(raw == null ? "" : raw).trim().replace(/,/g, "");
+      var m = s.match(/\.(\d+)$/);
+      return !!(m && m[1].length > maxDecimals);
+    }
+
+    /**
+     * Tell whether a field is empty (undefined, null or blank text).
+     * @param {string|number} raw - field value.
+     * @returns {boolean} true when the field counts as empty.
+     * EDGE: undefined and null count as empty; the number 0 does not.
+     * WHY: optional fields use the same blank test so defaults apply the same way.
+     */
+    function isBlank(raw) {
+      return raw === undefined || raw === null || String(raw).trim() === "";
+    }
+
+    // [SEC:validate]
+    /**
+     * Validate every input field and return typed values or a list of field errors.
+     * @param {Object} raw - raw field text: starting, monthly, annualRate, inflation, years, timing, goal.
+     * @returns {{ok:boolean, errors:Array<{field:string,message:string}>, values?:Object, error?:string}} ok plus values or errors.
+     * EDGE: blank starting/monthly/inflation/years use defaults; blank annual return is an error; timing other than begin = end.
+     * WHY: all limits are named in LIMITS so the page, the messages and the review match the live tool.
+     */
+    function validateInputs(raw) {
+      var input = raw || {};
+      var errors = [];
+      var E = MSG.errors;
+
+      /* Starting amount: default 0, 0 to $10,000,000, at most 2 decimals. */
+      var startingRaw = isBlank(input.starting) ? DEFAULTS.starting : input.starting;
+      var starting = parseDecimal(startingRaw);
+      if (starting === null) errors.push({ field: "starting", message: E.starting.invalid });
+      else if (starting < 0) errors.push({ field: "starting", message: E.starting.negative });
+      else if (starting > LIMITS.startingMax) errors.push({ field: "starting", message: E.starting.tooLarge });
+      else if (hasMoreDecimals(startingRaw, MAX_MONEY_DECIMALS)) errors.push({ field: "starting", message: E.starting.decimals });
+
+      /* Monthly contribution: default 0, 0 to $100,000, at most 2 decimals. */
+      var monthlyRaw = isBlank(input.monthly) ? DEFAULTS.monthly : input.monthly;
+      var monthly = parseDecimal(monthlyRaw);
+      if (monthly === null) errors.push({ field: "monthly", message: E.monthly.invalid });
+      else if (monthly < 0) errors.push({ field: "monthly", message: E.monthly.negative });
+      else if (monthly > LIMITS.monthlyMax) errors.push({ field: "monthly", message: E.monthly.tooLarge });
+      else if (hasMoreDecimals(monthlyRaw, MAX_MONEY_DECIMALS)) errors.push({ field: "monthly", message: E.monthly.decimals });
+
+      /* Annual return: required, 0 to 30%. */
+      var annualRate = parseDecimal(input.annualRate);
+      if (isBlank(input.annualRate)) errors.push({ field: "annualRate", message: E.annualRate.required });
+      else if (annualRate === null) errors.push({ field: "annualRate", message: E.annualRate.invalid });
+      else if (annualRate < 0) errors.push({ field: "annualRate", message: E.annualRate.negative });
+      else if (annualRate > LIMITS.rateMax) errors.push({ field: "annualRate", message: E.annualRate.tooLarge });
+
+      /* Inflation: default 0, 0 to 15%. */
+      var inflation = isBlank(input.inflation) ? 0 : parseDecimal(input.inflation);
+      if (inflation === null) errors.push({ field: "inflation", message: E.inflation.invalid });
+      else if (inflation < 0) errors.push({ field: "inflation", message: E.inflation.negative });
+      else if (inflation > LIMITS.inflationMax) errors.push({ field: "inflation", message: E.inflation.tooLarge });
+
+      /* Time period: whole years 1 to 60; blank = default 10. */
+      var yearsRaw = isBlank(input.years) ? DEFAULTS.years : String(input.years).trim();
+      var years = parseDecimal(yearsRaw);
+      if (years === null) errors.push({ field: "years", message: E.years.invalid });
+      else if (!/^-?\d+$/.test(yearsRaw)) errors.push({ field: "years", message: E.years.whole });
+      else if (years < LIMITS.yearsMin || years > LIMITS.yearsMax) errors.push({ field: "years", message: E.years.range });
+
+      /* Timing: any value other than begin is treated as end of month. */
+      var timing = input.timing === "begin" ? "begin" : "end";
+
+      /* Optional goal in future dollars: 0 to $1,000,000,000, at most 2 decimals. */
+      var goal = null;
+      if (!isBlank(input.goal)) {
+        goal = parseDecimal(input.goal);
+        if (goal === null) errors.push({ field: "goal", message: E.goal.invalid });
+        else if (goal < 0) errors.push({ field: "goal", message: E.goal.negative });
+        else if (goal > LIMITS.goalMax) errors.push({ field: "goal", message: E.goal.tooLarge });
+        else if (hasMoreDecimals(input.goal, MAX_MONEY_DECIMALS)) errors.push({ field: "goal", message: E.goal.decimals });
+      }
+
+      if (errors.length) return { ok: false, errors: errors, error: errors[0].message };
+      return {
+        ok: true,
+        errors: [],
+        values: {
+          starting: starting,
+          monthly: monthly,
+          annualRatePct: annualRate,
+          inflationPct: inflation,
+          years: years,
+          timing: timing,
+          goal: goal
+        }
+      };
+    }
+
+    // [SEC:compute-goal]
+    /**
+     * Solve the monthly contribution needed to reach a goal in future dollars.
+     * @param {number} goal - goal in future dollars (> 0).
+     * @param {number} starting - starting balance (>= 0).
+     * @param {number} n - number of months (1 to 720).
+     * @param {number} i - monthly rate as a decimal (annual / 100 / 12).
+     * @param {number} beginFlag - 1 for beginning-of-month contributions, else 0.
+     * @returns {number} required monthly contribution (>= 0), or NaN when the numbers overflow.
+     * EDGE: i = 0 uses simple division; goal already covered by starting returns 0.
+     * WHY: inverse of FV = P*(1+i)^n + C*((1+i)^n - 1)/i * (1 + i*b) from the live tool.
+     */
+    function requiredMonthlyForGoal(goal, starting, n, i, beginFlag) {
+      if (i === 0) return Math.max(0, (goal - starting) / n);
+      var growthFactor = Math.pow(1 + i, n);
+      var startFuture = starting * growthFactor;
+      if (goal <= startFuture) return 0;
+      var annuity = (Math.expm1(n * Math.log1p(i)) / i) * (1 + i * beginFlag); // stable for tiny i (no 1+i cancellation)
+      if (annuity <= 0 || !isFinite(annuity)) return NaN;
+      return Math.max(0, (goal - startFuture) / annuity);
+    }
+
+    // [ASSUME] The annual return and inflation stay constant for the whole period; fees and taxes are ignored.
+    // [SEC:compute-growth]
+    /**
+     * Project the balance month by month and build the year-by-year table.
+     * @param {Object} values - validated values from validateInputs.
+     * @returns {{ok:boolean,error?:string,futureValue?:number,realValue?:number,contributions?:number,growth?:number,timing?:string,months?:number,hasGoal?:boolean,goal?:number,requiredMonthly?:?number,onTrack?:?boolean,shortfall?:?number,goalCoveredByStarting?:?boolean,goalText?:string,table?:Array<Object>}} projection, or {ok:false,error}.
+     * EDGE: i = 0 works (balance grows only by contributions); overflow returns {ok:false}; n is capped at 720 by LIMITS.yearsMax.
+     * WHY: FV = P*(1+i)^n + C*((1+i)^n - 1)/i * (1 + i*b); today's dollars = FV / (1 + inflation)^years.
+     */
+    function computeGrowth(values) {
+      var P = values.starting;
+      var C = values.monthly;
+      var years = values.years;
+      var timing = values.timing === "begin" ? "begin" : "end";
+      var beginFlag = timing === "begin" ? 1 : 0;
+      var i = values.annualRatePct / 100 / MONTHS_PER_YEAR;
+      var n = Math.round(years * MONTHS_PER_YEAR);
+      var inf = values.inflationPct / 100;
+
+      var monthlyContributions = 0;
+      var bal = P;
+      var table = [];
+      for (var m = 1; m <= n; m++) {
+        if (timing === "begin") {
+          bal += C;
+          monthlyContributions += C;
+          bal *= 1 + i;
+        } else {
+          bal *= 1 + i;
+          bal += C;
+          monthlyContributions += C;
+        }
+        if (m % MONTHS_PER_YEAR === 0) {
+          var contribToDate = P + monthlyContributions;
+          table.push({ year: m / MONTHS_PER_YEAR, contributions: contribToDate, growth: bal - contribToDate, balance: bal });
+        }
+      }
+
+      var futureValue = bal;
+      var contributions = P + C * n;
+      var growth = futureValue - contributions;
+      var inflationFactor = Math.pow(1 + inf, years);
+      var realValue = futureValue / inflationFactor;
+
+      if (![futureValue, contributions, growth, realValue].every(function (x) { return isFinite(x); })) {
+        return { ok: false, error: MSG.tooLarge };
+      }
+
+      var result = {
+        ok: true,
+        futureValue: futureValue,
+        realValue: realValue,
+        contributions: contributions,
+        growth: growth,
+        timing: timing,
+        months: n,
+        hasGoal: values.goal !== null && values.goal !== undefined,
+        goal: values.goal === undefined ? null : values.goal,
+        requiredMonthly: null,
+        onTrack: null,
+        shortfall: null,
+        goalCoveredByStarting: null,
+        goalText: "",
+        table: table
+      };
+
+      if (result.hasGoal) {
+        var G = values.goal;
+        var required = requiredMonthlyForGoal(G, P, n, i, beginFlag);
+        if (!isFinite(required)) return { ok: false, error: MSG.tooLarge };
+        result.requiredMonthly = required;
+        result.shortfall = Math.max(0, G - futureValue);
+        result.onTrack = futureValue >= G - EPSILON;
+        result.goalCoveredByStarting = required <= 0 && G > 0 && P > 0;
+        if (required <= 0) result.goalText = MSG.goalCovered;
+        else if (result.onTrack) result.goalText = MSG.goalOnTrack;
+        else result.goalText = MSG.goalShortfall(result.shortfall, required);
+      }
+
+      return result;
+    }
+
+    // [SEC:format]
+    var MONEY_FMT = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    /**
+     * Format a dollar amount as US dollars with 2 decimals.
+     * @param {number} x - amount in dollars.
+     * @returns {string} text like $1,234.56, -$5.00, or an em dash for non-finite input.
+     * EDGE: negative values print -$5.00; NaN, Infinity and non-numbers print an em dash.
+     * WHY: one Intl formatter keeps every amount on the page and in the summary identical.
+     */
+    function formatUSD(x) {
+      if (typeof x !== "number" || !isFinite(x)) return MSG.emDash;
+      var rounded = roundCents(x);
+      var neg = rounded < 0;
+      return (neg ? "-$" : "$") + MONEY_FMT.format(Math.abs(rounded));
+    }
+
+    /**
+     * Format a percentage without trailing zeros.
+     * @param {number} x - percent value (6 means 6%).
+     * @returns {string} text like 6%, 2.5%, or an em dash for non-finite input.
+     * EDGE: rounding to 2 decimals before printing avoids float noise like 6.000000001%.
+     * WHY: the live tool prints plain percentages in the summary line.
+     */
+    function formatPct(x) {
+      if (typeof x !== "number" || !isFinite(x)) return MSG.emDash;
+      return String(Math.round((x + EPSILON) * 100) / 100) + "%";
+    }
+
+    // [SEC:summary]
+    /**
+     * Build the plain-text summary used by Copy Results and the .txt download.
+     * @param {Object} values - validated input values.
+     * @param {Object} result - projection from computeGrowth.
+     * @returns {string} multi-line summary text.
+     * EDGE: the goal line appears only when a goal was entered; no HTML is produced.
+     * WHY: the copy and the download show the same text, so a saved file matches what the user copied.
+     */
+    function buildSummaryText(values, result) {
+      var S = MSG.summary;
+      var lines = [
+        S.title,
+        S.starting + formatUSD(values.starting),
+        S.monthly + formatUSD(values.monthly) + (result.timing === "begin" ? S.timingBegin : S.timingEnd),
+        S.rate + formatPct(values.annualRatePct) + S.inflation + formatPct(values.inflationPct) + S.time + values.years + S.years,
+        S.futureValue + formatUSD(result.futureValue),
+        S.realValue + formatUSD(result.realValue),
+        S.contributions + formatUSD(result.contributions),
+        S.growth + formatUSD(result.growth)
+      ];
+      if (result.hasGoal) {
+        lines.push(S.goal + formatUSD(result.goal) + " \u2014 " + result.goalText + S.goalRequired + formatUSD(result.requiredMonthly));
+      }
+      lines.push(S.disclaimer);
+      return lines.join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    /* Memory only: no storage; everything resets on reload. */
+    var els = {};
+    var state = { lastResult: null, lastValues: null, statusTimer: null };
+
+    // [SEC:dom-refs]
+    /**
+     * Collect every element the controller needs into one map (null-safe lookups).
+     * @returns {boolean} true when the core inputs exist, false on an unexpected page.
+     * EDGE: a missing optional element is stored as null and skipped by the render code.
+     * WHY: one lookup table keeps handlers short and avoids repeated getElementById calls.
+     */
+    function collectElements() {
+      var $ = function (id) { return document.getElementById(id); };
+      els.starting = $("starting");
+      els.monthly = $("monthly");
+      els.annualRate = $("annualRate");
+      els.inflation = $("inflation");
+      els.years = $("years");
+      els.goal = $("goal");
+      els.startingError = $("startingError");
+      els.monthlyError = $("monthlyError");
+      els.annualRateError = $("annualRateError");
+      els.inflationError = $("inflationError");
+      els.yearsError = $("yearsError");
+      els.goalError = $("goalError");
+      els.timing = $("timing");
+      els.resultIdle = $("resultIdle");
+      els.resultBody = $("resultBody");
+      els.fvValue = $("fvValue");
+      els.realValue = $("realValue");
+      els.contribValue = $("contribValue");
+      els.growthValue = $("growthValue");
+      els.timingNote = $("timingNote");
+      els.goalBlock = $("goalBlock");
+      els.goalStatus = $("goalStatus");
+      els.goalRequired = $("goalRequired");
+      els.tableWrap = $("tableWrap");
+      els.yearBody = $("yearBody");
+      els.copyBtn = $("copyBtn");
+      els.downloadBtn = $("downloadBtn");
+      els.resetBtn = $("resetBtn");
+      els.copyStatus = $("copyStatus");
+      return !!(els.starting && els.annualRate && els.years);
+    }
+
+    // [SEC:render-errors]
+    /**
+     * Show or clear the inline error under one field and mark the input as invalid.
+     * @param {string} field - field name (starting, monthly, annualRate, inflation, years, goal).
+     * @param {string} message - error text, or empty text to clear.
+     * @returns {void}
+     * EDGE: a missing error element or input is skipped.
+     * WHY: screen readers learn about the error through aria-invalid and aria-describedby.
+     */
+    function setFieldError(field, message) {
+      var errEl = els[field + "Error"];
+      if (errEl) errEl.textContent = message || "";
+      var inputEl = els[field];
+      if (inputEl) {
+        inputEl.classList.toggle("is-invalid", !!message);
+        if (message) inputEl.setAttribute("aria-invalid", "true");
+        else inputEl.removeAttribute("aria-invalid");
+      }
+    }
+
+    /**
+     * Clear every inline field error before a new calculation.
+     * @returns {void}
+     * EDGE: fields without an error element are skipped.
+     * WHY: stale errors must never stay under a field that is now valid.
+     */
+    function clearErrors() {
+      ["starting", "monthly", "annualRate", "inflation", "years", "goal"].forEach(function (f) {
+        setFieldError(f, "");
+      });
+    }
+
+    // [SEC:status]
+    /**
+     * Show a status line under the buttons and clear it after a short delay.
+     * @param {string} message - status text (empty clears at once).
+     * @param {boolean} isError - true for an error style.
+     * @returns {void}
+     * EDGE: a new call replaces the old timer so lines do not clear each other early.
+     * WHY: copy and download feedback should fade on its own without any storage.
+     */
+    function setStatus(message, isError) {
+      if (!els.copyStatus) return;
+      els.copyStatus.textContent = message || "";
+      els.copyStatus.classList.toggle("err", !!isError);
+      if (state.statusTimer) {
+        clearTimeout(state.statusTimer);
+        state.statusTimer = null;
+      }
+      if (message) {
+        state.statusTimer = setTimeout(function () {
+          if (els.copyStatus) {
+            els.copyStatus.textContent = "";
+            els.copyStatus.classList.remove("err");
+          }
+        }, COPY_STATUS_MS);
+      }
+    }
+
+    /**
+     * Show the idle hint and hide the results, goal block, table and action buttons.
+     * @param {string} message - hint text shown in place of results.
+     * @returns {void}
+     * EDGE: called on invalid input, overflow and reset; clears the last good result.
+     * WHY: never show an old projection next to a new error.
+     */
+    function showIdle(message) {
+      if (els.resultIdle) {
+        els.resultIdle.textContent = message;
+        els.resultIdle.hidden = false;
+      }
+      if (els.resultBody) els.resultBody.hidden = true;
+      if (els.goalBlock) els.goalBlock.hidden = true;
+      if (els.tableWrap) els.tableWrap.hidden = true;
+      if (els.copyBtn) els.copyBtn.disabled = true;
+      if (els.downloadBtn) els.downloadBtn.disabled = true;
+      state.lastResult = null;
+      state.lastValues = null;
+    }
+
+    // [SECURITY] Every output value is painted with textContent only; typed text never becomes HTML.
+    // [SEC:render]
+    /**
+     * Paint one projection into the result panel and goal block.
+     * @param {Object} result - projection from computeGrowth.
+     * @returns {void}
+     * EDGE: the goal block stays hidden when no goal was entered; shortfall gets a warning color.
+     * WHY: textContent only, so user numbers can never become HTML.
+     */
+    function renderResult(result) {
+      if (els.resultIdle) els.resultIdle.hidden = true;
+      if (els.resultBody) els.resultBody.hidden = false;
+      els.fvValue.textContent = formatUSD(result.futureValue);
+      els.realValue.textContent = formatUSD(result.realValue);
+      els.contribValue.textContent = formatUSD(result.contributions);
+      els.growthValue.textContent = formatUSD(result.growth);
+      els.timingNote.textContent = result.timing === "begin" ? MSG.timingBegin : MSG.timingEnd;
+      if (result.hasGoal) {
+        if (els.goalBlock) els.goalBlock.hidden = false;
+        els.goalStatus.textContent = result.goalText;
+        els.goalStatus.classList.toggle("is-short", !result.onTrack);
+        els.goalRequired.textContent = formatUSD(result.requiredMonthly);
+      } else if (els.goalBlock) {
+        els.goalBlock.hidden = true;
+      }
+      if (els.copyBtn) els.copyBtn.disabled = false;
+      if (els.downloadBtn) els.downloadBtn.disabled = false;
+    }
+
+    // [SEC:render-table]
+    /**
+     * Fill the year-by-year table body with plain table cells.
+     * @param {Array<Object>} rows - yearly rows {year, contributions, growth, balance} (max 60 rows).
+     * @returns {void}
+     * EDGE: an empty list clears the body; cells are created with createElement and textContent only.
+     * WHY: LIMITS.yearsMax = 60 caps the loop at 60 rows, so the table stays small and fast.
+     */
+    function renderTable(rows) {
+      if (!els.yearBody) return;
+      els.yearBody.textContent = "";
+      rows.forEach(function (row) {
+        var tr = document.createElement("tr");
+        [String(row.year), formatUSD(row.contributions), formatUSD(row.growth), formatUSD(row.balance)].forEach(function (text, idx) {
+          var cell = document.createElement(idx === 0 ? "th" : "td");
+          if (idx === 0) cell.setAttribute("scope", "row");
+          else cell.className = "num";
+          cell.textContent = text;
+          tr.appendChild(cell);
+        });
+        els.yearBody.appendChild(tr);
+      });
+    }
+
+    // [SEC:compute]
+    /**
+     * Read the fields, validate, compute and repaint. Called on every input change and on reset.
+     * @returns {void}
+     * EDGE: the first field error is shown in the idle hint; large numbers show the overflow message.
+     * WHY: one recalculation path keeps live typing, Reset and the initial paint identical.
+     */
+    function recalculate() {
+      clearErrors();
+      var raw = {
+        starting: els.starting ? els.starting.value : "",
+        monthly: els.monthly ? els.monthly.value : "",
+        annualRate: els.annualRate ? els.annualRate.value : "",
+        inflation: els.inflation ? els.inflation.value : "",
+        years: els.years ? els.years.value : "",
+        timing: els.timing ? els.timing.value : "end",
+        goal: els.goal ? els.goal.value : ""
+      };
+      var v = validateInputs(raw);
+      if (!v.ok) {
+        v.errors.forEach(function (err) {
+          setFieldError(err.field, err.message);
+        });
+        showIdle(MSG.idle);
+        return;
+      }
+      var r = computeGrowth(v.values);
+      if (!r.ok) {
+        showIdle(r.error || MSG.tooLarge);
+        return;
+      }
+      state.lastResult = r;
+      state.lastValues = v.values;
+      renderResult(r);
+      if (els.tableWrap) els.tableWrap.hidden = false;
+      renderTable(r.table);
+    }
+    // [SEC:copy]
+    /**
+     * Copy text through a hidden textarea when navigator.clipboard is missing or blocked.
+     * @param {string} text - plain text to copy.
+     * @returns {boolean} true when the browser reports a successful copy.
+     * EDGE: execCommand may throw; the temporary textarea is always removed.
+     * WHY: saved copies run from file:// where the async clipboard API may be unavailable.
+     */
+    function fallbackCopy(text) {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.left = "-9999px";
+      area.style.top = "0";
+      document.body.appendChild(area);
+      var ok = false;
+      try {
+        area.focus();
+        area.select();
+        area.setSelectionRange(0, area.value.length);
+        ok = document.execCommand("copy");
+      } catch (error) {
+        ok = false;
+      }
+      document.body.removeChild(area);
+      return ok;
+    }
+
+    /**
+     * Copy text with the async clipboard API and fall back to fallbackCopy.
+     * @param {string} text - plain text to copy.
+     * @returns {Promise<boolean>} resolves true when the copy worked.
+     * EDGE: a rejected clipboard promise falls back to the textarea method.
+     * WHY: web use and saved-file use must both work with zero network access.
+     */
+    function copyText(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallbackCopy(text); });
+      }
+      return Promise.resolve(fallbackCopy(text));
+    }
+
+    /**
+     * Event handler for #copyBtn click -> copy the current summary text and show status.
+     * @returns {void}
+     * EDGE: does nothing when there is no valid result; clipboard errors show the manual-copy message.
+     * WHY: users get the same text as the .txt download.
+     */
+    function copyResults() {
+      if (!state.lastResult || !state.lastValues) return;
+      var text = buildSummaryText(state.lastValues, state.lastResult);
+      copyText(text).then(function (ok) {
+        setStatus(ok ? MSG.copyOk : MSG.copyFail, !ok);
+      });
+    }
+
+    // [DECISION] The summary is a plain .txt file with a fixed name; the live tool had Copy Results only.
+    // [SEC:export-download]
+    /**
+     * Save the current summary as a plain-text file with a fixed name.
+     * @returns {void}
+     * EDGE: missing result or missing URL.createObjectURL shows the failure message; the blob URL is revoked.
+     * WHY: one fixed file name (DOWNLOAD_FILENAME) and text/plain keep the download private and offline.
+     */
+    function downloadSummary() {
+      if (!state.lastResult || !state.lastValues) return;
+      var text = buildSummaryText(state.lastValues, state.lastResult);
+      if (!window.Blob || !window.URL || typeof window.URL.createObjectURL !== "function") {
+        setStatus(MSG.downloadFail, true);
+        return;
+      }
+      try {
+        var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = DOWNLOAD_FILENAME;
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        /**
+         * Release the temporary blob URL after the browser starts the download.
+         * @returns {void}
+         * EDGE: revoking too early cancels the download, so it waits for the next tick.
+         * WHY: the page keeps no long-lived object URLs in memory.
+         */
+        function releaseUrl() { URL.revokeObjectURL(url); }
+        setTimeout(releaseUrl, 0);
+        setStatus(MSG.downloadOk, false);
+      } catch (error) {
+        setStatus(MSG.downloadFail, true);
+      }
+    }
+
+    // [SEC:reset]
+    /**
+     * Restore the default field values, clear errors and recalculate.
+     * @returns {void}
+     * EDGE: defaults are the live tool defaults (0, 0, blank rate, 0, 10 years, end of month, no goal).
+     * WHY: one reset path is used by the Reset button, Escape and the first paint.
+     */
+    function resetAll() {
+      els.starting.value = DEFAULTS.starting;
+      els.monthly.value = DEFAULTS.monthly;
+      els.annualRate.value = DEFAULTS.annualRate;
+      els.inflation.value = DEFAULTS.inflation;
+      els.years.value = DEFAULTS.years;
+      els.timing.value = DEFAULTS.timing;
+      els.goal.value = DEFAULTS.goal;
+      setStatus("", false);
+      recalculate();
+    }
+
+    // [SEC:events-input]
+    /**
+     * Wire live recalculation to every input and to the timing select.
+     * @returns {void}
+     * EDGE: each input or change event clears the status line and recalculates the projection.
+     * WHY: the live tool updates results as the user types; no submit button is needed.
+     */
+    function bindInputEvents() {
+      /**
+       * Event handler for #starting, #monthly, #annualRate, #inflation, #years, #goal input -> clear status, recalculate.
+       * @returns {void}
+       * EDGE: bad text shows the inline field error in place of the result.
+       * WHY: one handler keeps live update behavior identical for every field.
+       */
+      function onFieldInput() {
+        setStatus("", false);
+        recalculate();
+      }
+      /**
+       * Event handler for #timing change -> clear status, recalculate at the new timing.
+       * @returns {void}
+       * EDGE: values other than begin are treated as end of month by validateInputs.
+       * WHY: switching timing must update the projection at once.
+       */
+      function onTimingChange() {
+        setStatus("", false);
+        recalculate();
+      }
+      [els.starting, els.monthly, els.annualRate, els.inflation, els.years, els.goal].forEach(function (input) {
+        if (!input) return;
+        input.addEventListener("input", onFieldInput);
+      });
+      if (els.timing) els.timing.addEventListener("change", onTimingChange);
+    }
+
+    // [SEC:events-buttons]
+    /**
+     * Event handlers for #copyBtn, #downloadBtn and #resetBtn clicks.
+     * @returns {void}
+     * EDGE: a missing button is skipped; Reset also shows a short status line.
+     * WHY: buttons stay dumb; all logic lives in named functions above.
+     */
+    function bindButtonEvents() {
+      /**
+       * Event handler for #resetBtn click -> restore defaults and show the reset status.
+       * @returns {void}
+       * EDGE: the status line clears itself after COPY_STATUS_MS.
+       * WHY: Reset and Escape share resetAll; only the button adds a status line.
+       */
+      function onResetClick() {
+        resetAll();
+        setStatus(MSG.resetOk, false);
+      }
+      if (els.copyBtn) els.copyBtn.addEventListener("click", copyResults);
+      if (els.downloadBtn) els.downloadBtn.addEventListener("click", downloadSummary);
+      if (els.resetBtn) els.resetBtn.addEventListener("click", onResetClick);
+    }
+
+    // [SEC:events-keyboard]
+    /**
+     * Event handler for Escape on the page -> reset to defaults.
+     * @param {KeyboardEvent} e - keydown event.
+     * @returns {void}
+     * EDGE: only Escape is handled; other keys are untouched.
+     * WHY: the template shell promises Escape restores defaults.
+     */
+    function bindKeyboard() {
+      /**
+       * Event handler for Escape keydown on the page -> reset to defaults.
+       * @param {KeyboardEvent} e - keydown event.
+       * @returns {void}
+       * EDGE: only Escape is handled; other keys are untouched.
+       * WHY: the template shell promises Escape restores defaults.
+       */
+      function onKeydown(e) {
+        if (e.key === "Escape") resetAll();
+      }
+      document.addEventListener("keydown", onKeydown);
+    }
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+
+    // [SEC:init]
+    /**
+     * Start the page: collect elements, bind events and paint the default state.
+     * @returns {void}
+     * EDGE: stops when the core inputs are missing; the first paint shows the idle hint (blank rate).
+     * WHY: one entry point runs directly dom-ready and from a saved file alike.
+     */
+    function init() {
+      if (!collectElements()) return;
+      bindInputEvents();
+      bindButtonEvents();
+      bindKeyboard();
+      resetAll();
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+    else init();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>
+</html>

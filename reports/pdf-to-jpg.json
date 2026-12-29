@@ -1,0 +1,209 @@
+{
+  "slug": "pdf-to-jpg",
+  "name": "PDF to JPG",
+  "version": "v2.0.0",
+  "csp_profile": "P2",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-28",
+      "report": "reports/review/pdf-to-jpg-build.md"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-28",
+      "report": "reports/review/pdf-to-jpg-lead.md"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-28",
+      "report": "reports/review/pdf-to-jpg-security.md"
+    },
+    "qa": {
+      "model": "Codex (QA fallback; Antigravity quota)",
+      "date": "2026-12-28",
+      "report": "reports/review/pdf-to-jpg-qa.md"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-28",
+      "report": "audit/pdf-to-jpg/AUDIT.md",
+      "verdict": "PASS"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2026-12-28",
+      "report": "reports/review/batch-25-pr.md",
+      "verdict": "n/a"
+    }
+  },
+  "findings": {
+    "total": 5,
+    "fixed": 2,
+    "accepted": 3,
+    "fix_rounds": 2
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "PASS",
+  "sha256_dist": "f7a8d9b70ab771fe6421763e6620b63cd9d526909d420a392f6e441f46098f1d",
+  "final_signoff": "PASS",
+  "batch": "batch-25",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 1",
+    "3_lead_fix": "OK (FIXED 5)",
+    "4_gate": "OK",
+    "5_qa": "FAIL 1",
+    "6_fix": "OK (FIXED 1)",
+    "7_recheck": "OK (CLEAN)",
+    "8_pr": "n/a (no PR review; PR #21 open, CI passed)",
+    "9_final": "PASS (pass 9)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:limits]+304, [SEC:render]+1324, [SEC:zip]+665",
+      "change": "Added LIMITS.MAX_TOTAL_BYTES (300 MB encoded images per run) + MSG.OUTPUT_TOO_BIG; renderPages stops the run over the cap; buildZipBytes refuses archives past ZIP32 before allocating",
+      "verified_by": "Read of changed blocks (not run in a browser)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:cards-ui]+1009",
+      "change": "JSDoc added to inner `finish` in canvasToBlob",
+      "verified_by": "Read of changed block",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "CSS `.thumb`+118",
+      "change": "None. Preview background stays literal white: page images are white paper in both themes",
+      "verified_by": "Reasoned from the code",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "Zone 1 receipt+13-16",
+      "change": "None. Receipt is stamped by the sign-off step, not a Step 3 block",
+      "verified_by": "Reasoned",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 3,
+      "finding_id": "L3-4",
+      "severity": "Low",
+      "where": "[SEC:events-file]+1481",
+      "change": "None. Same-file re-pick needs Reset; option changes already re-render",
+      "verified_by": "Reasoned",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "6",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:limits]+303-310; [SEC:cards-ui]+1097-1111; [SEC:render]+1338-1355",
+      "change": "Q5-1: encoded cap and ZIP32 guard work, but full-size previews have no aggregate pixel budget; decoded-memory residual is not accepted",
+      "verified_by": "Chromium synthetic byte-cap branch; targeted code review; 100 x 40 MP = 16 GB RGBA",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:cards-ui]+1014-1020",
+      "change": "Confirmed JSDoc for inner finish",
+      "verified_by": "Targeted source inspection",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "CSS .thumb+118",
+      "change": "Accepted: literal white represents PDF paper in both themes",
+      "verified_by": "CSS inspection and both-theme browser checks",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "9",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "Zone 1 receipt+13-16",
+      "change": "Accepted: sign-off step stamps receipt",
+      "verified_by": "Workflow scope from brief and fixes report",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "10",
+      "step": 5,
+      "finding_id": "L3-4",
+      "severity": "Low",
+      "where": "[SEC:events-file]+1481",
+      "change": "Accepted: Reset clears input; options re-render existing PDF",
+      "verified_by": "Reset and option-change browser checks",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "11",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:limits]+309; [SEC:render]+1293-1318",
+      "change": "Added MAX_TOTAL_PIXELS 250 MP before canvas creation",
+      "verified_by": "Fixer targeted source review; browser recheck below",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "12",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "[SEC:limits]+309; [SEC:render]+1293-1318",
+      "change": "Verified aggregate 250 MP cap before canvas allocation; finished pages retained, ZIP disabled on overflow; Q5-1 closes reopened S2-1",
+      "verified_by": "Chromium synthetic viewport boundary tests (small canvas backing stores), real canvas render-path controls, Stop; targeted source review",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "13",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:limits]+309; [SEC:render]+1293-1318",
+      "change": "Verified aggregate 250 MP cap before canvas allocation; finished pages retained, ZIP disabled on overflow; Q5-1 closes reopened S2-1",
+      "verified_by": "Chromium synthetic viewport boundary tests (small canvas backing stores), real canvas render-path controls, Stop; targeted source review",
+      "round": 1,
+      "status": "Fixed"
+    }
+  ]
+}

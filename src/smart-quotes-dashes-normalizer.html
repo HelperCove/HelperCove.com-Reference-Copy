@@ -1,0 +1,774 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Smart Quotes and Dashes Normalizer
+Tool Slug:        smart-quotes-dashes-normalizer
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Live HelperCove SmartQuotesNormalizer (assets/calc.js PunctNormCalc):
+                  fixed map for curly quotes, low/reversed quotes, en/em dash, minus sign, ellipsis;
+                  context rules for straight quotes to curly quotes; "--" to em dash, " - " to en dash, "..." to ellipsis
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Step 1 builder)  2026-12-27  reports/review/smart-quotes-dashes-normalizer-build.md
+  Lead:      pending
+  Security:  pending
+  QA:        pending
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Smart Quotes and Dashes Normalizer - HelperCove (Private, Offline)</title>
+  <style>
+/* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .counts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px}
+    .count-total{font-weight:800}
+    .count-chip{color:var(--muted)}
+    .count-chip strong{color:var(--ink)}
+    .map-wrap{overflow-x:auto;margin-top:12px}
+    .map-wrap table{width:100%;border-collapse:collapse;font-size:.95rem}
+    .map-wrap th,.map-wrap td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+    code{font-family:ui-monospace,Consolas,monospace;font-size:.95em}
+    .prose ul{padding-left:1.2rem}
+    .prose li{margin-bottom:.35rem}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#text" data-category>Writing, code and study</a></p>
+      <h1 id="toolTitle">Smart Quotes and Dashes Normalizer</h1>
+      <p>Turn curly quotes, dashes and ellipses into plain ASCII, or back again. Runs in your browser.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage" aria-label="Tool workspace">
+        <div class="controls" id="toolCard">
+          <div class="fields">
+            <div class="full">
+              <span class="lab" id="modeLabel">Normalization mode</span>
+              <div class="chips" role="group" aria-labelledby="modeLabel">
+                <button type="button" class="norm-mode" id="modePlain" data-mode="plain" aria-pressed="true">To Plain ASCII</button>
+                <button type="button" class="norm-mode" id="modeTypographic" data-mode="typographic" aria-pressed="false">To Typographic</button>
+              </div>
+            </div>
+            <div class="full">
+              <label for="inputText">Your text</label>
+              <textarea id="inputText" rows="5" placeholder="Paste text with curly quotes, em dashes, or ellipses..." spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="countsRow"></textarea>
+            </div>
+            <div class="full">
+              <label for="outputText">Normalized text</label>
+              <textarea id="outputText" rows="5" placeholder="Normalized text appears here." readonly spellcheck="false"></textarea>
+            </div>
+          </div>
+          <div class="counts" id="countsRow" aria-live="polite">
+            <span class="count-total" id="countTotal">0 replacements</span>
+            <span class="count-chip">Quotes <strong id="countQuotes">0</strong></span>
+            <span class="count-chip">Dashes <strong id="countDashes">0</strong></span>
+            <span class="count-chip">Ellipses <strong id="countEllipses">0</strong></span>
+          </div>
+          <div class="actions">
+            <button id="copyBtn" type="button" class="btn-main" disabled>Copy text</button>
+            <button id="downloadBtn" type="button" disabled>Download .txt</button>
+            <button id="clearBtn" type="button" disabled>Clear</button>
+          </div>
+          <p id="copyStatus" class="status" role="status" aria-live="polite"></p>
+          <p class="note">Runs locally in your browser. Your text never leaves this device.</p>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="smart-quotes-dashes-normalizer.html" download="helpercove-smart-quotes-dashes-normalizer.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/smart-quotes-dashes-normalizer.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <div class="prose">
+        <h2>What this punctuation normalizer does</h2>
+        <p>This typographic punctuation cleaner converts curly quotes, en and em dashes, minus signs, and ellipses to clean ASCII, or restores typographic marks from plain text. Use it to convert smart quotes to straight quotes for code, CSV files, forms, or plain-text systems.</p>
+        <p>Everything runs locally in JavaScript. The output updates as you type, and the counts show how many quotes, dashes, and ellipses changed.</p>
+        <h2>How to normalize text</h2>
+        <ul>
+          <li>Paste or type your text in the Your text box.</li>
+          <li>Choose To Plain ASCII or To Typographic. The Normalized text box and counts update immediately.</li>
+          <li>Select Copy text or Download .txt. Use Clear to empty both boxes and start again.</li>
+          <li>Review the output before you paste it. The text in the input box is never changed.</li>
+        </ul>
+        <h2>Character map</h2>
+        <div class="map-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Typographic mark</th><th scope="col">To Plain ASCII</th><th scope="col">To Typographic</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Curly single quotes (U+2018, U+2019)</td><td><code>'</code></td><td><code>'</code> becomes opening or closing quote by context</td></tr>
+              <tr><td>Curly double quotes (U+201C, U+201D)</td><td><code>"</code></td><td><code>"</code> becomes opening or closing quote by context</td></tr>
+              <tr><td>En dash (U+2013)</td><td><code>-</code></td><td>spaced <code> - </code> becomes an en dash</td></tr>
+              <tr><td>Em dash (U+2014)</td><td><code>--</code></td><td><code>--</code> becomes an em dash</td></tr>
+              <tr><td>Ellipsis (U+2026)</td><td><code>...</code></td><td><code>...</code> becomes an ellipsis</td></tr>
+              <tr><td>Minus sign (U+2212)</td><td><code>-</code></td><td>stays <code>-</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Low-9 and reversed curly quote variants (U+201A, U+201B, U+201E, U+201F) also become straight quotes in To Plain ASCII mode.</p>
+        <h2>Tips for clean plain text</h2>
+        <ul>
+          <li>Use To Plain ASCII before pasting into code editors, CSV files, JSON, or strict form fields that reject curly punctuation.</li>
+          <li>An em dash becomes two hyphens (--). If you want a single hyphen or no dash, use find and replace after copying.</li>
+          <li>To Typographic uses context to choose opening and closing quotes. Check unusual cases such as '90s, nested quotes, or quotes next to brackets.</li>
+          <li>Line breaks, spaces, and words are preserved. Only the listed punctuation characters change.</li>
+        </ul>
+        <h2>Frequently asked questions</h2>
+        <details>
+          <summary>Is my text uploaded anywhere?</summary>
+          <p>No. The normalizer runs as local JavaScript in this browser tab. Your text, the converted output, and the counts stay on your device. Nothing is sent to a server.</p>
+        </details>
+        <details>
+          <summary>Does this tool remove em dashes from text?</summary>
+          <p>In To Plain ASCII mode, each em dash becomes two hyphens (--). If you want em dashes removed completely, use your editor's find and replace after copying. The tool does not delete words or punctuation you did not ask it to change.</p>
+        </details>
+        <details>
+          <summary>Does the normalizer work offline and on mobile?</summary>
+          <p>Yes. The page is one static file with no external requests. Save the page from the Download this tool link and use it on a phone, tablet, or desktop.</p>
+        </details>
+      </div>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/smart-quotes-dashes-normalizer/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [LIMIT] Longest text accepted in one run (characters). Keeps one transform pass well under 50 ms.
+    // WHY: the page processes text on every keystroke; a cap stops very large pastes from freezing the tab.
+    const MAX_TEXT_CHARS = 1000000;
+    const MODE_PLAIN = "plain";
+    const MODE_TYPOGRAPHIC = "typographic";
+    // Fixed name for the downloaded copy of the normalized text (no user text in the file name).
+    const DOWNLOAD_NAME = "helpercove-smart-quotes-dashes-normalizer.txt";
+    // Mapping used by "To Plain ASCII". Keys are the typographic code points from the live PunctNormCalc.
+    // [DECISION] Em dash becomes two hyphens (--) and ellipsis becomes three dots (...), same as the live tool.
+    const PLAIN_MAP = Object.freeze({
+      "\u2018": "'", "\u2019": "'", "\u201A": "'", "\u201B": "'",
+      "\u201C": '"', "\u201D": '"', "\u201E": '"', "\u201F": '"',
+      "\u2013": "-", "\u2014": "--", "\u2212": "-", "\u2026": "..."
+    });
+    // Characters that make a following straight quote an opening quote (start, space, bracket, dash).
+    const OPENING_BEFORE = /[\s([{<\u2014\u2013\-]/;
+    // Word characters used to tell an apostrophe inside a word from an opening single quote.
+    const WORD_CHAR = /[A-Za-z0-9]/;
+    const DIGIT_CHAR = /[0-9]/;
+
+    // [SEC:messages]
+    // One object for every user-facing string, as required by the annotation rules.
+    const MSG = {
+      tooLong: `Text is longer than ${MAX_TEXT_CHARS.toLocaleString("en-US")} characters. Split it into smaller parts.`,
+      badType: "Invalid input type.",
+      copied: "Copied to clipboard.",
+      copyFail: "Copy failed. Select the text and copy it manually.",
+      copyEmpty: "Nothing to copy yet. Type or paste text first.",
+      downloaded: "Downloaded the normalized text as a .txt file.",
+      downloadEmpty: "Nothing to download yet. Type or paste text first.",
+      downloadFail: "Download is not available in this browser. Copy the text instead.",
+      cleared: "Cleared."
+    };
+
+    // [SEC:counts]
+    /**
+     * Make a fresh zeroed replacement counter.
+     * @returns {{quotes:number,dashes:number,ellipses:number,total:number}} counts object.
+     * EDGE: always a new object, so callers never share state.
+     * WHY: the live tool showed one total plus quotes, dashes and ellipses separately.
+     */
+    function emptyCounts() {
+      return { quotes: 0, dashes: 0, ellipses: 0, total: 0 };
+    }
+
+    /**
+     * Add one replacement to a counter.
+     * @param {object} counts - counter from emptyCounts().
+     * @param {"quotes"|"dashes"|"ellipses"} category - bucket to add.
+     * @returns {void}
+     * EDGE: unknown category is ignored (nothing is added).
+     * WHY: keep the total and the bucket in step in one place.
+     */
+    function addCount(counts, category) {
+      if (category !== "quotes" && category !== "dashes" && category !== "ellipses") return;
+      counts[category] += 1;
+      counts.total += 1;
+    }
+
+    /**
+     * Format a count as a short English label.
+     * @param {number} value - replacement count (any value; bad values become 0).
+     * @returns {string} "0 replacements", "1 replacement" or "N replacements".
+     * EDGE: negative, NaN and non-numeric values show 0 replacements; decimals round down.
+     * WHY: matches formatCountLabel in the live PunctNormCalc.
+     */
+    function formatCountLabel(value) {
+      let n = Number(value);
+      if (!Number.isFinite(n) || n < 0) n = 0;
+      n = Math.floor(n);
+      return n === 1 ? "1 replacement" : n + " replacements";
+    }
+
+    /**
+     * Format a full count summary line.
+     * @param {object|null} counts - counter object; null or bad fields become 0.
+     * @returns {string} e.g. "3 replacements (2 quotes, 1 dashes, 0 ellipses)".
+     * EDGE: missing or negative fields become 0; decimals round down.
+     * WHY: matches formatCountsSummary in the live PunctNormCalc.
+     */
+    function formatCountsSummary(counts) {
+      const c = counts || emptyCounts();
+      const pick = (v) => {
+        const n = Number(v);
+        return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
+      };
+      return formatCountLabel(pick(c.total)) + " (" + pick(c.quotes) + " quotes, " + pick(c.dashes) + " dashes, " + pick(c.ellipses) + " ellipses)";
+    }
+
+    // [SEC:normalize-plain]
+    // [PERF] One linear pass, O(n) over at most MAX_TEXT_CHARS characters.
+    /**
+     * Replace typographic quotes, dashes, minus sign and ellipsis with plain ASCII.
+     * @param {string} text - user text (null or undefined becomes "").
+     * @returns {{output:string,counts:object}} converted text and replacement counts.
+     * EDGE: null/undefined/number are stringified; other characters and line breaks stay unchanged.
+     * WHY: fixed character map from the live PunctNormCalc.normalizeToPlain.
+     */
+    function normalizeToPlain(text) {
+      const source = text == null ? "" : String(text);
+      let output = "";
+      const counts = emptyCounts();
+      for (let i = 0; i < source.length; i++) {
+        const ch = source.charAt(i);
+        if (Object.prototype.hasOwnProperty.call(PLAIN_MAP, ch)) {
+          output += PLAIN_MAP[ch];
+          if (ch === "\u2026") addCount(counts, "ellipses");
+          else if (ch === "\u2013" || ch === "\u2014" || ch === "\u2212") addCount(counts, "dashes");
+          else addCount(counts, "quotes");
+        } else {
+          output += ch;
+        }
+      }
+      return { output: output, counts: counts };
+    }
+
+    // [SEC:normalize-typographic]
+    /**
+     * Tell whether a quote after this character should open.
+     * @param {string} previous - character before the quote ("" at the start of the text).
+     * @returns {boolean} true for start of text, whitespace, open bracket, "<" or a dash.
+     * EDGE: typographic en/em dashes count as opening context, like the live tool.
+     * WHY: one context rule for both single and double quotes, ported from treat as opening in the live PunctNormCalc.
+     */
+    function isOpeningContext(previous) {
+      return previous === "" || OPENING_BEFORE.test(previous);
+    }
+
+    // [SEC:normalize-typographic-loop]
+    // [PERF] One linear pass, O(n) over at most MAX_TEXT_CHARS characters.
+    /**
+     * Replace straight quotes, double hyphens, spaced hyphens and three dots with typographic marks.
+     * @param {string} text - user text (null or undefined becomes "").
+     * @returns {{output:string,counts:object}} converted text and replacement counts.
+     * EDGE: ".." and extra dots stay as typed; apostrophes (it's, dogs', O'Brien) and '90s become a closing quote.
+     * WHY: context rules ported from the live PunctNormCalc.normalizeToTypographic.
+     */
+    function normalizeToTypographic(text) {
+      const source = text == null ? "" : String(text);
+      let output = "";
+      const counts = emptyCounts();
+      for (let i = 0; i < source.length; i++) {
+        const ch = source.charAt(i);
+        if (ch === "." && source.charAt(i + 1) === "." && source.charAt(i + 2) === ".") {
+          output += "\u2026";
+          addCount(counts, "ellipses");
+          i += 2;
+          continue;
+        }
+        if (ch === "-" && source.charAt(i + 1) === "-") {
+          output += "\u2014";
+          addCount(counts, "dashes");
+          i += 1;
+          continue;
+        }
+        if (ch === " " && source.charAt(i + 1) === "-" && source.charAt(i + 2) === " ") {
+          output += " \u2013 ";
+          addCount(counts, "dashes");
+          i += 2;
+          continue;
+        }
+        if (ch === '"') {
+          const previousDouble = output.length ? output.charAt(output.length - 1) : "";
+          output += isOpeningContext(previousDouble) ? "\u201C" : "\u201D";
+          addCount(counts, "quotes");
+          continue;
+        }
+        if (ch === "'") {
+          const previousSingle = output.length ? output.charAt(output.length - 1) : "";
+          const nextSingle = source.charAt(i + 1);
+          let curly;
+          if (WORD_CHAR.test(previousSingle)) curly = "\u2019";
+          else if (DIGIT_CHAR.test(nextSingle)) curly = "\u2019";
+          else if (isOpeningContext(previousSingle) && WORD_CHAR.test(nextSingle)) curly = "\u2018";
+          else curly = "\u2019";
+          output += curly;
+          addCount(counts, "quotes");
+          continue;
+        }
+        output += ch;
+      }
+      return { output: output, counts: counts };
+    }
+
+    // [SEC:normalize]
+    /**
+     * Run the selected normalization mode on text.
+     * @param {string} text - user text.
+     * @param {string} [mode] - MODE_TYPOGRAPHIC picks typographic; anything else picks plain.
+     * @returns {{output:string,counts:object}} converted text and replacement counts.
+     * EDGE: unknown or missing mode falls back to plain, like the live normalizeText.
+     * WHY: one entry point for both modes so the controller never repeats the choice.
+     */
+    function normalizeText(text, mode) {
+      return mode === MODE_TYPOGRAPHIC ? normalizeToTypographic(text) : normalizeToPlain(text);
+    }
+
+    // [SEC:process]
+    // [SECURITY] Every user string passes here before it enters the page; output is plain text only.
+    // [LIMIT] Input over MAX_TEXT_CHARS characters is refused with MSG.tooLong before any transform runs.
+    /**
+     * Validate raw input and normalize it, never throwing.
+     * @param {string} raw - text from the input box.
+     * @param {string} mode - MODE_PLAIN or MODE_TYPOGRAPHIC.
+     * @returns {{ok:boolean,output?:string,counts?:object,error?:string}} result; {ok:false,error} on bad input.
+     * EDGE: non-string is refused; text over the limit is refused; empty text is valid and gives empty output.
+     * WHY: the controller shows one message path for every failure and never handles NaN or exceptions.
+     */
+    function processText(raw, mode) {
+      if (typeof raw !== "string") return { ok: false, error: MSG.badType };
+      if (raw.length > MAX_TEXT_CHARS) return { ok: false, error: MSG.tooLong };
+      const res = normalizeText(raw, mode);
+      return { ok: true, output: res.output, counts: res.counts };
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    // WHY: memory only (no storage allowed under P0): a reload starts with an empty box and plain mode.
+    const state = {
+      mode: MODE_PLAIN,
+      output: "",
+      counts: emptyCounts()
+    };
+
+    // [SEC:dom-helpers]
+    /**
+     * Shorthand for document.getElementById.
+     * @param {string} id - element id.
+     * @returns {HTMLElement|null} the element, or null when it is missing.
+     * EDGE: null is returned for a missing id so a bad selector fails soft.
+     * WHY: the controller reads every control by id.
+     */
+    function $(id) { return document.getElementById(id); }
+
+    /**
+     * Show a status message under the action buttons.
+     * @param {string} message - text to show ("" clears it).
+     * @param {string} [kind] - "ok", "err" or "" for neutral.
+     * @returns {void}
+     * EDGE: missing status element is ignored.
+     * WHY: one place sets the text and the colour class so they never disagree.
+     */
+    function setStatus(message, kind) {
+      const el = $("copyStatus");
+      if (!el) return;
+      el.textContent = message || "";
+      el.className = "status " + (kind || "");
+    }
+
+    // [SEC:render]
+    /**
+     * Paint the output box, the counters and the button states from a result.
+     * @param {{output:string,counts:object}} result - output from processText.
+     * @param {boolean} hasInput - true when the input box holds any text.
+     * @returns {void}
+     * EDGE: every element is optional; a missing element is skipped.
+     * WHY: one render path keeps the output, counts and disabled buttons in step.
+     */
+    function render(result, hasInput) {
+      const out = $("outputText");
+      if (out) out.value = result.output;
+      state.output = result.output;
+      state.counts = result.counts;
+      if ($("countTotal")) $("countTotal").textContent = formatCountLabel(result.counts.total);
+      if ($("countQuotes")) $("countQuotes").textContent = String(result.counts.quotes);
+      if ($("countDashes")) $("countDashes").textContent = String(result.counts.dashes);
+      if ($("countEllipses")) $("countEllipses").textContent = String(result.counts.ellipses);
+      const empty = result.output.length === 0;
+      if ($("copyBtn")) $("copyBtn").disabled = empty;
+      if ($("downloadBtn")) $("downloadBtn").disabled = empty;
+      if ($("clearBtn")) $("clearBtn").disabled = !hasInput && empty;
+    }
+
+    /**
+     * Read the input box, run the transform and repaint everything.
+     * @param {boolean} [clearStatus] - true (default) clears the old status line.
+     * @returns {void}
+     * EDGE: an input over the limit shows the error and blanks the output and counts.
+     * WHY: typing, mode changes and Clear all use this one update path.
+     */
+    function update(clearStatus) {
+      if (clearStatus !== false) setStatus("", "");
+      const input = $("inputText");
+      const raw = input ? input.value : "";
+      const res = processText(raw, state.mode);
+      if (!res.ok) {
+        render({ output: "", counts: emptyCounts() }, raw.length > 0);
+        setStatus(res.error, "err");
+        return;
+      }
+      render(res, raw.length > 0);
+    }
+
+    // [SEC:mode]
+    /**
+     * Switch the normalization mode and update the toggle buttons.
+     * @param {string} nextMode - MODE_TYPOGRAPHIC or MODE_PLAIN; anything else becomes plain.
+     * @returns {void}
+     * EDGE: aria-pressed and the pressed style always match the stored mode.
+     * WHY: the two mode buttons act as one radio-like group for keyboard and screen readers.
+     */
+    function setMode(nextMode) {
+      state.mode = nextMode === MODE_TYPOGRAPHIC ? MODE_TYPOGRAPHIC : MODE_PLAIN;
+      ["modePlain", "modeTypographic"].forEach((id) => {
+        const btn = $(id);
+        if (!btn) return;
+        btn.setAttribute("aria-pressed", btn.dataset.mode === state.mode ? "true" : "false");
+      });
+      update(true);
+    }
+
+    // [SEC:copy]
+    // [SECURITY] The fallback helper textarea is created, filled, copied and removed in one call; no user text reaches the DOM as markup.
+    /**
+     * Copy text with the old execCommand path when the async clipboard API is missing or blocked.
+     * @param {string} text - text to copy.
+     * @returns {boolean} true when the browser reports the copy worked.
+     * EDGE: a browser that throws or refuses returns false; the helper textarea is always removed.
+     * WHY: the live tool kept a fallback for file:// and older browsers where navigator.clipboard is absent.
+     */
+    function legacyCopy(text) {
+      const helper = document.createElement("textarea");
+      helper.value = text;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "fixed";
+      helper.style.top = "-1000px";
+      helper.style.left = "-1000px";
+      helper.style.opacity = "0";
+      document.body.appendChild(helper);
+      let ok = false;
+      try {
+        helper.focus();
+        helper.select();
+        ok = document.execCommand("copy");
+      } catch (error) {
+        ok = false;
+      }
+      document.body.removeChild(helper);
+      return ok;
+    }
+
+    /**
+     * Copy text using the async clipboard API with a fallback to legacyCopy.
+     * @param {string} text - text to copy.
+     * @returns {Promise<boolean>} resolves true on success, false on failure.
+     * EDGE: a rejected clipboard promise falls back to execCommand; never rejects.
+     * WHY: same two-step copy path as the live app.js.
+     */
+    function copyToClipboard(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          return Promise.resolve(navigator.clipboard.writeText(text)).then(
+            () => true,
+            () => legacyCopy(text)
+          );
+        } catch (error) {
+          return Promise.resolve(legacyCopy(text));
+        }
+      }
+      return Promise.resolve(legacyCopy(text));
+    }
+
+    /**
+     * Click handler for #copyBtn: copies the normalized output and shows the result.
+     * @returns {void}
+     * EDGE: empty output shows copyEmpty and copies nothing.
+     * WHY: users need clear success or failure feedback next to the buttons.
+     */
+    function handleCopy() {
+      const text = state.output;
+      if (!text) { setStatus(MSG.copyEmpty, "err"); return; }
+      copyToClipboard(text).then((ok) => {
+        if (ok) setStatus(MSG.copied, "ok");
+        else setStatus(MSG.copyFail, "err");
+      });
+    }
+
+    // [SEC:download]
+    // [SECURITY] Blob URL from plain text only; the object URL is revoked right after the click.
+    /**
+     * Download text as a .txt file with a fixed name.
+     * @param {string} text - normalized output to save.
+     * @returns {boolean} true when a download was started.
+     * EDGE: empty text returns false; a missing URL API returns false.
+     * WHY: the live tool had no download; a fixed file name keeps user text out of the file system name.
+     */
+    function downloadText(text) {
+      if (!text) return false;
+      if (typeof Blob === "undefined" || !window.URL || typeof window.URL.createObjectURL !== "function") return false;
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = DOWNLOAD_NAME;
+      a.rel = "noopener";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+      return true;
+    }
+
+    /**
+     * Click handler for #downloadBtn: saves the normalized output as a text file.
+     * @returns {void}
+     * EDGE: empty output or no Blob support shows an error message.
+     * WHY: the button is enabled only with output, but the guard stays for keyboard races.
+     */
+    function handleDownload() {
+      if (!state.output) { setStatus(MSG.downloadEmpty, "err"); return; }
+      if (downloadText(state.output)) setStatus(MSG.downloaded, "ok");
+      else setStatus(MSG.downloadFail, "err");
+    }
+
+    // [SEC:events-input]
+    /**
+     * Click handler for #clearBtn and the Escape key: empties both boxes and focuses the input.
+     * @returns {void}
+     * EDGE: works when the boxes are already empty; old status text is replaced by "Cleared."
+     * WHY: same reset behaviour as the live Clear button.
+     */
+    function handleClear() {
+      const input = $("inputText");
+      if (input) input.value = "";
+      update(false);
+      setStatus(MSG.cleared, "");
+      if (input) input.focus();
+    }
+
+    /**
+     * Wire the mode buttons, text box, Copy, Download, Clear and Escape.
+     * @returns {void}
+     * EDGE: a missing element is skipped so the page still loads.
+     * WHY: all input events live in one block so reviewers see every handler at once.
+     */
+    function bindEvents() {
+      ["modePlain", "modeTypographic"].forEach((id) => {
+        const btn = $(id);
+        if (btn) btn.addEventListener("click", () => setMode(btn.dataset.mode));
+      });
+      const input = $("inputText");
+      if (input) input.addEventListener("input", () => update(true));
+      if ($("copyBtn")) $("copyBtn").addEventListener("click", handleCopy);
+      if ($("downloadBtn")) $("downloadBtn").addEventListener("click", handleDownload);
+      if ($("clearBtn")) $("clearBtn").addEventListener("click", handleClear);
+      // [DECISION] Escape clears the workspace, same as the Clear button and the template shell.
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") handleClear(); });
+    }
+
+    // [SEC:init]
+    /**
+     * Start the page: wire events and render the first (empty) state in plain mode.
+     * @returns {void}
+     * EDGE: runs after the elements exist because the script is at the end of the body.
+     * WHY: one entry point so the starting mode and counts always match the markup.
+     */
+    function init() {
+      bindEvents();
+      setMode(MODE_PLAIN);
+    }
+    init();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+{
+  "slug": "heic-to-jpg",
+  "name": "HEIC to JPG",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-27",
+      "report": "reports/review/heic-to-jpg-build.md",
+      "verdict": "DRAFT"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-27",
+      "report": "reports/review/heic-to-jpg-fixes.md",
+      "verdict": "FAIL 2"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-28",
+      "report": "reports/review/heic-to-jpg-security.md",
+      "verdict": "CLEAN"
+    },
+    "qa": {
+      "model": "Codex (QA fallback; Antigravity quota)",
+      "date": "2026-12-28",
+      "report": "reports/review/heic-to-jpg-qa.md",
+      "verdict": "CLEAN"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-28",
+      "report": "audit/heic-to-jpg/AUDIT.md",
+      "verdict": "PASS"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2026-12-28",
+      "report": "reports/review/batch-24-pr.md",
+      "verdict": "n/a"
+    }
+  },
+  "findings": {
+    "total": 3,
+    "fixed": 1,
+    "accepted": 2,
+    "fix_rounds": 5
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "94f15518b19d0d51004094fea068af3b38bc37ee6efb952da71deafaddf789e5",
+  "final_signoff": "PASS",
+  "batch": "batch-24",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 2",
+    "3_lead_fix": "FAIL 2 (S2-1 residual, S2-2 open)",
+    "4_gate": "OK",
+    "5_qa": "FAIL 2",
+    "6_fix": "CLEAN (round 5 TESTER RE_VERIFY: S2-1 accepted by owner; S2-2 fixed in round 1)",
+    "7_recheck": "CLEAN (round 1 SECURITY / RE_VERIFY: S2-1 owner-Accepted; S2-2 Fixed; 15 Node VM cases; no HEIC fixtures found)",
+    "8_pr": "n/a (no PR review; PR #20 open, CI passed)",
+    "9_final": "PASS",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:events-quality] 1293",
+      "change": "none (build report omits one anchor; page is correct)",
+      "verified_by": "Grep of `[SEC:` (30 anchors)",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:decode-heic] 562-575",
+      "change": "frame loop stops at the first valid frame, later frames no longer decoded; residual first-frame decode before MAX_PIXELS needs vendor change",
+      "verified_by": "read of edited block only; no run",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:decode-heic] 556-597",
+      "change": "none (vendor release API not verified)",
+      "verified_by": "n/a",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "4",
+      "step": 5,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:events-quality] 1293",
+      "change": "confirmed Accepted reason (build report not edited; anchor unique and reviewed)",
+      "verified_by": "Antigravity (Gemini) Step 5 QA",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "7",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:decode-heic] 557-606",
+      "change": "pre-decode ispe scan rechecked; absent or untrusted metadata is not rejected before eager dimension getter",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Node VM: ispe oversize blocked; missing-ispe case reaches pixel decode before cap",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "8",
+      "step": 6,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:decode-heic] 570-625 + vendor line 307",
+      "change": "handle release then context release rechecked across success and error paths",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Node VM cleanup cases and vendor free idempotence; native fixture test unavailable",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "9",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:decode-heic] 556-575",
+      "change": "round 2 fixer: require at least one size-20 ispe with positive dimensions before decoder construction",
+      "verified_by": "Claude Sonnet: read of edited block only; awaiting recheck",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "10",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:decode-heic] 556-616",
+      "change": "missing/malformed ispe now rejected before decode; small decoy metadata still permits eager decode before actual pixel cap",
+      "verified_by": "Codex (QA fallback; Antigravity quota): Node VM: 8 targeted cases passed; decoy case reproduces residual control flow (not a real-file exploit)",
+      "round": 2,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "5",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:decode-heic] 549-580",
+      "change": "added pre-decode scan of all `ispe` box sizes against MAX_PIXELS, before HeifDecoder is created",
+      "verified_by": "read of edited block only; no run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "6",
+      "step": 6,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:decode-heic] 549-640 + vendor line 307",
+      "change": "added HeifDecoder.free (heif_context_free) and an idempotent release() of image handles then context on every outcome",
+      "verified_by": "read of edited block only; no run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "11",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:decode-heic] 549-630",
+      "change": "none: decoy-ispe residual not closable without a vendor metadata-only size export; primary-item parse untestable here (no shell) and forgeable; scan, post-decode cap and release() kept",
+      "verified_by": "read of block only; no run",
+      "round": 3,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "12",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:decode-heic] 549-630",
+      "change": "round 3 has no code fix; decoy/inconsistent ispe residual remains open pending lead decision",
+      "verified_by": "Codex (QA fallback; Antigravity quota): round 3 fixer notes confirm no source change; round 2 control-flow evidence carried forward; receipt schema OK",
+      "round": 3,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "13",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:decode-heic] 549-630",
+      "change": "none (round 4): same decoy-ispe residual; no safe testable fix without a shell or vendor metadata-only size export; scan, post-decode cap and release() kept",
+      "verified_by": "not run (no shell, Bash disabled)",
+      "round": 4,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "14",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:decode-heic] 549-630",
+      "change": "round 4 makes no code change; decoy/inconsistent ispe residual remains open; lead decision outstanding",
+      "verified_by": "Codex (QA fallback; Antigravity quota): round 4 fixer notes reviewed; round 2 mock evidence carried forward; no unchanged-code rerun",
+      "round": 4,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "15",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:decode-heic] 549-630",
+      "change": "Accepted (owner decision 2026-12-28): libheif-js build exposes no metadata-only size API (only heif_js_decode_image; get_width/get_height decode pixels first) and Step 6 fixer sessions have no shell, so a primary-item ISOBMFF parse cannot be built and tested safely. Kept: fail-closed pre-decode ispe scan, post-decode 25 MP cap, release() of handles and context. Residual: crafted file with small decoy ispe and large coded image can allocate memory during decode before the cap rejects it; local user-chosen file, no network, no output produced. Follow-up: vendor task to expose heif_image_handle_get_width or a decode size limit before pixel decode. No code change.",
+      "verified_by": "owner decision; QA recheck r5",
+      "round": 5,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "16",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:decode-heic] 549-644; MAX_PIXELS 322",
+      "change": "confirmed owner acceptance (Dave, 2026-12-28) of pre-cap decode allocation residual; guards retained; vendor size-limit/API follow-up remains",
+      "verified_by": "Codex (QA fallback; Antigravity quota): round 5 acceptance reason + Fix Log #15; decodeHeic guards and MAX_PIXELS=25000000 read back; prior runtime evidence retained",
+      "round": 5,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "17",
+      "step": 7,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:decode-heic] 556-575, 599-619; MAX_PIXELS 322",
+      "change": "Confirmed owner acceptance (Dave, 2026-12-28): eager vendor getters and no metadata-only size API; historical fixer no-shell limitation; crafted decoy/inconsistent ispe can allocate before rejection. Vendor pre-decode size API/limit follow-up remains.",
+      "verified_by": "Codex: 15 extracted decodeHeic Node VM cases + extracted vendor free idempotence; no HEIC fixtures found in repo or v1-site/hc-scratch; no native/browser decode test",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "18",
+      "step": 7,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:decode-heic] 576-635 + vendor line 307",
+      "change": "Verified handles released before context on success/error, including decode/getter/display exceptions, invalid/empty frames and duplicate callback; vendor context free is idempotent.",
+      "verified_by": "Codex: 15 extracted decodeHeic Node VM cases + extracted vendor free idempotence; no HEIC fixtures found in repo or v1-site/hc-scratch; no native/browser decode test",
+      "round": 1,
+      "status": "Fixed"
+    }
+  ]
+}

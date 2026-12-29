@@ -1,0 +1,10 @@
+# compress-image fixes (Step 3 FIXER, 2026-12-26)
+- S2-1 / L3-1 (Med, [SEC:drop-read]): added `DROP_MAX_TOTAL` = 2000 and a shared per-drop counter (`out.seen`) at the top of `readDropEntry`; the whole scan stops there. Static read only, not run. Fixed.
+- S2-2 / L3-2 (Med, [SEC:run-queue]): added `MAX_RETAINED_OUTPUT_BYTES` (256 MB), `retainedOutputBytes()` and `MSG.outputBudget`; `onDone` marks a row as error instead of storing a blob that passes the cap. Static read only, not run. Fixed. Not done: reserving previews in the budget or using `HCImg.memory` (shared file is read-only here); previews are capped at 512 px JPEG.
+- L3-3 (Low, build tag table incomplete and a few lines off): Accepted. Doc only, code and anchors are correct.
+- S2-2 / L3-2 (Med, [SEC:run-queue] [SEC:convert-row] [SEC:row-cleanup], Step 6 round 1): added `reserveOutput()` (256 MB output cap plus `HCImg.memory.reserve`, false on failure so the row becomes an error), preview reserve in `convertRow`, and `releaseRowBytes()` called from `clearRowOutput` and `releaseRowUrls` (re-run, remove, Clear). Static read only, not run. Fixed.
+- Q5-1 / R6 (Low, [SEC:add-files] [SEC:run-queue], Step 6 round 1): `noteSkip()` and `skipSummary()` record the skipped count and first 3 names in `state.skipNote`; `runAll()` appends it to every final status (tone warn when set); reset on Clear. Static read only, not run. Fixed.
+- Receipt `reports/compress-image.json`: gate log says OK; not edited.
+- S2-2 / L3-2 (Med, [SEC:convert-row], Step 6 round 2): after the awaited `makeRowPreview`, the guard now also checks `state.rows.indexOf(row) === -1` and returns null before `HCImg.memory.reserve` and `URL.createObjectURL`, so a row removed mid-preview leaves no orphan reservation or URL. Static read only, not run. Fixed.
+- Receipt `reports/compress-image.json`: gate log says OK (exit 0); not edited.
+- Shared change suggested (not made): `image-io.js` could expose an output-bytes reservation in `HCImg.memory` so pages share one budget.

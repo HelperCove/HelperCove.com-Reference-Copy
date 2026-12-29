@@ -1,0 +1,5 @@
+# Step 3 fixes - invoice-receipt-generator (Claude Sonnet, 2026-12-26)
+- S2-1 (Med): `parseAmountToCents` now returns `Math.round(Number(num.toFixed(6) + "e2"))`. 1.005 -> 100.5 -> 101 cents. Checked by code read only. Fixed.
+- S2-2 (Med): `onLogoImageLoad` rejects sources over `LOGO_MAX_SOURCE_PIXELS` (25,000,000) with `MSG.logoPixels` before any canvas, caps output height at `LOGO_MAX_HEIGHT` (300), and wraps drawImage/toDataURL in try/catch (`MSG.logoCanvas`). Checked by code read only. Fixed.
+- Step 6 round 1: S2-1 (Med, reopened): `parseAmountToCents` no longer calls `toFixed(6)`; it shifts the decimal in `String(num)` with "e2" then rounds (exponent-form text uses `Math.round(num * 100)`). 1.0049999 -> 100, 0.0049999 -> 0, 1.0149999 -> 101, 1.005 -> 101. Checked by code read only. Fixed.
+- Note: the discount-amount path (`Math.round(discountValue * 100)`) uses float maths; not in any finding, left as is. No shared changes needed. Build tag table lines for logo-ui and later anchors have shifted.

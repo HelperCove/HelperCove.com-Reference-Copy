@@ -1,0 +1,246 @@
+{
+  "slug": "gif-maker",
+  "name": "GIF Maker",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-26",
+      "report": "reports/review/gif-maker-build.md",
+      "verdict": "DRAFT"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-26",
+      "report": "reports/review/gif-maker-lead.md",
+      "verdict": "CLEAN"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-26",
+      "report": "reports/review/gif-maker-security.md",
+      "verdict": "FAIL 2"
+    },
+    "qa": {
+      "model": "Antigravity (Gemini)",
+      "date": "2026-12-26",
+      "report": "reports/review/gif-maker-qa.md",
+      "verdict": "CLEAN"
+    },
+    "pr_reviewer": {
+      "model": "GitHub Copilot (skipped by owner)",
+      "date": "2026-12-26",
+      "report": "reports/review/batch-11-pr.md",
+      "verdict": "n/a"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-26",
+      "report": "audit/gif-maker/AUDIT.md",
+      "verdict": "PASS"
+    }
+  },
+  "findings": {
+    "total": 5,
+    "fixed": 2,
+    "accepted": 3,
+    "fix_rounds": 3
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "e23e0fd30caace2d6f159172d78beceedc28278819a866994a9b684c6c196ba1",
+  "final_signoff": "PASS",
+  "batch": "batch-11",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 2",
+    "3_lead_fix": "OK FIXED 2",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "OK FIXED 2 (rounds 2-3, S2-1)",
+    "7_recheck": "CLEAN (round 3)",
+    "8_pr": "n/a (owner skip: Copilot review not available for this account; PR #6 open, CI passed)",
+    "9_final": "PASS (pass 12)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:image-load] addFiles, [SEC:constants] 330-360",
+      "change": "Added MAX_FILE_BYTES (25 MB), MAX_SOURCE_PIXELS (50M), MAX_TOTAL_SOURCE_PIXELS (200M) + MSG errTooBig/errTotalBig; rejected sources closed",
+      "verified_by": "Code read; browser test left to Step 5",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:image-load] addFiles",
+      "change": "Frame cap rechecked after decode, before push; rejected source closed",
+      "verified_by": "Code read; synchronous check+push",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:parse-loop] clampLoops",
+      "change": "No change: checks are correct",
+      "verified_by": "Code read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:image-load] decodeWithImg",
+      "change": "No change: addFiles catch replaces the unfilled message",
+      "verified_by": "Code read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:image-load] thumbUrl",
+      "change": "No change: blob URL revoke on Remove/Reset not verified; Step 5 to check",
+      "verified_by": "Not run",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "6",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:image-load] addFiles",
+      "change": "Confirmed >25 MB PNG rejected with errTooBig in browser",
+      "verified_by": "Antigravity (Gemini) Playwright",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:image-load] addFiles",
+      "change": "Confirmed 99 frames + 2 concurrent imports capped at 100 frames",
+      "verified_by": "Antigravity (Gemini) Playwright",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:parse-loop] clampLoops",
+      "change": "Agreed: loop 0..100 validation verified in browser (loop 101 rejected)",
+      "verified_by": "Antigravity (Gemini) Playwright",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "9",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:image-load] decodeWithImg",
+      "change": "Agreed: addFiles catch replaces unfilled message",
+      "verified_by": "Antigravity (Gemini) code read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "10",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:frames-state] removeFrame, releaseFrame",
+      "change": "Verified URL.revokeObjectURL fires on Remove and Reset",
+      "verified_by": "Antigravity (Gemini) Playwright",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "11",
+      "step": 7,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:image-load]+1426-1449",
+      "change": "Round 1 recheck: byte and retained-pixel caps work; full-resolution decode still precedes pixel rejection, leaving transient decode memory unbounded by the pixel caps",
+      "verified_by": "Actual addFiles in Node VM with stub decoder: 100M-pixel source decoded then closed; code order verified",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "12",
+      "step": 7,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:image-load]+1441-1453",
+      "change": "Round 1 recheck: post-decode synchronous cap check prevents overlapping imports exceeding 100; excess source closed",
+      "verified_by": "Actual addFiles in Node VM: 99 existing plus two concurrent imports retains 100, closes one",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "13",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:image-load] readHeaderSize, addFiles",
+      "change": "Added pre-decode header dimension read (PNG/GIF/WebP/JPEG, first 1 MB); MAX_SOURCE_PIXELS enforced before decodeImage; unreadable header rejected with errBadImage",
+      "verified_by": "Code read only; no shell to run tests",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "14",
+      "step": 7,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:image-load]+1418,1467-1476",
+      "change": "Round 2: pre-decode screen-size gate works, but GIF frame-descriptor dimensions are not checked; a 1x1 logical screen with a 100M-pixel frame reaches decoder stub",
+      "verified_by": "13 header/controller cases passed; crafted GIF descriptor bypass reproduced in actual functions with stub decoder",
+      "round": 2,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "15",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:image-load] readHeaderSize (GIF branch)",
+      "change": "GIF header check now traverses blocks and uses the max of screen and all frame-descriptor sizes before decode; truncated read re-reads full file (<= 25 MB); malformed/truncated rejected with errBadImage",
+      "verified_by": "Code read only; no shell to run tests",
+      "round": 3,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "16",
+      "step": 7,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:image-load]+1418-1445,1495-1504",
+      "change": "Round 3: verified GIF traversal checks screen and all frame sizes before decode, retries full capped file past 1 MB and rejects malformed/truncated structures",
+      "verified_by": "16 Node VM assertions on actual parser/controller with decoder stub; oversized descriptors never reach decode",
+      "round": 3,
+      "status": "Fixed"
+    }
+  ]
+}

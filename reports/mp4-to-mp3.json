@@ -1,0 +1,232 @@
+{
+  "slug": "mp4-to-mp3",
+  "name": "MP4 to MP3 & Audio Extractor",
+  "version": "v2.0.0",
+  "csp_profile": "P2",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-27",
+      "report": "reports/review/mp4-to-mp3-build.md"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-27",
+      "report": "reports/review/mp4-to-mp3-lead.md"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-27",
+      "report": "reports/review/mp4-to-mp3-security.md"
+    },
+    "qa": {
+      "model": "Codex (QA fallback; Antigravity quota)",
+      "date": "2026-12-28",
+      "report": "reports/review/mp4-to-mp3-qa.md",
+      "verdict": "CLEAN"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-28",
+      "report": "audit/mp4-to-mp3/AUDIT.md",
+      "verdict": "PASS"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2026-12-28",
+      "report": "reports/review/batch-24-pr.md",
+      "verdict": "n/a"
+    }
+  },
+  "findings": {
+    "total": 5,
+    "fixed": 2,
+    "accepted": 3,
+    "fix_rounds": 3
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "PASS",
+  "sha256_dist": "d45030b5721a969b5a5132db0d5b289181576bc27fb3fd2730354c7eb7cf994b",
+  "final_signoff": "PASS",
+  "batch": "batch-24",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 1",
+    "3_lead_fix": "OK FIXED 1",
+    "4_gate": "OK",
+    "5_qa": "FAIL 1",
+    "6_fix": "CLEAN (TESTER recheck round 3)",
+    "7_recheck": "CLEAN (security round 1; Q5-1 browser round 3 closed)",
+    "8_pr": "n/a (no PR review; PR #20 open, CI passed)",
+    "9_final": "PASS",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:export-wav] 1299-1322",
+      "change": "exportWav resets state.cancel, checks it after render and after encode (no download when cancelled), clears it in finally",
+      "verified_by": "code read of the edited block; not run in a browser",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:file-load] 1180",
+      "change": "none: empty catch on temporary ctx.close() is harmless",
+      "verified_by": "code read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "head 147",
+      "change": "none: hue-text matches live category file-and-text; confirm at Step 5",
+      "verified_by": "code read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "head 12-16",
+      "change": "none: Audit Receipt placeholders are stamped at later steps",
+      "verified_by": "code read",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:export-wav] 1299-1322",
+      "change": "Confirmed cancellation skips download and resets state; browser interaction pending Q5-1",
+      "verified_by": "Codex isolated actual exportWav: cancel false downloads; cancel true does not; busy/cancel reset",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "6",
+      "step": 5,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:file-load] 1180",
+      "change": "Accepted: temporary AudioContext cleanup failure is harmless and does not affect conversion",
+      "verified_by": "Codex review of named finding and cleanup rationale",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "head 147",
+      "change": "Accepted: hue-text matches the File & Text category and supplied live path",
+      "verified_by": "Codex source shell lines 147-162 and brief page facts",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "head 12-16",
+      "change": "Accepted: Audit Receipt placeholders are stamped at later steps; final signoff remains PENDING",
+      "verified_by": "Codex review of staged receipt workflow",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "9",
+      "step": 7,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:export-wav] 1299-1322",
+      "change": "Rechecked cancel guards and busy/cancel cleanup; no source changes",
+      "verified_by": "Actual exportWav in Node VM: normal, cancel-render, cancel-encode, cancel-error, error all OK",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "10",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "QA environment (no source block)",
+      "change": "none: Chromium spawn EPERM is an environment blocker, not a source defect; no edit to src/mp4-to-mp3.html",
+      "verified_by": "QA report and fixes file read; no browser available to this fixer",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "11",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "QA environment (no source block)",
+      "change": "Recheck round 1: no source fix; required browser QA remains blocked",
+      "verified_by": "Codex retry: Chromium launch spawn EPERM; UI checks not run",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "12",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "QA environment (no source block)",
+      "change": "none: round 2, still an environment blocker (Chromium spawn EPERM), not a source defect; no edit to src/mp4-to-mp3.html",
+      "verified_by": "QA report and fixes file read; gate log RECEIPT CHECK OK; no browser available to this fixer",
+      "round": 2,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "13",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "QA environment (no source block)",
+      "change": "Recheck round 2: no source fix; required browser QA remains blocked",
+      "verified_by": "Codex round 2 retry: Chromium launch spawn EPERM; UI checks not run",
+      "round": 2,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "14",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "QA environment (no source block)",
+      "change": "none: round 3, still an environment blocker (Chromium spawn EPERM), not a source defect; no edit to src/mp4-to-mp3.html",
+      "verified_by": "QA report and fixes file read; no browser available to this fixer",
+      "round": 3,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "15",
+      "step": 6,
+      "finding_id": "Q5-1",
+      "severity": "Med",
+      "where": "QA environment (no source block)",
+      "change": "Closed verification gap in permitted Chromium; no source changes",
+      "verified_by": "Round 3 browser: inputs, zero external requests, themes/keyboard/layout/contrast, file offline WAV/MP3 and cancellation passed",
+      "round": 3,
+      "status": "Fixed"
+    }
+  ]
+}

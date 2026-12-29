@@ -1,0 +1,1838 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        GPA Calculator
+Tool Slug:        gpa-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Ported from the live HelperCove GPA & Weighted Grade Calculator (assets/core.js).
+                  Exact BigInt rational math; weighted grade = sum(weight x score) / 100;
+                  final exam needed = (100 x target - current x (100 - final weight)) / final weight;
+                  GPA = sum(grade points x credits) / sum(credits); rounding half-up (needed score rounded up).
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Step 1 BUILDER / SELF_SMOKE)  2026-12-27  reports/review/gpa-calculator-build.md
+  Lead:      pending
+  Security:  pending
+  QA:        pending
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>GPA Calculator - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
+    .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+    .panel{padding-top:8px}
+    .panel h2{margin-top:.6rem}
+    .note-line{color:var(--muted);font-size:.92rem;margin:.25rem 0 .5rem}
+    .rows{display:grid;gap:8px;margin-top:8px}
+    .rows-row{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));align-items:end}
+    .rows-row .row-remove{justify-self:start}
+    .rows-row input{min-width:0}
+    .empty-rows{margin:0;color:var(--muted)}
+    .grid-2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-top:10px}
+    .field{display:block;margin:0}
+    .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .msg{min-height:1.4em;margin:.5rem 0 0}
+    .msg.error{color:var(--err);font-weight:700}
+    .msg.ok{color:var(--ok)}
+    .result-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:12px}
+    .res-item{border:2px solid var(--line);border-radius:var(--r);padding:10px 12px;min-width:0}
+    .res-label{display:block;color:var(--muted);font-size:.9rem}
+    .res-value{display:block;font:800 1.25rem/1.25 var(--display);overflow-wrap:anywhere}
+    .res-value.small{font-size:1.02rem}
+    .res-item.wide{grid-column:1/-1}
+    .table-wrap{overflow-x:auto;max-width:100%;position:relative;margin-top:8px}
+    .res-table{width:100%;border-collapse:collapse;font-size:.95rem}
+    .res-table th,.res-table td{text-align:left;vertical-align:top;padding:.45rem .6rem .45rem 0;border-bottom:1px solid var(--line)}
+    .res-table .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+    .mapping-list{margin:.25rem 0 0;padding-left:1.2rem}
+    .mapping-list li{margin-bottom:.2rem}
+    .print-area{display:none}
+    @media print{
+      body{background:#fff;color:#000}
+      body>*{display:none!important}
+      body>#printArea{display:block!important}
+      #printArea{white-space:pre-wrap;font:12pt/1.45 "Segoe UI",system-ui,sans-serif;padding:0}
+    }
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#text" data-category>Writing, code and study</a></p>
+      <h1>GPA Calculator</h1>
+      <p>Weighted course grade, final exam score needed, and semester and cumulative GPA with an editable grade scale. Runs offline in this browser; nothing is uploaded.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage" aria-label="Tool workspace">
+        <div class="controls">
+          <div class="btn-row" role="group" aria-label="Summary actions">
+            <button type="button" id="copyBtn">Copy summary</button>
+            <button type="button" id="csvBtn">Export CSV</button>
+            <button type="button" id="printBtn">Print summary</button>
+            <button type="button" id="resetBtn">Reset</button>
+          </div>
+          <div id="status-msg" class="msg" role="status" aria-live="polite"></div>
+          <div class="tabs" role="tablist" aria-label="Calculator sections">
+            <button type="button" id="tabWeighted" role="tab" aria-selected="true" aria-controls="panelWeighted">Weighted grade</button>
+            <button type="button" id="tabGpa" role="tab" aria-selected="false" aria-controls="panelGpa">GPA</button>
+            <button type="button" id="tabScale" role="tab" aria-selected="false" aria-controls="panelScale">Grade scale</button>
+          </div>
+
+          <section class="panel" id="panelWeighted" role="tabpanel" aria-labelledby="tabWeighted">
+            <h2>Weighted course grade</h2>
+            <p class="note-line">Enter each category with its weight (%) and your score (%). Regular category weights must total 100%. Extra credit adds weight &times; score &divide; 100 grade points without adding to the total weight.</p>
+            <h3>Categories</h3>
+            <div id="catRows" class="rows" aria-label="Grade categories"></div>
+            <div class="btn-row"><button type="button" id="addCatBtn">Add category</button></div>
+            <h3>Extra credit (optional)</h3>
+            <div id="ecRows" class="rows" aria-label="Extra credit rows"></div>
+            <div class="btn-row"><button type="button" id="addEcBtn">Add extra credit</button></div>
+            <p id="weightedMsg" class="msg" role="status"></p>
+            <div class="result-grid">
+              <div class="res-item"><span class="res-label">Current weighted grade</span><strong class="res-value" id="weightedResult">&mdash;</strong></div>
+              <div class="res-item"><span class="res-label">Letter grade</span><strong class="res-value" id="weightedLetter">&mdash;</strong></div>
+              <div class="res-item"><span class="res-label">Category weight total</span><strong class="res-value" id="weightTotal">&mdash;</strong></div>
+            </div>
+            <h3>Final exam</h3>
+            <p class="note-line">Uses the current weighted grade above as your grade before the final exam. The needed score is rounded up to 2 decimals so the target is met.</p>
+            <div class="grid-2">
+              <label class="field">Final exam weight (%)
+                <input type="text" id="finalWeight" inputmode="decimal" maxlength="12" autocomplete="off" value="35">
+              </label>
+              <label class="field">Target course grade (%)
+                <input type="text" id="targetGrade" inputmode="decimal" maxlength="12" autocomplete="off" value="90">
+              </label>
+            </div>
+            <p id="finalMsg" class="msg" role="status"></p>
+            <div class="result-grid">
+              <div class="res-item"><span class="res-label">Final exam score needed</span><strong class="res-value" id="finalNeeded">&mdash;</strong></div>
+              <div class="res-item"><span class="res-label">Status</span><strong class="res-value" id="finalStatus">&mdash;</strong></div>
+              <div class="res-item"><span class="res-label">Highest possible grade</span><strong class="res-value" id="finalMax">&mdash;</strong></div>
+              <div class="res-item"><span class="res-label">Lowest possible grade</span><strong class="res-value" id="finalMin">&mdash;</strong></div>
+            </div>
+          </section>
+
+          <section class="panel" id="panelGpa" role="tabpanel" aria-labelledby="tabGpa" hidden>
+            <h2>Semester &amp; cumulative GPA</h2>
+            <p class="note-line">Enter each course with its credits and a letter grade or a percentage. Letters and percentages are converted with the grade scale on the Grade scale tab. GPA rules differ by school &mdash; check your school's policy.</p>
+            <div id="courseRows" class="rows" aria-label="Courses"></div>
+            <div class="btn-row"><button type="button" id="addCourseBtn">Add course</button></div>
+            <div class="grid-2">
+              <label class="field">Previous GPA (optional)
+                <input type="text" id="prevGpa" inputmode="decimal" maxlength="12" autocomplete="off" value="3.4">
+              </label>
+              <label class="field">Previous credits (optional)
+                <input type="text" id="prevCredits" inputmode="decimal" maxlength="12" autocomplete="off" value="30">
+              </label>
+            </div>
+            <p id="gpaMsg" class="msg" role="status"></p>
+            <div class="result-grid">
+              <div class="res-item"><span class="res-label">Semester GPA (current scale)</span><strong class="res-value" id="semesterGpa">&mdash;</strong></div>
+              <div class="res-item"><span class="res-label">Cumulative GPA (current scale)</span><strong class="res-value" id="cumulativeGpa">&mdash;</strong></div>
+              <div class="res-item"><span class="res-label">Credits this term</span><strong class="res-value" id="gpaCredits">&mdash;</strong></div>
+              <div class="res-item wide"><span class="res-label">Same courses on the standard 4.0 scale (A+ = 4.0)</span><strong class="res-value small" id="gpa40">&mdash;</strong></div>
+              <div class="res-item wide"><span class="res-label">Same courses on the standard 4.3 scale (A+ = 4.3)</span><strong class="res-value small" id="gpa43">&mdash;</strong></div>
+            </div>
+            <p id="gpaPrevNote" class="note-line"></p>
+            <h3>Letter mapping used</h3>
+            <p class="note-line">Current scale: <span id="scaleUsedName">4.0 scale preset</span></p>
+            <ul id="mappingList" class="mapping-list"></ul>
+            <h3>Course details</h3>
+            <div class="table-wrap">
+              <table class="res-table">
+                <thead><tr><th scope="col">Course</th><th scope="col">Credits</th><th scope="col">Entered</th><th scope="col">Used (letter and %)</th><th scope="col">Points</th><th scope="col">Quality points</th></tr></thead>
+                <tbody id="courseTbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel" id="panelScale" role="tabpanel" aria-labelledby="tabScale" hidden>
+            <h2>Editable grade scale</h2>
+            <p class="note-line">Each row maps a letter grade to the lowest percentage that earns it and its grade points. Minimums must decrease from highest to lowest, and the last row must start at 0% so every percentage maps. Check your school's policy before relying on a scale. Current scale: <strong id="scaleCurrent">4.0 preset</strong>.</p>
+            <div class="btn-row">
+              <button type="button" id="preset40">Use 4.0 scale preset</button>
+              <button type="button" id="preset43">Use 4.3 scale preset</button>
+              <button type="button" id="addScaleRow">Add scale row</button>
+            </div>
+            <div id="scaleRows" class="rows" aria-label="Grade scale rows"></div>
+            <p id="scaleMsg" class="msg" role="status"></p>
+          </section>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 &mdash; check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="gpa-calculator.html" download="helpercove-gpa-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/gpa-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <div class="prose">
+        <h2>How to use the GPA calculator</h2>
+        <p><strong>Weighted grade tab:</strong> list each graded category with its weight from your syllabus (for example Homework 20%, Quizzes 20%, Midterm 25%, Projects 35%) and the score you earned in it. The total weight must be exactly 100% for a course grade; when it is not, the page says how much to add or remove. Current weighted grade = &Sigma;(weight &times; score) &divide; 100. Extra credit rows add (weight &times; score) &divide; 100 grade points without changing the 100% total, so they can raise your grade. The letter grade comes from the grade scale on the Grade scale tab.</p>
+        <p><strong>Final exam:</strong> enter the final exam weight and the course grade you want. The calculator uses your current weighted grade as the grade before the final and computes the needed score with (100 &times; target &minus; current &times; (100 &minus; final weight)) &divide; final weight. Three outcomes are shown: the score you need (rounded up to 2 decimals so the target is met), not possible (even 100% on the final gives less than the target, with the highest possible grade shown), or already secured (0% on the final still reaches the target, with the lowest possible grade shown).</p>
+        <p><strong>GPA tab:</strong> enter each course with credits and either a letter grade from the scale or a percentage. Percentages map to the letter row whose minimum they reach; letter grades use that letter's grade points. Semester GPA = &Sigma;(grade points &times; credits) &divide; &Sigma; credits. Cumulative GPA adds your previous GPA &times; previous credits and divides by all credits; leave previous fields blank or at 0 for a single term. The page also shows the same courses on the standard 4.0 scale (A+ = 4.0) and standard 4.3 scale (A+ = 4.3) so you can compare common scales. Letter courses use the bottom of their percentage band for those comparisons.</p>
+        <p><strong>Grade scale tab:</strong> edit the letter rows, minimum percentages, and grade points, or load the 4.0 or 4.3 preset. Rows must go from the highest minimum down to 0%, with no duplicate letters. Changes apply immediately to the letter for your weighted grade and to all GPA courses.</p>
+        <p><strong>Copy, CSV and print:</strong> Copy summary copies a plain-text summary. Export CSV saves <code>helpercove-gpa-grades-YYYYMMDD.csv</code> with your categories, extra credit, courses, results, grade scale, and any problems; CSV fields are quoted and guarded against spreadsheet formulas. Print summary opens your browser's print dialog with a plain summary page (choose Save as PDF to keep a copy). Reset returns every field to the starting example; Escape does the same when focus is not in an input box.</p>
+        <p><strong>Privacy:</strong> no network requests are made and nothing is saved on this device. All math runs in this browser.</p>
+        <h2>Rounding and limits</h2>
+        <ul>
+          <li>Math uses exact fractions (BigInt numerator and denominator) from your decimal inputs, so there is no floating-point drift. Weighted grade and score percentages are rounded half-up to 2 decimals; the final exam score needed is rounded up to 2 decimals; GPAs are rounded half-up to 3 decimals; letter mapping for percentage grades uses the exact unrounded percentage.</li>
+          <li>Weights, scores, and targets must be 0&ndash;100 with up to 2 decimals; credits must be greater than 0 and at most 100; previous credits 0&ndash;300; grade points 0&ndash;9.99. Up to 20 categories, 10 extra credit rows, 50 courses, and 20 scale rows.</li>
+          <li>This is not an official transcript and not academic or legal advice. Schools differ on weighting, repetition, pass/fail, transfer credits, honors/AP weight, and rounding &mdash; check your school's policy.</li>
+        </ul>
+        <h2>FAQ</h2>
+        <details><summary>Is this GPA and weighted grade calculator free and private?</summary><p>Yes. It is free, needs no account or signup, and makes no network requests. All calculations run in this browser. Nothing is saved in the browser; a reset clears the form.</p></details>
+        <details><summary>Is this an official transcript?</summary><p>No. It is a planning tool for estimates only. GPA rules, grade scales, and rounding differ by school, so check your school's policy and your official transcript. It is not academic or legal advice.</p></details>
+        <details><summary>How is the weighted course grade calculated?</summary><p>Multiply each category's score by its weight, add the results, and divide by the total weight of 100%. Extra credit adds weight times score divided by 100 grade points without adding to the total weight. The page lists any category problems, such as weights that do not add up to 100%.</p></details>
+        <details><summary>How does the final exam needed calculation work?</summary><p>It uses your current weighted grade as the grade before the final. The needed score is (100 &times; target &minus; current grade &times; (100 &minus; final weight)) &divide; final weight. If the result is above 100%, the target is not possible with that final weight; if it is 0% or below, the target is already secured.</p></details>
+      </div>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/gpa-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <div id="printArea" class="print-area" aria-hidden="true"></div>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:messages]
+    /**
+     * Every user-facing message and error text in one object ({1}, {2}, {3} are filled by tf()).
+     * EDGE: none; plain strings only.
+     * WHY: doc 01 rule 8 - reviewers see all text together; no message is buried in the math code.
+     */
+    var MSG = {
+      disclaimer: "For general information only. Not professional advice. Verify important values before you rely on them.",
+      scaleTooFew: "The grade scale needs at least 2 rows.",
+      scaleTooMany: "The grade scale can hold at most {1} rows.",
+      scaleRowPrefix: "Scale row {1}: ",
+      scaleLetter: "enter a short letter grade such as A, B+, or C-.",
+      scaleDup: "the letter {1} is used more than once.",
+      scaleMin: "minimum percent must be a number from 0 to 100 with up to 2 decimals.",
+      scalePoints: "grade points must be a number from 0 to 9.99 with up to 2 decimals.",
+      scaleOrder: "Scale minimums must go from highest to lowest without duplicates (row {1} is not lower than row {2}).",
+      scaleZero: "The lowest scale row must start at 0% so every percentage maps to a grade.",
+      catNone: "Add at least one category.",
+      catPrefix: "Category {1}: ",
+      catPrefixNamed: "Category {1} ({2}): ",
+      catName: "enter a name.",
+      catWeight: "weight must be a number from 0 to 100 with up to 2 decimals.",
+      catScore: "score must be a number from 0 to 100 with up to 2 decimals.",
+      ecPrefix: "Extra credit {1}: ",
+      ecPrefixNamed: "Extra credit {1} ({2}): ",
+      ecWeight: "weight must be greater than 0 and at most 100, with up to 2 decimals.",
+      ecScore: "score must be a number from 0 to 100 with up to 2 decimals.",
+      weightSum: "Category weights add up to {1}% \u2014 they must total 100% ({2} {3}%).",
+      addWord: "add",
+      removeWord: "remove",
+      finalFixCats: "Fix the weighted grade categories first.",
+      finalWeight: "Final exam weight must be greater than 0 and at most 100, with up to 2 decimals.",
+      target: "Target course grade must be a number from 0 to 100 with up to 2 decimals.",
+      finalImpossible: "Not possible with this final weight: even 100% on the final (weight {1}%) gives at most {2}%, below the {3}% target.",
+      finalSecured: "Already secured: with 0% on the final (weight {1}%) you would still have {2}%, at or above the {3}% target.",
+      finalNeeded: "Score at least {1} on the final exam (weight {2}%) to reach the {3}% target. The needed score is rounded up to 2 decimals.",
+      labelNeeded: "Needed",
+      labelImpossible: "Not possible",
+      labelSecured: "Already secured",
+      scalePrefix: "Grade scale: ",
+      courseNone: "Add at least one course.",
+      coursePrefix: "Course {1}: ",
+      coursePrefixNamed: "Course {1} ({2}): ",
+      courseName: "enter a course name.",
+      creditsRange: "credits must be greater than 0 and at most 100, with up to 2 decimals.",
+      classPercent: "percentage must be a number from 0 to 100 with up to 2 decimals.",
+      gradeNotInScale: "grade \"{1}\" is not in the grade scale. Enter a letter from the scale or a percentage from 0 to 100.",
+      gradeMissing: "enter a letter grade from the scale or a percentage from 0 to 100.",
+      prevCreditsRange: "Previous credits must be a number from 0 to 300 with up to 2 decimals (or leave blank).",
+      prevGpaRange: "Previous GPA must be a number from 0 to 9.99 with up to 2 decimals (or leave blank).",
+      prevGpaMissing: "Enter a previous GPA to include earlier terms, or set previous credits to 0.",
+      prevCreditsMissing: "Previous GPA is filled in, so enter previous credits greater than 0 (or clear previous GPA).",
+      prevNone: "No previous credits entered, so the cumulative GPA equals the semester GPA.",
+      prevNote: "Cumulative GPA includes {1} previous credits at a {2} GPA.",
+      summaryTitle: "GPA & Weighted Grade Summary",
+      notTranscript: "Not an official transcript. GPA rules and rounding differ by school; check your school's policy.",
+      statusReset: "Reset to defaults.",
+      statusCopied: "Summary copied to the clipboard.",
+      statusCopyFail: "Copy failed. Select the summary text and copy it by hand.",
+      statusCsv: "Exported {1}.",
+      statusPrint: "Print dialog opened for the summary. Choose Save as PDF to keep a copy.",
+      labelCategory: "Category",
+      labelExtraCredit: "Extra credit",
+      labelCourse: "Course",
+      colWeight: "Weight %",
+      colScore: "Score %",
+      colCredits: "Credits",
+      colGrade: "Grade",
+      colPercent: "Percent",
+      colPoints: "Points",
+      sectionWeighted: "Weighted",
+      sectionExtra: "Extra credit",
+      sectionGpa: "GPA",
+      sectionResult: "Result",
+      sectionScale: "Scale",
+      sectionError: "Error",
+      resultWeighted: "Current weighted grade",
+      resultWeightTotal: "Category weight total",
+      resultFinalNeeded: "Final exam score needed",
+      resultSemester: "Semester GPA",
+      resultCumulative: "Cumulative GPA",
+      resultSemester40: "Semester GPA (standard 4.0 scale)",
+      resultCumulative40: "Cumulative GPA (standard 4.0 scale)",
+      resultSemester43: "Semester GPA (standard 4.3 scale)",
+      resultCumulative43: "Cumulative GPA (standard 4.3 scale)",
+      wordError: "error",
+      scaleCustom: "Custom",
+      scale40Name: "4.0 scale preset",
+      scale43Name: "4.3 scale preset",
+      scaleCustomName: "Custom scale",
+      scale40Short: "4.0 preset",
+      scale43Short: "4.3 preset",
+      scaleCustomShort: "Custom",
+      tabWeighted: "weighted",
+      tabGpa: "gpa",
+      tabScale: "scale",
+      ariaCategoryName: "Category name",
+      ariaCategoryWeight: "Weight percent",
+      ariaCategoryScore: "Score percent",
+      ariaEcName: "Extra credit name",
+      ariaEcWeight: "Extra credit weight percent",
+      ariaEcScore: "Extra credit score percent",
+      ariaCourseName: "Course name",
+      ariaCourseCredits: "Credits",
+      ariaCourseGrade: "Letter grade or percent",
+      ariaScaleLetter: "Letter grade",
+      ariaScaleMin: "Minimum percent",
+      ariaScalePoints: "Grade points",
+      phCategoryName: "Category name",
+      phWeight: "Weight %",
+      phScore: "Score %",
+      phEcName: "Extra credit name",
+      phCourseName: "Course name",
+      phCredits: "Credits",
+      phGrade: "A- or 88",
+      phLetter: "Letter",
+      phMin: "Min %",
+      phPoints: "Points",
+      btnRemove: "Remove",
+      ariaRemove: "Remove {1} {2}",
+      wordCategory: "category",
+      wordExtraCredit: "extra credit",
+      wordCourse: "course",
+      wordScaleRow: "scale row",
+      emptyCats: "No categories yet. Add a category to start.",
+      emptyEc: "No extra credit rows.",
+      emptyCourses: "No courses yet. Add a course to start.",
+      noLetterYet: "Fix the grade scale to see the letter",
+      gpaTableEmpty: "Fix the GPA problems above to see course details.",
+      mappingFix: "Fix the grade scale on the Grade scale tab to see the mapping.",
+      catCap: "A course can have at most {1} categories.",
+      ecCap: "At most {1} extra credit rows are allowed.",
+      courseCap: "At most {1} courses are allowed.",
+      scaleCap: "The grade scale can hold at most {1} rows.",
+      scaleMinRows: "The grade scale needs at least 2 rows.",
+      loaded40: "Loaded the 4.0 scale preset.",
+      loaded43: "Loaded the 4.3 scale preset.",
+      printMeta: "Planning estimate only \u2014 not an official transcript. Check your school's policy."
+    };
+
+    // [SEC:text-utils]
+    /**
+     * Fill {1}, {2}, {3} placeholders in a message template.
+     * @param {string} template - text from MSG.
+     * @param {string|number} [a] - value for {1}.
+     * @param {string|number} [b] - value for {2}.
+     * @param {string|number} [c] - value for {3}.
+     * @returns {string} text with placeholders replaced (missing values become "").
+     * EDGE: missing values are replaced with an empty string.
+     * WHY: keeps all user text in MSG while errors still name the row and the number.
+     */
+    function tf(template, a, b, c) {
+      return String(template)
+        .replace("{1}", a == null ? "" : String(a))
+        .replace("{2}", b == null ? "" : String(b))
+        .replace("{3}", c == null ? "" : String(c));
+    }
+    /**
+     * Collapse spaces and cap the length of a user text cell.
+     * @param {*} v - raw value.
+     * @param {number} [max] - max characters to keep.
+     * @returns {string} cleaned text (never null).
+     * EDGE: CRLF becomes LF, tabs and double spaces become one space, result is trimmed.
+     * WHY: row names are shown and exported; a fixed cap keeps every label short.
+     */
+    function cleanText(v, max) {
+      var s = String(v == null ? "" : v).replace(/\r\n?/g, "\n").replace(/[ \t]+/g, " ").trim();
+      if (max && s.length > max) s = s.slice(0, max);
+      return s;
+    }
+    /**
+     * Pad a number to two digits for file name stamps.
+     * @param {number} n - integer 0-99.
+     * @returns {string} two characters.
+     * EDGE: n below 10 gets a leading zero.
+     * WHY: YYYYMMDD file names sort and never change width.
+     */
+    function pad2(n) { return n < 10 ? "0" + n : String(n); }
+    /**
+     * Build the YYYYMMDD date stamp used by file names (local date).
+     * @param {Date} [date] - date to format; defaults to now.
+     * @returns {string} eight-digit stamp.
+     * EDGE: any Date object is accepted.
+     * WHY: the live tool names its CSV export with this stamp; the name stays fixed per day.
+     */
+    function fileStamp(date) {
+      var d = date || new Date();
+      return "" + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
+    }
+    /**
+     * Fixed CSV export file name.
+     * @param {Date} [date] - date for the stamp.
+     * @returns {string} "helpercove-gpa-grades-YYYYMMDD.csv".
+     * EDGE: none.
+     * WHY: fixed, recognisable name; no user text in the file name.
+     */
+    function csvFilename(date) { return "helpercove-gpa-grades-" + fileStamp(date) + ".csv"; }
+
+    // [SEC:constants]
+    // [LIMIT] Row and cell caps from the live tool: 20 categories, 10 extra credit rows, 50 courses, 20 scale rows; checked before a row is added and in compute*.
+    // [PERF] Every list is capped at these numbers, so each recompute loops over at most 50 rows.
+    var MAX_CATS = 20;       // category rows in the weighted grade
+    var MAX_EC = 10;         // extra credit rows
+    var MAX_COURSES = 50;    // courses in the GPA tab
+    var MAX_SCALE = 20;      // grade scale rows
+    var MAX_NAME_LEN = 80;   // characters kept for a category, extra credit or course name
+    var MAX_CELL_LEN = 12;   // characters kept for numeric text cells
+    var MAX_GRADE_LEN = 20;  // characters kept for a course grade cell
+    var MAX_DEC_INPUT = 14;  // characters in one decimal input
+    var MAX_DEC_PLACES = 6;  // decimal places accepted by parseDec
+    var MAX_SCALE_LETTER = 6; // characters in one scale letter
+
+    // [SEC:rational]
+    /**
+     * Greatest common divisor of two BigInt values.
+     * @param {bigint} a - first value.
+     * @param {bigint} b - second value.
+     * @returns {bigint} non-negative gcd.
+     * EDGE: signs are ignored; gcd(0, 0) is 0.
+     * WHY: keeps rational numerators and denominators small.
+     */
+    function gcdBI(a, b) {
+      a = a < 0n ? -a : a; b = b < 0n ? -b : b;
+      while (b) { var t = a % b; a = b; b = t; }
+      return a;
+    }
+    /**
+     * Build a reduced fraction; throws on a zero denominator.
+     * @param {bigint} n - numerator.
+     * @param {bigint} [d] - denominator, never 0.
+     * @returns {{n:bigint,d:bigint}} reduced fraction with d > 0.
+     * EDGE: d = 0 throws Error("Division by zero").
+     * WHY: exact decimal math without floating-point drift.
+     */
+    function rat(n, d) {
+      if (d === undefined) d = 1n;
+      if (d === 0n) throw new Error("Division by zero");
+      if (d < 0n) { n = -n; d = -d; }
+      var g = gcdBI(n, d);
+      if (g === 0n) g = 1n;
+      return { n: n / g, d: d / g };
+    }
+
+    // [SEC:parse-decimal]
+    // [SECURITY] Every weight, score, credit and point cell goes through these two regex parsers; bad text returns null (never throws, never NaN).
+    /**
+     * Parse a non-negative decimal string or number into a reduced fraction.
+     * @param {*} v - text or number such as "88" or "12.34".
+     * @returns {{n:bigint,d:bigint}|null} fraction, or null when invalid.
+     * EDGE: negatives, exponents, symbols, empty text, more than 14 characters or 6 decimals -> null; numbers must be finite and >= 0.
+     * WHY: exact input parsing; every weight, score, credit and point value goes through here.
+     */
+    function parseDec(v) {
+      if (typeof v === "number") { if (!isFinite(v) || v < 0) return null; v = String(v); }
+      var s = String(v == null ? "" : v).trim();
+      var m = /^(\d+)(?:\.(\d+))?$/.exec(s);
+      if (!m) return null;
+      if (s.length > MAX_DEC_INPUT) return null;
+      var frac = m[2] || "";
+      if (frac.length > MAX_DEC_PLACES) return null;
+      return rat(BigInt(m[1] + frac), pow10(frac.length));
+    }
+    /**
+     * Parse a decimal and enforce a maximum count of decimal places.
+     * @param {*} v - text or number.
+     * @param {number} maxDecimals - allowed decimal places (2 for weights, scores, credits, points).
+     * @returns {{n:bigint,d:bigint}|null} fraction, or null when invalid.
+     * EDGE: same rejections as parseDec plus too many decimal places.
+     * WHY: a value with more decimals than the field promises is rejected instead of silently rounded.
+     */
+    function parseLimited(v, maxDecimals) {
+      if (typeof v === "number") { if (!isFinite(v)) return null; v = String(v); }
+      var s = String(v == null ? "" : v).trim();
+      var m = /^(\d+)(?:\.(\d+))?$/.exec(s);
+      if (!m) return null;
+      if ((m[2] || "").length > maxDecimals) return null;
+      return parseDec(s);
+    }
+
+    // [SEC:rational-ops]
+    /**
+     * Ten to the power k as a BigInt.
+     * @param {number} k - exponent 0-14.
+     * @returns {bigint} 10^k.
+     * EDGE: k = 0 gives 1n.
+     * WHY: decimal scaling in parse and format helpers.
+     */
+    function pow10(k) { var p = 1n; for (var i = 0; i < k; i++) p *= 10n; return p; }
+    /**
+     * Add two fractions.
+     * @param {{n:bigint,d:bigint}} a - first fraction.
+     * @param {{n:bigint,d:bigint}} b - second fraction.
+     * @returns {{n:bigint,d:bigint}} reduced sum.
+     * EDGE: none (BigInt does not overflow).
+     * WHY: exact sums of weights and scores.
+     */
+    function addR(a, b) { return rat(a.n * b.d + b.n * a.d, a.d * b.d); }
+    /**
+     * Subtract two fractions (a - b).
+     * @param {{n:bigint,d:bigint}} a - first fraction.
+     * @param {{n:bigint,d:bigint}} b - second fraction.
+     * @returns {{n:bigint,d:bigint}} reduced difference (may be negative).
+     * EDGE: none.
+     * WHY: weight shortfall and final exam formulas need exact subtraction.
+     */
+    function subR(a, b) { return rat(a.n * b.d - b.n * a.d, a.d * b.d); }
+    /**
+     * Multiply two fractions.
+     * @param {{n:bigint,d:bigint}} a - first fraction.
+     * @param {{n:bigint,d:bigint}} b - second fraction.
+     * @returns {{n:bigint,d:bigint}} reduced product.
+     * EDGE: none.
+     * WHY: weight x score and points x credits products.
+     */
+    function mulR(a, b) { return rat(a.n * b.n, a.d * b.d); }
+    /**
+     * Divide two fractions (a / b); throws when b is zero.
+     * @param {{n:bigint,d:bigint}} a - dividend.
+     * @param {{n:bigint,d:bigint}} b - divisor, never zero.
+     * @returns {{n:bigint,d:bigint}} reduced quotient.
+     * EDGE: b.n = 0 throws.
+     * WHY: averages (grade, GPA) are exact divisions of sums.
+     */
+    function divR(a, b) { return rat(a.n * b.d, a.d * b.n); }
+    /**
+     * Compare two fractions.
+     * @param {{n:bigint,d:bigint}} a - first fraction.
+     * @param {{n:bigint,d:bigint}} b - second fraction.
+     * @returns {number} -1 when a < b, 0 when equal, 1 when a > b.
+     * EDGE: denominators are always > 0 from rat().
+     * WHY: range checks and threshold checks without rounding.
+     */
+    function cmpR(a, b) { var l = a.n * b.d, r = b.n * a.d; return l < r ? -1 : l > r ? 1 : 0; }
+
+    // [SEC:format-number]
+    /**
+     * Round a fraction half-up to a fixed number of decimals and return a string.
+     * @param {{n:bigint,d:bigint}} r - fraction (may be negative).
+     * @param {number} decimals - places after the point.
+     * @returns {string} fixed-point text such as "87.50".
+     * EDGE: values that round to zero print without a minus sign.
+     * WHY: owner rounding rule: half-up to 2 decimals (grade, scores) or 3 decimals (GPA).
+     */
+    function fixedStr(r, decimals) {
+      var neg = r.n < 0n;
+      var n = neg ? -r.n : r.n;
+      var p = pow10(decimals);
+      var scaled = (n * p * 2n + r.d) / (2n * r.d);
+      var s = scaled.toString();
+      if (decimals > 0) {
+        while (s.length <= decimals) s = "0" + s;
+        s = s.slice(0, s.length - decimals) + "." + s.slice(s.length - decimals);
+      }
+      return (neg && scaled !== 0n ? "-" : "") + s;
+    }
+    /**
+     * Round a fraction up (ceiling) to a fixed number of decimals.
+     * @param {{n:bigint,d:bigint}} r - non-negative fraction.
+     * @param {number} decimals - places after the point.
+     * @returns {string} fixed-point text.
+     * EDGE: exact multiples are not raised.
+     * WHY: the final exam score needed is rounded up so the target is actually met.
+     */
+    function ceilStr(r, decimals) {
+      var p = pow10(decimals);
+      var scaled = (r.n * p + r.d - 1n) / r.d;
+      var s = scaled.toString();
+      if (decimals > 0) {
+        while (s.length <= decimals) s = "0" + s;
+        s = s.slice(0, s.length - decimals) + "." + s.slice(s.length - decimals);
+      }
+      return s;
+    }
+    /**
+     * Drop trailing zeros and a trailing point from a fixed-point string.
+     * @param {string} s - text such as "87.50".
+     * @returns {string} text such as "87.5" or "87".
+     * EDGE: text without a point is returned unchanged.
+     * WHY: result cell texts should not show needless zeros.
+     */
+    function trimStr(s) {
+      if (s.indexOf(".") < 0) return s;
+      s = s.replace(/0+$/, "").replace(/\.$/, "");
+      return s;
+    }
+    /**
+     * Round half-up, then keep at most maxDecimals places without trailing zeros.
+     * @param {{n:bigint,d:bigint}} r - fraction.
+     * @param {number} decimals - rounding places.
+     * @param {number} maxDecimals - places kept after trimming.
+     * @returns {string} short fixed text.
+     * EDGE: integer results print without a point.
+     * WHY: same display rounding as the live tool (texts in rows and summaries).
+     */
+    function trimFixed(r, decimals, maxDecimals) {
+      var s = trimStr(fixedStr(r, decimals));
+      if (s.indexOf(".") >= 0) {
+        var parts = s.split(".");
+        parts[1] = parts[1].slice(0, maxDecimals).replace(/0+$/, "");
+        s = parts[1] ? parts[0] + "." + parts[1] : parts[0];
+      }
+      return s;
+    }
+
+    // [SEC:default-state]
+    // [ASSUME] Presets use the common US letter bands (A+ 97, A 93 ... F 0); schools differ, the page says so.
+    var SCALE_PRESETS = {
+      "4.0": [
+        { letter: "A+", min: "97", points: "4.0" }, { letter: "A", min: "93", points: "4.0" }, { letter: "A-", min: "90", points: "3.7" },
+        { letter: "B+", min: "87", points: "3.3" }, { letter: "B", min: "83", points: "3.0" }, { letter: "B-", min: "80", points: "2.7" },
+        { letter: "C+", min: "77", points: "2.3" }, { letter: "C", min: "73", points: "2.0" }, { letter: "C-", min: "70", points: "1.7" },
+        { letter: "D+", min: "67", points: "1.3" }, { letter: "D", min: "63", points: "1.0" }, { letter: "D-", min: "60", points: "0.7" },
+        { letter: "F", min: "0", points: "0" }
+      ],
+      "4.3": [
+        { letter: "A+", min: "97", points: "4.3" }, { letter: "A", min: "93", points: "4.0" }, { letter: "A-", min: "90", points: "3.7" },
+        { letter: "B+", min: "87", points: "3.3" }, { letter: "B", min: "83", points: "3.0" }, { letter: "B-", min: "80", points: "2.7" },
+        { letter: "C+", min: "77", points: "2.3" }, { letter: "C", min: "73", points: "2.0" }, { letter: "C-", min: "70", points: "1.7" },
+        { letter: "D+", min: "67", points: "1.3" }, { letter: "D", min: "63", points: "1.0" }, { letter: "D-", min: "60", points: "0.7" },
+        { letter: "F", min: "0", points: "0" }
+      ]
+    };
+    /**
+     * Copy the rows of a named scale preset.
+     * @param {string} key - "4.0" or "4.3"; anything else falls back to "4.0".
+     * @returns {Array<{letter:string,min:string,points:string}>} fresh copies of the preset rows.
+     * EDGE: unknown key uses the 4.0 preset.
+     * WHY: presets must not share objects with the live state.
+     */
+    function presetRows(key) {
+      return (SCALE_PRESETS[key] || SCALE_PRESETS["4.0"]).map(function (r) { return { letter: r.letter, min: r.min, points: r.points }; });
+    }
+    /**
+     * Build the starting example (the same defaults as the live tool).
+     * @returns {{categories:Array,extraCredit:Array,finalWeight:string,targetGrade:string,courses:Array,prevGpa:string,prevCredits:string,scaleName:string,scale:Array}} fresh state.
+     * EDGE: returns new objects each call so edits never touch the presets.
+     * WHY: Reset and page load both start from this known, checked example.
+     */
+    function defaultState() {
+      return {
+        categories: [
+          { name: "Homework", weight: "20", score: "92" },
+          { name: "Quizzes", weight: "20", score: "85" },
+          { name: "Midterm", weight: "25", score: "88" },
+          { name: "Projects", weight: "35", score: "80" }
+        ],
+        extraCredit: [],
+        finalWeight: "35",
+        targetGrade: "90",
+        courses: [
+          { name: "Algebra II", credits: "4", grade: "A-" },
+          { name: "Biology", credits: "4", grade: "B+" },
+          { name: "English", credits: "3", grade: "88" },
+          { name: "World History", credits: "3", grade: "B" }
+        ],
+        prevGpa: "3.4",
+        prevCredits: "30",
+        scaleName: "4.0",
+        scale: presetRows("4.0")
+      };
+    }
+
+    // [SEC:grade-scale]
+    /**
+     * Validate and parse the editable grade scale.
+     * @param {{scale:Array}} state - current state.
+     * @returns {{ok:boolean,errors:string[],rows:Array}} parsed rows with fixed texts and band labels.
+     * EDGE: needs 2-20 rows, unique letters (case-insensitive), mins 0-100 with 2 decimals, points 0-9.99 with 2 decimals, mins strictly decreasing, last min 0.
+     * WHY: one validator feeds the weighted letter, the GPA mapping and the scale tab errors.
+     */
+    function computeScale(state) {
+      var errors = [];
+      var raw = (state && Array.isArray(state.scale)) ? state.scale : [];
+      if (raw.length < 2) errors.push(MSG.scaleTooFew);
+      if (raw.length > MAX_SCALE) errors.push(tf(MSG.scaleTooMany, MAX_SCALE));
+      var rows = [];
+      var seen = {};
+      raw.slice(0, MAX_SCALE).forEach(function (r, i) {
+        r = r && typeof r === "object" ? r : {};
+        var no = tf(MSG.scaleRowPrefix, i + 1);
+        var letter = cleanText(r.letter, MAX_SCALE_LETTER);
+        if (!/^[A-Za-z][A-Za-z0-9+-]{0,5}$/.test(letter)) errors.push(no + MSG.scaleLetter);
+        else if (seen[letter.toUpperCase()]) errors.push(no + tf(MSG.scaleDup, letter));
+        else seen[letter.toUpperCase()] = true;
+        var min = parseLimited(r.min, 2);
+        if (min == null || cmpR(min, R("0")) < 0 || cmpR(min, R("100")) > 0) { errors.push(no + MSG.scaleMin); min = null; }
+        var pts = parseLimited(r.points, 2);
+        if (pts == null || cmpR(pts, R("0")) < 0 || cmpR(pts, R("9.99")) > 0) { errors.push(no + MSG.scalePoints); pts = null; }
+        rows.push({ letter: letter, min: min, points: pts, minText: min ? trimFixed(min, 2, 2) : cleanText(r.min, 10), pointsText: pts ? trimFixed(pts, 2, 2) : cleanText(r.points, 10) });
+      });
+      if (!errors.length) {
+        for (var i = 1; i < rows.length; i++) {
+          if (cmpR(rows[i].min, rows[i - 1].min) >= 0) { errors.push(tf(MSG.scaleOrder, i + 1, i)); break; }
+        }
+        if (cmpR(rows[rows.length - 1].min, R("0")) !== 0) errors.push(MSG.scaleZero);
+      }
+      if (!errors.length) {
+        rows.forEach(function (r, i) {
+          var top = i === 0 ? R("100") : rows[i - 1].min;
+          r.bandText = cmpR(r.min, top) === 0 ? r.minText + "%" : r.minText + "\u2013" + trimFixed(top, 2, 2) + "%";
+          r.pointsFixed = fixedStr(r.points, 2);
+          r.minFixed = fixedStr(r.min, 2);
+        });
+      }
+      return { ok: errors.length === 0, errors: errors, rows: rows };
+    }
+    /**
+     * Find the scale row a percentage lands in.
+     * @param {{n:bigint,d:bigint}} p - percentage 0-100.
+     * @param {Array} rows - parsed scale rows from highest min to lowest.
+     * @returns {object|null} the first row whose minimum is <= p, or null.
+     * EDGE: rows must be sorted (computeScale enforces); a percentage below every min returns null.
+     * WHY: maps a weighted grade or course percentage to a letter and points.
+     */
+    function mapPercent(p, rows) {
+      for (var i = 0; i < rows.length; i++) if (cmpR(p, rows[i].min) >= 0) return rows[i];
+      return null;
+    }
+    /**
+     * Parse a non-negative decimal string into a fraction; throws when invalid.
+     * @param {string} str - decimal text.
+     * @returns {{n:bigint,d:bigint}} fraction.
+     * EDGE: invalid text throws.
+     * WHY: shorthand for literals such as R("100") in formulas.
+     */
+    function R(str) {
+      var r = parseDec(str);
+      if (!r) throw new Error("Bad decimal: " + str);
+      return r;
+    }
+
+    // [SEC:weighted]
+    /**
+     * Compute the weighted course grade from categories and extra credit.
+     * @param {object} state - state with categories and extraCredit arrays.
+     * @returns {{ok:boolean,errors:string[],totalWeight:object,totalWeightText:string,categories:Array,extraCredit:Array,extraCreditPointsR:object,grade:object|null,scaleOk:boolean}} result.
+     * EDGE: no categories, blank names, weights/scores outside 0-100 or with more than 2 decimals, weights not totalling 100.
+     * WHY: exact math: (sum(weight x score) / 100 + extra credit weight x score / 100) / (total weight / 100).
+     */
+    function computeWeighted(state) {
+      var errors = [];
+      state = state || {};
+      var scaleInfo = computeScale(state);
+      var cats = Array.isArray(state.categories) ? state.categories.slice(0, MAX_CATS) : [];
+      var ecs = Array.isArray(state.extraCredit) ? state.extraCredit.slice(0, MAX_EC) : [];
+      if (!cats.length) errors.push(MSG.catNone);
+      var sumW = rat(0n), sumPts = rat(0n);
+      var catRows = [];
+      cats.forEach(function (c, i) {
+        c = c && typeof c === "object" ? c : {};
+        var name = cleanText(c.name, MAX_NAME_LEN);
+        var no = name ? tf(MSG.catPrefixNamed, i + 1, name) : tf(MSG.catPrefix, i + 1);
+        if (!name) errors.push(tf(MSG.catPrefix, i + 1) + MSG.catName);
+        var w = parseLimited(c.weight, 2);
+        if (w == null || cmpR(w, R("0")) < 0 || cmpR(w, R("100")) > 0) { errors.push(no + MSG.catWeight); w = null; }
+        var s = parseLimited(c.score, 2);
+        if (s == null || cmpR(s, R("0")) < 0 || cmpR(s, R("100")) > 0) { errors.push(no + MSG.catScore); s = null; }
+        if (w != null && s != null) { sumW = addR(sumW, w); sumPts = addR(sumPts, mulR(w, s)); }
+        catRows.push({ name: name, weight: w, score: s, weightText: w ? trimFixed(w, 2, 2) : cleanText(c.weight, MAX_CELL_LEN), scoreText: s ? trimFixed(s, 2, 2) : cleanText(c.score, MAX_CELL_LEN) });
+      });
+      var ecRows = [];
+      var ecPoints = rat(0n);
+      ecs.forEach(function (c, i) {
+        c = c && typeof c === "object" ? c : {};
+        var name = cleanText(c.name, MAX_NAME_LEN);
+        var no = name ? tf(MSG.ecPrefixNamed, i + 1, name) : tf(MSG.ecPrefix, i + 1);
+        if (!name) errors.push(tf(MSG.ecPrefix, i + 1) + MSG.catName);
+        var w = parseLimited(c.weight, 2);
+        if (w == null || cmpR(w, R("0")) <= 0 || cmpR(w, R("100")) > 0) { errors.push(no + MSG.ecWeight); w = null; }
+        var s = parseLimited(c.score, 2);
+        if (s == null || cmpR(s, R("0")) < 0 || cmpR(s, R("100")) > 0) { errors.push(no + MSG.ecScore); s = null; }
+        if (w != null && s != null) ecPoints = addR(ecPoints, divR(mulR(w, s), R("100")));
+        ecRows.push({ name: name, weight: w, score: s, weightText: w ? trimFixed(w, 2, 2) : cleanText(c.weight, MAX_CELL_LEN), scoreText: s ? trimFixed(s, 2, 2) : cleanText(c.score, MAX_CELL_LEN) });
+      });
+      if (cats.length) {
+        if (cmpR(sumW, R("100")) !== 0) {
+          var diff = subR(sumW, R("100"));
+          var absDiff = diff.n < 0n ? { n: -diff.n, d: diff.d } : diff;
+          errors.push(tf(MSG.weightSum, trimFixed(sumW, 2, 2), diff.n < 0n ? MSG.addWord : MSG.removeWord, trimFixed(absDiff, 2, 2)));
+        }
+      }
+      var ok = errors.length === 0;
+      var grade = null;
+      if (ok && cmpR(sumW, R("0")) > 0) {
+        var total = addR(divR(sumPts, R("100")), ecPoints);
+        var g = divR(total, divR(sumW, R("100")));
+        var mapped = scaleInfo.ok ? mapPercent(g, scaleInfo.rows) : null;
+        grade = {
+          r: g,
+          percent: fixedStr(g, 2),
+          percentTrim: trimFixed(g, 2, 2),
+          letter: mapped ? mapped.letter : "",
+          points: mapped ? mapped.pointsText : ""
+        };
+      }
+      return { ok: ok, errors: errors, totalWeight: sumW, totalWeightText: trimFixed(sumW, 2, 2), categories: catRows, extraCredit: ecRows, extraCreditPointsR: ecPoints, grade: grade, scaleOk: scaleInfo.ok };
+    }
+
+    // [SEC:final-exam]
+    /**
+     * Compute the final exam score needed for a target course grade.
+     * @param {object} state - state with finalWeight and targetGrade.
+     * @param {object} [weighted] - result of computeWeighted; computed when missing.
+     * @returns {{ok:boolean,status:string,statusLabel:string,errors:string[],message?:string,neededStr:string,maxStr:string,minStr:string,targetText:string,finalWeightText:string}} result.
+     * EDGE: final weight 0 or above 100, target outside 0-100, invalid weighted grade; needed > 100 -> impossible; needed <= 0 -> secured; needed score rounded up to 2 decimals.
+     * WHY: needed = (100 x target - current x (100 - final weight)) / final weight.
+     */
+    function computeFinal(state, weighted) {
+      state = state || {}; weighted = weighted || computeWeighted(state);
+      var errors = [];
+      if (!weighted.ok) errors.push(MSG.finalFixCats);
+      var w = parseLimited(state.finalWeight, 2);
+      if (w == null || cmpR(w, R("0")) <= 0 || cmpR(w, R("100")) > 0) { errors.push(MSG.finalWeight); w = null; }
+      var t = parseLimited(state.targetGrade, 2);
+      if (t == null || cmpR(t, R("0")) < 0 || cmpR(t, R("100")) > 0) { errors.push(MSG.target); t = null; }
+      if (errors.length || !weighted.grade) {
+        return { ok: false, status: "error", statusLabel: "\u2014", errors: errors, neededStr: "", maxStr: "", minStr: "", targetText: t ? trimFixed(t, 2, 2) : cleanText(state.targetGrade, MAX_CELL_LEN), finalWeightText: w ? trimFixed(w, 2, 2) : cleanText(state.finalWeight, MAX_CELL_LEN) };
+      }
+      var g = weighted.grade.r;
+      var hw = subR(R("100"), w);
+      var minGrade = divR(mulR(g, hw), R("100"));
+      var maxGrade = addR(minGrade, w);
+      var needed = divR(subR(mulR(R("100"), t), mulR(g, hw)), w);
+      var status, neededStr, msg;
+      if (cmpR(needed, R("100")) > 0) {
+        status = "impossible";
+        neededStr = fixedStr(needed, 2) + "%";
+        msg = tf(MSG.finalImpossible, trimFixed(w, 2, 2), fixedStr(maxGrade, 2), trimFixed(t, 2, 2));
+      } else if (cmpR(needed, R("0")) <= 0) {
+        status = "secured";
+        neededStr = "0.00%";
+        msg = tf(MSG.finalSecured, trimFixed(w, 2, 2), fixedStr(minGrade, 2), trimFixed(t, 2, 2));
+      } else {
+        status = "needed";
+        neededStr = ceilStr(needed, 2) + "%";
+        msg = tf(MSG.finalNeeded, neededStr, trimFixed(w, 2, 2), trimFixed(t, 2, 2));
+      }
+      var labels = { needed: MSG.labelNeeded, impossible: MSG.labelImpossible, secured: MSG.labelSecured, error: "\u2014" };
+      return {
+        ok: true, status: status, statusLabel: labels[status], errors: [], message: msg,
+        neededStr: neededStr, maxStr: fixedStr(maxGrade, 2) + "%", minStr: fixedStr(minGrade, 2) + "%",
+        targetText: trimFixed(t, 2, 2), finalWeightText: trimFixed(w, 2, 2)
+      };
+    }
+
+    // [SEC:gpa]
+    /**
+     * Average quality points over credits for one set of scale rows.
+     * @param {Array} courseRows - mapped courses with percentR and creditsR.
+     * @param {object|null} prevGpa - previous GPA fraction or null.
+     * @param {object|null} prevCredits - previous credits fraction or null.
+     * @param {Array} scaleRows - scale rows (min + points) used for the mapping.
+     * @returns {{semesterR:object,cumulativeR:object,rows:Array,totalCredits:object,totalQuality:object}} GPA fractions and per-course mapping.
+     * EDGE: zero credits cannot happen here (validated earlier); previous terms are added only when prevCredits > 0 and prevGpa is set.
+     * WHY: the same helper serves the current scale, the standard 4.0 scale and the standard 4.3 scale.
+     */
+    function gpaFromCourses(courseRows, prevGpa, prevCredits, scaleRows) {
+      var totalCredits = rat(0n), totalQuality = rat(0n);
+      var rows = courseRows.map(function (c) {
+        var row = mapPercent(c.percentR, scaleRows);
+        var quality = mulR(row.points, c.creditsR);
+        totalCredits = addR(totalCredits, c.creditsR);
+        totalQuality = addR(totalQuality, quality);
+        return { pointsR: row.points, letter: row.letter, qualityR: quality };
+      });
+      var semester = divR(totalQuality, totalCredits);
+      var cumulative = semester;
+      if (prevCredits && cmpR(prevCredits, R("0")) > 0 && prevGpa) {
+        cumulative = divR(addR(mulR(prevGpa, prevCredits), totalQuality), addR(prevCredits, totalCredits));
+      }
+      return { semesterR: semester, cumulativeR: cumulative, rows: rows, totalCredits: totalCredits, totalQuality: totalQuality };
+    }
+    /**
+     * Compute semester and cumulative GPA, plus the standard 4.0 and 4.3 comparisons.
+     * @param {object} state - state with courses, prevGpa, prevCredits, scale.
+     * @returns {{ok:boolean,errors:string[],scale:object,courses:Array,creditsTotalText?:string,semesterText?:string,cumulativeText?:string,includedPrev?:boolean,prevNote?:string,std40?:object,std43?:object}} result.
+     * EDGE: no courses, missing names, credits <= 0 or > 100, letter not in scale, percentage outside 0-100, previous credits outside 0-300, previous GPA outside 0-9.99, one previous field without the other, invalid scale.
+     * WHY: one pass validates every course and maps letters and percentages through the current scale.
+     */
+    function computeGpa(state) {
+      state = state || {};
+      var errors = [];
+      var scaleInfo = computeScale(state);
+      if (!scaleInfo.ok) scaleInfo.errors.forEach(function (e) { errors.push(MSG.scalePrefix + e); });
+      var raw = Array.isArray(state.courses) ? state.courses.slice(0, MAX_COURSES) : [];
+      if (!raw.length) errors.push(MSG.courseNone);
+      var parsed = [];
+      raw.forEach(function (c, i) {
+        c = c && typeof c === "object" ? c : {};
+        var name = cleanText(c.name, MAX_NAME_LEN);
+        var no = name ? tf(MSG.coursePrefixNamed, i + 1, name) : tf(MSG.coursePrefix, i + 1);
+        if (!name) errors.push(tf(MSG.coursePrefix, i + 1) + MSG.courseName);
+        var credits = parseLimited(c.credits, 2);
+        if (credits == null || cmpR(credits, R("0")) <= 0 || cmpR(credits, R("100")) > 0) { errors.push(no + MSG.creditsRange); credits = null; }
+        var gradeRaw = cleanText(c.grade, MAX_GRADE_LEN);
+        var kind = null, letter = "", pct = null;
+        if (/^\d+(\.\d+)?$/.test(gradeRaw)) {
+          var p = parseLimited(gradeRaw, 2);
+          if (p == null || cmpR(p, R("0")) < 0 || cmpR(p, R("100")) > 0) errors.push(no + MSG.classPercent);
+          else { kind = "percent"; pct = p; }
+        } else if (gradeRaw) {
+          if (scaleInfo.ok) {
+            var found = null;
+            for (var k = 0; k < scaleInfo.rows.length; k++) if (scaleInfo.rows[k].letter.toUpperCase() === gradeRaw.toUpperCase()) { found = scaleInfo.rows[k]; break; }
+            if (found) { kind = "letter"; letter = found.letter; pct = found.min; }
+            else errors.push(no + tf(MSG.gradeNotInScale, gradeRaw));
+          }
+        } else {
+          errors.push(no + MSG.gradeMissing);
+        }
+        parsed.push({ name: name, credits: credits, creditsText: credits ? trimFixed(credits, 2, 2) : cleanText(c.credits, MAX_CELL_LEN), gradeEntered: gradeRaw, kind: kind, letter: letter, pct: pct });
+      });
+      var prevCreditsText = cleanText(state.prevCredits, MAX_CELL_LEN), prevGpaText = cleanText(state.prevGpa, MAX_CELL_LEN);
+      var prevCredits = null, prevGpa = null;
+      if (prevCreditsText !== "") {
+        prevCredits = parseLimited(prevCreditsText, 2);
+        if (prevCredits == null || cmpR(prevCredits, R("0")) < 0 || cmpR(prevCredits, R("300")) > 0) { errors.push(MSG.prevCreditsRange); prevCredits = null; }
+      }
+      if (prevGpaText !== "") {
+        prevGpa = parseLimited(prevGpaText, 2);
+        if (prevGpa == null || cmpR(prevGpa, R("0")) < 0 || cmpR(prevGpa, R("9.99")) > 0) { errors.push(MSG.prevGpaRange); prevGpa = null; }
+      }
+      if (prevCredits && cmpR(prevCredits, R("0")) > 0 && (!prevGpaText || prevGpa == null)) errors.push(MSG.prevGpaMissing);
+      if (prevGpaText !== "" && (!prevCredits || cmpR(prevCredits, R("0")) <= 0) && !errors.some(function (e) { return e.indexOf("Previous credits must") === 0 || e.indexOf("Previous GPA must") === 0; })) {
+        errors.push(MSG.prevCreditsMissing);
+      }
+      var ok = errors.length === 0;
+      if (!ok) return { ok: false, errors: errors, scale: scaleInfo, courses: [], semesterText: "", cumulativeText: "", std40: null, std43: null };
+      var mapped = parsed.map(function (c) {
+        var row = mapPercent(c.pct, scaleInfo.rows);
+        return { name: c.name, creditsR: c.credits, creditsText: c.creditsText, gradeEntered: c.gradeEntered, kind: c.kind, letter: row.letter, percentR: c.kind === "percent" ? c.pct : row.min, percentText: trimFixed(c.pct, 2, 2), pointsR: row.points, pointsText: row.pointsText, qualityR: mulR(row.points, c.credits) };
+      });
+      var main = gpaFromCourses(mapped, prevGpa, prevCredits, scaleInfo.rows);
+      var std = {};
+      ["40", "43"].forEach(function (key) {
+        var presetKey = key === "40" ? "4.0" : "4.3";
+        var rows = presetRows(presetKey).map(function (r) { return { letter: r.letter, min: parseDec(r.min), points: parseDec(r.points) }; });
+        var res = gpaFromCourses(mapped, prevGpa, prevCredits, rows);
+        std[key] = { semesterR: res.semesterR, cumulativeR: res.cumulativeR, semesterText: fixedStr(res.semesterR, 3), cumulativeText: fixedStr(res.cumulativeR, 3) };
+      });
+      mapped.forEach(function (c, i) {
+        c.usedFor = main.rows[i];
+        c.qualityText = trimFixed(main.rows[i].qualityR, 2, 2);
+      });
+      var includedPrev = !!(prevCredits && cmpR(prevCredits, R("0")) > 0);
+      return {
+        ok: true, errors: [], scale: scaleInfo, courses: mapped,
+        creditsTotal: main.totalCredits, creditsTotalText: trimFixed(main.totalCredits, 2, 2),
+        semesterR: main.semesterR, cumulativeR: main.cumulativeR,
+        semesterText: fixedStr(main.semesterR, 3), cumulativeText: fixedStr(main.cumulativeR, 3),
+        includedPrev: includedPrev,
+        prevNote: includedPrev ? tf(MSG.prevNote, trimFixed(prevCredits, 2, 2), trimFixed(prevGpa, 2, 2)) : MSG.prevNone,
+        std40: std["40"], std43: std["43"]
+      };
+    }
+
+    // [SEC:model]
+    /**
+     * Compute every result for one state.
+     * @param {object} state - full calculator state.
+     * @returns {{scale:object,weighted:object,finalExam:object,gpa:object}} all section models.
+     * EDGE: never throws for plain state objects (invalid cells become errors).
+     * WHY: one call keeps the three tabs and the summaries in step.
+     */
+    function computeModel(state) {
+      var scale = computeScale(state);
+      var weighted = computeWeighted(state);
+      var finalExam = computeFinal(state, weighted);
+      var gpa = computeGpa(state);
+      return { scale: scale, weighted: weighted, finalExam: finalExam, gpa: gpa };
+    }
+
+    // [SEC:csv]
+    // [SECURITY] Spreadsheet formula guard: cells starting with = + - @ tab or CR get a leading apostrophe, and quotes are doubled.
+    /**
+     * Quote one CSV field and guard it against spreadsheet formulas.
+     * @param {*} v - cell value.
+     * @returns {string} CSV-safe field text.
+     * EDGE: fields starting with = + - @ tab or CR get a leading apostrophe; quotes are doubled.
+     * WHY: formulas in names must never run when the file opens in a spreadsheet.
+     */
+    function csvField(v) {
+      var s = String(v == null ? "" : v);
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",\r\n]/.test(s)) s = "\"" + s.replace(/"/g, "\"\"") + "\"";
+      return s;
+    }
+    /**
+     * Build the CSV export text for a state.
+     * @param {object} state - calculator state.
+     * @param {object} [model] - result of computeModel; computed when missing.
+     * @returns {string} CSV text with CRLF line ends.
+     * EDGE: invalid rows are listed as Error lines; every field goes through csvField.
+     * WHY: one file holds inputs, results, the scale used and every problem.
+     */
+    function buildCsv(state, model) {
+      model = model || computeModel(state);
+      var rows = [];
+      rows.push(["Section", "Name", "Weight %", "Score %", "Credits", "Grade", "Percent", "Points"]);
+      model.weighted.categories.forEach(function (c) { rows.push([MSG.sectionWeighted, c.name, c.weightText, c.scoreText, "", "", "", ""]); });
+      model.weighted.extraCredit.forEach(function (c) { rows.push([MSG.sectionExtra, c.name, c.weightText, c.scoreText, "", "", "", ""]); });
+      model.gpa.courses.forEach(function (c) {
+        rows.push([MSG.sectionGpa, c.name, "", "", c.creditsText, c.gradeEntered, c.percentText, (c.usedFor ? c.usedFor.letter + " = " : "") + c.pointsText]);
+      });
+      function result(name, grade, pct, pts) { rows.push([MSG.sectionResult, name, "", "", "", grade, pct, pts]); }
+      if (model.weighted.ok) result(MSG.resultWeighted, model.weighted.grade.letter, model.weighted.grade.percent + "%", "");
+      else result(MSG.resultWeighted, MSG.wordError, "", "");
+      result(MSG.resultWeightTotal, model.weighted.totalWeightText + "%", "", "");
+      result(MSG.resultFinalNeeded, model.finalExam.ok ? model.finalExam.statusLabel : MSG.wordError, model.finalExam.ok ? model.finalExam.neededStr : "", "");
+      if (model.gpa.ok) {
+        result(MSG.resultSemester, "", "", model.gpa.semesterText);
+        result(MSG.resultCumulative, "", "", model.gpa.cumulativeText);
+        result(MSG.resultSemester40, "", "", model.gpa.std40.semesterText);
+        result(MSG.resultCumulative40, "", "", model.gpa.std40.cumulativeText);
+        result(MSG.resultSemester43, "", "", model.gpa.std43.semesterText);
+        result(MSG.resultCumulative43, "", "", model.gpa.std43.cumulativeText);
+      } else {
+        result(MSG.resultSemester, MSG.wordError, "", "");
+      }
+      model.scale.rows.forEach(function (r) { rows.push([MSG.sectionScale, r.letter, r.minText, "", "", "", r.bandText || "", r.pointsText]); });
+      var errors = [];
+      ["weighted", "finalExam", "gpa"].forEach(function (k) { (model[k].errors || []).forEach(function (e) { errors.push(k + ": " + e); }); });
+      if (!model.scale.ok) model.scale.errors.forEach(function (e) { errors.push("scale: " + e); });
+      errors.forEach(function (e) { rows.push([MSG.sectionError, e, "", "", "", "", "", ""]); });
+      return rows.map(function (r) { return r.map(csvField).join(","); }).join("\r\n") + "\r\n";
+    }
+
+    // [SEC:summary-text]
+    /**
+     * Build the plain-text summary used by Copy summary and Print summary.
+     * @param {object} state - calculator state.
+     * @param {object} [model] - result of computeModel; computed when missing.
+     * @returns {string} multi-line summary text.
+     * EDGE: errors are listed as "Problem:" lines; empty lists print "(no categories)" / "(no courses)".
+     * WHY: one text for clipboard and print; the same numbers as the screen.
+     */
+    function summaryText(state, model) {
+      model = model || computeModel(state);
+      var lines = [MSG.summaryTitle, ""];
+      lines.push("WEIGHTED COURSE GRADE");
+      if (model.weighted.categories.length) {
+        model.weighted.categories.forEach(function (c) { lines.push("  " + (c.name || "(no name)") + " \u2014 weight " + c.weightText + "%, score " + c.scoreText + "%"); });
+      } else lines.push("  (no categories)");
+      model.weighted.extraCredit.forEach(function (c) { lines.push("  Extra credit: " + (c.name || "(no name)") + " \u2014 weight " + c.weightText + "%, score " + c.scoreText + "%"); });
+      lines.push("  Category weight total: " + model.weighted.totalWeightText + "%");
+      if (model.weighted.ok) lines.push("  Current weighted grade: " + model.weighted.grade.percent + "%" + (model.weighted.grade.letter ? " (" + model.weighted.grade.letter + ")" : ""));
+      (model.weighted.errors || []).forEach(function (e) { lines.push("  Problem: " + e); });
+      lines.push("");
+      lines.push("FINAL EXAM");
+      lines.push("  Final exam weight: " + model.finalExam.finalWeightText + "%, target course grade: " + model.finalExam.targetText + "%");
+      if (model.finalExam.ok) {
+        lines.push("  Final exam score needed: " + model.finalExam.neededStr + " (" + model.finalExam.statusLabel + ")");
+        lines.push("  Highest possible grade: " + model.finalExam.maxStr + ", lowest possible grade: " + model.finalExam.minStr);
+        lines.push("  " + model.finalExam.message);
+      }
+      (model.finalExam.errors || []).forEach(function (e) { lines.push("  Problem: " + e); });
+      lines.push("");
+      lines.push("GPA");
+      if (model.gpa.ok) {
+        model.gpa.courses.forEach(function (c) {
+          lines.push("  " + c.name + " \u2014 " + c.creditsText + " credits, " + c.gradeEntered + " \u2192 " + c.usedFor.letter + " (" + c.percentText + "%), " + c.pointsText + " points, " + c.qualityText + " quality points");
+        });
+        lines.push("  Credits this term: " + model.gpa.creditsTotalText);
+        lines.push("  Semester GPA: " + model.gpa.semesterText);
+        lines.push("  Cumulative GPA: " + model.gpa.cumulativeText + " (" + model.gpa.prevNote + ")");
+        lines.push("  Same courses on the standard 4.0 scale: semester " + model.gpa.std40.semesterText + ", cumulative " + model.gpa.std40.cumulativeText);
+        lines.push("  Same courses on the standard 4.3 scale: semester " + model.gpa.std43.semesterText + ", cumulative " + model.gpa.std43.cumulativeText);
+      } else {
+        lines.push("  (no GPA result)");
+      }
+      (model.gpa.errors || []).forEach(function (e) { lines.push("  Problem: " + e); });
+      lines.push("");
+      lines.push("GRADE SCALE USED (" + (state && state.scaleName ? state.scaleName : MSG.scaleCustom) + ")");
+      model.scale.rows.forEach(function (r) { lines.push("  " + r.letter + ": " + (r.bandText || r.minText + "%") + " \u2192 " + r.pointsText + " points"); });
+      (model.scale.errors || []).forEach(function (e) { lines.push("  Problem: " + e); });
+      lines.push("");
+      lines.push(MSG.notTranscript);
+      lines.push(MSG.disclaimer);
+      return lines.join("\n");
+    }
+    /**
+     * Human label for the stored scale name.
+     * @param {string} name - "4.0", "4.3" or anything else (custom).
+     * @returns {string} long label such as "4.0 scale preset".
+     * EDGE: unknown names are called custom.
+     * WHY: one label helper for the mapping list and the "Current scale" line.
+     */
+    function scaleNameLabel(name) {
+      if (name === "4.0") return MSG.scale40Name;
+      if (name === "4.3") return MSG.scale43Name;
+      return MSG.scaleCustomName;
+    }
+    /**
+     * Short label for the stored scale name.
+     * @param {string} name - "4.0", "4.3" or anything else (custom).
+     * @returns {string} short label such as "4.0 preset".
+     * EDGE: unknown names are called "Custom".
+     * WHY: fits the "Current scale" strong text in the scale tab.
+     */
+    function scaleNameShort(name) {
+      if (name === "4.0") return MSG.scale40Short;
+      if (name === "4.3") return MSG.scale43Short;
+      return MSG.scaleCustomShort;
+    }
+    /* ===== ZONE 3 END ===== */
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    // [DECISION] Nothing is saved on the device (no browser storage): the live "Remember my data" checkbox is dropped; Reset clears the form.
+    var appState = { data: defaultState(), activeTab: "weighted" };
+    var lastModel = null;
+    /**
+     * Look up one element by id.
+     * @param {string} id - element id in this page.
+     * @returns {HTMLElement} the element.
+     * EDGE: returns null when the id is missing (callers use known ids only).
+     * WHY: short alias; every id is in the markup and the build report tag table.
+     */
+    function byId(id) { return document.getElementById(id); }
+    /**
+     * Create an element with an optional class and text.
+     * @param {string} tag - tag name.
+     * @param {string} cls - class name or "".
+     * @param {string} [text] - text content.
+     * @returns {HTMLElement} new node (text set with textContent only).
+     * EDGE: text is set only when given.
+     * WHY: all DOM building uses textContent only, never markup strings.
+     */
+    function makeEl(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    }
+    /**
+     * Remove every child of a node.
+     * @param {HTMLElement} n - node to clear.
+     * @returns {void}
+     * EDGE: an already empty node is left as is.
+     * WHY: rows are re-rendered from state; clearing keeps old listeners gone.
+     */
+    function clearNode(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+    /**
+     * Show the page-level status line.
+     * @param {string} text - message text (from MSG).
+     * @param {string} [kind] - "" | "ok" | "error".
+     * @returns {void}
+     * EDGE: empty text clears the line.
+     * WHY: one status region announces Copy, CSV, Print and Reset results.
+     */
+    function setStatus(text, kind) {
+      var m = byId("status-msg");
+      m.textContent = text || "";
+      m.className = "msg" + (kind ? " " + kind : "");
+    }
+    /**
+     * Show a section message: the joined error list, or a plain note.
+     * @param {string} id - element id of the message line.
+     * @param {string[]} [errors] - error texts; non-empty turns the line red.
+     * @param {string} [extra] - plain note shown when there are no errors.
+     * @returns {void}
+     * EDGE: no errors and no extra clears the line.
+     * WHY: each tab states its own problems next to its numbers.
+     */
+    function setSectionMsg(id, errors, extra) {
+      var m = byId(id);
+      if (errors && errors.length) { m.textContent = errors.join(" "); m.className = "msg error"; }
+      else if (extra) { m.textContent = extra; m.className = "msg"; }
+      else { m.textContent = ""; m.className = "msg"; }
+    }
+
+    // [SEC:rows]
+    // [SECURITY] User text is written with .value on inputs and textContent on nodes only; row ids and aria labels use fixed MSG words and the row number.
+    /**
+     * Build one editable row (text inputs + Remove button).
+     * @param {string} cls - row class such as "cat-row".
+     * @param {Array<{cls:string,label:string,mode:string,placeholder:string,value:string,max:number,set:Function}>} fields - input specs; set(v) stores the value in state; max is the maxLength.
+     * @param {number} index - zero-based row index (used in ids and aria labels).
+     * @param {Function} onRemove - called with the row index when Remove is clicked.
+     * @param {string} removeLabel - accessible name for the Remove button (already includes the row number).
+     * @returns {HTMLElement} the row node.
+     * EDGE: empty values become ""; every input listens to "input" and recomputes.
+     * WHY: categories, extra credit, courses and scale rows share one safe row builder.
+     */
+    function makeRow(cls, fields, index, onRemove, removeLabel) {
+      var row = makeEl("div", "rows-row " + cls);
+      fields.forEach(function (f) {
+        var inp = makeEl("input", f.cls);
+        inp.type = "text";
+        inp.id = f.cls + "-" + index;
+        inp.autocomplete = "off";
+        inp.setAttribute("inputmode", f.mode || "decimal");
+        inp.setAttribute("aria-label", f.label + " " + (index + 1));
+        if (f.placeholder) inp.placeholder = f.placeholder;
+        inp.value = f.value == null ? "" : String(f.value);
+        inp.maxLength = f.max || MAX_CELL_LEN;
+        /**
+         * Event handler for this input's "input" event -> stores the text in state and recomputes.
+         * @returns {void}
+         * EDGE: any text is kept; validation happens in compute*.
+         * WHY: results update on every keystroke, like the live tool.
+         */
+        function onFieldInput() { f.set(inp.value); onStateChange(); }
+        inp.addEventListener("input", onFieldInput);
+        row.appendChild(inp);
+      });
+      var rm = makeEl("button", "row-remove " + cls.replace("-row", "-remove"), MSG.btnRemove);
+      rm.type = "button";
+      rm.setAttribute("aria-label", removeLabel);
+      /**
+       * Event handler for the row's Remove button -> removes this row and recomputes.
+       * @returns {void}
+       * EDGE: scale rows refuse to go below 2 rows (handled by the caller).
+       * WHY: deleting a row re-renders the list and the results.
+       */
+      function onRemoveClick() { onRemove(index); }
+      rm.addEventListener("click", onRemoveClick);
+      row.appendChild(rm);
+      return row;
+    }
+    /**
+     * Render the category rows in the weighted tab.
+     * @returns {void}
+     * EDGE: empty list shows a short hint; edits update state.data.categories[i].
+     * WHY: one row per category with name, weight and score.
+     */
+    function renderCatRows() {
+      var wrap = byId("catRows"); clearNode(wrap);
+      if (!appState.data.categories.length) { wrap.appendChild(makeEl("p", "empty-rows", MSG.emptyCats)); return; }
+      appState.data.categories.forEach(function (c, i) {
+        wrap.appendChild(makeRow("cat-row", [
+          { cls: "cat-name", label: MSG.ariaCategoryName, mode: "text", placeholder: MSG.phCategoryName, value: c.name, max: MAX_NAME_LEN, set: function (v) { c.name = v; } },
+          { cls: "cat-weight", label: MSG.ariaCategoryWeight, placeholder: MSG.phWeight, value: c.weight, set: function (v) { c.weight = v; } },
+          { cls: "cat-score", label: MSG.ariaCategoryScore, placeholder: MSG.phScore, value: c.score, set: function (v) { c.score = v; } }
+        ], i, function (idx) { appState.data.categories.splice(idx, 1); renderCatRows(); onStateChange(); }, tf(MSG.ariaRemove, MSG.wordCategory, i + 1)));
+      });
+    }
+    /**
+     * Render the extra credit rows in the weighted tab.
+     * @returns {void}
+     * EDGE: empty list shows a short hint.
+     * WHY: extra credit rows add points without adding weight.
+     */
+    function renderEcRows() {
+      var wrap = byId("ecRows"); clearNode(wrap);
+      if (!appState.data.extraCredit.length) { wrap.appendChild(makeEl("p", "empty-rows", MSG.emptyEc)); return; }
+      appState.data.extraCredit.forEach(function (c, i) {
+        wrap.appendChild(makeRow("ec-row", [
+          { cls: "ec-name", label: MSG.ariaEcName, mode: "text", placeholder: MSG.phEcName, value: c.name, max: MAX_NAME_LEN, set: function (v) { c.name = v; } },
+          { cls: "ec-weight", label: MSG.ariaEcWeight, placeholder: MSG.phWeight, value: c.weight, set: function (v) { c.weight = v; } },
+          { cls: "ec-score", label: MSG.ariaEcScore, placeholder: MSG.phScore, value: c.score, set: function (v) { c.score = v; } }
+        ], i, function (idx) { appState.data.extraCredit.splice(idx, 1); renderEcRows(); onStateChange(); }, tf(MSG.ariaRemove, MSG.wordExtraCredit, i + 1)));
+      });
+    }
+    /**
+     * Render the course rows in the GPA tab.
+     * @returns {void}
+     * EDGE: empty list shows a short hint.
+     * WHY: one row per course with name, credits and a letter or percentage.
+     */
+    function renderCourseRows() {
+      var wrap = byId("courseRows"); clearNode(wrap);
+      if (!appState.data.courses.length) { wrap.appendChild(makeEl("p", "empty-rows", MSG.emptyCourses)); return; }
+      appState.data.courses.forEach(function (c, i) {
+        wrap.appendChild(makeRow("course-row", [
+          { cls: "course-name", label: MSG.ariaCourseName, mode: "text", placeholder: MSG.phCourseName, value: c.name, max: MAX_NAME_LEN, set: function (v) { c.name = v; } },
+          { cls: "course-credits", label: MSG.ariaCourseCredits, placeholder: MSG.phCredits, value: c.credits, set: function (v) { c.credits = v; } },
+          { cls: "course-grade", label: MSG.ariaCourseGrade, mode: "text", placeholder: MSG.phGrade, value: c.grade, max: MAX_GRADE_LEN, set: function (v) { c.grade = v; } }
+        ], i, function (idx) { appState.data.courses.splice(idx, 1); renderCourseRows(); onStateChange(); }, tf(MSG.ariaRemove, MSG.wordCourse, i + 1)));
+      });
+    }
+    /**
+     * Render the editable grade scale rows.
+     * @returns {void}
+     * EDGE: Remove refuses when only 2 rows would remain (shows MSG.scaleMinRows); any edit marks the scale Custom.
+     * WHY: the scale drives letters for the weighted grade and all GPA courses.
+     */
+    function renderScaleRows() {
+      var wrap = byId("scaleRows"); clearNode(wrap);
+      appState.data.scale.forEach(function (r, i) {
+        wrap.appendChild(makeRow("scale-row", [
+          { cls: "scale-letter", label: MSG.ariaScaleLetter, mode: "text", placeholder: MSG.phLetter, value: r.letter, max: MAX_SCALE_LETTER, set: function (v) { r.letter = v; appState.data.scaleName = "Custom"; onStateChange(); } },
+          { cls: "scale-min", label: MSG.ariaScaleMin, placeholder: MSG.phMin, value: r.min, set: function (v) { r.min = v; appState.data.scaleName = "Custom"; onStateChange(); } },
+          { cls: "scale-points", label: MSG.ariaScalePoints, placeholder: MSG.phPoints, value: r.points, set: function (v) { r.points = v; appState.data.scaleName = "Custom"; onStateChange(); } }
+        ], i, function (idx) {
+          if (appState.data.scale.length <= 2) { var m = byId("scaleMsg"); m.textContent = MSG.scaleMinRows; m.className = "msg error"; return; }
+          appState.data.scale.splice(idx, 1); appState.data.scaleName = "Custom"; renderScaleRows(); onStateChange();
+        }, tf(MSG.ariaRemove, MSG.wordScaleRow, i + 1)));
+      });
+    }
+
+    // [SEC:render-results]
+    // [SECURITY] Every state text lands in the page through textContent / createElement (never markup), so names with < > & stay plain text.
+    /**
+     * Paint every result cell and table from lastModel.
+     * @returns {void}
+     * EDGE: invalid sections show an em dash and red messages; the GPA table shows a hint row when invalid.
+     * WHY: one render pass keeps the three tabs in step with the state.
+     */
+    function renderResults() {
+      var m = lastModel;
+      var w = m.weighted;
+      setSectionMsg("weightedMsg", w.errors);
+      byId("weightedResult").textContent = w.ok ? w.grade.percent + "%" : "\u2014";
+      byId("weightedLetter").textContent = w.ok ? (w.grade.letter ? w.grade.letter + " (" + w.grade.points + " pts)" : MSG.noLetterYet) : "\u2014";
+      byId("weightTotal").textContent = w.totalWeightText + "%";
+      var f = m.finalExam;
+      if (f.ok) setSectionMsg("finalMsg", [], f.message); else setSectionMsg("finalMsg", f.errors);
+      byId("finalNeeded").textContent = f.ok ? f.neededStr : "\u2014";
+      byId("finalStatus").textContent = f.ok ? f.statusLabel : "\u2014";
+      byId("finalMax").textContent = f.ok ? f.maxStr : "\u2014";
+      byId("finalMin").textContent = f.ok ? f.minStr : "\u2014";
+      byId("finalStatus").setAttribute("data-status", f.ok ? f.status : "error");
+      var g = m.gpa;
+      setSectionMsg("gpaMsg", g.errors);
+      byId("semesterGpa").textContent = g.ok ? g.semesterText : "\u2014";
+      byId("cumulativeGpa").textContent = g.ok ? g.cumulativeText : "\u2014";
+      byId("gpa40").textContent = g.ok ? "Semester " + g.std40.semesterText + " \u00b7 Cumulative " + g.std40.cumulativeText : "\u2014";
+      byId("gpa43").textContent = g.ok ? "Semester " + g.std43.semesterText + " \u00b7 Cumulative " + g.std43.cumulativeText : "\u2014";
+      byId("gpaCredits").textContent = g.ok ? g.creditsTotalText : "\u2014";
+      byId("gpaPrevNote").textContent = g.ok ? g.prevNote : "";
+      var mapList = byId("mappingList"); clearNode(mapList);
+      byId("scaleUsedName").textContent = scaleNameLabel(appState.data.scaleName);
+      if (m.scale.ok) {
+        m.scale.rows.forEach(function (r) { mapList.appendChild(makeEl("li", "", r.letter + ": " + r.bandText + " \u2192 " + r.pointsText + " points")); });
+      } else {
+        mapList.appendChild(makeEl("li", "", MSG.mappingFix));
+      }
+      var tbody = byId("courseTbody"); clearNode(tbody);
+      if (g.ok) {
+        g.courses.forEach(function (c) {
+          var tr = makeEl("tr", "");
+          tr.appendChild(makeEl("td", "", c.name));
+          tr.appendChild(makeEl("td", "num", c.creditsText));
+          tr.appendChild(makeEl("td", "", c.gradeEntered));
+          tr.appendChild(makeEl("td", "", c.usedFor.letter + " (" + c.percentText + "%)"));
+          tr.appendChild(makeEl("td", "num", c.pointsText));
+          tr.appendChild(makeEl("td", "num", c.qualityText));
+          tbody.appendChild(tr);
+        });
+      } else {
+        var trE = makeEl("tr", "");
+        var td = makeEl("td", "", MSG.gpaTableEmpty);
+        td.colSpan = 6;
+        trE.appendChild(td);
+        tbody.appendChild(trE);
+      }
+      setSectionMsg("scaleMsg", m.scale.errors);
+      byId("scaleCurrent").textContent = scaleNameShort(appState.data.scaleName);
+    }
+    /**
+     * Recompute every section from state and repaint the screen.
+     * @returns {void}
+     * EDGE: never throws for plain text state (compute* returns error lists).
+     * WHY: single entry point for every input, add, remove, preset and reset action.
+     */
+    function onStateChange() {
+      lastModel = computeModel(appState.data);
+      renderResults();
+    }
+
+    // [SEC:tabs]
+    /**
+     * Show one tab panel and hide the other two.
+     * @param {string} name - "weighted", "gpa" or "scale".
+     * @returns {void}
+     * EDGE: an unknown name hides every panel and clears both tab buttons.
+     * WHY: tab buttons, aria-selected and hidden panels always agree.
+     */
+    function activateTab(name) {
+      appState.activeTab = name;
+      var map = { weighted: ["tabWeighted", "panelWeighted"], gpa: ["tabGpa", "panelGpa"], scale: ["tabScale", "panelScale"] };
+      Object.keys(map).forEach(function (k) {
+        var on = k === name;
+        byId(map[k][0]).classList.toggle("active", on);
+        byId(map[k][0]).setAttribute("aria-selected", on ? "true" : "false");
+        byId(map[k][1]).hidden = !on;
+      });
+    }
+
+    // [SEC:actions]
+    // [SECURITY] Clipboard write and Blob download use local text only; a temporary link is removed and its blob URL released after 400 ms.
+    /**
+     * Copy the plain-text summary to the clipboard, with an execCommand fallback.
+     * @returns {void}
+     * EDGE: clipboard API missing or rejected -> fallback; both fail -> red status message.
+     * WHY: Copy summary works in old and new browsers and from file://.
+     */
+    function copySummary() {
+      var text = summaryText(appState.data, lastModel);
+      /**
+       * Fallback copy for browsers without the async clipboard API.
+       * @param {string} value - text to copy.
+       * @returns {boolean} true when execCommand("copy") reported success.
+       * EDGE: a thrown error counts as failure.
+       * WHY: file:// pages in some browsers deny navigator.clipboard.
+       */
+      function fallbackCopy(value) {
+        var ta = document.createElement("textarea");
+        ta.value = value; ta.setAttribute("readonly", ""); ta.className = "sr";
+        document.body.appendChild(ta); ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { setStatus(MSG.statusCopied, "ok"); }, function () {
+          if (fallbackCopy(text)) setStatus(MSG.statusCopied, "ok"); else setStatus(MSG.statusCopyFail, "error");
+        });
+      } else if (fallbackCopy(text)) {
+        setStatus(MSG.statusCopied, "ok");
+      } else {
+        setStatus(MSG.statusCopyFail, "error");
+      }
+    }
+    /**
+     * Download the CSV export as helpercove-gpa-grades-YYYYMMDD.csv.
+     * @returns {void}
+     * EDGE: when Blob or the anchor click fails the status still says the file name; no network is used.
+     * WHY: one offline file with inputs, results, the scale and problems.
+     */
+    function exportCsv() {
+      var text = buildCsv(appState.data, lastModel);
+      var filename = csvFilename();
+      try {
+        var blob = new Blob([text], { type: "text/csv;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = filename; a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        /**
+         * Remove the temporary download link and release its blob URL.
+         * @returns {void}
+         * EDGE: missing node or URL is ignored.
+         * WHY: keeps the page clean after the download starts.
+         */
+        function cleanup() { try { document.body.removeChild(a); } catch (e) { /* already gone */ } try { URL.revokeObjectURL(url); } catch (e) { /* nothing to free */ } }
+        setTimeout(cleanup, 400);
+      } catch (e) { /* download unavailable; status still names the file */ }
+      setStatus(tf(MSG.statusCsv, filename), "ok");
+    }
+    /**
+     * Fill the print-only area with the summary text and open the print dialog.
+     * @returns {void}
+     * EDGE: window.print missing does nothing; print CSS hides all but #printArea.
+     * WHY: Print summary works offline and produces a plain one-page summary.
+     */
+    function printSummary() {
+      var area = byId("printArea");
+      var d = new Date();
+      var dateStr = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+      area.textContent = summaryText(appState.data, lastModel) + "\n" + MSG.printMeta + " (" + dateStr + ")\n";
+      setStatus(MSG.statusPrint, "ok");
+      if (window.print) window.print();
+    }
+    /**
+     * Restore the starting example in every field and result.
+     * @returns {void}
+     * EDGE: also clears section errors through the normal recompute.
+     * WHY: Reset and Escape give one known state; nothing is stored.
+     */
+    function resetAll() {
+      appState.data = defaultState();
+      byId("finalWeight").value = appState.data.finalWeight;
+      byId("targetGrade").value = appState.data.targetGrade;
+      byId("prevGpa").value = appState.data.prevGpa;
+      byId("prevCredits").value = appState.data.prevCredits;
+      renderCatRows(); renderEcRows(); renderCourseRows(); renderScaleRows();
+      onStateChange();
+      setStatus(MSG.statusReset, "ok");
+    }
+
+    // [SEC:events-form]
+    /**
+     * Event handler for #addCatBtn click -> adds an empty category row (cap MAX_CATS) and focuses its name box.
+     * @returns {void}
+     * EDGE: at the cap shows the red cap message and adds nothing.
+     * WHY: new rows start empty; the cap keeps the page fast and bounded.
+     */
+    function onAddCatClick() {
+      if (appState.data.categories.length >= MAX_CATS) { setStatus(tf(MSG.catCap, MAX_CATS), "error"); return; }
+      appState.data.categories.push({ name: "", weight: "", score: "" });
+      setStatus("", "");
+      renderCatRows(); onStateChange();
+      var row = document.querySelectorAll("#catRows .cat-row");
+      if (row.length) row[row.length - 1].querySelector(".cat-name").focus();
+    }
+    /**
+     * Event handler for #addEcBtn click -> adds an empty extra credit row (cap MAX_EC).
+     * @returns {void}
+     * EDGE: at the cap shows the red cap message.
+     * WHY: extra credit rows are optional and bounded.
+     */
+    function onAddEcClick() {
+      if (appState.data.extraCredit.length >= MAX_EC) { setStatus(tf(MSG.ecCap, MAX_EC), "error"); return; }
+      appState.data.extraCredit.push({ name: "", weight: "", score: "" });
+      setStatus("", "");
+      renderEcRows(); onStateChange();
+    }
+    /**
+     * Event handler for #addCourseBtn click -> adds an empty course row (cap MAX_COURSES).
+     * @returns {void}
+     * EDGE: at the cap shows the red cap message.
+     * WHY: courses are bounded like the live tool.
+     */
+    function onAddCourseClick() {
+      if (appState.data.courses.length >= MAX_COURSES) { setStatus(tf(MSG.courseCap, MAX_COURSES), "error"); return; }
+      appState.data.courses.push({ name: "", credits: "", grade: "" });
+      setStatus("", "");
+      renderCourseRows(); onStateChange();
+    }
+    /**
+     * Event handler for #addScaleRow click -> adds an empty scale row (cap MAX_SCALE) and marks the scale Custom.
+     * @returns {void}
+     * EDGE: at the cap shows the red cap message.
+     * WHY: a custom scale starts from the current rows.
+     */
+    function onAddScaleClick() {
+      if (appState.data.scale.length >= MAX_SCALE) { setStatus(tf(MSG.scaleCap, MAX_SCALE), "error"); return; }
+      appState.data.scale.push({ letter: "", min: "", points: "" });
+      appState.data.scaleName = "Custom";
+      setStatus("", "");
+      renderScaleRows(); onStateChange();
+    }
+    /**
+     * Event handler for #preset40 click -> loads the 4.0 scale preset.
+     * @returns {void}
+     * WHY: one click returns to the common 4.0 scale.
+     */
+    function onPreset40Click() {
+      appState.data.scale = presetRows("4.0"); appState.data.scaleName = "4.0";
+      renderScaleRows(); onStateChange(); setStatus(MSG.loaded40, "ok");
+    }
+    /**
+     * Event handler for #preset43 click -> loads the 4.3 scale preset.
+     * @returns {void}
+     * WHY: one click returns to the common 4.3 scale.
+     */
+    function onPreset43Click() {
+      appState.data.scale = presetRows("4.3"); appState.data.scaleName = "4.3";
+      renderScaleRows(); onStateChange(); setStatus(MSG.loaded43, "ok");
+    }
+    /**
+     * Event handler for the #finalWeight input -> stores the text and recomputes.
+     * @returns {void}
+     * WHY: the final exam needed value updates as you type.
+     */
+    function onFinalWeightInput() { appState.data.finalWeight = byId("finalWeight").value; onStateChange(); }
+    /**
+     * Event handler for the #targetGrade input -> stores the text and recomputes.
+     * @returns {void}
+     * WHY: the target course grade drives the needed score.
+     */
+    function onTargetGradeInput() { appState.data.targetGrade = byId("targetGrade").value; onStateChange(); }
+    /**
+     * Event handler for the #prevGpa input -> stores the text and recomputes.
+     * @returns {void}
+     * WHY: previous GPA is part of the cumulative calculation.
+     */
+    function onPrevGpaInput() { appState.data.prevGpa = byId("prevGpa").value; onStateChange(); }
+    /**
+     * Event handler for the #prevCredits input -> stores the text and recomputes.
+     * @returns {void}
+     * WHY: previous credits are part of the cumulative calculation.
+     */
+    function onPrevCreditsInput() { appState.data.prevCredits = byId("prevCredits").value; onStateChange(); }
+    /**
+     * Event handler for #tabWeighted click -> shows the weighted grade panel.
+     * @returns {void}
+     * WHY: plain button tabs with aria-selected.
+     */
+    function onTabWeightedClick() { activateTab("weighted"); }
+    /**
+     * Event handler for #tabGpa click -> shows the GPA panel.
+     * @returns {void}
+     * WHY: plain button tabs with aria-selected.
+     */
+    function onTabGpaClick() { activateTab("gpa"); }
+    /**
+     * Event handler for #tabScale click -> shows the grade scale panel.
+     * @returns {void}
+     * WHY: plain button tabs with aria-selected.
+     */
+    function onTabScaleClick() { activateTab("scale"); }
+    /**
+     * Event handler for #copyBtn click -> runs copySummary().
+     * @returns {void}
+     * WHY: copies the plain-text summary; failure shows a red status line.
+     */
+    function onCopyClick() { copySummary(); }
+    /**
+     * Event handler for #csvBtn click -> runs exportCsv().
+     * @returns {void}
+     * WHY: downloads the CSV file; the status line names the file.
+     */
+    function onCsvClick() { exportCsv(); }
+    /**
+     * Event handler for #printBtn click -> runs printSummary().
+     * @returns {void}
+     * WHY: prints the plain summary page.
+     */
+    function onPrintClick() { printSummary(); }
+    /**
+     * Event handler for #resetBtn click and the Escape key (outside inputs) -> runs resetAll().
+     * @returns {void}
+     * WHY: one reset path keeps the form and messages consistent.
+     */
+    function onResetClick() { resetAll(); }
+    // [DECISION] Escape resets only when focus is not in an input, textarea or select, so a field being edited is never wiped.
+    /**
+     * Event handler for document keydown -> Escape resets unless focus is in an input, textarea or select.
+     * @param {KeyboardEvent} e - key event.
+     * @returns {void}
+     * EDGE: Escape while typing in a field is ignored so text is not lost.
+     * WHY: keyboard shortcut for Reset without wiping a field mid-edit.
+     */
+    function onKeyDown(e) {
+      if (e.key !== "Escape") return;
+      var t = e.target;
+      var tag = t && t.tagName ? t.tagName : "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      resetAll();
+    }
+    /**
+     * Attach every button, input and key handler once at page start.
+     * @returns {void}
+     * WHY: keeps init short and lists every listener in one place.
+     */
+    function bindEvents() {
+      byId("tabWeighted").addEventListener("click", onTabWeightedClick);
+      byId("tabGpa").addEventListener("click", onTabGpaClick);
+      byId("tabScale").addEventListener("click", onTabScaleClick);
+      byId("addCatBtn").addEventListener("click", onAddCatClick);
+      byId("addEcBtn").addEventListener("click", onAddEcClick);
+      byId("addCourseBtn").addEventListener("click", onAddCourseClick);
+      byId("addScaleRow").addEventListener("click", onAddScaleClick);
+      byId("preset40").addEventListener("click", onPreset40Click);
+      byId("preset43").addEventListener("click", onPreset43Click);
+      byId("finalWeight").addEventListener("input", onFinalWeightInput);
+      byId("targetGrade").addEventListener("input", onTargetGradeInput);
+      byId("prevGpa").addEventListener("input", onPrevGpaInput);
+      byId("prevCredits").addEventListener("input", onPrevCreditsInput);
+      byId("copyBtn").addEventListener("click", onCopyClick);
+      byId("csvBtn").addEventListener("click", onCsvClick);
+      byId("printBtn").addEventListener("click", onPrintClick);
+      byId("resetBtn").addEventListener("click", onResetClick);
+      document.addEventListener("keydown", onKeyDown);
+    }
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      function onThemeClick() {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      }
+      document.getElementById("themeBtn").addEventListener("click", onThemeClick);
+    }
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    }
+
+    // [SEC:init]
+    /**
+     * Start the page: attach events, fill the four fixed inputs, render rows and the first results.
+     * @returns {void}
+     * WHY: one start-up path; the starting example is visible and valid on load.
+     */
+    function init() {
+      bindEvents();
+      byId("finalWeight").value = appState.data.finalWeight;
+      byId("targetGrade").value = appState.data.targetGrade;
+      byId("prevGpa").value = appState.data.prevGpa;
+      byId("prevCredits").value = appState.data.prevCredits;
+      renderCatRows(); renderEcRows(); renderCourseRows(); renderScaleRows();
+      activateTab("weighted");
+      onStateChange();
+      initTheme();
+      hideWebOnlyOnFile();
+    }
+    init();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

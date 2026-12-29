@@ -1,0 +1,311 @@
+{
+  "slug": "remove-background",
+  "name": "Remove Background (Plain-Background Cutout Studio)",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff Desktop (Claude)",
+      "date": "2026-12-24",
+      "report": "reports/review/remove-background-build.md"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-26",
+      "report": "reports/review/remove-background-lead.md",
+      "verdict": "CLEAN"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-26",
+      "report": "reports/review/remove-background-security.md",
+      "verdict": "CLEAN (Step 7 round 4)"
+    },
+    "qa": {
+      "model": "Antigravity (Gemini)",
+      "date": "2026-12-26",
+      "report": "reports/review/remove-background-qa.md",
+      "verdict": "CLEAN"
+    },
+    "pr_reviewer": {
+      "model": "GitHub Copilot (skipped by owner)",
+      "date": "2026-12-26",
+      "report": "reports/review/batch-03-pr.md",
+      "verdict": "n/a"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-26",
+      "report": "audit/remove-background/AUDIT.md",
+      "verdict": "PASS"
+    }
+  },
+  "findings": {
+    "total": 5,
+    "fixed": 3,
+    "accepted": 2,
+    "fix_rounds": 3
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "450c39247baeb91ea575744ab597daa6ba808d44e94314734d44972ec379ba98",
+  "final_signoff": "PASS",
+  "batch": "batch-03",
+  "steps": {
+    "1_build": "OK (backfilled from build report; not re-run)",
+    "2_security": "FAIL 2",
+    "3_lead_fix": "OK (FIXED 2)",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "OK (FIXED 1; round 3)",
+    "7_recheck": "CLEAN (round 4)",
+    "8_pr": "n/a (owner skip: Copilot review not available for this account; PR #3 open, CI passed)",
+    "9_final": "PASS (pass 16; Claude Opus; re-confirms pass 15)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:file-load] 1466",
+      "change": "Phone-width loads pass maxPixels (12 MP) to HCImg.load; retained-array accounting needs shared image-io change, written up in remove-background-fixes.md",
+      "verified_by": "Static read of edit; not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:file-load] 1492",
+      "change": "Free base canvas in the failure path before handle.close()",
+      "verified_by": "Static read of edit; not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:recompute-alpha] 1205",
+      "change": "Fallback text now MSG.MASK_BUILD_FAIL",
+      "verified_by": "Static read of edit",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:upscale-mask] 1156",
+      "change": "None: failure-only path, canvas not in ledger, GC frees it",
+      "verified_by": "Reasoned",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:brush-stroke] 1572",
+      "change": "None: stamp count bounded by pointer travel, clipped, no memory growth",
+      "verified_by": "Reasoned",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "6",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:file-load] 1466",
+      "change": "Confirmed phone-width maxPixels pre-decode cap in source; agreed with Accepted reason for retained-array accounting (shared image-io read-only)",
+      "verified_by": "Antigravity (Gemini) Step 5 QA",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:file-load] 1492",
+      "change": "Confirmed HCImg.freeCanvas(base) in catch before handle.close()",
+      "verified_by": "Antigravity (Gemini) Step 5 QA",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:recompute-alpha] 1205",
+      "change": "Confirmed MSG.MASK_BUILD_FAIL fallback in recomputeAlpha",
+      "verified_by": "Antigravity (Gemini) Step 5 QA",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "9",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:upscale-mask] 1156",
+      "change": "Confirmed Accepted: failure-only plain canvas, GC frees it",
+      "verified_by": "Antigravity (Gemini) Step 5 QA",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "10",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:brush-stroke] 1572",
+      "change": "Confirmed Accepted: brush stamps clipped and bounded by pointer travel",
+      "verified_by": "Antigravity (Gemini) Step 5 QA",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "11",
+      "step": 7,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:file-load] 1466-1467; [SEC:recompute-alpha] 1195-1202; [SEC:upscale-mask] 1173-1174",
+      "change": "Phone pre-decode cap confirmed; retained buffer/preview accounting unresolved. Existing HCImg.memory.reserve/release permits page-owned reservations without shared edits; acceptance rationale rejected. Supersedes Fix #6 status.",
+      "verified_by": "Codex: extracted-loadFile Node checks and scoped static inspection",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "12",
+      "step": 7,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:file-load] 1486-1497",
+      "change": "Confirmed base freed before handle close on initialization failure.",
+      "verified_by": "Codex: extracted-loadFile Node missing-context checks, phone and desktop",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "13",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:file-load] 1485-1500",
+      "change": "Page-owned arrays (brushTouched, brushVal, upscaledMask, workingAlpha: 4 bytes/px) are reserved with HCImg.memory.reserve before the old image is replaced and released on replacement/failure (state.arrayReserve). Export peak check already reads memory.used(), so it now sees them. Supersedes Fix #11 status.",
+      "verified_by": "Static read of edit; not run",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "14",
+      "step": 7,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:file-load] 1494,1513-1519; [SEC:render-original] 1249; [SEC:render-result] 1318; [SEC:upscale-mask] 1160,1173-1174",
+      "change": "Four retained arrays reserved correctly; persistent previews and temporary/small mask buffers remain unbudgeted. Existing API supports accounting. Export also counts retained arrays twice. Supersedes Fix #13 status.",
+      "verified_by": "Codex scoped static inspection, byte arithmetic and extracted-loadFile Node harness",
+      "round": 2,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "15",
+      "step": 7,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:file-load] 1495-1501",
+      "change": "Cleanup retained: base freed and handle closed on context or reservation failure; old state/reservation preserved.",
+      "verified_by": "Codex extracted-loadFile Node harness",
+      "round": 2,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "16",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:file-load] 1494-1495; [SEC:upscale-mask] 1166-1173; export budget 1664-1681",
+      "change": "Load reservation is now w*h*5 + FIXED_RESERVE_BYTES (two preview canvases + small mask/RGBA allowance), reserved before the old image is released. upscaleMask reserves its temporary getImageData RGBA (w*h*4) and releases it in finally. Export peak no longer adds arrays/previews again (already in memory.used()). Supersedes Fix #14 status.",
+      "verified_by": "Static read of edit; not run",
+      "round": 3,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "17",
+      "step": 7,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:constants] 444; [SEC:file-load] 1500-1501; [SEC:feather-mask] 775-777; [SEC:recompute-alpha] 1206",
+      "change": "Preview allowance, upscale temporary accounting and export deduplication confirmed. Feather still allocates 4 B/px Float32 temporary plus new alpha without reserving the peak; 1 B/px extra allowance is insufficient during overlapping decode. Supersedes Fix #16 status.",
+      "verified_by": "Codex extracted-source Node harness, instrumented feather and peak arithmetic",
+      "round": 3,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "18",
+      "step": 7,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:file-load] 1502-1508",
+      "change": "Cleanup retained: base freed and handle closed on context/reservation failure, old state preserved.",
+      "verified_by": "Codex extracted-loadFile Node harness",
+      "round": 3,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "19",
+      "step": 6,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:recompute-alpha] 1206; [SEC:file-load] 1469-1525; [SEC:events-controls] 1791",
+      "change": "Feather Float32Array temporary (w*h*4 bytes) is reserved in recomputeAlpha before featherAlpha and released in finally; the load reserve keeps w*h*5 = 4 kept arrays + 1 B/px alpha copy, so the feather peak (9 B/px) is fully counted. state.loading is set before HCImg.load awaits and cleared on every exit; recomputeAlpha, runAutoMask and the tolerance timer return early while loading, so Feather, Keep largest, Reset mask and Tolerance cannot run on the old image during a replacement decode",
+      "verified_by": "Static read of the diff + anchor check + node --check on the patched script; not run in a browser",
+      "round": 3,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "20",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:recompute-alpha] 1206; [SEC:file-load] 1469-1525; [SEC:events-controls] 1791",
+      "change": "Confirmed feather temporary reserve/release in recomputeAlpha, state.loading guards during replacement decode, and runtime cutout + feather slider in Chromium Playwright",
+      "verified_by": "Antigravity (Gemini) Step 5 QA",
+      "round": 3,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "21",
+      "step": 7,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:recompute-alpha] 1197,1207-1219; [SEC:file-load] 1477-1496,1513-1535; [SEC:run-auto-mask] 1402; [SEC:events-controls] 1805",
+      "change": "Confirmed feather 4 B/px reserve before allocation and finally release; loading guard prevents replacement-decode mask overlap, with current/stale load ownership preserved. Round 3 gap resolved; supersedes prior Open status.",
+      "verified_by": "Codex: 11 extracted-source Node scenarios plus scoped static guard inspection",
+      "round": 4,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "22",
+      "step": 7,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:file-load] 1514-1521",
+      "change": "Context/reservation failure frees base and closes handle, preserves old image/reservation and clears current loading state.",
+      "verified_by": "Codex: extracted-loadFile failure scenarios",
+      "round": 4,
+      "status": "Fixed"
+    }
+  ]
+}

@@ -1,0 +1,2071 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Barcode Generator
+Tool Slug:        barcode-generator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Own encoders ported from the live HelperCove Barcode Generator:
+                  EAN-13 (ISO/IEC 15420), EAN-8, UPC-A, Code 128 (ISO/IEC 15417, Code B/C),
+                  Code 39 (ISO/IEC 16388), ITF-14 (GTIN-14); mod-10 check digits;
+                  CRC-32 (IEEE 802.3) stored ZIP writer; SVG/PNG geometry from live geometry rules
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop 2026-12-26 reports/review/barcode-generator-build.md
+  Lead:      pending  2026-12-26  pending  findings 0 / fixed 0 / accepted 0
+  Security:  pending  2026-12-26  pending  rounds 0
+  QA:        pending  2026-12-26  pending  Big5 pending  Fallback n/a
+  Fix rounds: 0    Final sign-off: pending 2026-12-26
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Barcode Generator - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status{margin-top:.75rem;min-height:1.4em}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose h2{margin-top:1.6em}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .controls{min-width:0}
+    .row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px}
+    .row .pill{margin:0}
+    .check{display:flex;align-items:center;gap:.5rem;font-weight:700;margin:0}
+    .check input{width:auto;min-height:0}
+    .compact{display:flex;align-items:center;gap:.5rem}
+    .compact label{margin:0;white-space:nowrap}
+    .compact select{width:auto}
+    .preview-panel{border:3px solid var(--line);border-radius:var(--r);padding:12px;margin-top:14px;overflow:auto;max-width:100%}
+    .preview-box{overflow-x:auto;max-width:100%}
+    .preview-box svg{display:block}
+    .preview-empty{margin:0;color:var(--muted)}
+    .opts{margin-top:14px}
+    .opts .fields{padding:0 12px 12px}
+    .grid-3{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid-3>*{min-width:0}
+    @media(max-width:520px){.fields{grid-template-columns:1fr}.grid-3{grid-template-columns:1fr}}
+    .table-wrap{overflow-x:auto;max-width:100%}
+    .res-table{width:100%;border-collapse:collapse;font-size:.95rem}
+    .res-table th,.res-table td{text-align:left;vertical-align:top;padding:.45rem .5rem;border-bottom:1px solid var(--line)}
+    .ok-cell{color:var(--ok);font-weight:700}
+    .err-cell{color:var(--err);font-weight:700}
+    .empty-cell{color:var(--muted)}
+    .fg-item{border-bottom:1px solid var(--line);padding:.6rem 0}
+    .fg-item h3{margin:0 0 .25rem;font-size:1.05rem}
+    .fg-item p{margin:.2rem 0}
+    .print-area{display:none}
+    @media print{
+      body{background:#fff;color:#000}
+      body>*:not(#printArea){display:none!important}
+      #printArea{display:block;color:#000;background:#fff}
+      .sheet-page{display:grid;page-break-after:always;break-after:page}
+      .sheet-page:last-child{page-break-after:auto;break-after:auto}
+      .sheet-label{display:flex;align-items:center;justify-content:center;overflow:hidden}
+      .sheet-label svg{max-width:100%;height:auto}
+      .sheet-disc{font-size:9pt;margin:4mm 0 0;color:#000}
+    }
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-img">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#img" data-category>Images and design</a></p>
+      <h1>Barcode Generator</h1>
+      <p>Make EAN-13, EAN-8, UPC-A, Code 128, Code 39, and ITF-14 barcodes as PNG or SVG. Check digits are calculated or verified, batches export as a ZIP plus CSV, and label sheets print on US Letter or A4. No signup, no watermark, no network requests.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage" aria-label="Tool workspace">
+        <div class="controls">
+          <div class="fields">
+            <div>
+              <label for="format">Format</label>
+              <select id="format">
+                <option value="ean13">EAN-13 (retail, 12 or 13 digits)</option>
+                <option value="ean8">EAN-8 (small packages, 7 or 8 digits)</option>
+                <option value="upca">UPC-A (US/Canada retail, 11 or 12 digits)</option>
+                <option value="code128">Code 128 (letters, digits, symbols)</option>
+                <option value="code39">Code 39 (A-Z, 0-9, symbols)</option>
+                <option value="itf14">ITF-14 (shipping cartons, 13 or 14 digits)</option>
+              </select>
+            </div>
+            <div>
+              <label for="value">Value to encode</label>
+              <input type="text" id="value" maxlength="64" autocomplete="off" spellcheck="false" value="4006381333931">
+            </div>
+          </div>
+          <div class="row">
+            <label class="check"><input type="checkbox" id="autoCheck" checked> Auto-calculate check digit</label>
+            <span id="checkInfo" class="pill" role="status"></span>
+          </div>
+          <p id="msg" class="status" role="status" aria-live="polite"></p>
+          <div class="preview-panel" id="preview" aria-live="polite">
+            <div id="previewBox" class="preview-box"></div>
+          </div>
+          <div class="actions">
+            <button type="button" id="downloadSvg" class="btn-main">Download SVG</button>
+            <button type="button" id="downloadPng">Download PNG</button>
+            <div class="compact">
+              <label for="pngScale">PNG scale</label>
+              <select id="pngScale">
+                <option value="1">1x</option>
+                <option value="2" selected>2x</option>
+                <option value="3">3x</option>
+              </select>
+            </div>
+          </div>
+          <details class="opts" open>
+            <summary>Size and text options</summary>
+            <div class="fields">
+              <div>
+                <label for="barWidth">Bar width (1-6 px)</label>
+                <input type="number" id="barWidth" min="1" max="6" step="1" value="2" inputmode="numeric">
+              </div>
+              <div>
+                <label for="height">Bar height (30-240 px)</label>
+                <input type="number" id="height" min="30" max="240" step="1" value="80" inputmode="numeric">
+              </div>
+              <div>
+                <label for="margin">Quiet zone margin (0-24 modules)</label>
+                <input type="number" id="margin" min="0" max="24" step="1" value="10" inputmode="numeric">
+              </div>
+              <div>
+                <label for="textSize">Text size (8-28 px)</label>
+                <input type="number" id="textSize" min="8" max="28" step="1" value="12" inputmode="numeric">
+              </div>
+              <div class="full">
+                <label class="check"><input type="checkbox" id="showText" checked> Show human-readable text</label>
+              </div>
+            </div>
+          </details>
+          <p id="formatHelp" class="note"></p>
+
+          <h2>Batch mode</h2>
+          <p class="note">Paste one value per line. Every line is checked with the format and check-digit options above. Up to 500 lines.</p>
+          <label for="batchInput">Values, one per line</label>
+          <textarea id="batchInput" rows="4" spellcheck="false">4006381333931
+5901234123457
+9780306406157
+400638133393</textarea>
+          <div class="actions">
+            <button type="button" id="batchCheck">Check batch</button>
+            <div class="compact">
+              <label for="zipKind">ZIP contents</label>
+              <select id="zipKind">
+                <option value="svg" selected>SVG files + CSV</option>
+                <option value="png">PNG files + CSV</option>
+              </select>
+            </div>
+            <button type="button" id="downloadZip" class="btn-main">Download ZIP</button>
+            <button type="button" id="downloadCsv">Download CSV</button>
+          </div>
+          <p id="batchMsg" class="status" role="status" aria-live="polite"></p>
+          <div class="table-wrap">
+            <table class="res-table">
+              <caption class="sr">Batch validation results</caption>
+              <thead><tr><th scope="col">Line</th><th scope="col">Value</th><th scope="col">Status</th><th scope="col">Message</th></tr></thead>
+              <tbody id="batchRows"></tbody>
+            </table>
+          </div>
+
+          <h2>Printable label sheet</h2>
+          <p class="note">Prints the valid batch values as a grid of labels. Choose the paper size, columns, and margin. Use your browser print dialog and set scale to 100%.</p>
+          <div class="grid-3">
+            <div>
+              <label for="paper">Paper</label>
+              <select id="paper">
+                <option value="letter" selected>US Letter</option>
+                <option value="a4">A4</option>
+              </select>
+            </div>
+            <div>
+              <label for="columns">Columns (1-4)</label>
+              <input type="number" id="columns" min="1" max="4" step="1" value="3" inputmode="numeric">
+            </div>
+            <div>
+              <label for="sheetMargin">Page margin (5-25 mm)</label>
+              <input type="number" id="sheetMargin" min="5" max="25" step="1" value="10" inputmode="numeric">
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" id="printSheet">Print label sheet</button>
+            <button type="button" id="resetBtn">Reset to defaults</button>
+          </div>
+          <p id="sheetInfo" class="note"></p>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="barcode-generator.html" download="helpercove-barcode-generator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/barcode-generator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <div class="prose">
+        <h2>How to make a barcode</h2>
+        <p>Pick a format, type the value, and check the live preview. For EAN-13, EAN-8, UPC-A, and ITF-14, enter the data digits and the check digit is calculated and shown. If you enter the full code, the check digit is verified and a wrong one is reported before anything is drawn. Turn off Auto-calculate check digit to accept full codes only.</p>
+        <p>Download SVG for crisp vector printing, or PNG at 1x, 2x, or 3x scale. File names look like <code>helpercove-barcode-ean13-4006381333931.png</code> or <code>.svg</code>. There is no watermark.</p>
+        <p><strong>Batch mode:</strong> paste one value per line and select Check batch. Valid lines are listed with their final value and check-digit note; invalid lines show the exact reason. Download ZIP saves one file per valid line (SVG or PNG) plus a CSV of values and status. The PNG ZIP option is limited to 60 valid lines; use the SVG ZIP for larger lists.</p>
+        <p><strong>Printable label sheet:</strong> print the valid batch values on US Letter or A4 in 1 to 4 columns with a page margin in millimetres. Labels are 30 mm tall with a 3 mm gap. Print at 100% scale so the bars keep their size.</p>
+        <p><strong>Scanning advice:</strong> keep the bars dark on a white background, keep the quiet zone empty, and do not stretch the code. Scan the preview with your phone camera to confirm before you print a whole sheet.</p>
+        <h2>Format guide</h2>
+        <div id="formatGuide"></div>
+        <h2>Limits and privacy</h2>
+        <ul>
+          <li>Code 128: 1 to 48 printable ASCII characters; long digit runs use the compact Code C subset automatically.</li>
+          <li>Code 39: 1 to 48 characters from A-Z, 0-9, space and <code>- . $ / + %</code>; lowercase is converted to uppercase.</li>
+          <li>EAN-13, EAN-8, UPC-A, and ITF-14 are digits only with validated check digits.</li>
+          <li>QR codes and other 2D codes are not included in this tool. This tool does not register codes with GS1 and does not assign ISBN or ISSN numbers.</li>
+          <li>No network requests are made. Settings stay in this page's memory only and are not saved; Reset restores the defaults.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/barcode-generator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; use the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <section id="printArea" class="print-area" aria-hidden="true"></section>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+// [SEC:constants]
+/* [LIMIT] Code 128 and Code 39: 48 chars; value field 64 chars; batch 500 lines (20000 chars kept); PNG ZIP 60 valid files; sizes and margins within the ranges below. */
+/* [DECISION] FAQ JSON-LD, ads, shared header/footer, service worker, related links and the window.BarcodeApp global are not ported (v2 Design B page). */
+/* Hard limits (named; unit in the comment). Values match the live tool. */
+const LIMITS = Object.freeze({
+  code128MaxChars: 48,      // chars
+  code39MaxChars: 48,       // chars
+  valueMaxChars: 64,        // chars kept from the Value field
+  batchMaxLines: 500,       // checked lines per batch
+  batchTextMaxChars: 20000, // chars kept from the batch box
+  pngZipMaxFiles: 60,       // valid lines allowed in a PNG ZIP (canvas cost)
+  pngZipScale: 2,           // pixels per module in PNG ZIP files
+  barWidthMin: 1, barWidthMax: 6,            // px per narrow module
+  barHeightMin: 30, barHeightMax: 240,       // px
+  marginMin: 0, marginMax: 24,               // quiet-zone modules
+  textSizeMin: 8, textSizeMax: 28,           // px
+  sheetColumnsMin: 1, sheetColumnsMax: 4,    // labels across
+  sheetMarginMinMm: 5, sheetMarginMaxMm: 25, // page margin mm
+  sheetLabelHeightMm: 30,                    // mm
+  sheetGapMm: 3,                             // mm
+  sheetBarWidth: 1, sheetBarHeight: 42, sheetTextSize: 9, sheetQuietModules: 10
+});
+/* Defaults shown on load and restored by Reset (live tool defaults). */
+const DEFAULTS = {
+  format: "ean13", autoCheck: true,
+  barWidth: 2, height: 80, margin: 10, textSize: 12, showText: true,
+  foreground: "#000000", background: "#ffffff",
+  paper: "letter", columns: 3, sheetMarginMm: 10
+};
+
+// [SEC:messages]
+/* One object holds every message the page can show (doc 01 section 6 rule 8). {0}, {1} are filled by say(). */
+const MSG = {
+  pickFormat: "Pick a supported barcode format.",
+  emptyValue: "Enter a value to encode.",
+  digitsOnly: "{0} accepts digits only.",
+  needsFullAutoOff: "{0} needs {1} digits when auto check digit is off.",
+  checkAdded: "Check digit {0} was added.",
+  checkWrong: "Check digit should be {0}, not {1}. {2} needs {3} digits to calculate it for you.",
+  checkOk: "Check digit {0} is correct.",
+  needLength: "{0} needs {1} digits (check digit added) or {2} digits (check digit verified). You entered {3}.",
+  code128Max: "Code 128 supports up to {0} characters. You entered {1}.",
+  code128Ascii: "Code 128 supports printable ASCII characters only (letters, digits, punctuation and spaces).",
+  code39Chars: "Code 39 supports A-Z, 0-9, space and - . $ / + % only.",
+  code39Max: "Code 39 supports up to {0} characters. You entered {1}.",
+  code39Upper: "Lowercase letters were changed to uppercase.",
+  ready: "Ready to encode.",
+  formatMismatch: "Format mismatch.",
+  previewEmpty: "No barcode to show yet. {0}",
+  drawFailed: "Could not draw the preview.",
+  pngFailed: "Could not create the PNG in this browser. Use Download SVG instead.",
+  pngSaved: "PNG saved at {0} x {1} px.",
+  batchEmpty: "Paste at least one value, one per line.",
+  batchSummary: "{0} valid, {1} with errors.",
+  batchCut: " Only the first {0} lines were checked.",
+  noRows: "No batch rows to export.",
+  noValidZip: "No valid values to put in the ZIP. Fix the errors first.",
+  pngZipMax: "The PNG ZIP is limited to {0} valid lines. Use the SVG ZIP for larger batches.",
+  zipSaved: "ZIP saved with {0} barcode files and values.csv.",
+  checkPill: "Check digit: {0} ({1})",
+  tagAdded: "added",
+  tagVerified: "verified",
+  modulesPill: "{0} \u00b7 {1} modules",
+  sheetNoValues: "No valid batch values yet. Add at least one valid value in Batch mode to print labels.",
+  sheetNoPrint: "Add at least one valid value in Batch mode to print a label sheet.",
+  sheetInfo: "{0} \u00b7 {1} columns \u00b7 label {2} x {3} mm \u00b7 {4} per page \u00b7 {5} on {6}.",
+  labelOne: "label",
+  labelMany: "labels",
+  pageOne: "page",
+  pageMany: "pages",
+  statusOK: "OK",
+  statusError: "Error",
+  disclaimer: "For general information only. Not professional advice. Verify important values before you rely on them.",
+  resetDone: "Reset to defaults.",
+  testHint: "Test hint: Scan the preview with your phone camera to confirm before printing.",
+  guideUse: "Use: "
+};
+
+// [SEC:say-text]
+/**
+ * Fill numbered placeholders ({0}, {1}, ...) in a message template from MSG.
+ * @param {string} template - text from MSG with optional {n} placeholders.
+ * @param {...(string|number)} values - replacement values in order.
+ * @returns {string} the finished message text. Never throws.
+ * EDGE: a missing value leaves its placeholder in place; extra values are ignored.
+ * WHY: one MSG object holds all page text; numbers are joined at the call site.
+ */
+function say(template, ...values) {
+  /**
+   * Replace one {n} placeholder with its value.
+   * @param {string} match - the whole placeholder text.
+   * @param {string} index - digits between the braces.
+   * @returns {string} the value text, or the placeholder when the value is missing.
+   * EDGE: out-of-range index keeps the placeholder; never throws.
+   * WHY: small helper so say() stays one expression.
+   */
+  function fill(match, index) {
+    const v = values[Number(index)];
+    return v === undefined ? match : String(v);
+  }
+  return String(template).replace(/\{(\d+)\}/g, fill);
+}
+
+// [SEC:format-data]
+/* Format guide text and quiet-zone widths from the live tool; quiet zones are guidance text only (layout uses the margin option). */
+const FORMATS = {
+  ean13: {
+    id: "ean13", label: "EAN-13", short: "Retail products worldwide",
+    desc: "EAN-13 is the 13-digit retail product barcode used outside North America. Enter 12 digits and the check digit is added, or enter all 13 digits and the check digit is verified.",
+    limits: "12 digits (check digit added) or 13 digits (check digit verified).",
+    quiet: "Quiet zone: at least 11 modules left and 7 modules right.",
+    usage: "Retail products, books (as a Bookland EAN), and packaging.",
+    quietLeft: 11, quietRight: 7, example: "4006381333931"
+  },
+  ean8: {
+    id: "ean8", label: "EAN-8", short: "Small packages",
+    desc: "EAN-8 is the compact 8-digit retail barcode for small packages. Enter 7 digits and the check digit is added, or enter all 8 digits and the check digit is verified.",
+    limits: "7 digits (check digit added) or 8 digits (check digit verified).",
+    quiet: "Quiet zone: at least 7 modules on each side.",
+    usage: "Small retail packages where a full EAN-13 does not fit.",
+    quietLeft: 7, quietRight: 7, example: "96385074"
+  },
+  upca: {
+    id: "upca", label: "UPC-A", short: "North American retail",
+    desc: "UPC-A is the 12-digit retail barcode used in the United States and Canada. Enter 11 digits and the check digit is added, or enter all 12 digits and the check digit is verified.",
+    limits: "11 digits (check digit added) or 12 digits (check digit verified).",
+    quiet: "Quiet zone: at least 9 modules on each side.",
+    usage: "Retail products sold in the US and Canada.",
+    quietLeft: 9, quietRight: 9, example: "036000291452"
+  },
+  code128: {
+    id: "code128", label: "Code 128", short: "General purpose",
+    desc: "Code 128 encodes letters, digits and punctuation. This encoder switches between Code B and Code C automatically, so long runs of digits use the compact Code C subset.",
+    limits: "1 to 48 printable ASCII characters (ASCII 32 to 126).",
+    quiet: "Quiet zone: at least 10 modules on each side.",
+    usage: "Shipping labels, inventory, asset tags and IDs with letters and numbers.",
+    quietLeft: 10, quietRight: 10, example: "HELPERCOVE-2026"
+  },
+  code39: {
+    id: "code39", label: "Code 39", short: "Lettered IDs",
+    desc: "Code 39 encodes uppercase letters, digits and a few symbols. Lowercase letters are converted to uppercase. Start and stop symbols are added for you.",
+    limits: "1 to 48 characters from A-Z, 0-9, space and - . $ / + %.",
+    quiet: "Quiet zone: at least 10 modules on each side.",
+    usage: "ID badges, shelf labels, warehouse bins and older industrial systems.",
+    quietLeft: 10, quietRight: 10, example: "INV-0042"
+  },
+  itf14: {
+    id: "itf14", label: "ITF-14", short: "Shipping cartons",
+    desc: "ITF-14 is the 14-digit Interleaved 2 of 5 barcode for shipping cartons. Enter 13 digits and the check digit is added, or enter all 14 digits and the check digit is verified.",
+    limits: "13 digits (check digit added) or 14 digits (check digit verified).",
+    quiet: "Quiet zone: at least 10 modules on each side. Print on a white background.",
+    usage: "Outer cases and shipping cartons (GTIN-14).",
+    quietLeft: 10, quietRight: 10, example: "10012345678902"
+  }
+};
+const FORMAT_IDS = ["ean13", "ean8", "upca", "code128", "code39", "itf14"];
+/* Paper sizes in millimetres for the label sheet layout. */
+const PAPERS = { letter: { widthMm: 215.9, heightMm: 279.4 }, a4: { widthMm: 210, heightMm: 297 } };
+
+// [SEC:symbol-tables]
+/* EAN/UPC left odd, left even and right digit patterns (7 modules each, ISO/IEC 15420). */
+const L_CODES = ["0001101", "0011001", "0010011", "0111101", "0100011", "0110001", "0101111", "0111011", "0110111", "0001011"];
+const G_CODES = ["0100111", "0110011", "0011011", "0100001", "0011101", "0111001", "0000101", "0010001", "0001001", "0010111"];
+const R_CODES = ["1110010", "1100110", "1101100", "1000010", "1011100", "1001110", "1010000", "1000100", "1001000", "1110100"];
+/* EAN-13 first-digit parity table: L/G pattern for the left six digits. */
+const EAN13_PARITY = ["LLLLLL", "LLGLGG", "LLGGLG", "LLGGGL", "LGLLGG", "LGGLLG", "LGGGLL", "LGLGLG", "LGLGGL", "LGGLGL"];
+/* Code 128 bar/space width patterns, index = symbol value 0..106 (106 = stop, 7 bars). ISO/IEC 15417. */
+const CODE128 = [
+  "212222", "222122", "222221", "121223", "121322", "131222", "122213", "122312", "132212", "221213",
+  "221312", "231212", "112232", "122132", "122231", "113222", "123122", "123221", "223211", "221132",
+  "221231", "213212", "223112", "312131", "311222", "321122", "321221", "312212", "322112", "322211",
+  "212123", "212321", "232121", "111323", "131123", "131321", "112313", "132113", "132311", "211313",
+  "231113", "231311", "112133", "112331", "132131", "113123", "113321", "133121", "313121", "211331",
+  "231131", "213113", "213311", "213131", "311123", "311321", "331121", "312113", "312311", "332111",
+  "314111", "221411", "431111", "111224", "111422", "121124", "121421", "141122", "141221", "112214",
+  "112412", "122114", "122411", "142112", "142211", "241211", "221114", "413111", "241112", "134111",
+  "111242", "121142", "121241", "114212", "124112", "124211", "411212", "421112", "421211", "212141",
+  "214121", "412121", "111143", "111341", "131141", "114113", "114311", "411113", "411311", "113141",
+  "114131", "311141", "411131", "211412", "211214", "211232", "2331112"
+];
+/* Code 39 alphabet and its 9-element narrow/wide patterns (ISO/IEC 16388); '*' is the start/stop symbol. */
+const CODE39_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%*";
+const CODE39_PATTERNS = [
+  "111221211", "211211112", "112211112", "212211111", "111221112", "211221111", "112221111", "111211212", "211211211", "112211211",
+  "211112112", "112112112", "212112111", "111122112", "211122111", "112122111", "111112212", "211112211", "112112211", "111122211",
+  "211111122", "112111122", "212111121", "111121122", "211121121", "112121121", "111111222", "211111221", "112111221", "111121221",
+  "221111112", "122111112", "222111111", "121121112", "221121111", "122121111", "121111212", "221111211", "122111211", "121212111",
+  "121211121", "121112121", "111212121", "121121211"
+];
+/* ITF (Interleaved 2 of 5) digit patterns: n = narrow, w = wide; bars take the first digit, spaces the second. */
+const ITF_PATTERNS = ["nnwwn", "wnnnw", "nwnnw", "wwnnn", "nnwnw", "wnwnn", "nwwnn", "nnnww", "wnnwn", "nwnwn"];
+
+// [SEC:checksum]
+/**
+ * GS1 mod-10 check digit over data digits.
+ * @param {string} digits - data digits (no check digit).
+ * @param {number[]} weights - repeating weights from the left, e.g. [1,3].
+ * @returns {number} check digit 0..9.
+ * EDGE: caller has already checked that digits are 0-9; always finite.
+ * WHY: GS1 check digit rule: sum of digit x weight, next multiple of 10 minus the sum.
+ */
+function mod10Check(digits, weights) {
+  let sum = 0;
+  for (let i = 0; i < digits.length; i++) sum += (digits.charCodeAt(i) - 48) * weights[i % weights.length];
+  return (10 - (sum % 10)) % 10;
+}
+/**
+ * EAN-13 check digit for 12 data digits.
+ * @param {string} d12 - 12 digits.
+ * @returns {number} check digit 0..9.
+ * EDGE: weights 1,3 from the left (GS1).
+ * WHY: ISO/IEC 15420 check digit.
+ */
+function checkDigitEan13(d12) {
+  return mod10Check(d12, [1, 3]);
+}
+/**
+ * EAN-8 check digit for 7 data digits.
+ * @param {string} d7 - 7 digits.
+ * @returns {number} check digit 0..9.
+ * EDGE: weights 3,1 from the left (GS1).
+ * WHY: ISO/IEC 15420 check digit for the short code.
+ */
+function checkDigitEan8(d7) {
+  return mod10Check(d7, [3, 1]);
+}
+/**
+ * UPC-A check digit for 11 data digits.
+ * @param {string} d11 - 11 digits.
+ * @returns {number} check digit 0..9.
+ * EDGE: weights 3,1 from the left (GS1).
+ * WHY: UPC-A uses the same GS1 mod-10 rule as EAN-8.
+ */
+function checkDigitUpcA(d11) {
+  return mod10Check(d11, [3, 1]);
+}
+/**
+ * ITF-14 check digit for 13 data digits.
+ * @param {string} d13 - 13 digits.
+ * @returns {number} check digit 0..9.
+ * EDGE: weights 3,1 from the left (GS1; rightmost data digit has weight 3).
+ * WHY: GTIN-14 check digit.
+ */
+function checkDigitItf14(d13) {
+  return mod10Check(d13, [3, 1]);
+}
+
+// [SEC:validate]
+// [SECURITY] user text is only inspected here (regex on digits, char codes 32..126, CODE39_CHARS lookup); it is never turned into HTML or code.
+/**
+ * Check a raw value for a format and add or verify its check digit.
+ * @param {string} format - one of FORMAT_IDS (ean13, ean8, upca, code128, code39, itf14).
+ * @param {string} raw - user text; trimmed here.
+ * @param {{autoCheck?:boolean}} [opts] - autoCheck false accepts full codes only.
+ * @returns {{ok:boolean,format?:string,value?:string,human?:string,addedCheck?:boolean,checkDigit?:?string,message?:string,error?:string}} result; never throws.
+ * EDGE: empty, non-digits, wrong length, wrong check digit, non-ASCII, over 48 chars, Code 39 lowercase.
+ * WHY: numeric formats follow the GS1 mod-10 rule; Code 39 accepts A-Z, 0-9 and - . space $ / + % only.
+ */
+function validate(format, raw, opts) {
+  const autoCheck = !opts || opts.autoCheck !== false;
+  const meta = FORMATS[format];
+  if (!meta) return { ok: false, error: MSG.pickFormat };
+  const input = raw == null ? "" : String(raw).trim();
+  if (!input) return { ok: false, error: MSG.emptyValue };
+  if (format === "ean13" || format === "ean8" || format === "upca" || format === "itf14") {
+    if (!/^[0-9]+$/.test(input)) return { ok: false, error: say(MSG.digitsOnly, meta.label) };
+    let dataLen = 12;
+    let fullLen = 13;
+    let fn = checkDigitEan13;
+    if (format === "ean8") { dataLen = 7; fullLen = 8; fn = checkDigitEan8; }
+    else if (format === "upca") { dataLen = 11; fullLen = 12; fn = checkDigitUpcA; }
+    else if (format === "itf14") { dataLen = 13; fullLen = 14; fn = checkDigitItf14; }
+    if (input.length === dataLen) {
+      if (!autoCheck) return { ok: false, error: say(MSG.needsFullAutoOff, meta.label, fullLen) };
+      const cd = fn(input);
+      return { ok: true, format: format, value: input + String(cd), human: input + String(cd), addedCheck: true, checkDigit: String(cd), message: say(MSG.checkAdded, cd) };
+    }
+    if (input.length === fullLen) {
+      const want = fn(input.slice(0, dataLen));
+      const got = input.charAt(dataLen);
+      if (String(want) !== got) return { ok: false, error: say(MSG.checkWrong, want, got, meta.label, dataLen) };
+      return { ok: true, format: format, value: input, human: input, addedCheck: false, checkDigit: String(want), message: say(MSG.checkOk, want) };
+    }
+    return { ok: false, error: say(MSG.needLength, meta.label, dataLen, fullLen, input.length) };
+  }
+  if (format === "code128") {
+    if (input.length > LIMITS.code128MaxChars) return { ok: false, error: say(MSG.code128Max, LIMITS.code128MaxChars, input.length) };
+    for (let i = 0; i < input.length; i++) {
+      const c = input.charCodeAt(i);
+      if (c < 32 || c > 126) return { ok: false, error: MSG.code128Ascii };
+    }
+    return { ok: true, format: format, value: input, human: input, addedCheck: false, checkDigit: null, message: MSG.ready };
+  }
+  if (format === "code39") {
+    const up = input.toUpperCase();
+    for (let j = 0; j < up.length; j++) {
+      const ch = up.charAt(j);
+      if (ch === "*" || CODE39_CHARS.indexOf(ch) < 0) return { ok: false, error: MSG.code39Chars };
+    }
+    if (up.length > LIMITS.code39MaxChars) return { ok: false, error: say(MSG.code39Max, LIMITS.code39MaxChars, up.length) };
+    return { ok: true, format: format, value: up, human: up, addedCheck: false, checkDigit: null, message: up !== input ? MSG.code39Upper : MSG.ready };
+  }
+  return { ok: false, error: MSG.pickFormat };
+}
+
+// [SEC:pattern-widths]
+/**
+ * Turn bar/space width digits (e.g. "212222") into module bits.
+ * @param {string} widths - digits 1..4, alternating bar width, space width, starting with a bar.
+ * @returns {string} "1" = bar module, "0" = space module.
+ * EDGE: even index is a bar, odd index is a space (all symbol tables start with a bar).
+ * WHY: bar-running widths are the spec form; the renderer needs one bit per module. Cleaned from the live code (removed a dead expression).
+ */
+function widthsToModules(widths) {
+  let out = "";
+  for (let i = 0; i < widths.length; i++) {
+    const w = widths.charCodeAt(i) - 48;
+    const bit = i % 2 === 0 ? "1" : "0";
+    for (let k = 0; k < w; k++) out += bit;
+  }
+  return out;
+}
+
+// [SEC:encode-ean]
+/**
+ * Encode an EAN-13 value (13 digits) into 95 modules.
+ * @param {string} value - 13 validated digits.
+ * @param {Array<{text:string,pos:string}>} textParts - receives the human-readable text groups.
+ * @returns {string} 95 module bits.
+ * EDGE: first digit selects the L/G parity; first digit prints in the left quiet zone.
+ * WHY: ISO/IEC 15420 guard bars 101 / 01010 / 101 around six left and six right digits.
+ */
+function encodeEan13(value, textParts) {
+  const parity = EAN13_PARITY[parseInt(value.charAt(0), 10)];
+  let mods = "101";
+  for (let i = 0; i < 6; i++) {
+    const d = parseInt(value.charAt(i + 1), 10);
+    mods += parity.charAt(i) === "L" ? L_CODES[d] : G_CODES[d];
+  }
+  mods += "01010";
+  for (let j = 0; j < 6; j++) mods += R_CODES[parseInt(value.charAt(j + 7), 10)];
+  mods += "101";
+  textParts.push({ text: value.charAt(0), pos: "quietLeft" }, { text: value.slice(1, 7), pos: "leftGroup" }, { text: value.slice(7, 13), pos: "rightGroup" });
+  return mods;
+}
+/**
+ * Encode an EAN-8 value (8 digits) into 67 modules.
+ * @param {string} value - 8 validated digits.
+ * @param {Array<{text:string,pos:string}>} textParts - receives the two text groups.
+ * @returns {string} 67 module bits.
+ * EDGE: four L digits, centre guard, four R digits.
+ * WHY: ISO/IEC 15420 short form.
+ */
+function encodeEan8(value, textParts) {
+  let mods = "101";
+  for (let i = 0; i < 4; i++) mods += L_CODES[parseInt(value.charAt(i), 10)];
+  mods += "01010";
+  for (let j = 4; j < 8; j++) mods += R_CODES[parseInt(value.charAt(j), 10)];
+  mods += "101";
+  textParts.push({ text: value.slice(0, 4), pos: "leftGroup8" }, { text: value.slice(4, 8), pos: "rightGroup8" });
+  return mods;
+}
+/**
+ * Encode a UPC-A value (12 digits) into 95 modules.
+ * @param {string} value - 12 validated digits.
+ * @param {Array<{text:string,pos:string}>} textParts - receives the four text groups.
+ * @returns {string} 95 module bits.
+ * EDGE: six L digits and six R digits (6 + 6, not 5 + 6); first and last digits print in the quiet zones.
+ * WHY: UPC-A is EAN-13 with an implied leading zero and 6+6 digit halves.
+ */
+function encodeUpcA(value, textParts) {
+  let mods = "101";
+  for (let i = 0; i < 6; i++) mods += L_CODES[parseInt(value.charAt(i), 10)];
+  mods += "01010";
+  for (let j = 6; j < 12; j++) mods += R_CODES[parseInt(value.charAt(j), 10)];
+  mods += "101";
+  textParts.push({ text: value.charAt(0), pos: "quietLeft" }, { text: value.slice(1, 6), pos: "leftGroupUpc" }, { text: value.slice(6, 11), pos: "rightGroupUpc" }, { text: value.charAt(11), pos: "quietRight" });
+  return mods;
+}
+
+// [SEC:encode-code128]
+/**
+ * Pick Code 128 symbols with automatic Code B / Code C switching.
+ * @param {string} text - validated printable ASCII (1..48 chars).
+ * @returns {number[]} data symbol values without checksum or stop.
+ * EDGE: even-length all-digit text uses Start C; digit runs of 6+ switch to C (odd run keeps its first digit in B); empty never reaches here.
+ * WHY: Code C packs two digits per symbol, so long digit runs stay short enough to scan.
+ */
+function code128Charset(text) {
+  const allDigits = /^[0-9]+$/.test(text) && text.length % 2 === 0;
+  const codes = [];
+  if (allDigits) {
+    codes.push(105);
+    for (let i = 0; i < text.length; i += 2) codes.push(parseInt(text.slice(i, i + 2), 10));
+    return codes;
+  }
+  codes.push(104);
+  let ch = "B";
+  let k = 0;
+  while (k < text.length) {
+    let run = 0;
+    while (k + run < text.length && text.charAt(k + run) >= "0" && text.charAt(k + run) <= "9") run++;
+    if (run >= 6) {
+      const use = run - (run % 2);
+      if (run % 2 === 1) {
+        if (ch !== "B") { codes.push(100); ch = "B"; }
+        codes.push(text.charCodeAt(k) - 32);
+        k += 1;
+      }
+      if (ch !== "C") { codes.push(99); ch = "C"; }
+      for (let p = 0; p < use; p += 2) codes.push(parseInt(text.slice(k + p, k + p + 2), 10));
+      k += use;
+      if (k < text.length) { codes.push(100); ch = "B"; }
+    } else {
+      if (ch !== "B") { codes.push(100); ch = "B"; }
+      codes.push(text.charCodeAt(k) - 32);
+      k += 1;
+    }
+  }
+  return codes;
+}
+/**
+ * Encode Code 128 text with mod-103 checksum and stop symbol.
+ * @param {string} text - validated printable ASCII (1..48 chars).
+ * @returns {{modules:string,symbols:number[],checksum:number,startCode:number}} encoded symbol.
+ * EDGE: stop symbol 106 uses 7 bars; checksum is (start + sum(i * value)) mod 103.
+ * WHY: ISO/IEC 15417 symbol table and checksum rule.
+ */
+function encodeCode128(text) {
+  const data = code128Charset(text);
+  let sum = data[0];
+  for (let i = 1; i < data.length; i++) sum += i * data[i];
+  const check = sum % 103;
+  const symbols = data.concat([check, 106]);
+  let mods = "";
+  for (let s = 0; s < symbols.length; s++) mods += widthsToModules(CODE128[symbols[s]]);
+  return { modules: mods, symbols: symbols, checksum: check, startCode: data[0] };
+}
+
+// [SEC:encode-code39]
+/**
+ * Encode Code 39 text with start/stop symbols and one narrow space between characters.
+ * @param {string} text - validated uppercase Code 39 characters (1..48).
+ * @returns {string} module bits.
+ * EDGE: the caller adds nothing; '*' start/stop are added here; no checksum character (live parity).
+ * WHY: ISO/IEC 16388 patterns at a 2:1 wide-to-narrow ratio are in CODE39_PATTERNS.
+ */
+function encodeCode39(text) {
+  const full = "*" + text + "*";
+  let mods = "";
+  for (let i = 0; i < full.length; i++) {
+    const idx = CODE39_CHARS.indexOf(full.charAt(i));
+    mods += widthsToModules(CODE39_PATTERNS[idx]);
+    if (i < full.length - 1) mods += "0";
+  }
+  return mods;
+}
+
+// [SEC:encode-itf14]
+/**
+ * Encode an ITF-14 value (14 digits) as interleaved bars and spaces.
+ * @param {string} text - 14 validated digits.
+ * @returns {string} module bits.
+ * EDGE: start 1010 and stop 1101; wide elements are 2 modules (live parity).
+ * WHY: Interleaved 2 of 5 pairs one digit in bars with the next in spaces.
+ */
+function encodeItf14(text) {
+  let mods = "1010";
+  for (let i = 0; i < text.length; i += 2) {
+    const bars = ITF_PATTERNS[parseInt(text.charAt(i), 10)];
+    const spaces = ITF_PATTERNS[parseInt(text.charAt(i + 1), 10)];
+    for (let k = 0; k < 5; k++) {
+      const bw = bars.charAt(k) === "w" ? 2 : 1;
+      const sw = spaces.charAt(k) === "w" ? 2 : 1;
+      for (let a = 0; a < bw; a++) mods += "1";
+      for (let b = 0; b < sw; b++) mods += "0";
+    }
+  }
+  mods += "1101";
+  return mods;
+}
+
+// [SEC:encode]
+/**
+ * Validate a value and encode it into module bits and text parts.
+ * @param {string} format - one of FORMAT_IDS.
+ * @param {string} value - raw user value.
+ * @param {{autoCheck?:boolean}} [opts] - autoCheck passed to validate.
+ * @returns {{ok:boolean,modules?:string,moduleCount?:number,textParts?:Array,info?:object,value?:string,checkDigit?:?string,addedCheck?:boolean,message?:string,error?:string}} encoded result.
+ * EDGE: any validate error returns {ok:false,error}; checkDigit falls back to the numeric info.checksum.
+ * WHY: one entry point for preview, SVG, PNG and batch rows.
+ */
+function encode(format, value, opts) {
+  const v = validate(format, value, opts);
+  if (!v.ok) return v;
+  if (format !== v.format) return { ok: false, error: MSG.formatMismatch };
+  const textParts = [];
+  const info = {};
+  let modules = "";
+  if (format === "ean13") modules = encodeEan13(v.value, textParts);
+  else if (format === "ean8") modules = encodeEan8(v.value, textParts);
+  else if (format === "upca") modules = encodeUpcA(v.value, textParts);
+  else if (format === "code128") {
+    const c = encodeCode128(v.value);
+    modules = c.modules;
+    info.checksum = c.checksum;
+    info.startCode = c.startCode;
+    info.symbols = c.symbols;
+    textParts.push({ text: v.value, pos: "full" });
+  } else if (format === "code39") {
+    modules = encodeCode39(v.value);
+    textParts.push({ text: v.value, pos: "full" });
+  } else if (format === "itf14") {
+    modules = encodeItf14(v.value);
+    textParts.push({ text: v.value, pos: "full" });
+  }
+  if (info.checksum == null && v.checkDigit != null) info.checksum = parseInt(v.checkDigit, 10);
+  return { ok: true, format: format, value: v.value, human: v.human, addedCheck: v.addedCheck, checkDigit: v.checkDigit, message: v.message, modules: modules, moduleCount: modules.length, textParts: textParts, info: info };
+}
+
+// [SEC:options]
+/**
+ * Round a number and clamp it into a range, with a default for non-numbers.
+ * @param {*} value - raw input or number (string allowed).
+ * @param {number} min - lowest allowed value.
+ * @param {number} max - highest allowed value.
+ * @param {number} fallback - value used when the number is not finite.
+ * @returns {number} integer in [min, max].
+ * EDGE: blank text becomes 0 then clamps to min (live parity); NaN/Infinity use fallback.
+ * WHY: every size option passes through here so no drawing call gets an odd number.
+ */
+function clampInt(value, min, max, fallback) {
+  const n = Math.round(Number(value));
+  if (!isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+/**
+ * Clean the drawing options (widths, colours) before geometry or SVG.
+ * @param {object} [raw] - options from the page state.
+ * @returns {{barWidth:number,height:number,margin:number,textSize:number,showText:boolean,foreground:string,background:string}} clean options.
+ * EDGE: bad colours fall back; equal colours reset the bars to black.
+ * WHY: SVG and canvas both read the same clean options.
+ */
+function sanitizeOpts(raw) {
+  const opts = raw || {};
+  const o = {
+    barWidth: clampInt(opts.barWidth, LIMITS.barWidthMin, LIMITS.barWidthMax, DEFAULTS.barWidth),
+    height: clampInt(opts.height, LIMITS.barHeightMin, LIMITS.barHeightMax, DEFAULTS.height),
+    margin: clampInt(opts.margin, LIMITS.marginMin, LIMITS.marginMax, DEFAULTS.margin),
+    textSize: clampInt(opts.textSize, LIMITS.textSizeMin, LIMITS.textSizeMax, DEFAULTS.textSize),
+    showText: opts.showText !== false,
+    foreground: /^#[0-9a-fA-F]{6}$/.test(opts.foreground || "") ? opts.foreground : DEFAULTS.foreground,
+    background: /^#[0-9a-fA-F]{6}$/.test(opts.background || "") ? opts.background : DEFAULTS.background
+  };
+  if (o.foreground.toLowerCase() === o.background.toLowerCase()) o.foreground = DEFAULTS.foreground;
+  return o;
+}
+
+// [SEC:geometry]
+// [PERF] bars are merged into runs; Code 128 at 48 chars is about 550 modules, so at bar width 6 the SVG is about 3500 px wide (the preview box scrolls).
+/**
+ * Turn an encoded symbol into rectangles and text positions (pixels).
+ * @param {object} enc - encoded result from encode().
+ * @param {object} [rawOpts] - size options; clamped by sanitizeOpts.
+ * @returns {?object} {width,height,barAreaHeight,textHeight,opts,bars,texts,moduleCount,quietLeftPx,quietRightPx} or null when enc is not ok.
+ * EDGE: zero margin allowed; text height is ceil(textSize * 1.7); quiet zone keeps margin modules empty.
+ * WHY: one geometry feeds the SVG string and the canvas PNG so they always match.
+ */
+function toGeometry(enc, rawOpts) {
+  if (!enc || !enc.ok) return null;
+  const o = sanitizeOpts(rawOpts);
+  const M = enc.moduleCount;
+  const textH = o.showText ? Math.ceil(o.textSize * 1.7) : 0;
+  const totalW = (M + 2 * o.margin) * o.barWidth;
+  const totalH = o.height + textH;
+  const bars = [];
+  let i = 0;
+  while (i < enc.modules.length) {
+    if (enc.modules.charAt(i) === "1") {
+      const start = i;
+      while (i < enc.modules.length && enc.modules.charAt(i) === "1") i++;
+      bars.push({ x: (o.margin + start) * o.barWidth, y: 0, w: (i - start) * o.barWidth, h: o.height });
+    } else i++;
+  }
+  const texts = [];
+  if (o.showText) {
+    const baseY = o.height + Math.round(o.textSize * 1.15);
+    /**
+     * X pixel of module position m inside the bar area.
+     * @param {number} m - module index from the left of the bars.
+     * @returns {number} x pixel position.
+     * EDGE: half modules allowed for text centres (m may be fractional).
+     * WHY: text parts line up under their digit groups.
+     */
+    const cx = function (m) { return (o.margin + m) * o.barWidth; };
+    const positions = { leftGroup: 24, rightGroup: 71, leftGroupUpc: 3 + 17.5, rightGroupUpc: 3 + 42 + 5 + 17.5, leftGroup8: 3 + 14, rightGroup8: 3 + 28 + 5 + 14 };
+    for (let t = 0; t < enc.textParts.length; t++) {
+      const p = enc.textParts[t];
+      let x = cx(M / 2);
+      if (p.pos === "quietLeft") x = cx(o.margin / 2);
+      else if (p.pos === "quietRight") x = cx(M + o.margin / 2);
+      else if (positions[p.pos] != null) x = cx(positions[p.pos]);
+      texts.push({ text: p.text, x: x, y: baseY, anchor: "middle", size: o.textSize });
+    }
+  }
+  return { width: totalW, height: totalH, barAreaHeight: o.height, textHeight: textH, opts: o, bars: bars, texts: texts, moduleCount: M, quietLeftPx: o.margin * o.barWidth, quietRightPx: o.margin * o.barWidth };
+}
+
+// [SEC:svg]
+// [SECURITY] user text goes into SVG text nodes and aria-label; every part passes escXml() before it is joined.
+/**
+ * Escape text for XML content and attributes.
+ * @param {*} value - any text (null becomes empty).
+ * @returns {string} escaped text with &, <, >, double and single quotes replaced.
+ * EDGE: non-strings are converted first; never throws.
+ * WHY: Code 128 accepts <, >, & and quotes, so the SVG text and aria-label must be escaped.
+ */
+function escXml(value) {
+  return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+/**
+ * Build a standalone SVG string for a barcode.
+ * @param {string} format - one of FORMAT_IDS.
+ * @param {string} value - raw value (validated here).
+ * @param {object} [opts] - size options.
+ * @returns {{ok:boolean,svg?:string,width?:number,height?:number,geometry?:object,encoded?:object,error?:string}} SVG result.
+ * EDGE: invalid value returns {ok:false,error}; all text is escaped; bars use crispEdges.
+ * WHY: the same string is shown in the preview, saved as .svg and packed in the ZIP.
+ */
+function toSvg(format, value, opts) {
+  const enc = encode(format, value);
+  if (!enc.ok) return { ok: false, error: enc.error };
+  const geo = toGeometry(enc, opts);
+  const o = geo.opts;
+  const parts = [];
+  parts.push("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + geo.width + "\" height=\"" + geo.height + "\" viewBox=\"0 0 " + geo.width + " " + geo.height + "\" role=\"img\" aria-label=\"" + escXml(FORMATS[format].label + " barcode for " + enc.value) + "\" shape-rendering=\"crispEdges\">");
+  parts.push("<rect x=\"0\" y=\"0\" width=\"" + geo.width + "\" height=\"" + geo.height + "\" fill=\"" + o.background + "\"/>");
+  for (let i = 0; i < geo.bars.length; i++) {
+    const b = geo.bars[i];
+    parts.push("<rect x=\"" + b.x + "\" y=\"" + b.y + "\" width=\"" + b.w + "\" height=\"" + b.h + "\" fill=\"" + o.foreground + "\"/>");
+  }
+  for (let j = 0; j < geo.texts.length; j++) {
+    const t = geo.texts[j];
+    parts.push("<text x=\"" + t.x + "\" y=\"" + t.y + "\" text-anchor=\"" + t.anchor + "\" font-family=\"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace\" font-size=\"" + t.size + "\" fill=\"" + o.foreground + "\" style=\"shape-rendering:auto\">" + escXml(t.text) + "</text>");
+  }
+  parts.push("</svg>");
+  return { ok: true, svg: parts.join(""), width: geo.width, height: geo.height, geometry: geo, encoded: enc };
+}
+
+// [SEC:filename]
+// [SECURITY] download names are built from user values: only A-Z a-z 0-9 . _ - survive (max 60 chars).
+/**
+ * Make a safe file-name part from any text.
+ * @param {*} value - value or format to put in a file name.
+ * @returns {string} only A-Z a-z 0-9 . _ - characters, max 60 chars, or "value" when empty.
+ * EDGE: path separators, spaces and unicode become "_"; leading/trailing "_" removed.
+ * WHY: downloaded file names must never take a path from user text.
+ */
+function sanitizeFilenamePart(value) {
+  return String(value == null ? "" : value).replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 60) || "value";
+}
+/**
+ * Date stamp YYYYMMDD in local time for batch file names.
+ * @param {Date} date - the date to stamp.
+ * @returns {string} 8 digits, e.g. "20261226".
+ * EDGE: month and day are zero padded; local timezone.
+ * WHY: batch ZIP and CSV names carry the day (live parity).
+ */
+function ymd(date) {
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return String(date.getFullYear()) + m + day;
+}
+/**
+ * Fixed download name for one barcode file.
+ * @param {string} format - FORMAT id.
+ * @param {string} value - encoded value.
+ * @param {string} ext - "svg" or "png".
+ * @returns {string} helpercove-barcode-<format>-<value>.<ext>.
+ * EDGE: both parts are sanitised and cut to 60 chars; unknown ext falls back to png.
+ * WHY: fixed, predictable names with no watermark (live parity).
+ */
+function filenameFor(format, value, ext) {
+  return "helpercove-barcode-" + sanitizeFilenamePart(format) + "-" + sanitizeFilenamePart(value) + "." + (ext || "png");
+}
+
+// [SEC:csv]
+// [SECURITY] formula guard: a leading = + - @ tab or CR gets a ' prefix, so spreadsheet apps show the cell as text.
+/**
+ * Quote one CSV cell and stop spreadsheet formula injection.
+ * @param {*} value - cell text.
+ * @returns {string} CSV-safe cell.
+ * EDGE: a leading = + - @ tab or CR gets a ' prefix; cells with , " CR or LF are quoted with " doubled.
+ * WHY: batch values are user text; a quoted formula guard keeps exported CSV data-only.
+ */
+function csvCell(value) {
+  let s = String(value == null ? "" : value);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  if (/[",\r\n]/.test(s)) s = "\"" + s.replace(/"/g, "\"\"") + "\"";
+  return s;
+}
+/**
+ * Build the batch status CSV text.
+ * @param {Array<object>} rows - rows from parseBatch().
+ * @returns {string} CSV with header line and CRLF endings.
+ * EDGE: empty rows give the header only; every cell goes through csvCell.
+ * WHY: the ZIP and the Download CSV button share one CSV builder.
+ */
+function batchCsv(rows) {
+  const out = ["line,value,status,message"];
+  const list = rows || [];
+  for (let i = 0; i < list.length; i++) {
+    const r = list[i];
+    out.push([r.line, r.ok ? r.value : r.raw, r.ok ? MSG.statusOK : MSG.statusError, r.message].map(csvCell).join(","));
+  }
+  return out.join("\r\n") + "\r\n";
+}
+
+// [SEC:batch]
+/**
+ * Validate a batch text (one value per line) with the current format.
+ * @param {string} input - batch box text.
+ * @param {string} format - FORMAT id.
+ * @param {{autoCheck?:boolean}} [opts] - check-digit option.
+ * @returns {{ok:boolean,error?:string,rows?:Array<object>,valid?:number,invalid?:number,truncated?:boolean}} parsed batch.
+ * EDGE: blank lines skipped; text past LIMITS.batchTextMaxChars is cut before splitting; more than 500 checked lines or a cut sets truncated; empty text returns ok:false.
+ * WHY: line number is the original textarea line, and every line uses the same validate() as the preview.
+ */
+function parseBatch(input, format, opts) {
+  const full = String(input == null ? "" : input);
+  const cutText = full.length > LIMITS.batchTextMaxChars;
+  const lines = (cutText ? full.slice(0, LIMITS.batchTextMaxChars) : full).split(/\r?\n/);
+  const rows = [];
+  let valid = 0;
+  let nonBlank = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i].trim();
+    if (!raw) continue;
+    nonBlank++;
+    if (rows.length >= LIMITS.batchMaxLines) continue;
+    const v = validate(format, raw, opts);
+    rows.push({ line: i + 1, raw: raw, ok: v.ok, value: v.ok ? v.value : "", message: v.ok ? v.message : v.error });
+    if (v.ok) valid++;
+  }
+  if (!rows.length) return { ok: false, error: MSG.batchEmpty, rows: [], valid: 0, invalid: 0 };
+  return { ok: true, rows: rows, valid: valid, invalid: rows.length - valid, truncated: cutText || nonBlank > LIMITS.batchMaxLines };
+}
+
+// [SEC:zip-crc]
+/**
+ * Two-byte little-endian field for the ZIP writer.
+ * @param {number} n - value 0..65535.
+ * @returns {number[]} two bytes, low byte first.
+ * EDGE: values above 65535 lose high bits (fields are range-checked by callers).
+ * WHY: the ZIP format stores every count and length little-endian.
+ */
+function le16(n) {
+  return [n & 255, (n >>> 8) & 255];
+}
+/**
+ * Four-byte little-endian field for the ZIP writer.
+ * @param {number} n - value 0..4294967295.
+ * @returns {number[]} four bytes, low byte first.
+ * EDGE: unsigned shift keeps bytes in 0..255.
+ * WHY: CRC, sizes and offsets in the ZIP format are 32-bit little-endian.
+ */
+function le32(n) {
+  return [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+}
+/**
+ * Build the CRC-32 lookup table.
+ * @returns {Uint32Array} 256 table entries.
+ * EDGE: runs once at load (256 x 8 steps).
+ * WHY: standard IEEE 802.3 CRC-32 (polynomial 0xEDB88320) is required by ZIP.
+ */
+function buildCrcTable() {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+}
+const CRC_TABLE = buildCrcTable();
+/**
+ * CRC-32 of a byte array.
+ * @param {Uint8Array|number[]} bytes - data bytes.
+ * @returns {number} unsigned 32-bit checksum.
+ * EDGE: empty input returns 0.
+ * WHY: each file in the ZIP stores its CRC-32.
+ */
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+/**
+ * UTF-8 bytes of text, with a manual fallback for old browsers.
+ * @param {string} text - text to encode.
+ * @returns {Uint8Array} UTF-8 bytes.
+ * EDGE: unpaired surrogates become 3-byte sequences (browser behaviour); never throws.
+ * WHY: ZIP names and files are written as UTF-8 (flag bit 11).
+ */
+function utf8Bytes(text) {
+  if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(text);
+  const out = [];
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c < 0x80) out.push(c);
+    else if (c < 0x800) out.push(0xC0 | (c >> 6), 0x80 | (c & 63));
+    else out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+  }
+  return new Uint8Array(out);
+}
+
+// [SEC:zip-writer]
+// [LIMIT] PNG ZIP is capped at 60 valid rows (canvas cost, see LIMITS.pngZipMaxFiles); SVG ZIP shares the 500-line batch cap.
+/**
+ * Build a stored (uncompressed) ZIP archive from named files.
+ * @param {Array<{name:string,data:string|Uint8Array}>} files - files to write.
+ * @returns {Uint8Array} the complete ZIP bytes.
+ * EDGE: UTF-8 names (flag 0x0800); method 0 stored; empty list would still write a valid empty ZIP.
+ * WHY: the PNG/SVG batch ZIP needs no library; stored entries keep it small and simple.
+ */
+function buildZip(files) {
+  const chunks = [];
+  const central = [];
+  let offset = 0;
+  const list = files || [];
+  for (let i = 0; i < list.length; i++) {
+    const f = list[i];
+    const nameBytes = utf8Bytes(f.name);
+    const data = typeof f.data === "string" ? utf8Bytes(f.data) : f.data;
+    const crc = crc32(data);
+    const local = new Uint8Array([].concat([80, 75, 3, 4], le16(20), le16(0x0800), le16(0), le16(0), le16(0), le32(crc), le32(data.length), le32(data.length), le16(nameBytes.length), le16(0)));
+    chunks.push(local, nameBytes, data);
+    central.push(new Uint8Array([].concat([80, 75, 1, 2], le16(20), le16(20), le16(0x0800), le16(0), le16(0), le16(0), le32(crc), le32(data.length), le32(data.length), le16(nameBytes.length), le16(0), le16(0), le16(0), le16(0), le32(0), le32(offset))), nameBytes);
+    offset += local.length + nameBytes.length + data.length;
+  }
+  let cdSize = 0;
+  for (let c = 0; c < central.length; c++) cdSize += central[c].length;
+  const end = new Uint8Array([].concat([80, 75, 5, 6], le16(0), le16(0), le16(list.length), le16(list.length), le32(cdSize), le32(offset), le16(0)));
+  const all = chunks.concat(central, [end]);
+  let total = 0;
+  for (let a = 0; a < all.length; a++) total += all[a].length;
+  const out = new Uint8Array(total);
+  let pos = 0;
+  for (let k = 0; k < all.length; k++) {
+    out.set(all[k], pos);
+    pos += all[k].length;
+  }
+  return out;
+}
+
+// [SEC:sheet-layout]
+/**
+ * Page grid for the printable label sheet.
+ * @param {{paper?:string,columns?:number,marginMm?:number,count?:number}} [opts] - paper id, columns 1-4, margin mm 5-25, label count.
+ * @returns {{paper:string,paperLabel:string,widthMm:number,heightMm:number,marginMm:number,columns:number,gapMm:number,labelWidthMm:number,labelHeightMm:number,rowsPerPage:number,perPage:number,pages:number}} layout in millimetres.
+ * EDGE: unknown paper falls back to US Letter; count 0 pages = 1; label 30 mm tall with 3 mm gap.
+ * WHY: label width fills the page width exactly (live layout rule).
+ */
+function sheetLayout(opts) {
+  const raw = opts || {};
+  const paperId = PAPERS[raw.paper] ? raw.paper : "letter";
+  const paper = PAPERS[paperId];
+  const columns = clampInt(raw.columns, LIMITS.sheetColumnsMin, LIMITS.sheetColumnsMax, DEFAULTS.columns);
+  const marginMm = Math.min(LIMITS.sheetMarginMaxMm, Math.max(LIMITS.sheetMarginMinMm, Number(raw.marginMm) || DEFAULTS.sheetMarginMm));
+  const labelHeightMm = LIMITS.sheetLabelHeightMm;
+  const gapMm = LIMITS.sheetGapMm;
+  const usableW = paper.widthMm - 2 * marginMm;
+  const usableH = paper.heightMm - 2 * marginMm;
+  const labelW = (usableW - (columns - 1) * gapMm) / columns;
+  const rowsPerPage = Math.max(1, Math.floor((usableH + gapMm) / (labelHeightMm + gapMm)));
+  const perPage = rowsPerPage * columns;
+  return {
+    paper: paperId, paperLabel: paperId === "a4" ? "A4" : "US Letter",
+    widthMm: paper.widthMm, heightMm: paper.heightMm, marginMm: marginMm, columns: columns,
+    gapMm: gapMm, labelWidthMm: Math.round(labelW * 100) / 100, labelHeightMm: labelHeightMm,
+    rowsPerPage: rowsPerPage, perPage: perPage,
+    pages: Math.max(1, Math.ceil((raw.count || 0 || 1) / perPage))
+  };
+}
+
+// [SEC:state-engine]
+/**
+ * Starting state (live tool defaults).
+ * @returns {object} clean state for the controls.
+ * EDGE: a fresh object every call, so Reset never shares references.
+ * WHY: one place names the defaults for load and Reset.
+ */
+function defaultState() {
+  return {
+    format: DEFAULTS.format, value: "4006381333931", autoCheck: DEFAULTS.autoCheck,
+    barWidth: DEFAULTS.barWidth, height: DEFAULTS.height, margin: DEFAULTS.margin,
+    textSize: DEFAULTS.textSize, showText: DEFAULTS.showText,
+    batch: "4006381333931\n5901234123457\n9780306406157\n400638133393",
+    paper: DEFAULTS.paper, columns: DEFAULTS.columns, sheetMargin: DEFAULTS.sheetMarginMm
+  };
+}
+/**
+ * Clean and clamp a state object from the controls or defaults.
+ * @param {object} raw - state with string or number fields.
+ * @returns {object} state with known format/paper, clamped numbers and text cut to LIMITS.
+ * EDGE: non-object input returns the defaults; text fields are cut to 64 (value) and 20000 (batch).
+ * WHY: every read and Reset passes here so the page never holds out-of-range state.
+ */
+function sanitizeState(raw) {
+  const d = defaultState();
+  if (!raw || typeof raw !== "object") return d;
+  const s = {};
+  s.format = FORMATS[raw.format] ? raw.format : d.format;
+  s.value = typeof raw.value === "string" ? raw.value.slice(0, LIMITS.valueMaxChars) : d.value;
+  s.autoCheck = raw.autoCheck !== false;
+  s.barWidth = clampInt(raw.barWidth, LIMITS.barWidthMin, LIMITS.barWidthMax, d.barWidth);
+  s.height = clampInt(raw.height, LIMITS.barHeightMin, LIMITS.barHeightMax, d.height);
+  s.margin = clampInt(raw.margin, LIMITS.marginMin, LIMITS.marginMax, d.margin);
+  s.textSize = clampInt(raw.textSize, LIMITS.textSizeMin, LIMITS.textSizeMax, d.textSize);
+  s.showText = raw.showText !== false;
+  s.batch = typeof raw.batch === "string" ? raw.batch.slice(0, LIMITS.batchTextMaxChars) : d.batch;
+  s.paper = PAPERS[raw.paper] ? raw.paper : d.paper;
+  s.columns = clampInt(raw.columns, LIMITS.sheetColumnsMin, LIMITS.sheetColumnsMax, d.columns);
+  s.sheetMargin = clampInt(raw.sheetMargin, LIMITS.sheetMarginMinMm, LIMITS.sheetMarginMaxMm, d.sheetMargin);
+  return s;
+}
+
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+// [SEC:state]
+/* Element map filled in init(); page holds the last render and batch result. Memory only, nothing is stored. */
+const el = {};
+const page = { lastEncoded: null, lastGeo: null, lastSvg: null, batchState: null };
+
+// [SEC:status-line]
+/**
+ * Show a message in a status line and set its colour class.
+ * @param {HTMLElement} node - the status element (#msg or #batchMsg).
+ * @param {string} text - message text; written with textContent only.
+ * @param {string} kind - "ok", "err" or "" for neutral.
+ * @returns {void}
+ * EDGE: empty text clears the line; unknown kind shows neutral.
+ * WHY: one place sets text and class so the two never disagree.
+ */
+function setStatus(node, text, kind) {
+  node.textContent = text || "";
+  node.className = "status" + (kind ? " " + kind : "");
+}
+
+// [SEC:read-state]
+/**
+ * Read the controls into a clean state object.
+ * @returns {object} state with format, value, options, batch text and sheet options (all clamped).
+ * EDGE: bad numbers fall back to defaults; text is cut to LIMITS by sanitizeState.
+ * WHY: every action reads the same sanitised shape.
+ */
+function readState() {
+  return sanitizeState({
+    format: el.format.value, value: el.value.value, autoCheck: el.autoCheck.checked,
+    barWidth: el.barWidth.value, height: el.height.value, margin: el.margin.value,
+    textSize: el.textSize.value, showText: el.showText.checked,
+    batch: el.batchInput.value, paper: el.paper.value, columns: el.columns.value, sheetMargin: el.sheetMargin.value
+  });
+}
+// [SEC:apply-state]
+/**
+ * Write a state object back into the controls.
+ * @param {object} state - clean state from sanitizeState().
+ * @returns {void}
+ * EDGE: numbers are written as text; checkboxes take booleans.
+ * WHY: load and Reset show the same defaults through one path.
+ */
+function applyState(state) {
+  el.format.value = state.format;
+  el.value.value = state.value;
+  el.autoCheck.checked = state.autoCheck;
+  el.barWidth.value = String(state.barWidth);
+  el.height.value = String(state.height);
+  el.margin.value = String(state.margin);
+  el.textSize.value = String(state.textSize);
+  el.showText.checked = state.showText;
+  el.batchInput.value = state.batch;
+  el.paper.value = state.paper;
+  el.columns.value = String(state.columns);
+  el.sheetMargin.value = String(state.sheetMargin);
+}
+// [SEC:current-opts]
+/**
+ * Pick the drawing options out of a page state.
+ * @param {object} state - sanitised state from readState().
+ * @returns {{barWidth:number,height:number,margin:number,textSize:number,showText:boolean}} options for SVG and canvas.
+ * EDGE: missing fields are clamped later by sanitizeOpts.
+ * WHY: keeps state and drawing options separate.
+ */
+function currentOpts(state) {
+  return { barWidth: state.barWidth, height: state.height, margin: state.margin, textSize: state.textSize, showText: state.showText };
+}
+
+// [SEC:help-text]
+/**
+ * Show the format description, limits, quiet zone, usage and test hint under the options.
+ * @param {object} state - current page state (uses format).
+ * @returns {void}
+ * EDGE: unknown format is ignored (state is already sanitised).
+ * WHY: users learn the limits of the picked format without leaving the page.
+ */
+function updateHelp(state) {
+  const m = FORMATS[state.format];
+  el.formatHelp.textContent = m.desc + " " + m.limits + " " + m.quiet + " " + MSG.guideUse + m.usage + " " + MSG.testHint;
+}
+
+// [SEC:import-svg]
+// [SECURITY] read as image/svg+xml with DOMParser, so the SVG is a text node tree; no HTML parsing and no script elements are added.
+/**
+ * Parse our own SVG string into a DOM node for the preview.
+ * @param {string} svgText - SVG markup built by toSvg() (all text XML-escaped).
+ * @returns {?Element} imported SVG element or null if the parser reports an error.
+ * EDGE: a parser error or a non-svg root returns null; the caller shows a message.
+ * WHY: DOMParser builds a text node tree, so user data never becomes live HTML.
+ */
+function importSvg(svgText) {
+  const doc = new DOMParser().parseFromString(svgText, "image/svg+xml");
+  if (!doc || doc.getElementsByTagName("parsererror").length) return null;
+  const node = doc.documentElement;
+  if (!node || node.nodeName.toLowerCase() !== "svg") return null;
+  return document.importNode(node, true);
+}
+
+// [SEC:render]
+/**
+ * Validate the value, draw the preview SVG and update the check-digit pill and status line.
+ * @returns {?object} toSvg() result, or null when the value is not valid.
+ * EDGE: invalid value clears the preview and shows the error; a failed SVG import shows a clear message.
+ * WHY: preview, downloads and the check-digit pill all come from one render call.
+ */
+function render() {
+  const s = readState();
+  updateHelp(s);
+  const enc = encode(s.format, s.value, { autoCheck: s.autoCheck });
+  const box = el.previewBox;
+  while (box.firstChild) box.removeChild(box.firstChild);
+  page.lastEncoded = null;
+  page.lastGeo = null;
+  page.lastSvg = null;
+  el.checkInfo.className = "pill";
+  el.checkInfo.textContent = "";
+  if (!enc.ok) {
+    setStatus(el.msg, enc.error, "err");
+    const p = document.createElement("p");
+    p.className = "preview-empty";
+    p.textContent = say(MSG.previewEmpty, enc.error);
+    box.appendChild(p);
+    return null;
+  }
+  const svgRes = toSvg(s.format, enc.value, currentOpts(s));
+  if (!svgRes.ok) {
+    setStatus(el.msg, svgRes.error, "err");
+    return null;
+  }
+  page.lastEncoded = enc;
+  page.lastGeo = svgRes.geometry;
+  page.lastSvg = svgRes.svg;
+  const node = importSvg(svgRes.svg);
+  if (node) box.appendChild(node);
+  else {
+    const err = document.createElement("p");
+    err.className = "preview-empty";
+    err.textContent = MSG.drawFailed;
+    box.appendChild(err);
+  }
+  if (enc.checkDigit != null) {
+    el.checkInfo.textContent = say(MSG.checkPill, enc.checkDigit, enc.addedCheck ? MSG.tagAdded : MSG.tagVerified);
+  } else {
+    el.checkInfo.textContent = say(MSG.modulesPill, FORMATS[s.format].label, enc.moduleCount);
+  }
+  setStatus(el.msg, enc.message, enc.addedCheck ? "ok" : "");
+  return svgRes;
+}
+
+// [SEC:download]
+/**
+ * Save a Blob under a fixed name with a temporary object URL.
+ * @param {string} name - download file name (already sanitised).
+ * @param {Blob} blob - data to save.
+ * @returns {void}
+ * EDGE: the link is removed at once and the URL is freed after 2 s; errors in cleanup are ignored.
+ * WHY: Blob URLs work offline and on file:// with no request to a server.
+ */
+function downloadBlob(name, blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.hidden = true;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) { /* URL already freed */ } }, 2000);
+}
+
+// [SEC:export-svg]
+/**
+ * Render the current value and download it as an SVG file.
+ * @returns {{ok:boolean,name?:string,width?:number,height?:number,error?:string}} result of the save.
+ * EDGE: an invalid value returns ok:false with the message shown on the status line.
+ * WHY: SVG keeps the bars crisp at any print size.
+ */
+function downloadSvg() {
+  const r = render();
+  if (!r) return { ok: false, error: el.msg.textContent };
+  const s = readState();
+  const name = filenameFor(s.format, page.lastEncoded.value, "svg");
+  downloadBlob(name, new Blob([r.svg], { type: "image/svg+xml;charset=utf-8" }));
+  return { ok: true, name: name, width: r.width, height: r.height };
+}
+
+// [SEC:export-png]
+/**
+ * Draw the barcode geometry on an off-screen canvas at a whole-number scale.
+ * @param {object} geometry - from toGeometry().
+ * @param {number} scale - pixels per module multiplier (1..3).
+ * @returns {HTMLCanvasElement} canvas with background, bars and text drawn.
+ * EDGE: no 2D context returns a blank canvas; bar edges are rounded to whole pixels.
+ * WHY: the PNG preview must match the SVG layout pixel for pixel at each scale.
+ */
+function drawCanvas(geometry, scale) {
+  const canvas = document.createElement("canvas");
+  const o = geometry.opts;
+  canvas.width = geometry.width * scale;
+  canvas.height = geometry.height * scale;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+  ctx.fillStyle = o.background;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = o.foreground;
+  for (let i = 0; i < geometry.bars.length; i++) {
+    const b = geometry.bars[i];
+    ctx.fillRect(Math.round(b.x * scale), Math.round(b.y * scale), Math.round(b.w * scale), Math.round(b.h * scale));
+  }
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  for (let j = 0; j < geometry.texts.length; j++) {
+    const t = geometry.texts[j];
+    ctx.font = "600 " + (t.size * scale) + "px ui-monospace, Menlo, Consolas, monospace";
+    ctx.fillText(t.text, t.x * scale, t.y * scale);
+  }
+  return canvas;
+}
+/**
+ * Turn a canvas into a PNG Blob.
+ * @param {HTMLCanvasElement} canvas - drawn canvas.
+ * @returns {Promise<?Blob>} PNG Blob, or null when toBlob is missing or fails.
+ * EDGE: old browsers without toBlob resolve null so the caller can show a message.
+ * WHY: PNG export uses the browser encoder, no library.
+ */
+function canvasToBlob(canvas) {
+  return new Promise(function (resolve) {
+    if (canvas.toBlob) canvas.toBlob(function (b) { resolve(b); }, "image/png");
+    else resolve(null);
+  });
+}
+/**
+ * Render the current value and download it as a PNG at the picked scale.
+ * @returns {Promise<{ok:boolean,name?:string,width?:number,height?:number,size?:number,error?:string}>} result of the save.
+ * EDGE: invalid value or missing Blob support resolves ok:false with a message on the status line.
+ * WHY: PNG is handy for apps and print shops that do not take SVG.
+ */
+function downloadPng() {
+  const r = render();
+  if (!r) return Promise.resolve({ ok: false, error: el.msg.textContent });
+  const s = readState();
+  const scale = clampInt(el.pngScale.value, 1, 3, 2);
+  const canvas = drawCanvas(r.geometry, scale);
+  const name = filenameFor(s.format, page.lastEncoded.value, "png");
+  return canvasToBlob(canvas).then(function (blob) {
+    if (!blob) {
+      setStatus(el.msg, MSG.pngFailed, "err");
+      return { ok: false, error: "no blob" };
+    }
+    downloadBlob(name, blob);
+    setStatus(el.msg, say(MSG.pngSaved, canvas.width, canvas.height), "ok");
+    return { ok: true, name: name, width: canvas.width, height: canvas.height, size: blob.size };
+  });
+}
+
+// [SEC:batch-table]
+// [SECURITY] batch values are user text: table cells use createElement + textContent only.
+/**
+ * Append one table cell with text only.
+ * @param {HTMLTableRowElement} tr - row to append to.
+ * @param {string} text - cell text (textContent, never HTML).
+ * @param {string} cls - optional class name.
+ * @returns {void}
+ * EDGE: empty class adds no attribute value beyond default.
+ * WHY: batch values are user text, so cells are created with textContent.
+ */
+function appendCell(tr, text, cls) {
+  const td = document.createElement("td");
+  td.textContent = text;
+  if (cls) td.className = cls;
+  tr.appendChild(td);
+}
+/**
+ * Append one batch result row (line, value, OK/Error, message).
+ * @param {HTMLTableSectionElement} tbody - table body.
+ * @param {{line:number,raw:string,ok:boolean,value:string,message:string}} row - parsed batch row.
+ * @returns {void}
+ * EDGE: invalid rows show the raw text and the error message.
+ * WHY: keeps row building in one place for the table.
+ */
+function appendBatchRow(tbody, row) {
+  const tr = document.createElement("tr");
+  appendCell(tr, String(row.line), "");
+  appendCell(tr, row.ok ? row.value : row.raw, "");
+  appendCell(tr, row.ok ? MSG.statusOK : MSG.statusError, row.ok ? "ok-cell" : "err-cell");
+  appendCell(tr, row.message, "");
+  tbody.appendChild(tr);
+}
+
+// [SEC:batch-check]
+/**
+ * Check the batch box with the current format and show the result table.
+ * @returns {object} parseBatch() result (also kept in page.batchState).
+ * EDGE: empty box shows the empty message in a full-width cell; over 500 lines adds a cut note.
+ * WHY: table cells use textContent only, and the label-sheet info is updated from the same rows.
+ */
+function checkBatch() {
+  const s = readState();
+  const res = parseBatch(el.batchInput.value, s.format, { autoCheck: s.autoCheck });
+  const tbody = el.batchRows;
+  while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+  if (!res.ok) {
+    page.batchState = res;
+    setStatus(el.batchMsg, res.error, "err");
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 4;
+    td.className = "empty-cell";
+    td.textContent = res.error;
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    updateSheetInfo();
+    return res;
+  }
+  page.batchState = res;
+  for (let i = 0; i < res.rows.length; i++) appendBatchRow(tbody, res.rows[i]);
+  let text = say(MSG.batchSummary, res.valid, res.invalid);
+  if (res.truncated) text += say(MSG.batchCut, LIMITS.batchMaxLines);
+  setStatus(el.batchMsg, text, res.invalid ? "err" : "ok");
+  updateSheetInfo();
+  return res;
+}
+
+// [SEC:export-csv]
+/**
+ * Download the batch status CSV (checks the batch first when no result is cached).
+ * @returns {{ok:boolean,name?:string,rows?:number,error?:string}} result of the save.
+ * EDGE: an empty or invalid batch shows the "No batch rows" message and returns ok:false.
+ * WHY: one CSV file lists every line with its status and message.
+ */
+function downloadCsv() {
+  const res = page.batchState && page.batchState.rows && page.batchState.rows.length ? page.batchState : checkBatch();
+  if (!res || !res.ok) {
+    setStatus(el.batchMsg, MSG.noRows, "err");
+    return { ok: false, error: MSG.noRows };
+  }
+  const name = "helpercove-barcode-batch-" + ymd(new Date()) + ".csv";
+  const csv = batchCsv(res.rows);
+  downloadBlob(name, new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  return { ok: true, name: name, rows: res.rows.length };
+}
+
+// [SEC:export-zip]
+/**
+ * Build one ZIP entry for a valid batch row (SVG string or PNG bytes).
+ * @param {string} format - FORMAT id.
+ * @param {{value:string}} row - valid batch row.
+ * @param {string} kind - "svg" or "png".
+ * @param {object} opts - drawing options.
+ * @param {boolean} autoCheck - check-digit option for encode().
+ * @returns {Promise<?{name:string,data:string|Uint8Array}>} entry, or null when the row fails or PNG is unavailable.
+ * EDGE: PNG entries draw on a canvas at LIMITS.pngZipScale and take its bytes; failures skip the entry.
+ * WHY: rows are processed one at a time so canvas memory stays small.
+ */
+function zipEntryFor(format, row, kind, opts, autoCheck) {
+  if (kind === "svg") {
+    const svgRes = toSvg(format, row.value, opts);
+    if (!svgRes.ok) return Promise.resolve(null);
+    return Promise.resolve({ name: filenameFor(format, row.value, "svg"), data: svgRes.svg });
+  }
+  const enc = encode(format, row.value, { autoCheck: autoCheck });
+  if (!enc.ok) return Promise.resolve(null);
+  const geo = toGeometry(enc, opts);
+  const canvas = drawCanvas(geo, LIMITS.pngZipScale);
+  return canvasToBlob(canvas).then(function (blob) {
+    if (!blob) return null;
+    return blob.arrayBuffer().then(function (buf) {
+      return { name: filenameFor(format, row.value, "png"), data: new Uint8Array(buf) };
+    });
+  });
+}
+/**
+ * Download a ZIP with one SVG (or PNG) file per valid batch row plus values.csv.
+ * @returns {Promise<{ok:boolean,name?:string,files?:number,size?:number,error?:string}>} result of the save.
+ * EDGE: no valid rows or over 60 valid rows for PNG resolve ok:false with a message; SVG ZIP has the 500-line cap.
+ * WHY: users get every barcode as its own file in one download.
+ */
+function downloadZip() {
+  const res = page.batchState && page.batchState.rows && page.batchState.rows.length ? page.batchState : checkBatch();
+  if (!res || !res.ok) {
+    setStatus(el.batchMsg, MSG.noRows, "err");
+    return Promise.resolve({ ok: false, error: MSG.noRows });
+  }
+  const s = readState();
+  const kind = el.zipKind.value === "png" ? "png" : "svg";
+  const valid = [];
+  for (let i = 0; i < res.rows.length; i++) if (res.rows[i].ok) valid.push(res.rows[i]);
+  if (!valid.length) {
+    setStatus(el.batchMsg, MSG.noValidZip, "err");
+    return Promise.resolve({ ok: false, error: "no valid rows" });
+  }
+  if (kind === "png" && valid.length > LIMITS.pngZipMaxFiles) {
+    setStatus(el.batchMsg, say(MSG.pngZipMax, LIMITS.pngZipMaxFiles), "err");
+    return Promise.resolve({ ok: false, error: "png zip too large" });
+  }
+  const opts = currentOpts(s);
+  const files = [];
+  const format = s.format;
+  const autoCheck = s.autoCheck;
+  let chain = Promise.resolve();
+  for (let j = 0; j < valid.length; j++) {
+    const row = valid[j];
+    chain = chain.then(function () {
+      return zipEntryFor(format, row, kind, opts, autoCheck).then(function (entry) {
+        if (entry) files.push(entry);
+      });
+    });
+  }
+  return chain.then(function () {
+    files.push({ name: "values.csv", data: batchCsv(res.rows) });
+    const zip = buildZip(files);
+    const name = "helpercove-barcode-batch-" + ymd(new Date()) + ".zip";
+    downloadBlob(name, new Blob([zip], { type: "application/zip" }));
+    setStatus(el.batchMsg, say(MSG.zipSaved, files.length - 1), "ok");
+    return { ok: true, name: name, files: files.length, size: zip.length };
+  });
+}
+
+// [SEC:sheet-info]
+/**
+ * List the valid batch rows (checks the batch first when no result is cached).
+ * @returns {Array<object>} valid rows from parseBatch().
+ * EDGE: an invalid or empty batch returns an empty list.
+ * WHY: the label sheet and its info line use the same valid rows.
+ */
+function validRows() {
+  const res = page.batchState && page.batchState.rows && page.batchState.rows.length ? page.batchState : checkBatch();
+  if (!res || !res.ok) return [];
+  const out = [];
+  for (let i = 0; i < res.rows.length; i++) if (res.rows[i].ok) out.push(res.rows[i]);
+  return out;
+}
+/**
+ * Update the label-sheet info line (label count, columns, label size, pages, paper).
+ * @returns {?object} sheetLayout() result, or null when there is no valid batch value.
+ * EDGE: no valid rows shows the "No valid batch values yet" note.
+ * WHY: users see the page count before printing.
+ */
+function updateSheetInfo() {
+  const s = readState();
+  const valid = validRows();
+  if (!valid.length) {
+    el.sheetInfo.textContent = MSG.sheetNoValues;
+    return null;
+  }
+  const layout = sheetLayout({ paper: s.paper, columns: s.columns, marginMm: s.sheetMargin, count: valid.length });
+  const labelCount = valid.length + " " + (valid.length === 1 ? MSG.labelOne : MSG.labelMany);
+  const pageCount = layout.pages + " " + (layout.pages === 1 ? MSG.pageOne : MSG.pageMany);
+  el.sheetInfo.textContent = say(MSG.sheetInfo, labelCount, layout.columns, layout.labelWidthMm, layout.labelHeightMm, layout.perPage, pageCount, layout.paperLabel);
+  return layout;
+}
+
+// [SEC:print-sheet]
+// [ASSUME] printed labels rely on the browser print dialog at 100% scale; label height 30 mm and gap 3 mm are fixed (live layout).
+/**
+ * Build the label sheet pages in #printArea and open the browser print dialog.
+ * @returns {{ok:boolean,labels?:number,pages?:number,error?:string}} result of the build.
+ * EDGE: no valid rows shows a message and returns ok:false; window.print errors are ignored.
+ * WHY: print CSS hides the page and shows only #printArea (labels, then one disclaimer line).
+ */
+function printSheet() {
+  const s = readState();
+  const valid = validRows();
+  const area = el.printArea;
+  while (area.firstChild) area.removeChild(area.firstChild);
+  if (!valid.length) {
+    setStatus(el.batchMsg, MSG.sheetNoPrint, "err");
+    return { ok: false, error: "no valid values" };
+  }
+  const layout = sheetLayout({ paper: s.paper, columns: s.columns, marginMm: s.sheetMargin, count: valid.length });
+  const sheetOpts = { barWidth: LIMITS.sheetBarWidth, height: LIMITS.sheetBarHeight, margin: LIMITS.sheetQuietModules, textSize: LIMITS.sheetTextSize, showText: true };
+  const pageCount = Math.ceil(valid.length / layout.perPage);
+  for (let p = 0; p < pageCount; p++) {
+    const sheet = document.createElement("div");
+    sheet.className = "sheet-page";
+    sheet.style.gridTemplateColumns = "repeat(" + layout.columns + ", " + layout.labelWidthMm + "mm)";
+    sheet.style.gridAutoRows = layout.labelHeightMm + "mm";
+    sheet.style.gap = layout.gapMm + "mm";
+    sheet.style.padding = layout.marginMm + "mm";
+    const slice = valid.slice(p * layout.perPage, (p + 1) * layout.perPage);
+    for (let i = 0; i < slice.length; i++) {
+      const label = document.createElement("div");
+      label.className = "sheet-label";
+      const svgRes = toSvg(s.format, slice[i].value, sheetOpts);
+      if (svgRes.ok) {
+        const node = importSvg(svgRes.svg);
+        if (node) label.appendChild(node);
+      }
+      sheet.appendChild(label);
+    }
+    area.appendChild(sheet);
+  }
+  const disc = document.createElement("p");
+  disc.className = "sheet-disc";
+  disc.textContent = MSG.disclaimer;
+  area.appendChild(disc);
+  try { window.print(); } catch (e) { /* print dialog unavailable */ }
+  return { ok: true, labels: valid.length, pages: pageCount };
+}
+
+// [SEC:reset]
+/**
+ * Restore the defaults, redraw the preview and recheck the batch.
+ * @returns {boolean} true when the preview rendered.
+ * EDGE: an empty default batch is impossible; render error still resets the controls.
+ * WHY: Reset must bring back the live tool defaults without saving anything.
+ */
+function resetTool() {
+  applyState(defaultState());
+  const r = render();
+  checkBatch();
+  updateSheetInfo();
+  setStatus(el.msg, MSG.resetDone, "ok");
+  return !!r;
+}
+
+// [SEC:format-guide]
+/**
+ * Fill the Format guide prose from FORMATS (label, short line, description, limits, quiet zone and usage).
+ * @returns {void}
+ * EDGE: runs once at init; text only, built with createElement and textContent.
+ * WHY: guide text lives in one data object, not in the markup.
+ */
+function buildFormatGuide() {
+  const wrap = el.formatGuide;
+  while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+  for (let i = 0; i < FORMAT_IDS.length; i++) {
+    const m = FORMATS[FORMAT_IDS[i]];
+    const item = document.createElement("div");
+    item.className = "fg-item";
+    const h = document.createElement("h3");
+    h.textContent = m.label + " \u2014 " + m.short;
+    const d = document.createElement("p");
+    d.textContent = m.desc;
+    const l = document.createElement("p");
+    l.textContent = m.limits;
+    const q = document.createElement("p");
+    q.textContent = m.quiet + " " + m.usage;
+    item.appendChild(h);
+    item.appendChild(d);
+    item.appendChild(l);
+    item.appendChild(q);
+    wrap.appendChild(item);
+  }
+}
+
+// [SEC:events-main]
+/**
+ * Event handler: #format change -> forget the cached batch, redraw the preview, recheck the batch.
+ * @returns {void}
+ * EDGE: a new format re-validates the preview and the batch rows.
+ * WHY: the format changes check digits, limits and the label sheet.
+ */
+function onFormatChange() {
+  page.batchState = null;
+  render();
+  checkBatch();
+}
+/**
+ * Event handler: #value input -> redraw the preview (live typing).
+ * @returns {void}
+ * EDGE: invalid text shows the error and clears the preview.
+ * WHY: users see the barcode change as they type.
+ */
+function onValueInput() {
+  render();
+}
+/**
+ * Event handler: #autoCheck change -> forget the cached batch, redraw and recheck.
+ * @returns {void}
+ * EDGE: off accepts full codes only and reports the missing check digit.
+ * WHY: the check-digit mode affects both the preview and every batch line.
+ */
+function onAutoCheckChange() {
+  page.batchState = null;
+  render();
+  checkBatch();
+}
+/**
+ * Event handler: size option inputs (barWidth, height, margin, textSize, showText) -> redraw the preview.
+ * @returns {void}
+ * EDGE: out-of-range numbers are clamped by sanitizeOpts; blank becomes the minimum.
+ * WHY: the preview follows the size options at once.
+ */
+function onLayoutInput() {
+  render();
+}
+/**
+ * Event handler: #batchInput input -> forget the cached batch and recheck.
+ * @returns {void}
+ * EDGE: an empty box shows the empty message in the table.
+ * WHY: every batch line is validated as it is typed or pasted.
+ */
+function onBatchInput() {
+  page.batchState = null;
+  checkBatch();
+}
+/**
+ * Event handler: sheet option inputs (paper, columns, sheetMargin) -> recount labels and pages.
+ * @returns {void}
+ * EDGE: out-of-range numbers are clamped by the layout.
+ * WHY: the info line must match the sheet layout before printing.
+ */
+function onSheetInput() {
+  updateSheetInfo();
+}
+/**
+ * Event handler: #batchCheck click -> forget the cached batch and recheck all lines.
+ * @returns {void}
+ * EDGE: works after any format or check-digit change.
+ * WHY: gives the button something real to do (the batch is also checked on input).
+ */
+function onBatchCheck() {
+  page.batchState = null;
+  checkBatch();
+}
+/**
+ * Event handler: #downloadSvg click -> save the SVG file.
+ * @returns {void}
+ * EDGE: invalid value shows the error and saves nothing.
+ * WHY: button wiring stays a one-line call.
+ */
+function onDownloadSvg() {
+  downloadSvg();
+}
+/**
+ * Event handler: #downloadPng click -> save the PNG file at the picked scale.
+ * @returns {void}
+ * EDGE: canvas or Blob failure shows a message and saves nothing.
+ * WHY: button wiring stays a one-line call.
+ */
+function onDownloadPng() {
+  downloadPng();
+}
+/**
+ * Event handler: #downloadCsv click -> save the batch CSV.
+ * @returns {void}
+ * EDGE: no batch rows shows the message and saves nothing.
+ * WHY: button wiring stays a one-line call.
+ */
+function onDownloadCsv() {
+  downloadCsv();
+}
+/**
+ * Event handler: #downloadZip click -> save the batch ZIP.
+ * @returns {void}
+ * EDGE: no valid rows or a PNG ZIP over 60 rows shows the message and saves nothing.
+ * WHY: button wiring stays a one-line call.
+ */
+function onDownloadZip() {
+  downloadZip();
+}
+/**
+ * Event handler: #printSheet click -> build the label pages and open the print dialog.
+ * @returns {void}
+ * EDGE: no valid rows shows the message.
+ * WHY: button wiring stays a one-line call.
+ */
+function onPrintSheet() {
+  printSheet();
+}
+/**
+ * Event handler: #resetBtn click -> restore defaults and clear the cached batch.
+ * @returns {void}
+ * EDGE: also clears any previously printed label pages.
+ * WHY: Reset is the one way back to the starting state.
+ */
+function onResetClick() {
+  page.batchState = null;
+  if (el.printArea.firstChild) while (el.printArea.firstChild) el.printArea.removeChild(el.printArea.firstChild);
+  resetTool();
+}
+/**
+ * Event handler: Escape key outside form fields -> restore defaults.
+ * @param {KeyboardEvent} event - keydown event.
+ * @returns {void}
+ * EDGE: Escape inside input, textarea or select is left to the browser.
+ * WHY: keyboard users can reset without reaching the button.
+ */
+function onEscapeKey(event) {
+  if (event.key !== "Escape") return;
+  const tag = event.target && event.target.tagName ? event.target.tagName.toLowerCase() : "";
+  if (tag === "input" || tag === "textarea" || tag === "select") return;
+  onResetClick();
+}
+
+// [SEC:bind-events]
+/**
+ * Connect every control and button to its handler.
+ * @returns {void}
+ * EDGE: called once from init; options listen to input and change for old browsers.
+ * WHY: all wiring in one place so a missing listener is easy to spot.
+ */
+function bindEvents() {
+  el.format.addEventListener("change", onFormatChange);
+  el.value.addEventListener("input", onValueInput);
+  el.autoCheck.addEventListener("change", onAutoCheckChange);
+  const optInputs = [el.barWidth, el.height, el.margin, el.textSize, el.showText];
+  for (let i = 0; i < optInputs.length; i++) {
+    optInputs[i].addEventListener("input", onLayoutInput);
+    optInputs[i].addEventListener("change", onLayoutInput);
+  }
+  el.batchInput.addEventListener("input", onBatchInput);
+  el.batchCheck.addEventListener("click", onBatchCheck);
+  const sheetInputs = [el.paper, el.columns, el.sheetMargin];
+  for (let j = 0; j < sheetInputs.length; j++) {
+    sheetInputs[j].addEventListener("input", onSheetInput);
+    sheetInputs[j].addEventListener("change", onSheetInput);
+  }
+  el.downloadSvg.addEventListener("click", onDownloadSvg);
+  el.downloadPng.addEventListener("click", onDownloadPng);
+  el.downloadCsv.addEventListener("click", onDownloadCsv);
+  el.downloadZip.addEventListener("click", onDownloadZip);
+  el.printSheet.addEventListener("click", onPrintSheet);
+  el.resetBtn.addEventListener("click", onResetClick);
+  document.addEventListener("keydown", onEscapeKey);
+}
+
+// [SEC:init]
+// [DECISION] The live tool saved settings in browser storage; v2 P0 keeps all state in memory only (state = control values + page object), so there is no storage API in this page. Reset restores the same defaults.
+/**
+ * Start the page: map elements, load defaults, build the guide, bind events, draw and check.
+ * @returns {void}
+ * EDGE: runs at the end of the body, so every element exists; nothing is loaded from storage.
+ * WHY: one start point for the whole controller.
+ */
+function init() {
+  const ids = ["format", "value", "autoCheck", "barWidth", "height", "margin", "textSize", "showText", "formatHelp", "checkInfo", "msg", "previewBox", "downloadSvg", "downloadPng", "pngScale", "batchInput", "batchCheck", "zipKind", "downloadZip", "downloadCsv", "batchMsg", "batchRows", "paper", "columns", "sheetMargin", "printSheet", "resetBtn", "sheetInfo", "formatGuide", "printArea"];
+  for (let i = 0; i < ids.length; i++) el[ids[i]] = document.getElementById(ids[i]);
+  applyState(defaultState());
+  buildFormatGuide();
+  bindEvents();
+  render();
+  checkBatch();
+  updateSheetInfo();
+}
+
+// [SEC:theme]
+/* Theme choice for this page view: null follows the system, light/dark after a click. Memory only. */
+let themeChoice = null;
+/**
+ * Apply a theme to the page and sync the toggle label.
+ * @param {"light"|"dark"} theme - theme to apply.
+ * @returns {void}
+ * EDGE: any value other than "dark" is treated as light for the label.
+ * WHY: one function sets the attribute and label so they never disagree.
+ */
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+  document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+}
+/**
+ * Event handler: #themeBtn click -> flip between light and dark for this page view.
+ * @returns {void}
+ * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+ * WHY: users can override the system theme without any storage.
+ */
+function toggleTheme() {
+  const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  themeChoice = current === "dark" ? "light" : "dark";
+  applyTheme(themeChoice);
+}
+/**
+ * Event handler: system color-scheme change -> follow it until the user toggles.
+ * @param {MediaQueryListEvent} event - media query change event.
+ * @returns {void}
+ * EDGE: ignored after a manual toggle (themeChoice is set).
+ * WHY: the page follows the system theme on a first visit.
+ */
+function followSystemTheme(event) {
+  if (!themeChoice) applyTheme(event.matches ? "dark" : "light");
+}
+/**
+ * Pick the first theme from the system setting and add the toggle and system listeners.
+ * @returns {void}
+ * EDGE: without matchMedia the page starts light; old browsers use addListener.
+ * WHY: the theme stays in memory only, so the page stores nothing on the device.
+ */
+function initTheme() {
+  const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  applyTheme(mq && mq.matches ? "dark" : "light");
+  if (mq) {
+    if (mq.addEventListener) mq.addEventListener("change", followSystemTheme);
+    else if (mq.addListener) mq.addListener(followSystemTheme);
+  }
+  document.getElementById("themeBtn").addEventListener("click", toggleTheme);
+}
+
+// [SEC:web-only]
+/**
+ * Hide site-only links and controls when the page runs as a saved file from disk.
+ * @returns {void}
+ * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+ * WHY: a downloaded copy has no index.html page and nothing to download.
+ */
+function hideWebOnlyOnFile() {
+  if (location.protocol !== "file:") return;
+  const webOnly = document.querySelectorAll("[data-web-only]");
+  for (let i = 0; i < webOnly.length; i++) webOnly[i].hidden = true;
+  const links = document.querySelectorAll(".brand, a[data-category]");
+  for (let j = 0; j < links.length; j++) links[j].removeAttribute("href");
+}
+
+initTheme();
+hideWebOnlyOnFile();
+init();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

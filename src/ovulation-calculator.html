@@ -1,0 +1,1015 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Ovulation Calculator
+Tool Slug:        ovulation-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   ACOG "Trying to get pregnant? Here's when to have sex" (ovulation about 14 days
+                  before the next period; 6-day fertile window = 5 days before ovulation plus
+                  ovulation day); ACOG Committee Opinion No. 700 (2017) for the 28-day cycle
+                  framing. nextPeriod = LMP + cycle length days; ovulation = nextPeriod - 14 days;
+                  fertile window = ovulation - 5 days .. ovulation day. Numbers verified 2026-12-19.
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Subagent (Step 1 BUILDER / SELF_SMOKE)  2026-12-26  reports/review/ovulation-calculator-build.md
+  Lead:      pending   pending   pending   findings 0 / fixed 0 / accepted 0
+  Security:  pending   pending   pending   rounds 0
+  QA:        pending   pending   pending   Big5 pending  Fallback n/a
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Ovulation Calculator - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .controls h2,.panel h2{margin-top:0;font-size:1.25rem}
+    .page-note{max-width:64ch;margin:0 0 20px;color:var(--muted)}
+    .panel{border:3px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+    .fields.one{grid-template-columns:minmax(0,1fr)}
+    .err{color:var(--err);font-weight:700;margin:.35rem 0 0}
+    .help{color:var(--muted);font-size:.92rem;margin:.35rem 0 0}
+    .tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin:12px 0 4px}
+    .tile{border:2px solid var(--line);border-radius:var(--r);padding:10px 12px;min-width:0}
+    .tile .lab{display:block;font-weight:700;color:var(--muted);font-size:.9rem;margin:0}
+    .tile .val{display:block;font-family:var(--display);font-weight:800;font-size:1.12rem;line-height:1.3;overflow-wrap:anywhere}
+    .tile .sub{display:block;color:var(--muted);font-size:.9rem}
+    .table-wrap{overflow-x:auto;margin-top:14px}
+    .table-wrap table{width:100%;border-collapse:collapse;font-size:.92rem}
+    caption{text-align:left;font-weight:800;font-family:var(--display);padding:.25rem 0 .5rem}
+    tbody th{font-weight:700}
+    .table-wrap th,.table-wrap td{overflow-wrap:anywhere;padding:.45rem .5rem .45rem 0}
+    .status{margin:.6rem 0 0;min-height:1.4em}
+    .prose h3{margin-top:1.4rem}
+    .prose li{margin-bottom:.35rem}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-home">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#home" data-category>Home and health</a></p>
+      <h1>Ovulation Calculator</h1>
+      <p>Estimate your ovulation date, fertile window, and next periods from the last period date and cycle length.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="page-note">Everything runs in your browser. Nothing you enter is sent or saved.</p>
+      <section class="stage two" aria-label="Tool workspace">
+        <div class="controls">
+          <h2>Your cycle dates</h2>
+          <p class="note">Enter the first day of your last period and your typical cycle length.</p>
+          <div class="fields one">
+            <div class="field">
+              <label for="lmpDate">First day of last period</label>
+              <input type="date" id="lmpDate" autocomplete="off" required aria-describedby="lmpError todayNote">
+              <p class="err" id="lmpError" role="alert" hidden></p>
+            </div>
+            <div class="field">
+              <label for="cycleLength">Average cycle length (days)</label>
+              <input type="number" id="cycleLength" inputmode="numeric" min="21" max="45" step="1" value="28" autocomplete="off" required aria-describedby="cycleHelp cycleError">
+              <p class="help" id="cycleHelp">Count from the first day of one period to the first day of the next (21 to 45).</p>
+              <p class="err" id="cycleError" role="alert" hidden></p>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="copyBtn" type="button" class="btn-main" disabled>Copy results</button>
+            <button id="downloadBtn" type="button" disabled>Download summary (.txt)</button>
+            <button id="resetBtn" type="button">Reset</button>
+          </div>
+          <p class="status" id="copyStatus" role="status" aria-live="polite"></p>
+          <p class="note" id="todayNote">Nothing you enter leaves your browser.</p>
+        </div>
+        <div class="panel" id="resultsPanel" aria-live="polite">
+          <h2>Your estimate</h2>
+          <p class="note" id="emptyState">Enter the first day of your last period and your cycle length to see your estimate.</p>
+          <div id="resultsCard" hidden>
+            <div class="tiles">
+              <div class="tile">
+                <span class="lab">Next period</span>
+                <span class="val" id="nextPeriodValue"></span>
+              </div>
+              <div class="tile">
+                <span class="lab">Estimated ovulation</span>
+                <span class="val" id="ovulationValue"></span>
+              </div>
+              <div class="tile">
+                <span class="lab">Fertile window</span>
+                <span class="val" id="fertileValue"></span>
+                <span class="sub" id="windowLength"></span>
+              </div>
+            </div>
+            <p class="note" id="cycleSummary"></p>
+            <div class="table-wrap">
+              <table>
+                <caption>Next 3 cycles</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Cycle</th>
+                    <th scope="col">Period start</th>
+                    <th scope="col">Ovulation</th>
+                    <th scope="col">Fertile window</th>
+                  </tr>
+                </thead>
+                <tbody id="cyclesBody"></tbody>
+              </table>
+            </div>
+            <p class="note">Ovulation can shift from cycle to cycle; stress, illness, and irregular cycles change timing.</p>
+          </div>
+          <p class="note"><strong>Estimate only.</strong> These are estimates based on average cycle timing, for general information only. This is not medical advice and not a method of contraception or family planning.</p>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 - check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="ovulation-calculator.html" download="helpercove-ovulation-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/ovulation-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <section class="prose" aria-label="How the calculator works">
+        <h2>How to use the ovulation calculator</h2>
+        <ol>
+          <li>Enter the first day of your last period. The date can't be in the future.</li>
+          <li>Enter your average cycle length in days (21 to 45). Leave it at 28 if you are not sure; the default is a typical 28-day cycle.</li>
+          <li>Read the estimated ovulation date, the 6-day fertile window, and the next period. The table shows the next three cycles.</li>
+        </ol>
+        <h3>How the estimate works</h3>
+        <p>The calculator counts your cycle length forward from the first day of your last period to your next period, then goes back 14 days to estimate ovulation. The fertile window is the 6 days that end on ovulation: the 5 days before ovulation plus ovulation day. The next three cycles repeat the same rule with the cycle length you entered.</p>
+        <ul>
+          <li><strong>Next period</strong> = last period start + your cycle length in days.</li>
+          <li><strong>Ovulation</strong> = next period date - 14 days.</li>
+          <li><strong>Fertile window</strong> = ovulation day - 5 days through ovulation day (6 days).</li>
+        </ul>
+        <p>Dates use calendar days only, so month ends, year ends, and leap years shift correctly.</p>
+        <h3>Sources</h3>
+        <ul>
+          <li><a href="https://www.acog.org/womens-health/experts-and-stories/the-latest/trying-to-get-pregnant-heres-when-to-have-sex" rel="noopener noreferrer" target="_blank">ACOG - Trying to get pregnant? Here's when to have sex</a> (ovulation about 14 days before a period starts; fertile window about 6 days).</li>
+          <li>ACOG Committee Opinion No. 700, "Methods for Estimating the Due Date" (2017) - 28-day cycle and 280-day framing.</li>
+        </ul>
+        <p class="note">Formula numbers verified 2026-12-19.</p>
+        <h3>Ovulation calculator FAQ</h3>
+        <details>
+          <summary>How is ovulation estimated?</summary>
+          <p>The calculator counts your cycle length forward from the first day of your last period to your next period, then goes back 14 days to estimate ovulation (cycle day = cycle length - 14).</p>
+        </details>
+        <details>
+          <summary>What is the fertile window?</summary>
+          <p>The 6 days that end on ovulation: the 5 days before ovulation plus ovulation day, based on ACOG's general guidance on timing.</p>
+        </details>
+        <details>
+          <summary>Can I use this to avoid pregnancy?</summary>
+          <p>No. Ovulation timing varies and this estimate is not a contraceptive method. Talk with a clinician about family planning.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/ovulation-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    var DAY_MS = 86400000; // ms in one UTC day
+    var MIN_CYCLE = 21; // shortest accepted cycle length (days)
+    var MAX_CYCLE = 45; // longest accepted cycle length (days)
+    var DEFAULT_CYCLE = 28; // default cycle length (days), the typical cycle
+    var LUTEAL_DAYS = 14; // days from ovulation to the next period (ACOG: about 14)
+    var FERTILE_DAYS_BEFORE = 5; // fertile window starts 5 days before ovulation
+    var FERTILE_WINDOW_DAYS = FERTILE_DAYS_BEFORE + 1; // 6 days inclusive
+    var CYCLE_TABLE_COUNT = 3; // rows in the next-cycles table
+    var MIN_YEAR = 1900; // earliest accepted calendar year
+    var MAX_YEAR = 2200; // latest accepted calendar year
+    var MAX_INPUT_LENGTH = 12; // longest raw input string read (chars)
+    var MAX_DAY_OFFSET = 100000; // largest day offset addDays accepts (days)
+    var LAST_VERIFIED = "2026-12-19"; // date the formula numbers were checked
+    var DOWNLOAD_NAME = "helpercove-ovulation-calculator.txt"; // fixed export file name
+    var STATUS_CLEAR_MS = 4000; // copy/download status clears after 4 s
+    var SUMMARY_TITLE = "Ovulation and Fertile Window Estimate";
+    var SUMMARY_DISCLAIMER = "These are estimates based on average cycle timing, for general information only \u2014 not medical advice and not a method of contraception or family planning.";
+
+    // [SEC:format-dates]
+    var LONG_DATE_FMT = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+    var SHORT_DATE_FMT = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+    // [SEC:messages]
+    // [LIMIT] every user-facing dynamic message lives in MSG; no other text is built in code.
+    /**
+     * All dynamic page text in one place so reviewers can check wording and limits together.
+     * @type {Object<string,string>}
+     */
+    var MSG = {
+      lmpEmpty: "Enter the first day of your last period.",
+      lmpNotReal: "Enter a real date.",
+      lmpFuture: "First day of last period can't be in the future.",
+      cycleEmpty: "Enter a whole number of days between 21 and 45.",
+      cycleNotWhole: "Cycle length must be a whole number between 21 and 45 days.",
+      emptyState: "Enter the first day of your last period and your cycle length to see your estimate.",
+      fixField: "Fix the highlighted field to see your estimate.",
+      copied: "Results copied.",
+      copyFailed: "Could not copy. Select the results and copy them manually.",
+      downloaded: "Summary downloaded.",
+      downloadFailed: "Could not download the summary. Copy the results instead.",
+      todayPrefix: "Today: ",
+      todaySuffix: " Nothing you enter leaves your browser.",
+      themeLightLabel: "Dark",
+      themeDarkLabel: "Light",
+      themeToDark: "Switch to dark theme",
+      themeToLight: "Switch to light theme",
+      cycleSummaryStart: "Based on a ",
+      cycleSummaryMiddle: "-day cycle starting ",
+      cycleSummaryEnd: ".",
+      daysUnit: " days",
+      cycleRow: "Cycle "
+    };
+
+    // [SEC:parse-date]
+    // [SECURITY] parses the date field text; strict ISO pattern plus a UTC round-trip check.
+    // [LIMIT] year range 1900..2200; raw input over 12 chars is rejected before parsing.
+    /**
+     * Pad a number below 10 with a leading zero.
+     * @param {number} n - whole number 0..99.
+     * @returns {string} two-character decimal text.
+     * EDGE: values 10 or more are returned unchanged as text.
+     * WHY: ISO dates need two-digit months and days.
+     */
+    function pad2(n) {
+      return (n < 10 ? "0" : "") + n;
+    }
+
+    /**
+     * Parse a strict ISO calendar date (YYYY-MM-DD) and check that it is a real day.
+     * @param {string} value - text expected as YYYY-MM-DD.
+     * @returns {{y:number,m:number,d:number,ms:number}|null} parsed parts and UTC ms, or null when invalid.
+     * EDGE: non-strings, bad format, years outside 1900..2200, and impossible dates like 2026-02-30 return null.
+     * WHY: Date.UTC normalises impossible days, so the round-trip check rejects them explicitly.
+     */
+    function parseIsoDate(value) {
+      if (typeof value !== "string") return null;
+      var m = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return null;
+      var y = Number(m[1]);
+      var mo = Number(m[2]);
+      var d = Number(m[3]);
+      if (y < MIN_YEAR || y > MAX_YEAR || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+      var ms = Date.UTC(y, mo - 1, d);
+      var back = new Date(ms);
+      if (back.getUTCFullYear() !== y || back.getUTCMonth() !== mo - 1 || back.getUTCDate() !== d) return null;
+      return { y: y, m: mo, d: d, ms: ms };
+    }
+
+    /**
+     * Turn UTC milliseconds back into an ISO calendar date (YYYY-MM-DD).
+     * @param {number} ms - UTC milliseconds from parseIsoDate or addDays math.
+     * @returns {string} ISO date text.
+     * EDGE: no range check here; callers pass values built from valid dates only.
+     * WHY: all date math stays in UTC so DST never shifts a day.
+     */
+    function isoFromMs(ms) {
+      var d = new Date(ms);
+      return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate());
+    }
+
+    /**
+     * Add a whole number of calendar days to an ISO date.
+     * @param {string} iso - start date (YYYY-MM-DD).
+     * @param {number} days - whole days to add; may be negative.
+     * @returns {string|null} ISO date, or null on a bad date or an out-of-range offset.
+     * EDGE: offsets beyond +-100000 days return null; all others use UTC millisecond math.
+     * WHY: UTC math keeps month ends, year ends and leap years correct.
+     */
+    function addDays(iso, days) {
+      if (!Number.isInteger(days) || Math.abs(days) > MAX_DAY_OFFSET) return null;
+      var p = parseIsoDate(iso);
+      if (!p) return null;
+      return isoFromMs(p.ms + days * DAY_MS);
+    }
+
+    /**
+     * Read today's local calendar date as an ISO string.
+     * @param {Date} [now] - optional date for tests.
+     * @returns {string} local date as YYYY-MM-DD.
+     * EDGE: uses local calendar fields, so near midnight the local day is used.
+     * WHY: the "can't be in the future" check must match the user's own calendar.
+     */
+    function todayIso(now) {
+      var d = now instanceof Date ? now : new Date();
+      return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+    }
+
+    /**
+     * Check the last-period date field: real ISO date, within range, not after today.
+     * @param {string} raw - field value.
+     * @param {string} [todayIsoText] - today's ISO date (defaults to todayIso()).
+     * @returns {{ok:boolean,value?:string,error?:string}} result with the ISO value or a message.
+     * EDGE: empty, overlong, malformed and impossible dates fail; a date after today fails.
+     * WHY: one validator keeps the field message and the engine rule the same.
+     */
+    function validateLmp(raw, todayIsoText) {
+      var text = raw === undefined || raw === null ? "" : String(raw).trim();
+      if (text === "") return { ok: false, error: MSG.lmpEmpty };
+      if (text.length > MAX_INPUT_LENGTH) return { ok: false, error: MSG.lmpNotReal };
+      var p = parseIsoDate(text);
+      if (!p) return { ok: false, error: MSG.lmpNotReal };
+      var todayText = todayIsoText || todayIso();
+      var t = parseIsoDate(todayText);
+      if (!t) t = parseIsoDate(todayIso());
+      if (p.ms > t.ms) return { ok: false, error: MSG.lmpFuture };
+      return { ok: true, value: text };
+    }
+
+    // [SEC:parse-cycle]
+    // [SECURITY] parses the cycle number text with a strict pattern; no eval or loose Number() cast.
+    // [LIMIT] whole days 21..45 only; raw input over 12 chars is rejected before parsing.
+    /**
+     * Check the cycle length field: whole number of days from 21 to 45.
+     * @param {string|number} raw - field value.
+     * @returns {{ok:boolean,value?:number,error?:string}} result with the integer value or a message.
+     * EDGE: empty, decimals, text, "2e1", overlong strings and out-of-range values fail.
+     * WHY: cycle length is a day count; a fraction would produce a half-day date.
+     */
+    function validateCycleLength(raw) {
+      var text = raw === undefined || raw === null ? "" : String(raw).trim();
+      if (text === "") return { ok: false, error: MSG.cycleEmpty };
+      if (text.length > MAX_INPUT_LENGTH) return { ok: false, error: MSG.cycleNotWhole };
+      if (!/^\d+(\.\d+)?$/.test(text)) return { ok: false, error: MSG.cycleNotWhole };
+      var num = Number(text);
+      if (!isFinite(num) || Math.floor(num) !== num) return { ok: false, error: MSG.cycleNotWhole };
+      if (num < MIN_CYCLE || num > MAX_CYCLE) return { ok: false, error: MSG.cycleNotWhole };
+      return { ok: true, value: num };
+    }
+
+    // [SEC:compute]
+    // [LIMIT] cycle table is fixed at 3 rows; addDays caps offsets at 100000 days.
+    // [DECISION] UTC calendar-day math instead of local Date methods, so DST never shifts a date.
+    /**
+     * Dates for cycle number k: period start, ovulation, and the 6-day fertile window.
+     * @param {string} lmpIso - first day of the last period (YYYY-MM-DD).
+     * @param {number} cycleLength - cycle length in days (21..45).
+     * @param {number} k - cycle number, 1..3.
+     * @returns {{cycle:number,periodStart:string,ovulation:string,fertileStart:string,fertileEnd:string}|null} cycle dates, or null on bad input.
+     * EDGE: k outside 1..3 or bad dates return null; day math is UTC calendar days only.
+     * WHY: ACOG: ovulation about 14 days before the next period; fertile window = 5 days before through ovulation day.
+     */
+    function cycleDates(lmpIso, cycleLength, k) {
+      if (!Number.isInteger(k) || k < 1 || k > CYCLE_TABLE_COUNT) return null;
+      var periodStart = addDays(lmpIso, k * cycleLength);
+      if (!periodStart) return null;
+      var ovulation = addDays(periodStart, -LUTEAL_DAYS);
+      var fertileStart = ovulation ? addDays(ovulation, -FERTILE_DAYS_BEFORE) : null;
+      if (!ovulation || !fertileStart) return null;
+      return { cycle: k, periodStart: periodStart, ovulation: ovulation, fertileStart: fertileStart, fertileEnd: ovulation };
+    }
+
+    /**
+     * Main calculation: next period, estimated ovulation, fertile window and the next 3 cycles.
+     * @param {{lmp:string,cycleLength:string|number,today?:string}} input - raw field values and optional today date.
+     * @returns {Object} {ok:true, ...dates, cycles} or {ok:false, errors, error}.
+     * EDGE: invalid fields return {ok:false}; the first error message is in error, per-field text in errors.
+     * WHY: ACOG formula: ovulation = next period - 14 days; fertile window = 6 days ending on ovulation.
+     */
+    function computeOvulation(input) {
+      var src = input || {};
+      var todayText = src.today && parseIsoDate(src.today) ? src.today : todayIso();
+      var dateCheck = validateLmp(src.lmp, todayText);
+      var cycleCheck = validateCycleLength(src.cycleLength);
+      var errors = {};
+      if (!dateCheck.ok) errors.lmp = dateCheck.error;
+      if (!cycleCheck.ok) errors.cycle = cycleCheck.error;
+      if (!dateCheck.ok || !cycleCheck.ok) {
+        return { ok: false, errors: errors, error: errors.lmp || errors.cycle };
+      }
+      var lmp = dateCheck.value;
+      var cycle = cycleCheck.value;
+      var first = cycleDates(lmp, cycle, 1);
+      if (!first) return { ok: false, errors: { lmp: MSG.lmpNotReal }, error: MSG.lmpNotReal };
+      var table = [];
+      for (var k = 1; k <= CYCLE_TABLE_COUNT; k++) {
+        var row = cycleDates(lmp, cycle, k);
+        if (row) table.push(row);
+      }
+      return {
+        ok: true,
+        lmp: lmp,
+        cycleLength: cycle,
+        today: todayText,
+        nextPeriod: first.periodStart,
+        ovulation: first.ovulation,
+        fertileStart: first.fertileStart,
+        fertileEnd: first.fertileEnd,
+        windowLength: FERTILE_WINDOW_DAYS,
+        cycles: table
+      };
+    }
+
+    /**
+     * Long date text such as "Tuesday, December 15, 2026" (UTC, en-US).
+     * @param {string} iso - ISO date (YYYY-MM-DD).
+     * @returns {string} long date text, or "" for a bad date.
+     * EDGE: bad dates return "" so the page never shows "Invalid Date".
+     * WHY: Intl.DateTimeFormat keeps the wording local and needs no network.
+     */
+    function formatLongDate(iso) {
+      var p = parseIsoDate(iso);
+      if (!p) return "";
+      return LONG_DATE_FMT.format(new Date(p.ms));
+    }
+
+    /**
+     * Short date text such as "Dec 15, 2026" (UTC, en-US).
+     * @param {string} iso - ISO date (YYYY-MM-DD).
+     * @returns {string} short date text, or "" for a bad date.
+     * EDGE: bad dates return "".
+     * WHY: the table and the summary need a compact date that fits a phone screen.
+     */
+    function formatShortDate(iso) {
+      var p = parseIsoDate(iso);
+      if (!p) return "";
+      return SHORT_DATE_FMT.format(new Date(p.ms));
+    }
+
+    // [SEC:export-text]
+    /**
+     * Build the plain-text summary that Copy and Download save.
+     * @param {Object} result - a successful computeOvulation result.
+     * @returns {string} summary text, or "" when the result is not valid.
+     * EDGE: invalid or missing result returns ""; no page URL or brand text is added.
+     * WHY: one fixed text for both copy and download so the saved values match the screen.
+     */
+    function buildSummaryText(result) {
+      if (!result || !result.ok) return "";
+      var lines = [
+        SUMMARY_TITLE,
+        "First day of last period: " + formatLongDate(result.lmp) + " \u00b7 Cycle length: " + result.cycleLength + " days",
+        "Next period: " + formatLongDate(result.nextPeriod),
+        "Estimated ovulation: " + formatLongDate(result.ovulation),
+        "Fertile window: " + formatShortDate(result.fertileStart) + " to " + formatShortDate(result.fertileEnd) + " (" + result.windowLength + " days)",
+        "Next 3 cycles:"
+      ];
+      for (var i = 0; i < result.cycles.length; i++) {
+        var c = result.cycles[i];
+        lines.push("  Cycle " + c.cycle + ": period " + formatShortDate(c.periodStart) + " \u00b7 ovulation " + formatShortDate(c.ovulation) + " \u00b7 fertile " + formatShortDate(c.fertileStart) + " to " + formatShortDate(c.fertileEnd));
+      }
+      lines.push(SUMMARY_DISCLAIMER);
+      return lines.join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:dom-refs]
+    /**
+     * Look up one element by id.
+     * @param {string} id - element id.
+     * @returns {HTMLElement|null} element, or null when it is missing.
+     * EDGE: a missing id returns null; callers guard before use.
+     * WHY: every DOM read goes through one small helper.
+     */
+    function byId(id) {
+      return document.getElementById(id);
+    }
+
+    /** Cached element references (filled in init). */
+    var els = {};
+
+    /**
+     * Set the text of one element by id (textContent only).
+     * @param {string} id - element id.
+     * @param {string} value - text to show.
+     * @returns {void}
+     * EDGE: a missing element is ignored.
+     * WHY: textContent never parses HTML, so computed text cannot inject markup.
+     */
+    function setText(id, value) {
+      var node = byId(id);
+      if (node) node.textContent = value;
+    }
+
+    // [SEC:state]
+    /**
+     * Page state kept in memory only. Nothing is written to storage.
+     * @type {{lastResult:Object|null,busy:boolean,statusTimer:number|null}}
+     */
+    var state = { lastResult: null, busy: false, statusTimer: null };
+
+    // [SEC:render]
+    // [SECURITY] all result and table text is set with textContent only; HTML is never parsed.
+    /**
+     * Show or clear one field error and keep aria-invalid in step with it.
+     * @param {HTMLElement|null} input - the field.
+     * @param {HTMLElement|null} errorNode - the message element under the field.
+     * @param {string} message - text, or "" to clear.
+     * @returns {void}
+     * EDGE: null nodes are ignored; an empty message hides the alert again.
+     * WHY: screen readers learn about the error from role=alert and aria-invalid.
+     */
+    function setFieldError(input, errorNode, message) {
+      if (errorNode) {
+        errorNode.textContent = message || "";
+        errorNode.hidden = !message;
+      }
+      if (input) {
+        if (message) input.setAttribute("aria-invalid", "true");
+        else input.removeAttribute("aria-invalid");
+      }
+    }
+
+    /**
+     * Show a short status line under the buttons and clear it after a few seconds.
+     * @param {string} message - text to show.
+     * @param {string} kind - "ok", "err" or "".
+     * @returns {void}
+     * EDGE: a new call replaces the old timer so a message never clears early.
+     * WHY: copy and download results need a spoken status (role=status) that then gets out of the way.
+     */
+    function setStatus(message, kind) {
+      if (els.copyStatus) {
+        els.copyStatus.textContent = message || "";
+        els.copyStatus.className = "status" + (kind ? " " + kind : "");
+      }
+      if (state.statusTimer) {
+        window.clearTimeout(state.statusTimer);
+        state.statusTimer = null;
+      }
+      if (message) {
+        state.statusTimer = window.setTimeout(function () {
+          state.statusTimer = null;
+          if (els.copyStatus) {
+            els.copyStatus.textContent = "";
+            els.copyStatus.className = "status";
+          }
+        }, STATUS_CLEAR_MS);
+      }
+    }
+
+    /**
+     * Show the empty hint, hide the result card, and clear the table.
+     * @param {string} message - hint text.
+     * @returns {void}
+     * EDGE: missing nodes are skipped; cyclesBody is cleared with textContent.
+     * WHY: old results must never stay on screen after an invalid edit.
+     */
+    function renderEmpty(message) {
+      if (els.resultsCard) els.resultsCard.hidden = true;
+      if (els.emptyState) {
+        els.emptyState.hidden = false;
+        els.emptyState.textContent = message || MSG.emptyState;
+      }
+      if (els.cyclesBody) els.cyclesBody.textContent = "";
+      syncButtons();
+    }
+
+    /**
+     * Fill the next-cycles table body with one row per cycle.
+     * @param {Array<Object>} cycles - rows from computeOvulation.
+     * @returns {void}
+     * EDGE: a missing tbody is ignored; each cell is built with textContent only.
+     * WHY: textContent keeps the table free of HTML injection.
+     */
+    function renderCycles(cycles) {
+      if (!els.cyclesBody) return;
+      els.cyclesBody.textContent = "";
+      for (var i = 0; i < cycles.length; i++) {
+        var c = cycles[i];
+        var tr = document.createElement("tr");
+        var values = [
+          MSG.cycleRow + c.cycle,
+          formatShortDate(c.periodStart),
+          formatShortDate(c.ovulation),
+          formatShortDate(c.fertileStart) + " \u2013 " + formatShortDate(c.fertileEnd)
+        ];
+        for (var j = 0; j < values.length; j++) {
+          var cell = document.createElement(j === 0 ? "th" : "td");
+          if (j === 0) cell.scope = "row";
+          cell.textContent = values[j];
+          tr.appendChild(cell);
+        }
+        els.cyclesBody.appendChild(tr);
+      }
+    }
+
+    /**
+     * Show a valid result: three tiles, the summary line, the table and enabled buttons.
+     * @param {Object} result - successful computeOvulation result.
+     * @returns {void}
+     * EDGE: called only with ok:true results; text is set with textContent only.
+     * WHY: all result text is set in one place so the screen and the copied text agree.
+     */
+    function renderResult(result) {
+      if (els.resultsCard) els.resultsCard.hidden = false;
+      if (els.emptyState) els.emptyState.hidden = true;
+      setText("nextPeriodValue", formatLongDate(result.nextPeriod));
+      setText("ovulationValue", formatLongDate(result.ovulation));
+      setText("fertileValue", formatShortDate(result.fertileStart) + " \u2013 " + formatShortDate(result.fertileEnd));
+      setText("windowLength", result.windowLength + MSG.daysUnit);
+      setText("cycleSummary", MSG.cycleSummaryStart + result.cycleLength + MSG.cycleSummaryMiddle + formatShortDate(result.lmp) + MSG.cycleSummaryEnd);
+      renderCycles(result.cycles);
+      syncButtons();
+    }
+
+    // [SEC:busy-ui]
+    /**
+     * Enable Copy and Download only when a valid result exists and no action is running.
+     * @returns {void}
+     * EDGE: buttons stay disabled while busy or when there is no result.
+     * WHY: one function keeps the disabled state and the aria-busy flag in step.
+     */
+    function syncButtons() {
+      var has = !!state.lastResult;
+      if (els.copyBtn) els.copyBtn.disabled = state.busy || !has;
+      if (els.downloadBtn) els.downloadBtn.disabled = state.busy || !has;
+      if (els.resultsCard) els.resultsCard.setAttribute("aria-busy", state.busy ? "true" : "false");
+    }
+
+    /**
+     * Mark the result card busy while a copy or download runs.
+     * @param {boolean} busy - true while working.
+     * @returns {void}
+     * EDGE: every copy/download path clears the flag, including failures.
+     * WHY: users and screen readers get feedback during the async copy call.
+     */
+    function setBusy(busy) {
+      state.busy = !!busy;
+      syncButtons();
+    }
+
+    // [SEC:events-input]
+    /**
+     * Event handler for lmpDate and cycleLength input/change -> validate and render.
+     * @returns {void}
+     * EDGE: both fields are checked every time so both messages show together; invalid input clears old results.
+     * WHY: the live tool updates on every edit and never shows partial or stale dates.
+     */
+    function update() {
+      var lmpRaw = els.lmp ? els.lmp.value : "";
+      var cycleRaw = els.cycle ? els.cycle.value : "";
+      var today = todayIso();
+      var dateCheck = validateLmp(lmpRaw, today);
+      var cycleCheck = validateCycleLength(cycleRaw);
+      setFieldError(els.lmp, els.lmpError, dateCheck.ok ? "" : dateCheck.error);
+      setFieldError(els.cycle, els.cycleError, cycleCheck.ok ? "" : cycleCheck.error);
+      if (els.lmp) els.lmp.max = today;
+      if (!dateCheck.ok && String(lmpRaw).trim() === "") {
+        state.lastResult = null;
+        renderEmpty(MSG.emptyState);
+        return;
+      }
+      if (!dateCheck.ok || !cycleCheck.ok) {
+        state.lastResult = null;
+        renderEmpty(MSG.fixField);
+        return;
+      }
+      var result = computeOvulation({ lmp: lmpRaw, cycleLength: cycleRaw, today: today });
+      if (result.ok) {
+        state.lastResult = result;
+        renderResult(result);
+      } else {
+        state.lastResult = null;
+        renderEmpty(MSG.fixField);
+      }
+    }
+
+    // [SEC:events-actions]
+    /**
+     * Event handler for resetBtn click -> clear fields, errors and results, then focus the date field.
+     * @returns {void}
+     * EDGE: the cycle length returns to the default 28; nothing is stored.
+     * WHY: one clean start without reloading the page.
+     */
+    function resetAll() {
+      if (els.lmp) els.lmp.value = "";
+      if (els.cycle) els.cycle.value = String(DEFAULT_CYCLE);
+      setFieldError(els.lmp, els.lmpError, "");
+      setFieldError(els.cycle, els.cycleError, "");
+      setStatus("", "");
+      state.lastResult = null;
+      renderEmpty(MSG.emptyState);
+      if (els.lmp) els.lmp.focus();
+    }
+
+    // [SEC:events-keyboard]
+    /**
+     * Event handler for document keydown -> Escape resets the tool when focus is not in a field.
+     * @param {KeyboardEvent} event - key event.
+     * @returns {void}
+     * EDGE: Escape inside an input/select/textarea is left to the field (native clear or close).
+     * WHY: keyboard users can reset without reaching the Reset button.
+     */
+    function onKeydown(event) {
+      if (event.key !== "Escape") return;
+      var tag = event.target && event.target.tagName ? String(event.target.tagName).toUpperCase() : "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      resetAll();
+    }
+
+    // [SEC:copy]
+    // [SECURITY] copy text comes from buildSummaryText output only; the fallback textarea is removed after the copy.
+    // [DECISION] execCommand fallback is kept for saved (file://) copies where navigator.clipboard may be blocked.
+    /**
+     * Fallback copy path: puts the text in a temporary off-screen textarea and runs the copy command.
+     * @param {string} text - text to copy.
+     * @returns {boolean} true when the browser reports a successful copy.
+     * EDGE: a thrown error returns false; the textarea is always removed.
+     * WHY: saved copies (file://) and older browsers may not offer navigator.clipboard.
+     */
+    function fallbackCopy(text) {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.left = "-9999px";
+      area.style.top = "0";
+      document.body.appendChild(area);
+      var ok = false;
+      try {
+        area.focus();
+        area.select();
+        area.setSelectionRange(0, area.value.length);
+        ok = document.execCommand("copy");
+      } catch (error) {
+        ok = false;
+      }
+      document.body.removeChild(area);
+      return ok;
+    }
+
+    /**
+     * Copy text with the async clipboard API, falling back to fallbackCopy when it is missing or refused.
+     * @param {string} text - text to copy.
+     * @returns {Promise<boolean>} true when copied.
+     * EDGE: a rejected promise falls back to execCommand; both paths can fail and return false.
+     * WHY: one copy function works on the web page and in a saved file.
+     */
+    function copyText(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        return navigator.clipboard.writeText(text).then(function () {
+          return true;
+        }).catch(function () {
+          return fallbackCopy(text);
+        });
+      }
+      return Promise.resolve(fallbackCopy(text));
+    }
+
+    /**
+     * Event handler for copyBtn click -> copy the summary text and show a status line.
+     * @returns {void}
+     * EDGE: returns at once when there is no valid result; failures show the manual-copy hint.
+     * WHY: the button copies the same fixed text that Download saves.
+     */
+    function copySummary() {
+      if (!state.lastResult) return;
+      var text = buildSummaryText(state.lastResult);
+      setBusy(true);
+      copyText(text).then(function (ok) {
+        setBusy(false);
+        setStatus(ok ? MSG.copied : MSG.copyFailed, ok ? "ok" : "err");
+      });
+    }
+
+    // [SEC:export-download]
+    // [SECURITY] Blob download uses the fixed file name DOWNLOAD_NAME; the object URL is revoked after 1 s.
+    /**
+     * Event handler for downloadBtn click -> save the summary as helpercove-ovulation-calculator.txt.
+     * @returns {void}
+     * EDGE: no valid result returns at once; a thrown blob error shows an error status; the object URL is revoked.
+     * WHY: fixed file name and plain text keep the export predictable and offline.
+     */
+    function downloadSummary() {
+      if (!state.lastResult) return;
+      var text = buildSummaryText(state.lastResult);
+      var url = "";
+      try {
+        var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = DOWNLOAD_NAME;
+        link.rel = "noopener";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setStatus(MSG.downloaded, "ok");
+        window.setTimeout(function () {
+          if (url) URL.revokeObjectURL(url);
+        }, 1000);
+      } catch (error) {
+        if (url) URL.revokeObjectURL(url);
+        setStatus(MSG.downloadFailed, "err");
+      }
+    }
+
+    // [SEC:theme]
+    // [DECISION] theme choice is kept in memory only (no localStorage) so the page stores nothing.
+    /**
+     * Apply a theme and sync the toggle label (memory only, no storage).
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" shows the light label.
+     * WHY: one function sets the attribute, label and aria-label so they never disagree.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      var btn = byId("themeBtn");
+      var label = byId("themeLabel");
+      if (btn) btn.setAttribute("aria-label", theme === "dark" ? MSG.themeToLight : MSG.themeToDark);
+      if (label) label.textContent = theme === "dark" ? MSG.themeDarkLabel : MSG.themeLightLabel;
+    }
+
+    /**
+     * Start the theme: follow the system setting until the user clicks the theme button.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: nothing is stored, so the choice lasts for this page view only.
+     */
+    function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for system theme changes -> applyTheme unless the user already chose.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: the page follows the system until the user overrides it.
+         */
+        var followSystem = function (ev) {
+          if (!choice) applyTheme(ev.matches ? "dark" : "light");
+        };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      var btn = byId("themeBtn");
+      if (btn) {
+        /**
+         * Event handler for themeBtn click -> flip light/dark for this page view.
+         * @returns {void}
+         * EDGE: toggling twice returns to the starting theme; nothing is saved.
+         * WHY: users can override the system theme without any storage.
+         */
+        btn.addEventListener("click", function () {
+          var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+          choice = current === "dark" ? "light" : "dark";
+          applyTheme(choice);
+        });
+      }
+    }
+
+    // [SEC:web-only]
+    // [DECISION] a saved copy hides site-only blocks and drops index.html hrefs that would fail from disk.
+    /**
+     * Hide site-only links on a saved copy (file://) and drop links to pages that do not exist there.
+     * @returns {void}
+     * EDGE: only runs when location.protocol is "file:"; on the web page nothing changes.
+     * WHY: a downloaded file sits alone on disk, so links to index.html would fail.
+     */
+    function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      var webOnly = document.querySelectorAll("[data-web-only]");
+      for (var i = 0; i < webOnly.length; i++) webOnly[i].hidden = true;
+      var links = document.querySelectorAll(".brand, a[data-category]");
+      for (var j = 0; j < links.length; j++) links[j].removeAttribute("href");
+    }
+
+    // [SEC:events-init]
+    /**
+     * Page start: cache elements, set the date limit and today note, wire events, render the first state.
+     * @returns {void}
+     * EDGE: returns early when the two inputs are missing; repeat calls are harmless.
+     * WHY: one entry point wires every listener after the DOM exists.
+     */
+    function init() {
+      els.lmp = byId("lmpDate");
+      els.cycle = byId("cycleLength");
+      els.lmpError = byId("lmpError");
+      els.cycleError = byId("cycleError");
+      els.resultsCard = byId("resultsCard");
+      els.emptyState = byId("emptyState");
+      els.cyclesBody = byId("cyclesBody");
+      els.copyBtn = byId("copyBtn");
+      els.downloadBtn = byId("downloadBtn");
+      els.resetBtn = byId("resetBtn");
+      els.copyStatus = byId("copyStatus");
+      els.todayNote = byId("todayNote");
+      if (!els.lmp || !els.cycle) return;
+      var today = todayIso();
+      els.lmp.max = today;
+      if (els.todayNote) els.todayNote.textContent = MSG.todayPrefix + formatLongDate(today) + "." + MSG.todaySuffix;
+      els.lmp.addEventListener("input", update);
+      els.lmp.addEventListener("change", update);
+      els.cycle.addEventListener("input", update);
+      els.cycle.addEventListener("change", update);
+      if (els.copyBtn) els.copyBtn.addEventListener("click", copySummary);
+      if (els.downloadBtn) els.downloadBtn.addEventListener("click", downloadSummary);
+      if (els.resetBtn) els.resetBtn.addEventListener("click", resetAll);
+      document.addEventListener("keydown", onKeydown);
+      update();
+    }
+
+    initTheme();
+    hideWebOnlyOnFile();
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+    else init();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

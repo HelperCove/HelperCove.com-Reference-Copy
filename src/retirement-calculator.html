@@ -1,0 +1,1038 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Retirement Calculator
+Tool Slug:        retirement-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Annual compound growth + Fisher real return (1+r)/(1+inf)-1; withdrawal heuristic Bengen 1994 / Cooley-Hubbard-Walz 1998; Social Security entered by the user
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff (Step 1 BUILDER / SELF_SMOKE)  2026-12-26  reports/review/retirement-calculator-build.md
+  Lead:      pending
+  Security:  pending
+  QA:        pending
+  Fix rounds: n/a    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Retirement Calculator - HelperCove (Private, Offline)</title>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .controls h2{font-size:1.2rem}
+    .field{display:flex;flex-direction:column;min-width:0}
+    .err{color:var(--err);font-weight:700;font-size:.9rem;margin:.25rem 0 0;min-height:1.15em}
+    .hint{margin:.35rem 0 0}
+    .res-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:.5rem 0;border-bottom:1px solid var(--line)}
+    .res-label{font-weight:600;min-width:0}
+    .res-row strong{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+    .res-row.total{border-bottom:0}
+    .res-row.total strong{font-size:1.15rem}
+    .res-row strong.gap-ok{color:var(--ok)}
+    .res-row strong.gap-bad{color:var(--err)}
+    .coverage{margin:.6rem 0 0;font-weight:700;min-height:1.4em}
+    .status{margin-top:.75rem;min-height:1.4em}
+    @media(max-width:560px){.fields{grid-template-columns:minmax(0,1fr)}}
+    @media(max-width:420px){.res-row{flex-direction:column;gap:2px}.res-row strong{white-space:normal;text-align:left}}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-money">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#money" data-category>Money</a></p>
+      <h1>Retirement Calculator</h1>
+      <p>Estimate your US retirement nest egg, first-year income from savings and Social Security, and whether your plan covers your desired income — in today's dollars.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage two" aria-label="Tool workspace">
+        <div class="controls">
+          <h2>Your retirement plan</h2>
+          <div class="fields">
+            <div class="field">
+              <label for="currentAge">Current age</label>
+              <input type="number" id="currentAge" name="currentAge" inputmode="numeric" autocomplete="off" min="18" max="90" step="1" value="30" aria-describedby="currentAgeError">
+              <p class="err" id="currentAgeError" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="retirementAge">Retirement age</label>
+              <input type="number" id="retirementAge" name="retirementAge" inputmode="numeric" autocomplete="off" min="19" max="95" step="1" value="65" aria-describedby="retirementAgeError">
+              <p class="err" id="retirementAgeError" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="planThroughAge">Plan through age</label>
+              <input type="number" id="planThroughAge" name="planThroughAge" inputmode="numeric" autocomplete="off" min="20" max="110" step="1" value="90" aria-describedby="planThroughAgeError">
+              <p class="err" id="planThroughAgeError" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="withdrawalRate">Withdrawal rate (%)</label>
+              <input type="number" id="withdrawalRate" name="withdrawalRate" inputmode="decimal" autocomplete="off" min="1" max="10" step="0.1" value="4.0" aria-describedby="withdrawalRateError withdrawalRateHint">
+              <p class="err" id="withdrawalRateError" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="expectedReturn">Expected annual return (%)</label>
+              <input type="number" id="expectedReturn" name="expectedReturn" inputmode="decimal" autocomplete="off" min="0" max="20" step="0.1" placeholder="e.g. 6" aria-describedby="expectedReturnError">
+              <p class="err" id="expectedReturnError" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="inflation">Inflation rate (%)</label>
+              <input type="number" id="inflation" name="inflation" inputmode="decimal" autocomplete="off" min="0" max="15" step="0.1" placeholder="e.g. 2.5" aria-describedby="inflationError">
+              <p class="err" id="inflationError" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="savings">Current retirement savings ($)</label>
+              <input type="number" id="savings" name="savings" inputmode="decimal" autocomplete="off" min="0" max="100000000" step="any" value="0" aria-describedby="savingsError">
+              <p class="err" id="savingsError" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="annualContribution">Annual contribution ($)</label>
+              <input type="number" id="annualContribution" name="annualContribution" inputmode="decimal" autocomplete="off" min="0" max="1000000" step="any" value="0" aria-describedby="annualContributionError">
+              <p class="err" id="annualContributionError" role="alert"></p>
+            </div>
+            <div class="field full">
+              <label for="contributionIncrease">Contribution increase (% per year)</label>
+              <input type="number" id="contributionIncrease" name="contributionIncrease" inputmode="decimal" autocomplete="off" min="0" max="20" step="0.1" value="0" aria-describedby="contributionIncreaseError">
+              <p class="err" id="contributionIncreaseError" role="alert"></p>
+            </div>
+            <div class="field full">
+              <label for="desiredIncome">Desired annual income ($, today's dollars)</label>
+              <input type="number" id="desiredIncome" name="desiredIncome" inputmode="decimal" autocomplete="off" min="0" max="10000000" step="any" placeholder="e.g. 50000" aria-describedby="desiredIncomeError">
+              <p class="err" id="desiredIncomeError" role="alert"></p>
+            </div>
+            <div class="field full">
+              <label for="ssMonthly">Social Security monthly benefit ($, today's dollars)</label>
+              <input type="number" id="ssMonthly" name="ssMonthly" inputmode="decimal" autocomplete="off" min="0" max="20000" step="any" value="0" aria-describedby="ssMonthlyError ssMonthlyHint">
+              <p class="err" id="ssMonthlyError" role="alert"></p>
+            </div>
+          </div>
+          <p class="note hint" id="withdrawalRateHint">4% is a common historical planning heuristic (Bengen 1994), not a guarantee — adjust to your plan.</p>
+          <p class="note hint" id="ssMonthlyHint">See your Social Security statement for your estimated benefit. Social Security is assumed to keep pace with inflation.</p>
+          <div class="actions">
+            <button type="button" id="copyBtn" class="btn-main" disabled>Copy results</button>
+            <button type="button" id="downloadBtn" disabled>Download summary</button>
+            <button type="button" id="resetBtn">Reset</button>
+          </div>
+          <p class="status" id="copyStatus" role="status" aria-live="polite"></p>
+        </div>
+        <div class="controls" role="region" aria-label="Results">
+          <h2>Your estimate</h2>
+          <div class="res-row"><span class="res-label">Nest egg at retirement (nominal)</span><strong id="nestEggNominal">—</strong></div>
+          <div class="res-row"><span class="res-label">Nest egg in today's dollars</span><strong id="nestEggToday">—</strong></div>
+          <div class="res-row"><span class="res-label">First-year withdrawal (today's dollars)</span><strong id="withdrawalToday">—</strong></div>
+          <div class="res-row"><span class="res-label">Social Security per year (today's dollars)</span><strong id="ssToday">—</strong></div>
+          <div class="res-row"><span class="res-label">Total first-year income (today's dollars)</span><strong id="totalIncomeToday">—</strong></div>
+          <div class="res-row total"><span class="res-label">Versus desired income</span><strong id="gapValue" aria-live="polite">—</strong></div>
+          <p class="coverage" id="coverageText" aria-live="polite"></p>
+          <p class="note" id="resultsNote"></p>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="retirement-calculator.html" download="helpercove-retirement-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/retirement-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <section class="prose" aria-label="About this calculator">
+        <h2>How to use</h2>
+        <ol>
+          <li>Enter your <strong>current age</strong>, <strong>retirement age</strong>, and the age you want to <strong>plan through</strong>.</li>
+          <li>Enter your current retirement savings, the amount you add each year, and any yearly increase to that contribution.</li>
+          <li>Enter the <strong>expected annual return</strong> and <strong>inflation rate</strong> you want to test. These are your assumptions, not predictions.</li>
+          <li>Enter your desired annual retirement income in today's dollars, and your Social Security monthly benefit from your statement.</li>
+          <li>Read the nest egg, first-year income, surplus or shortfall, and how long the savings last. Use <strong>Copy results</strong> or <strong>Download summary</strong> to keep them.</li>
+        </ol>
+        <h2>How the math works</h2>
+        <ul>
+          <li><strong>Accumulation:</strong> each year the balance grows by your return, then the year's contribution is added at year end. The contribution rises by your increase rate each year.</li>
+          <li><strong>Today's dollars:</strong> the nest egg is divided by (1 + inflation) raised to the number of years until retirement. Retirement-phase figures are shown in today's dollars, and Social Security is assumed to keep pace with inflation.</li>
+          <li><strong>First-year income:</strong> nest egg in today's dollars × withdrawal rate, plus 12 × your Social Security monthly benefit.</li>
+          <li><strong>Coverage:</strong> the portfolio is drawn down each year using the real return (1 + return) ÷ (1 + inflation) − 1 and the first-year withdrawal.</li>
+          <li><strong>Withdrawal-rate heuristic:</strong> 4% is a common historical planning heuristic from Bengen (1994) and the Trinity study (Cooley, Hubbard &amp; Walz, 1998). It is not a guarantee.</li>
+        </ul>
+        <h2>Limits and safety notes</h2>
+        <ul>
+          <li>US estimate only, in US dollars. Current age 18–90; retirement age up to 95; plan through age up to 110.</li>
+          <li>Return 0–20%; inflation 0–15%; contribution increase 0–20%; withdrawal rate 1–10%; Social Security up to $20,000 per month; desired income up to $10,000,000.</li>
+          <li>Taxes, Medicare premiums, state rules, and benefit changes are not modeled.</li>
+          <li>Nothing is uploaded, saved, or sent. All calculations run in your browser.</li>
+        </ul>
+        <h2>Frequently asked questions</h2>
+        <details>
+          <summary>How much do I need to retire?</summary>
+          <p>It depends on your desired income, Social Security, expected return, inflation, and how long you plan for; this calculator estimates the gap from the assumptions you enter.</p>
+        </details>
+        <details>
+          <summary>What is the 4% withdrawal rule?</summary>
+          <p>A historical planning heuristic from Bengen (1994): withdraw about 4% of the starting portfolio in year one, adjusted for inflation afterward. It is not a guarantee; you can change the rate.</p>
+        </details>
+        <details>
+          <summary>Does this include taxes, Medicare, or state rules?</summary>
+          <p>No. It is a general US estimate in today's dollars, not financial, tax, or investment advice.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/retirement-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    const DEFAULTS = Object.freeze({ currentAge: "30", retirementAge: "65", planThroughAge: "90", savings: "0", annualContribution: "0", contributionIncrease: "0", expectedReturn: "", inflation: "", desiredIncome: "", ssMonthly: "0", withdrawalRate: "4.0" });
+    const FIELD_NAMES = Object.freeze(["currentAge", "retirementAge", "planThroughAge", "savings", "annualContribution", "contributionIncrease", "expectedReturn", "inflation", "withdrawalRate", "desiredIncome", "ssMonthly"]);
+    // [LIMIT] Input ranges; same limits as the live tool (US estimate).
+    const LIMITS = Object.freeze({ currentAge: { min: 18, max: 90 }, retirementAge: { max: 95 }, planThroughAge: { max: 110 }, savings: { min: 0, max: 100000000 }, annualContribution: { min: 0, max: 1000000 }, contributionIncrease: { min: 0, max: 20 }, expectedReturn: { min: 0, max: 20 }, inflation: { min: 0, max: 15 }, desiredIncome: { min: 0, max: 10000000 }, ssMonthly: { min: 0, max: 20000 }, withdrawalRate: { min: 1, max: 10 } });
+    // [LIMIT] Longest draw-down loop in years after retirement (same as the live tool).
+    const COVERAGE_MAX_YEARS = 95;
+    // [ASSUME] A gap smaller than one billionth of a dollar is rounding noise and reads "On target".
+    const GAP_ZERO_EPS = 1e-9;
+    // [DECISION] Fixed download text name so the saved file always has the same name.
+    const SUMMARY_FILE = "helpercove-retirement-calculator.txt";
+
+    // [SEC:messages]
+    /* [DECISION] Every user-facing string lives in MSG so reviewers see all wording in one place. */
+    const MSG = Object.freeze({
+      labels: { savings: "Current retirement savings", annualContribution: "Annual contribution", ssMonthly: "Social Security monthly benefit", desiredIncome: "Desired annual retirement income", contributionIncrease: "Annual contribution increase", expectedReturn: "Expected annual return", inflation: "Inflation rate", withdrawalRate: "Withdrawal rate" },
+      errs: {
+        notNumber: "Enter a number",
+        notWhole: "Enter a whole number",
+        enterCurrentAge: "Enter your current age",
+        currentAgeRange: "Current age must be a whole number from 18 to 90",
+        enterRetirementAge: "Enter your retirement age",
+        retirementAgeMax: "Retirement age must be 95 or less",
+        retirementAgeGt: "Retirement age must be greater than current age",
+        enterPlanThroughAge: "Enter the age to plan through",
+        planThroughAgeMax: "Plan-through age must be 110 or less",
+        planThroughAgeGt: "Plan-through age must be greater than retirement age",
+        tooLarge: "Numbers are too large"
+      },
+      coverage: {
+        none: "n/a (no savings)",
+        covers: "Savings cover withdrawals through age {age}.",
+        short: "Savings cover withdrawals through age {through}; savings may run short around age {short}."
+      },
+      gap: { surplus: "Surplus {amount}", shortfall: "Shortfall {amount}", onTarget: "On target" },
+      zero: "—",
+      resultsNote: "All retirement-phase figures are in today's dollars. Social Security is assumed to keep pace with inflation.",
+      copyOk: "Results copied.",
+      copyFail: "Could not copy. Select the results and copy them manually.",
+      downloadOk: "Summary downloaded.",
+      downloadFail: "Could not download. Copy the results instead.",
+      summary: [
+        "Retirement Calculator — Estimate (US)",
+        "Current age: {currentAge} · Retirement age: {retirementAge} · Plan through age: {planThroughAge}",
+        "Nest egg at retirement (nominal): {nominalFV}",
+        "Nest egg in today's dollars: {realFV}",
+        "First-year portfolio withdrawal (today's dollars): {withdrawalReal}",
+        "Social Security (today's dollars): {ssAnnual} per year",
+        "Total first-year retirement income (today's dollars): {totalIncome}",
+        "Desired income (today's dollars): {desiredIncome}",
+        "Result: {gapText}",
+        "Portfolio coverage: {coverage}",
+        "All retirement-phase figures are in today's dollars. Social Security is assumed to keep pace with inflation.",
+        "Estimate for general education only — not financial, tax, or investment advice. Taxes, Medicare premiums, state rules, and benefit changes are not modeled."
+      ]
+    });
+
+    // [SEC:format]
+    /**
+     * Fill {name} placeholders in one text template.
+     * @param {string} template - text with {name} placeholders.
+     * @param {Object<string,(string|number)>} map - replacement values.
+     * @returns {string} text with every placeholder replaced by its value.
+     * EDGE: unknown or missing keys become an em dash, never "undefined".
+     * WHY: keeps all wording in MSG and avoids scattered string joins.
+     */
+    function fill(template, map) {
+      const src = map || {};
+      return String(template).replace(/\{(\w+)\}/g, function (m, key) {
+        return Object.prototype.hasOwnProperty.call(src, key) && src[key] !== undefined && src[key] !== null ? String(src[key]) : MSG.zero;
+      });
+    }
+
+    /**
+     * Round a money value to whole cents (half up).
+     * @param {number} x - dollar amount.
+     * @returns {number} amount rounded to 2 decimals.
+     * EDGE: EPSILON avoids 1.005 rounding down from binary float error.
+     * WHY: matches the live tool's cent rounding.
+     */
+    function roundMoney(x) {
+      return Math.round((x + Number.EPSILON) * 100) / 100;
+    }
+
+    /**
+     * Format a dollar amount as US dollars with 2 decimals.
+     * @param {number} value - dollar amount; non-finite values give an em dash.
+     * @returns {string} text like "$1,234.50" or "-$5.00".
+     * EDGE: huge values, negative values, NaN and Infinity never throw.
+     * WHY: copied from the live engine so every number looks the same.
+     */
+    function formatUSD(value) {
+      const n = Number(value);
+      if (!isFinite(n)) return MSG.zero;
+      const neg = n < 0;
+      const s = Math.abs(roundMoney(n)).toFixed(2);
+      const parts = s.split(".");
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      return (neg ? "-$" : "$") + parts.join(".");
+    }
+
+    /**
+     * Format a dollar amount with an explicit plus or minus sign.
+     * @param {number} value - dollar amount.
+     * @returns {string} text like "+$5,128.83", "−$24,740.45" or "$0.00".
+     * EDGE: values that round to zero get no sign.
+     * WHY: surplus and shortfall read the same as the live tool (true minus U+2212).
+     */
+    function formatSignedUSD(value) {
+      const n = roundMoney(Number(value));
+      if (n > 0) return "+" + formatUSD(n);
+      if (n < 0) return "−" + formatUSD(Math.abs(n));
+      return formatUSD(0);
+    }
+
+    // [SEC:parse-number]
+    // [SECURITY] user text parsing: regex + finite check before any number is used.
+    /**
+     * Turn any input value into a trimmed string.
+     * @param {*} value - raw field value.
+     * @returns {string} trimmed text; null and undefined become "".
+     * EDGE: numbers, booleans and objects are converted safely.
+     * WHY: all parsing starts from one text form.
+     */
+    function rawString(value) {
+      return value === null || value === undefined ? "" : String(value).trim();
+    }
+
+    /**
+     * Parse a decimal number; dollar signs, commas and spaces are ignored.
+     * @param {*} raw - user text or number.
+     * @returns {{blank?:boolean,value?:number,error?:string}} result object.
+     * EDGE: empty text is blank; junk, "1e5", "Infinity" and overflow give an error.
+     * WHY: finite-checked reading follows the coding rules (never NaN).
+     */
+    function parseNumber(raw) {
+      const s = rawString(raw).replace(/[$,]/g, "").replace(/\s+/g, "");
+      if (s === "") return { blank: true };
+      if (!/^-?\d+(\.\d+)?$/.test(s)) return { error: MSG.errs.notNumber };
+      const n = Number(s);
+      if (!isFinite(n)) return { error: MSG.errs.notNumber };
+      return { value: n };
+    }
+
+    /**
+     * Parse a whole number (ages).
+     * @param {*} raw - user text or number.
+     * @returns {{blank?:boolean,value?:number,error?:string}} result object.
+     * EDGE: decimals, junk, thousands separators and empty text are handled.
+     * WHY: ages must be whole years, so decimals are rejected on purpose.
+     */
+    function parseInteger(raw) {
+      const s = rawString(raw);
+      if (s === "") return { blank: true };
+      if (!/^-?\d+$/.test(s)) return { error: MSG.errs.notWhole };
+      return { value: Number(s) };
+    }
+
+    // [SEC:parse-money]
+    /**
+     * Parse a dollar field and check its range.
+     * @param {*} raw - user value.
+     * @param {string} label - field name used in error text.
+     * @param {number} min - smallest allowed dollars.
+     * @param {number} max - largest allowed dollars.
+     * @param {boolean} required - when true, empty text is an error.
+     * @returns {{value?:number,error?:string}} value in dollars or an error text.
+     * EDGE: empty optional fields become 0; negative, too small, too large are errors.
+     * WHY: same checks and wording as the live tool.
+     */
+    function parseMoney(raw, label, min, max, required) {
+      const s = rawString(raw);
+      if (s === "") {
+        if (required) return { error: "Enter " + label };
+        return { value: 0 };
+      }
+      const p = parseNumber(s);
+      if (p.blank || p.error) return { error: p.error || "Enter " + label };
+      const n = p.value;
+      if (n < 0) return { error: label + " cannot be negative" };
+      if (n > max) return { error: label + " must be $" + max.toLocaleString("en-US") + " or less" };
+      if (n < min) return { error: label + " must be at least $" + min.toLocaleString("en-US") };
+      return { value: n };
+    }
+
+    // [SEC:parse-rate]
+    /**
+     * Parse a percent field (a trailing % sign is accepted) and check its range.
+     * @param {*} raw - user value in percent, e.g. "6" or "2.5%".
+     * @param {string} label - field name used in error text.
+     * @param {number} min - smallest allowed percent.
+     * @param {number} max - largest allowed percent.
+     * @param {boolean} required - when true, empty text is an error.
+     * @returns {{value?:number,error?:string}} value in percent or an error text.
+     * EDGE: empty optional fields become 0; negative, too small, too large are errors.
+     * WHY: same checks and wording as the live tool.
+     */
+    function parseRate(raw, label, min, max, required) {
+      const s = rawString(raw);
+      if (s === "") {
+        if (required) return { error: "Enter " + label };
+        return { value: 0 };
+      }
+      const p = parseNumber(s.replace(/%$/, ""));
+      if (p.blank || p.error) return { error: p.error || "Enter " + label };
+      const n = p.value;
+      if (n < 0) return { error: label + " cannot be negative" };
+      if (n < min) return { error: label + " must be at least " + min + "%" };
+      if (n > max) return { error: label + " must be " + max + "% or less" };
+      return { value: n };
+    }
+
+    // [SEC:validate]
+    /**
+     * Read one field value, using the default when the field is absent.
+     * @param {Object} values - raw field map.
+     * @param {string} name - field name.
+     * @returns {*} raw value or its default.
+     * EDGE: undefined uses the default; empty text stays empty.
+     * WHY: lets callers pass a partial object (tests, reset).
+     */
+    function pick(values, name) {
+      return values[name] === undefined ? DEFAULTS[name] : values[name];
+    }
+
+    /**
+     * Check every field and return clean numbers or one error per field.
+     * @param {Object} values - raw field map from the inputs.
+     * @returns {{errors:Object<string,string>,values?:Object<string,number>}} errors, or parsed values.
+     * EDGE: missing fields use defaults; all errors are collected in one pass.
+     * WHY: one validation pass so every bad field gets its own message.
+     */
+    function validate(values) {
+      const v = values || {};
+      const errors = {};
+      const L = MSG.labels;
+      const ca = parseInteger(pick(v, "currentAge"));
+      if (ca.blank || ca.error) errors.currentAge = MSG.errs.enterCurrentAge;
+      else if (ca.value < LIMITS.currentAge.min || ca.value > LIMITS.currentAge.max) errors.currentAge = MSG.errs.currentAgeRange;
+      const ra = parseInteger(pick(v, "retirementAge"));
+      if (ra.blank || ra.error) errors.retirementAge = MSG.errs.enterRetirementAge;
+      else if (ra.value > LIMITS.retirementAge.max) errors.retirementAge = MSG.errs.retirementAgeMax;
+      else if (!ca.error && !ca.blank && ra.value <= ca.value) errors.retirementAge = MSG.errs.retirementAgeGt;
+      const pa = parseInteger(pick(v, "planThroughAge"));
+      if (pa.blank || pa.error) errors.planThroughAge = MSG.errs.enterPlanThroughAge;
+      else if (pa.value > LIMITS.planThroughAge.max) errors.planThroughAge = MSG.errs.planThroughAgeMax;
+      else if (!ra.error && !ra.blank && pa.value <= ra.value) errors.planThroughAge = MSG.errs.planThroughAgeGt;
+      const savings = parseMoney(pick(v, "savings"), L.savings, LIMITS.savings.min, LIMITS.savings.max, false);
+      if (savings.error) errors.savings = savings.error;
+      const contrib = parseMoney(pick(v, "annualContribution"), L.annualContribution, LIMITS.annualContribution.min, LIMITS.annualContribution.max, false);
+      if (contrib.error) errors.annualContribution = contrib.error;
+      const ss = parseMoney(pick(v, "ssMonthly"), L.ssMonthly, LIMITS.ssMonthly.min, LIMITS.ssMonthly.max, false);
+      if (ss.error) errors.ssMonthly = ss.error;
+      const desired = parseMoney(pick(v, "desiredIncome"), L.desiredIncome, LIMITS.desiredIncome.min, LIMITS.desiredIncome.max, true);
+      if (desired.error) errors.desiredIncome = desired.error;
+      const increase = parseRate(pick(v, "contributionIncrease"), L.contributionIncrease, LIMITS.contributionIncrease.min, LIMITS.contributionIncrease.max, false);
+      if (increase.error) errors.contributionIncrease = increase.error;
+      const retRate = parseRate(pick(v, "expectedReturn"), L.expectedReturn, LIMITS.expectedReturn.min, LIMITS.expectedReturn.max, true);
+      if (retRate.error) errors.expectedReturn = retRate.error;
+      const infRate = parseRate(pick(v, "inflation"), L.inflation, LIMITS.inflation.min, LIMITS.inflation.max, true);
+      if (infRate.error) errors.inflation = infRate.error;
+      const wdRate = parseRate(pick(v, "withdrawalRate"), L.withdrawalRate, LIMITS.withdrawalRate.min, LIMITS.withdrawalRate.max, false);
+      if (wdRate.error) errors.withdrawalRate = wdRate.error;
+      if (Object.keys(errors).length > 0) return { errors: errors };
+      return {
+        errors: errors,
+        values: {
+          currentAge: ca.value, retirementAge: ra.value, planThroughAge: pa.value,
+          savings: savings.value, annualContribution: contrib.value, ssMonthly: ss.value, desiredIncome: desired.value,
+          contributionIncrease: increase.value, expectedReturn: retRate.value, inflation: infRate.value, withdrawalRate: wdRate.value
+        }
+      };
+    }
+
+    // [SEC:compute]
+    /**
+     * Grow savings to retirement age with end-of-year contributions that rise each year.
+     * @param {Object} values - checked numeric fields.
+     * @returns {{years:number,nominalFV:number,realFV:number}} years saved, future dollars and today's dollars.
+     * EDGE: zero years or zero rates are fine; overflow gives Infinity and is rejected by compute().
+     * WHY: annual steps with contributions at year end, same as the live tool; real value uses (1+inf)^years.
+     */
+    function accumulate(values) {
+      const years = values.retirementAge - values.currentAge;
+      const r = values.expectedReturn / 100;
+      const inc = values.contributionIncrease / 100;
+      let bal = values.savings;
+      let c = values.annualContribution;
+      for (let y = 0; y < years; y++) {
+        bal = bal * (1 + r) + c;
+        c = c * (1 + inc);
+      }
+      const realFV = bal / Math.pow(1 + values.inflation / 100, years);
+      return { years: years, nominalFV: bal, realFV: realFV };
+    }
+
+    /**
+     * First-year retirement income in today's dollars and the gap to desired income.
+     * @param {Object} values - checked numeric fields.
+     * @param {number} realFV - nest egg in today's dollars.
+     * @returns {?{withdrawalReal:number,ssAnnual:number,totalIncomeReal:number,gap:number,gapText:string,gapCents:number}} null when a result is not finite.
+     * EDGE: gap within GAP_ZERO_EPS reads "On target"; Social Security is 12 x monthly and kept in today's dollars.
+     * WHY: withdrawal rate heuristic (Bengen 1994) plus the user's own Social Security benefit.
+     */
+    function firstYearIncome(values, realFV) {
+      const withdrawalReal = realFV * (values.withdrawalRate / 100);
+      const ssAnnual = values.ssMonthly * 12;
+      const totalIncomeReal = withdrawalReal + ssAnnual;
+      let gap = totalIncomeReal - values.desiredIncome;
+      if (Math.abs(gap) < GAP_ZERO_EPS) gap = 0;
+      if (!isFinite(withdrawalReal) || !isFinite(totalIncomeReal) || !isFinite(gap)) return null;
+      const gapText = gap > 0 ? fill(MSG.gap.surplus, { amount: formatSignedUSD(gap) })
+        : (gap < 0 ? fill(MSG.gap.shortfall, { amount: formatSignedUSD(gap) }) : MSG.gap.onTarget);
+      return { withdrawalReal: withdrawalReal, ssAnnual: ssAnnual, totalIncomeReal: totalIncomeReal, gap: gap, gapText: gapText, gapCents: Math.round(gap * 100) };
+    }
+
+    // [SEC:coverage]
+    /**
+     * Draw the portfolio down each year at the real return until the plan age or a shortfall.
+     * @param {Object} values - checked numeric fields.
+     * @param {number} realFV - nest egg in today's dollars.
+     * @param {number} withdrawalReal - first-year withdrawal in today's dollars.
+     * @returns {{type:string,coversThrough:?number,runsShortAge:?number,text:string}} coverage result.
+     * EDGE: no savings gives "n/a"; a balance below zero (-1e-6) counts as short; loop cap COVERAGE_MAX_YEARS.
+     * WHY: real return is the Fisher relation (1+r)/(1+inf)-1 from the live engine.
+     */
+    function computeCoverage(values, realFV, withdrawalReal) {
+      if (realFV <= 0) return { type: "none", coversThrough: null, runsShortAge: null, text: MSG.coverage.none };
+      const realReturn = (1 + values.expectedReturn / 100) / (1 + values.inflation / 100) - 1;
+      let bal = realFV;
+      for (let yr = 1; yr <= COVERAGE_MAX_YEARS; yr++) {
+        bal = bal * (1 + realReturn) - withdrawalReal;
+        const ageAtYearEnd = values.retirementAge + yr;
+        if (bal < -1e-6) {
+          return { type: "short", coversThrough: ageAtYearEnd - 1, runsShortAge: ageAtYearEnd, text: fill(MSG.coverage.short, { through: ageAtYearEnd - 1, short: ageAtYearEnd }) };
+        }
+        if (ageAtYearEnd >= values.planThroughAge) {
+          return { type: "covers", coversThrough: ageAtYearEnd, runsShortAge: null, text: fill(MSG.coverage.covers, { age: ageAtYearEnd }) };
+        }
+      }
+      return { type: "covers", coversThrough: values.planThroughAge, runsShortAge: null, text: fill(MSG.coverage.covers, { age: values.planThroughAge }) };
+    }
+
+    /**
+     * Run the whole retirement estimate from raw input values.
+     * @param {Object} values - raw field map; missing fields use defaults.
+     * @returns {Object} {ok:true, ...results} or {ok:false, errors} or {ok:false, tooLarge:true}.
+     * EDGE: bad input gives per-field errors; overflow gives tooLarge; never throws or returns NaN.
+     * WHY: single entry point for the page and the tests.
+     */
+    function compute(values) {
+      const parsed = validate(values);
+      if (Object.keys(parsed.errors).length > 0) return { ok: false, errors: parsed.errors };
+      const f = parsed.values;
+      const acc = accumulate(f);
+      if (!isFinite(acc.nominalFV) || !isFinite(acc.realFV)) return { ok: false, errors: {}, tooLarge: true, message: MSG.errs.tooLarge };
+      const inc = firstYearIncome(f, acc.realFV);
+      if (!inc) return { ok: false, errors: {}, tooLarge: true, message: MSG.errs.tooLarge };
+      const coverage = computeCoverage(f, acc.realFV, inc.withdrawalReal);
+      return {
+        ok: true, errors: {},
+        currentAge: f.currentAge, retirementAge: f.retirementAge, planThroughAge: f.planThroughAge, years: acc.years,
+        nominalFV: acc.nominalFV, realFV: acc.realFV,
+        withdrawalReal: inc.withdrawalReal, ssAnnual: inc.ssAnnual, totalIncomeReal: inc.totalIncomeReal,
+        desiredIncome: f.desiredIncome, gap: inc.gap, gapText: inc.gapText, gapCents: inc.gapCents, coverage: coverage,
+        values: { savings: f.savings, annualContribution: f.annualContribution, contributionIncrease: f.contributionIncrease, expectedReturn: f.expectedReturn, inflation: f.inflation, ssMonthly: f.ssMonthly, withdrawalRate: f.withdrawalRate }
+      };
+    }
+
+    // [SEC:summary]
+    /**
+     * Build the plain-text summary used by Copy results and Download summary.
+     * @param {Object} res - result from compute() with ok:true.
+     * @returns {string} multi-line summary text, or "" when the result is not valid.
+     * EDGE: invalid result gives empty text; no helpercove name inside the text.
+     * WHY: same wording as the live tool's buildSummary().
+     */
+    function buildSummary(res) {
+      if (!res || !res.ok) return "";
+      const map = {
+        currentAge: res.currentAge, retirementAge: res.retirementAge, planThroughAge: res.planThroughAge,
+        nominalFV: formatUSD(res.nominalFV), realFV: formatUSD(res.realFV), withdrawalReal: formatUSD(res.withdrawalReal),
+        ssAnnual: formatUSD(res.ssAnnual), totalIncome: formatUSD(res.totalIncomeReal), desiredIncome: formatUSD(res.desiredIncome),
+        gapText: res.gapText, coverage: res.coverage.text
+      };
+      return MSG.summary.map(function (line) { return fill(line, map); }).join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    (function () {
+      "use strict";
+      const els = {};
+      let lastResult = null;
+      let statusTimer = null;
+
+      // [SEC:render]
+      // [SECURITY] all output uses textContent (no HTML sinks).
+      /**
+       * Find one element by id.
+       * @param {string} id - element id in the page.
+       * @returns {?HTMLElement} the element, or null when it is missing.
+       * EDGE: a missing element returns null so callers can skip it.
+       * WHY: one lookup helper keeps ids in one place.
+       */
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      /**
+       * Set the text of an element, if it exists.
+       * @param {?HTMLElement} node - target element.
+       * @param {string} text - plain text to show.
+       * @returns {void}
+       * EDGE: a null node is ignored; text is always plain (textContent, never HTML).
+       * WHY: all output is text only, so page data can never become markup.
+       */
+      function setText(node, text) {
+        if (node) node.textContent = text;
+      }
+
+      /**
+       * Show or clear the error text of one field and its aria-invalid flag.
+       * @param {string} name - field name.
+       * @param {string} message - error text; empty clears it.
+       * @returns {void}
+       * EDGE: missing input or error node is skipped.
+       * WHY: keeps the visible message and the screen-reader state together.
+       */
+      function setFieldError(name, message) {
+        const input = els[name];
+        setText(els[name + "Error"], message || "");
+        if (!input) return;
+        if (message) input.setAttribute("aria-invalid", "true");
+        else input.removeAttribute("aria-invalid");
+      }
+
+      /**
+       * Reset every result to an em dash and disable the Copy and Download buttons.
+       * @returns {void}
+       * EDGE: called on invalid input and before the first good result.
+       * WHY: the page never shows an old number next to a new error.
+       */
+      function clearResults() {
+        lastResult = null;
+        setText(els.nestEggNominal, MSG.zero);
+        setText(els.nestEggToday, MSG.zero);
+        setText(els.withdrawalToday, MSG.zero);
+        setText(els.ssToday, MSG.zero);
+        setText(els.totalIncomeToday, MSG.zero);
+        setText(els.gapValue, MSG.zero);
+        if (els.gapValue) els.gapValue.classList.remove("gap-ok", "gap-bad");
+        setText(els.coverageText, "");
+        setText(els.resultsNote, "");
+        if (els.copyBtn) els.copyBtn.disabled = true;
+        if (els.downloadBtn) els.downloadBtn.disabled = true;
+      }
+
+      /**
+       * Write a valid result into the result panel and enable the buttons.
+       * @param {Object} result - result from compute() with ok:true.
+       * @returns {void}
+       * EDGE: surplus gets the ok colour class, shortfall the error colour class, zero neither.
+       * WHY: one place sets every result value from the engine result.
+       */
+      function renderResult(result) {
+        lastResult = result;
+        setText(els.nestEggNominal, formatUSD(result.nominalFV));
+        setText(els.nestEggToday, formatUSD(result.realFV));
+        setText(els.withdrawalToday, formatUSD(result.withdrawalReal));
+        setText(els.ssToday, formatUSD(result.ssAnnual));
+        setText(els.totalIncomeToday, formatUSD(result.totalIncomeReal));
+        setText(els.gapValue, result.gapText);
+        if (els.gapValue) {
+          els.gapValue.classList.toggle("gap-ok", result.gap > 0);
+          els.gapValue.classList.toggle("gap-bad", result.gap < 0);
+        }
+        setText(els.coverageText, result.coverage.text);
+        setText(els.resultsNote, MSG.resultsNote);
+        if (els.copyBtn) els.copyBtn.disabled = false;
+        if (els.downloadBtn) els.downloadBtn.disabled = false;
+      }
+
+      /**
+       * Read the current value of every input.
+       * @returns {Object<string,string>} raw field values keyed by field name.
+       * EDGE: a missing input gives an empty string.
+       * WHY: the engine receives an explicit value map (same as tests).
+       */
+      function gather() {
+        const values = {};
+        FIELD_NAMES.forEach(function (name) { values[name] = els[name] ? els[name].value : ""; });
+        return values;
+      }
+
+      // [SEC:events-input]
+      // [SECURITY] input -> DOM text only (textContent); one error line per field.
+      /**
+       * Recompute on every input change and paint errors or the new result.
+       * @returns {void}
+       * EDGE: invalid input clears the results; overflow shows "Numbers are too large".
+       * WHY: inputs update live (no button needed), like the live tool.
+       */
+      function update() {
+        const result = compute(gather());
+        if (!result.ok) {
+          FIELD_NAMES.forEach(function (name) { setFieldError(name, result.errors && result.errors[name]); });
+          clearResults();
+          if (result.tooLarge) setText(els.coverageText, MSG.errs.tooLarge);
+          return;
+        }
+        FIELD_NAMES.forEach(function (name) { setFieldError(name, ""); });
+        renderResult(result);
+      }
+
+      // [SEC:busy-ui]
+      /**
+       * Show a short status line and clear it after 4 seconds.
+       * @param {string} message - text to show.
+       * @param {boolean} isError - true uses the error style.
+       * @returns {void}
+       * EDGE: a new message replaces the timer of the old one.
+       * WHY: copy and download feedback without alerts or storage.
+       */
+      function showStatus(message, isError) {
+        setText(els.copyStatus, message);
+        if (els.copyStatus) els.copyStatus.className = "status " + (isError ? "err" : "ok");
+        if (statusTimer) clearTimeout(statusTimer);
+        statusTimer = setTimeout(function () {
+          setText(els.copyStatus, "");
+          if (els.copyStatus) els.copyStatus.className = "status";
+        }, 4000);
+      }
+
+      // [SEC:export-copy]
+      // [SECURITY] hidden textarea for the clipboard fallback; plain text only.
+      /**
+       * Copy text with a hidden textarea when the clipboard API is missing or blocked.
+       * @param {string} text - plain text to copy.
+       * @returns {boolean} true when the copy command reported success.
+       * EDGE: file:// pages without a clipboard permission use this path.
+       * WHY: Copy results must work offline too.
+       */
+      function fallbackCopy(text) {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.left = "-9999px";
+        area.style.top = "0";
+        document.body.appendChild(area);
+        let ok = false;
+        try {
+          area.focus();
+          area.select();
+          area.setSelectionRange(0, area.value.length);
+          ok = document.execCommand("copy");
+        } catch (error) { ok = false; }
+        document.body.removeChild(area);
+        return ok;
+      }
+
+      /**
+       * Copy text to the clipboard: async clipboard API first, textarea fallback second.
+       * @param {string} text - plain text to copy.
+       * @returns {Promise<boolean>} true when the text was copied.
+       * EDGE: a rejected clipboard promise falls back instead of failing.
+       * WHY: works in secure contexts and on file:// pages.
+       */
+      function copyText(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallbackCopy(text); });
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      /**
+       * Copy the current summary and show the status line.
+       * @returns {void}
+       * EDGE: does nothing when no valid result exists; shows a manual-copy hint on failure.
+       * WHY: button handler for #copyBtn.
+       */
+      function copyResults() {
+        if (!lastResult) return;
+        copyText(buildSummary(lastResult)).then(function (ok) {
+          showStatus(ok ? MSG.copyOk : MSG.copyFail, !ok);
+        });
+      }
+
+      // [SEC:export-download]
+      // [SECURITY] Blob + object URL for the local text file; no network.
+      /**
+       * Save the summary as a plain-text file with a fixed name.
+       * @returns {void}
+       * EDGE: Blob or URL failure shows a status error; the object URL is released after 1 second.
+       * WHY: button handler for #downloadBtn; no network, the file is built on the device.
+       */
+      function downloadResults() {
+        if (!lastResult) return;
+        let ok = false;
+        try {
+          const blob = new Blob([buildSummary(lastResult)], { type: "text/plain;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = SUMMARY_FILE;
+          link.rel = "noopener";
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          ok = true;
+        } catch (error) { ok = false; }
+        showStatus(ok ? MSG.downloadOk : MSG.downloadFail, !ok);
+      }
+
+      // [SEC:reset]
+      /**
+       * Put every field back to its default, recompute and focus the first field.
+       * @returns {void}
+       * EDGE: an open status timer is cleared; defaults come from DEFAULTS.
+       * WHY: Reset button and Escape key share one behaviour.
+       */
+      function resetAll() {
+        FIELD_NAMES.forEach(function (name) {
+          if (els[name]) els[name].value = DEFAULTS[name];
+          setFieldError(name, "");
+        });
+        if (statusTimer) clearTimeout(statusTimer);
+        setText(els.copyStatus, "");
+        if (els.copyStatus) els.copyStatus.className = "status";
+        update();
+        if (els.currentAge) els.currentAge.focus();
+      }
+
+      // [SEC:events-actions]
+      /**
+       * Reset on Escape when focus is not inside an editable field.
+       * @param {KeyboardEvent} e - keydown event.
+       * @returns {void}
+       * EDGE: Escape inside an input is left alone (users can close a picker or clear a value).
+       * WHY: keyboard shortcut for Reset without stealing typing keys.
+       */
+      function onEscape(e) {
+        if (e.key !== "Escape") return;
+        const t = e.target;
+        if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+        resetAll();
+      }
+
+      /**
+       * Cache elements, fill defaults, wire input and button events, then run once.
+       * @returns {void}
+       * EDGE: stops early when the first field is missing (wrong page).
+       * WHY: one init path for first load and late DOMContentLoaded.
+       */
+      function init() {
+        FIELD_NAMES.forEach(function (name) {
+          els[name] = byId(name);
+          els[name + "Error"] = byId(name + "Error");
+        });
+        els.nestEggNominal = byId("nestEggNominal");
+        els.nestEggToday = byId("nestEggToday");
+        els.withdrawalToday = byId("withdrawalToday");
+        els.ssToday = byId("ssToday");
+        els.totalIncomeToday = byId("totalIncomeToday");
+        els.gapValue = byId("gapValue");
+        els.coverageText = byId("coverageText");
+        els.resultsNote = byId("resultsNote");
+        els.copyBtn = byId("copyBtn");
+        els.downloadBtn = byId("downloadBtn");
+        els.resetBtn = byId("resetBtn");
+        els.copyStatus = byId("copyStatus");
+        if (!els.currentAge) return;
+        FIELD_NAMES.forEach(function (name) {
+          if (!els[name]) return;
+          els[name].value = DEFAULTS[name];
+          els[name].addEventListener("input", update);
+        });
+        if (els.copyBtn) els.copyBtn.addEventListener("click", copyResults);
+        if (els.downloadBtn) els.downloadBtn.addEventListener("click", downloadResults);
+        if (els.resetBtn) els.resetBtn.addEventListener("click", resetAll);
+        document.addEventListener("keydown", onEscape);
+        update();
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+      else init();
+    })();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

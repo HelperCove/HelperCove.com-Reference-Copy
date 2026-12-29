@@ -1,0 +1,1144 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Audio to Text - Type a Transcript (No AI)
+Tool Slug:        audio-to-text   (AI twin: audio-to-text-ai)
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Own code (AGPL-3.0, same project). File bytes are decoded with the
+                  Web Audio API (decodeAudioData) and played with AudioBufferSourceNode
+                  so playback works under the P0 policy (no media-src). Timestamp
+                  math follows the SubRip (.srt) format HH:MM:SS,mmm. File
+                  downloads use the shared v2 helper HCImg. No speech
+                  recognition, no model, no network.
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (claude-sonnet-4-5)  2026-12-24  reports/review/audio-to-text-build.md
+  Lead:      <model>  <date>  <verdict>  findings n / fixed n / accepted n
+  Security:  <model>  <date>  <verdict>  rounds n
+  QA:        <model>  <date>  <verdict>  Big5 PASS  Fallback n/a
+  Fix rounds: n    Final sign-off: <model> <date>
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Audio to Text - Type a Transcript (No AI) - HelperCove v2 (Private, Offline)</title>
+  <meta name="description" content="Play a recording, slow it down, loop a section, jump back and insert timestamps while you type the transcript yourself. No AI, no upload, works offline.">
+  <style>
+    /* ===== ZONE 2 START: CSS (design B "Signs"; shared block + page CSS) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page CSS: audio file drop, status tones, progress, text panel. Variables only. */
+    .drop{border:3px dashed var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+    .drop.is-dragover{border-style:solid;border-color:var(--hue)}
+    .drop strong{font-size:1.02rem}
+    .drop-hint,.file-meta{margin:0;font-size:.92rem;color:var(--muted);overflow-wrap:anywhere}
+    .drop-actions{display:flex;flex-wrap:wrap;gap:10px}
+    .status{margin:12px 0 0;font-size:.93rem;color:var(--muted);min-height:1.4em;overflow-wrap:anywhere}
+    .status.is-success{color:var(--ok)}
+    .status.is-warn{color:var(--warn)}
+    .status.is-error{color:var(--err);font-weight:700}
+    .text-panel{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+    .text-panel textarea{min-height:260px;resize:vertical}
+    .meta{margin:0;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .hint{margin:0;font-size:.86rem;color:var(--muted)}
+    .privacy-note{margin:14px 0 0;font-size:.88rem;color:var(--muted)}
+    @media(max-width:460px){.drop-actions button,.actions button{flex:1 1 100%}}
+    .panel{margin-top:14px;border:2px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:10px}
+    .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+    .row label,.row output,.row span{font-size:.92rem;margin-bottom:0}
+    .row label{display:inline;font-weight:700}
+    .row output{font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+    .row input[type=range]{flex:1 1 120px;min-width:100px}
+    .row input[type=number]{width:5.6em}
+    .time{font-variant-numeric:tabular-nums;font-weight:700;font-size:.95rem;min-width:4.2em;text-align:center}
+    .check{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;font-weight:600;margin:0}
+    .check input{width:1.1rem;height:1.1rem;accent-color:var(--accent)}
+    .group-label{font-weight:700}
+    .hint kbd{font:inherit;font-weight:700;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 .3rem}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-av">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#av">Audio and video</a></p>
+      <h1>Audio to Text - Type a Transcript</h1>
+      <p>No AI: this helps you type a transcript yourself; it does not turn speech into text for you.</p>
+    </div></div>
+    <div class="wrap">
+      <section class="stage two" id="toolCard" aria-labelledby="toolHeading">
+        <h2 id="toolHeading" class="sr">Audio player and transcript typing workspace</h2>
+
+        <div class="controls">
+          <div class="drop" id="dropzone" tabindex="0" role="group" aria-label="Drop an audio file here or press Enter to choose a file">
+            <strong>Drop an audio file here or choose a file</strong>
+            <span class="drop-hint">MP3, WAV, M4A or OGG, up to 100 MB and 1 hour. Files stay on this device.</span>
+            <div class="drop-actions">
+              <button type="button" id="chooseBtn">Choose audio</button>
+              <button type="button" id="resetBtn">Reset</button>
+            </div>
+            <input type="file" id="fileInput" class="sr" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/m4a,audio/ogg,audio/aac,.mp3,.wav,.m4a,.ogg,.oga" tabindex="-1" aria-hidden="true">
+            <p class="file-meta" id="fileMeta" hidden></p>
+          </div>
+
+          <p class="status" id="status-msg" role="status" aria-live="polite">Choose an audio file to start.</p>
+
+          <div class="panel" aria-label="Playback controls">
+            <div class="row">
+              <button type="button" id="playBtn" disabled>Play</button>
+              <span class="time" id="timeNow" aria-live="off">0:00</span>
+              <input type="range" id="seekRange" min="0" max="0" step="0.1" value="0" aria-label="Seek position" disabled>
+              <span class="time" id="timeDur">0:00</span>
+            </div>
+            <div class="row">
+              <label for="speedRange">Speed</label>
+              <input type="range" id="speedRange" min="0.25" max="2" step="0.05" value="1" aria-label="Playback speed">
+              <output id="speedOut" for="speedRange">1x</output>
+              <label for="jumpInput">Jump back (seconds)</label>
+              <input type="number" id="jumpInput" min="1" max="30" step="1" value="5" inputmode="numeric">
+              <button type="button" id="jumpBackBtn" disabled>Jump back</button>
+            </div>
+            <div class="row">
+              <span class="group-label">Loop a section</span>
+              <label class="check"><input type="checkbox" id="loopCheck" disabled> Loop on</label>
+              <label for="loopAInput">A</label>
+              <input type="text" id="loopAInput" placeholder="0:00" value="0:00" aria-label="Loop start time, minutes:seconds">
+              <button type="button" id="setABtn" disabled>Set A</button>
+              <label for="loopBInput">B</label>
+              <input type="text" id="loopBInput" placeholder="0:10" value="0:00" aria-label="Loop end time, minutes:seconds">
+              <button type="button" id="setBBtn" disabled>Set B</button>
+            </div>
+            <p class="hint">Shortcuts while you are not typing: <kbd>Space</kbd> play or pause, <kbd>J</kbd> or <kbd>&larr;</kbd> jump back, <kbd>T</kbd> insert a timestamp. Inside the text box, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> inserts a timestamp.</p>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="text-panel">
+            <label for="textArea">Transcript</label>
+            <textarea id="textArea" rows="12" spellcheck="true" placeholder="Type what you hear here. Start a line with a timestamp such as [0:12] when a new cue begins, or use Insert timestamp."></textarea>
+            <p class="meta" id="wordCount" aria-live="polite">0 words &middot; 0 characters</p>
+            <div class="actions">
+              <button type="button" id="insertTsBtn" disabled>Insert timestamp</button>
+              <button type="button" id="copyBtn">Copy text</button>
+              <button type="button" class="btn-main" id="run-btn">Download .txt</button>
+              <button type="button" id="srtBtn">Download .srt</button>
+              <button type="button" id="clearTextBtn">Clear text</button>
+            </div>
+          </div>
+          <p class="privacy-note"><strong>Local only.</strong> The recording is decoded and played by your browser. Your transcript stays in this tab. The page's security policy blocks every network connection.</p>
+        </div>
+      </section>
+
+      <div class="keep" data-web-only>
+        <div><h2>Keep a copy</h2><p>One file. Works without internet.</p><p class="note">Running v2.0.0 — check helpercove.com for updates.</p></div>
+        <div class="get">
+          <a class="pill" href="audio-to-text.html" download="helpercove-audio-to-text.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/audio-to-text.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <section class="prose" aria-label="How to use this tool">
+        <p>Open a recording, slow it down, loop a hard section, jump back a few seconds and insert timestamps while you type what you hear. Then copy or download the text as .txt or .srt.</p>
+        <p>100% on your device. Nothing is uploaded. No ads. No tracking. Works offline.</p>
+        <p>Need automatic transcription? <a href="audio-to-text-ai.html" data-home>Open the AI version</a> (it downloads a small speech-recognition model once). This page never loads a model.</p>
+        <h2>How to use this tool</h2>
+        <ol>
+          <li><strong>Open a recording.</strong> Drop an MP3, WAV, M4A or OGG file in, or choose a file. The audio is decoded by your browser and never uploaded.</li>
+          <li><strong>Play at your pace.</strong> Use the Speed slider from 0.25x to 2x. Press <strong>J</strong> (or <strong>&larr;</strong>) or the <strong>Jump back</strong> button to replay the last few seconds. Set the step from 1 to 30 seconds.</li>
+          <li><strong>Loop a hard part.</strong> Set <strong>A</strong> and <strong>B</strong> at the current time (or type times like <code>1:05</code>), then tick <strong>Loop on</strong>. Playback jumps back to A each time it reaches B.</li>
+          <li><strong>Type and stamp.</strong> Type what you hear. Use <strong>Insert timestamp</strong> or <strong>T</strong> to add the current time, like <code>[1:05]</code>, at the cursor.</li>
+          <li><strong>Save your work.</strong> <strong>Copy text</strong>, <strong>Download .txt</strong> for the plain transcript, or <strong>Download .srt</strong> for subtitles built from the timestamp lines.</li>
+        </ol>
+        <h2>How the .srt file is built</h2>
+        <p>Each line that starts with a timestamp like <code>[1:05]</code> or <code>[1:05:20]</code> starts a subtitle cue. Lines below it belong to the same cue, and a blank line ends the cue. A cue runs until the next timestamp; the last cue lasts 3 seconds (or stops at the end of the audio). Text before the first timestamp becomes a cue that starts at 0:00.</p>
+        <h2>Size and memory limits</h2>
+        <p>This page accepts files up to 100 MB and recordings up to 1 hour long. The browser keeps the decoded sound in memory while the page is open: roughly 0.35 MB per second for stereo audio. On a phone, short recordings under about 20 minutes work best.</p>
+        <h2>What this tool does not do</h2>
+        <p>This page does not recognise speech. It has no AI model and does not turn audio into text. It is a clear player and a clean typing box for people who write transcripts by hand. If you want automatic transcription, use the <a href="audio-to-text-ai.html" data-home>AI version</a>.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot"><div class="wrap">
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/audio-to-text/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary><p>Press <strong>F12</strong> &rarr; open the <strong>Network</strong> tab &rarr; use this tool &rarr; confirm <strong>0 requests</strong> are made. The page sets <code>connect-src 'none'</code> in its Content Security Policy, so the browser blocks any network call. You can also disconnect Wi-Fi and run it offline.</p></details>
+    <details><summary>Support HelperCove (optional, no ads)</summary><p>This tool is free public utility software. If it saved you time, you can support ongoing audits on GitHub Sponsors or Ko-fi. No popups, no account walls.</p></details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+
+  <script>
+    "use strict";
+/*@include _shared/image-io.js*/
+
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    /* Constants and messages for playback, timestamps and export. */
+    var MAX_AUDIO_MB = 100;                         /* [LIMIT] largest accepted audio file, MB */
+    var MAX_AUDIO_BYTES = MAX_AUDIO_MB * 1024 * 1024;
+    var MAX_DURATION_SEC = 3600;                    /* [LIMIT] longest accepted audio, 1 hour in seconds */
+    var MIN_SPEED = 0.25;                           /* slowest playback speed */
+    var MAX_SPEED = 2;                              /* fastest playback speed */
+    var MIN_JUMP_SEC = 1;                           /* smallest jump-back step, seconds */
+    var MAX_JUMP_SEC = 30;                          /* largest jump-back step, seconds */
+    var DEFAULT_JUMP_SEC = 5;
+    var DEFAULT_CUE_SEC = 3;                        /* length of a final .srt cue when no end time is known, seconds */
+    var MIN_LOOP_SEC = 0.2;                         /* smallest allowed A to B span, seconds */
+    var TICK_MS = 100;                              /* timer period for clocks and the A-B loop check, ms */
+    var END_EPSILON_SEC = 0.02;                     /* playback this close to the end counts as finished, seconds */
+    var ALLOWED_EXTENSIONS = ["mp3", "wav", "m4a", "ogg", "oga"];
+    var ALLOWED_MIME = ["audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/wave", "audio/mp4", "audio/m4a", "audio/x-m4a", "audio/ogg", "audio/aac", "video/mp4", "video/ogg"];
+    var MSG = {
+      NO_FILE: "Choose an audio file first.",
+      NOT_AUDIO: "That file does not look like audio. Choose an MP3, WAV, M4A or OGG file.",
+      FILE_EMPTY: "That file is empty. Choose another audio file.",
+      FILE_TOO_BIG: "That audio file is over 100 MB. Choose a smaller file.",
+      TOO_LONG: "That recording is longer than 1 hour, the limit for this page. Split it or shorten it first.",
+      DECODE_FAIL: "Could not play this file. It may be corrupt or not a real audio file.",
+      LOADING: "Opening audio locally...",
+      READY: "Audio ready. Play it and type what you hear.",
+      BAD_TIME: "Use a time like 0:12, 1:05 or 1:02:05 for A and B.",
+      LOOP_RANGE: "B must be later than A. Set both times again, then tick Loop on.",
+      LOOP_ON: "Loop on. Playback repeats between A and B.",
+      LOOP_OFF: "Loop off.",
+      LOOP_SET: "Loop times updated.",
+      TIME_SET: "Time saved to the list.",
+      JUMPED: "Jumped back ",
+      TIMESTAMP_ADDED: "Timestamp inserted at the cursor.",
+      NO_AUDIO_PLAY: "Choose an audio file before you play or loop.",
+      NO_TEXT: "There is no transcript text yet. Type what you hear first.",
+      COPIED: "Transcript copied to the clipboard.",
+      COPY_FAIL: "Could not copy automatically. Select the text and press Ctrl+C.",
+      DOWNLOADED: "Download started: ",
+      SRT_EMPTY: "There is no text to build subtitles from.",
+      CLEARED: "Transcript cleared.",
+      RESET_DONE: "Reset. Choose an audio file to start."
+    };
+
+    // [SEC:clamp]
+    /**
+     * Clamp a number into a range; non-finite input gives the minimum.
+     * @param {*} value - number to clamp.
+     * @param {number} min - lowest allowed value.
+     * @param {number} max - highest allowed value.
+     * @returns {number} value inside [min, max].
+     * EDGE: NaN, Infinity, null and text fall back to min.
+     * WHY: speeds, jump steps and times pass through here so no NaN reaches the player.
+     */
+    function clampNumber(value, min, max) {
+      var n = Number(value);
+      if (!isFinite(n)) return min;
+      return Math.min(max, Math.max(min, n));
+    }
+
+    // [SEC:clock-format]
+    /**
+     * Format seconds as a short clock label: "m:ss" under one hour, "h:mm:ss" at or over one hour.
+     * @param {number} seconds - time position in seconds (>= 0).
+     * @returns {string} clock label; bad or negative input shows "0:00".
+     * EDGE: NaN, negative values and Infinity show "0:00"; fractions are floored.
+     * WHY: the same label is used in the player, the timestamp button and placeholder hints.
+     */
+    function formatClock(seconds) {
+      var total = Number(seconds);
+      if (!isFinite(total) || total < 0) total = 0;
+      total = Math.floor(total);
+      var h = Math.floor(total / 3600);
+      var m = Math.floor((total % 3600) / 60);
+      var s = total % 60;
+      var ss = s < 10 ? "0" + s : String(s);
+      if (h > 0) return h + ":" + (m < 10 ? "0" + m : m) + ":" + ss;
+      return m + ":" + ss;
+    }
+
+    // [SEC:srt-format]
+    /**
+     * Format seconds as a SubRip timestamp "HH:MM:SS,mmm".
+     * @param {number} seconds - time in seconds (>= 0).
+     * @returns {string} SubRip time; bad or negative input gives "00:00:00,000".
+     * EDGE: values over 99 hours keep counting in the hour field; fractions are rounded to milliseconds.
+     * WHY: the SubRip (.srt) format requires two-digit hours and a comma before milliseconds.
+     */
+    function formatSrtTime(seconds) {
+      var total = Number(seconds);
+      if (!isFinite(total) || total < 0) total = 0;
+      var ms = Math.round(total * 1000);
+      var h = Math.floor(ms / 3600000);
+      var m = Math.floor((ms % 3600000) / 60000);
+      var s = Math.floor((ms % 60000) / 1000);
+      var milli = ms % 1000;
+      var pad2 = function (n) { return n < 10 ? "0" + n : String(n); };
+      var pad3 = function (n) { return n < 10 ? "00" + n : n < 100 ? "0" + n : String(n); };
+      return pad2(h) + ":" + pad2(m) + ":" + pad2(s) + "," + pad3(milli);
+    }
+
+    // [SEC:time-parse]
+    /**
+     * Parse a typed time such as "45", "1:05" or "1:02:05" into seconds.
+     * @param {string} text - time typed by the user.
+     * @returns {number|null} seconds (>= 0), or null when the text is not a valid time.
+     * EDGE: empty text, negative numbers, more than 3 parts or seconds over 59 after a colon return null; "90" alone is 90 seconds.
+     * WHY: loop A and B are typed as text so users can write 1:05; one strict parser keeps both fields consistent.
+     */
+    function parseTimeInput(text) {
+      if (typeof text !== "string") return null;
+      var t = text.trim();
+      if (!t) return null;
+      var parts = t.split(":");
+      if (parts.length > 3) return null;
+      var total = 0;
+      for (var i = 0; i < parts.length; i++) {
+        var part = parts[i];
+        if (!/^\d+$/.test(part)) return null;
+        var n = Number(part);
+        if (i > 0 && n > 59) return null;
+        total = total * 60 + n;
+      }
+      if (!isFinite(total) || total < 0) return null;
+      return total;
+    }
+
+    // [SEC:timestamp-insert]
+    /**
+     * Insert "[m:ss] " (or "[h:mm:ss] ") at the cursor and return the new text and caret position.
+     * @param {string} text - current textarea text.
+     * @param {number} start - selection start index.
+     * @param {number} end - selection end index; the selected text is replaced.
+     * @param {number} timeSec - current playback time, seconds.
+     * @returns {{text: string, caret: number}} new text and caret index after the inserted stamp.
+     * EDGE: bad selection indexes are clamped to the text length; time of 0 gives "[0:00] "; non-string text is treated as empty.
+     * WHY: square-bracket stamps are easy to type, easy to read and are the markers the .srt builder splits on.
+     */
+    function insertTimestamp(text, start, end, timeSec) {
+      var src = typeof text === "string" ? text : "";
+      var a = clampNumber(Math.floor(Number(start) || 0), 0, src.length);
+      var b = clampNumber(Math.floor(Number(end) || 0), a, src.length);
+      var mark = "[" + formatClock(timeSec) + "] ";
+      var next = src.slice(0, a) + mark + src.slice(b);
+      return { text: next, caret: a + mark.length };
+    }
+
+    // [SEC:word-count]
+    /**
+     * Count words and characters in the transcript.
+     * @param {string} text - transcript text.
+     * @returns {{words: number, chars: number}} word count and character count.
+     * EDGE: empty or whitespace-only text gives 0 words; emoji count as characters; non-string gives zeros.
+     * WHY: words are runs of non-space characters (whitespace split), the common word-processor rule.
+     */
+    function wordStats(text) {
+      if (typeof text !== "string") return { words: 0, chars: 0 };
+      var trimmed = text.trim();
+      var words = trimmed ? trimmed.split(/\s+/).length : 0;
+      return { words: words, chars: text.length };
+    }
+
+    // [SEC:base-name] [SECURITY]
+    /**
+     * Build a safe download name for the transcript (.txt or .srt) from the audio file name.
+     * @param {string} audioName - original audio file name, may hold emoji or markup.
+     * @param {"txt"|"srt"} ext - target extension.
+     * @returns {string} ASCII-safe name ending in "-transcript.txt" or ".srt".
+     * EDGE: empty or unicode-only names fall back to "transcript.txt"/"transcript.srt"; unknown ext is treated as "txt".
+     * WHY: user-controlled names are sanitised before they reach the download attribute.
+     */
+    function transcriptFileName(audioName, ext) {
+      var suffix = ext === "srt" ? ".srt" : "-transcript.txt";
+      var base = HCImg.asciiBaseName(audioName || "", "transcript");
+      return HCImg.sanitizeFileName((base || "transcript") + suffix, "transcript" + (ext === "srt" ? ".srt" : ".txt"));
+    }
+
+    // [SEC:audio-validate] [LIMIT]
+    /**
+     * Check the file extension, MIME type and byte size before decoding.
+     * @param {File|null} file - chosen audio file.
+     * @returns {{ok: boolean, error: string}} ok:true when the file looks acceptable; error is a MSG value.
+     * EDGE: missing file, 0-byte file, over 100 MB and non-audio types fail; files typed as audio/octet-stream pass on a known extension.
+     * WHY: cheap checks run before any decoder; a later decode failure catches a wrong file with an audio name.
+     */
+    function validateAudioFile(file) {
+      if (!file) return { ok: false, error: MSG.NO_FILE };
+      var size = Number(file.size);
+      if (!isFinite(size) || size <= 0) return { ok: false, error: MSG.FILE_EMPTY };
+      if (size > MAX_AUDIO_BYTES) return { ok: false, error: MSG.FILE_TOO_BIG };
+      var type = String(file.type || "").toLowerCase();
+      var name = String(file.name || "").toLowerCase();
+      var dot = name.lastIndexOf(".");
+      var ext = dot >= 0 ? name.slice(dot + 1) : "";
+      if (ALLOWED_MIME.indexOf(type) >= 0) return { ok: true, error: "" };
+      if ((type === "" || type === "application/octet-stream") && ALLOWED_EXTENSIONS.indexOf(ext) >= 0) return { ok: true, error: "" };
+      return { ok: false, error: MSG.NOT_AUDIO };
+    }
+
+    // [SEC:loop-range]
+    /**
+     * Validate loop point A and B times from the two text fields.
+     * @param {string} aText - start time as typed.
+     * @param {string} bText - end time as typed.
+     * @param {number} duration - audio length in seconds; Infinity when unknown.
+     * @returns {{ok: boolean, a?: number, b?: number, error?: string}} parsed seconds or a MSG error.
+     * EDGE: bad text gives BAD_TIME; B not later than A or a span under 0.2 s gives LOOP_RANGE; times past the end are clamped to duration.
+     * WHY: one validator runs when Loop is ticked and when A or B is edited while looping, so playback never seeks to a bad range.
+     */
+    function validateLoopRange(aText, bText, duration) {
+      var a = parseTimeInput(aText);
+      var b = parseTimeInput(bText);
+      if (a === null || b === null) return { ok: false, error: MSG.BAD_TIME };
+      var dur = Number(duration);
+      if (isFinite(dur) && dur > 0) { a = Math.min(a, dur); b = Math.min(b, dur); }
+      if (b - a < MIN_LOOP_SEC) return { ok: false, error: MSG.LOOP_RANGE };
+      return { ok: true, a: a, b: b };
+    }
+
+    // [SEC:srt-build]
+    /**
+     * Build a SubRip (.srt) file from transcript lines that start with "[m:ss]" or "[h:mm:ss]" stamps.
+     * @param {string} text - transcript text with optional timestamp lines.
+     * @param {number} duration - audio length in seconds; 0 or not finite means unknown.
+     * @returns {{ok: boolean, value?: string, error?: string}} SRT text or a MSG error.
+     * EDGE: empty text gives SRT_EMPTY; blank lines end a cue; text before the first stamp starts at 0:00; the last cue lasts DEFAULT_CUE_SEC (3 s), stopped at the audio end when that is later; empty cues are skipped.
+     * WHY: [DECISION] line stamps are the only timing source, so the typed transcript is the single source of truth; [0:12] keeps the text readable while typing.
+     */
+    function buildSrt(text, duration) {
+      if (typeof text !== "string" || !text.trim()) return { ok: false, error: MSG.SRT_EMPTY };
+      var dur = Number(duration);
+      if (!isFinite(dur) || dur <= 0) dur = 0;
+      var lines = text.split(/\r?\n/);
+      var raw = [];
+      var current = null;
+      var stampRe = /^\s*\[(\d{1,2}:\d{2}(?::\d{2})?)\]\s*(.*)$/;
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i];
+        var match = stampRe.exec(line);
+        if (match) {
+          if (current) raw.push(current);
+          var startText = parseTimeInput(match[1]);
+          current = { start: startText === null ? 0 : startText, parts: match[2] ? [match[2]] : [] };
+        } else if (!line.trim()) {
+          if (current) { raw.push(current); current = null; }
+        } else if (current) {
+          current.parts.push(line.trim());
+        } else {
+          current = { start: 0, parts: [line.trim()] };
+        }
+      }
+      if (current) raw.push(current);
+      var cues = [];
+      for (var j = 0; j < raw.length; j++) {
+        var body = raw[j].parts.join(" ").trim();
+        if (!body) continue;
+        cues.push({ start: raw[j].start, text: body });
+      }
+      if (!cues.length) return { ok: false, error: MSG.SRT_EMPTY };
+      var out = [];
+      for (var k = 0; k < cues.length; k++) {
+        var start = Math.max(0, cues[k].start);
+        var end = k + 1 < cues.length ? cues[k + 1].start : start + DEFAULT_CUE_SEC;
+        if (dur > 0 && end > dur) end = dur;
+        if (end <= start) end = start + DEFAULT_CUE_SEC;
+        /* [DECISION] the SRT arrow is escaped as \u002d-> so this script holds no HTML comment terminator; the build strips HTML comments across the whole body (reported in the build report). */
+        out.push((k + 1) + "\n" + formatSrtTime(start) + " \u002d-> " + formatSrtTime(end) + "\n" + cues[k].text + "\n");
+      }
+      return { ok: true, value: out.join("\n") };
+    }
+
+    // [SEC:status-message]
+    /**
+     * Show a status message with a tone class in the live status line.
+     * @param {string} message - plain text to show (never HTML).
+     * @param {"success"|"warn"|"error"|""} [tone] - visual tone.
+     * @returns {void}
+     * EDGE: empty message clears the line; any markup characters are shown as text via textContent.
+     * WHY: [SECURITY] every message goes through textContent, never innerHTML.
+     */
+    function setStatus(message, tone) {
+      var el = document.getElementById("status-msg");
+      el.textContent = message || "";
+      el.className = "status" + (tone ? " is-" + tone : "");
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    /* [SEC:controller] Thin DOM layer: owns the Web Audio player, loop and speed controls, transcript box and downloads. */
+    (function initAudioToText() {
+      var E = {
+        dropzone: document.getElementById("dropzone"), chooseBtn: document.getElementById("chooseBtn"),
+        resetBtn: document.getElementById("resetBtn"), fileInput: document.getElementById("fileInput"),
+        fileMeta: document.getElementById("fileMeta"), statusMsg: document.getElementById("status-msg"),
+        playBtn: document.getElementById("playBtn"), timeNow: document.getElementById("timeNow"),
+        timeDur: document.getElementById("timeDur"), seekRange: document.getElementById("seekRange"),
+        speedRange: document.getElementById("speedRange"), speedOut: document.getElementById("speedOut"),
+        jumpInput: document.getElementById("jumpInput"), jumpBackBtn: document.getElementById("jumpBackBtn"),
+        loopCheck: document.getElementById("loopCheck"), loopAInput: document.getElementById("loopAInput"),
+        loopBInput: document.getElementById("loopBInput"), setABtn: document.getElementById("setABtn"),
+        setBBtn: document.getElementById("setBBtn"), textArea: document.getElementById("textArea"),
+        wordCount: document.getElementById("wordCount"), insertTsBtn: document.getElementById("insertTsBtn"),
+        copyBtn: document.getElementById("copyBtn"), downloadBtn: document.getElementById("run-btn"),
+        srtBtn: document.getElementById("srtBtn"), clearTextBtn: document.getElementById("clearTextBtn")
+      };
+      var state = {
+        ctx: null, buffer: null, source: null, srcToken: 0, playing: false,
+        offset: 0, startedAt: 0, rate: 1, duration: 0, loaded: false,
+        name: "", loadSeq: 0, loopA: null, loopB: null, loopOn: false,
+        jumpSec: DEFAULT_JUMP_SEC, seeking: false, tickId: 0,
+        decoding: false, pendingFile: null
+      };
+
+      /**
+       * Create the single shared AudioContext on first use.
+       * @returns {AudioContext|null} the context, or null when this browser has no Web Audio.
+       * EDGE: a browser without AudioContext returns null and the caller shows DECODE_FAIL.
+       * WHY: [DECISION] P0 CSP blocks media-src, so the twin decodes and plays audio with Web Audio instead of an audio element; one reused context avoids the browser limit on open contexts.
+       */
+      function ensureContext() {
+        if (state.ctx) return state.ctx;
+        var Ctor = window.AudioContext || window.webkitAudioContext;
+        if (!Ctor) return null;
+        try { state.ctx = new Ctor(); } catch (e) { state.ctx = null; }
+        return state.ctx;
+      }
+
+      /** Stop the current sound source without changing the stored position. @returns {void} */
+      function stopSource() {
+        state.srcToken += 1;
+        if (state.source) {
+          try { state.source.onended = null; } catch (e) { /* ignore */ }
+          try { state.source.stop(); } catch (e2) { /* already stopped */ }
+          try { state.source.disconnect(); } catch (e3) { /* ignore */ }
+        }
+        state.source = null;
+        state.playing = false;
+      }
+
+      /**
+       * Current playback position in seconds.
+       * @returns {number} position inside 0..duration; 0 when nothing is loaded.
+       * EDGE: positions past the end are clamped to the duration; a stopped player returns the stored offset.
+       * WHY: Web Audio has no currentTime on a source node, so position is computed from the context clock and the rate.
+       */
+      function getPosition() {
+        if (!state.loaded) return 0;
+        if (!state.playing) return clampNumber(state.offset, 0, state.duration);
+        var pos = state.offset + (state.ctx.currentTime - state.startedAt) * state.rate;
+        return clampNumber(pos, 0, state.duration);
+      }
+
+      /** Enable or disable the controls that need a loaded recording. @param {boolean} on @returns {void} */
+      function setControlsEnabled(on) {
+        E.playBtn.disabled = !on;
+        E.seekRange.disabled = !on;
+        E.jumpBackBtn.disabled = !on;
+        E.loopCheck.disabled = !on;
+        E.setABtn.disabled = !on;
+        E.setBBtn.disabled = !on;
+        E.insertTsBtn.disabled = !on;
+        if (!on) E.playBtn.textContent = "Play";
+      }
+
+      /** Update the clock labels and seek range from the current position. @returns {void} */
+      function refreshPlayback() {
+        var pos = getPosition();
+        E.timeNow.textContent = formatClock(pos);
+        if (!state.seeking && state.loaded) E.seekRange.value = String(pos);
+      }
+
+      /** Update the word and character count from the transcript box. @returns {void} */
+      function updateWordCount() {
+        var s = wordStats(E.textArea.value);
+        E.wordCount.textContent = s.words + (s.words === 1 ? " word" : " words") + " \u00b7 " + s.chars + (s.chars === 1 ? " character" : " characters");
+      }
+
+      /**
+       * Start a new sound source at a position, using the current speed.
+       * @param {number} position - start position in seconds, inside 0..duration.
+       * @returns {void}
+       * EDGE: returns quietly when no context or buffer is ready or start() throws; a per-source token ignores stale ended events.
+       * WHY: pausing, seeking, speed changes and A-B loops all restart one short source node, which keeps the position math exact.
+       */
+      function startAt(position) {
+        stopSource();
+        var ctx = state.ctx;
+        if (!ctx || !state.buffer) return;
+        var pos = clampNumber(position, 0, state.duration);
+        var source = ctx.createBufferSource();
+        source.buffer = state.buffer;
+        source.playbackRate.value = state.rate;
+        source.connect(ctx.destination);
+        var token = ++state.srcToken;
+        source.onended = function () { if (token === state.srcToken) handleNaturalEnd(); };
+        state.source = source;
+        state.playing = true;
+        state.offset = pos;
+        state.startedAt = ctx.currentTime - pos / state.rate;
+        try { source.start(0, pos); } catch (e) { state.playing = false; state.source = null; }
+      }
+
+      /** Called when the sound reaches the end of the recording: restart A-B when looping, else stop at the end. @returns {void} */
+      function handleNaturalEnd() {
+        state.playing = false;
+        state.source = null;
+        state.offset = state.duration;
+        E.playBtn.textContent = "Play";
+        if (state.loopOn && state.loopA !== null && state.loopB !== null && state.loaded) {
+          startAt(state.loopA);
+          if (state.playing) E.playBtn.textContent = "Pause";
+        }
+        refreshPlayback();
+      }
+
+      /** Start or resume playback from the stored position. @returns {Promise<void>} never throws. */
+      async function play() {
+        if (!state.loaded) { setStatus(MSG.NO_AUDIO_PLAY, "error"); return; }
+        var ctx = ensureContext();
+        if (!ctx) { setStatus(MSG.DECODE_FAIL, "error"); return; }
+        if (ctx.state === "suspended") { try { await ctx.resume(); } catch (e) { /* needs a user gesture */ } }
+        if (state.playing) return;
+        var pos = getPosition();
+        if (pos >= state.duration - END_EPSILON_SEC) pos = state.loopOn && state.loopA !== null ? state.loopA : 0;
+        startAt(pos);
+        E.playBtn.textContent = state.playing ? "Pause" : "Play";
+        refreshPlayback();
+      }
+
+      /** Pause playback and remember the current position. @returns {void} */
+      function pause() {
+        if (!state.playing) return;
+        var pos = getPosition();
+        stopSource();
+        state.offset = pos;
+        E.playBtn.textContent = "Play";
+        refreshPlayback();
+      }
+
+      /** Toggle play and pause. @returns {Promise<void>} never throws. */
+      async function togglePlay() {
+        if (state.playing) pause();
+        else await play();
+      }
+
+      /**
+       * Move playback to a time in seconds, keeping the playing or paused state.
+       * @param {number} seconds - target time, clamped to 0..duration.
+       * @returns {void}
+       * EDGE: does nothing when no recording is loaded; a restart failure leaves the player paused at the target time.
+       * WHY: the seek slider, jump back and loop start all share this one seek path.
+       */
+      function seekTo(seconds) {
+        if (!state.loaded) return;
+        var target = clampNumber(seconds, 0, state.duration);
+        if (state.playing) startAt(target);
+        else state.offset = target;
+        refreshPlayback();
+      }
+
+      /**
+       * Timer tick: checks the A-B loop and refreshes the clocks and seek slider.
+       * @returns {void}
+       * EDGE: does nothing when no file is loaded; leaves the seek slider alone while the user is dragging it.
+       * WHY: Web Audio sources have no timeupdate event, so one 100 ms timer drives both the loop wrap and the display.
+       */
+      function tick() {
+        if (!state.loaded) return;
+        var pos = getPosition();
+        if (state.playing && state.loopOn && state.loopA !== null && state.loopB !== null && pos >= state.loopB) {
+          startAt(state.loopA);
+          E.playBtn.textContent = state.playing ? "Pause" : "Play";
+          refreshPlayback();
+          return;
+        }
+        if (!state.seeking) E.seekRange.value = String(pos);
+        E.timeNow.textContent = formatClock(pos);
+      }
+
+      /** Drop the decoded recording and stop sound, keeping the AudioContext for reuse. @returns {void} */
+      function releaseBuffer() {
+        stopSource();
+        state.buffer = null;
+        state.loaded = false;
+        state.duration = 0;
+        state.offset = 0;
+      }
+
+      /**
+       * Validate, decode and load a chosen audio file. Bad files show a message and clear the old recording.
+       * @param {File} file - audio from the picker or drop.
+       * @returns {Promise<void>} never throws.
+       * EDGE: missing, empty, over 100 MB and non-audio files show MSG values at once; a corrupt file shows DECODE_FAIL when decoding rejects; over 1 hour shows TOO_LONG.
+       * WHY: [SECURITY] file bytes are read in the page only, never sent anywhere; [LIMIT] the 1-hour cap keeps the decoded audio in RAM reasonable.
+       */
+      async function decodeAndLoad(file) {
+        var check = validateAudioFile(file);
+        if (!check.ok) { setStatus(check.error || MSG.NO_FILE, "error"); return; }
+        var seq = ++state.loadSeq;
+        releaseBuffer();
+        state.name = String(file.name || "audio");
+        state.loopA = null; state.loopB = null; state.loopOn = false;
+        E.loopCheck.checked = false;
+        E.seekRange.max = "0"; E.seekRange.value = "0";
+        E.timeNow.textContent = "0:00"; E.timeDur.textContent = "0:00";
+        E.loopAInput.value = "0:00"; E.loopBInput.value = "0:00";
+        E.fileMeta.hidden = true;
+        setControlsEnabled(false);
+        setStatus(MSG.LOADING, "");
+        var ctx = ensureContext();
+        if (!ctx) { setStatus(MSG.DECODE_FAIL, "error"); return; }
+        var bytes;
+        try {
+          bytes = await file.arrayBuffer();
+        } catch (e) {
+          if (seq === state.loadSeq) setStatus(MSG.DECODE_FAIL, "error");
+          return;
+        }
+        if (seq !== state.loadSeq) return;
+        var decoded;
+        try {
+          decoded = await new Promise(function (resolve, reject) {
+            var p = ctx.decodeAudioData(bytes, resolve, reject);
+            if (p && typeof p.catch === "function") p.catch(reject);
+          });
+        } catch (e2) {
+          if (seq === state.loadSeq) setStatus(MSG.DECODE_FAIL, "error");
+          return;
+        }
+        if (seq !== state.loadSeq) return;
+        var dur = Number(decoded && decoded.duration);
+        if (!decoded || !isFinite(dur) || dur <= 0) { setStatus(MSG.DECODE_FAIL, "error"); return; }
+        if (dur > MAX_DURATION_SEC) { setStatus(MSG.TOO_LONG, "error"); return; }
+        state.buffer = decoded;
+        state.loaded = true;
+        state.duration = dur;
+        state.offset = 0;
+        E.seekRange.max = String(dur);
+        E.timeDur.textContent = formatClock(dur);
+        E.loopBInput.value = formatClock(Math.min(dur, 10));
+        E.fileMeta.hidden = false;
+        E.fileMeta.textContent = "Loaded: " + state.name + " (" + formatClock(dur) + ")";
+        setControlsEnabled(true);
+        refreshPlayback();
+        setStatus(MSG.READY, "success");
+      }
+
+      /**
+       * Load a chosen audio file, one decode at a time; a pick made while a decode runs waits and only the newest waiting file is kept.
+       * @param {File} file - audio from the picker or drop.
+       * @returns {Promise<void>} never throws.
+       * EDGE: the running decode cannot be cancelled, but its result is dropped when a newer file was picked; the newest file starts when it ends.
+       * WHY: [LIMIT] repeated picks must not run several large decodes (decoded PCM in RAM) at the same time.
+       */
+      async function loadAudioFile(file) {
+        if (state.decoding) {
+          state.pendingFile = file;
+          state.loadSeq += 1;
+          setStatus(MSG.LOADING, "");
+          return;
+        }
+        state.decoding = true;
+        try {
+          await decodeAndLoad(file);
+        } finally {
+          state.decoding = false;
+          var next = state.pendingFile;
+          state.pendingFile = null;
+          if (next) loadAudioFile(next);
+        }
+      }
+
+      /** Jump back by the configured number of seconds, never before 0. @returns {void} */
+      function jumpBack() {
+        if (!state.loaded) { setStatus(MSG.NO_AUDIO_PLAY, "error"); return; }
+        var step = clampNumber(E.jumpInput.value, MIN_JUMP_SEC, MAX_JUMP_SEC);
+        state.jumpSec = step;
+        E.jumpInput.value = String(step);
+        var pos = getPosition();
+        seekTo(Math.max(0, pos - step));
+        setStatus(MSG.JUMPED + step + " s.", "");
+      }
+
+      /** Turn the A-B loop on or off; validates A and B before looping starts. @returns {void} */
+      function applyLoopSetting() {
+        if (!E.loopCheck.checked) {
+          state.loopOn = false;
+          setStatus(MSG.LOOP_OFF, "");
+          return;
+        }
+        if (!state.loaded) { E.loopCheck.checked = false; setStatus(MSG.NO_AUDIO_PLAY, "error"); return; }
+        var range = validateLoopRange(E.loopAInput.value, E.loopBInput.value, state.duration);
+        if (!range.ok) {
+          E.loopCheck.checked = false;
+          state.loopOn = false;
+          setStatus(range.error, "error");
+          return;
+        }
+        state.loopA = range.a; state.loopB = range.b; state.loopOn = true;
+        E.loopAInput.value = formatClock(range.a);
+        E.loopBInput.value = formatClock(range.b);
+        var now = getPosition();
+        if (now < range.a || now >= range.b) seekTo(range.a);
+        setStatus(MSG.LOOP_ON, "success");
+      }
+
+      /** Insert the current playback time at the text cursor. @returns {void} */
+      function insertTimestampAtCursor() {
+        if (!state.loaded) { setStatus(MSG.NO_AUDIO_PLAY, "error"); return; }
+        var time = getPosition();
+        var result = insertTimestamp(E.textArea.value, E.textArea.selectionStart, E.textArea.selectionEnd, time);
+        E.textArea.value = result.text;
+        E.textArea.focus();
+        E.textArea.setSelectionRange(result.caret, result.caret);
+        updateWordCount();
+        setStatus(MSG.TIMESTAMP_ADDED, "success");
+      }
+
+      /**
+       * Copy the transcript to the clipboard, with a selection fallback for older browsers.
+       * @returns {Promise<void>} never throws.
+       * EDGE: empty text shows MSG.NO_TEXT; blocked clipboard API selects the text and shows MSG.COPY_FAIL.
+       * WHY: [SECURITY] only the user's own text leaves through the clipboard, and only after a click.
+       */
+      async function copyText() {
+        var text = E.textArea.value;
+        if (!text.trim()) { setStatus(MSG.NO_TEXT, "error"); return; }
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(text);
+            setStatus(MSG.COPIED, "success");
+            return;
+          }
+        } catch (e) { /* fall through to the selection hint */ }
+        E.textArea.focus();
+        E.textArea.select();
+        setStatus(MSG.COPY_FAIL, "warn");
+      }
+
+      /**
+       * Save the transcript as a UTF-8 .txt file.
+       * @returns {void}
+       * EDGE: empty text shows MSG.NO_TEXT and starts no download; odd audio names are sanitised.
+       * WHY: plain .txt opens anywhere; the .srt export is a separate button because it needs timestamps.
+       */
+      function downloadTxt() {
+        var text = E.textArea.value;
+        if (!text.trim()) { setStatus(MSG.NO_TEXT, "error"); return; }
+        var name = transcriptFileName(state.name, "txt");
+        HCImg.saveBlob(new Blob([text], { type: "text/plain;charset=utf-8" }), name);
+        setStatus(MSG.DOWNLOADED + name, "success");
+      }
+
+      /**
+       * Build and save a SubRip (.srt) file from the transcript timestamp lines.
+       * @returns {void}
+       * EDGE: empty text or no usable cues shows SRT_EMPTY; an odd audio name is sanitised.
+       * WHY: buildSrt is pure logic, so the same text always gives the same subtitle file.
+       */
+      function downloadSrt() {
+        var built = buildSrt(E.textArea.value, state.loaded ? state.duration : 0);
+        if (!built.ok) { setStatus(built.error || MSG.SRT_EMPTY, "error"); return; }
+        var name = transcriptFileName(state.name, "srt");
+        HCImg.saveBlob(new Blob([built.value], { type: "application/x-subrip;charset=utf-8" }), name);
+        setStatus(MSG.DOWNLOADED + name, "success");
+      }
+
+      /** Clear the recording, transcript and controls back to the start state. @returns {void} */
+      function resetAll() {
+        state.loadSeq += 1;
+        state.pendingFile = null;
+        releaseBuffer();
+        state.name = "";
+        state.loopA = null; state.loopB = null; state.loopOn = false; state.seeking = false;
+        E.fileInput.value = "";
+        E.fileMeta.hidden = true;
+        E.loopCheck.checked = false;
+        E.loopAInput.value = "0:00"; E.loopBInput.value = "0:00";
+        E.timeNow.textContent = "0:00"; E.timeDur.textContent = "0:00";
+        E.seekRange.max = "0"; E.seekRange.value = "0";
+        E.speedRange.value = "1"; state.rate = 1; E.speedOut.textContent = "1x";
+        E.jumpInput.value = String(DEFAULT_JUMP_SEC); state.jumpSec = DEFAULT_JUMP_SEC;
+        E.textArea.value = "";
+        setControlsEnabled(false);
+        updateWordCount();
+        setStatus(MSG.RESET_DONE, "");
+        E.chooseBtn.focus();
+      }
+
+      /* ---------- Event handlers ---------- */
+
+      /* chooseBtn click -> opens the hidden file picker; shows MSG.NO_FILE if the browser blocks it. */
+      E.chooseBtn.addEventListener("click", function () { E.fileInput.click(); });
+
+      /* resetBtn click -> resetAll; shows MSG.RESET_DONE. */
+      E.resetBtn.addEventListener("click", resetAll);
+
+      /* fileInput change -> loadAudioFile(file) -> invalid or corrupt files show MSG values in #status-msg. */
+      E.fileInput.addEventListener("change", function () {
+        if (E.fileInput.files && E.fileInput.files[0]) loadAudioFile(E.fileInput.files[0]);
+      });
+
+      /* dropzone keydown (Enter/Space) -> opens the hidden file picker; failure shows MSG.NO_FILE. */
+      E.dropzone.addEventListener("keydown", function (event) {
+        if (event.target !== E.dropzone) return;
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); E.fileInput.click(); }
+      });
+
+      /* dropzone dragover -> adds the highlight class only. */
+      E.dropzone.addEventListener("dragover", function (event) { event.preventDefault(); E.dropzone.classList.add("is-dragover"); });
+
+      /* dropzone dragleave -> removes the highlight class only. */
+      E.dropzone.addEventListener("dragleave", function () { E.dropzone.classList.remove("is-dragover"); });
+
+      /* dropzone drop -> loadAudioFile(first file) -> invalid files show errors in #status-msg. */
+      E.dropzone.addEventListener("drop", function (event) {
+        event.preventDefault();
+        E.dropzone.classList.remove("is-dragover");
+        var files = event.dataTransfer && event.dataTransfer.files;
+        if (files && files[0]) loadAudioFile(files[0]);
+        else setStatus(MSG.NO_FILE, "error");
+      });
+
+      /* document dragover/drop -> stops the browser from navigating to a dropped file. */
+      document.addEventListener("dragover", function (event) { event.preventDefault(); });
+      document.addEventListener("drop", function (event) { event.preventDefault(); });
+
+      /* playBtn click -> togglePlay; blocked audio resume leaves the label at Play. */
+      E.playBtn.addEventListener("click", function () { togglePlay(); });
+
+      /* seekRange input -> seeks while dragging; change -> ends the drag flag. */
+      E.seekRange.addEventListener("input", function () {
+        state.seeking = true;
+        var target = clampNumber(E.seekRange.value, 0, state.duration || 0);
+        seekTo(target);
+        E.timeNow.textContent = formatClock(target);
+      });
+      E.seekRange.addEventListener("change", function () { state.seeking = false; });
+
+      /* speedRange input -> sets playback speed 0.25x..2x for the current and newer sources; shows #speedOut. */
+      E.speedRange.addEventListener("input", function () {
+        var v = clampNumber(E.speedRange.value, MIN_SPEED, MAX_SPEED);
+        if (state.playing && state.ctx) {
+          var pos = getPosition();
+          state.rate = v;
+          if (state.source) state.source.playbackRate.value = v;
+          state.offset = pos;
+          state.startedAt = state.ctx.currentTime - pos / v;
+        } else {
+          state.rate = v;
+        }
+        E.speedOut.textContent = v + "x";
+      });
+
+      /* jumpBackBtn click / jumpInput change -> jump by 1..30 s; bad input is clamped and shown back. */
+      E.jumpBackBtn.addEventListener("click", jumpBack);
+      E.jumpInput.addEventListener("change", function () {
+        state.jumpSec = clampNumber(E.jumpInput.value, MIN_JUMP_SEC, MAX_JUMP_SEC);
+        E.jumpInput.value = String(state.jumpSec);
+      });
+
+      /* setABtn / setBBtn click -> writes the current playback time into A or B; needs a loaded file (MSG.NO_AUDIO_PLAY). */
+      E.setABtn.addEventListener("click", function () {
+        if (!state.loaded) { setStatus(MSG.NO_AUDIO_PLAY, "error"); return; }
+        E.loopAInput.value = formatClock(getPosition());
+        setStatus(MSG.TIME_SET, "");
+      });
+      E.setBBtn.addEventListener("click", function () {
+        if (!state.loaded) { setStatus(MSG.NO_AUDIO_PLAY, "error"); return; }
+        E.loopBInput.value = formatClock(getPosition());
+        setStatus(MSG.TIME_SET, "");
+      });
+
+      /* loopCheck change / loopAInput & loopBInput change -> applyLoopSetting; bad times show BAD_TIME or LOOP_RANGE and untick the box. */
+      E.loopCheck.addEventListener("change", applyLoopSetting);
+      E.loopAInput.addEventListener("change", function () { if (E.loopCheck.checked) applyLoopSetting(); });
+      E.loopBInput.addEventListener("change", function () { if (E.loopCheck.checked) applyLoopSetting(); });
+
+      /* textArea input -> updateWordCount; shows live word and character totals. */
+      E.textArea.addEventListener("input", updateWordCount);
+
+      /* insertTsBtn / copyBtn / run-btn / srtBtn / clearTextBtn click -> the named actions; failures show their MSG values. */
+      E.insertTsBtn.addEventListener("click", insertTimestampAtCursor);
+      E.copyBtn.addEventListener("click", copyText);
+      E.downloadBtn.addEventListener("click", downloadTxt);
+      E.srtBtn.addEventListener("click", downloadSrt);
+      E.clearTextBtn.addEventListener("click", function () {
+        E.textArea.value = "";
+        updateWordCount();
+        setStatus(MSG.CLEARED, "");
+        E.textArea.focus();
+      });
+
+      /**
+       * Keyboard shortcuts: Space play/pause, J or ArrowLeft jump back, T timestamp; Ctrl+Enter stamps inside the text box.
+       * @param {KeyboardEvent} event - key event from the document.
+       * @returns {void}
+       * EDGE: keys typed in inputs, the text box or selects are left alone except Ctrl+Enter; modified keys are ignored.
+       * WHY: typists keep one hand on the keyboard; shortcuts never steal normal typing.
+       */
+      function handleShortcut(event) {
+        if (event.altKey || event.metaKey) return;
+        var target = event.target;
+        var tag = String(target && target.tagName || "").toLowerCase();
+        var typing = tag === "textarea" || tag === "input" || tag === "select";
+        if (event.ctrlKey) {
+          if (event.key === "Enter" && target === E.textArea) { event.preventDefault(); insertTimestampAtCursor(); }
+          return;
+        }
+        if (typing) return;
+        if (event.key === " " || event.code === "Space") { event.preventDefault(); togglePlay(); }
+        else if (event.key === "j" || event.key === "J" || event.key === "ArrowLeft") { event.preventDefault(); jumpBack(); }
+        else if (event.key === "t" || event.key === "T") { event.preventDefault(); insertTimestampAtCursor(); }
+      }
+      document.addEventListener("keydown", handleShortcut);
+
+      /* pagehide -> stop the timer and sound, release the buffer and close the context. */
+      window.addEventListener("pagehide", function () {
+        state.loadSeq += 1;
+        if (state.tickId) { clearInterval(state.tickId); state.tickId = 0; }
+        releaseBuffer();
+        if (state.ctx) { try { state.ctx.close(); } catch (e) { /* already closed */ } state.ctx = null; }
+      });
+
+      /* Start-up: timer for clocks and the A-B loop, plus initial labels and counts. */
+      state.tickId = setInterval(tick, TICK_MS);
+      E.speedOut.textContent = "1x";
+      updateWordCount();
+    })();
+      // [SEC:theme]
+      /**
+       * Tells whether the page is showing the dark theme right now.
+       * @returns {boolean} true when dark (chosen with the button, or the system default).
+       * WHY: the theme button label names the theme a click would switch to, not the current one.
+       */
+      function isDarkTheme() {
+        var root = document.documentElement;
+        if (root.dataset.theme) return root.dataset.theme === "dark";
+        return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      }
+
+      /**
+       * Updates the theme button text and accessible label for the current theme.
+       * @returns {void}
+       * WHY: [SECURITY] textContent only; the label says which theme a click gives you. Memory only, no storage.
+       */
+      function paintThemeButton() {
+        var btn = document.getElementById("themeBtn");
+        var label = document.getElementById("themeLabel");
+        if (!btn || !label) return;
+        var dark = isDarkTheme();
+        label.textContent = dark ? "Light" : "Dark";
+        btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+      }
+
+      /* [SEC:theme] themeBtn click -> flips data-theme on <html>; system theme changes repaint the label. */
+      (function initTheme() {
+        var btn = document.getElementById("themeBtn");
+        if (btn) btn.addEventListener("click", function () {
+          document.documentElement.dataset.theme = isDarkTheme() ? "light" : "dark";
+          paintThemeButton();
+        });
+        if (window.matchMedia) {
+          var mq = window.matchMedia("(prefers-color-scheme: dark)");
+          if (mq.addEventListener) mq.addEventListener("change", paintThemeButton);
+        }
+        paintThemeButton();
+      })();
+
+      // [SEC:web-only]
+      /**
+       * Hides site-only parts and removes dead links when the page runs from a saved file.
+       * @returns {void}
+       * WHY: a saved copy (file://) has no All tools page and nothing to download; brand and category links must not point to missing files.
+       */
+      (function initWebOnly() {
+        if (location.protocol !== "file:") return;
+        var nodes = document.querySelectorAll("[data-web-only]");
+        for (var i = 0; i < nodes.length; i++) nodes[i].hidden = true;
+        var links = document.querySelectorAll(".brand, .band a, .head nav a, a[data-home]");
+        for (var j = 0; j < links.length; j++) links[j].removeAttribute("href");
+      })();
+
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

@@ -113,7 +113,7 @@ SHA-256 (dist):   PENDING_STAMP
   </div></div>
   <main id="main" class="wrap" tabindex="-1">
     <p class="intro">This table is generated from <code>manifests/tools.json</code>. It shows all @@COUNT@@ published tool pages: status, CSP profile, raw and gzip size, the SHA-256 of the built download, and the build date. <strong>Generated on @@DATE@@ (UTC).</strong></p>
-    <p class="note">Source and audit ledger links open on GitHub. The GitHub repositories are private until the public launch, so these links return 404 for visitors until then. Sizes and stamps are measured by <code>scripts/build_and_stamp.py</code>; check a downloaded copy by replacing its SHA-256 line with <code>PENDING_STAMP</code> and hashing the file.</p>
+    <p class="note">Source and audit ledger links open on GitHub. Sizes and stamps are measured by <code>scripts/build_and_stamp.py</code>; check a downloaded copy by replacing its SHA-256 line with <code>PENDING_STAMP</code> and hashing the file.</p>
     <div class="tablewrap" role="region" aria-label="Tool status table" tabindex="0">
       <table>
         <thead><tr><th scope="col">Tool</th><th scope="col">Status</th><th scope="col">CSP</th><th scope="col">Raw bytes</th><th scope="col">Gzip bytes</th><th scope="col">SHA-256 (dist)</th><th scope="col">Built</th></tr></thead>

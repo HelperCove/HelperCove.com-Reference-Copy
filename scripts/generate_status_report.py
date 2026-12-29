@@ -131,6 +131,7 @@ SHA-256 (dist):   PENDING_STAMP
       <li><a href="contact.html">Contact</a></li>
       <li><a href="terms.html">Terms</a></li>
       <li><a href="status.html" aria-current="page">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
     </ul>
     <p class="note">Running v2.0.0 &mdash; check helpercove.com for updates. Last updated 2026-12-27.</p>
     <details><summary>Verify privacy</summary><p>Press F12, open the Network tab, then reload this page. You will see no requests. This page's security policy blocks every network connection. Tools that load an AI model are the exception: see each tool's own page. No ads, no accounts, no tracking.</p></details>

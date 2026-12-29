@@ -23,7 +23,7 @@ P2 = ("default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-
       "img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; worker-src blob:; media-src blob:")
 OK_LICENCES = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "CC0-1.0", "CC-BY-4.0", "Unlicense", "MPL-2.0"}
 # Site pages: built and stamped, but not tools (not in tools.json).
-SITE_PAGES = {"about", "privacy", "contact", "terms", "status", "verify", "404", "accessibility", "credits",
+SITE_PAGES = {"about", "privacy", "contact", "terms", "status", "sponsors", "verify", "404", "accessibility", "credits",
               "security", "ai-ethics", "charter", "funding", "for-work", "for-libraries-and-schools", "roadmap"}
 MODEL_FIELDS = ["id", "name", "task", "source_url", "revision", "licence_spdx", "licence_file", "files",
                 "runtime", "min_ram_mb", "speed_note", "quality_note", "hosting", "fallback_slug"]

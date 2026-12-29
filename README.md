@@ -35,8 +35,8 @@ Three security profiles:
 
 | Profile | Count | Meaning |
 |---|---|---|
-| **P0** | 105 | No AI, no network (`connect-src 'none'`). |
-| **P2** | 15 | No AI. WASM or workers allowed; still `connect-src 'none'`. |
+| **P0** | 104 | No AI, no network (`connect-src 'none'`). |
+| **P2** | 16 | No AI. WASM or workers allowed; still `connect-src 'none'`. |
 | **P1** | 2 | Small local AI model loaded from this site or HelperCove's R2 model host (`connect-src 'self'` plus that host). Every AI tool has a no-AI twin. |
 
 ## What is in this repo

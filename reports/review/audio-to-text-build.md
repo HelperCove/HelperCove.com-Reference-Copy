@@ -1,30 +1,38 @@
-# Build report: audio-to-text (P0, no AI)
+# Build report — audio-to-text (P1, main speech-recognition page)
 
-- File: `src/audio-to-text.html`; raw 65,115 B / gzip 19,134 B (stamped dist).
-- Zones: Zone 1 receipt Y, Zone 2 markup+CSS Y, Zone 3 pure logic Y, Zone 4 DOM Y. Functions: 34 own + `_shared/image-io.js` (included via build, unchanged).
-- CSP: P0 exact. Model(s): none.
-- Features: honest transcript typist (not speech recognition). Open MP3/WAV/M4A/OGG (picker, drag-drop, local decode via Web Audio); Play/Pause, seek, speed 0.25x-2x, jump back 1-30 s (button, J or ArrowLeft), A-B loop with Set A/B and typed times, timestamp insert (button, T, Ctrl+Enter in the box), text box with word/char count, Copy, Download .txt, Download .srt (cues from `[m:ss]`/`[h:mm:ss]` lines), Clear, Reset; links to `audio-to-text-ai.html`.
+Wave 1 rebuild, 2026-12-29, Freebuff Desktop. Source: `src/audio-to-text.html` (1777 lines). No-AI twin: `audio-to-text-no-ai.html` (relabelled typing aid).
 
-> **Superseded by the `signs-1 refresh` section below (2026-12-25).** The old line numbers in this table are kept for history only. Use the refreshed lines.
+## Size and shape (temp harness build with scripts/build_and_stamp.py; real stamp done by the build)
+- Dist: **68,224 B raw / 20,381 B gzip** (budget 10 MB / 3 MB).
+- Zones present: Y (all 4 zones, markers once each; Zone 2 start/end twice for CSS + markup as before).
+- Functions: 49 function declarations; every function has a JSDoc header; 63 `[SEC:]` anchors.
+- CSP profile: P1, exact string (both HelperCove R2 hosts allowed: whisper + tesseract buckets). `hc-models`: `whisper-tiny-en-q8-v1`; `hc-fallback`: `audio-to-text-no-ai`; `/*@models-json*/{}` marker present.
 
+## Model (unchanged registry entry)
+- `whisper-tiny-en-q8-v1`: Xenova/whisper-tiny.en commit 79fb389fc764e7c395bd330e9531d9d32ada7049, quantized ONNX, MIT; @xenova/transformers 2.17.2 + onnxruntime-web 1.14.0 (Apache-2.0 / MIT). 12 files, 63,134,026 B total. Files are fetched from HelperCove's R2 host only when the user clicks the button; each file's size and SHA-256 are checked before the blob worker uses it.
+- Measured in headless Chromium (temp harness, real R2 model): model download + engine start ≈ 5 s; 5.0 s of clear speech transcribed in 3.3–3.9 s (~0.65–0.8× real time on this machine; page text keeps the earlier ~0.4× laptop figure as an approximate guide, no speed-up claimed).
+
+## Tags (line numbers in src/audio-to-text.html)
 | Tag | Lines |
 |---|---|
-| [LIMIT] | 244 (100 MB), 246 (1 hour), 418 (file checks), 733 (1-hour decode cap) |
-| [SECURITY] | 403 (download name), 519 (textContent), 733 (bytes stay local), 837 (clipboard) |
-| [DECISION] | 467 (timestamp lines are the only .srt timing), 506 (escaped SRT arrow, see bug below), 557 (Web Audio player because P0 blocks media-src) |
+| [LIMIT] | 291, 293, 298, 357, 468, 490, 581, 612, 665, 778, 1188, 1217, 1283, 1474, 1488 |
+| [SECURITY] | 344, 391, 468, 836, 865, 921, 1100, 1217, 1382, 1416, 1421, 1561, 1678, 1729 |
+| [DECISION] | 612, 620, 723, 731, 813, 819, 987, 988, 989 |
 | [TODO-REVIEW] | none |
-| [ASSUME] | none |
+| [ASSUME] | 990 |
 
-Features changed/dropped vs live tool: new tool (no live version). The player uses decoded Web Audio instead of an `<audio>` element: P0 CSP has no `media-src`, so `<audio src="blob:...">` is blocked by `default-src 'none'` (verified in Chromium). `[DECISION]` recorded in file. Limits chosen: 100 MB / 1 hour (decoded PCM stays in RAM: about 0.35 MB per second stereo), stated on the page.
+## Changes vs the live MediaTranscriber tool / old P1 page
+- **Main page foregrounded**: `/audio-to-text.html` is now the Whisper speech-recognition page; the P0 typing aid moved to `audio-to-text-no-ai.html` and is relabelled "typing aid, no transcription". Old `-ai` URLs redirect.
+- **Inputs**: accepts audio/* and video/* plus .mp3 .wav .m4a .ogg .oga .flac .aac .opus .mp4 .m4v .mov .webm .mkv; video files use their sound track; decode failure gives a clear browser-codec message. Limits raised to **500 MB / 60 minutes** (was 100 MB / 30 min) and stated in the page and memory note (60 min ≈ 230 MB 16 kHz mono samples; decode peak higher).
+- **Start/end range**: optional Start/End boxes accept seconds, m:ss or h:mm:ss; validated (start >= 0, start < duration, end <= duration, end > start, at least 0.5 s); only the range samples are sent to the model; timestamps keep the original recording's clock; last SRT/VTT cue is capped at the range end.
+- **VTT export**: new Download .vtt button; WebVTT builder uses HH:MM:SS.mmm (dot before ms), WEBVTT header, blank line between cues.
+- **Editable segments with split/merge**: timed segment list (start/end seconds, text, Split, Merge next, Delete). Split halves the time at a word boundary; Merge joins with the next segment. The transcript box, segment list, word count and TXT/SRT/VTT downloads stay in sync; editing the transcript box directly still works and rebuilds segments from the `[m:ss]` stamps. Times are approximate (stated).
+- Kept: model hash checks, blob worker, Cancel during download and transcription, fallback links/messages, theme button, saved-copy hook, limits table, privacy wording.
+- Dropped vs live: live audio player/waveform is not on this page (the no-AI twin has the player); live microphone recording is not included; only English Whisper tiny.en is shipped.
 
-Self-check:
-- CSP meta present and equal to P0; zero network (Playwright: 0 own requests after load, no page errors).
-- No `innerHTML` (word only in the "never innerHTML" note); names and messages use textContent.
-- Big 5 tried (Playwright, temp script): no file (Play/Download show MSG values), 0-byte file, text file renamed `.txt` (rejected), text file renamed `.mp3` (decode rejects, controls disabled, clear message), unicode/emoji file name shown as text. Play, pause, speed 2x, jump back, A-B loop wrap, bad loop range, timestamp insert, .txt and .srt downloads (cue text and times) verified on a generated sine WAV. Over-1-hour refusal is code-checked, not played (no 1-hour fixture generated).
-- Build script bug found (not fixed, per rules): `minify_html` in `scripts/build_and_stamp.py` runs `re.sub(r"<!--.*?-->", "", body, re.DOTALL)` over the whole HTML body, including `<script>`. `_shared/image-io.js` contains the JS string `"<!--"`, and the SRT arrow string `" --> "` closed that fake comment, deleting the code between them in the dist file (syntax error). Workaround in this file: the arrow is `" \u002d-> "` in source (same runtime text). Fix suggestion for the owner: strip HTML comments only outside `<script>`/`<style>` blocks.
-- Official spec: `DIST_REPO=../HelperCove.com-Download-Copy npx playwright test scripts/verify_offline.spec.js` -> audio-to-text P0 test PASS.
-
-## signs-1 refresh (2026-12-25, design B "Signs")
-- Dist now raw 69,658 B / gzip 20,665 B; sha256 ea4803bc7223da704b1acfbbc7b9e7a273b7cf74b753a4f4d3d3fbeb6f4ce7f0. Zone 1 receipt and CSP line unchanged.
-- Anchors: 13 `[SEC:]` blocks (added `[SEC:theme]` 1060, `[SEC:web-only]` 1100, which also removes href on `a[data-home]`). Twin links (prose and AI link) now carry `data-home`.
-- Refreshed tag lines: [LIMIT] 404, 435, 750; [SECURITY] 420, 536, 750, 854; [DECISION] 484, 523, 574; [TODO-REVIEW]/[ASSUME] none.
+## Self-check (temp harness, built/minified HTML + injected MODEL_TABLE)
+- `node --check` on extracted script: OK. No page/console errors at load; file:// offline load: no request, error or CSP violation.
+- Model missing (404 route): status "Could not load the model files. The no-AI version still works."; `#fallback-link` href `audio-to-text-no-ai.html`. One flipped byte: status "Model checksum does not match…"; then running shows "AI model not loaded yet".
+- Speech fixture (`scripts/fixtures/speech-en.wav`): status "Audio ready…" → "Done…"; transcript contains "quick brown fox", "report", "friday" (second ranged run 0–2 s also passed).
+- Segment UI: fill → 2 rows; Split → 3 rows and stamps/text updated; Merge next → 2 rows; time edit updates the box. SRT/VTT downloads verified (WEBVTT + dot timestamps; SRT comma).
+- Empty run click: MSG.NOT_LOADED (no NaN/undefined). No innerHTML/eval/document.write/storage/network APIs in own JS. Big 5 inputs exercised in code/tests (no file, 0-byte, wrong type, wrong extension, unicode filename) by validation paths; not all run as real browser fixtures.

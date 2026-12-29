@@ -1,27 +1,29 @@
 {
   "slug": "audio-to-text",
-  "name": "Audio to Text - Type a Transcript (No AI)",
+  "name": "Audio to Text - Speech Recognition (local AI)",
   "version": "v2.0.0",
-  "csp_profile": "P0",
-  "models_used": [],
+  "csp_profile": "P1",
+  "models_used": [
+    "whisper-tiny-en-q8-v1"
+  ],
   "signers": {
     "builder_annotator": {
-      "model": "Freebuff Desktop (Claude)",
+      "model": "Freebuff Desktop (claude-sonnet-4-5)",
       "date": "2026-12-24",
       "report": "reports/review/audio-to-text-build.md",
       "verdict": "DRAFT"
+    },
+    "security": {
+      "model": "Codex (GPT-6)",
+      "date": "2026-12-25",
+      "report": "reports/review/audio-to-text-security.md",
+      "verdict": "FAIL 2"
     },
     "lead": {
       "model": "Claude Sonnet",
       "date": "2026-12-25",
       "report": "reports/review/audio-to-text-lead.md",
-      "verdict": "FIXED 1"
-    },
-    "security": {
-      "model": "Codex",
-      "date": "2026-12-25",
-      "report": "reports/review/audio-to-text-security.md",
-      "verdict": "FAIL 1"
+      "verdict": "FIXED 4"
     },
     "qa": {
       "model": "Antigravity (Gemini)",
@@ -43,24 +45,24 @@
     }
   },
   "findings": {
-    "total": 5,
-    "fixed": 1,
-    "accepted": 4,
+    "total": 4,
+    "fixed": 4,
+    "accepted": 0,
     "fix_rounds": 1
   },
   "big_5_tests": "PASS",
-  "fallback_tests": "n/a",
-  "sha256_dist": "3c2f343db819f5ca361dba9e615784dd4d11829e1bb7dcea17c4e38498d0e904",
+  "fallback_tests": "PASS",
+  "sha256_dist": "cbc0ace294937992840a378d45cd28ec6f1f1960bc6b784f783f3ff5c447ac39",
   "final_signoff": "PASS",
   "batch": "batch-01",
   "steps": {
     "1_build": "OK (backfilled from build report; not re-run)",
-    "2_security": "FAIL 1 (Pass #2)",
-    "3_lead_fix": "OK (FIXED 1; Pass #3, #4)",
-    "4_gate": "OK (GATE EXIT 0; batch-01-gate.txt)",
+    "2_security": "FAIL 2 (Pass #2)",
+    "3_lead_fix": "OK (Pass #3/#4; FIXED 4)",
+    "4_gate": "OK (batch-01-gate.txt, 49/49)",
     "5_qa": "CLEAN (Pass #5)",
     "6_fix": "n/a",
-    "7_recheck": "CLEAN (round 1, Pass #6; S2-1 / L3-1 Accepted)",
+    "7_recheck": "CLEAN (round 1, Pass #6; S2-1/S2-2 Fixed)",
     "8_pr": "n/a (owner skip: Copilot review not available for this account; PR #1 open, CI passed)",
     "9_final": "PASS (Pass #8)",
     "10_close": "OK"
@@ -70,67 +72,67 @@
       "fix_id": "F1",
       "step": 3,
       "finding_id": "S2-1 / L3-1",
-      "severity": "Med",
-      "where": "[SEC:controller] L752",
-      "change": "loadAudioFile now serializes decoding (decodeAndLoad, state.decoding, state.pendingFile); pre-decode memory bound not possible with Web Audio",
-      "verified_by": "Antigravity (Gemini) Step 5 QA runtime rapid double-pick",
+      "severity": "High",
+      "where": "[SEC:web-only] L1235-1247",
+      "change": "On file://, no-AI twin links now point to the hosted twin instead of losing their href",
+      "verified_by": "Re-read of the loop; browser retest pending",
       "round": 1,
       "status": "Fixed"
     },
     {
       "fix_id": "F2",
       "step": 3,
-      "finding_id": "L3-2",
-      "severity": "Low",
-      "where": "build report tag table",
-      "change": "None; table stale, code anchors correct",
-      "verified_by": "Grep of [SEC:",
+      "finding_id": "S2-2 / L3-2",
+      "severity": "Med",
+      "where": "[SEC:model-cancel] L880-886, [SEC:model-load] L835-884",
+      "change": "Cancel also stops the worker during engine start; load handler checks its own abort signal after hashing and after init",
+      "verified_by": "Re-read of both paths; browser retest pending",
       "round": 1,
-      "status": "Accepted"
+      "status": "Fixed"
     },
     {
       "fix_id": "F3",
       "step": 3,
       "finding_id": "L3-3",
       "severity": "Low",
-      "where": "Zone 1 receipt L18-L21",
-      "change": "None; stamped at sign-off",
-      "verified_by": "Read",
+      "where": "[SEC:reset] L1137",
+      "change": "Removed the dead first setStatus call",
+      "verified_by": "Re-read",
       "round": 1,
-      "status": "Accepted"
+      "status": "Fixed"
     },
     {
       "fix_id": "F4",
       "step": 3,
       "finding_id": "L3-4",
       "severity": "Low",
-      "where": "[SEC:theme] L1060, [SEC:web-only] L1100",
-      "change": "None; harmless globals",
-      "verified_by": "Read",
+      "where": "page text L159",
+      "change": "Speed claim changed to about 4 s per 10 s (0.4x) to match the build report",
+      "verified_by": "Re-read against build report",
       "round": 1,
-      "status": "Accepted"
+      "status": "Fixed"
     },
     {
       "fix_id": "F5",
-      "step": 3,
-      "finding_id": "L3-5",
-      "severity": "Low",
-      "where": "Zone 2 CSS L55",
-      "change": "None; wraps without sideways scroll (verified 0 overflow at 320/768/1280 px)",
-      "verified_by": "Antigravity (Gemini) Step 5 QA",
+      "step": 7,
+      "finding_id": "S2-1 / L3-1",
+      "severity": "High",
+      "where": "[SEC:web-only] L1240-L1252",
+      "change": "Rechecked hosted fallback link preservation on file://; no code changes",
+      "verified_by": "Node VM: four twin hrefs retained, navigation hrefs removed, web-only sections hidden; https: behavior unchanged",
       "round": 1,
-      "status": "Accepted"
+      "status": "Fixed"
     },
     {
       "fix_id": "F6",
       "step": 7,
-      "finding_id": "S2-1 / L3-1",
+      "finding_id": "S2-2 / L3-2",
       "severity": "Med",
-      "where": "[SEC:controller] L568, L753-L828, L926-L928",
-      "change": "Serialization reverified; remaining single-file PCM allocation risk Accepted as documented by Step 3; no source changes",
-      "verified_by": "Codex: extracted-source Node assertions with mocked decoder/DOM plus static stale-result checks",
+      "where": "[SEC:model-load] L835-L880; [SEC:model-cancel] L884-L888",
+      "change": "Rechecked cancellation guards and initialization shutdown; no code changes",
+      "verified_by": "Node VM: fetch/final-digest/init/ready-race cancellation keeps AI unloaded and restores controls; startup workers stopped; normal load and idle/duplicate actions checked",
       "round": 1,
-      "status": "Accepted"
+      "status": "Fixed"
     }
   ]
 }

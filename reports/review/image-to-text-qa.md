@@ -1,18 +1,16 @@
-# QA Re-Verify: image-to-text (Step 5 TESTER / RE_VERIFY) — Antigravity (Gemini), 2026-12-25
-Target: `../HelperCove.com-Download-Copy/dist/image-to-text.html` over `file://` (Playwright Chromium) + `src/image-to-text.html` fix check.
-Verdict: **CLEAN** (0 new findings; all Step 2/3 findings verified closed).
+# QA report: image-to-text (Step 5 TESTER / RE_VERIFY, Antigravity (Gemini), 2026-12-25)
 
-## Checks Run
-- **CSP / 0-Net:** `PASS` — P0 meta (`connect-src 'none'`), 0 external requests, 0 page errors; gate log (`batch-01-gate.txt`) 49/49 PASS.
-- **Security (re-verify):** `PASS` — L3-1 (Fixed) confirmed in `src/image-to-text.html` L799/810/835; L3-2, L3-3, S2-1 (Accepted) reasons agreed. `HCImg` pre-decode header & 64 MP guard verified at runtime.
-- **Big 5:** `PASS` — empty export blocked (`no text to export`); 0-byte file rejected (`empty`); corrupt `.png` rejected & prior sample kept; `<img src=x onerror=window.__xss=1>🚀.png` rendered as text (0 injected elements); 10000×10000 (100 MP) PNG rejected (>64 MP limit); typing updates word/char count.
-- **A11y / Theme:** `PASS` — `#themeBtn` toggles light/dark via keyboard Enter and click; skip link present; no sideways scroll (`scrollWidth <= clientWidth`) at 320, 768, 1280 px.
-- **Size:** `PASS` — 67,952 B raw / 20,151 B gzipped (well under 10 MB / 3 MB budget; `manifests/tools.json`).
-- **Sync:** `PASS` — `sha256_dist` matches `manifests/tools.json` and `batch-01-gate.txt` (`351a545c4a73...`).
-- **Redesign (Design B):** `PASS` — `hue-pdf` on `<body>`, `.keep`, 2 closed footer `<details>`, `[data-web-only]` hidden on `file://`, works offline.
-
-## Findings
-None (`Q5-*` none).
-
-## Next
-Step 8 PR Review (`reports/image-to-text.json` drafted with `final_signoff: PENDING`).
+- Scope: stamped `../HelperCove.com-Download-Copy/dist/image-to-text.html` (70,266 B raw / 21,355 B gzip, sha256 `7618587764ab...`), `manifests/models.json`, `manifests/tools.json`, `reports/review/batch-01-gate.txt` (GATE EXIT 0, 49/49). No `src/` edits, no full-suite rerun.
+- Model & licence: `tesseract-eng-fast-v1` (Apache-2.0; `LICENSE.txt` + 2 component licences present). All 5 manifest files verified for exact byte size and SHA-256; `MODEL_TABLE`, P1 CSP, `hc-models` and `hc-fallback` metas exact in dist.
+- Fixed findings verified closed:
+  - F1 (`L3-1 / S2-1`, High): real Chromium `file://` load hides `[data-web-only]`, unhooks `a[data-home]`, disables `#model-load-btn`, shows `MSG.FILE_MODE`, keeps `#fallback-link` (`image-to-text-no-ai.html`) working and navigating to the no-AI twin; 0 errors.
+  - F2 (`L3-2 / S2-2`, Med): dist `outputText` on 40,000 spaces + `"X"` ran in 0.485 ms (exact output, linear time).
+  - F3 (`L3-3 / S2-3`, Low): dist `scaleForOcr(3001, 3999)` -> `3000 x 3998` (11,994,000 px <= 12 MP); confirmed in browser `#imageMeta` on a real 3001x3999 PNG.
+- Accepted findings reviewed: F4 (`L3-4`, Low: build report anchor count / later receipt stamp) and F5 (`L3-5`, Low: harmless H1 `<small style="font-weight:400">`) both have sound stated reasons; agreed, no Q5 findings.
+- Request log & storage: initial load made 0 model/external requests; clicking download requested only the 5 manifest files under `models/tesseract-eng-fast-v1/` (361 ms); OCR made 0 network requests; `localStorage`, `sessionStorage`, `cookie`, and `IndexedDB` all stayed empty.
+- Fallback tests: **PASS** — missing `eng.traineddata` (404) shows `MSG.LOAD_FAIL`, keeps model unloaded, `#fallback-link` navigates to `image-to-text-no-ai.html`; 1-bit flipped `eng.traineddata` (same byte length) triggers `MSG.HASH_FAIL` refusal; only manifest files requested; 0 page errors.
+- Big 5 inputs: **PASS** — Empty (no model, no image, empty export, 0-byte `.png`) clear errors; Valid (sample OCR 752 ms, 95% conf, accurate text, `sample-page-ocr.txt`, Clear, blank PNG -> "No text was found"); Malicious (fake `.png` rejected, valid PNG with printed `<script>alert(1)</script>` and hostile filename `../<script>...🔥.png` rendered safely as text with download sanitized to `script-ocr.txt`, 0 DOM injection); Boundary (3001x3999 scaled <= 12 MP, 9000x9000 81 MP rejected before decode); Corrupt/wrong format (truncated PNG and SVG-as-PNG rejected cleanly). 0 page/console errors.
+- Design B, theme & keyboard: **PASS** — shell order exact, `hue-pdf` on `body`, tokens only (no gradients/shadows/purple/web fonts), `.keep` offers no-AI twin + Inspect Source, 2 closed footer panels; light/dark toggle works (click + Enter, memory-only); contrast >= 7.28:1 light (>= 6.82:1 tokens) and >= 9.63:1 dark (>= 9.18:1 tokens); 0 sideways scroll at 320/768/1280 px (idle & loaded); Tab hits skip link -> `#main`, all controls focusable.
+- Rubric (1-7): CSP/0-Net PASS | Security PASS | Big 5 PASS | A11y/Theme PASS | Size PASS | Sync PASS | Redesign PASS.
+- Draft receipt: `reports/image-to-text.json` (`final_signoff: PENDING`).
+- Verdict: **CLEAN** (0 Q5 findings).

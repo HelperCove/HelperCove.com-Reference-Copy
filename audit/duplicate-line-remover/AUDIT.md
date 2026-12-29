@@ -9,7 +9,7 @@
 - **Dist Size:** `33,260 B raw / 10,987 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS` (static check of the P0 meta line)
 - **Redesign (Design B "Signs"):** `PASS` (static check of shell order and hue-text)
-- **SHA-256 (`dist/`):** `74b7c0704fe7f5289ddabd44af5c7d403135a6a0e0c69a9304d7b60ac01453c9`
+- **SHA-256 (`dist/`):** `fe822be0c725b3460a4d7734dd5912e5dc8c022801182d696bc6c4658fa3beab`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Claude Opus)
 
 ---

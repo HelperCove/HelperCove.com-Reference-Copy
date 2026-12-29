@@ -103,7 +103,7 @@ for (const file of files) {
 
   // file:// offline load check (every dist page): saved copy opened straight from disk, browser network off.
   // Must load clean: no request (the page file itself aside), no page or console error, no CSP violation.
-  // The 2 P1 AI pages (audio-to-text-ai, image-to-text-ai; meta hc-models) fetch model files from the site's
+  // The 2 P1 AI pages (audio-to-text, image-to-text; meta hc-models) fetch model files from their R2 model host
   // model host only when the model-load button is clicked. As a saved file:// copy they cannot load the model
   // (open decision 3, docs/03-V2-TOP100-SCOPE.md) and must still load clean here.
   test(`${file}: file:// offline load makes no request, error or CSP violation`, async ({}, testInfo) => {

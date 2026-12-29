@@ -12,7 +12,7 @@ For 5-page batches, the step order, models and ledger format are in `docs/AUDIT_
 | # | Stage | Who | Output |
 |---|---|---|---|
 | 0 | Batch plan | lead (sonnet) | batch plan notes |
-| 1 | Build + annotate (+ no-AI twin if AI) | **Freebuff** | `src/<slug>.html` (+`<slug>-ai.html`), `reports/review/<slug>-build.md` |
+| 1 | Build + annotate (+ no-AI twin if AI) | **Freebuff** | `src/<slug>.html` (P1) (+`<slug>-no-ai.html`), `reports/review/<slug>-build.md` |
 | 2 | Lead review (includes: are notes true?) | lead (sonnet) | `<slug>-lead.md` |
 | 3 | Security (blind, runs before reading others; includes model licence/source/SHA/CSP profile) | security (gpt-6.2-sol) | `<slug>-security.md` |
 | 4 | QA: Big 5, fallback tests, Playwright request log | qa (gemini-helium) | `<slug>-qa.md` |

@@ -1,6 +1,6 @@
-# Fixes: audio-to-text (Step 3 FIXER, DEPENDENT_REVIEW) — 2026-12-25, Claude Sonnet
-- S2-1 / L3-1 (Med): Fixed in part. `[SEC:controller]` `loadAudioFile` now runs one decode at a time (new `decodeAndLoad` holds the old body; `state.decoding`, `state.pendingFile`; `resetAll` clears the pending file). Only the newest waiting pick is kept and the stale result is dropped by `loadSeq`. Verified by reading the code only; not run. Not done: a pre-decode memory bound. The Web Audio API cannot cap decoded PCM before `decodeAudioData` returns, so a single file under 100 MB can still allocate a lot before the 1-hour check. Accepted as a browser limit (the page already states the limits).
-- L3-2 (Low): Accepted. Tag-table lines in the build report are stale; the code anchors and JSDoc are correct. No code change.
-- L3-3 (Low): Accepted. Zone 1 receipt placeholders are stamped at sign-off.
-- L3-4 (Low): Accepted. Two globals from theme code are harmless and match the shared block.
-- L3-5 (Low): Accepted. Wraps without sideways scroll by design; width at 320 px not run (UNVERIFIED).
+# Fixes: audio-to-text (Step 3 FIXER / DEPENDENT_REVIEW, Claude Sonnet, 2026-12-25)
+Static edits only; no browser run, no build, no tests (not allowed by the brief). Verified by re-reading the edited blocks.
+- L3-1 / S2-1 (High) [SEC:web-only]: twin links (`href="audio-to-text-no-ai.html"`) now point to `https://helpercove.com/audio-to-text-no-ai.html` on file:// instead of losing their href; other site links still lose it. Checked by reading the loop. Fixed (hosted URL assumed to be the site root path; QA to confirm in a browser from file://).
+- L3-2 / S2-2 (Med) [SEC:model-cancel] + [SEC:model-load]: Cancel now also stops the worker while the engine starts; the load handler checks its own AbortController signal after hashing and after init, so a cancelled load never sets modelReady. Checked by reading both paths. Fixed (browser retest needed).
+- L3-3 (Low) [SEC:reset]: removed the dead first setStatus call. Fixed.
+- L3-4 (Low) page text L159: speed claim changed to about 4 s per 10 s (0.4x) to match the build report. Fixed.

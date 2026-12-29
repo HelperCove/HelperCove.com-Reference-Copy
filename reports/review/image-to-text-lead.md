@@ -1,16 +1,15 @@
-# Lead review: image-to-text (Step 3, REVIEWER / BLIND_AUDIT) - Claude Sonnet, 2026-12-25
-Static read of src/image-to-text.html (all zones). Security report not opened before this file was written. No runtime, build or network run.
+# Lead review: image-to-text (Step 3 REVIEWER / BLIND_AUDIT, Claude Sonnet, 2026-12-25)
+Written before opening the security report. Source read in full (1,137 lines). Static review only: no browser, no build, no gate rerun.
 
-Rubric 1-7 (static):
-- CSP: meta equals P0 exactly; no fetch/XHR/storage/CDN; `connect-src 'none'`. Runtime zero-net UNVERIFIED (not run).
-- Zones: 4 present; one MSG object; named constants; JSDoc on every function (handler comments present). `[SEC:]` anchors by Grep: clamp, zoom-label, word-count, download-name, view-transform, pixel-filters, crop-rect, status-message, controller, theme, web-only (11). Build tag lines 358/486/611/765 hold [SECURITY] text but only 358 carries an anchor; the others sit in JSDoc of setStatus, loadImageFile, copyText.
-- Output: textContent only; no innerHTML/outerHTML/document.write/eval/new Function. File name and messages shown via textContent.
-- Limits: 50 MB / 64 MP passed to HCImg.load; stale loads dropped by `loadSeq` (handle closed). Helper behavior UNVERIFIED (outside read scope).
-- Design B (static): shell order skip, head, band, workspace, .keep, prose, footer with ledger link + 2 closed details. Hue class on body, tokens only in CSS; no gradients, shadows, web fonts. Light/dark tokens present. 320/768/1280 no-scroll, contrast numbers and file:// saved copy UNVERIFIED (not run); `[SEC:web-only]` logic reads right.
+Rubric (static): CSP P1 line exact in source PASS; hc-models / hc-fallback metas present PASS; no innerHTML/eval/document.write PASS; size + SHA-256 before worker PASS (L385-389); blob worker only PASS; theme memory-only PASS; Design B shell order PASS; contrast / 320-768-1280 px / file:// run UNVERIFIED (no browser).
 
-Findings (ID | sev | anchor+line | problem | fix | status)
-- L3-1 | Low | [SEC:controller] L799, L810, L835 | Handler notes untrue: chooseBtn note says it shows MSG.NO_FILE if the picker is blocked (no such code); dropzone note says "keydown and click" (only keydown exists); paste note says non-image paste shows MSG.NOT_IMAGE (non-image paste is ignored). | Correct the three comments; no behavior change. | Open
-- L3-2 | Low | [SEC:controller] L577-582 | Crop overlay colors are fixed literals on the canvas (rgba(8,15,30,.55) and #38bdf8), not theme tokens. | Accept: canvas drawing, not CSS; cyan outline on dim overlay stays visible in both themes. | Open
-- L3-3 | Low | page header L16-20 | Zone 1 receipt Lead/Security/QA rows still placeholders. | Accept: stamped by later steps and the build script, not edited here. | Open
+| ID | Sev | Where | Problem | Fix | Status |
+|---|---|---|---|---|---|
+| L3-1 | High | [SEC:web-only] L1122-1126, #fallback-link L178 | On file:// `applyWebOnly` strips href from every `a[data-home]`, including `#fallback-link`, and the model button stays live. A saved copy shows a dead fallback and tries a model fetch that cannot work. Brief: saved copy must show the fallback twin link instead of the AI. | Drop `data-home` from `#fallback-link` so its href survives; on file: disable `#model-load-btn` and the OCR button and show a message. | Open |
+| L3-2 | Med | [SEC:output-text] L528 | `/[ \t]+$/` on each line is quadratic on long space runs followed by a non-space char (hang on hostile OCR text). | Trim trailing spaces/tabs with an index loop. | Open |
+| L3-3 | Low | [SEC:ocr-scale] L414-418 | `Math.round` can push the result above 12 MP (3001 x 3999 = 12,000,999) or above 6,000 px. | Use `Math.floor` (still min 1). | Open |
+| L3-4 | Low | build report / Zone 1 | Build report says 15 `[SEC:]` anchors; source has 24. Zone 1 Lead/Security/QA receipt lines are placeholders (stamped later). | Notes only; no code change. | Open |
+| L3-5 | Low | H1 L162 | Inline `style="font-weight:400"` on `<small>`; rest of page uses tokens/classes. | Polish only. | Open |
 
-No High or Medium findings. Hue (body `hue-pdf`, band link "PDF and documents") is consistent with itself; category choice not checked against the manifest (other files not in scope).
+Notes true: JSDoc present on every function, tag lines match refreshed table, one MSG object, named constants, textContent only.
+Verdict: FAIL 5 (1 High, 1 Med, 3 Low).

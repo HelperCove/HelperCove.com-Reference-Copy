@@ -6,10 +6,10 @@
 - **Batch:** `batch-11` (plan `todo/batch-11.md`, status `todo/batch-11-STATUS.md`)
 - **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 1)` → `Claude Sonnet (Step 3 REVIEWER+FIXER; DRAFT)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → PR Review by `n/a - owner skipped the Copilot review (PR #6; CI passed; Copilot not available for this account)` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
 - **Steps:** `1 Build OK · 2 Security FAIL 1 · 3 Lead+Fix DRAFT (0 source fixes) · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck n/a · 8 PR n/a · 9 Final PASS · 10 Close OK`
-- **Dist Size:** `51,405 B raw / 15,747 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
-- **CSP (`connect-src 'none'`, `P0`):** `PASS`
+- **Dist Size:** `859,364 B raw / 227,586 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
+- **CSP (`connect-src 'none'`, `P2`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `83a13154bbf9cf9faa8345adfd85b7db954e552faeedb590c1a4719167d9e02b`
+- **SHA-256 (`dist/`):** `0dfe82614d2a7e3e3038eb35b1bb47b5c242b49d5fe99eea7d17cce927011dd5`
 - **Last Updated:** `2026-12-26`
 
 ---

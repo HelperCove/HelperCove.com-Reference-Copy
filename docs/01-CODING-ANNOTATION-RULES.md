@@ -77,12 +77,12 @@ Builders must not leave a `[TODO-REVIEW]` unanswered at hand-off; list them in t
 ## 10. Local AI model rules (owner 2026-12-24: local, private, free; no size cap)
 **Three CSP profiles. Pick one per file; never loosen further.**
 - **P0 (no-AI tool, default):** `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'`
-- **P1 (local-AI tool):** `default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'self' https://pub-5d3dfa4a6dfa419cbe8f46b3ed601a97.r2.dev; worker-src blob:; media-src blob:`
+- **P1 (local-AI tool):** `default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'self' https://pub-5d3dfa4a6dfa419cbe8f46b3ed601a97.r2.dev https://pub-8d7449961dbf4dbd95bd5059d01eaf68.r2.dev; worker-src blob:; media-src blob:`
 - **P2 (no-AI tool that needs an engine; owner 2026-12-24):** `default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; worker-src blob:; media-src blob:`
   Use only when the tool needs WASM, a background worker, or `blob:` video/audio; otherwise P0. Everything is inlined in the one file. Workers are built from a `blob:` URL. Hand each engine its WASM bytes (e.g. `instantiateWasm`): left alone it may try to fetch them, which is blocked. No models and no `hc-models` meta.
-- `connect-src` allows `'self'` and the HelperCove R2 model host (`https://pub-5d3dfa4a6dfa419cbe8f46b3ed601a97.r2.dev`) ONLY to load model files. Never add another domain. Reviewers must confirm the only requests are to the model files listed in the manifest.
+- `connect-src` allows `'self'` and the two HelperCove R2 model hosts (`https://pub-5d3dfa4a6dfa419cbe8f46b3ed601a97.r2.dev` and `https://pub-8d7449961dbf4dbd95bd5059d01eaf68.r2.dev`) ONLY to load model files. Never add another domain. Reviewers must confirm the only requests are to the model files listed in the manifest.
 
-**Every AI tool ships as a PAIR:** `<slug>` (no-AI, P0 or P2) and `<slug>-ai` (P1). Both are public and linked to each other. The no-AI version never loads a model.
+**Every AI tool ships as a PAIR:** `<slug>` (P1, the main page) and `<slug>-no-ai` (P0 or P2, the no-AI twin). Both are public and linked to each other. The no-AI version never loads a model.
 
 **Model registry:** `manifests/models.json` (one entry per model, shared by tools). Fields, all required:
 | Field | Meaning |

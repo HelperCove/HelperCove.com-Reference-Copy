@@ -1,31 +1,11 @@
-# Build report: image-to-text (P0, no AI)
+# Build report: image-to-text (P1, local AI OCR) — Wave 1 rebuild (2026-12-29)
 
-- File: `src/image-to-text.html`; raw 63,911 B / gzip 18,769 B (stamped dist).
-- Zones: Zone 1 receipt Y, Zone 2 markup+CSS Y, Zone 3 pure logic Y, Zone 4 DOM Y. Functions: 23 own + `_shared/image-io.js` (included via build, unchanged).
-- CSP: P0 exact. Model(s): none. `downloadName` uses `HCImg.asciiBaseName` + `sanitizeFileName`.
-- Features: honest reader/typist (not OCR). Open PNG/JPG/WebP (picker, drag-drop, clipboard paste, sample); zoom 0.5x-4x, pan, rotate 90°, grayscale, invert, contrast 50-200%, threshold 0-255; crop from preview pixels; text box with word/char count, Copy, Download .txt, Clear; links to `image-to-text-ai.html`.
-
-> **Superseded by the `signs-1 refresh` section below (2026-12-25).** The old line numbers in this table are kept for history only. Use the refreshed lines.
-
-| Tag | Lines |
-|---|---|
-| [LIMIT] | 254 (50 MB), 256 (64 MP), 384 (960x640 preview loop) |
-| [SECURITY] | 338 (download name), 466 (textContent), 590 (HCImg signature/header check, stale load drop), 744 (clipboard) |
-| [DECISION] | 391 (manual pixel loop, not ctx.filter), 689 (crop bakes view pixels) |
-| [TODO-REVIEW] | none |
-| [ASSUME] | none |
-
-Features changed/dropped vs live tool: new tool (no live version). No OCR and no model, as required.
-
-Self-check:
-- CSP meta present and equal to P0; zero network (Playwright: 0 own requests after load, no page errors).
-- No `innerHTML` (the word appears only in the "never innerHTML" note); user names and messages use textContent.
-- Big 5 tried (Playwright, temp script): no file (Download .txt shows "no text to export"), 0-byte file ("empty"), corrupt file renamed `.png` ("not a supported image", old image kept), unicode/emoji file name shown as text with no injected element, huge image relies on HCImg 50 MB / 64 MP guards; aspect/crop, filters, zoom, word count, .txt download verified.
-- Build script bug found (not fixed, per rules): `minify_html` in `scripts/build_and_stamp.py` strips `<!--.*?-->` across the whole body, including `<script>` bodies. A JS string holding `"<!--"` followed later by `"-->"` deletes the code between them. `image-to-text` has no such pair; `audio-to-text` escapes its SRT arrow to avoid it. See `audio-to-text-build.md`.
-- Official spec: `DIST_REPO=../HelperCove.com-Download-Copy npx playwright test scripts/verify_offline.spec.js` -> image-to-text P0 test PASS.
-
-## signs-1 refresh (2026-12-25, design B "Signs")
-- Dist now raw 67,952 B / gzip 20,151 B; sha256 351a545c4a73647645753762b029a3114a1488b2b191eb27692d788214159509. Zone 1 receipt and CSP line unchanged.
-- Refreshed table lines: [LIMIT] 404; [SECURITY] 358, 486, 611, 765; [DECISION] 411, 710, 968; [TODO-REVIEW]/[ASSUME] none.
-- Zone 4 additions: `[SEC:theme]` 951, `[SEC:web-only]` 998 (hides `[data-web-only]` and removes href on brand, band, nav and `a[data-home]`).
-- `[DECISION]` checkerboard preview backdrop became flat `var(--bg)` (no tints/gradients); canvas wrapper class renamed `.canvas-wrap` to keep the shared `.stage` grid class (id `stage` kept).
+- File: `src/image-to-text.html` (1,807 lines). Dist (measured in a temp build with the current `manifests/models.json`): raw 227,941 B / gzip 63,894 B. CSP: P1 exact (both HelperCove R2 model hosts). No-AI twin: `image-to-text-no-ai.html`.
+- Zones: Zone 1 receipt Y, Zone 2 markup+CSS Y, Zone 3 pure logic Y, Zone 4 DOM Y. 55 named functions (including the inlined shared `image-io.js`, `pdf-core.js`, `pdf-render.js`); 37 `[SEC:]` anchors. All functions have a JSDoc header; one `MSG` object; textContent only; no innerHTML/eval/document.write/storage; no network except the manifest model files.
+- Features built: model `tesseract-eng-fast-v1` with six language packs and a `<select id="langSelect">` (English, Spanish, French, German, Portuguese, Italian; changing language rebuilds the worker from the already verified bytes, no new request); PNG/JPG/WebP/BMP pictures plus PDF files; multiple files per run (`multiple`); PDF page range input (`1-3,5`; empty = all); per-page results list (one result per picture or PDF page) with Show/Copy/Download .txt per result, active-result editing in `#tool-input`, and Download all pages (.txt); PDF pages with a text layer use HCPdf `extractPage` + line rebuild first (no OCR), scanned pages are rendered with HCRender (scale 2, capped 3,000 px / 12 MP) and read with OCR; preview of first picture and of each rendered PDF page; confidence from the worker; model box shows the model name, 17.0 MB, Apache-2.0 licence and quality note; Cancel for model download and OCR/PDF job.
+- Limits: 50 MB per file, 64 MP source picture, OCR at <= 12 MP and <= 6,000 px per side, 20 files per run, 30 PDF pages selected per run, page-range text <= 200 chars, PDF text layer counts as usable at >= 4 non-space characters.
+- Model (`manifests/models.json`, unchanged by this page build): `tesseract-eng-fast-v1`, licence Apache-2.0, runtime tesseract.js 6.0.1 worker + tesseract.js-core 6.0.0 SIMD LSTM wasm; files: `eng.traineddata` 4,113,088 (`7d4322bd…`), `spa.traineddata` 2,294,433 (`6f2e04d0…`), `fra.traineddata` 1,130,365 (`ced03756…`), `deu.traineddata` 1,525,436 (`19d219bb…`), `por.traineddata` 1,982,756 (`c4932b93…`), `ita.traineddata` 2,701,314 (`b8f89e1e…`), `worker.min.js` 111,162, `tesseract-core-simd-lstm.wasm.js` 3,954,569, `LICENSE-tessdata-fast.txt`, `LICENSE-tesseract-core.txt`; total 17,835,839 B (17.0 MB, from R2 prefix `…/tesseract-eng-fast-v1/`).
+- Measured in a temp-build Chromium harness (Windows): model download + verify + worker start ~2.7–3.8 s; 900x160 PNG OCR 170 ms; text-layer PDF page 160–190 ms; scanned image PDF page (render + OCR) 505–570 ms; language switch Spanish run ~340–390 ms with 0 new requests.
+- Tag lines (src): `[LIMIT]` 316-326, 454, 462, 489, 506, 615, 622, 1227, 1235; `[SECURITY]` 384, 454, 546, 638, 732, 738, 772, 785, 1134, 1631; `[DECISION]` 327, 1458, 1753; `[PERF]` 323, 651, 693, 1076, 1227, 1262; `[MODEL]` 329, 380, 384, 454, 638, 651, 693, 1262; `[FALLBACK]` 454, 693; `[TODO-REVIEW]` none; `[ASSUME]` none.
+- Changed/dropped vs live OcrTextExtractor: live used Tesseract.js 7.0.0 + PDF.js 6.5.438 full renderer with cached language files; this page uses the existing tesseract.js 6.0.1 runtime, the project's approximate HCRender for scanned PDF pages, and downloads all six language packs (17.0 MB) once per visit in memory (no browser cache). Six languages match live; text-layer-first then OCR fallback matches live intent. Scanned pages with complex layouts/fonts are approximate (noted on the page). No per-word boxes or image clean-up exist.
+- Self-check (temp build copy, not the real repo): `build_and_stamp.py` temp build PASS (CSP P1 exact, model hashes, hc-fallback = `image-to-text-no-ai`), temp `--verify` OK. Playwright: load 0 errors / 0 requests outside R2 model files; model missing -> "no-AI version" message + fallback link; one flipped byte -> "checksum"; run without model -> "not loaded"; 10 manifest model files requested, nothing else; PNG OCR words invoice/48213/friday in `#tool-input`; language switch Spanish run finished with no new network; text-layer PDF page 1 and 1-2 (2 result cards, switching to page 2 shows "alpha beta gamma"); scanned image PDF -> OCR fallback words "scanned page delta echo foxtrot / golf hotel india juliet kilo"; invalid range 5 on a 2-page PDF -> "outside 1-2"; BMP + 2-page PDF multi-file -> 3 result cards; corrupt `.png` -> graceful error; no page errors. No-AI twin: load clean, 0 network, P0 CSP, relabel/typing-aid note and link verified; file:// offline load clean (0 requests, 0 errors).

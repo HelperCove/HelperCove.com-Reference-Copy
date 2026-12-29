@@ -1,54 +1,75 @@
 # HelperCove.com — Reference Copy
 
-Annotated source, audit ledgers and review reports for [HelperCove](https://helpercove.com): **122 free tools that run fully in your browser**. Your files and inputs never leave your device. No ads, no accounts, no trackers, no uploads.
+HelperCove is a free website with **122 tools that run fully in your browser**. This repository holds the annotated source, audit ledgers and review reports behind [helpercove.com](https://helpercove.com). Your files and inputs stay on your device: no uploads, no accounts, no ads, no trackers.
 
-[![Status](https://img.shields.io/badge/tools-122%20published-brightgreen)](https://helpercove.com/status.html) [![Tests](https://img.shields.io/badge/gate-284%2F284%20passed-brightgreen)](#build-and-test) [![Licence](https://img.shields.io/badge/licence-AGPL--3.0-blue)](LICENSE)
+[![Tools](https://img.shields.io/badge/tools-122%20published-brightgreen)](https://helpercove.com/status.html) [![Gate](https://img.shields.io/badge/gate-284%2F284%20passed-brightgreen)](#build-and-test) [![Licence](https://img.shields.io/badge/licence-AGPL--3.0-blue)](LICENSE)
+
+Clean, stamped downloads live in the **Download Copy** repo: <https://github.com/HelperCove/HelperCove.com-Download-Copy>. Live downloads are served from `https://helpercove.com/dist/<slug>.html`.
 
 ## Screenshots
 
-| Home (light) | Home (dark) |
-|---|---|
-| ![Home light](docs/screenshots/home-light.png) | ![Home dark](docs/screenshots/home-dark.png) |
+All screenshots use the light theme.
 
-| Tool page (tested, stamped, offline-ready) | Status and transparency (`/status`) |
+**Main menu.** The home page groups all 122 tools by task and has a search box.
+
+![HelperCove home page with the tool menu](docs/screenshots/home-light.png)
+
+| PDF and documents | Images and design |
 |---|---|
-| ![Tool page](docs/screenshots/tool-light.png) | ![Status page](docs/screenshots/status-light.png) |
+| ![Compress PDF to a Target Size](docs/screenshots/tool-compress-pdf.png) | ![Compress Image](docs/screenshots/tool-compress-image.png) |
+
+| Money and insurance | File and text |
+|---|---|
+| ![Mortgage Calculator](docs/screenshots/tool-mortgage-calculator.png) | ![QR Code Generator](docs/screenshots/tool-qr-code-generator.png) |
+
+Each tool page shows what the tool does, the input area, and a "Download this tool" button for offline use.
 
 ## What HelperCove is
 
-- **Local:** every tool runs in your browser. Nothing is uploaded.
-- **Private:** no ads, no accounts, no trackers, no third-party requests. Each page has a strict Content Security Policy; most pages block all network connections (`connect-src 'none'`).
+- **Local:** every tool runs in your browser. Nothing is uploaded. Files stay on your device.
+- **Private:** no ads, no accounts, no trackers, no analytics. Each page has a strict Content Security Policy (CSP). 120 of the 122 pages block all network connections (`connect-src 'none'`). The 2 AI tools load one small model from this site or HelperCove's own model host, and each has a no-AI twin that blocks the network.
 - **Free:** no paywalls, no sign-up, no limits on free use. Donations only.
 - **Open to check:** each tool has an annotated source file, a clean stamped download, and an append-only audit ledger. Every page is reviewed by models that did not build it, then signed off.
 
 Three security profiles:
 
-| Profile | Meaning |
-|---|---|
-| **P0** | No AI, no network (`connect-src 'none'`). |
-| **P2** | No AI. WASM or workers allowed; still `connect-src 'none'`. |
-| **P1** | Small local AI model loaded from this site or HelperCove's R2 model host (`connect-src 'self'` plus that host). Every AI tool has a no-AI twin. |
+| Profile | Count | Meaning |
+|---|---|---|
+| **P0** | 105 | No AI, no network (`connect-src 'none'`). |
+| **P2** | 15 | No AI. WASM or workers allowed; still `connect-src 'none'`. |
+| **P1** | 2 | Small local AI model loaded from this site or HelperCove's R2 model host (`connect-src 'self'` plus that host). Every AI tool has a no-AI twin. |
 
 ## What is in this repo
 
 | Path | Contents |
 |---|---|
-| `src/<slug>.html` | Annotated source for every tool page, plus the site pages (`about`, `privacy`, `status`, ...) and templates. |
+| `src/<slug>.html` | Annotated source for every tool page, plus the site pages (home, about, privacy, contact, terms, status) and templates. |
 | `src/_shared/` | Shared engines (PDF, image, ZIP) inlined at build. |
 | `audit/<slug>/AUDIT.md` | Append-only audit ledger per tool and per site page. |
 | `reports/` | Build, security, lead, QA and sign-off reports; receipts in `reports/<slug>.json`. |
 | `manifests/` | `tools.json` (sizes, SHA-256 stamps, profiles, status) and `models.json`. |
 | `scripts/` | `build_and_stamp.py`, `build_deploy.py`, `generate_status_report.py`, `validate_receipt.py`, Playwright checks. |
-| `deploy/` | Cloudflare Pages files: `_headers`, `_redirects`, `sw.js`, `manifest.json`, `404.html`. |
-| `docs/` | Coding rules, audit strategy, review process, scope and CSP notes. Start with `docs/AUDIT_STRATEGY.md`. |
+| `deploy/` | Cloudflare Pages files: `_headers`, `_redirects`, `sw.js`, `manifest.json`, `404.html`, icons. |
+| `docs/` | Coding rules, audit strategy, review process, scope and CSP notes; screenshots in `docs/screenshots/`. Start with `docs/AUDIT_STRATEGY.md`. |
 
-Clean, stamped downloads live in the **Download Copy** repo: <https://github.com/HelperCove/HelperCove.com-Download-Copy>. Live downloads are served from `https://helpercove.com/dist/<slug>.html`.
+## How a tool page is checked
 
-## Live pages
+1. The page is written with an annotated source file that explains each part.
+2. `scripts/build_and_stamp.py` builds one self-contained HTML file, adds the CSP, computes the SHA-256 stamp, and updates `manifests/tools.json`.
+3. Reviewers that did not build the page check security, quality, and offline use. Their findings and fixes go in `reports/`.
+4. When all checks pass, the page status becomes `PASSING` and the stamp locks the released file.
 
-- All tools: <https://helpercove.com/>
-- Status and transparency: <https://helpercove.com/status.html>
-- About, funding and AI disclosure: <https://helpercove.com/about.html>
+Current state: 122/122 tools `PASSING`, gate 284/284 passed, and every download stamp matches `manifests/tools.json`. See the [status page](https://helpercove.com/status.html) for the live table.
+
+## Verify a download
+
+Take any file from the Download Copy repo:
+
+1. Replace the 64-hex stamp after `SHA-256 (dist):` with `PENDING_STAMP`.
+2. Compute the SHA-256 of the result.
+3. It must equal the stamp. The same hash is in `manifests/tools.json` and on the status page.
+
+Or run `python -I scripts/build_and_stamp.py --dist-repo ../HelperCove.com-Download-Copy --verify`.
 
 ## Build and test
 
@@ -60,6 +81,13 @@ DIST_REPO=../HelperCove.com-Download-Copy npx playwright test scripts/verify_off
 ```
 
 Every page must build, pass `--verify`, and open from `file://` with the network off. Never edit the Download Copy by hand.
+
+## Live pages
+
+- All tools (main menu): <https://helpercove.com/>
+- Status, sizes and stamps: <https://helpercove.com/status.html>
+- About, funding and AI disclosure: <https://helpercove.com/about.html>
+- Clean downloads: <https://github.com/HelperCove/HelperCove.com-Download-Copy>
 
 ## Funding
 

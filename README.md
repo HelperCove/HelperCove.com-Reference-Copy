@@ -43,7 +43,7 @@ Three security profiles:
 
 | Path | Contents |
 |---|---|
-| `src/<slug>.html` | Annotated source for every tool page, plus the site pages (home, about, privacy, contact, terms, status, sponsors) and templates. |
+| `src/<slug>.html` | Annotated source for every tool page, plus the site pages (home, about, privacy, contact, terms, status, sponsors, and 9 category pages such as `pdf-tools` and `image-tools`) and templates. |
 | `src/_shared/` | Shared engines (PDF, image, ZIP) inlined at build. |
 | `audit/<slug>/AUDIT.md` | Append-only audit ledger per tool and per site page. |
 | `reports/` | Build, security, lead, QA and sign-off reports; receipts in `reports/<slug>.json`. |
@@ -88,6 +88,7 @@ Every page must build, pass `--verify`, and open from `file://` with the network
 - Status, sizes and stamps: <https://helpercove.com/status.html>
 - About, funding and AI disclosure: <https://helpercove.com/about.html>
 - Sponsors (no sponsors at this time; future sponsor logos): <https://helpercove.com/sponsors.html>
+- Category pages (9, one per home page group; e.g. PDF and Image): <https://helpercove.com/pdf-tools>, <https://helpercove.com/image-tools>
 - Clean downloads: <https://github.com/HelperCove/HelperCove.com-Download-Copy>
 
 ## Funding

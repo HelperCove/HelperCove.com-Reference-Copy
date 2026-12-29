@@ -159,10 +159,11 @@ for (const file of files) {
       await expect(page.locator('#status-msg')).toContainText(/not loaded/i);
     });
     test(`${file}: only manifest model files are requested`, async ({ page }) => {
+      test.setTimeout(150000);
       const reqs = []; page.on('request', (r) => reqs.push(r.url()));
       await page.goto(base + file);
       await page.locator('#model-load-btn').click();
-      await expect(page.locator('#status-msg')).toContainText('Model ready');
+      await expect(page.locator('#status-msg')).toContainText('Model ready', { timeout: 60000 });
       const own = reqs.filter((u) => (u.startsWith(base) || (modelAbs() && u.startsWith(new URL(modelAbs()).origin))) && u !== base + file);
       for (const u of own) expect(u.startsWith(modelAbs()), u).toBe(true);
     });

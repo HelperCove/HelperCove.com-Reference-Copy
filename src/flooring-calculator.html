@@ -1,0 +1,915 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Flooring Calculator
+Tool Slug:        flooring-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   A = L × W; area with waste = A × (1 + waste/100); boxes = ceil(area with waste / coverage);
+                  exact factors 1 ft = 0.3048 m, 1 yd² = 9 ft², 1 ft² = 0.09290304 m² (SI/NIST)
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Step 1 BUILDER / SELF_SMOKE)  2026-12-29  reports/review/flooring-calculator-build.md
+  Lead:      pending
+  Security:  pending
+  QA:        pending
+  Fix rounds: n/a    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Flooring Calculator — Area, Waste &amp; Boxes Needed</title>
+  <meta name="description" content="Find floor area, add a cutting-waste allowance and see how many boxes of flooring to buy. Works in feet or metres. Free and private.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin:.75rem 0 0;min-height:1.4em}
+    .tool-form{display:grid;gap:14px}
+    .tool-form .actions{margin-top:0}
+    .field-err{color:var(--err);font-weight:700;font-size:.92rem;margin:.35rem 0 0}
+    input[aria-invalid=true]{border-color:var(--err)}
+    .results{margin-top:22px;display:grid;gap:14px}
+    .results h2{margin:0;font-size:1.2rem}
+    .results h3{margin:0 0 .6em;font-size:1.05rem}
+    .result-card{border:3px solid var(--ok);border-radius:var(--r);padding:14px 16px}
+    .result-headline{margin:0 0 .35em;font:800 1.3rem/1.25 var(--display)}
+    .result-formula{margin:0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.95rem;overflow-wrap:anywhere}
+    .panel{border:var(--bw) solid var(--line);border-radius:var(--r);padding:16px}
+    .panel .actions{margin-top:14px}
+    .conv-grid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .conv-card{border:var(--bw) solid var(--line);border-radius:var(--r);padding:8px 12px;min-width:0}
+    .conv-label{margin:0;color:var(--muted);font-size:.9rem}
+    .conv-value{margin:.1em 0 0;font-weight:700;overflow-wrap:anywhere}
+    .clip-helper{position:fixed;left:-9999px;top:0}
+    .prose td,.prose th{overflow-wrap:anywhere}
+    @media(max-width:480px){.fields{grid-template-columns:minmax(0,1fr)}.conv-grid{grid-template-columns:minmax(0,1fr)}}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-home">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#home" data-category>Home and health</a></p>
+      <h1>Flooring Calculator</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Work out the floor area of a rectangular room, add a cutting-waste allowance, and see how many boxes of flooring to buy.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="flooring-calculator.html" download="helpercove-flooring-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage" aria-label="Tool workspace">
+        <div class="controls">
+          <form id="floor-form" class="tool-form" novalidate>
+            <div class="fields">
+              <div class="full">
+                <span class="lab" id="unit-label">Units</span>
+                <div class="chips" role="group" aria-labelledby="unit-label">
+                  <button type="button" id="unit-ft" data-unit="ft" aria-pressed="true">Feet (ft²)</button>
+                  <button type="button" id="unit-m" data-unit="m" aria-pressed="false">Metres (m²)</button>
+                </div>
+              </div>
+              <div>
+                <label for="len" id="len-label">Room length (ft)</label>
+                <input id="len" name="len" type="text" inputmode="decimal" autocomplete="off" value="12" aria-describedby="err-len" aria-invalid="false">
+                <p class="field-err" id="err-len" hidden></p>
+              </div>
+              <div>
+                <label for="wid" id="wid-label">Room width (ft)</label>
+                <input id="wid" name="wid" type="text" inputmode="decimal" autocomplete="off" value="10" aria-describedby="err-wid" aria-invalid="false">
+                <p class="field-err" id="err-wid" hidden></p>
+              </div>
+              <div>
+                <label for="waste" id="waste-label">Waste allowance (%)</label>
+                <input id="waste" name="waste" type="text" inputmode="decimal" autocomplete="off" value="10" aria-describedby="err-waste" aria-invalid="false">
+                <p class="field-err" id="err-waste" hidden></p>
+              </div>
+              <div>
+                <label for="coverage" id="cov-label">Coverage per box (ft², optional)</label>
+                <input id="coverage" name="coverage" type="text" inputmode="decimal" autocomplete="off" value="" placeholder="e.g. 24" aria-describedby="cov-hint err-coverage" aria-invalid="false">
+                <p class="field-err" id="err-coverage" hidden></p>
+              </div>
+              <div>
+                <label for="price" id="price-label">Price per box ($, optional)</label>
+                <input id="price" name="price" type="text" inputmode="decimal" autocomplete="off" value="" placeholder="e.g. 45" aria-describedby="price-hint err-price" aria-invalid="false">
+                <p class="field-err" id="err-price" hidden></p>
+              </div>
+              <p class="note full" id="cov-hint">Coverage per box: square feet per box in Feet mode, square metres per box in Metres mode. Leave blank for an area-only result.</p>
+              <p class="note full" id="price-hint">The price is used only when coverage per box is also filled in.</p>
+              <p class="note full" id="room-hint">For an L-shaped or several rooms, add each rectangle's area and enter the total.</p>
+            </div>
+            <div class="actions">
+              <button type="submit" id="run-btn" class="btn-main">Calculate</button>
+              <button type="button" id="reset-btn">Reset</button>
+            </div>
+            <p id="status-msg" class="status" role="status" aria-live="polite"></p>
+          </form>
+          <section id="results" class="results" aria-labelledby="results-title" hidden>
+            <h2 id="results-title">Flooring result</h2>
+            <div class="result-card">
+              <p id="result-headline" class="result-headline"></p>
+              <p id="result-formula" class="result-formula"></p>
+            </div>
+            <div class="panel">
+              <h3>Area, boxes and cost</h3>
+              <div id="conv-grid" class="conv-grid"></div>
+              <div class="actions">
+                <button type="button" id="copy-btn" disabled>Copy summary</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+      <div class="prose">
+        <h2>How to use</h2>
+        <ol>
+          <li>Keep Feet or switch to Metres, then enter the room length and width.</li>
+          <li>Leave waste at 10% for a straight lay, or raise it for diagonal or herringbone patterns.</li>
+          <li>Optionally enter the coverage printed on one box (and its price) to get the box count and an estimated cost.</li>
+          <li>Press Calculate for the area and the waste-adjusted area in square feet, square yards and square metres. Use Copy summary to copy the result, or Reset to start again.</li>
+        </ol>
+        <h2>Formulas used</h2>
+        <table>
+          <thead><tr><th scope="col">Step</th><th scope="col">Formula</th></tr></thead>
+          <tbody>
+            <tr><td>Room area</td><td>length × width</td></tr>
+            <tr><td>Area with waste</td><td>room area × (1 + waste % ÷ 100)</td></tr>
+            <tr><td>Boxes needed</td><td>area with waste ÷ coverage per box, rounded up to the next whole box</td></tr>
+            <tr><td>Estimated cost</td><td>boxes × price per box</td></tr>
+          </tbody>
+        </table>
+        <p>Area factors: 1 yd² = 9 ft²; 1 ft² = 0.09290304 m²; 1 m² = 10.763910416709722 ft²; 1 ft = 0.3048 m.</p>
+        <h2>Limits and safety notes</h2>
+        <ul>
+          <li>Length and width: 0.5 to 300 ft, or 0.15 to 90 m.</li>
+          <li>Waste allowance: 0 to 50%, default 10%.</li>
+          <li>Coverage per box: greater than 0 and up to 10,000 ft² or m². Leave it blank for an area-only result.</li>
+          <li>The box count always rounds up: 132 ft² with 24 ft² per box gives 5.5, so 6 boxes. The box count and the cost stay hidden until you enter the coverage.</li>
+          <li>This is an estimate for one rectangular area. It does not add plank direction, diagonal or herringbone cuts, borders or several rooms; for an L-shaped room, add the area of each rectangle.</li>
+          <li>Estimate only. Check the coverage printed on the box and the room measurements before you buy.</li>
+        </ul>
+        <h2>Frequently asked questions</h2>
+        <details><summary>How much waste should I add for flooring?</summary><p>10% is common for a straight lay; add 15–20% for diagonal or herringbone patterns. The waste box is editable from 0 to 50%.</p></details>
+        <details><summary>How many boxes do I need?</summary><p>Divide the area with waste by the coverage printed on one box, then round up. This page does the sum for you.</p></details>
+        <details><summary>Does this work for an L-shaped room?</summary><p>Split the room into rectangles, enter one rectangle at a time and add the areas together. The page estimates one rectangular area.</p></details>
+        <details><summary>Is my data stored or sent anywhere?</summary><p>No. Everything runs in your browser; nothing is uploaded or saved.</p></details>
+      </div>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="flooring-calculator.html" download="helpercove-flooring-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/flooring-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/flooring-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>► Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>► Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [LIMIT] Typed numbers are capped at 32 characters; length 0.5-300 ft (0.15-90 m); waste 0-50%; coverage up to 10,000 ft²/m².
+    const MAX_INPUT_LEN = 32;
+    // [ASSUME] Exact SI/NIST factors: 1 ft = 0.3048 m; 1 yd² = 9 ft²; 1 m² = 10.763910416709722 ft²; 1 ft² = 0.09290304 m².
+    const FT2_PER_M2 = 10.763910416709722;
+    const M2_PER_FT2 = 0.09290304;
+    const FT2_PER_YD2 = 9;
+    const BOX_EPSILON = 0.000000001;
+    // [DECISION] The example averages and the room-size defaults come from the build spec (12 x 10 ft, 3.6 x 3.05 m, 10% waste).
+    const LIMITS = {
+      ft: { min: 0.5, max: 300, word: "ft", area: "ft²", defLen: "12", defWid: "10" },
+      m: { min: 0.15, max: 90, word: "m", area: "m²", defLen: "3.6", defWid: "3.05" }
+    };
+    const WASTE_MIN = 0;
+    const WASTE_MAX = 50;
+    const WASTE_DEFAULT = "10";
+    const COVERAGE_MAX = 10000;
+
+    // [SEC:messages]
+    // One object holds every user-facing label, error and status message.
+    const MSG = {
+      lenLabel: "Room length ({0})",
+      widLabel: "Room width ({0})",
+      wasteLabel: "Waste allowance (%)",
+      covLabel: "Coverage per box ({0}, optional)",
+      priceLabel: "Price per box ($, optional)",
+      unitFeet: "feet (ft²)",
+      unitMetres: "metres (m²)",
+      prompt: "Enter the room size and press Calculate.",
+      errLenNumber: "Enter a number for the room length.",
+      errWidNumber: "Enter a number for the room width.",
+      errLenPositive: "Enter a length greater than 0",
+      errLenRange: "Length must be between {0} and {1} {2}.",
+      errWidRange: "Width must be between {0} and {1} {2}.",
+      errWasteNumber: "Enter a number for the waste allowance.",
+      errWasteRange: "Waste must be between 0 and 50%",
+      errCovNumber: "Enter a number for coverage per box.",
+      errCovZero: "Coverage per box must be greater than 0",
+      errCovMax: "Coverage per box must be 10,000 or less.",
+      errPriceNumber: "Enter a number for the price per box.",
+      errPriceNeg: "Price cannot be negative",
+      errFix: "Fix the highlighted fields, then press Calculate.",
+      errResult: "The result could not be worked out. Check the room size and try again.",
+      roomArea: "Room area",
+      withWaste: "With {0}% waste",
+      sqft: "Square feet",
+      sqyd: "Square yards",
+      sqm: "Square metres",
+      boxesLabel: "Boxes needed",
+      costLabel: "Estimated cost",
+      boxOne: "1 box",
+      boxMany: "{0} boxes",
+      headline: "{0} with {1}% waste",
+      done: "{0} — calculated on your device.",
+      fArea: "Area = {0} {1} × {2} {1} = {3} {4}",
+      fWaste: "; with {0}% waste = {1} {2}",
+      fBoxes: "; {0} ÷ {1} = {2} → {3}",
+      fCost: "; cost = {0} × {1} = {2}",
+      rowLine: "{0}: {1}",
+      copied: "Copied summary.",
+      copyBlocked: "Copy blocked — select the summary text and copy it manually.",
+      reset: "Reset to the default room size.",
+      unitChanged: "Units set to {0}. Enter the room size and press Calculate."
+    };
+
+    // [SEC:parse-number]
+    // [SECURITY] User-typed value -> number: length cap, plain decimal regex, Number() and isFinite; no eval or Function.
+    /**
+     * Parse one field typed as a plain decimal number.
+     * @param {string|number} v - raw field value or sample number; at most 32 characters after trimming.
+     * @returns {number} finite number, or NaN for blank, malformed, exponent or oversized text.
+     * EDGE: commas and spaces are removed; "1e3", "Infinity", "12px", "" and text over 32 chars give NaN.
+     * WHY: plain decimals only; the length cap keeps the regex cheap.
+     */
+    function parseNum(v) {
+      if (typeof v === "number") return isFinite(v) ? v : NaN;
+      if (typeof v !== "string") return NaN;
+      const s = v.trim().replace(/[,\s]/g, "");
+      if (s.length === 0 || s.length > MAX_INPUT_LEN) return NaN;
+      if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+      const n = Number(s);
+      return isFinite(n) ? n : NaN;
+    }
+
+    // [SEC:format-number]
+    /**
+     * Round half-up to 2 decimal places for display.
+     * @param {number} x - finite number.
+     * @returns {number} value rounded to 2 decimal places; negative zero becomes 0.
+     * EDGE: -0 -> 0; non-finite values pass through as NaN.
+     * WHY: Math.round(x * 100) / 100 is the spec half-up rule; rounding happens at display only.
+     */
+    function round2(x) {
+      if (typeof x !== "number" || !isFinite(x)) return NaN;
+      const r = Math.round(x * 100) / 100;
+      return r === 0 ? 0 : r;
+    }
+
+    /**
+     * Format a number with English digit grouping and exactly 2 decimals.
+     * @param {number} x - finite number to show.
+     * @returns {string} grouped text such as "1,900.00", or "—" for non-finite input.
+     * EDGE: NaN and Infinity show "—"; the value is rounded to 2 places first.
+     * WHY: result cards show money and areas to 2 decimal places.
+     */
+    function fmt2(x) {
+      if (typeof x !== "number" || !isFinite(x)) return "—";
+      return new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(round2(x));
+    }
+
+    /**
+     * Show a number with up to 2 decimal places and no trailing zeros, for formula lines.
+     * @param {number} x - finite number.
+     * @returns {string} plain text such as "120", "132", "140.94"; "—" for non-finite input.
+     * EDGE: values such as 132.00 print as "132"; 128.125 prints as "128.13".
+     * WHY: "Area = 12 ft × 10 ft = 120 ft²" reads better than "120.00".
+     */
+    function trim2(x) {
+      if (typeof x !== "number" || !isFinite(x)) return "—";
+      return String(round2(x));
+    }
+
+    /**
+     * Show a ratio with up to 4 decimal places and no trailing zeros, for the boxes division line.
+     * @param {number} x - finite number, for example 5.5 or 5.6375.
+     * @returns {string} plain text; "—" for non-finite input.
+     * EDGE: 13.2 ÷ 2.2 shows "6" even when the float is 5.999999999999999.
+     * WHY: the formula line shows the division result before rounding up to whole boxes.
+     */
+    function fmtRatio(x) {
+      if (typeof x !== "number" || !isFinite(x)) return "—";
+      return String(Math.round(x * 10000) / 10000);
+    }
+
+    /**
+     * Fill {0} to {4} placeholders in one MSG template.
+     * @param {string} tpl - template from MSG. @param {Array<string|number>} vals - up to 5 values, index 0 first.
+     * @returns {string} text with placeholders replaced; a missing value becomes empty text.
+     * EDGE: templates without placeholders come back unchanged; values past index 4 are ignored.
+     * WHY: keeps all wording in MSG and avoids string building at call sites.
+     */
+    function fmtMsg(tpl, vals) {
+      const list = vals || [];
+      return String(tpl).replace(/\{([0-4])\}/g, function (_match, i) {
+        const val = list[Number(i)];
+        return val === undefined || val === null ? "" : String(val);
+      });
+    }
+
+    // [SEC:validate-input]
+    // [SECURITY] Checks unit and every field; all message text comes from MSG only, keys are own lookups.
+    /**
+     * Check raw form input and return one error text per wrong field.
+     * @param {object} input - {unit, len, wid, waste, coverage, price} raw values from the form.
+     * @returns {{errors:object, count:number, unit:string, vals:object}} field-keyed errors (empty text when valid) and parsed numbers; coverage and price are null when blank.
+     * EDGE: unknown unit falls back to "ft"; blank waste is an error; blank coverage and price are optional; zero or negative length uses the "greater than 0" text.
+     * WHY: one pass lists every wrong field at once, and own-property lookups block keys like "toString".
+     */
+    function validateInput(input) {
+      const src = input && typeof input === "object" ? input : {};
+      const unit = src.unit === "m" ? "m" : "ft";
+      const lim = LIMITS[unit];
+      const errors = {};
+      const vals = { len: NaN, wid: NaN, waste: NaN, coverage: null, price: null };
+      let count = 0;
+
+      /**
+       * Record one field error when the message is not empty.
+       * @param {string} key - field key such as "len". @param {string} msg - error text, or "" when valid.
+       * @returns {void}
+       * EDGE: only adds to the errors object and count; nothing in the DOM.
+       * WHY: keeps the per-field checks below short and uniform.
+       */
+      function fail(key, msg) { if (msg) { errors[key] = msg; count += 1; } }
+
+      const len = parseNum(src.len);
+      if (Number.isNaN(len)) fail("len", MSG.errLenNumber);
+      else if (len <= 0) fail("len", MSG.errLenPositive);
+      else if (len < lim.min || len > lim.max) fail("len", fmtMsg(MSG.errLenRange, [lim.min, lim.max, lim.word]));
+      else vals.len = len;
+
+      const wid = parseNum(src.wid);
+      if (Number.isNaN(wid)) fail("wid", MSG.errWidNumber);
+      else if (wid <= 0) fail("wid", MSG.errLenPositive);
+      else if (wid < lim.min || wid > lim.max) fail("wid", fmtMsg(MSG.errWidRange, [lim.min, lim.max, lim.word]));
+      else vals.wid = wid;
+
+      const waste = parseNum(src.waste);
+      if (Number.isNaN(waste)) fail("waste", MSG.errWasteNumber);
+      else if (waste < WASTE_MIN || waste > WASTE_MAX) fail("waste", MSG.errWasteRange);
+      else vals.waste = waste;
+
+      const covRaw = src.coverage === undefined || src.coverage === null ? "" : String(src.coverage).trim();
+      if (covRaw !== "") {
+        const cov = parseNum(covRaw);
+        if (Number.isNaN(cov)) fail("coverage", MSG.errCovNumber);
+        else if (cov <= 0) fail("coverage", MSG.errCovZero);
+        else if (cov > COVERAGE_MAX) fail("coverage", MSG.errCovMax);
+        else vals.coverage = cov;
+      }
+
+      const priceRaw = src.price === undefined || src.price === null ? "" : String(src.price).trim();
+      if (priceRaw !== "") {
+        const price = parseNum(priceRaw);
+        if (Number.isNaN(price)) fail("price", MSG.errPriceNumber);
+        else if (price < 0) fail("price", MSG.errPriceNeg);
+        else vals.price = price;
+      }
+
+      return { errors: errors, count: count, unit: unit, vals: vals };
+    }
+
+    /**
+     * Text for a whole number of boxes, with a singular form for 1.
+     * @param {number} n - whole box count, 1 or more.
+     * @returns {string} "1 box" or "6 boxes".
+     * EDGE: any value other than 1 uses the plural template.
+     * WHY: the formula line and the result card use the same count wording.
+     */
+    function boxText(n) {
+      return n === 1 ? MSG.boxOne : fmtMsg(MSG.boxMany, [n]);
+    }
+
+    // [SEC:compute]
+    // [SECURITY] Pure math entry point: bounded numbers only, no DOM, no eval, and every error text comes from MSG.
+    /**
+     * Validate one input and work out area, waste-adjusted area, unit conversions, boxes and cost.
+     * @param {object} input - {unit, len, wid, waste, coverage, price} from the form or a test.
+     * @returns {object} {ok:true, ...result} or {ok:false, errors, error, count} on bad input (never throws).
+     * EDGE: blank optional fields hide the box count or cost; non-finite results return MSG.errResult; the box count uses a 1e-9 epsilon so exact multiples do not round up.
+     * WHY: one pure entry point so calculate, reset and tests share the same rules; the box count is taken before any display rounding.
+     */
+    function compute(input) {
+      const v = validateInput(input);
+      if (v.count > 0) {
+        let first = "";
+        for (const key in v.errors) { if (Object.prototype.hasOwnProperty.call(v.errors, key)) { first = v.errors[key]; break; } }
+        return { ok: false, errors: v.errors, error: first, count: v.count };
+      }
+      const unit = v.unit;
+      const lim = LIMITS[unit];
+      const len = v.vals.len;
+      const wid = v.vals.wid;
+      const waste = v.vals.waste;
+      const area = len * wid;
+      const wasteArea = area * (1 + waste / 100);
+      const ft2 = unit === "ft" ? wasteArea : wasteArea * FT2_PER_M2;
+      const m2 = unit === "m" ? wasteArea : wasteArea * M2_PER_FT2;
+      const yd2 = ft2 / FT2_PER_YD2;
+      const boxes = v.vals.coverage === null ? null : Math.ceil(wasteArea / v.vals.coverage - BOX_EPSILON);
+      const cost = boxes === null || v.vals.price === null ? null : round2(boxes * v.vals.price);
+      const bad = !isFinite(area) || !isFinite(wasteArea) || !isFinite(ft2) || !isFinite(yd2) ||
+        (boxes !== null && !isFinite(boxes)) || (cost !== null && !isFinite(cost));
+      if (bad) return { ok: false, errors: {}, error: MSG.errResult, count: 1 };
+
+      const rows = [
+        { key: "area", label: MSG.roomArea, value: fmt2(area) + " " + lim.area },
+        { key: "waste", label: fmtMsg(MSG.withWaste, [trim2(waste)]), value: fmt2(wasteArea) + " " + lim.area },
+        { key: "ft2", label: MSG.sqft, value: fmt2(ft2) + " ft²" },
+        { key: "yd2", label: MSG.sqyd, value: fmt2(yd2) + " yd²" },
+        { key: "m2", label: MSG.sqm, value: fmt2(m2) + " m²" }
+      ];
+      if (boxes !== null) rows.push({ key: "boxes", label: MSG.boxesLabel, value: boxText(boxes) });
+      if (cost !== null) rows.push({ key: "cost", label: MSG.costLabel, value: "$" + fmt2(cost) });
+
+      let formula = fmtMsg(MSG.fArea, [trim2(len), lim.word, trim2(wid), trim2(area), lim.area]);
+      formula += fmtMsg(MSG.fWaste, [trim2(waste), trim2(wasteArea), lim.area]);
+      if (boxes !== null) formula += fmtMsg(MSG.fBoxes, [trim2(wasteArea), trim2(v.vals.coverage), fmtRatio(wasteArea / v.vals.coverage), boxText(boxes)]);
+      if (cost !== null) formula += fmtMsg(MSG.fCost, [boxText(boxes), "$" + fmt2(v.vals.price), "$" + fmt2(cost)]);
+
+      return {
+        ok: true, unit: unit, unitArea: lim.area, len: len, wid: wid, waste: waste,
+        area: area, wasteArea: wasteArea, ft2: ft2, yd2: yd2, m2: m2, boxes: boxes, cost: cost,
+        headline: fmtMsg(MSG.headline, [fmt2(wasteArea) + " " + lim.area, trim2(waste)]),
+        formula: formula, rows: rows, tone: "ok"
+      };
+    }
+
+    // [SEC:summary]
+    /**
+     * Build the plain-text summary that Copy summary puts on the clipboard.
+     * @param {object|null} result - result from compute.
+     * @returns {string} headline, formula and one line per result row, or "" without a result.
+     * EDGE: null or a failed result returns "" so nothing is copied.
+     * WHY: users paste this into notes or a shopping list and keep every number together.
+     */
+    function summaryText(result) {
+      if (!result || !result.ok) return "";
+      const lines = [result.headline, result.formula];
+      for (let i = 0; i < result.rows.length; i++) {
+        lines.push(fmtMsg(MSG.rowLine, [result.rows[i].label, result.rows[i].value]));
+      }
+      return lines.join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:controller]
+    (function () {
+      // [SEC:dom-refs]
+      const $ = (id) => document.getElementById(id);
+      const els = {
+        form: $("floor-form"), unitFt: $("unit-ft"), unitM: $("unit-m"),
+        len: $("len"), wid: $("wid"), waste: $("waste"), coverage: $("coverage"), price: $("price"),
+        lenLabel: $("len-label"), widLabel: $("wid-label"), covLabel: $("cov-label"),
+        results: $("results"), headline: $("result-headline"), formula: $("result-formula"),
+        convGrid: $("conv-grid"), copyBtn: $("copy-btn"), resetBtn: $("reset-btn"), statusMsg: $("status-msg")
+      };
+      // Field key -> error paragraph id and input id.
+      const FIELD_IDS = {
+        len: { err: "err-len", input: "len" },
+        wid: { err: "err-wid", input: "wid" },
+        waste: { err: "err-waste", input: "waste" },
+        coverage: { err: "err-coverage", input: "coverage" },
+        price: { err: "err-price", input: "price" }
+      };
+      // [SEC:state]
+      let currentUnit = "ft";
+      let lastResult = null;
+
+      /**
+       * Write one status line into #status-msg.
+       * @param {string} text - message to show. @param {string} kind - "ok", "err" or "".
+       * @returns {void}
+       * EDGE: replaces both text and class, so a new state never keeps an old colour.
+       * WHY: one helper keeps the live region text and its class in step.
+       */
+      function setStatus(text, kind) {
+        els.statusMsg.textContent = text;
+        els.statusMsg.className = "status " + (kind || "");
+      }
+
+      // [SEC:render-errors]
+      /**
+       * Show one message under each wrong field and mark its input invalid; hide the rest.
+       * @param {object} errors - field-keyed messages from compute; fields not listed are cleared.
+       * @returns {void}
+       * EDGE: an empty object hides every message and sets aria-invalid to false on all five inputs.
+       * WHY: role-free inline text keeps messages next to their fields, and textContent only is safe.
+       */
+      function showErrors(errors) {
+        for (const key in FIELD_IDS) {
+          if (!Object.prototype.hasOwnProperty.call(FIELD_IDS, key)) continue;
+          const ids = FIELD_IDS[key];
+          const msg = errors && Object.prototype.hasOwnProperty.call(errors, key) ? errors[key] : "";
+          const errEl = $(ids.err);
+          const inputEl = $(ids.input);
+          errEl.textContent = msg;
+          errEl.hidden = msg === "";
+          inputEl.setAttribute("aria-invalid", msg === "" ? "false" : "true");
+        }
+      }
+
+      // [SEC:unit-ui]
+      /**
+       * Show the active unit on the toggle, the field labels and the coverage unit.
+       * @returns {void}
+       * EDGE: reads currentUnit, so an unknown value behaves as "ft".
+       * WHY: label text follows the chosen unit so users always know what to type.
+       */
+      function updateUnitUi() {
+        const unit = currentUnit === "m" ? "m" : "ft";
+        const lim = LIMITS[unit];
+        els.unitFt.setAttribute("aria-pressed", unit === "ft" ? "true" : "false");
+        els.unitM.setAttribute("aria-pressed", unit === "m" ? "true" : "false");
+        els.lenLabel.textContent = fmtMsg(MSG.lenLabel, [lim.word]);
+        els.widLabel.textContent = fmtMsg(MSG.widLabel, [lim.word]);
+        els.covLabel.textContent = fmtMsg(MSG.covLabel, [lim.area]);
+      }
+
+      // [SEC:clear-result]
+      /**
+       * Hide the result block and forget the last result.
+       * @returns {void}
+       * EDGE: safe to call when the block is already hidden.
+       * WHY: a unit change, reset or error must never leave an old answer on screen.
+       */
+      function clearResult() {
+        lastResult = null;
+        els.headline.textContent = "";
+        els.formula.textContent = "";
+        els.convGrid.textContent = "";
+        els.results.hidden = true;
+        els.copyBtn.disabled = true;
+      }
+
+      /**
+       * Put the default room size and optional blanks for a unit into the fields, with no result.
+       * @param {string} unit - "ft" or "m"; values other than "m" use feet.
+       * @returns {void}
+       * EDGE: clears field errors, the result block and the status line; waste resets to 10.
+       * WHY: page start, Reset and a unit switch share one known state.
+       */
+      function applyDefaults(unit) {
+        const lim = LIMITS[unit === "m" ? "m" : "ft"];
+        els.len.value = lim.defLen;
+        els.wid.value = lim.defWid;
+        els.waste.value = WASTE_DEFAULT;
+        els.coverage.value = "";
+        els.price.value = "";
+        showErrors({});
+        clearResult();
+        setStatus(MSG.prompt, "");
+      }
+
+      // [SEC:read-input]
+      /**
+       * Read the unit and the five field values from the form.
+       * @returns {{unit:string, len:string, wid:string, waste:string, coverage:string, price:string}} raw values for compute.
+       * EDGE: an empty field is passed as an empty string and compute reports the problem.
+       * WHY: keeps DOM reading in one place so compute stays pure.
+       */
+      function readInput() {
+        return {
+          unit: currentUnit, len: els.len.value, wid: els.wid.value, waste: els.waste.value,
+          coverage: els.coverage.value, price: els.price.value
+        };
+      }
+
+      // [SEC:render]
+      // [SECURITY] Result text is written to the DOM with textContent only; no markup string is built from data.
+      /**
+       * Draw a successful result in the result card and the result row cards.
+       * @param {object} r - successful result from compute.
+       * @returns {void}
+       * EDGE: old cards are cleared first so the grid never grows across runs.
+       * WHY: all numbers come from compute as text, and the grid has one card per row.
+       */
+      function showResult(r) {
+        lastResult = r;
+        els.headline.textContent = r.headline;
+        els.formula.textContent = r.formula;
+        els.convGrid.textContent = "";
+        for (let i = 0; i < r.rows.length; i++) {
+          const row = r.rows[i];
+          const card = document.createElement("div");
+          card.className = "conv-card";
+          const lab = document.createElement("p");
+          lab.className = "conv-label";
+          lab.textContent = row.label;
+          const val = document.createElement("p");
+          val.className = "conv-value";
+          val.textContent = row.value;
+          card.appendChild(lab);
+          card.appendChild(val);
+          els.convGrid.appendChild(card);
+        }
+        els.results.hidden = false;
+        els.copyBtn.disabled = false;
+        setStatus(fmtMsg(MSG.done, [r.headline]), "ok");
+      }
+
+      // [SEC:calculate]
+      /**
+       * Read the form, compute, then show either the field errors or the result.
+       * @returns {void}
+       * EDGE: on error the result card hides and Copy summary is disabled; on success the error text clears.
+       * WHY: the Calculate button and the form submit event call this one function, so output always matches the fields.
+       */
+      function calculate() {
+        const r = compute(readInput());
+        if (!r.ok) {
+          showErrors(r.errors || {});
+          clearResult();
+          setStatus(r.error || MSG.errFix, "err");
+          return;
+        }
+        showErrors({});
+        showResult(r);
+      }
+
+      // [SEC:copy]
+      // [SECURITY] Copies only the generated summary text; no user text reaches the DOM as HTML.
+      /**
+       * Copy the summary text with the clipboard API, or the old textarea method when that is blocked.
+       * @returns {void}
+       * EDGE: no result does nothing; a blocked clipboard falls back to execCommand("copy"); both paths end in one status line.
+       * WHY: the page runs from file:// where navigator.clipboard may be missing or refused.
+       */
+      function copySummary() {
+        if (!lastResult) return;
+        const text = summaryText(lastResult);
+        /**
+         * Fallback copy with a temporary off-screen textarea.
+         * @returns {void}
+         * EDGE: execCommand may throw or return false; both show the blocked message.
+         * WHY: the Clipboard API is not always allowed on file:// or in older browsers.
+         */
+        function fallbackCopy() {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.className = "clip-helper";
+          document.body.appendChild(ta);
+          ta.select();
+          let ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          setStatus(ok ? MSG.copied : MSG.copyBlocked, ok ? "ok" : "err");
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { setStatus(MSG.copied, "ok"); }, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      // [SEC:events]
+      /**
+       * Event handler for #floor-form submit -> prevents navigation and calls calculate; shows field errors under each input and in #status-msg.
+       * @param {Event} e - submit event.
+       * @returns {void}
+       * EDGE: Enter inside a field submits; the page never reloads.
+       * WHY: the Calculate button is type=submit, so keyboard Enter and the button share one path.
+       */
+      function onFormSubmit(e) { e.preventDefault(); calculate(); }
+
+      /**
+       * Event handler for #unit-ft and #unit-m click -> switches unit, resets fields and clears the result; shows the unit message in #status-msg.
+       * @param {MouseEvent} e - click event on a unit button.
+       * @returns {void}
+       * EDGE: clicking the active unit does nothing; switching resets numbers to that unit's defaults.
+       * WHY: the spec says a unit switch resets the fields and clears the old result.
+       */
+      function onUnitClick(e) {
+        const unit = e.currentTarget.getAttribute("data-unit") === "m" ? "m" : "ft";
+        if (unit === currentUnit) return;
+        currentUnit = unit;
+        updateUnitUi();
+        applyDefaults(unit);
+        setStatus(fmtMsg(MSG.unitChanged, [unit === "m" ? MSG.unitMetres : MSG.unitFeet]), "");
+      }
+
+      /**
+       * Event handler for #reset-btn click and Escape -> restores the defaults for the current unit; shows the reset message in #status-msg.
+       * @returns {void}
+       * EDGE: works from any state and moves focus to #len.
+       * WHY: Reset and Escape both return to a known empty state.
+       */
+      function onReset() {
+        applyDefaults(currentUnit);
+        setStatus(MSG.reset, "ok");
+        els.len.focus();
+      }
+
+      /**
+       * Event handler for #copy-btn click -> calls copySummary; shows the copied or blocked message in #status-msg.
+       * @returns {void}
+       * EDGE: a disabled button cannot fire; a blocked clipboard shows MSG.copyBlocked.
+       * WHY: keeps the click wiring out of the helper.
+       */
+      function onCopyClick() { copySummary(); }
+
+      /**
+       * Event handler for document keydown Escape -> calls onReset; shows the reset message in #status-msg.
+       * @param {KeyboardEvent} e - keydown event.
+       * @returns {void}
+       * EDGE: Escape anywhere on the page resets, the same as the template.
+       * WHY: a quick keyboard reset without a mouse.
+       */
+      function onKeyDown(e) { if (e.key === "Escape") onReset(); }
+
+      els.form.addEventListener("submit", onFormSubmit);
+      els.unitFt.addEventListener("click", onUnitClick);
+      els.unitM.addEventListener("click", onUnitClick);
+      els.resetBtn.addEventListener("click", onReset);
+      els.copyBtn.addEventListener("click", onCopyClick);
+      document.addEventListener("keydown", onKeyDown);
+      updateUnitUi();
+      applyDefaults(currentUnit);
+    })();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

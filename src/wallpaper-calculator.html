@@ -1,0 +1,876 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Wallpaper Calculator
+Tool Slug:        wallpaper-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Own arithmetic per the build spec (drops, cut length, drops per roll, rolls)
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Step 1 BUILDER)  2026-12-29  reports/review/wallpaper-calculator-build.md
+  Lead:      <model>  <date>  <verdict>  findings n / fixed n / accepted n
+  Security:  <model>  <date>  <verdict>  rounds n
+  QA:        <model>  <date>  <verdict>  Big5 PASS  Fallback n/a
+  Fix rounds: n    Final sign-off: <model> <date>
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Wallpaper Calculator — Rolls, Drops &amp; Pattern Repeat</title>
+  <meta name="description" content="Estimate wallpaper drops and rolls from wall width, wall height, roll size and pattern repeat. Feet or metres, with repeat shown. Free and private.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    /* Page-specific CSS (shared variables only) */
+    .result{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:20px}
+    .result h2{font-size:1.25rem;margin:0 0 .6rem}
+    .result dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;margin:0 0 12px}
+    .result dt{font-weight:700;margin:0}
+    .result dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+    .result dt.total,.result dd.total{font-size:1.2rem;font-weight:800}
+    .field-err{color:var(--err);font-weight:700;margin:.3rem 0 0;font-size:.92rem}
+    .hint{margin:0 0 14px}
+    .unit-chips{margin-bottom:14px}
+    #summary{width:100%;margin-top:4px}
+    .prose ul{padding-left:1.2em}
+    .prose li{margin:0 0 .35rem}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-home">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <!-- [DECISION] Body hue is hue-home (Home and health, hub home-and-project); the batch-28 build prompt template text said hue-text. -->
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#home" data-category>Home and health</a></p>
+      <h1>Wallpaper Calculator</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Estimate how many drops and rolls of wallpaper your walls need, with roll size and pattern repeat.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="wallpaper-calculator.html" download="helpercove-wallpaper-calculator.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage" aria-label="Tool workspace">
+        <div class="controls">
+          <p class="note hint" id="width-hint">Enter the total width of walls to cover (add wall widths and subtract doors and windows).</p>
+          <div class="chips unit-chips" role="group" aria-label="Units">
+            <button type="button" id="unit-imperial" aria-pressed="true">Feet / inches</button>
+            <button type="button" id="unit-metric" aria-pressed="false">Metres / cm</button>
+          </div>
+          <div class="fields">
+            <div class="full">
+              <label for="width">Total wall width <span id="unit-width">(ft)</span></label>
+              <input id="width" type="text" inputmode="decimal" autocomplete="off" value="40" aria-describedby="width-hint err-width">
+              <p class="field-err" id="err-width" hidden></p>
+            </div>
+            <div>
+              <label for="height">Wall height <span id="unit-height">(ft)</span></label>
+              <input id="height" type="text" inputmode="decimal" autocomplete="off" value="8" aria-describedby="err-height">
+              <p class="field-err" id="err-height" hidden></p>
+            </div>
+            <div>
+              <label for="rollWidth">Roll width <span id="unit-rollWidth">(in)</span></label>
+              <input id="rollWidth" type="text" inputmode="decimal" autocomplete="off" value="20.5" aria-describedby="err-rollWidth">
+              <p class="field-err" id="err-rollWidth" hidden></p>
+            </div>
+            <div>
+              <label for="rollLength">Roll length <span id="unit-rollLength">(ft)</span></label>
+              <input id="rollLength" type="text" inputmode="decimal" autocomplete="off" value="33" aria-describedby="err-rollLength">
+              <p class="field-err" id="err-rollLength" hidden></p>
+            </div>
+            <div>
+              <label for="repeat">Pattern repeat <span id="unit-repeat">(in)</span></label>
+              <input id="repeat" type="text" inputmode="decimal" autocomplete="off" value="0" aria-describedby="err-repeat">
+              <p class="field-err" id="err-repeat" hidden></p>
+            </div>
+            <div class="full">
+              <label for="price">Price per roll (optional) <span id="unit-price">($)</span></label>
+              <input id="price" type="text" inputmode="decimal" autocomplete="off" value="" placeholder="e.g. 35" aria-describedby="err-price">
+              <p class="field-err" id="err-price" hidden></p>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="run-btn" type="button" class="btn-main">Calculate</button>
+            <button id="reset-btn" type="button">Reset</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+      <div id="result" class="result" hidden>
+        <h2>Your estimate</h2>
+        <dl id="result-list"></dl>
+        <p class="note" id="formula"></p>
+        <div class="actions">
+          <button id="copy-btn" type="button">Copy summary</button>
+        </div>
+        <label for="summary">Summary text</label>
+        <textarea id="summary" rows="4" readonly></textarea>
+      </div>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="wallpaper-calculator.html" download="helpercove-wallpaper-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/wallpaper-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <div class="prose">
+        <h2>How it works</h2>
+        <p>Measure the total wall width to cover and the wall height. Choose your units, then enter the roll width, the roll length and the pattern repeat from the wallpaper label. The page works out how many drops you need, how long each drop must be cut (rounded up to whole repeats), how many drops fit on one roll, and how many rolls to buy.</p>
+        <table>
+          <thead><tr><th>Step</th><th>Rule</th></tr></thead>
+          <tbody>
+            <tr><td>Drops</td><td>Total wall width ÷ roll width, rounded up</td></tr>
+            <tr><td>Cut length per drop</td><td>Wall height, rounded up to a whole number of pattern repeats</td></tr>
+            <tr><td>Drops per roll</td><td>Roll length ÷ cut length, rounded down</td></tr>
+            <tr><td>Rolls</td><td>Drops ÷ drops per roll, rounded up</td></tr>
+          </tbody>
+        </table>
+        <h2>Assumptions</h2>
+        <ul>
+          <li>Every drop is cut to the full wall height, and every wall is the same height.</li>
+          <li>Add wall widths together and subtract doors and windows from the total width. Window sills are not added back.</li>
+          <li>No extra waste is added on top: rounding up drops and rolls already allows for edges and pattern matching.</li>
+          <li>Wall area is the total wall width times the wall height.</li>
+        </ul>
+        <h2>Questions</h2>
+        <details><summary>How many rolls of wallpaper do I need?</summary><p>Divide the wall width by the roll width to get the drops, divide the roll length by the cut length to get drops per roll, then divide. This page does all three steps.</p></details>
+        <details><summary>Does pattern repeat change the number of rolls?</summary><p>Yes. Each drop must be cut to a whole number of repeats, so a longer cut means fewer drops per roll.</p></details>
+        <details><summary>Is my data stored or sent anywhere?</summary><p>No. Everything runs in your browser; nothing is uploaded or saved.</p></details>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/wallpaper-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>► Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>► Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [LIMIT] Fixed ranges: width 1–2,000 ft (0.3–600 m), height 1–20 ft (0.3–6 m), roll width 1–60 in (2–150 cm), roll length 1–100 ft (0.3–30 m), repeat 0–48 in (0–120 cm). No file input, so no size cap is needed.
+    /** Epsilon for boundary-inclusive ceil/floor on decimal inputs (stops 24.0000001 rolling to 25). */
+    const EPS = 1e-9;
+    /** Field ids in validation order; price is optional and handled after these five. */
+    const FIELD_IDS = ["width", "height", "rollWidth", "rollLength", "repeat", "price"];
+    /** Field ids that carry a unit label (price is always dollars). */
+    const UNIT_IDS = ["width", "height", "rollWidth", "rollLength", "repeat"];
+    /**
+     * Unit systems: labels, defaults, allowed ranges and conversion factors to the small unit.
+     * WHY: imperial works in inches (1 ft = 12 in); metric works in centimetres (1 m = 100 cm).
+     */
+    const SYSTEMS = {
+      imperial: {
+        name: "feet and inches",
+        smallUnit: "in",
+        areaUnit: "ft²",
+        labels: { width: "(ft)", height: "(ft)", rollWidth: "(in)", rollLength: "(ft)", repeat: "(in)" },
+        defaults: { width: 40, height: 8, rollWidth: 20.5, rollLength: 33, repeat: 0 },
+        limits: { width: [1, 2000], height: [1, 20], rollWidth: [1, 60], rollLength: [1, 100], repeat: [0, 48] },
+        factors: { width: 12, height: 12, rollWidth: 1, rollLength: 12, repeat: 1 }
+      },
+      metric: {
+        name: "metres and centimetres",
+        smallUnit: "cm",
+        areaUnit: "m²",
+        labels: { width: "(m)", height: "(m)", rollWidth: "(cm)", rollLength: "(m)", repeat: "(cm)" },
+        defaults: { width: 12, height: 2.5, rollWidth: 52, rollLength: 10, repeat: 0 },
+        limits: { width: [0.3, 600], height: [0.3, 6], rollWidth: [2, 150], rollLength: [0.3, 30], repeat: [0, 120] },
+        factors: { width: 100, height: 100, rollWidth: 1, rollLength: 100, repeat: 1 }
+      }
+    };
+    /** All user-facing text built in script, in one object so reviewers can read it together. */
+    const MSG = {
+      number: "Enter a number in every box.",
+      width: "Wall width must be 1–2,000 ft (0.3–600 m).",
+      height: "Wall height must be 1–20 ft (0.3–6 m).",
+      rollWidth: "Roll width must be 1–60 in (2–150 cm).",
+      rollLength: "Roll length must be 1–100 ft (0.3–30 m).",
+      repeat: "Pattern repeat must be 0–48 in (0–120 cm).",
+      priceNumber: "Price per roll must be a number, or leave it blank.",
+      price: "Price per roll must be 0 or more.",
+      tooShort: "The roll is shorter than one drop (cut length {cut}). Use a longer roll or enter a lower wall height.",
+      done: "Done. Calculated on your device.",
+      copied: "Copied the summary.",
+      copyBlocked: "Copy is blocked in this browser — select the summary text and copy it.",
+      cleared: "Cleared.",
+      unitsSet: "Units set to {name}. Defaults filled in.",
+      calcFirst: "Calculate first, then copy the summary.",
+      tooBig: "These numbers are too large to calculate. Enter smaller values."
+    };
+
+    // [SEC:parse-input]
+    // [SECURITY] User text is checked against a strict decimal pattern before use; no markup, no code and no network.
+    /**
+     * Parse a plain decimal number from an input box.
+     * @param {string} raw - text typed in one box.
+     * @returns {{ok:boolean, value?:number}} ok true with a finite number; ok false for anything else.
+     * EDGE: empty, spaces, letters, NaN, Infinity and exponent forms are rejected.
+     * WHY: plain decimals only, so every limit check sees a finite number.
+     */
+    function parseNumber(raw) {
+      if (typeof raw !== "string") return { ok: false };
+      const t = raw.trim();
+      if (/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(t)) {
+        const n = Number(t);
+        if (Number.isFinite(n)) return { ok: true, value: n };
+      }
+      return { ok: false };
+    }
+
+    // [SEC:cut-length]
+    /**
+     * Cut length for one drop, rounded up to whole pattern repeats when a repeat is set.
+     * @param {number} height - wall height in inches or centimetres, > 0.
+     * @param {number} repeat - pattern repeat in the same unit, >= 0.
+     * @returns {number} cut length in the same unit.
+     * EDGE: repeat 0 returns the height unchanged; exact multiples add no extra repeat.
+     * WHY: each drop must show a whole number of repeats so the pattern lines up at the seam.
+     */
+    function cutLengthFor(height, repeat) {
+      if (!(repeat > 0)) return height;
+      return Math.ceil(height / repeat - EPS) * repeat;
+    }
+
+    // [SEC:compute]
+    // [ASSUME] Every drop is cut to the full wall height, all walls are the same height, and doors and windows are already subtracted from the total width.
+    // [DECISION] No extra waste is added: rounding drops and rolls up already covers edges and pattern matching.
+    /**
+     * Work out drops, cut length, drops per roll, rolls, wall area and optional cost.
+     * @param {Object} raw - box text keyed by field id (width, height, rollWidth, rollLength, repeat, price).
+     * @param {string} systemId - "imperial" or "metric"; any other value falls back to imperial.
+     * @returns {Object} {ok:true, drops, cutLength, dropsPerRoll, rolls, wallArea, cost, formula, sys} or {ok:false, field, error}.
+     * EDGE: zero, negative, text, out-of-range values and a roll shorter than one drop give a clear error.
+     * WHY: follows the build spec (climb-200 #130); no extra waste is added because rounding drops and rolls already covers edges and matching.
+     */
+    function computeWallpaper(raw, systemId) {
+      const sys = SYSTEMS[systemId] || SYSTEMS.imperial;
+      const src = raw || {};
+      const values = {};
+      let i;
+      for (i = 0; i < UNIT_IDS.length; i++) {
+        const f = UNIT_IDS[i];
+        const p = parseNumber(String(src[f] === undefined || src[f] === null ? "" : src[f]));
+        if (!p.ok) return { ok: false, field: f, error: MSG.number };
+        const lim = sys.limits[f];
+        if (p.value < lim[0] || p.value > lim[1]) return { ok: false, field: f, error: MSG[f] };
+        values[f] = p.value;
+      }
+      let price = null;
+      const priceRaw = String(src.price === undefined || src.price === null ? "" : src.price).trim();
+      if (priceRaw !== "") {
+        const pp = parseNumber(priceRaw);
+        if (!pp.ok) return { ok: false, field: "price", error: MSG.priceNumber };
+        if (pp.value < 0) return { ok: false, field: "price", error: MSG.price };
+        price = pp.value;
+      }
+      const widthS = values.width * sys.factors.width;
+      const heightS = values.height * sys.factors.height;
+      const rollWidthS = values.rollWidth * sys.factors.rollWidth;
+      const rollLengthS = values.rollLength * sys.factors.rollLength;
+      const repeatS = values.repeat * sys.factors.repeat;
+      const drops = Math.ceil(widthS / rollWidthS - EPS);
+      const cutLength = cutLengthFor(heightS, repeatS);
+      if (!Number.isFinite(cutLength)) return { ok: false, field: null, error: MSG.tooBig };
+      const dropsPerRoll = Math.floor(rollLengthS / cutLength + EPS);
+      if (dropsPerRoll === 0) {
+        return { ok: false, field: null, error: MSG.tooShort.replace("{cut}", formatMeasure(cutLength, sys.smallUnit)) };
+      }
+      const rolls = Math.ceil(drops / dropsPerRoll - EPS);
+      const wallArea = values.width * values.height;
+      const cost = price === null ? null : rolls * price;
+      if (cost !== null && !Number.isFinite(cost)) return { ok: false, field: "price", error: MSG.tooBig };
+      const u = sys.smallUnit;
+      const formula = "Drops = ceil(" + formatMeasure(widthS, u) + " ÷ " + formatMeasure(rollWidthS, u) + ") = " + drops +
+        " · Cut length = " + formatMeasure(cutLength, u) +
+        " · Drops per roll = floor(" + formatMeasure(rollLengthS, u) + " ÷ " + formatMeasure(cutLength, u) + ") = " + dropsPerRoll +
+        " · Rolls = ceil(" + drops + " ÷ " + dropsPerRoll + ") = " + rolls;
+      return { ok: true, drops: drops, cutLength: cutLength, dropsPerRoll: dropsPerRoll, rolls: rolls,
+               wallArea: wallArea, cost: cost, formula: formula, sys: sys };
+    }
+
+    // [SEC:format-number]
+    /**
+     * Round half-up to a fixed count of decimals using decimal-string shifting (no float scaling).
+     * @param {number} n - finite number.
+     * @param {number} decimals - digits after the point, 0 to 4.
+     * @returns {number} rounded value.
+     * EDGE: 10.075 to 2 dp gives 10.08; magnitudes of 1e15 and above are already whole and returned as is.
+     * WHY: multiplying by 100 first turns 10.075 into 1007.4999999999999 and rounds the wrong way.
+     */
+    function roundHalfUp(n, decimals) {
+      if (Math.abs(n) >= 1e15) return n;
+      const sign = n < 0 ? -1 : 1;
+      const parts = String(Math.abs(n)).split("e");
+      const shiftedIn = Number(parts[0] + "e" + ((parts.length > 1 ? Number(parts[1]) : 0) + decimals));
+      return sign * Number(Math.round(shiftedIn) + "e-" + decimals);
+    }
+
+    /**
+     * Format a number with a fixed count of decimals, half-up, with thousands separators.
+     * @param {number} n - finite number.
+     * @param {number} decimals - digits after the point, 0 to 4.
+     * @returns {string} formatted text for the page.
+     * EDGE: adds Number.EPSILON so 2.675 rounds half-up like a shopper expects.
+     * WHY: one rounding rule for every displayed value.
+     */
+    function formatNumber(n, decimals) {
+      const rounded = roundHalfUp(n, decimals);
+      return new Intl.NumberFormat("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(rounded);
+    }
+
+    /**
+     * Format a number with up to 2 decimals and no trailing zeros, with thousands separators.
+     * @param {number} n - finite number.
+     * @returns {string} short text, e.g. "20.5" or "1,200".
+     * EDGE: whole numbers show no decimal point.
+     * WHY: formula lines and the cut-length message read better without ".00".
+     */
+    function formatTrim(n) {
+      const rounded = roundHalfUp(n, 2);
+      return new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(rounded);
+    }
+
+    /**
+     * Format a measured length with its small unit (in or cm).
+     * @param {number} n - length in inches or centimetres.
+     * @param {string} unit - "in" or "cm".
+     * @returns {string} text such as "144 in".
+     * EDGE: fractional lengths keep up to 2 decimals.
+     * WHY: the error message and formula line need the unit on every length.
+     */
+    function formatMeasure(n, unit) {
+      return formatTrim(n) + " " + unit;
+    }
+
+    // [SEC:summary]
+    /**
+     * Build the plain-text summary for the summary box and the Copy button.
+     * @param {Object} r - successful result from computeWallpaper.
+     * @returns {string} multi-line summary text.
+     * EDGE: the cost line appears only when a price was entered.
+     * WHY: one string feeds both the summary box and the copy action.
+     */
+    function buildSummary(r) {
+      const lines = [
+        "Wallpaper estimate",
+        "Drops needed: " + r.drops,
+        "Cut length per drop: " + formatMeasure(r.cutLength, r.sys.smallUnit),
+        "Drops per roll: " + r.dropsPerRoll,
+        "Rolls needed: " + r.rolls,
+        "Wall area: " + formatNumber(r.wallArea, 2) + " " + r.sys.areaUnit
+      ];
+      if (r.cost !== null) lines.push("Estimated cost: $" + formatNumber(r.cost, 2));
+      lines.push("Formula: " + r.formula);
+      return lines.join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:controller]
+    // [SECURITY] Every value shown from input is set with textContent; no markup is built from user text.
+    // [DECISION] Price is cleared on Reset and unit switch (the defaults table has price blank).
+    /**
+     * Wire the wallpaper calculator: unit buttons, Calculate, Reset, Copy summary, Enter and Escape keys.
+     * @returns {void}
+     * EDGE: every lookup uses the fixed ids in FIELD_IDS/UNIT_IDS; copy failures show a message, never an error.
+     * WHY: one controller keeps the page in sync with the pure functions in Zone 3.
+     */
+    (function () {
+      let systemId = "imperial";
+
+      /**
+       * Look up one element by id.
+       * @param {string} id - element id in this page.
+       * @returns {HTMLElement} the element.
+       * EDGE: missing ids would throw; all ids are static in this page.
+       * WHY: short and clear in every handler below.
+       */
+      function byId(id) { return document.getElementById(id); }
+
+      /**
+       * Show a message in the status line with a tone class.
+       * @param {string} m - message text (plain text only).
+       * @param {string} k - tone: "ok", "err" or "".
+       * @returns {void}
+       * EDGE: empty text clears the line.
+       * WHY: one place sets text and class so they never disagree.
+       */
+      function status(m, k) {
+        const el = byId("status-msg");
+        el.textContent = m;
+        el.className = "status " + (k || "");
+      }
+
+      /**
+       * Clear the inline error under one field.
+       * @param {string} id - field id (width, height, rollWidth, rollLength, repeat, price).
+       * @returns {void}
+       * EDGE: unknown ids are ignored by the guard.
+       * WHY: a corrected box must stop showing its old error.
+       */
+      function clearError(id) {
+        if (FIELD_IDS.indexOf(id) < 0) return;
+        const e = byId("err-" + id);
+        e.textContent = "";
+        e.hidden = true;
+        byId(id).removeAttribute("aria-invalid");
+      }
+
+      /**
+       * Show an inline error under one field and mark the box invalid.
+       * @param {string} id - field id.
+       * @param {string} msg - error text from MSG.
+       * @returns {void}
+       * EDGE: unknown ids are ignored by the guard.
+       * WHY: the message sits next to the box the user must fix.
+       */
+      function setError(id, msg) {
+        if (FIELD_IDS.indexOf(id) < 0) return;
+        const e = byId("err-" + id);
+        e.textContent = msg;
+        e.hidden = false;
+        byId(id).setAttribute("aria-invalid", "true");
+      }
+
+      /**
+       * Clear every inline field error.
+       * @returns {void}
+       * EDGE: safe when nothing is shown.
+       * WHY: each run starts from a clean slate.
+       */
+      function clearErrors() {
+        FIELD_IDS.forEach(clearError);
+      }
+
+      /**
+       * Put a field id into a box (shared helper for defaults).
+       * @param {string} id - field id in FIELD_IDS.
+       * @returns {void}
+       * EDGE: price has no default and is cleared.
+       * WHY: keep the defaults loop short and readable.
+       */
+      function fillDefault(id) {
+        if (id === "price") { byId("price").value = ""; return; }
+        byId(id).value = String(SYSTEMS[systemId].defaults[id]);
+      }
+
+      /**
+       * Fill the boxes with the defaults for the current unit system and clear the price.
+       * @returns {void}
+       * EDGE: uses one defaults table per system; price defaults to blank.
+       * WHY: Reset and unit switch must restore the exact spec defaults.
+       */
+      function applyDefaults() {
+        FIELD_IDS.forEach(fillDefault);
+      }
+
+      /**
+       * Update the unit label of one field for the current unit system.
+       * @param {string} id - field id in UNIT_IDS.
+       * @returns {void}
+       * EDGE: price keeps "($)" always.
+       * WHY: labels must follow the unit buttons.
+       */
+      function setUnitLabel(id) {
+        byId("unit-" + id).textContent = SYSTEMS[systemId].labels[id];
+      }
+
+      /**
+       * Switch the unit system: labels, pressed state, defaults and clear the result.
+       * @param {string} nextId - "imperial" or "metric".
+       * @param {boolean} announce - true to write a short status line.
+       * @returns {void}
+       * EDGE: any value other than "metric" is treated as imperial.
+       * WHY: unit defaults reset together, as the spec asks.
+       */
+      function setSystem(nextId, announce) {
+        systemId = nextId === "metric" ? "metric" : "imperial";
+        byId("unit-imperial").setAttribute("aria-pressed", systemId === "imperial" ? "true" : "false");
+        byId("unit-metric").setAttribute("aria-pressed", systemId === "metric" ? "true" : "false");
+        UNIT_IDS.forEach(setUnitLabel);
+        applyDefaults();
+        clearErrors();
+        byId("result").hidden = true;
+        byId("summary").value = "";
+        if (announce) status(MSG.unitsSet.replace("{name}", SYSTEMS[systemId].name), "");
+      }
+
+      /**
+       * Read the six boxes into a plain object for computeWallpaper.
+       * @returns {{width:string,height:string,rollWidth:string,rollLength:string,repeat:string,price:string}} raw box text.
+       * EDGE: always returns strings (an empty box gives "").
+       * WHY: keeps Zone 3 free of DOM access.
+       */
+      function readRaw() {
+        return {
+          width: byId("width").value,
+          height: byId("height").value,
+          rollWidth: byId("rollWidth").value,
+          rollLength: byId("rollLength").value,
+          repeat: byId("repeat").value,
+          price: byId("price").value
+        };
+      }
+
+      /**
+       * Append one label/value pair to the result list.
+       * @param {Array} pair - [label, value, optional "total"].
+       * @returns {void}
+       * EDGE: the total class only changes weight and size.
+       * WHY: textContent only; values are set as plain text, never as markup.
+       */
+      function addRow(pair) {
+        const dt = document.createElement("dt");
+        dt.textContent = pair[0];
+        const dd = document.createElement("dd");
+        dd.textContent = pair[1];
+        if (pair[2] === "total") { dt.className = "total"; dd.className = "total"; }
+        const list = byId("result-list");
+        list.appendChild(dt);
+        list.appendChild(dd);
+      }
+
+      /**
+       * Show a successful result in the result panel, formula line and summary box.
+       * @param {Object} r - successful result from computeWallpaper.
+       * @returns {void}
+       * EDGE: cost row is added only when cost is not null.
+       * WHY: one render path for every result.
+       */
+      function renderResult(r) {
+        const list = byId("result-list");
+        while (list.firstChild) list.removeChild(list.firstChild);
+        const rows = [
+          ["Drops needed", String(r.drops)],
+          ["Cut length per drop", formatMeasure(r.cutLength, r.sys.smallUnit)],
+          ["Drops per roll", String(r.dropsPerRoll)],
+          ["Rolls needed", String(r.rolls), "total"],
+          ["Wall area", formatNumber(r.wallArea, 2) + " " + r.sys.areaUnit]
+        ];
+        if (r.cost !== null) rows.push(["Estimated cost", "$" + formatNumber(r.cost, 2)]);
+        rows.forEach(addRow);
+        byId("formula").textContent = r.formula;
+        byId("summary").value = buildSummary(r);
+        byId("result").hidden = false;
+      }
+
+      /**
+       * Show a failed result: hide the panel, mark the box when named, focus it.
+       * @param {Object} r - failed result from computeWallpaper ({field, error}).
+       * @returns {void}
+       * EDGE: field null means a roll shorter than one drop; no inline box error then.
+       * WHY: the user sees the message next to the value to change.
+       */
+      function showFailure(r) {
+        byId("result").hidden = true;
+        byId("summary").value = "";
+        if (r.field) {
+          setError(r.field, r.error);
+          byId(r.field).focus();
+        }
+        status(r.error, "err");
+      }
+
+      /**
+       * Calculate from the current boxes and show the result or the error.
+       * @returns {void}
+       * EDGE: clears old errors first so only current ones show.
+       * WHY: the single action behind Calculate and Enter.
+       */
+      function run() {
+        clearErrors();
+        const r = computeWallpaper(readRaw(), systemId);
+        if (!r.ok) { showFailure(r); return; }
+        renderResult(r);
+        status(MSG.done, "ok");
+      }
+
+      /**
+       * Restore the defaults for the current unit system and clear the result.
+       * @returns {void}
+       * EDGE: keeps the current unit choice.
+       * WHY: Reset and Escape must return the page to its starting state.
+       */
+      function resetAll() {
+        applyDefaults();
+        clearErrors();
+        byId("result").hidden = true;
+        byId("summary").value = "";
+        status(MSG.cleared, "");
+        byId("width").focus();
+      }
+
+      /**
+       * Clear one field's inline error as the user types in it.
+       * @param {Event} e - input event from a field box.
+       * @returns {void}
+       * EDGE: events from non-field elements are ignored.
+       * WHY: the error must vanish as soon as the value is edited.
+       */
+      function onFieldInput(e) {
+        if (e.target && e.target.id) clearError(e.target.id);
+      }
+
+      /**
+       * Bind the input listener to one field box.
+       * @param {string} id - field id.
+       * @returns {void}
+       * EDGE: none.
+       * WHY: keeps event wiring in one short helper.
+       */
+      function bindField(id) {
+        byId(id).addEventListener("input", onFieldInput);
+      }
+
+      /**
+       * Show the copy success message.
+       * @returns {void}
+       * EDGE: none.
+       * WHY: shared by the clipboard promise and the fallback path.
+       */
+      function copyDone() {
+        status(MSG.copied, "ok");
+      }
+
+      /**
+       * Select the summary and try the old copy command when the clipboard API is missing.
+       * @returns {void}
+       * EDGE: a browser that blocks both paths shows a select-and-copy message.
+       * WHY: saved file:// copies may not expose navigator.clipboard.
+       */
+      function copyFallback() {
+        const box = byId("summary");
+        box.focus();
+        box.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+        if (ok) copyDone(); else status(MSG.copyBlocked, "err");
+      }
+
+      /**
+       * Copy the summary text to the clipboard.
+       * @returns {void}
+       * EDGE: empty summary asks for a calculation first; blocked copy shows a message.
+       * WHY: one button copies the exact summary text.
+       */
+      function copySummary() {
+        const box = byId("summary");
+        if (!box.value) { status(MSG.calcFirst, ""); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(box.value).then(copyDone, copyFallback);
+        } else {
+          copyFallback();
+        }
+      }
+
+      /**
+       * Click handler for the imperial unit button.
+       * @returns {void}
+       * EDGE: none.
+       * WHY: follows the unit toggle rule (defaults reset, result cleared).
+       */
+      function chooseImperial() { setSystem("imperial", true); }
+
+      /**
+       * Click handler for the metric unit button.
+       * @returns {void}
+       * EDGE: none.
+       * WHY: follows the unit toggle rule (defaults reset, result cleared).
+       */
+      function chooseMetric() { setSystem("metric", true); }
+
+      /**
+       * Keyboard handler: Enter in a box calculates; Escape resets.
+       * @param {KeyboardEvent} e - keydown event.
+       * @returns {void}
+       * EDGE: Enter on a button keeps its normal click action.
+       * WHY: keyboard users can run and clear without a mouse.
+       */
+      function onKeydown(e) {
+        if (e.key === "Escape") { resetAll(); return; }
+        if (e.key === "Enter" && e.target && e.target.tagName === "INPUT") { e.preventDefault(); run(); }
+      }
+
+      byId("run-btn").addEventListener("click", run);
+      byId("reset-btn").addEventListener("click", resetAll);
+      byId("copy-btn").addEventListener("click", copySummary);
+      byId("unit-imperial").addEventListener("click", chooseImperial);
+      byId("unit-metric").addEventListener("click", chooseMetric);
+      FIELD_IDS.forEach(bindField);
+      document.addEventListener("keydown", onKeydown);
+      setSystem("imperial", false);
+    })();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

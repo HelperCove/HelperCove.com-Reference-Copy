@@ -97,6 +97,9 @@ python -I scripts/test_build_all.py                                             
 python -I scripts/check_build_consistency.py                                              # status page, category pages, README and manifests agree
 python -I scripts/compare_dist.py <fresh build repo> ../HelperCove.com-Download-Copy      # drift between a fresh build and the Download Copy
 DIST_REPO=../HelperCove.com-Download-Copy npx playwright test scripts/verify_offline.spec.js scripts/verify_content.spec.js
+DIST_REPO=../HelperCove.com-Download-Copy npx playwright test scripts/verify_T40_content.spec.js     # T40 money, health, PDF and budget content tests, plus every tool with empty input
+node scripts/test_T40_shared.cjs                                                        # T40 shared code: zip, PDF make/core/render guards, image helpers
+node scripts/test_T40_pdf.cjs                                                           # T40 PDF pages: copy, extract, reorder, rotate and page ranges
 ```
 
 Every page must build, pass `--verify`, and open from `file://` with the network off. Never edit the Download Copy by hand.

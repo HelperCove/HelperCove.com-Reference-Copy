@@ -1,6 +1,6 @@
 // Run: DIST_REPO=../HelperCove.com-Download-Copy npx playwright test scripts/verify_content.spec.js
 // Output-content checks on the built dist. PDFs are generated here; no real documents.
-// Covers pdf-to-word only so far.
+// Covers pdf-to-word and barcode batch regression checks.
 const { test, expect } = require('@playwright/test');
 const path = require('path');
 const fs = require('fs');
@@ -9,6 +9,37 @@ const { pathToFileURL } = require('url');
 
 const distRepo = path.resolve(__dirname, '..', process.env.DIST_REPO || '../HelperCove.com-Download-Copy');
 const PAGE_URL = pathToFileURL(path.join(distRepo, 'dist', 'pdf-to-word.html')).href;
+
+test('barcode batch actions survive empty, invalid and one-row lists', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(pathToFileURL(path.join(distRepo, 'dist', 'barcode-generator.html')).href);
+  for (const input of ['', ' \n\t', 'not-a-barcode']) {
+    await page.locator('#batchInput').fill(input);
+    await page.locator('#batchCheck').click();
+    await expect(page.locator('#sheetInfo')).toContainText('No valid batch values yet');
+    await expect(page.locator('#batchRows tr')).toHaveCount(1);
+    if (!input.trim()) {
+      await expect(page.locator('#batchMsg')).toHaveText('Paste at least one value, one per line.');
+    } else {
+      await expect(page.locator('#batchMsg')).toHaveText('0 valid, 1 with errors.');
+    }
+    await page.locator('#downloadCsv').click();
+    await page.locator('#downloadZip').click();
+    await page.locator('#printSheet').click();
+    await expect(page.locator('#batchMsg')).toContainText('Add at least one valid value');
+    await page.locator('#columns').fill('2');
+    await page.locator('#columns').dispatchEvent('change');
+    expect(errors).toEqual([]);
+  }
+  // This UI adds rows by typing into the batch textarea; it has no Add row button.
+  await page.locator('#batchInput').fill('400638133393');
+  await page.locator('#batchCheck').click();
+  await expect(page.locator('#batchMsg')).toHaveText('1 valid, 0 with errors.');
+  await expect(page.locator('#batchRows tr')).toHaveCount(1);
+  await expect(page.locator('#sheetInfo')).toContainText('1 label');
+  expect(errors).toEqual([]);
+});
 
 /** Build a small PDF. pages = [{items:[[text,x,y,size?]], fields:[[name,value,x,y,type?]], flateTail:string}] */
 function makePdf(pages) {

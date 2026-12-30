@@ -4,8 +4,8 @@
 - **Status:** `DRAFT`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-29` (plan `todo/batch-29.md`, status `todo/batch-29-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 2)` → `Claude Sonnet (Step 3 REVIEWER + FIXER; CLEAN, 4 accepted)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → PR + CI: `pending` → Final Sign-off by `pending`
-- **Steps:** `1 Build OK · 2 Security FAIL 2 · 3 Lead+Fix CLEAN (0 fixes, 4 accepted) · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck n/a · 8 PR pending · 9 Final pending · 10 Close pending`
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 2)` → `Claude Sonnet (Step 3 REVIEWER + FIXER; CLEAN, 4 accepted)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → PR + CI: `n/a - no PR review; PR #2 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build OK · 2 Security FAIL 2 · 3 Lead+Fix CLEAN (0 fixes, 4 accepted) · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck n/a · 8 PR n/a · 9 Final PASS · 10 Close OK`
 - **Dist Size:** `31,300 B raw / 10,159 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
@@ -23,8 +23,10 @@
 | 3 | 3 | 2026-12-30 | REVIEWER | BLIND_AUDIT | Claude Sonnet | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED | N/A | UNVERIFIED | CLEAN | reports/review/brick-calculator-lead.md |
 | 3 | 4 | 2026-12-30 | FIXER | DEPENDENT_REVIEW | Claude Sonnet | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED | N/A | UNVERIFIED | CLEAN | reports/review/brick-calculator-fixes.md |
 | 5 | 5 | 2026-12-30 | TESTER | RE_VERIFY | Antigravity (Gemini) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | CLEAN | reports/review/brick-calculator-qa.md |
+| 8 | 6 | 2026-12-30 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #6 |
+| 9 | 7 | 2026-12-30 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #7 |
 
-Next row: Step 8 PR. Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
+Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
 ---
 
@@ -75,3 +77,17 @@ Next row: Step 8 PR. Rows are appended in step order; Steps 6 and 7 rows exist o
 - Findings: none.
 - Rubric Findings: All 7 rubric rows PASS. Spec test cases 1-10, metric/imperial unit switching, Big 5 inputs (empty, out-of-range, 400-digit price, XSS, openings = wall area -> 0 bricks), 0 network/console/page errors, 0 storage, Design B shell, 320/768/1280 no overflow in light/dark, theme toggle, contrast (18.88:1 light / 18.73:1 dark), `[data-web-only]` hidden on `file://`, and Enter/Escape keys all verified.
 - Handoff Notes for Next Step: Step 8 PR review (Steps 6 and 7 n/a; Verdict: CLEAN).
+
+### Entry #6 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (PR + CI check; no PR review) (`2026-12-30`)
+- **Action Taken:** Pull request #2 (https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/2), head commit `d43c802cc002`; CI check `build-and-verify` passed. Step 8 is the PR + CI check only: no PR review is used in this pipeline. no PR review in this pipeline; PR open, CI passed Report: `reports/review/batch-29-pr.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a` (PR open, CI passed; no PR review).
+- **Rubric Findings:** No PR review in this pipeline. The gate and QA results above are unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus).
+
+### Entry #7 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus` (`2026-12-30`)
+- **Action Taken:** Read the brief, rubric and Fix Log rows, the entries, the security (FAIL 2), lead, fixes and QA verdicts, `batch-29-gate.txt` (latest run, 326 passed, GATE EXIT 0, sha `60738758b0a8` matches the snapshot and receipt), `token-log.tsv` lines (Steps 1, 2, 3, 5) and `batch-29-pr.md` (PR #2, CI build-and-verify SUCCESS, Verdict `n/a`). No source read or edited.
+- **Fixes:** none
+- **Findings:** none. All 7 rubric rows PASS from Antigravity (Gemini), which did not fix the page. S2-1 (Med, anchor map only, no code defect), S2-2, L3-1, L3-2 Accepted with reasons and agreed by QA; no source change, so Steps 6 and 7 are correctly n/a. No open High/Med, no process breach. Step 8 mark `n/a` matches the PR report.
+- **Verdict:** PASS
+- **Handoff Notes for Next Step:** Step 10 close (runner).

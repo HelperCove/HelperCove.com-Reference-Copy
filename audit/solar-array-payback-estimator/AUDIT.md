@@ -4,8 +4,8 @@
 - **Status:** `DRAFT`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-29` (plan `todo/batch-29.md`, status `todo/batch-29-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 2)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FAIL 1; FIXER / DEPENDENT_REVIEW; FIXED 3)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; CLEAN)` → PR + CI: `pending` → Final Sign-off by `pending`
-- **Steps:** `1 Build OK · 2 Security FAIL 2 · 3 Lead+Fix FIXED 3 · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck CLEAN · 8 PR pending · 9 Final pending · 10 Close pending`
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 2)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FAIL 1; FIXER / DEPENDENT_REVIEW; FIXED 3)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; CLEAN)` → PR + CI: `n/a - no PR review; PR #2 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build OK · 2 Security FAIL 2 · 3 Lead+Fix FIXED 3 · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck CLEAN · 8 PR n/a · 9 Final PASS · 10 Close OK`
 - **Dist Size:** `35,962 B raw / 11,376 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
@@ -24,8 +24,10 @@
 | 3 | 4 | 2026-12-30 | FIXER | DEPENDENT_REVIEW | Claude Sonnet | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FIXED 3 | reports/review/solar-array-payback-estimator-fixes.md |
 | 5 | 5 | 2026-12-30 | TESTER | RE_VERIFY | Antigravity (Gemini) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | CLEAN | reports/review/solar-array-payback-estimator-qa.md |
 | 7 | 6 | 2026-12-30 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | CLEAN | reports/review/solar-array-payback-estimator-security.md |
+| 8 | 8 | 2026-12-30 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #8 |
+| 9 | 9 | 2026-12-30 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #9 |
 
-Next row: Step 8 PR + CI review (Step 7 SECURITY / RE_VERIFY round 1 CLEAN). Only the Step 9 row may write the final `PASS`.
+Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
 ---
 
@@ -97,3 +99,17 @@ Next row: Step 8 PR + CI review (Step 7 SECURITY / RE_VERIFY round 1 CLEAN). Onl
 - Findings: S2-1 Fixed; S2-2 Fixed; L3-1 Fixed. No new findings. Verdict: CLEAN.
 - Rubric Findings: Numeric parsing acceptance/rejection checks passed; malformed 10k/20k/40k/1M digit strings took 0.039/0.068/0.145/2.792 ms. Positive roof excess detected; exact fit and spare roof do not warn. Mocked controller preserves roof error message, err status, result clearing and error display. No browser or broad network/theme/size/sync checks rerun. Receipt-only branch did not apply.
 - Handoff Notes for Next Step: Step 8 PR + CI review; Step 7 round 1 security recheck CLEAN. Source unchanged.
+
+### Entry #8 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (PR + CI check; no PR review) (`2026-12-30`)
+- **Action Taken:** Pull request #2 (https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/2), head commit `d43c802cc002`; CI check `build-and-verify` passed. Step 8 is the PR + CI check only: no PR review is used in this pipeline. no PR review in this pipeline; PR open, CI passed Report: `reports/review/batch-29-pr.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a` (PR open, CI passed; no PR review).
+- **Rubric Findings:** No PR review in this pipeline. The gate and QA results above are unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus).
+
+### Entry #9 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus` (`2026-12-30`)
+- **Action Taken:** Read the brief, rubric and Fix Log rows, the entries, the security (Step 7 round 1 CLEAN), lead, fixes and QA verdicts, `batch-29-gate.txt` (latest run, 326 passed, GATE EXIT 0, sha `62966ce73b51` matches the snapshot and receipt), `token-log.tsv` lines (Steps 1, 2, 3, 5, 7) and `batch-29-pr.md` (PR #2, CI build-and-verify SUCCESS, Verdict `n/a`). No source read or edited.
+- **Fixes:** none
+- **Findings:** none. All 7 rubric rows PASS from Antigravity (Gemini), which did not fix the page. S2-1 (Med), S2-2, L3-1 Fixed and rechecked by Codex in Step 7 (40k-digit parse 0.145 ms); L3-2 Low Accepted with reason. No open High/Med, no process breach. Receipt `7_recheck` synced to the ledger Steps line (CLEAN); Step 8 mark `n/a` matches the PR report.
+- **Verdict:** PASS
+- **Handoff Notes for Next Step:** Step 10 close (runner).

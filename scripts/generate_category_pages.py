@@ -224,22 +224,32 @@ def main():
         for s2, _, h2, t2, _, _ in CATS:
             cur = ' aria-current="page"' if s2 == slug else ""
             nav.append(f'        <li class="hue-{h2}"><a href="{s2}.html"{cur}>{t2}</a></li>')
-        page = (PAGE
-                .replace("@@CSS@@", CSS)
-                .replace("@@TITLE@@", title)
-                .replace("@@SLUG@@", slug)
-                .replace("@@HUE@@", hue)
-                .replace("@@BLURB@@", blurb)
-                .replace("@@MORE@@", more)
-                .replace("@@COUNT@@", str(len(items)))
-                .replace("@@ITEMS@@", "\n".join(items))
-                .replace("@@CATNAV@@", "\n".join(nav))
-                .replace("@@DATE@@", date))
-        (SRC / f"{slug}.html").write_text(page, encoding="utf-8", newline="\n")
+        def render(day):
+            return (PAGE
+                    .replace("@@CSS@@", CSS)
+                    .replace("@@TITLE@@", title)
+                    .replace("@@SLUG@@", slug)
+                    .replace("@@HUE@@", hue)
+                    .replace("@@BLURB@@", blurb)
+                    .replace("@@MORE@@", more)
+                    .replace("@@COUNT@@", str(len(items)))
+                    .replace("@@ITEMS@@", "\n".join(items))
+                    .replace("@@CATNAV@@", "\n".join(nav))
+                    .replace("@@DATE@@", day))
+        out = SRC / f"{slug}.html"
+        # T26/T27: the date is part of the page. If nothing else changed, keep the file (and its date) as it is, so a
+        # rebuild on another day does not change the page, its stamp, or the Download Copy.
+        old = out.read_bytes().decode("utf-8").replace("\r\n", "\n") if out.is_file() else ""
+        m = re.search(r"Last updated: (\d{4}-\d{2}-\d{2})", old)
+        if m and old == render(m.group(1)):
+            print(f"[OK] {slug}.html unchanged ({len(items)} tools)")
+            continue
+        out.write_text(render(date), encoding="utf-8", newline="\n")
         print(f"[OK] {slug}.html ({len(items)} tools)")
     print("[OK] total tools in category pages:", total)
-    if total != 122:
-        raise SystemExit("[FAIL] expected 122 tools across categories")
+    listed = len(re.findall(r'<li data-name="[^"]*"><a href="[a-z0-9-]+\.html">', index_html))  # T26: no hard-coded tool count
+    if total != listed:
+        raise SystemExit(f"[FAIL] category pages hold {total} tools but the home page lists {listed}")
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 # HelperCove.com — Reference Copy
 
-HelperCove is a free website with **122 tools that run fully in your browser**. This repository holds the annotated source, audit ledgers and review reports behind [helpercove.com](https://helpercove.com). Your files and inputs stay on your device: no uploads, no accounts, no ads, no trackers. No tool or main page shows sponsor content. There are no sponsors at this time.
+HelperCove is a free website with **<!--hc:listed-->122<!--/hc--> tools that run fully in your browser**. This repository holds the annotated source, audit ledgers and review reports behind [helpercove.com](https://helpercove.com). Your files and inputs stay on your device: no uploads, no accounts, no ads, no trackers. No tool or main page shows sponsor content. There are no sponsors at this time.
 
-[![Tools](https://img.shields.io/badge/tools-122%20published-brightgreen)](https://helpercove.com/status.html) [![Gate](https://img.shields.io/badge/gate-284%2F284%20passed-brightgreen)](#build-and-test) [![Licence](https://img.shields.io/badge/licence-AGPL--3.0-blue)](LICENSE)
+[![Status](https://img.shields.io/badge/status-live%20table-brightgreen)](https://helpercove.com/status.html) [![Licence](https://img.shields.io/badge/licence-AGPL--3.0-blue)](LICENSE)
 
 Clean, stamped downloads live in the **Download Copy** repo: <https://github.com/HelperCove/HelperCove.com-Download-Copy>. Live downloads are served from `https://helpercove.com/dist/<slug>.html`.
 
@@ -10,7 +10,7 @@ Clean, stamped downloads live in the **Download Copy** repo: <https://github.com
 
 All screenshots use the light theme.
 
-**Main menu.** The home page groups all 122 tools into 9 task groups and has a search box. Each group has its own page (for example `pdf-tools`).
+**Main menu.** The home page groups all <!--hc:listed-->122<!--/hc--> tools into 9 task groups and has a search box. Each group has its own page (for example `pdf-tools`).
 
 ![HelperCove home page with the tool menu](docs/screenshots/home-light.png)
 
@@ -27,7 +27,7 @@ Each tool page shows what the tool does, the input area, and a "Download this to
 ## What HelperCove is
 
 - **Local:** every tool runs in your browser. Nothing is uploaded. Files stay on your device.
-- **Private:** no ads, no accounts, no trackers, no analytics. No tool, the home page or any other main page shows ads or sponsor content. HelperCove has no sponsors at this time. If HelperCove gets sponsors in the future, their logos would appear only at the end of the About page and on the Sponsors page. Each page has a strict Content Security Policy (CSP). 120 of the 122 pages block all network connections (`connect-src 'none'`). The 2 AI tools load one small model from this site or HelperCove's own model host, and each has a no-AI twin that blocks the network.
+- **Private:** no ads, no accounts, no trackers, no analytics. No tool, the home page or any other main page shows ads or sponsor content. HelperCove has no sponsors at this time. If HelperCove gets sponsors in the future, their logos would appear only at the end of the About page and on the Sponsors page. Each page has a strict Content Security Policy (CSP). <!--hc:nonet-->120<!--/hc--> of the <!--hc:listed-->122<!--/hc--> pages block all network connections (`connect-src 'none'`). The <!--hc:p1-->2<!--/hc--> AI tools load one small model from this site or HelperCove's own model host, and each has a no-AI twin that blocks the network.
 - **Free:** no paywalls, no sign-up, no limits on free use. Funded by donations (no sponsors at this time).
 - **Open to check:** each tool has an annotated source file, a clean stamped download, and an append-only audit ledger. Every page is reviewed by models that did not build it, then signed off.
 
@@ -35,9 +35,9 @@ Three security profiles:
 
 | Profile | Count | Meaning |
 |---|---|---|
-| **P0** | 104 | No AI, no network (`connect-src 'none'`). |
-| **P2** | 16 | No AI. WASM or workers allowed; still `connect-src 'none'`. |
-| **P1** | 2 | Small local AI model loaded from this site or HelperCove's R2 model host (`connect-src 'self'` plus that host). Every AI tool has a no-AI twin. |
+| **P0** | <!--hc:p0-->102<!--/hc--> | No AI, no network (`connect-src 'none'`). |
+| **P2** | <!--hc:p2-->18<!--/hc--> | No AI. WASM or workers allowed; still `connect-src 'none'`. |
+| **P1** | <!--hc:p1-->2<!--/hc--> | Small local AI model loaded from this site or HelperCove's R2 model host (`connect-src 'self'` plus that host). Every AI tool has a no-AI twin. |
 
 ## What is in this repo
 
@@ -61,7 +61,7 @@ Three security profiles:
 3. Reviewers that did not build the page check security, quality, and offline use. Their findings and fixes go in `reports/`.
 4. When all checks pass, the page status becomes `PASSING` and the stamp locks the released file.
 
-Current state: 122/122 tools `PASSING`, gate 304/304 passed on the 138-page build, and every download stamp matches `manifests/tools.json`. See the [status page](https://helpercove.com/status.html) for the live table.
+Current state (generated by `scripts/generate_readme_counts.py`): <!--hc:total-->138<!--/hc--> tools in `manifests/tools.json`, <!--hc:passing-->100<!--/hc--> `PASSING`, <!--hc:unsigned-->38<!--/hc--> not yet signed (`BUILT-NOT-SIGNED`); <!--hc:listed-->122<!--/hc--> are listed on the home page. Every download stamp must match `manifests/tools.json` (`--verify`). See the [status page](https://helpercove.com/status.html) for the live table.
 
 ## Verify a download
 
@@ -75,6 +75,14 @@ Or run `python -I scripts/build_and_stamp.py --dist-repo ../HelperCove.com-Downl
 
 ## Build and test
 
+Run everything in the right order with one command (T26). The status page, category pages and README numbers must be generated after the manifest is final, and stamped into `dist/` afterwards:
+
+```bash
+python -I scripts/build_all.py --dist-repo ../HelperCove.com-Download-Copy   # build_and_stamp, status page, category pages, README counts, build_and_stamp again, --verify, consistency check
+```
+
+The single commands:
+
 ```bash
 python -I scripts/build_and_stamp.py --dist-repo ../HelperCove.com-Download-Copy          # build, stamp, update tools.json
 python -I scripts/build_and_stamp.py --dist-repo ../HelperCove.com-Download-Copy --verify # strict re-check of the whole dist folder
@@ -84,6 +92,10 @@ python -I scripts/test_verify_strict.py                                         
 python -I scripts/test_build_transforms.py                                                # minifier and stamp tests
 python -I scripts/test_page_injection.py                                                  # hosted page injection tests
 python -I scripts/test_clean_builds.py                                                    # clean build tests
+python -I scripts/test_release_manifest.py                                                # signed release manifest + rollback rehearsal
+python -I scripts/test_build_all.py                                                       # orchestrator and consistency check (runs a full build in a temp dist repo)
+python -I scripts/check_build_consistency.py                                              # status page, category pages, README and manifests agree
+python -I scripts/compare_dist.py <fresh build repo> ../HelperCove.com-Download-Copy      # drift between a fresh build and the Download Copy
 DIST_REPO=../HelperCove.com-Download-Copy npx playwright test scripts/verify_offline.spec.js scripts/verify_content.spec.js
 ```
 
@@ -97,6 +109,13 @@ Build rules:
 - **Hosted pages (`build_deploy.py`).** A small tokenizer finds the real `<head>`, `</head>`, `</body>`, CSP meta and download-link tags, ignoring comments and script/style text. Missing or duplicate tags stop the build with the page name. Each download-link rewrite is logged (`[LINK]` lines, count and example).
 - **Clean builds.** `build_and_stamp.py` removes any `dist/` file with no source (pages, stray model files) and any `tools.json` entry with no `src/<slug>.html`; `--no-clean` keeps them (and `--verify` then flags them). `build_deploy.py` refuses a non-empty `--out`; `--clean` empties it first, only if it holds a `release.json` from an earlier build and is not the dist repo, this repo or the current folder.
 - **Pinned versions.** gzip level 9, header time 0. Python 3.12.x (CI uses the latest 3.12 patch) and Node 20.18.0 (`.python-version`, `.nvmrc`, CI), `@playwright/test` 1.66.1, and no pip packages (`requirements.txt`). A newer local Python may use a different default gzip level or zlib build; that is why gzip size has the 3% allowance.
+
+## Release and rollback
+
+- **Order.** `scripts/build_all.py` runs: final manifest, status page, category pages, README counts, stamp again, verify, consistency check. Counts in this README are generated (`scripts/generate_readme_counts.py`); do not type them.
+- **Signed release manifest.** `scripts/build_deploy.py` writes `release-manifest.json` and `release-manifest.sig` next to the deploy output: every published file (hosted pages, downloads, models, `sw.js`, `_headers`, icons) with SHA-256, size, tool status and the release ID. Check it with `scripts/verify_release_manifest.py`. With `--sign-key` (an Ed25519 key kept outside the repo) it proves who published; without a key it is hash-only and says so.
+- **CI.** `.github/workflows/audit-and-build.yml` runs on pushes to `main` and on pull requests, with pinned actions and `npm ci`. It builds, verifies, builds the deploy output, verifies its release manifest and fails if a fresh build differs from the Download Copy on `main`. The Download Copy has its own workflow (`verify-download-copy.yml`).
+- **Tags, branch protection and rollback steps:** [docs/RELEASE-AND-ROLLBACK.md](docs/RELEASE-AND-ROLLBACK.md). Tag both repos with the same release ID.
 
 ## Live pages
 

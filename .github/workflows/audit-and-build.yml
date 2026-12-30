@@ -4,37 +4,70 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [ main ]
+  push:
+    branches: [ main ]
 
-# The Download Copy repo is a separate repo. CI here only builds into a temp copy and tests it;
-# publishing to the Download Copy is done by the owner after PASS (one tool at a time).
+permissions:
+  contents: read
+
+concurrency:
+  group: build-and-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+# The Download Copy repo is a separate repo. CI here builds into a temp folder, tests it, builds the deploy output into
+# another temp folder (staging: some tools may still be unsigned), checks its release manifest, and compares the fresh
+# build with the Download Copy on main. It never pushes. Publishing to the Download Copy is done by the owner after PASS.
+# Actions are pinned to full commit SHAs (the comment gives the tag). To update one: look up the tag's commit SHA and change both.
 jobs:
   build-and-verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
+        with:
+          repository: HelperCove/HelperCove.com-Download-Copy
+          ref: main
+          path: published-download-copy
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with: { python-version: '3.12' }  # pinned to 3.12.x; 3.12.8 is not offered on ubuntu-26.04 runners
-      - name: Prepare temp dist repo
-        run: mkdir -p ../HelperCove.com-Download-Copy
+      - name: Temp dist repo for the fresh build
+        run: mkdir -p built-download-copy
       - name: Generate status page
         run: python -I scripts/generate_status_report.py
       - name: Build and stamp (CSP profile + model hash checks)
-        run: python -I scripts/build_and_stamp.py --dist-repo ../HelperCove.com-Download-Copy
+        run: python -I scripts/build_and_stamp.py --dist-repo built-download-copy
       - name: Re-verify stamps
-        run: python -I scripts/build_and_stamp.py --dist-repo ../HelperCove.com-Download-Copy --verify
-      - name: Script tests (gate, transforms, injection, clean builds)
+        run: python -I scripts/build_and_stamp.py --dist-repo built-download-copy --verify
+      - name: Generated files agree (status page, category pages, README, manifests)
+        run: python -I scripts/check_build_consistency.py --dist-repo built-download-copy
+      - name: Fresh build must match the Download Copy on main (fail on drift after merge; warn on a pull request)
+        run: |
+          if python -I scripts/compare_dist.py built-download-copy published-download-copy; then
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "::warning::The Download Copy on main differs from this build. The Download Copy is published after merge, so this is a warning on a pull request."
+            exit 0
+          fi
+          exit 1
+      - name: Deploy build into a temp folder (staging) and check its release manifest
+        run: |
+          python -I scripts/build_deploy.py --dist-repo built-download-copy --out "$RUNNER_TEMP/deploy" --staging
+          python -I scripts/verify_release_manifest.py "$RUNNER_TEMP/deploy" --allow-unsigned
+      - name: Script tests (gate, transforms, injection, clean builds, release manifest)
         run: |
           python -I scripts/test_build_deploy_gate.py
           python -I scripts/test_build_transforms.py
           python -I scripts/test_page_injection.py
           python -I scripts/test_clean_builds.py
+          python -I scripts/test_release_manifest.py
       - name: Strict verifier tests (mutate a temp copy of the build)
+        env: { DL_REPO: built-download-copy }  # the fresh CI build; the committed Download Copy on main can be behind it
         run: python -I scripts/test_verify_strict.py
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4
         with: { node-version: '20.18.0' }  # pinned
       - name: Playwright (requests, Big 5, model fallback, tamper)
         run: |
-          npm init -y
-          npm install --no-save @playwright/test@1.66.1
+          npm ci
           npx playwright install --with-deps chromium
-          DIST_REPO=../HelperCove.com-Download-Copy npx playwright test scripts/verify_offline.spec.js scripts/verify_content.spec.js
+          DIST_REPO=built-download-copy npx playwright test scripts/verify_offline.spec.js scripts/verify_content.spec.js

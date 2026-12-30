@@ -187,3 +187,5 @@ Next row: Step 9 FINAL_SIGNOFF / SIGN_OFF rerun. Only Step 9 may write final `PA
 - **Findings:** none new. Note: the Q5-2 fix was made after PR #20 head `1c51ececd21c`, so that CI run does not cover it. The later local gate does.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close. Commit the Q5-2 fix to the PR branch and confirm CI build-and-verify is green on the new head before merge.
+
+- **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/powerpoint-to-pdf.json` `sha256_dist` `19f9485141c3` -> `3bbbf8a3c27a`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.

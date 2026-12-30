@@ -228,3 +228,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none new. Carried risk: a crafted decoy-ispe file can allocate during native decode before the post-decode cap. That is accepted, not fixed, and the vendor size-limit API follow-up stays open.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close. Keep the vendor follow-up for S2-1 on the backlog.
+
+- **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/heic-to-jpg.json` `sha256_dist` `73198298a06d` -> `b03001efc195`; reason: T18 source change; T23 build difference: none: old-script and new-script builds of the same source are byte-identical. Proof and evidence: `reports/review/fix-T05c.md`, fix-T18.md (FOR OWNER REVIEW). No open High finding. Status comes from `scripts/build_and_stamp.py`.

@@ -158,3 +158,5 @@ Next row: Step 10 close (runner). Only the Step 9 row may write the final `PASS`
 - **Rubric Findings:** All 7 columns PASS (Entry #11 Codex QA; Entry #6 Antigravity security R1; neither fixed the page).
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 close (runner); keep the S2-5 GIF typed-buffer follow-up on the backlog.
+
+- **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/image-format-converter.json` `sha256_dist` `1e9ebc9cd1d2` -> `a0a7c227d4a4`; reason: shared zip.js change (T16); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T16.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.

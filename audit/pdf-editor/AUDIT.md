@@ -377,3 +377,5 @@ Next row: Step 10 close (runner). First Step 9 FAIL 3 (pass 19) remains historic
 - **Fixes:** none. Receipt: `final_signoff` PASS, `signers.final` set, `9_final` PASS, `10_close` OK.
 - **PASS** — `pdf-editor` signed off for `wave-rebuild-2026-12-29`.
 - **Handoff Notes for Next Step:** Step 10 Close (done).
+
+- **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/pdf-editor.json` `sha256_dist` `32d13aa64732` -> `3a28643b673d`; reason: shared pdf-render.js change (T14/T14b); never re-signed; T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T14.md (consumer note) + scripts/verify_T05c_pdf_consumers.spec.js. No open High finding. Status comes from `scripts/build_and_stamp.py`.

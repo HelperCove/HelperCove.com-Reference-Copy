@@ -111,3 +111,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** CSP/0-Net, Security, Big 5, A11y/Theme, Size, Sync, Redesign PASS (Step 5 QA, gate, CI).
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 Close.
+
+- **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/yaml-json-toml-converter.json` `sha256_dist` `62b82b2b7300` -> `c52a6a005842`; reason: T11 source change (never re-signed); T23 build difference: none: old-script and new-script builds of the same source are byte-identical. Proof and evidence: `reports/review/fix-T05c.md`, fix-T11.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.

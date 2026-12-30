@@ -114,3 +114,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - Supersedes the earlier S2-1 main-thread risk acceptance: matching and replacement now run in a terminable local blob worker with a parent-side 1-second timeout; edits, Clear and pagehide terminate it. No synchronous fallback runs user patterns.
 - CSP is P2 (canonical blob worker policy, connect-src none); build_and_stamp.py derives the manifest profile. Empty samples are tested and zero-length matches retain the ∅ marker/index.
 - Focused verification is recorded in reports/review/fix-T13.md. No audit status or receipt changed by hand; no new sign-off.
+
+- **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/regex-tester.json` `sha256_dist` `95a89c2117a4` -> `e05cc02dad63` and csp_profile P2; reason: T13 source change + CSP P0->P2 (never re-signed); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T13.md (and fix-T12.md gate). No open High finding. Status comes from `scripts/build_and_stamp.py`.

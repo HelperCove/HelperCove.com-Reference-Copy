@@ -113,3 +113,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Findings:** none new. L3-1 (Med) and L3-2/S2-1, L3-3 Fixed and rechecked (Fix #8-#10, #15-#17); L3-4/S2-2 Accepted at recheck (Fix #18); L3-5..L3-7 Accepted with reasons, agreed by QA. No open High/Med.
 - **Rubric Findings:** Rows 1-7 verdicts come from Codex (Entries #2, #6) and Antigravity QA (Entry #5); neither fixed the page. Gate log is the latest run: `[OK] bmi-calculator` sha `8dc4d5720b28` matches snapshot and receipt; 59/59, GATE EXIT 0. Step 8 `n/a` matches `batch-05-pr.md` (owner skip; PR #3 open, CI passed). Token log lines present for Steps 1, 2, 3, 5, 7.
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
+
+- **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/bmi-calculator.json` `sha256_dist` `4a3e1ab6275b` -> `47ad0304fae4`; reason: T12 source change (never re-signed); T23 build difference: none: old-script and new-script builds of the same source are byte-identical. Proof and evidence: `reports/review/fix-T05c.md`, fix-T12.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.

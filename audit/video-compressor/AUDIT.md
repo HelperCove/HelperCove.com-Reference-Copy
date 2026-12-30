@@ -112,3 +112,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none blocking. Advisory: Sync stays UNVERIFIED (no model checked src/dist equivalence; hashes agree across gate, manifest and receipt). QA ran on the Codex fallback (Antigravity quota). Snapshot CSP/Redesign/SHA filled from the QA row and gate. Receipt `7_recheck` synced to the ledger (CLEAN).
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close.
+
+- **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/video-compressor.json` `sha256_dist` `f4dd61e5ed05` -> `a2271dbd937c`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.

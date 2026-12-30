@@ -212,3 +212,5 @@ Next: Step 10 Close. Rows are appended in step order; Steps 6 and 7 rows exist o
 - **Fixes:** none. Receipt: `final_signoff` PASS, `signers.final` set, `9_final` PASS, `10_close` OK.
 - **PASS** — `compress-pdf` signed off for `wave-rebuild-2026-12-29`.
 - **Handoff Notes for Next Step:** Step 10 Close (done).
+
+- **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/compress-pdf.json` `sha256_dist` `8e8ae6395021` -> `25deb3b145b8`; reason: T14 + T14b source change (never re-signed); pdf-render.js; T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T14.md, fix-T14b.md (FOR OWNER REVIEW). No open High finding. Status comes from `scripts/build_and_stamp.py`.

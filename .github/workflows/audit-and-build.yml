@@ -13,20 +13,28 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v5
-        with: { python-version: '3.12' }
+        with: { python-version: '3.12' }  # pinned to 3.12.x; 3.12.8 is not offered on ubuntu-26.04 runners
       - name: Prepare temp dist repo
         run: mkdir -p ../HelperCove.com-Download-Copy
       - name: Generate status page
         run: python -I scripts/generate_status_report.py
       - name: Build and stamp (CSP profile + model hash checks)
-        run: python scripts/build_and_stamp.py --dist-repo ../HelperCove.com-Download-Copy
+        run: python -I scripts/build_and_stamp.py --dist-repo ../HelperCove.com-Download-Copy
       - name: Re-verify stamps
-        run: python scripts/build_and_stamp.py --dist-repo ../HelperCove.com-Download-Copy --verify
+        run: python -I scripts/build_and_stamp.py --dist-repo ../HelperCove.com-Download-Copy --verify
+      - name: Script tests (gate, transforms, injection, clean builds)
+        run: |
+          python -I scripts/test_build_deploy_gate.py
+          python -I scripts/test_build_transforms.py
+          python -I scripts/test_page_injection.py
+          python -I scripts/test_clean_builds.py
+      - name: Strict verifier tests (mutate a temp copy of the build)
+        run: python -I scripts/test_verify_strict.py
       - uses: actions/setup-node@v4
-        with: { node-version: '20' }
+        with: { node-version: '20.18.0' }  # pinned
       - name: Playwright (requests, Big 5, model fallback, tamper)
         run: |
           npm init -y
-          npm install --no-save @playwright/test
+          npm install --no-save @playwright/test@1.66.1
           npx playwright install --with-deps chromium
           DIST_REPO=../HelperCove.com-Download-Copy npx playwright test scripts/verify_offline.spec.js scripts/verify_content.spec.js

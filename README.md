@@ -77,12 +77,26 @@ Or run `python -I scripts/build_and_stamp.py --dist-repo ../HelperCove.com-Downl
 
 ```bash
 python -I scripts/build_and_stamp.py --dist-repo ../HelperCove.com-Download-Copy          # build, stamp, update tools.json
-python -I scripts/build_and_stamp.py --dist-repo ../HelperCove.com-Download-Copy --verify # re-check stamps
+python -I scripts/build_and_stamp.py --dist-repo ../HelperCove.com-Download-Copy --verify # strict re-check of the whole dist folder
 python -I scripts/generate_status_report.py                                               # rebuild src/status.html
-DIST_REPO=../HelperCove.com-Download-Copy npx playwright test scripts/verify_offline.spec.js
+python -I scripts/test_build_deploy_gate.py                                               # release gate tests
+python -I scripts/test_verify_strict.py                                                   # strict verifier tests (needs a built dist)
+python -I scripts/test_build_transforms.py                                                # minifier and stamp tests
+python -I scripts/test_page_injection.py                                                  # hosted page injection tests
+python -I scripts/test_clean_builds.py                                                    # clean build tests
+DIST_REPO=../HelperCove.com-Download-Copy npx playwright test scripts/verify_offline.spec.js scripts/verify_content.spec.js
 ```
 
 Every page must build, pass `--verify`, and open from `file://` with the network off. Never edit the Download Copy by hand.
+
+Build rules:
+
+- **Strict `--verify`.** Fails (exit 1, every problem listed) on: a missing or empty `dist/`; a missing tool or site page; any extra file that is not a source page or a listed model file; a page whose stamp does not match its body; a hash, raw size, gzip size, `csp_profile` or model list that differs from `manifests/tools.json`; a model file whose size or SHA-256 differs from `manifests/models.json`; a missing or empty licence file; and Reference vs Download `manifests/tools.json` drift. The gzip size may differ by up to 3% (zlib and zlib-ng compress the same bytes a little differently); the hash and raw size must match exactly.
+- **One stamp field.** The build writes the SHA-256 only into the first `SHA-256 (dist): PENDING_STAMP` field. The hash rule is: the file text with that 64-hex value replaced by `PENDING_STAMP`.
+- **No global whitespace rewriting.** Whitespace between tags and line indentation is trimmed in markup only. `<pre>`, `<textarea>`, template literals, strings, regex literals and non-JS `<script>` blocks (`text/plain`, JSON-LD, ...) are copied unchanged. A comment that contains a line break keeps the line break.
+- **Hosted pages (`build_deploy.py`).** A small tokenizer finds the real `<head>`, `</head>`, `</body>`, CSP meta and download-link tags, ignoring comments and script/style text. Missing or duplicate tags stop the build with the page name. Each download-link rewrite is logged (`[LINK]` lines, count and example).
+- **Clean builds.** `build_and_stamp.py` removes any `dist/` file with no source (pages, stray model files) and any `tools.json` entry with no `src/<slug>.html`; `--no-clean` keeps them (and `--verify` then flags them). `build_deploy.py` refuses a non-empty `--out`; `--clean` empties it first, only if it holds a `release.json` from an earlier build and is not the dist repo, this repo or the current folder.
+- **Pinned versions.** gzip level 9, header time 0. Python 3.12.x (CI uses the latest 3.12 patch) and Node 20.18.0 (`.python-version`, `.nvmrc`, CI), `@playwright/test` 1.66.1, and no pip packages (`requirements.txt`). A newer local Python may use a different default gzip level or zlib build; that is why gzip size has the 3% allowance.
 
 ## Live pages
 

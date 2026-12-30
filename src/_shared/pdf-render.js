@@ -1159,6 +1159,61 @@ const HCRender = (function () {
     };
   }
 
+  // [SEC:raster-export-fidelity]
+  /**
+   * Fail closed before any export canvas or PDF writer is created. This renderer is
+   * approximate even without notices (font substitution, colour conversion and path
+   * approximations), so absence of a known feature is NOT a fidelity certificate.
+   * Resource checks are conservative: unused resources can also block export.
+   * Preview remains available; a faithful export needs a separate rendering engine.
+   * @param {object} doc @param {object[]} pages @returns {Promise<void>} always rejects
+   */
+  async function assertRasterExportSupported(doc, pages) {
+    const prefix = "Raster export stopped: the approximate preview renderer cannot guarantee visible content is preserved. ";
+    const suffix = " Use Keep text selectable or Max reduction instead. No raster PDF was created.";
+    for (let i = 0; i < pages.length; i++) {
+      const page = pages[i];
+      const limits = new Set();
+      try {
+        const dict = page.dict || {};
+        const resources = (await resolveDict(doc, dict.Resources === undefined ? (page.inherited || {}).Resources : dict.Resources)) || {};
+        // Do not recurse into Forms: rejecting all XObjects also covers nested features,
+        // masks, unsupported image formats, cycles and transparency groups within them.
+        const keys = { XObject: "images or Form XObjects (including masks and nested content)",
+          Shading: "shading", Pattern: "patterns", ExtGState: "transparency, soft masks or graphics states",
+          Font: "fonts (including Type3 and substituted fonts)", ColorSpace: "special colour spaces" };
+        for (const key of Object.keys(keys)) {
+          if (resources[key] !== undefined) limits.add(keys[key]);
+        }
+        if (dict.Group !== undefined) limits.add("transparency groups");
+        const annots = await doc.resolve(dict.Annots);
+        if (annots && (!Array.isArray(annots) || annots.length)) limits.add("annotations and their appearances");
+        if (dict.UserUnit !== undefined) limits.add("custom page units");
+        if (!limits.size) {
+          const content = await doc.readContents(dict.Contents);
+          const budget = doc.budget || HCPdf.makeBudget({});
+          const reader = new ContentReader(content, budget, 0);
+          for (let n = 0; reader.pos < content.length; n++) {
+            if (n >= 2000000) { limits.add("content token limit"); break; }
+            budget.tick(1);
+            if (budget.due()) await budget.pause();
+            const token = reader.readValue();
+            if (!token.op) continue;
+            const names = { BI: "inline images", sh: "shading", gs: "transparency or graphics states", Do: "images or Form XObjects", BT: "approximate text and fonts" };
+            if (names[token.v]) { limits.add(names[token.v]); break; }
+          }
+        }
+      } catch (e) {
+        if (HCPdf.isHardStop(e)) throw e;
+        limits.add("unreadable or damaged page content");
+      }
+      if (limits.size) throw HCPdf.pdfError("unsupported", prefix + "Page " + (i + 1) + ": " + Array.from(limits).join("; ") + "." + suffix);
+    }
+    // Even a path-only page uses an approximate engine: never infer safe export
+    // from a clean preview or from the diagnostic resource/operator scan above.
+    throw HCPdf.pdfError("unsupported", prefix + "Raster export is unavailable for all PDFs until a faithful renderer is installed." + suffix);
+  }
+
   // [SEC:render-page-number]
   /**
    * Convenience wrapper: render 1-based page number of a loaded document.
@@ -1176,6 +1231,7 @@ const HCRender = (function () {
     LABEL: LABEL, MAX_SIDE: MAX_SIDE, MAX_PIXELS: MAX_PIXELS, MAX_IMAGE_PIXELS: MAX_IMAGE_PIXELS, MAX_FORM_DEPTH: MAX_FORM_DEPTH,
     normRotation: normRotation, fitScale: fitScale, displaySize: displaySize,
     getPageBox: getPageBox, getPageRotation: getPageRotation,
-    renderPage: renderPage, renderPageNumber: renderPageNumber
+    renderPage: renderPage, renderPageNumber: renderPageNumber,
+    assertRasterExportSupported: assertRasterExportSupported
   };
 })();

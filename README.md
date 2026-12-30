@@ -96,7 +96,7 @@ Build rules:
 - **No global whitespace rewriting.** Whitespace between tags and line indentation is trimmed in markup only. `<pre>`, `<textarea>`, template literals, strings, regex literals and non-JS `<script>` blocks (`text/plain`, JSON-LD, ...) are copied unchanged. A comment that contains a line break keeps the line break.
 - **Hosted pages (`build_deploy.py`).** A small tokenizer finds the real `<head>`, `</head>`, `</body>`, CSP meta and download-link tags, ignoring comments and script/style text. Missing or duplicate tags stop the build with the page name. Each download-link rewrite is logged (`[LINK]` lines, count and example).
 - **Clean builds.** `build_and_stamp.py` removes any `dist/` file with no source (pages, stray model files) and any `tools.json` entry with no `src/<slug>.html`; `--no-clean` keeps them (and `--verify` then flags them). `build_deploy.py` refuses a non-empty `--out`; `--clean` empties it first, only if it holds a `release.json` from an earlier build and is not the dist repo, this repo or the current folder.
-- **Pinned versions.** gzip level 9, header time 0. Python 3.12.8 and Node 20.18.0 (`.python-version`, `.nvmrc`, CI), `@playwright/test` 1.66.1, and no pip packages (`requirements.txt`). A newer local Python may use a different default gzip level or zlib build; that is why gzip size has the 3% allowance.
+- **Pinned versions.** gzip level 9, header time 0. Python 3.12.x (CI uses the latest 3.12 patch) and Node 20.18.0 (`.python-version`, `.nvmrc`, CI), `@playwright/test` 1.66.1, and no pip packages (`requirements.txt`). A newer local Python may use a different default gzip level or zlib build; that is why gzip size has the 3% allowance.
 
 ## Live pages
 

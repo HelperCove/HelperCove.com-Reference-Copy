@@ -9,7 +9,7 @@
 - CSP is not one string. Every page must match exactly one of the three profiles **P0**, **P1** or **P2** from `scripts/build_and_stamp.py`.
 - The web page redesign is part of the audit: every tool page shell, the homepage and the templates must follow design B "Signs" (section 8, Criterion 7).
 - Proof links: `.keep` keeps two links ("Download this tool" + "Inspect Annotated Source"). "View Audit Ledger" goes in the footer (`audit/<slug>/AUDIT.md` on GitHub).
-- Downloads come from `https://helpercove.com/dist/<slug>.html`. The site deploys on Cloudflare Pages. For later: the Reference repo becomes public only when all 100 tools are done and a full site rebuild is deployed and checked; until then GitHub source and ledger links will 404 for visitors (accepted). License is AGPL-3.0 (`Copyright (c) 2026 David Roberts / HelperCove`). Public contact is `hello@helpercove.com`. AI twins are deferred until the 100 non-AI tools are live; model files are hosted on Cloudflare R2.
+- Downloads come from `https://helpercove.com/dist/<slug>.html`. The site deploys on Cloudflare Pages. For later: the Reference repo becomes public only when all 100 tools are done and a full site rebuild is deployed and checked; until then GitHub source and ledger links will 404 for visitors (accepted). License is MIT (`Copyright (c) 2026 David Roberts / HelperCove`). Public contact is `hello@helpercove.com`. AI twins are deferred until the 100 non-AI tools are live; model files go on GitHub Releases. See `docs/07-V2-MASTER-PLAN.md` section 4.
 
 ## 1. Core Principles
 
@@ -76,7 +76,7 @@ Sequencing matters: anchoring bias and cumulative edits can hide bugs if reviewe
 
 *Note: On high-risk tools (file parsers, encoders, financial/tax math), rotate which frontier model performs Stage 4 so the same model doesn't always grade the same fixer.*
 
-**Ten batch steps (2026-12-25).** Five-page batches run in ten steps per page, in this order: 1 build → 2 blind security → 3 lead blind review + fix → 4 deterministic gate → 5 QA → 6 fix + QA recheck → 7 security recheck → 8 PR review → 9 final sign-off (Opus) → 10 close. Steps 0 (plan) and 10 (summary, token log) are batch-level. The ledger records the `Step` number on every row and every fix in a Fix Log (section 5). Role/mode pairs used in the ledger: `BUILDER`/`SELF_SMOKE` (1), `SECURITY`/`BLIND_AUDIT` (2), `REVIEWER`/`BLIND_AUDIT` (3), `FIXER`/`DEPENDENT_REVIEW` (3, 6), `DETERMINISTIC_GATE`/`AUTOMATED` (4), `TESTER`/`RE_VERIFY` (5, 6 recheck), `SECURITY`/`RE_VERIFY` (7), `PR_REVIEWER`/`PR_REVIEW` (8, PR + CI check, recorded `n/a`, no PR review), `FINAL_SIGNOFF`/`SIGN_OFF` (9).
+**Ten batch steps (2026-12-25).** Five-page batches run in ten steps per page, in this order: 1 build → 2 blind security → 3 lead blind review + fix → 4 deterministic gate → 5 QA → 6 fix + QA recheck → 7 security recheck → 8 PR review → 9 final sign-off (Opus) → 10 close. Steps 0 (plan) and 10 (summary, token log) are batch-level. The ledger records the `Step` number on every row and every fix in a Fix Log (section 5). Roles, modes, models and harnesses: `docs/08-BATCH-5-PROCESS.md` sections 3 and 3.1. Role/mode pairs used in the ledger: `BUILDER`/`SELF_SMOKE` (1), `SECURITY`/`BLIND_AUDIT` (2), `REVIEWER`/`BLIND_AUDIT` (3), `FIXER`/`DEPENDENT_REVIEW` (3, 6), `DETERMINISTIC_GATE`/`AUTOMATED` (4), `TESTER`/`RE_VERIFY` (5, 6 recheck), `SECURITY`/`RE_VERIFY` (7), `PR_REVIEWER`/`PR_REVIEW` (8, PR + CI check, recorded `n/a`, no PR review), `FINAL_SIGNOFF`/`SIGN_OFF` (9).
 
 ## 4. The 7-Point Grading Rubric
 
@@ -84,7 +84,7 @@ Every model scores the page on these seven criteria using only four honest value
 
 | # | Criterion | Standard Required for `PASS` |
 | :-: | :--- | :--- |
-| **1** | **CSP & Zero-Network** | Exact CSP `<meta>` tag equal to profile P0, P1 or P2 in `<head>`. P0/P2: `connect-src 'none'` and zero requests. P1: `connect-src 'self'` plus the HelperCove R2 model host only, with `hc-models` and `hc-fallback` metas, and only listed model files are fetched. No CDNs, fonts, ads, trackers, or in-app update pings. |
+| **1** | **CSP & Zero-Network** | Exact CSP `<meta>` tag equal to profile P0, P1 or P2 in `<head>`. P0/P2: `connect-src 'none'` and zero requests. P1: `connect-src 'self'` only, with `hc-models` and `hc-fallback` metas, and only listed model files are fetched. No CDNs, fonts, ads, trackers, or in-app update pings. |
 | **2** | **Security & DOM Hygiene** | Uses `textContent` / safe DOM APIs (no unsafe `innerHTML`, `outerHTML`, `document.write`, `eval`, or `new Function`). Inputs sanitized against XSS, ReDoS, prototype pollution, and zip-slip. |
 | **3** | **Correctness & Big 5** | Accurate core output plus graceful handling of all **Big 5 bad inputs**: (1) empty/whitespace, (2) massive payload, (3) negative/zero/extreme numbers (no `NaN`/`Infinity`), (4) Unicode/emoji/`<script>` strings, (5) malformed/wrong file type. |
 | **4** | **A11y & Theme Rules** | Full keyboard navigation (`Tab`, `Enter`, `Escape`), proper ARIA labels and live status, skip link target with `tabindex="-1"`, collapsed **Verify Privacy** (`F12 -> Network -> 0 requests`) footer. High-contrast colors only (no purple, no subtle same-hue shading, no light text on light boxes in dark mode). |
@@ -102,7 +102,7 @@ Copy this file into `audit/<slug>/AUDIT.md` when initializing any tool:
 ## Current Snapshot (Update After Each Pass)
 - **Status:** `DRAFT` | `IN_REVIEW` | `NEEDS_FIX` | `PASSING`
 - **Version:** `v2.0.0`
-- **Batch:** `batch-NN`
+- **Batch:** `batch-NN` (`todo/batch-NN.md`, `todo/batch-NN-STATUS.md`)
 - **Current Lineage:** Built by `<Model>` → Reviewed by `<Model>` → Fixed by `<Model>` → Re-tested by `<Model>` → PR + CI: `n/a` (CI passed) → Final Sign-off by `<Model>`
 - **Steps:** `1 Build <..> · 2 Security <..> · 3 Lead+Fix <..> · 4 Gate <..> · 5 QA <..> · 6 Fix <..> · 7 Recheck <..> · 8 PR <..> · 9 Final <..> · 10 Close <..>`
 - **Dist Size:** `<raw KB>` raw / `<gzip KB>` gzipped *(Budget: <= 10 MB / <= 3 MB)*
@@ -129,7 +129,7 @@ Copy this file into `audit/<slug>/AUDIT.md` when initializing any tool:
 | 8 | 10 | | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | | | | | | | | | Entry #10 |
 | 9 | 11 | | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | | | | | | | | | Entry #11 |
 
-Steps 6 and 7 rows exist only when there is something to fix or recheck; the pass number continues from the row above. A high-risk page swaps the models of Steps 5 and 2. Step 0 (batch plan) and Step 10 (close) are batch-level: recorded in `reports/review/batch-NN-summary.md`. At Step 10 the router sets `10 Close OK` in each ledger's Steps line (in-place line, allowed by the integrity rule) and `steps.10_close` in each receipt. Below the table write one line: `Next row: Step 2 \`SECURITY\` / \`BLIND_AUDIT\` (Codex). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final \`PASS\`.`
+Steps 6 and 7 rows exist only when there is something to fix or recheck; the pass number continues from the row above. A high-risk page swaps the models of Steps 5 and 2 (`docs/08-BATCH-5-PROCESS.md` section 3). Step 0 (batch plan) and Step 10 (close) are batch-level: recorded in `todo/batch-NN.md` and `reports/review/batch-NN-summary.md`. At Step 10 the router sets `10 Close OK` in each ledger's Steps line (in-place line, allowed by the integrity rule) and `steps.10_close` in each receipt. Below the table write one line: `Next row: Step 2 \`SECURITY\` / \`BLIND_AUDIT\` (Codex). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final \`PASS\`.`
 
 Verdict values: `CLEAN` (no finding in this pass), `DRAFT`, `FAIL n`, `FIXED n`, `N/A`. Only the Step 9 row may write the final `PASS`. The `Steps` line in the snapshot uses `OK`, `pending`, `n/a`, `FAIL n` or `CLEAN`, never `PASS` before Step 9.
 
@@ -197,14 +197,14 @@ Chosen by the owner on 2026-12-24. The redesign is graded with the code, in the 
 - The `/status/` transparency page from `scripts/generate_status_report.py` (no ads, links to ledger and source).
 
 ### 8.2 Source of truth
-- Look and tokens: the design B "Signs" shell used by `src/template-master.html` and `src/template-ai.html`.
-- Shared CSS and page structure: `src/template-master.html` and `src/template-ai.html`.
+- Look and tokens: `_team/v2-docs/design/b-home.html`, `b-tool.html`, `design/README.md`.
+- Shared CSS, page structure, category classes, Zone 4 additions and test hooks: `todo/signs-1.md`.
 - Mockup files are examples only. Do not copy their extra CSP tokens, demo script, storage use or "Compare designs" link.
 
 ### 8.3 Required on every tool page
 | Check | Pass standard |
 |---|---|
-| Category colour | `<body class="tool hue-xxx">`; one of 7 categories: PDF and documents (`pdf`), Images and design (`img`), Audio and video (`av`), Writing, code and study (`text`), Money (`money`), Math and time (`work`), Home and health (`home`). Page CSS uses `var(--hue)` / `var(--on-hue)` only, never a hex value. |
+| Category colour | `<body class="tool hue-xxx">`; one of 7 categories (pdf, img, av, text, money, work, home). Page CSS uses `var(--hue)` / `var(--on-hue)` only, never a hex value. |
 | Structure and order | Skip link to `#main`; header (brand, "All tools" nav, `#themeBtn`); category band (category link, H1, one honest sentence); workspace box(es); `.keep` box ("Download this tool" + "Inspect Annotated Source"); prose guide/FAQ; footer with a "View Audit Ledger" link and two closed `<details>` (Verify privacy, Support HelperCove). Head and footer stay outside `<main>`. |
 | Colours and type | Design B tokens only (light and dark). Flat surfaces with 2-3 px borders. No purple, gradients, shadows or tints. System fonts only, no web fonts. Dark mode: every light box has black text. Contrast at least 4.5:1, including band, pills, buttons, status, error and warning text. |
 | Sizes | 320, 768 and 1280 px: no sideways page scroll, no off-screen controls, no clipped tables. |
@@ -227,8 +227,8 @@ Chosen by the owner on 2026-12-24. The redesign is graded with the code, in the 
 ### 8.6 Transition context (for reviewers)
 - v2 keeps the live 100 tools as the feature base and makes each one local, private and free. No accounts, no trackers, no third-party requests, no ads anywhere.
 - Rollout is page by page: a live page keeps its current ads until its v2 page replaces it. v2 pages ship with none, so the privacy page must keep describing ads until the last one is gone.
-- Website PRs go to `HelperCove.com-Reference-Copy`; clean `dist` files go to `HelperCove.com-Download-Copy` by script only. Never edit or deploy from `v1-site`.
+- Website PRs go to `HelperCove.com-Reference-Copy`; clean `dist` files go to `HelperCove.com-Download-Copy` by script only. Never edit or deploy from `C:\WEBSITES`.
 - The Reference repo is private for now. It becomes public only when all 100 tools are done and a full site rebuild is deployed and checked (for later; scrub first). Until then source and ledger links will 404 for visitors; accepted. Downloads come from `https://helpercove.com/dist/<slug>.html` on Cloudflare Pages. Old `/<category>/<slug>/` URLs get 301 redirects in `_redirects`; tools outside the top 100 move to the `legacy-archive` branch. See `docs/07-V2-MASTER-PLAN.md` section 4.
 - AI tools need their model files from the site; a single saved file cannot load a model (`.keep` offers the no-AI twin).
-- Remaining site work is tracked in the project plan (phases, gates, owner decisions) and the live-site tool lists.
+- Remaining site work is tracked in `docs/07-V2-MASTER-PLAN.md` (phases, gates, owner decisions), `todo/signs-1.md`, and `_team/v2-docs/08` to `10` (tool and live-site lists).
 - Public utility layer from the transition spec: zero ads, `/status/` transparency ledger, About and funding page, static version note in `.keep`, collapsed Verify privacy and Support panels, `LICENSE`, and repo root rules. Downloads and proof links must work for a stranger (see `docs/07-V2-MASTER-PLAN.md` sections 3 and 4).

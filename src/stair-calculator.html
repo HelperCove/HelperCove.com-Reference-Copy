@@ -1,0 +1,875 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Stair Calculator
+Tool Slug:        stair-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   n = ceil(R / maxRiser); riser = R / n; treads = n - 1; run = treads * tread; angle = atan(riser / tread) in degrees; comfort = 2 * riser + tread (Blondel guideline, 24-25 in / 61-63.5 cm)
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Step 1 BUILDER / SELF_SMOKE)  2026-12-30  reports/review/stair-calculator-build.md
+  Lead:      pending  2026-12-30  pending  findings n / fixed n / accepted n
+  Security:  pending  2026-12-30  pending  rounds n
+  QA:        pending  2026-12-30  pending  Big5 pending  Fallback n/a
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Stair Calculator — Rise, Run, Risers &amp; Treads</title>
+  <meta name="description" content="Find the risers, exact riser height, treads, total run and angle for a straight stair from the total rise. Includes comfort check and landing. Free and private.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .units{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    .units button{min-height:44px}
+    .field{display:flex;flex-direction:column;min-width:0}
+    .hint{display:block;color:var(--muted);font-size:.88rem;margin-top:.25rem}
+    .err{display:block;color:var(--err);font-weight:700;font-size:.88rem;margin-top:.2rem}
+    .err:empty{display:none}
+    input[aria-invalid=true]{border-color:var(--err)}
+    .code-note{margin:14px 0 0}
+    .result{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+    .result h2{margin:0 0 .6rem;font-size:1.25rem}
+    .rows{display:grid;gap:8px;margin:0 0 12px}
+    .row{display:flex;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:6px}
+    .row dt{font-weight:700;margin:0}
+    .row dd{margin:0;text-align:right}
+    .row dd.warn{color:var(--warn);font-weight:700}
+    .formula{font-size:.92rem;border-top:2px dashed var(--line);padding-top:10px;margin:0}
+    .warnlist{margin:10px 0 0;padding-left:1.2em}
+    .warnlist li{font-weight:700;color:var(--warn)}
+    @media(max-width:420px){.row{flex-direction:column}.row dd{text-align:left}}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-home">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#home" data-category>Home &amp; Project</a></p>
+      <h1>Stair Calculator</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Risers, riser height, treads, run and angle for a straight stair, with a comfort check.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="stair-calculator.html" download="helpercove-stair-calculator.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage two" aria-label="Stair calculator workspace">
+        <div class="controls">
+          <div class="units" role="group" aria-label="Units">
+            <button type="button" id="unit-imperial" aria-pressed="true">Imperial (in)</button>
+            <button type="button" id="unit-metric" aria-pressed="false">Metric (cm)</button>
+          </div>
+          <div class="fields">
+            <div class="field">
+              <label for="in-rise">Total rise (floor to floor)</label>
+              <input id="in-rise" type="number" inputmode="decimal" step="any" value="96" aria-describedby="hint-rise err-rise">
+              <span class="hint" id="hint-rise">Floor to floor, in inches (4–240 in).</span>
+              <span class="err" id="err-rise" role="alert"></span>
+            </div>
+            <div class="field">
+              <label for="in-maxRiser">Max riser height</label>
+              <input id="in-maxRiser" type="number" inputmode="decimal" step="any" value="7.75" aria-describedby="hint-riser err-riser">
+              <span class="hint" id="hint-riser">Allowed 4–8 in. Typical US residential code limit: 7.75 in (196 mm). Local rules vary; this page is a guide, not a code check.</span>
+              <span class="err" id="err-riser" role="alert"></span>
+            </div>
+            <div class="field">
+              <label for="in-tread">Tread depth (going)</label>
+              <input id="in-tread" type="number" inputmode="decimal" step="any" value="10" aria-describedby="hint-tread err-tread">
+              <span class="hint" id="hint-tread">Allowed 8–14 in. Typical minimum tread: 10 in (254 mm).</span>
+              <span class="err" id="err-tread" role="alert"></span>
+            </div>
+            <div class="field">
+              <label for="in-landing">Landing length (optional)</label>
+              <input id="in-landing" type="number" inputmode="decimal" step="any" value="0" aria-describedby="hint-landing err-landing">
+              <span class="hint" id="hint-landing">Optional. 0–240 in added to the total run.</span>
+              <span class="err" id="err-landing" role="alert"></span>
+            </div>
+          </div>
+          <p class="note code-note">This page is a design guide, not a code check. Local building rules vary; confirm with your local building authority before you build.</p>
+          <div class="actions">
+            <button id="calc-btn" type="button" class="btn-main">Calculate stairs</button>
+            <button id="copy-btn" type="button">Copy summary</button>
+            <button id="reset-btn" type="button">Reset</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+        </div>
+        <div class="result" id="result-block" hidden aria-labelledby="result-title">
+          <h2 id="result-title">Stair layout</h2>
+          <dl class="rows" id="result-rows"></dl>
+          <p class="formula" id="formula-line"></p>
+          <ul class="warnlist" id="warn-list" hidden></ul>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="stair-calculator.html" download="helpercove-stair-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/stair-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <div class="prose">
+        <h2>What this calculator does</h2>
+        <p>Enter the floor-to-floor rise and your limits for a straight stair. The calculator finds how many risers you need, the exact height of each riser, the number of treads, the total run, the run with a landing, and the stair angle. It also shows the comfort guideline figure, 2 × riser + tread.</p>
+        <h2>How it works</h2>
+        <table>
+          <thead><tr><th>Result</th><th>Formula</th></tr></thead>
+          <tbody>
+            <tr><td>Risers (n)</td><td>ceil(total rise ÷ max riser height)</td></tr>
+            <tr><td>Riser height</td><td>total rise ÷ risers</td></tr>
+            <tr><td>Treads</td><td>risers − 1</td></tr>
+            <tr><td>Total run</td><td>treads × tread depth</td></tr>
+            <tr><td>Total run with landing</td><td>total run + landing length</td></tr>
+            <tr><td>Stair angle</td><td>arctan(riser height ÷ tread depth)</td></tr>
+            <tr><td>Comfort check</td><td>2 × riser height + tread depth</td></tr>
+          </tbody>
+        </table>
+        <p>Every riser gets the same height: the total rise divided by the riser count. A rise that fits in one riser gives a single step with no treads.</p>
+        <h2>Comfort guideline</h2>
+        <p>A common stair design guideline (Blondel) says 2 × riser + tread should fall between 24 and 25 in (61–63.5 cm). The page shows the figure and says whether it falls in that range. This is a guideline, not a code requirement.</p>
+        <h2>Limits &amp; Safety Notes</h2>
+        <ul>
+          <li>Straight-flight stairs only. This page does not check headroom, stringer length, handrail rules or landings at turns.</li>
+          <li>It is a design guide, not a building code check. Typical US residential figures are shown as hints. Local rules vary; confirm with your local building authority before you build.</li>
+          <li>Riser height is shown to 4 decimals in inches and 2 decimals in centimetres; other figures to 2 decimals, rounded half-up.</li>
+          <li>Everything runs in your browser. Nothing is uploaded, saved or tracked.</li>
+        </ul>
+        <h2>Questions</h2>
+        <details><summary>How many risers do I need?</summary>
+          <p>Divide the total rise by your maximum riser height and round up. Every riser then has the same height: total rise divided by the count.</p>
+        </details>
+        <details><summary>What is a comfortable stair?</summary>
+          <p>A common rule is 2 × riser + tread between 24 and 25 in (61–63.5 cm). The page shows the figure and whether it falls in that range.</p>
+        </details>
+        <details><summary>Is my data stored or sent anywhere?</summary>
+          <p>No. Everything runs in your browser; nothing is uploaded or saved.</p>
+        </details>
+        <h2>Related tools</h2>
+        <p><a href="fence-calculator.html">Fence Calculator</a> · <a href="flooring-calculator.html">Flooring Calculator</a> · <a href="concrete-slab-calculator.html">Concrete Slab Calculator</a> · <a href="paint-calculator.html">Paint Calculator</a> · <a href="area-calculator.html">Area Calculator</a> · <a href="index.html#home">All Home &amp; Project tools</a></p>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/stair-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>► Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>► Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [LIMIT] input ranges per unit: rise 4-240 in / 10-600 cm; max riser 4-8 in / 10-20.5 cm; tread 8-14 in / 20-36 cm; landing 0-240 in / 0-600 cm
+    // [DECISION] spec test case 7 expects "within range" at 63.57 cm, but the stated metric comfort range is 61-63.5 cm (63.57 > 63.5). The range constants win; see the build report for the lead reviewer.
+    var EPS = 1e-9;
+    var NUM_RE = /^-?\d+(\.\d+)?$/;
+    var FIELD_KEYS = ["rise", "maxRiser", "tread", "landing"];
+    var LABELS = { rise: "Total rise", maxRiser: "Maximum riser height", tread: "Tread depth", landing: "Landing length" };
+    var UNITS = {
+      imperial: {
+        key: "imperial", name: "Imperial (in)", short: "in", riserDp: 4,
+        defaults: { rise: 96, maxRiser: 7.75, tread: 10, landing: 0 },
+        limits: { rise: [4, 240], maxRiser: [4, 8], tread: [8, 14], landing: [0, 240] },
+        typicalMinTread: 10, comfortMin: 24, comfortMax: 25, comfortText: "24–25 in"
+      },
+      metric: {
+        key: "metric", name: "Metric (cm)", short: "cm", riserDp: 2,
+        defaults: { rise: 244, maxRiser: 19.7, tread: 25, landing: 0 },
+        limits: { rise: [10, 600], maxRiser: [10, 20.5], tread: [20, 36], landing: [0, 600] },
+        typicalMinTread: 25, comfortMin: 61, comfortMax: 63.5, comfortText: "61–63.5 cm"
+      }
+    };
+    // [SEC:messages]
+    var MSG = {
+      errNumber: "{label} must be a number.",
+      errRange: "{label} must be between {min} and {max} {short}.",
+      fixFields: "Fix the highlighted fields, then select Calculate stairs.",
+      calcDone: "Calculated on your device.",
+      resetDone: "Reset to defaults.",
+      unitSwitched: "{unit} selected. Default values loaded; select Calculate stairs to see the result.",
+      copied: "Summary copied to your clipboard.",
+      copyFail: "Copy is not supported here. Select the summary text and copy it manually.",
+      nothingCopy: "Nothing to copy yet. Select Calculate stairs first.",
+      warnSingle: "Single step: no treads.",
+      warnTread: "Tread is below the typical {min} minimum tread.",
+      comfortIn: "within the usual range",
+      comfortOut: "outside the usual {range} comfort range",
+      hints: {
+        imperial: {
+          rise: "Floor to floor, in inches (4–240 in).",
+          maxRiser: "Allowed 4–8 in. Typical US residential code limit: 7.75 in (196 mm). Local rules vary; this page is a guide, not a code check.",
+          tread: "Allowed 8–14 in. Typical minimum tread: 10 in (254 mm).",
+          landing: "Optional. 0–240 in added to the total run."
+        },
+        metric: {
+          rise: "Floor to floor, in centimetres (10–600 cm).",
+          maxRiser: "Allowed 10–20.5 cm. Typical limit: 19.7 cm (196 mm). Local rules vary; this page is a guide, not a code check.",
+          tread: "Allowed 20–36 cm. Typical minimum tread: 25 cm (250 mm).",
+          landing: "Optional. 0–600 cm added to the total run."
+        }
+      }
+    };
+
+    /**
+     * Fill a message template with simple {name} placeholders.
+     * @param {string} tpl - text with {name} placeholders from MSG.
+     * @param {Object} vals - map of placeholder name to value.
+     * @returns {string} text with every placeholder replaced.
+     * EDGE: an unknown placeholder is left as written; values are converted with String.
+     * WHY: all user-facing text lives in MSG; one formatter keeps messages consistent.
+     */
+    function fmt(tpl, vals) {
+      return String(tpl).replace(/\{(\w+)\}/g, function (m, k) {
+        return Object.prototype.hasOwnProperty.call(vals, k) ? String(vals[k]) : m;
+      });
+    }
+
+    // [SEC:parse-input]
+    // [SECURITY] typed text is checked against one strict number pattern (no exponent, no hex); the number never goes into HTML.
+    /**
+     * Parse one typed decimal field and check it against the allowed range for the unit.
+     * @param {string} raw - text from an input box.
+     * @param {string} key - field key: rise, maxRiser, tread or landing.
+     * @param {string} unitKey - "imperial" or "metric".
+     * @returns {{ok:boolean, value:(number|undefined), error:(string|undefined)}} ok true with a number, or ok false with a message.
+     * EDGE: blank, "1e3", "+5", "2.5.5", "abc" and out-of-range values are errors.
+     * WHY: every numeric field uses one parser so limits and messages stay the same.
+     */
+    function parseField(raw, key, unitKey) {
+      var unit = UNITS[unitKey] || UNITS.imperial;
+      var t = String(raw == null ? "" : raw).trim();
+      var label = LABELS[key];
+      if (!NUM_RE.test(t)) return { ok: false, error: fmt(MSG.errNumber, { label: label + " (" + unit.short + ")" }) };
+      var v = Number(t);
+      if (!isFinite(v)) return { ok: false, error: fmt(MSG.errNumber, { label: label + " (" + unit.short + ")" }) };
+      var lim = unit.limits[key];
+      if (v < lim[0] || v > lim[1]) {
+        return { ok: false, error: fmt(MSG.errRange, { label: label, min: lim[0], max: lim[1], short: unit.short }) };
+      }
+      return { ok: true, value: v };
+    }
+
+    // [SEC:validate]
+    /**
+     * Parse and validate all four fields for one unit; collects one error per field.
+     * @param {Object} raw - typed text per field key: rise, maxRiser, tread, landing.
+     * @param {string} unitKey - "imperial" or "metric".
+     * @returns {{ok:boolean, values:(Object|undefined), errors:Object}} ok true with numbers; errors maps a field key to its message.
+     * EDGE: an empty landing box counts as 0; one bad field does not stop the other fields from being checked.
+     * WHY: the page marks each bad field next to its own input instead of showing only one error.
+     */
+    function validateInputs(raw, unitKey) {
+      var errors = {};
+      var values = {};
+      for (var i = 0; i < FIELD_KEYS.length; i++) {
+        var k = FIELD_KEYS[i];
+        var text = raw[k];
+        if (k === "landing" && String(text == null ? "" : text).trim() === "") text = "0";
+        var r = parseField(text, k, unitKey);
+        if (r.ok) values[k] = r.value; else errors[k] = r.error;
+      }
+      if (Object.keys(errors).length) return { ok: false, values: undefined, errors: errors };
+      return { ok: true, values: values, errors: errors };
+    }
+
+    // [SEC:compute]
+    /**
+     * Compute risers, riser height, treads, run, angle and the comfort guideline for a straight stair.
+     * @param {number} rise - total floor-to-floor rise in the unit system.
+     * @param {number} maxRiser - largest allowed riser height, same unit.
+     * @param {number} tread - tread depth (going), same unit.
+     * @param {number} landing - landing length added to the run, same unit, >= 0.
+     * @param {string} unitKey - "imperial" or "metric".
+     * @returns {Object} raw figures: n, riser, treads, run, runWithLanding, angle, comfort, comfortOk, warnings.
+     * EDGE: a rise that fits in one riser gives n = 1, treads = 0, run = 0; an exact multiple of maxRiser ignores float noise with EPS.
+     * WHY: n = ceil(rise / maxRiser) gives equal risers; angle = atan(riser / tread) in degrees; comfort = 2 * riser + tread (common Blondel guideline).
+     */
+    function computeStairs(rise, maxRiser, tread, landing, unitKey) {
+      var unit = UNITS[unitKey] || UNITS.imperial;
+      var n = Math.max(1, Math.ceil(rise / maxRiser - EPS));
+      var riser = rise / n;
+      var treads = Math.max(0, n - 1);
+      var run = treads * tread;
+      var runWithLanding = run + landing;
+      var angle = Math.atan(riser / tread) * 180 / Math.PI;
+      var comfort = 2 * riser + tread;
+      var comfortOk = comfort >= unit.comfortMin - EPS && comfort <= unit.comfortMax + EPS;
+      var warnings = [];
+      if (tread < unit.typicalMinTread) warnings.push(fmt(MSG.warnTread, { min: unit.typicalMinTread + " " + unit.short }));
+      if (n === 1) warnings.push(MSG.warnSingle);
+      return { n: n, riser: riser, treads: treads, run: run, runWithLanding: runWithLanding, angle: angle, comfort: comfort, comfortOk: comfortOk, warnings: warnings };
+    }
+
+    // [SEC:rounding]
+    /**
+     * Round a non-negative number half-up to a fixed number of decimal places using decimal digit text.
+     * @param {number} v - value, >= 0.
+     * @param {number} dp - decimal places, 0 to 4.
+     * @returns {number} rounded value.
+     * EDGE: scientific text (below 1e-6 or at or above 1e21) falls back to Number(v.toFixed(dp)); exact halves round up; zero gives 0.
+     * WHY: the spec asks for display half-up rounding; digit-string rounding with BigInt avoids binary float drift (2.675 -> 2.68).
+     */
+    function roundHalfUp(v, dp) {
+      if (!isFinite(v) || v <= 0) return 0;
+      var s = String(v);
+      if (s.indexOf("e") >= 0 || s.indexOf("E") >= 0) return Number(v.toFixed(dp));
+      var parts = s.split(".");
+      var frac = parts[1] || "";
+      while (frac.length < dp + 1) frac += "0";
+      var digits = BigInt(parts[0] + frac.slice(0, dp));
+      if (frac.charCodeAt(dp) >= 53) digits += BigInt(1);
+      var txt = digits.toString();
+      while (txt.length < dp + 1) txt = "0" + txt;
+      if (dp === 0) return Number(txt);
+      return Number(txt.slice(0, txt.length - dp) + "." + txt.slice(txt.length - dp));
+    }
+
+    // [SEC:format]
+    /**
+     * Format a non-negative number with US grouping and a fixed number of decimals.
+     * @param {number} v - value to format.
+     * @param {number} dp - decimal places, 0 to 4.
+     * @returns {string} text such as "7.3846" or "1,200.00".
+     * EDGE: non-finite values give "0"; large values keep every digit.
+     * WHY: every result row and the summary use the same grouping and half-up rounding.
+     */
+    function formatNumber(v, dp) {
+      if (!isFinite(v)) return "0";
+      return new Intl.NumberFormat("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp }).format(roundHalfUp(v, dp));
+    }
+
+    /**
+     * Format a typed input value without trailing zeros after the decimal point.
+     * @param {number} v - value typed by the user, >= 0.
+     * @returns {string} text such as "96", "7.75" or "19.7".
+     * EDGE: non-finite values give "0"; more than 2 decimals are shown rounded half-up for display only.
+     * WHY: formula lines and the summary show the typed number (7.75), not "7.75.00" or a padded form.
+     */
+    function formatInput(v) {
+      if (!isFinite(v)) return "0";
+      return new Intl.NumberFormat("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(roundHalfUp(v, 2));
+    }
+
+    // [SEC:comfort-text]
+    /**
+     * Describe the comfort guideline result in plain words.
+     * @param {Object} res - result of computeStairs.
+     * @param {Object} unit - entry from UNITS.
+     * @returns {string} "within the usual range" or "outside the usual <range> comfort range".
+     * EDGE: the range text comes from the unit entry, so metric shows 61–63.5 cm.
+     * WHY: the result row, the summary and the warnings use the same wording.
+     */
+    function comfortText(res, unit) {
+      return res.comfortOk ? MSG.comfortIn : fmt(MSG.comfortOut, { range: unit.comfortText });
+    }
+
+    // [SEC:formula]
+    /**
+     * Build the one-line formula explanation for a result.
+     * @param {Object} res - result of computeStairs.
+     * @param {Object} inputs - validated input values.
+     * @param {string} unitKey - "imperial" or "metric".
+     * @returns {string} plain text showing the arithmetic step by step.
+     * EDGE: a single step still shows the angle line with 0 treads.
+     * WHY: the result panel shows the arithmetic so a user can check it by hand.
+     */
+    function buildFormula(res, inputs, unitKey) {
+      var u = UNITS[unitKey] || UNITS.imperial;
+      var s = u.short;
+      return "Risers = ceil(" + formatInput(inputs.rise) + " ÷ " + formatInput(inputs.maxRiser) + ") = " + res.n + ". "
+        + "Riser = " + formatInput(inputs.rise) + " ÷ " + res.n + " = " + formatNumber(res.riser, u.riserDp) + " " + s + ". "
+        + "Treads = " + res.n + " − 1 = " + res.treads + ". "
+        + "Run = " + res.treads + " × " + formatInput(inputs.tread) + " = " + formatNumber(res.run, 2) + " " + s + ". "
+        + "Angle = atan(" + formatNumber(res.riser, u.riserDp) + " ÷ " + formatInput(inputs.tread) + ") = " + formatNumber(res.angle, 2) + "°.";
+    }
+
+    // [SEC:summary]
+    // [ASSUME] straight-flight stair geometry only; headroom, stringer length, handrails and local code are not checked.
+    /**
+     * Build the plain-text summary that the Copy summary button puts on the clipboard.
+     * @param {Object} res - result of computeStairs.
+     * @param {Object} inputs - validated input values.
+     * @param {string} unitKey - "imperial" or "metric".
+     * @returns {string} multi-line plain text with inputs, results and warnings.
+     * EDGE: a single step lists 0 treads and the single-step warning; an empty warning list is left out.
+     * WHY: users can paste the result into notes or send it to a builder.
+     */
+    function buildSummary(res, inputs, unitKey) {
+      var u = UNITS[unitKey] || UNITS.imperial;
+      var s = u.short;
+      var lines = [
+        "Stair Calculator — " + u.name,
+        "Total rise: " + formatInput(inputs.rise) + " " + s,
+        "Max riser height: " + formatInput(inputs.maxRiser) + " " + s,
+        "Tread depth: " + formatInput(inputs.tread) + " " + s,
+        "Landing length: " + formatInput(inputs.landing) + " " + s,
+        "",
+        "Risers: " + res.n,
+        "Riser height: " + formatNumber(res.riser, u.riserDp) + " " + s,
+        "Treads: " + res.treads,
+        "Total run: " + formatNumber(res.run, 2) + " " + s,
+        "Total run with landing: " + formatNumber(res.runWithLanding, 2) + " " + s,
+        "Stair angle: " + formatNumber(res.angle, 2) + "°",
+        "Comfort check (2 × riser + tread): " + formatNumber(res.comfort, 2) + " " + s + " — " + comfortText(res, u)
+      ];
+      if (res.warnings.length) lines.push("Warnings: " + res.warnings.join(" "));
+      return lines.join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    var state = { unit: "imperial", inputs: null, result: null };
+
+    /**
+     * Find one element by id.
+     * @param {string} id - element id in this page.
+     * @returns {HTMLElement} the element.
+     * EDGE: returns null when the id is missing; callers only use ids that exist in the markup.
+     * WHY: short local helper so the controller reads clearly.
+     */
+    function byId(id) {
+      return document.getElementById(id);
+    }
+
+    /**
+     * Show a status line under the buttons.
+     * @param {string} text - message text from MSG.
+     * @param {string} kind - "" (plain), "ok" or "err".
+     * @returns {void}
+     * EDGE: an empty text clears the line.
+     * WHY: one place sets role=status text and its colour class.
+     */
+    function setStatus(text, kind) {
+      var el = byId("status-msg");
+      el.textContent = text || "";
+      el.className = "status" + (kind ? " " + kind : "");
+    }
+
+    // [SEC:render]
+    // [SECURITY] result text enters the page only through textContent and createElement.
+    /**
+     * Mark one field with its error message or clear the mark.
+     * @param {string} key - field key: rise, maxRiser, tread or landing.
+     * @param {string} message - error text, or "" to clear.
+     * @returns {void}
+     * EDGE: ids follow the pattern in-<key> and err-<key>; the maxRiser field uses err-riser (matches the markup and hint-riser).
+     * WHY: inline errors sit under the label the user just edited.
+     */
+    function setFieldError(key, message) {
+      var input = byId("in-" + key);
+      var err = byId("err-" + (key === "maxRiser" ? "riser" : key));
+      if (!input || !err) return;
+      if (message) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
+      err.textContent = message || "";
+    }
+
+    /**
+     * Read the four input boxes into a plain object.
+     * @returns {{rise:string, maxRiser:string, tread:string, landing:string}} typed text per field.
+     * EDGE: a missing box gives an empty string, which the parser reports as an error.
+     * WHY: the pure validator takes text, not DOM nodes, so it stays testable.
+     */
+    function readRawInputs() {
+      return {
+        rise: byId("in-rise").value,
+        maxRiser: byId("in-maxRiser").value,
+        tread: byId("in-tread").value,
+        landing: byId("in-landing").value
+      };
+    }
+
+    /**
+     * Draw the result rows, formula line and warnings into the result panel.
+     * @param {Object} res - result of computeStairs.
+     * @param {Object} inputs - validated input values.
+     * @param {string} unitKey - "imperial" or "metric".
+     * @returns {void}
+     * EDGE: the warning list hides when empty; outside-comfort and low-tread rows use the warn colour.
+     * WHY: one render path serves the button, live edits and reset, all with textContent.
+     */
+    function renderResult(res, inputs, unitKey) {
+      var u = UNITS[unitKey] || UNITS.imperial;
+      var s = u.short;
+      var rows = [
+        ["Risers", String(res.n), false],
+        ["Riser height", formatNumber(res.riser, u.riserDp) + " " + s, false],
+        ["Treads", String(res.treads), false],
+        ["Total run", formatNumber(res.run, 2) + " " + s, false],
+        ["Total run with landing", formatNumber(res.runWithLanding, 2) + " " + s, false],
+        ["Stair angle", formatNumber(res.angle, 2) + "°", false],
+        ["Comfort check (2 × riser + tread)", formatNumber(res.comfort, 2) + " " + s + " — " + comfortText(res, u), !res.comfortOk]
+      ];
+      var dl = byId("result-rows");
+      dl.textContent = "";
+      for (var i = 0; i < rows.length; i++) {
+        var row = document.createElement("div");
+        row.className = "row";
+        var dt = document.createElement("dt");
+        dt.textContent = rows[i][0];
+        var dd = document.createElement("dd");
+        dd.textContent = rows[i][1];
+        if (rows[i][2]) dd.className = "warn";
+        row.appendChild(dt);
+        row.appendChild(dd);
+        dl.appendChild(row);
+      }
+      byId("formula-line").textContent = buildFormula(res, inputs, unitKey);
+      var wl = byId("warn-list");
+      wl.textContent = "";
+      if (res.warnings.length) {
+        for (var j = 0; j < res.warnings.length; j++) {
+          var li = document.createElement("li");
+          li.textContent = res.warnings[j];
+          wl.appendChild(li);
+        }
+        wl.hidden = false;
+      } else {
+        wl.hidden = true;
+      }
+      byId("result-block").hidden = false;
+    }
+
+    // [SEC:render-queue]
+    /**
+     * Hide the result panel and forget the last result and summary.
+     * @returns {void}
+     * EDGE: safe to call when the panel is already hidden.
+     * WHY: invalid input or a unit switch must never leave a stale result on screen.
+     */
+    function clearResult() {
+      state.result = null;
+      state.inputs = null;
+      byId("result-rows").textContent = "";
+      byId("formula-line").textContent = "";
+      var wl = byId("warn-list");
+      wl.textContent = "";
+      wl.hidden = true;
+      byId("result-block").hidden = true;
+    }
+
+    /**
+     * Validate the current inputs, then show the result or the field errors.
+     * @param {boolean} announce - true to show "Calculated" on success.
+     * @returns {boolean} true when a result was shown.
+     * EDGE: one bad field clears the result panel and marks only the bad fields.
+     * WHY: one path handles the button click and live typing.
+     */
+    function recalc(announce) {
+      for (var i = 0; i < FIELD_KEYS.length; i++) setFieldError(FIELD_KEYS[i], "");
+      var check = validateInputs(readRawInputs(), state.unit);
+      if (!check.ok) {
+        clearResult();
+        for (var j = 0; j < FIELD_KEYS.length; j++) {
+          if (check.errors[FIELD_KEYS[j]]) setFieldError(FIELD_KEYS[j], check.errors[FIELD_KEYS[j]]);
+        }
+        setStatus(MSG.fixFields, "err");
+        return false;
+      }
+      var v = check.values;
+      var res = computeStairs(v.rise, v.maxRiser, v.tread, v.landing, state.unit);
+      state.inputs = v;
+      state.result = res;
+      renderResult(res, v, state.unit);
+      if (announce) setStatus(MSG.calcDone, "ok");
+      else if (byId("status-msg").textContent === MSG.fixFields) setStatus("", "");
+      return true;
+    }
+
+    // [SEC:events-unit]
+    /**
+     * Load the default values and hints for one unit system into the form.
+     * @param {string} unitKey - "imperial" or "metric".
+     * @returns {void}
+     * EDGE: the landing default is always 0.
+     * WHY: switching units must not carry an inch value into a centimetre field.
+     */
+    function loadUnitDefaults(unitKey) {
+      var u = UNITS[unitKey] || UNITS.imperial;
+      byId("in-rise").value = String(u.defaults.rise);
+      byId("in-maxRiser").value = String(u.defaults.maxRiser);
+      byId("in-tread").value = String(u.defaults.tread);
+      byId("in-landing").value = String(u.defaults.landing);
+      byId("hint-rise").textContent = MSG.hints[u.key].rise;
+      byId("hint-riser").textContent = MSG.hints[u.key].maxRiser;
+      byId("hint-tread").textContent = MSG.hints[u.key].tread;
+      byId("hint-landing").textContent = MSG.hints[u.key].landing;
+      byId("unit-imperial").setAttribute("aria-pressed", u.key === "imperial" ? "true" : "false");
+      byId("unit-metric").setAttribute("aria-pressed", u.key === "metric" ? "true" : "false");
+    }
+
+    /**
+     * Switch the unit system: reset the fields, clear the result and update the toggle.
+     * @param {string} unitKey - "imperial" or "metric".
+     * @returns {void}
+     * EDGE: the same unit again still resets to defaults and clears the result.
+     * WHY: the spec says a unit switch resets numeric fields to that unit's defaults and clears the result.
+     */
+    function setUnit(unitKey) {
+      state.unit = UNITS[unitKey] ? unitKey : "imperial";
+      for (var i = 0; i < FIELD_KEYS.length; i++) setFieldError(FIELD_KEYS[i], "");
+      clearResult();
+      loadUnitDefaults(state.unit);
+      setStatus(fmt(MSG.unitSwitched, { unit: UNITS[state.unit].name }), "");
+      byId("in-rise").focus();
+    }
+
+    // [SEC:events-reset]
+    /**
+     * Restore the current unit's defaults, show the default result and clear errors.
+     * @returns {void}
+     * EDGE: keeps the current unit system; Escape calls this.
+     * WHY: one reset gives a known starting state without a reload.
+     */
+    function resetAll() {
+      for (var i = 0; i < FIELD_KEYS.length; i++) setFieldError(FIELD_KEYS[i], "");
+      loadUnitDefaults(state.unit);
+      recalc(false);
+      setStatus(MSG.resetDone, "");
+      byId("in-rise").focus();
+    }
+
+    // [SEC:export]
+    // [SECURITY] clipboard only; no network, no storage, no download.
+    /**
+     * Copy the result summary to the clipboard, with a selected-textarea fallback.
+     * @returns {void}
+     * EDGE: no result yet shows a message; a blocked clipboard API falls back to execCommand("copy").
+     * WHY: the summary is the only export; nothing is downloaded or stored.
+     */
+    function copySummary() {
+      if (!state.result || !state.inputs) {
+        setStatus(MSG.nothingCopy, "err");
+        return;
+      }
+      var text = buildSummary(state.result, state.inputs, state.unit);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          setStatus(MSG.copied, "ok");
+        }, function () {
+          copyFallback(text);
+        });
+      } else {
+        copyFallback(text);
+      }
+    }
+
+    /**
+     * Copy text through a temporary selected textarea when the clipboard API is blocked.
+     * @param {string} text - plain text to copy.
+     * @returns {void}
+     * EDGE: when even execCommand fails, shows the copy-fail message.
+     * WHY: file:// and some browsers block navigator.clipboard; this keeps Copy working.
+     */
+    function copyFallback(text) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      setStatus(ok ? MSG.copied : MSG.copyFail, ok ? "ok" : "err");
+    }
+
+    // [SEC:events-input]
+    /**
+     * Wire the buttons, unit toggle and inputs, then show the default result.
+     * @returns {void}
+     * EDGE: live editing recalculates without a status line; Escape resets.
+     * WHY: one entry point registers every handler in Zone 4.
+     */
+    function initController() {
+      byId("calc-btn").addEventListener("click", function () { recalc(true); });
+      byId("reset-btn").addEventListener("click", function () { resetAll(); });
+      byId("copy-btn").addEventListener("click", function () { copySummary(); });
+      byId("unit-imperial").addEventListener("click", function () { setUnit("imperial"); });
+      byId("unit-metric").addEventListener("click", function () { setUnit("metric"); });
+      for (var i = 0; i < FIELD_KEYS.length; i++) {
+        byId("in-" + FIELD_KEYS[i]).addEventListener("input", function () { recalc(false); });
+      }
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") resetAll(); });
+      loadUnitDefaults(state.unit);
+      recalc(false);
+    }
+    initController();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

@@ -1,0 +1,898 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Brick Calculator
+Tool Slug:        brick-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Brick cell = (face length + joint) x (face height + joint); bricks = ceil(net wall area x (1 + waste/100) / cell); standard modular brick 7 5/8 x 2 1/4 in, UK format 215 x 65 mm
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Step 1 BUILDER / SELF_SMOKE)  2026-12-30  reports/review/brick-calculator-build.md
+  Lead:      pending  pending  pending  findings 0 / fixed 0 / accepted 0
+  Security:  pending  pending  pending  rounds 0
+  QA:        pending  pending  pending  Big5 pending  Fallback n/a
+  Fix rounds: 0    Final sign-off: pending pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Brick Calculator — Bricks Needed for a Wall</title>
+  <meta name="description" content="Estimate how many bricks a wall needs from its size, brick face size, mortar joint and openings, with a waste allowance and optional cost. Free and private.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .units{border:0;padding:0;margin:0 0 14px;min-width:0}
+    .units legend{padding:0;margin-bottom:.25rem}
+    .fields{margin-top:4px}
+    .ferr{color:var(--err);font-weight:700;font-size:.9rem;margin:.3rem 0 0}
+    .ferr:empty{display:none}
+    input[aria-invalid=true]{border-color:var(--err)}
+    .actions button{min-height:48px}
+    .res{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+    .res-lab{margin:0;font-weight:700}
+    .big{font-family:var(--display);font-weight:900;font-size:clamp(1.8rem,6vw,2.6rem);line-height:1.1;margin:.15rem 0 .7rem}
+    .rows{margin:0 0 10px;padding:0}
+    .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px solid var(--line);padding:.4rem 0}
+    .row dt,.row dd{margin:0}
+    .row dd{font-weight:700;text-align:right}
+    @media(max-width:520px){.fields{grid-template-columns:minmax(0,1fr)}}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-home">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#home" data-category>Home &amp; Project</a></p>
+      <h1>Brick Calculator</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Estimate how many bricks a wall needs from its size, brick face, mortar joint, openings and waste.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="brick-calculator.html" download="helpercove-brick-calculator.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage two" aria-label="Brick calculator">
+        <form class="controls" id="brick-form" novalidate>
+          <fieldset class="units">
+            <legend class="lab">Units</legend>
+            <div class="chips">
+              <button type="button" id="unit-imperial" aria-pressed="true">Imperial (ft, in)</button>
+              <button type="button" id="unit-metric" aria-pressed="false">Metric (m, mm)</button>
+            </div>
+          </fieldset>
+          <div class="fields">
+            <div>
+              <label for="inp-length">Wall length (<span data-u="length">ft</span>)</label>
+              <input id="inp-length" data-key="length" type="text" inputmode="decimal" autocomplete="off" aria-describedby="err-length" value="20">
+              <p class="ferr" id="err-length"></p>
+            </div>
+            <div>
+              <label for="inp-height">Wall height (<span data-u="height">ft</span>)</label>
+              <input id="inp-height" data-key="height" type="text" inputmode="decimal" autocomplete="off" aria-describedby="err-height" value="8">
+              <p class="ferr" id="err-height"></p>
+            </div>
+            <div>
+              <label for="inp-brickL">Brick face length (<span data-u="brickL">in</span>)</label>
+              <input id="inp-brickL" data-key="brickL" type="text" inputmode="decimal" autocomplete="off" aria-describedby="err-brickL" value="7.625">
+              <p class="ferr" id="err-brickL"></p>
+            </div>
+            <div>
+              <label for="inp-brickH">Brick face height (<span data-u="brickH">in</span>)</label>
+              <input id="inp-brickH" data-key="brickH" type="text" inputmode="decimal" autocomplete="off" aria-describedby="err-brickH" value="2.25">
+              <p class="ferr" id="err-brickH"></p>
+            </div>
+            <div>
+              <label for="inp-joint">Mortar joint (<span data-u="joint">in</span>)</label>
+              <input id="inp-joint" data-key="joint" type="text" inputmode="decimal" autocomplete="off" aria-describedby="err-joint" value="0.375">
+              <p class="ferr" id="err-joint"></p>
+            </div>
+            <div>
+              <label for="inp-openings">Openings to deduct (<span data-u="openings">ft²</span>)</label>
+              <input id="inp-openings" data-key="openings" type="text" inputmode="decimal" autocomplete="off" aria-describedby="err-openings" value="0">
+              <p class="ferr" id="err-openings"></p>
+            </div>
+            <div>
+              <label for="inp-waste">Waste (%)</label>
+              <input id="inp-waste" data-key="waste" type="text" inputmode="decimal" autocomplete="off" aria-describedby="err-waste" value="5">
+              <p class="ferr" id="err-waste"></p>
+            </div>
+            <div>
+              <label for="inp-price">Price per brick ($, optional)</label>
+              <input id="inp-price" data-key="price" type="text" inputmode="decimal" autocomplete="off" aria-describedby="err-price" value="" placeholder="0.00">
+              <p class="ferr" id="err-price"></p>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn-main" id="calc-btn">Calculate bricks</button>
+            <button type="button" id="reset-btn">Reset</button>
+            <button type="button" id="copy-btn" disabled>Copy summary</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+        </form>
+        <div class="res" id="result" hidden aria-live="polite">
+          <p class="res-lab">Bricks needed</p>
+          <p class="big" id="res-bricks">0 bricks</p>
+          <dl class="rows">
+            <div class="row"><dt>Wall area (gross)</dt><dd id="res-gross">—</dd></div>
+            <div class="row"><dt>Openings deducted</dt><dd id="res-open">—</dd></div>
+            <div class="row"><dt>Wall area (net)</dt><dd id="res-net">—</dd></div>
+            <div class="row"><dt id="lab-per">Bricks per ft²</dt><dd id="res-per">—</dd></div>
+            <div class="row" id="row-waste"><dt>Waste</dt><dd id="res-waste">—</dd></div>
+            <div class="row" id="row-cost"><dt>Estimated cost</dt><dd id="res-cost">—</dd></div>
+          </dl>
+          <p class="note" id="formula"></p>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="brick-calculator.html" download="helpercove-brick-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/brick-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+      <div class="prose">
+        <h2>How the brick estimate works</h2>
+        <p>One brick plus its mortar joint covers a rectangle: face length plus joint, times face height plus joint. The calculator divides the net wall area, with the waste allowance added, by that rectangle and rounds up to the next whole brick. The count always uses the exact values; only the numbers shown are rounded to two decimals.</p>
+        <p>With the default modular brick (7 5/8 × 2 1/4 in) and a 3/8 in joint, one brick covers 21 in², so a square foot needs about 6.9 bricks. For a 20 × 8 ft wall with 5% waste that gives 1,152 bricks.</p>
+        <h2>What the estimate does not include</h2>
+        <p>This is a single-leaf wall only. Piers, returns, soldier courses and mortar bags are not included; add them manually. 5% waste suits a straight wall; cut openings and corners need about 10%.</p>
+        <h2>Questions</h2>
+        <details><summary>How many bricks are in a square foot?</summary><p>For a modular brick (7 5/8 × 2 1/4 in) with a 3/8 in joint, about 6.9 bricks per square foot. The page shows the figure for the brick size you enter.</p></details>
+        <details><summary>How much waste should I allow?</summary><p>5% is usual for a plain wall; use 10% if there are many openings or cut corners.</p></details>
+        <details><summary>Is my data stored or sent anywhere?</summary><p>No. Everything runs in your browser; nothing is uploaded or saved.</p></details>
+      </div>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/brick-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>► Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>► Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    var IN_PER_FT = 12;       // inches per foot
+    var MM_PER_M = 1000;      // millimetres per metre
+    var MM_PER_IN = 25.4;     // millimetres per inch (standard inch); kept for reviewers, [DECISION] each unit path uses only its own factors
+    var EPS = 1e-9;           // float-noise epsilon for the exact-multiple ceiling
+    var MAX_WASTE = 20;       // percent, upper waste limit
+    // [LIMIT] Allowed ranges per unit system; min and max are in the unit shown to the user.
+    var LIMITS = {
+      imperial: { length: [1, 200], height: [0.5, 30], brickL: [1, 24], brickH: [1, 24], joint: [0.125, 1], waste: [0, MAX_WASTE] },
+      metric: { length: [0.3, 60], height: [0.15, 10], brickL: [25, 400], brickH: [25, 400], joint: [3, 25], waste: [0, MAX_WASTE] }
+    };
+    // [LIMIT] Unit text for labels and messages.
+    var UNIT_TEXT = {
+      imperial: { length: "ft", height: "ft", brickL: "in", brickH: "in", joint: "in", openings: "ft²", waste: "%", price: "$" },
+      metric: { length: "m", height: "m", brickL: "mm", brickH: "mm", joint: "mm", openings: "m²", waste: "%", price: "$" }
+    };
+    // [DECISION] Switching units resets every field to these defaults and clears the result.
+    var DEFAULT_INPUTS = {
+      imperial: { length: "20", height: "8", brickL: "7.625", brickH: "2.25", joint: "0.375", openings: "0", waste: "5", price: "" },
+      metric: { length: "6", height: "2.5", brickL: "215", brickH: "65", joint: "10", openings: "0", waste: "5", price: "" }
+    };
+    var LABELS = { length: "Wall length", height: "Wall height", brickL: "Brick face length", brickH: "Brick face height", joint: "Mortar joint", openings: "Openings", waste: "Waste", price: "Price per brick" };
+    var FIELD_KEYS = ["length", "height", "brickL", "brickH", "joint", "openings", "waste", "price"];
+    var FIELD_IDS = { length: "inp-length", height: "inp-height", brickL: "inp-brickL", brickH: "inp-brickH", joint: "inp-joint", openings: "inp-openings", waste: "inp-waste", price: "inp-price" };
+
+    // [SEC:messages]
+    // One object holds every user-facing message so reviewers can read them together.
+    var MSG = {
+      number: "Enter a number for {label}.",
+      range: "{label} must be between {min} and {max} {unit}.",
+      openingsNeg: "Openings cannot be negative.",
+      openingsMax: "Openings cannot be more than the wall area ({max} {unit}).",
+      priceNumber: "Enter a number for price per brick, or leave it blank.",
+      priceNeg: "Price per brick must be 0 or more.",
+      priceTooBig: "That price is too large to show a cost. Use a smaller price.",
+      fixFields: "Check the highlighted fields.",
+      done: "Done. {n} estimated on your device.",
+      copied: "Summary copied to the clipboard.",
+      copyFail: "Copy is not supported here — select the formula text and copy it by hand.",
+      nothing: "Nothing to copy yet. Calculate first.",
+      reset: "Reset to the default values.",
+      unitSwitched: "Units switched. Fields are back to defaults; press Calculate bricks."
+    };
+
+    // [SEC:message-format]
+    /**
+     * Fill {name} slots in a message template.
+     * @param {string} tpl - template text with {name} slots.
+     * @param {Object} vals - values keyed by slot name.
+     * @returns {string} text with every slot replaced.
+     * EDGE: a missing key leaves its slot as written.
+     * WHY: one message shape covers every field so error wording stays the same.
+     */
+    function fmt(tpl, vals) {
+      return String(tpl).replace(/\{(\w+)\}/g, function (m, k) {
+        return Object.prototype.hasOwnProperty.call(vals, k) ? String(vals[k]) : m;
+      });
+    }
+
+    // [SEC:rounding]
+    /**
+     * Round a non-negative number half-up to 2 decimal places for display.
+     * @param {number} v - value to round, >= 0.
+     * @returns {number} rounded value.
+     * EDGE: float noise on an exact half step (1.005) rounds up; a value truly below the half step rounds down; values at or above 1e15 are returned as is.
+     * WHY: the shortest round-trip decimal string of v (no exponent between 0.005 and 1e15) is split into whole and fraction digits and rounded half-up in whole cents with BigInt, so large values keep their cents without binary float drift.
+     */
+    function round2(v) {
+      if (!(v >= 0.005)) return 0;
+      if (v >= 1e15) return v;
+      var s = String(v);
+      var dot = s.indexOf(".");
+      var whole = dot < 0 ? s : s.slice(0, dot);
+      var frac = dot < 0 ? "" : s.slice(dot + 1);
+      while (frac.length < 3) frac += "0";
+      var cents = BigInt(whole + frac.slice(0, 2));
+      if (frac.charCodeAt(2) >= 53) cents += BigInt(1);
+      var txt = cents.toString();
+      while (txt.length < 3) txt = "0" + txt;
+      return Number(txt.slice(0, txt.length - 2) + "." + txt.slice(txt.length - 2));
+    }
+
+    // [SEC:number-format]
+    /**
+     * Format a number with US grouping and a fixed number of decimals.
+     * @param {number} v - number to format.
+     * @param {number} dp - decimal places (0 to 2 or more).
+     * @returns {string} formatted text such as "1,152.00".
+     * EDGE: non-finite values show "0".
+     * WHY: Intl.NumberFormat keeps grouping and decimals consistent with the rest of the site.
+     */
+    function formatNumber(v, dp) {
+      if (!isFinite(v)) return "0";
+      return new Intl.NumberFormat("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp }).format(v);
+    }
+
+    // [SEC:area-format]
+    /**
+     * Format a small value with up to a set number of decimals and no trailing zeros.
+     * @param {number} v - value to format, >= 0.
+     * @param {number} maxDp - maximum decimal places (1 to 6).
+     * @returns {string} formatted text such as "0.145833".
+     * EDGE: non-finite values show "0".
+     * WHY: the per-brick area in square feet or metres needs more digits than the 2 dp rows.
+     */
+    function formatLoose(v, maxDp) {
+      if (!isFinite(v)) return "0";
+      return new Intl.NumberFormat("en-US", { minimumFractionDigits: 0, maximumFractionDigits: maxDp }).format(v);
+    }
+
+    // [SEC:money]
+    /**
+     * Format a dollar amount.
+     * @param {number} v - amount in dollars, >= 0.
+     * @returns {string} text such as "$0.65".
+     * EDGE: values round half-up to cents with round2; non-finite values show "$0.00".
+     * WHY: the price field is in dollars, so the cost row and the summary share one money format.
+     */
+    function money(v) {
+      return "$" + formatNumber(round2(v), 2);
+    }
+
+    // [SEC:parse-input]
+    // [SECURITY] User text is checked with a linear decimal regex and Number(); no eval and no dynamic code.
+    /**
+     * Parse one typed decimal field.
+     * @param {string} raw - text from an input box.
+     * @param {string} label - field name used in the error text (lower case).
+     * @returns {{ok:boolean, value:(number|undefined), error:(string|undefined)}} ok true with the number, or ok false with error text.
+     * EDGE: blank, letters, commas, exponents and non-finite results are errors.
+     * WHY: every numeric field accepts a plain decimal with a dot, so one parser covers them all.
+     */
+    function parseDecimal(raw, label) {
+      var t = String(raw == null ? "" : raw).trim();
+      if (!/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(t)) return { ok: false, error: fmt(MSG.number, { label: label }) };
+      var v = Number(t);
+      if (!isFinite(v)) return { ok: false, error: fmt(MSG.number, { label: label }) };
+      return { ok: true, value: v };
+    }
+
+    // [SEC:compute]
+    /**
+     * Validate the raw fields and estimate the bricks for a single-leaf wall.
+     * @param {Object} inp - {unit, length, height, brickL, brickH, joint, openings, waste, price}, values as typed text.
+     * @returns {{ok:boolean, errors?:Object, result?:Object}} ok false with per-field errors, or ok true with the result.
+     * EDGE: openings above the gross wall area error; openings equal to the wall area give 0 bricks; a cost that would be non-finite errors on the price.
+     * WHY: brick cell = (brick length + joint) x (brick height + joint); count = ceil(net area x (1 + waste/100) / cell - EPS); the epsilon keeps exact multiples from gaining one extra brick.
+     */
+    function computeBrick(inp) {
+      var src = inp && typeof inp === "object" ? inp : {};
+      var unit = src.unit === "metric" ? "metric" : "imperial";
+      var lim = LIMITS[unit];
+      var txt = UNIT_TEXT[unit];
+      var errs = {};
+      var vals = {};
+      var i;
+      for (i = 0; i < FIELD_KEYS.length; i++) {
+        var k = FIELD_KEYS[i];
+        if (k === "price") continue;
+        var p = parseDecimal(src[k], LABELS[k].toLowerCase());
+        if (!p.ok) { errs[k] = p.error; continue; }
+        if (k === "openings") {
+          if (p.value < 0) errs[k] = MSG.openingsNeg; else vals[k] = p.value;
+          continue;
+        }
+        var r = lim[k];
+        if (p.value < r[0] || p.value > r[1]) {
+          errs[k] = fmt(MSG.range, { label: LABELS[k], min: String(r[0]), max: String(r[1]), unit: txt[k] });
+          continue;
+        }
+        vals[k] = p.value;
+      }
+      var price = null;
+      var pt = String(src.price == null ? "" : src.price).trim();
+      if (pt !== "") {
+        var pp = parseDecimal(pt, "price per brick");
+        if (!pp.ok) errs.price = MSG.priceNumber;
+        else if (pp.value < 0) errs.price = MSG.priceNeg;
+        else price = pp.value;
+      }
+      var lenFactor = unit === "imperial" ? IN_PER_FT : MM_PER_M;
+      var areaFactor = lenFactor * lenFactor;
+      var grossRaw = null;
+      var grossDisp = null;
+      if (vals.length !== undefined && vals.height !== undefined) {
+        grossRaw = (vals.length * lenFactor) * (vals.height * lenFactor);
+        grossDisp = grossRaw / areaFactor;
+        if (vals.openings !== undefined && vals.openings * areaFactor > grossRaw + EPS) {
+          errs.openings = fmt(MSG.openingsMax, { max: formatNumber(round2(grossDisp), 2), unit: txt.openings });
+        }
+      }
+      for (var e in errs) {
+        if (Object.prototype.hasOwnProperty.call(errs, e)) return { ok: false, errors: errs };
+      }
+      var openDisp = vals.openings;
+      var netRaw = grossRaw - openDisp * areaFactor;
+      if (netRaw < 0) netRaw = 0;
+      var netDisp = netRaw / areaFactor;
+      var cell = (vals.brickL + vals.joint) * (vals.brickH + vals.joint);
+      var wasteFactor = 1 + vals.waste / 100;
+      var needRaw = netRaw * wasteFactor;
+      var bricks = Math.max(0, Math.ceil(needRaw / cell - EPS));
+      var cost = price === null ? null : bricks * price;
+      if (cost !== null && !isFinite(cost)) return { ok: false, errors: { price: MSG.priceTooBig } };
+      return {
+        ok: true,
+        result: {
+          unit: unit,
+          areaName: txt.openings,
+          cellUnit: unit === "imperial" ? "in²" : "mm²",
+          gross: grossDisp,
+          openings: openDisp,
+          net: netDisp,
+          perSq: areaFactor / cell,
+          cellRaw: cell,
+          need: needRaw / areaFactor,
+          waste: vals.waste,
+          bricks: bricks,
+          price: price,
+          cost: cost
+        }
+      };
+    }
+
+    // [SEC:formula]
+    /**
+     * Build the one-line formula text for the result panel.
+     * @param {Object} res - result object from computeBrick.
+     * @returns {string} plain text formula with the numbers used.
+     * EDGE: waste 0 shows "1 + 0.00 / 100"; a zero net wall gives "0 bricks".
+     * WHY: the line shows how the brick count comes from area, waste and brick cell, so a check can follow the arithmetic.
+     */
+    function buildFormula(res) {
+      var a = res.areaName;
+      var perCell = res.unit === "imperial" ? res.cellRaw / (IN_PER_FT * IN_PER_FT) : res.cellRaw / (MM_PER_M * MM_PER_M);
+      return "Net wall " + formatNumber(round2(res.net), 2) + " " + a +
+        " × (1 + " + formatNumber(res.waste, 2) + " / 100) = " + formatNumber(round2(res.need), 2) + " " + a +
+        ". One brick with joint covers " + formatNumber(round2(res.cellRaw), 2) + " " + res.cellUnit +
+        " (" + formatLoose(perCell, 6) + " " + a + " per brick). " +
+        formatNumber(round2(res.need), 2) + " " + a + " ÷ " + formatLoose(perCell, 6) + " " + a +
+        " = " + formatNumber(res.bricks, 0) + " bricks.";
+    }
+
+    // [SEC:summary]
+    /**
+     * Build the plain-text summary that Copy summary puts on the clipboard.
+     * @param {Object} res - result object from computeBrick.
+     * @returns {string} multi-line summary text.
+     * EDGE: the cost line is left out when no price was entered.
+     * WHY: one text block lets a user paste the estimate into email or a quote.
+     */
+    function buildSummary(res) {
+      var lines = [
+        "Brick Calculator",
+        "Units: " + (res.unit === "imperial" ? "Imperial (ft, in)" : "Metric (m, mm)"),
+        "Wall: " + formatNumber(round2(res.gross), 2) + " " + res.areaName + " gross, " + formatNumber(round2(res.net), 2) + " " + res.areaName + " net (openings " + formatNumber(round2(res.openings), 2) + " " + res.areaName + ")",
+        "Brick + joint: " + formatNumber(round2(res.cellRaw), 2) + " " + res.cellUnit + " per brick (" + formatNumber(round2(res.perSq), 2) + " bricks per " + res.areaName + ")",
+        "Waste: " + formatNumber(res.waste, 2) + "%",
+        "Bricks needed: " + formatNumber(res.bricks, 0)
+      ];
+      if (res.cost !== null) lines.push("Estimated cost: " + money(res.cost));
+      return lines.join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    // Page state lives in memory only: the chosen unit and the last good result.
+    var state = { unit: "imperial", last: null };
+
+    // [SEC:dom-lookup]
+    /**
+     * Short lookup for one element by id.
+     * @param {string} id - element id in this page.
+     * @returns {HTMLElement} the element.
+     * EDGE: returns null when the id is missing.
+     * WHY: keeps the DOM wiring short and easy to grep.
+     */
+    function el(id) {
+      return document.getElementById(id);
+    }
+
+    // [SEC:status]
+    /**
+     * Write the status line under the form.
+     * @param {string} msg - message text.
+     * @param {string} kind - "" , "ok" or "err".
+     * @returns {void}
+     * EDGE: any other kind adds an unknown class with no style.
+     * WHY: one helper keeps the class and text in step.
+     */
+    function setStatus(msg, kind) {
+      el("status-msg").textContent = msg;
+      el("status-msg").className = "status " + (kind || "");
+    }
+
+    // [SEC:clear-errors]
+    /**
+     * Clear every inline field error and its invalid mark.
+     * @returns {void}
+     * EDGE: missing elements are skipped.
+     * WHY: every new calculate or reset starts from a clean error state.
+     */
+    function clearErrors() {
+      for (var i = 0; i < FIELD_KEYS.length; i++) {
+        var k = FIELD_KEYS[i];
+        var e = el("err-" + k);
+        var f = el(FIELD_IDS[k]);
+        if (e) e.textContent = "";
+        if (f) f.removeAttribute("aria-invalid");
+      }
+    }
+
+    // [SEC:show-errors]
+    // [SECURITY] Error text comes only from the MSG object and is written with textContent.
+    /**
+     * Show per-field error text and mark the bad inputs.
+     * @param {Object} errs - map of field key to error text.
+     * @returns {void}
+     * EDGE: a field with no entry gets an empty message and no invalid mark.
+     * WHY: inline messages sit next to the field they belong to.
+     */
+    function showErrors(errs) {
+      for (var i = 0; i < FIELD_KEYS.length; i++) {
+        var k = FIELD_KEYS[i];
+        var msg = errs && errs[k] ? String(errs[k]) : "";
+        var e = el("err-" + k);
+        var f = el(FIELD_IDS[k]);
+        if (e) e.textContent = msg;
+        if (f) {
+          if (msg) f.setAttribute("aria-invalid", "true");
+          else f.removeAttribute("aria-invalid");
+        }
+      }
+    }
+
+    // [SEC:clear-result]
+    /**
+     * Hide the result panel and empty its values.
+     * @returns {void}
+     * EDGE: also disables Copy summary and forgets the last result.
+     * WHY: stale numbers must not stay on screen after an error or a unit change.
+     */
+    function clearResult() {
+      state.last = null;
+      el("result").hidden = true;
+      el("res-bricks").textContent = "0 bricks";
+      el("res-gross").textContent = "—";
+      el("res-open").textContent = "—";
+      el("res-net").textContent = "—";
+      el("res-per").textContent = "—";
+      el("res-waste").textContent = "—";
+      el("res-cost").textContent = "—";
+      el("row-cost").hidden = false;
+      el("formula").textContent = "";
+      el("copy-btn").disabled = true;
+    }
+
+    // [SEC:render-result]
+    // [SECURITY] Result text is built from numbers only and written with textContent.
+    /**
+     * Fill the result panel from a computeBrick result and show it.
+     * @param {Object} res - result object from computeBrick.
+     * @returns {void}
+     * EDGE: the cost row is hidden when no price was entered.
+     * WHY: one place owns every result field so the panel, formula and copy stay consistent.
+     */
+    function renderResult(res) {
+      state.last = res;
+      el("res-bricks").textContent = formatNumber(res.bricks, 0) + (res.bricks === 1 ? " brick" : " bricks");
+      el("res-gross").textContent = formatNumber(round2(res.gross), 2) + " " + res.areaName;
+      el("res-open").textContent = formatNumber(round2(res.openings), 2) + " " + res.areaName;
+      el("res-net").textContent = formatNumber(round2(res.net), 2) + " " + res.areaName;
+      el("lab-per").textContent = "Bricks per " + res.areaName;
+      el("res-per").textContent = formatNumber(round2(res.perSq), 2);
+      el("res-waste").textContent = formatNumber(res.waste, 2) + "%";
+      if (res.cost === null) {
+        el("row-cost").hidden = true;
+        el("res-cost").textContent = "—";
+      } else {
+        el("row-cost").hidden = false;
+        el("res-cost").textContent = money(res.cost);
+      }
+      el("formula").textContent = buildFormula(res);
+      el("result").hidden = false;
+      el("copy-btn").disabled = false;
+    }
+
+    // [SEC:unit-labels]
+    /**
+     * Update every unit label in the form to the current unit system.
+     * @returns {void}
+     * EDGE: unknown data-u values are ignored.
+     * WHY: labels, messages and defaults all follow state.unit.
+     */
+    function syncUnitLabels() {
+      var txt = UNIT_TEXT[state.unit];
+      var spans = document.querySelectorAll("span[data-u]");
+      for (var i = 0; i < spans.length; i++) {
+        var key = spans[i].getAttribute("data-u");
+        if (Object.prototype.hasOwnProperty.call(txt, key)) spans[i].textContent = txt[key];
+      }
+    }
+
+    // [SEC:defaults]
+    /**
+     * Put the current unit's default values into every input.
+     * @returns {void}
+     * EDGE: blanks a price field (default empty).
+     * WHY: reset and unit switching share one set of defaults.
+     */
+    function fillDefaults() {
+      var d = DEFAULT_INPUTS[state.unit];
+      for (var i = 0; i < FIELD_KEYS.length; i++) {
+        var k = FIELD_KEYS[i];
+        var f = el(FIELD_IDS[k]);
+        if (f) f.value = d[k];
+      }
+    }
+
+    // [SEC:event-units]
+    /**
+     * Switch the unit system: reset fields to that unit's defaults and clear the result.
+     * @param {string} unit - "imperial" or "metric".
+     * @returns {void}
+     * EDGE: asking for the current unit does nothing.
+     * WHY: the spec says a unit switch resets to that unit's defaults and clears the result.
+     */
+    function handleUnit(unit) {
+      if (unit !== "metric" && unit !== "imperial") return;
+      if (state.unit === unit) return;
+      state.unit = unit;
+      el("unit-imperial").setAttribute("aria-pressed", unit === "imperial" ? "true" : "false");
+      el("unit-metric").setAttribute("aria-pressed", unit === "metric" ? "true" : "false");
+      syncUnitLabels();
+      fillDefaults();
+      clearErrors();
+      clearResult();
+      setStatus(MSG.unitSwitched, "");
+    }
+
+    // [SEC:read-inputs]
+    /**
+     * Read the current unit and all input values into one plain object.
+     * @returns {Object} {unit, length, height, brickL, brickH, joint, openings, waste, price} as text.
+     * EDGE: missing inputs give an empty string, which parseDecimal reports as an error.
+     * WHY: computeBrick takes plain text so it stays free of DOM code.
+     */
+    function readInputs() {
+      var out = { unit: state.unit };
+      for (var i = 0; i < FIELD_KEYS.length; i++) {
+        var k = FIELD_KEYS[i];
+        var f = el(FIELD_IDS[k]);
+        out[k] = f ? f.value : "";
+      }
+      return out;
+    }
+
+    // [SEC:event-calculate]
+    // #brick-form submit and #calc-btn click -> readInputs -> computeBrick -> renderResult, or showErrors + status "Check the highlighted fields."
+    /**
+     * Validate the form and show the brick estimate or the field errors.
+     * @param {Event} ev - submit event from the form, or null.
+     * @returns {void}
+     * EDGE: bad fields show errors and no result; Enter in a field submits the form.
+     * WHY: the form submit event covers the button and the Enter key with one handler.
+     */
+    function handleCalculate(ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      var out = computeBrick(readInputs());
+      clearErrors();
+      if (!out.ok) {
+        clearResult();
+        showErrors(out.errors);
+        setStatus(MSG.fixFields, "err");
+        return;
+      }
+      renderResult(out.result);
+      var n = formatNumber(out.result.bricks, 0) + (out.result.bricks === 1 ? " brick" : " bricks");
+      setStatus(fmt(MSG.done, { n: n }), "ok");
+    }
+
+    // [SEC:reset]
+    // #reset-btn click and Escape key -> fillDefaults -> clearErrors -> clearResult -> status "Reset to the default values."
+    /**
+     * Restore the current unit's defaults and clear the result.
+     * @returns {void}
+     * EDGE: if #inp-length is missing, focus is skipped.
+     * WHY: reset gives the user the default example again without calculating.
+     */
+    function handleReset() {
+      fillDefaults();
+      clearErrors();
+      clearResult();
+      setStatus(MSG.reset, "");
+      if (el("inp-length")) el("inp-length").focus();
+    }
+
+    // [SEC:events-copy]
+    // #copy-btn click -> buildSummary(last result) -> navigator.clipboard.writeText; on failure shows "Copy is not supported here…".
+    /**
+     * Copy the summary of the last result to the clipboard.
+     * @returns {void}
+     * EDGE: no result shows "Nothing to copy yet."; a missing or rejected clipboard API shows the copy-fail message.
+     * WHY: the clipboard call can fail on some browsers and saved files, so the page says so instead of failing silently.
+     */
+    function handleCopy() {
+      if (!state.last) {
+        setStatus(MSG.nothing, "err");
+        return;
+      }
+      var text = buildSummary(state.last);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          function () { setStatus(MSG.copied, "ok"); },
+          function () { setStatus(MSG.copyFail, "err"); }
+        );
+      } else {
+        setStatus(MSG.copyFail, "err");
+      }
+    }
+
+    // [SEC:event-input]
+    /**
+     * Clear one field's error as soon as the user edits it.
+     * @param {Event} ev - input event from a field.
+     * @returns {void}
+     * EDGE: events from elements without data-key are ignored.
+     * WHY: the red mark should go away while the user fixes the value.
+     */
+    function onFieldInput(ev) {
+      var t = ev && ev.target;
+      if (!t || !t.getAttribute) return;
+      var k = t.getAttribute("data-key");
+      if (!k) return;
+      var e = el("err-" + k);
+      if (e) e.textContent = "";
+      t.removeAttribute("aria-invalid");
+    }
+
+    // [SEC:events-keys]
+    /**
+     * Reset the form when the user presses Escape.
+     * @param {KeyboardEvent} ev - keydown event on the document.
+     * @returns {void}
+     * EDGE: Escape inside any other element on the page also resets.
+     * WHY: matches the site pattern for calculators.
+     */
+    function onKeyDown(ev) {
+      if (ev && ev.key === "Escape") handleReset();
+    }
+
+    // [SEC:controller]
+    /**
+     * Wire the form, unit buttons, reset, copy and field events, then show the default estimate.
+     * @returns {void}
+     * EDGE: missing elements would throw at load; all ids above exist in the page markup.
+     * WHY: one init block keeps the event wiring in a single readable place.
+     */
+    (function initBrick() {
+      el("brick-form").addEventListener("submit", handleCalculate);
+      el("unit-imperial").addEventListener("click", function () { handleUnit("imperial"); });
+      el("unit-metric").addEventListener("click", function () { handleUnit("metric"); });
+      el("reset-btn").addEventListener("click", handleReset);
+      el("copy-btn").addEventListener("click", handleCopy);
+      var fields = document.querySelectorAll("#brick-form input[data-key]");
+      for (var i = 0; i < fields.length; i++) fields[i].addEventListener("input", onFieldInput);
+      document.addEventListener("keydown", onKeyDown);
+      syncUnitLabels();
+      clearErrors();
+      handleCalculate(null);
+    })();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

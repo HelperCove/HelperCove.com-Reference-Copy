@@ -1,0 +1,858 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        BTU / AC Size Calculator (Room Load)
+Tool Slug:        hvac-btu-room-load-estimator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Simplified rule-of-thumb cooling load: 20 BTU/h per ft2 at an 8 ft ceiling, adjusted for ceiling height, sun, insulation, people and kitchen heat (spec _team/specs/build/hvac-btu-room-load-estimator.md)
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Step 1 BUILDER / SELF_SMOKE)  2026-12-30  reports/review/hvac-btu-room-load-estimator-build.md
+  Lead:      pending  pending  pending  findings n / fixed n / accepted n
+  Security:  pending  pending  pending  rounds n
+  QA:        pending  pending  pending  Big5 pending  Fallback n/a
+  Fix rounds: n    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>BTU Calculator — What Size AC Do I Need?</title>
+  <meta name="description" content="Estimate a room's cooling load in BTU per hour, tons and a suggested AC size from its size, sun, insulation, people and cooking heat. Free and private.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    fieldset{border:0;margin:0;padding:0;min-width:0}
+    legend{font-weight:700;padding:0;margin-bottom:.25rem}
+    .opt-row{display:flex;flex-wrap:wrap;gap:6px 16px}
+    .opt-row label{display:inline-flex;align-items:center;gap:.4rem;font-weight:600;min-height:44px;margin:0;cursor:pointer}
+    .check-row{display:flex;align-items:flex-start;gap:.5rem;min-height:44px}
+    .check-row input{margin-top:.35rem}
+    .check-row label{font-weight:600;margin:0}
+    .err-msg{color:var(--err);font-weight:700;font-size:.92rem;margin:.35rem 0 0;min-height:0}
+    .result-card{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+    .result-card h2{font-size:1.2rem;margin:0 0 .5em}
+    .res-list{margin:0;display:grid;gap:10px}
+    .res-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}
+    .res-row dt{font-weight:700}
+    .res-row dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
+    .res-big{font-size:1.35rem;font-weight:800}
+    .formula-line{font-size:.92rem;color:var(--muted);margin:12px 0 0}
+    .disclaimer{border-left:4px solid var(--warn);padding:8px 12px;margin:14px 0 0;font-size:.92rem}
+    .prose ol,.prose ul{padding-left:1.3em}
+    .prose li{margin-bottom:.35em}
+    .unit-tag{font-weight:600;color:var(--muted)}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-home">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#home" data-category>Home &amp; Project</a></p>
+      <h1>BTU / AC Size Calculator (Room Load)</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Estimate a room's cooling load in BTU per hour, tons, a suggested AC size and a heating kW figure from its size, sun, insulation, people and cooking heat.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="hvac-btu-room-load-estimator.html" download="helpercove-hvac-btu-room-load-estimator.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage two" aria-label="Tool workspace">
+        <form class="controls" id="calc-form" novalidate>
+          <div class="fields">
+            <fieldset class="full" id="units-group">
+              <legend>Units</legend>
+              <div class="opt-row">
+                <label><input type="radio" name="units" value="imperial" checked> Imperial (ft)</label>
+                <label><input type="radio" name="units" value="metric"> Metric (m)</label>
+              </div>
+            </fieldset>
+            <div>
+              <label for="room-length">Room length <span class="unit-tag" id="len-unit">(ft)</span></label>
+              <input id="room-length" name="length" type="number" inputmode="decimal" step="any" min="1" max="200" value="20" aria-describedby="err-length">
+              <p class="err-msg" id="err-length"></p>
+            </div>
+            <div>
+              <label for="room-width">Room width <span class="unit-tag" id="wid-unit">(ft)</span></label>
+              <input id="room-width" name="width" type="number" inputmode="decimal" step="any" min="1" max="200" value="15" aria-describedby="err-width">
+              <p class="err-msg" id="err-width"></p>
+            </div>
+            <div>
+              <label for="room-height">Ceiling height <span class="unit-tag" id="hgt-unit">(ft)</span></label>
+              <input id="room-height" name="height" type="number" inputmode="decimal" step="any" min="6" max="20" value="8" aria-describedby="err-height">
+              <p class="err-msg" id="err-height"></p>
+            </div>
+            <div>
+              <label for="people-count">People in the room</label>
+              <input id="people-count" name="people" type="number" inputmode="numeric" step="1" min="1" max="50" value="2" aria-describedby="err-people">
+              <p class="err-msg" id="err-people"></p>
+            </div>
+            <fieldset class="full" id="sun-group">
+              <legend>Sun exposure</legend>
+              <div class="opt-row">
+                <label><input type="radio" name="sun" value="shaded"> Shaded</label>
+                <label><input type="radio" name="sun" value="average" checked> Average</label>
+                <label><input type="radio" name="sun" value="sunny"> Sunny</label>
+              </div>
+              <p class="err-msg" id="err-sun"></p>
+            </fieldset>
+            <fieldset class="full" id="insulation-group">
+              <legend>Insulation / room quality</legend>
+              <div class="opt-row">
+                <label><input type="radio" name="insulation" value="good"> Good</label>
+                <label><input type="radio" name="insulation" value="average" checked> Average</label>
+                <label><input type="radio" name="insulation" value="poor"> Poor</label>
+              </div>
+              <p class="err-msg" id="err-insulation"></p>
+            </fieldset>
+            <div class="full check-row">
+              <input id="kitchen-on" name="kitchen" type="checkbox">
+              <label for="kitchen-on">Kitchen in the room (cooking heat)</label>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="calc-btn" type="submit" class="btn-main">Calculate</button>
+            <button id="copy-btn" type="button">Copy summary</button>
+            <button id="reset-btn" type="button">Reset</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+        </form>
+        <div>
+          <section class="result-card" id="result-block" aria-labelledby="result-title">
+            <h2 id="result-title">Estimated room load</h2>
+            <dl class="res-list">
+              <div class="res-row"><dt>Floor area</dt><dd id="out-area">—</dd></div>
+              <div class="res-row"><dt>Cooling load</dt><dd class="res-big" id="out-btu">—</dd></div>
+              <div class="res-row"><dt>Capacity</dt><dd id="out-tons">—</dd></div>
+              <div class="res-row"><dt>Suggested standard AC size</dt><dd id="out-size">—</dd></div>
+              <div class="res-row"><dt>Heating estimate</dt><dd id="out-kw">—</dd></div>
+            </dl>
+            <p class="formula-line" id="out-formula"></p>
+            <p class="disclaimer" id="out-disclaimer"></p>
+          </section>
+          <p class="note" id="result-empty" hidden>No estimate yet. Fix the fields shown in red, or press Reset to load the defaults.</p>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="hvac-btu-room-load-estimator.html" download="helpercove-hvac-btu-room-load-estimator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/hvac-btu-room-load-estimator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <article class="prose">
+        <h2>How to use this calculator</h2>
+        <ol>
+          <li>Pick <strong>Imperial (ft)</strong> or <strong>Metric (m)</strong> and enter the room's length, width and ceiling height.</li>
+          <li>Choose the sun exposure and the insulation quality, then set the number of people and tick the kitchen box if you cook in the room.</li>
+          <li>Read the cooling load, tons, suggested standard AC size and heating kW. Press <strong>Copy summary</strong> to keep the numbers.</li>
+        </ol>
+        <h2>What the estimate includes</h2>
+        <p>The estimate starts at 20 BTU per hour per square foot for an 8 ft ceiling with average sun and average insulation. It scales with ceiling height (height ÷ 8 ft), then applies a sun multiplier (Shaded 0.9, Average 1.0, Sunny 1.1) and an insulation multiplier (Good 0.9, Average 1.0, Poor 1.1). The base assumes 2 people and no cooking: each extra person adds 600 BTU/h and a kitchen adds 4,000 BTU/h. The total rounds up to the nearest 100 BTU/h. One ton of cooling is 12,000 BTU/h, the suggested size is the smallest standard unit that covers the load, and the heating figure is BTU/h × 0.00029307107 kW.</p>
+        <h2>Limits</h2>
+        <p>This is a rule-of-thumb estimate only, not a full Manual J load calculation. It does not measure windows, doors, shading, ducts, attic heat or appliance loads. Ask an HVAC professional before you buy equipment.</p>
+        <h2>Frequently asked questions</h2>
+        <details>
+          <summary>How many BTU do I need per square foot?</summary>
+          <p>This estimate starts at 20 BTU per hour per square foot for an 8 ft ceiling with average sun and insulation, then adjusts for ceiling height, sun, insulation, people and cooking.</p>
+        </details>
+        <details>
+          <summary>What size AC is a ton?</summary>
+          <p>One ton of cooling is 12,000 BTU per hour. The page shows the load in tons and the next standard unit size above it.</p>
+        </details>
+        <details>
+          <summary>Is my data stored or sent anywhere?</summary>
+          <p>No. Everything runs in your browser; nothing is uploaded or saved.</p>
+        </details>
+      </article>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/hvac-btu-room-load-estimator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>► Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>► Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:messages]
+    // All user-facing text lives here so reviewers can read every message in one place.
+    var MSG = {
+      numBad: "{label} must be a number.",
+      numRange: "{label} must be between {min} and {max} {unit}.",
+      peopleBad: "People must be a whole number from 1 to 50.",
+      choiceBad: "Pick one of the options for {label}.",
+      calculated: "Estimate ready. Calculated on your device.",
+      copied: "Summary copied to the clipboard.",
+      copyFail: "Copy is not supported here — select the numbers on the page and copy them by hand.",
+      reset: "Defaults loaded.",
+      unitsChanged: "Units changed. Check the values, then press Calculate.",
+      ready: "Estimate ready.",
+      overSize: "Over 60,000 BTU/h: plan for more than one unit and ask an HVAC professional.",
+      overSizeShort: "over 60,000 BTU/h (more than one unit)",
+      fixFields: "Check the fields marked in red.",
+      copyNoResult: "Fix the fields marked in red, then copy the summary."
+    };
+    // [SEC:constants]
+    // [LIMIT] Ranges from the spec: length/width 1-200 ft (0.3-60 m), height 6-20 ft (1.8-6 m), people 1-50.
+    // [DECISION] Base 20 BTU/h per ft2 at 8 ft, 600 BTU/h per extra person and 4,000 BTU/h kitchen are simplified published rules of thumb; page text calls it an estimate only.
+    // [ASSUME] 8 ft = 2.4384 m and 1 m2 = 10.763910416709722 ft2, as the spec gives.
+    // Formula constants and limits (spec: build/hvac-btu-room-load-estimator.md).
+    var FT2_PER_M2 = 10.763910416709722;   // square feet in one square metre
+    var HEIGHT_REF_FT = 8;                 // reference ceiling height, feet
+    var HEIGHT_REF_M = 2.4384;             // 8 ft in metres
+    var BTU_PER_FT2 = 20;                  // base cooling load per ft2 at the reference height
+    var BASE_PEOPLE = 2;                   // people assumed by the base load
+    var PERSON_BTU = 600;                  // extra cooling load per person above BASE_PEOPLE, BTU/h
+    var KITCHEN_BTU = 4000;                // cooking heat when the kitchen box is ticked, BTU/h
+    var BTU_PER_TON = 12000;               // one ton of cooling in BTU/h
+    var W_PER_BTUH = 0.29307107;           // watts in one BTU/h
+    var BTU_STEP = 100;                    // cooling load rounds up to this step, BTU/h
+    var PEOPLE_MIN = 1;                    // fewest people allowed
+    var PEOPLE_MAX = 50;                   // most people allowed
+    var SUN_FACTORS = { shaded: 0.9, average: 1.0, sunny: 1.1 };
+    var INSULATION_FACTORS = { good: 0.9, average: 1.0, poor: 1.1 };
+    var STANDARD_SIZES = [6000, 9000, 12000, 15000, 18000, 24000, 30000, 36000, 42000, 48000, 60000]; // common AC sizes, BTU/h
+    var DISCLAIMER = "Rule-of-thumb estimate only, not a full Manual J load calculation. Ask an HVAC professional before you buy.";
+    var UNIT_LIMITS = {
+      imperial: { unit: "ft", length: { min: 1, max: 200 }, width: { min: 1, max: 200 }, height: { min: 6, max: 20 }, defaults: { length: "20", width: "15", height: "8" } },
+      metric: { unit: "m", length: { min: 0.3, max: 60 }, width: { min: 0.3, max: 60 }, height: { min: 1.8, max: 6 }, defaults: { length: "6", width: "4.5", height: "2.4" } }
+    };
+
+    // [SEC:helpers]
+    /**
+     * Fill {name} placeholders in a message template.
+     * @param {string} tpl - text with {name} slots from MSG.
+     * @param {Object} vals - values keyed by slot name.
+     * @returns {string} text with every slot replaced.
+     * EDGE: a slot with no value stays as written; extra values are ignored.
+     * WHY: every error message keeps one shape and one source.
+     */
+    function fillMsg(tpl, vals) {
+      var out = String(tpl);
+      var keys = Object.keys(vals || {});
+      for (var i = 0; i < keys.length; i++) out = out.split("{" + keys[i] + "}").join(String(vals[keys[i]]));
+      return out;
+    }
+
+    // [SEC:rounding]
+    /**
+     * Round a non-negative number half-up to 2 decimal places for display.
+     * @param {number} v - value to round, >= 0.
+     * @returns {number} rounded value.
+     * EDGE: float noise on an exact half step (0.625 -> 0.63) rounds up; non-finite values return 0.
+     * WHY: the spec asks for display rounding half-up to 2 dp; the shortest decimal string of v is rounded in whole cents with BigInt, so large finite values keep their cents.
+     */
+    function round2(v) {
+      if (!isFinite(v) || !(v > 0)) return 0;
+      if (v >= 1e15) return v;
+      var s = String(v);
+      if (s.indexOf("e") !== -1 || s.indexOf("E") !== -1) return v;
+      var dot = s.indexOf(".");
+      var whole = dot < 0 ? s : s.slice(0, dot);
+      var frac = dot < 0 ? "" : s.slice(dot + 1);
+      while (frac.length < 3) frac += "0";
+      var cents = BigInt(whole + frac.slice(0, 2));
+      if (frac.charCodeAt(2) >= 53) cents += BigInt(1);
+      var txt = cents.toString();
+      while (txt.length < 3) txt = "0" + txt;
+      return Number(txt.slice(0, txt.length - 2) + "." + txt.slice(txt.length - 2));
+    }
+
+    // [SEC:format]
+    /**
+     * Format a number with US grouping and a fixed number of decimals.
+     * @param {number} v - number to format.
+     * @param {number} dp - decimal places (0 to 2).
+     * @returns {string} text such as "6,000" or "0.50".
+     * EDGE: non-finite values show "0"; negative zero shows "0".
+     * WHY: Intl.NumberFormat keeps grouping and decimals consistent with the rest of the site.
+     */
+    function formatNumber(v, dp) {
+      if (!isFinite(v)) return "0";
+      return new Intl.NumberFormat("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp }).format(v);
+    }
+
+    /**
+     * Format a length for the summary without trailing zeros.
+     * @param {number} v - typed length in ft or m.
+     * @returns {string} text such as "20", "4.5", "0.9843" or "2.4".
+     * EDGE: non-finite values show "0".
+     * WHY: the summary and the formula line echo the typed number or height factor without padding.
+     */
+    function formatLength(v) {
+      if (!isFinite(v)) return "0";
+      return new Intl.NumberFormat("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 4 }).format(v);
+    }
+
+    // [SEC:parse-input]
+    // [SECURITY] User-typed strings pass a linear regex and a numeric range check before use; no eval, no HTML.
+    /**
+     * Parse one typed decimal field inside its unit range.
+     * @param {string} raw - text from an input box.
+     * @param {string} label - field name used in the error text.
+     * @param {{min:number,max:number}} range - allowed range in the current unit.
+     * @param {string} unit - unit shown in the error text ("ft" or "m").
+     * @returns {{ok:boolean, value:(number|undefined), error:(string|undefined)}} ok true with the number, or ok false with error text.
+     * EDGE: blank, "12abc", negative, "NaN", "1e3", "." and out-of-range values are errors.
+     * WHY: every measurement field uses one regex and one range check, so errors read the same.
+     */
+    function parseMeasure(raw, label, range, unit) {
+      var t = String(raw == null ? "" : raw).trim();
+      if (t === "" || !/^-?\d+(\.\d+)?$/.test(t)) {
+        return { ok: false, error: fillMsg(MSG.numBad, { label: label }) };
+      }
+      var v = Number(t);
+      if (!isFinite(v) || v < range.min || v > range.max) {
+        return { ok: false, error: fillMsg(MSG.numRange, { label: label, min: range.min, max: range.max, unit: unit }) };
+      }
+      return { ok: true, value: v };
+    }
+
+    /**
+     * Parse the people field as a whole number inside 1 to 50.
+     * @param {string} raw - text from the people input.
+     * @returns {{ok:boolean, value:(number|undefined), error:(string|undefined)}} ok true with the integer, or ok false with error text.
+     * EDGE: blank, "2.5", "-1", "0", "51" and "2abc" are errors.
+     * WHY: people count is whole and bounded; one message covers every bad value.
+     */
+    function parsePeople(raw) {
+      var t = String(raw == null ? "" : raw).trim();
+      if (!/^\d+$/.test(t)) return { ok: false, error: MSG.peopleBad };
+      var v = Number(t);
+      if (!isFinite(v) || v < PEOPLE_MIN || v > PEOPLE_MAX) return { ok: false, error: MSG.peopleBad };
+      return { ok: true, value: v };
+    }
+
+    // [SEC:compute]
+    /**
+     * Estimate the room cooling load, AC size and heating kW from the raw form values.
+     * @param {Object} input - {units, length, width, height, sun, insulation, people, kitchen} as typed strings and option keys.
+     * @returns {{ok:boolean, errors?:Array, result?:Object}} ok true with the result, or ok false with a list of {field, error}.
+     * EDGE: missing option keys, bad numbers, out-of-range values and non-whole people give field errors; never throws or returns NaN.
+     * WHY: pure function so the worked test cases run in Node without a DOM; formula follows the spec: base = areaFt2 x 20 x heightFactor x sunFactor x insulationFactor.
+     */
+    function computeLoad(input) {
+      var errors = [];
+      var units = input && input.units === "metric" ? "metric" : "imperial";
+      var lim = UNIT_LIMITS[units];
+      var lenR = parseMeasure(input && input.length, "Room length", lim.length, lim.unit);
+      if (!lenR.ok) errors.push({ field: "length", error: lenR.error });
+      var widR = parseMeasure(input && input.width, "Room width", lim.width, lim.unit);
+      if (!widR.ok) errors.push({ field: "width", error: widR.error });
+      var hgtR = parseMeasure(input && input.height, "Ceiling height", lim.height, lim.unit);
+      if (!hgtR.ok) errors.push({ field: "height", error: hgtR.error });
+      var pplR = parsePeople(input && input.people);
+      if (!pplR.ok) errors.push({ field: "people", error: pplR.error });
+      var sunKey = input && input.sun;
+      var sunFactor = Object.prototype.hasOwnProperty.call(SUN_FACTORS, sunKey) ? SUN_FACTORS[sunKey] : null;
+      if (sunFactor === null) errors.push({ field: "sun", error: fillMsg(MSG.choiceBad, { label: "sun exposure" }) });
+      var insKey = input && input.insulation;
+      var insFactor = Object.prototype.hasOwnProperty.call(INSULATION_FACTORS, insKey) ? INSULATION_FACTORS[insKey] : null;
+      if (insFactor === null) errors.push({ field: "insulation", error: fillMsg(MSG.choiceBad, { label: "insulation" }) });
+      if (errors.length) return { ok: false, errors: errors };
+
+      var areaNative = lenR.value * widR.value;
+      var areaM2 = units === "metric" ? areaNative : areaNative / FT2_PER_M2;
+      var areaFt2 = units === "metric" ? areaNative * FT2_PER_M2 : areaNative;
+      var heightFactor = units === "metric" ? hgtR.value / HEIGHT_REF_M : hgtR.value / HEIGHT_REF_FT;
+      var base = areaFt2 * BTU_PER_FT2 * heightFactor * sunFactor * insFactor;
+      var extraPeople = Math.max(0, pplR.value - BASE_PEOPLE) * PERSON_BTU;
+      var kitchenBTU = input && input.kitchen === true ? KITCHEN_BTU : 0;
+      var rawBTU = base + extraPeople + kitchenBTU;
+      var btu = Math.ceil(rawBTU / BTU_STEP - 1e-9) * BTU_STEP;
+      var tons = btu / BTU_PER_TON;
+      var kw = btu * W_PER_BTUH / 1000;
+      var suggested = null;
+      for (var i = 0; i < STANDARD_SIZES.length; i++) {
+        if (STANDARD_SIZES[i] >= btu) { suggested = STANDARD_SIZES[i]; break; }
+      }
+      return {
+        ok: true,
+        result: {
+          units: units,
+          unit: lim.unit,
+          length: lenR.value,
+          width: widR.value,
+          height: hgtR.value,
+          sun: sunKey,
+          insulation: insKey,
+          people: pplR.value,
+          kitchen: !!(input && input.kitchen === true),
+          areaNative: areaNative,
+          areaM2: areaM2,
+          areaFt2: areaFt2,
+          heightFactor: heightFactor,
+          sunFactor: sunFactor,
+          insFactor: insFactor,
+          base: base,
+          extraPeople: extraPeople,
+          kitchenBTU: kitchenBTU,
+          rawBTU: rawBTU,
+          btu: btu,
+          tons: tons,
+          kw: kw,
+          suggested: suggested,
+          over: suggested === null
+        }
+      };
+    }
+
+    // [SEC:result-format]
+    /**
+     * Turn a computeLoad result into the display strings and the copyable summary.
+     * @param {Object} r - result object from computeLoad.
+     * @returns {Object} {area, btu, tons, size, kw, formula, summary} as plain text.
+     * EDGE: "over 60,000" gives the multi-unit message instead of a size; large values keep grouping.
+     * WHY: display and clipboard text share one formatter, so the screen and the copy always agree.
+     */
+    function formatResult(r) {
+      var area;
+      if (r.units === "metric") {
+        area = formatNumber(round2(r.areaM2), 2) + " m² (" + formatNumber(round2(r.areaFt2), 2) + " ft²)";
+      } else {
+        area = formatNumber(round2(r.areaFt2), 2) + " ft²";
+      }
+      var btuText = formatNumber(round2(r.btu), 0) + " BTU/h";
+      var tonsText = formatNumber(round2(r.tons), 2) + " ton" + (round2(r.tons) === 1 ? "" : "s");
+      var sizeText = r.over
+        ? MSG.overSize
+        : formatNumber(r.suggested, 0) + " BTU/h";
+      var kwText = formatNumber(round2(r.kw), 2) + " kW";
+      var formula = "Area " +         formatNumber(round2(r.areaFt2), 2) + " ft² × " + BTU_PER_FT2 + " BTU/h per ft² × height factor " +
+        formatLength(r.heightFactor) + " × sun " + formatNumber(r.sunFactor, 1) + " × insulation " + formatNumber(r.insFactor, 1) +
+        " = " + formatNumber(round2(r.base), 2) + " BTU/h; + " + formatNumber(r.extraPeople, 0) + " BTU/h people; + " +
+        formatNumber(r.kitchenBTU, 0) + " BTU/h kitchen; raw " + formatNumber(round2(r.rawBTU), 2) + " → rounded up → " + btuText + ".";
+      var roomLine = "Room: " + formatLength(r.length) + " × " + formatLength(r.width) + " × " + formatLength(r.height) + " " + r.unit +
+        " · floor " + area;
+      var summary = [
+        "BTU / AC Size Calculator (Room Load) — HelperCove",
+        roomLine,
+        "Sun: " + r.sun + " · Insulation: " + r.insulation + " · People: " + r.people + " · Kitchen: " + (r.kitchen ? "yes" : "no"),
+        formula,
+        "Cooling load: " + btuText + " (" + tonsText + ")",
+        "Suggested standard AC size: " + (r.over ? MSG.overSizeShort : formatNumber(r.suggested, 0) + " BTU/h"),
+        "Heating estimate: " + kwText,
+        DISCLAIMER
+      ].join("\n");
+      return { area: area, btu: btuText, tons: tonsText, size: sizeText, kw: kwText, formula: formula, summary: summary };
+    }
+
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    /**
+     * Read the form controls into a plain input object for computeLoad.
+     * @param {HTMLFormElement} form - the calculator form.
+     * @returns {Object} {units, length, width, height, sun, insulation, people, kitchen}.
+     * EDGE: an unchecked radio group gives "" so computeLoad reports the choice error.
+     * WHY: one reader keeps the DOM ids out of the pure logic.
+     */
+    function readForm(form) {
+      function radio(name) {
+        var el = form.querySelector('input[name="' + name + '"]:checked');
+        return el ? el.value : "";
+      }
+      var kitchenEl = document.getElementById("kitchen-on");
+      return {
+        units: radio("units") || "imperial",
+        length: document.getElementById("room-length").value,
+        width: document.getElementById("room-width").value,
+        height: document.getElementById("room-height").value,
+        sun: radio("sun"),
+        insulation: radio("insulation"),
+        people: document.getElementById("people-count").value,
+        kitchen: !!(kitchenEl && kitchenEl.checked)
+      };
+    }
+
+    // [SEC:render]
+    /**
+     * Show the result strings in the result card and hide the empty note.
+     * @param {Object} out - display strings from formatResult.
+     * @returns {void}
+     * EDGE: values are set with textContent only, so no user text is parsed as HTML.
+     * WHY: one render path for the first run, live edits and Reset.
+     */
+    function renderResult(out) {
+      document.getElementById("out-area").textContent = out.area;
+      document.getElementById("out-btu").textContent = out.btu;
+      document.getElementById("out-tons").textContent = out.tons;
+      document.getElementById("out-size").textContent = out.size;
+      document.getElementById("out-kw").textContent = out.kw;
+      document.getElementById("out-formula").textContent = out.formula;
+      document.getElementById("out-disclaimer").textContent = DISCLAIMER;
+      document.getElementById("result-block").hidden = false;
+      document.getElementById("result-empty").hidden = true;
+    }
+
+    // [SEC:errors]
+    /**
+     * Clear all inline error lines and the result, ready for a new pass.
+     * @returns {void}
+     * EDGE: fields without an error element are skipped.
+     * WHY: errors and the result must never show together.
+     */
+    function clearErrors() {
+      var ids = ["err-length", "err-width", "err-height", "err-people", "err-sun", "err-insulation"];
+      for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        if (el) el.textContent = "";
+      }
+    }
+
+    /**
+     * Show inline field errors and hide the result card.
+     * @param {Array} errors - list of {field, error} from computeLoad.
+     * @returns {void}
+     * EDGE: only the first error per field is shown; unknown fields are ignored.
+     * WHY: each message sits under its own field so the user sees what to fix.
+     */
+    function renderErrors(errors) {
+      var seen = {};
+      for (var i = 0; i < errors.length; i++) {
+        var f = errors[i].field;
+        if (seen[f]) continue;
+        seen[f] = true;
+        var el = document.getElementById("err-" + f);
+        if (el) el.textContent = errors[i].error;
+      }
+      document.getElementById("result-block").hidden = true;
+      document.getElementById("result-empty").hidden = false;
+    }
+
+    // [SEC:controller]
+    /**
+     * Validate the form, show errors or the estimate, and return the result.
+     * @returns {Object|null} result object when ok, else null.
+     * EDGE: shows "No estimate yet" note when any field is invalid.
+     * WHY: every input event and the Calculate button share this one path.
+     */
+    var lastResult = null;
+    function update() {
+      var form = document.getElementById("calc-form");
+      clearErrors();
+      var r = computeLoad(readForm(form));
+      if (!r.ok) {
+        lastResult = null;
+        renderErrors(r.errors);
+        setStatus(MSG.fixFields, "err");
+        return null;
+      }
+      lastResult = r.result;
+      renderResult(formatResult(r.result));
+      return r.result;
+    }
+
+    /**
+     * Set the status line text and color class.
+     * @param {string} m - message text.
+     * @param {string} k - "ok", "err" or "".
+     * @returns {void}
+     * EDGE: non-string text is cast with String.
+     * WHY: one function keeps the live region class and text in step.
+     */
+    function setStatus(m, k) {
+      var el = document.getElementById("status-msg");
+      el.textContent = String(m == null ? "" : m);
+      el.className = "status " + (k || "");
+    }
+
+    // [SEC:units]
+    /**
+     * Reset the three measurement fields and their hints to the defaults of a unit system.
+     * @param {"imperial"|"metric"} units - selected unit system.
+     * @returns {void}
+     * EDGE: an unknown value falls back to imperial.
+     * WHY: switching units must not carry a number from the other unit system.
+     */
+    function applyUnitDefaults(units) {
+      var u = units === "metric" ? "metric" : "imperial";
+      var lim = UNIT_LIMITS[u];
+      document.getElementById("room-length").value = lim.defaults.length;
+      document.getElementById("room-width").value = lim.defaults.width;
+      document.getElementById("room-height").value = lim.defaults.height;
+      document.getElementById("len-unit").textContent = "(" + lim.unit + ")";
+      document.getElementById("wid-unit").textContent = "(" + lim.unit + ")";
+      document.getElementById("hgt-unit").textContent = "(" + lim.unit + ")";
+      document.getElementById("room-length").min = String(lim.length.min);
+      document.getElementById("room-length").max = String(lim.length.max);
+      document.getElementById("room-width").min = String(lim.width.min);
+      document.getElementById("room-width").max = String(lim.width.max);
+      document.getElementById("room-height").min = String(lim.height.min);
+      document.getElementById("room-height").max = String(lim.height.max);
+    }
+
+    /**
+     * Clear the result card and any errors (used when the unit changes).
+     * @returns {void}
+     * EDGE: leaves the status line to the caller.
+     * WHY: the spec says a unit switch clears the old result.
+     */
+    function clearResult() {
+      lastResult = null;
+      clearErrors();
+      document.getElementById("out-area").textContent = "—";
+      document.getElementById("out-btu").textContent = "—";
+      document.getElementById("out-tons").textContent = "—";
+      document.getElementById("out-size").textContent = "—";
+      document.getElementById("out-kw").textContent = "—";
+      document.getElementById("out-formula").textContent = "";
+      document.getElementById("result-block").hidden = true;
+      document.getElementById("result-empty").hidden = false;
+    }
+
+    // [SEC:reset]
+    /**
+     * Restore every control to its default and show the default estimate.
+     * @returns {void}
+     * EDGE: checks the Imperial radio, Average sun, Average insulation, 2 people, kitchen off.
+     * WHY: Reset must return the page to the state a fresh visit shows.
+     */
+    function resetAll() {
+      var form = document.getElementById("calc-form");
+      form.reset();
+      document.querySelector('input[name="units"][value="imperial"]').checked = true;
+      applyUnitDefaults("imperial");
+      document.getElementById("kitchen-on").checked = false;
+      update();
+      setStatus(MSG.reset, "ok");
+    }
+
+    // [SEC:copy]
+    // [SECURITY] Clipboard write of fixed-format text only; fallback uses a temporary readonly textarea and execCommand('copy').
+    /**
+     * Put the plain-text summary on the clipboard and report the result.
+     * @returns {void}
+     * EDGE: when no result is ready it asks for valid fields; without clipboard support it shows a manual-copy message.
+     * WHY: the summary is the only output the user keeps, so it must work offline and never fail silently.
+     */
+    function copySummary() {
+      if (!lastResult) { setStatus(MSG.copyNoResult, "err"); return; }
+      var text = formatResult(lastResult).summary;
+      function manual() {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        setStatus(ok ? MSG.copied : MSG.copyFail, ok ? "ok" : "err");
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { setStatus(MSG.copied, "ok"); }, manual);
+      } else {
+        manual();
+      }
+    }
+
+    // [SEC:events-input]
+    /*
+     * Event wiring for the calculator form:
+     * - "input" and "change" on #calc-form call update() except a unit radio switch, which calls applyUnitDefaults + clearResult.
+     * - Submit (Calculate, #calc-btn) calls update() and then shows MSG.calculated or the field errors.
+     * - #copy-btn click calls copySummary(); #reset-btn click calls resetAll(); Escape calls resetAll().
+     * - Failure shows inline errors under the fields plus a red status line.
+     */
+    (function initCalculator() {
+      var form = document.getElementById("calc-form");
+      form.addEventListener("input", function (ev) {
+        if (ev.target && ev.target.name === "units") return;
+        update();
+      });
+      form.addEventListener("change", function (ev) {
+        if (ev.target && ev.target.name === "units") {
+          applyUnitDefaults(ev.target.value);
+          clearResult();
+          setStatus(MSG.unitsChanged, "");
+          return;
+        }
+        update();
+      });
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (update()) setStatus(MSG.calculated, "ok");
+      });
+      document.getElementById("copy-btn").addEventListener("click", copySummary);
+      document.getElementById("reset-btn").addEventListener("click", resetAll);
+      document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") resetAll(); });
+      update();
+      setStatus(MSG.ready, "ok");
+    })();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

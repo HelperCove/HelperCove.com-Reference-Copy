@@ -205,7 +205,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         <h2>How it works</h2>
         <p>Paste your text into the input box. The page detects the format, converts it as you type and shows the result on the right. Use Swap to turn the result back into input, then Copy or Download the converted file.</p>
         <p>The YAML parser covers block mappings, block sequences, flow lists and maps, quoted strings, comments and the YAML 1.2 core scalar types. The TOML parser covers keys, dotted keys, tables, arrays of tables, strings, numbers, booleans, arrays and inline tables. Anchors, tags, block scalars and TOML dates are not supported and show one clear error line.</p>
-        <p class="note">Limits: input up to 1 MB, nesting up to 64 levels, arrays up to 100,000 items. Numbers use standard browser doubles, the same as JSON.</p>
+        <p class="note">Limits: input up to 1 MB, nesting up to 64 levels, arrays up to 100,000 items. Numbers use standard browser doubles. Integer-valued numbers outside −9007199254740991 to 9007199254740991 are rejected; quote large integers to keep them as strings.</p>
         <h2>FAQ</h2>
         <h3>Is my data uploaded?</h3>
         <p>No. All parsing and conversion runs in your browser; nothing leaves your device.</p>
@@ -244,7 +244,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
     var FORMAT_EXT = { json: "json", yaml: "yaml", toml: "toml" };
     var FORMAT_LABEL = { json: "JSON", yaml: "YAML", toml: "TOML" };
     // [DECISION] Default target is YAML: the spec sample input is JSON, and target JSON would show the same-format error at load (spec defaults conflict).
-    // [DECISION] Numbers use IEEE-754 doubles like JSON; integers beyond 2^53 can lose precision.
+    // [DECISION] Reject unsafe integer-valued numbers in all formats, including float/exponent spellings; quoted digits remain strings.
     // [DECISION] YAML plain-safe rule is a little stricter than the spec text (quotes a leading - ? : , or a trailing :) so values always read back the same.
     // [DECISION] Load sample loads YAML when the target is JSON, so the format pair always differs.
 
@@ -257,6 +257,8 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       tooManyItems: "An array has more than 100,000 items.",
       tooManyKeys: "A table has more than 100,000 keys.",
       badNumber: "Number is not finite.",
+      unsafeInteger: "Integer is outside the safe range (-9007199254740991 to 9007199254740991). Quote it to preserve it as a string.",
+      yamlDup: "Duplicate key",
       sameFormat: "Pick two different formats",
       tomlTop: "TOML document must be a table",
       tomlNull: "TOML cannot represent null values",
@@ -380,8 +382,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       var t = typeof v;
       if (t === "string" || t === "boolean") return v;
       if (t === "number") {
-        if (!isFinite(v)) throw convError(0, MSG.badNumber);
-        return v;
+        return finiteNumber(v, 0);
       }
       if (depth > MAX_DEPTH) throw convError(0, MSG.tooDeep);
       if (Array.isArray(v)) {
@@ -425,6 +426,14 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
      * WHY: JSON.parse is the only JSON parser needed (RFC 8259), no library.
      */
     function parseJson(text) {
+      // Scan number tokens outside strings before JSON.parse can round them.
+      var tokens = /"(?:[^"\\]|\\[\s\S])*"|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g;
+      var token, scanLine = 1, scanPos = 0;
+      while ((token = tokens.exec(text)) !== null) {
+        if (!token[1]) continue;
+        for (; scanPos < token.index; scanPos++) if (text.charCodeAt(scanPos) === 10) scanLine++;
+        finiteNumber(Number(token[1]), scanLine);
+      }
       try { return JSON.parse(text); }
       catch (e) {
         var raw = String((e && e.message) || "Invalid JSON");
@@ -515,8 +524,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
           var nextCut = stripYamlComment(nextRaw).trim();
           if (nextWs.indexOf("\t") >= 0 && nextCut) throw convError(nextLine, MSG.tabIndent);
           i++; guard++;
-          if (!nextCut) continue;
-          joined += " " + nextCut;
+          joined += "\n" + nextCut;
           bal = flowBalance(joined);
         }
         if (bal.depth > 0) throw convError(lineNo, MSG.yamlFlow);
@@ -528,15 +536,16 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
 
     // [SEC:parse-yaml-scalar]
     /**
-     * Check a number for finiteness.
+     * Check a number for finiteness and safe integer range.
      * @param {number} v - parsed number.
      * @param {number} line - line number for errors.
      * @returns {number} the same finite number.
-     * EDGE: overflow to Infinity throws.
+     * EDGE: overflow and unsafe integer-valued numbers (including exponent notation) throw.
      * WHY: JSON and TOML cannot hold Infinity or NaN.
      */
     function finiteNumber(v, line) {
       if (!isFinite(v)) throw convError(line, MSG.badNumber);
+      if (Number.isInteger(v) && !Number.isSafeInteger(v)) throw convError(line, MSG.unsafeInteger);
       return v;
     }
 
@@ -596,7 +605,8 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
           i += 2;
           continue;
         }
-        out += c;
+        if (c === "\n") { if (t.charAt(i - 1) !== "\n") out += " "; }
+        else out += c;
         i++;
       }
       throw convError(line, MSG.yamlQuoteEnd);
@@ -620,7 +630,8 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
           if (t.charAt(i + 1) === "'") { out += "'"; i += 2; continue; }
           return { value: out, next: i + 1 };
         }
-        out += c;
+        if (c === "\n") { if (t.charAt(i - 1) !== "\n") out += " "; }
+        else out += c;
         i++;
       }
       throw convError(line, MSG.yamlQuoteEnd);
@@ -729,6 +740,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         if (st.t.charAt(st.p) === "}") { st.p++; return obj; }
         while (true) {
           skipFlowWs(st);
+          var keyPos = st.p;
           var key;
           var kc = st.t.charAt(st.p);
           if (kc === '"') { var kd = readDouble(st.t, st.p, st.line); key = kd.value; st.p = kd.next; }
@@ -743,6 +755,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
           skipFlowWs(st);
           if (st.t.charAt(st.p) !== ":") throw convError(st.line, MSG.yamlDupColon);
           st.p++;
+          if (Object.prototype.hasOwnProperty.call(obj, key)) throw convError(st.line + lineAt(st.t, keyPos) - 1, MSG.yamlDup + " '" + key + "'");
           obj[key] = flowValue(st);
           skipFlowWs(st);
           var e = st.t.charAt(st.p);
@@ -755,7 +768,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       if (c === "'") { var qs2 = readSingle(st.t, st.p, st.line); st.p = qs2.next; return qs2.value; }
       var s0 = st.p;
       while (st.p < st.t.length && ",]}".indexOf(st.t.charAt(st.p)) < 0) st.p++;
-      var plain = st.t.slice(s0, st.p).trim();
+      var plain = st.t.slice(s0, st.p).trim().replace(/\n+/g, " ");
       if (!plain) throw convError(st.line, MSG.yamlFlow);
       yamlCheckKey(plain, st.line);
       if (plain.indexOf(": ") >= 0) throw convError(st.line, MSG.yamlColon);
@@ -875,7 +888,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
      * @param {{lines:Array, idx:number}} st - token stream.
      * @param {number} indent - indentation of the "key:" lines.
      * @returns {Object} null-prototype table with string keys.
-     * EDGE: a deeper block after "key:" is its value; a "- " item at the same indent belongs to that key; a duplicate key keeps the last value.
+     * EDGE: a deeper block after "key:" is its value; a "- " item at the same indent belongs to that key; a duplicate key throws with its name and line.
      * WHY: block mappings are the main YAML shape.
      */
     function parseYamlMapping(st, indent) {
@@ -887,6 +900,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         if (isSeqLine(ln.text)) throw convError(ln.line, MSG.yamlKey);
         var kv = splitYamlKey(ln.text, ln.line);
         if (!kv) throw convError(ln.line, MSG.yamlKey);
+        if (Object.prototype.hasOwnProperty.call(obj, kv.key)) throw convError(ln.line, MSG.yamlDup + " '" + kv.key + "'");
         st.idx++;
         var val;
         if (kv.rest === "") {

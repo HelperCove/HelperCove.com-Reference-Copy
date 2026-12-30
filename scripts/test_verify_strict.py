@@ -171,6 +171,32 @@ class Strict(unittest.TestCase):
         m = self.manifest(); self.tool(m)["built_at"] = "1999-01-01"; self.save_manifest(m)
         self.expect_fail("manifest drift")
 
+    # T29-A: status must be derived from the receipts
+    def test_unknown_status_fails(self):
+        m = self.manifest(); self.tool(m)["status"] = "INVALID-STATUS"; self.save_manifest(m)
+        self.expect_fail(f"{TOOL}: unknown status 'INVALID-STATUS'")
+
+    def test_all_statuses_invalid_in_both_manifests_fails(self):
+        m = self.manifest()
+        for t in m["tools"]:
+            t["status"] = "INVALID-STATUS"
+        self.save_manifest(m)  # Reference manifest is left as it is; the check must not depend on the drift message
+        r = run_verify(self.repo)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("unknown status", r.stdout)
+
+    def test_passing_claimed_without_signed_receipt_fails(self):
+        m = self.manifest()
+        t = next(t for t in m["tools"] if t["status"] == "BUILT-NOT-SIGNED")
+        t["status"] = "PASSING"; self.save_manifest(m)
+        self.expect_fail(f"status not backed by receipt: {t['slug']}: manifest says PASSING but receipts say BUILT-NOT-SIGNED")
+
+    def test_signed_tool_shown_as_built_not_signed_fails(self):
+        m = self.manifest()
+        t = next(t for t in m["tools"] if t["status"] == "PASSING")
+        t["status"] = "BUILT-NOT-SIGNED"; self.save_manifest(m)
+        self.expect_fail(f"status not backed by receipt: {t['slug']}: manifest says BUILT-NOT-SIGNED but receipts say PASSING")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

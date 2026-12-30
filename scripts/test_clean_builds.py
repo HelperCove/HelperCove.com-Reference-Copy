@@ -120,5 +120,74 @@ class OutFolder(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(self.repo, "dist", "about.html")))
 
 
+def rd(p):
+    with open(p, "rb") as fh:
+        return fh.read()
+
+
+class ReproducibleDate(unittest.TestCase):
+    """T29-D: same sources, different build day -> identical dist pages, manifests and status page when SOURCE_DATE_EPOCH is set."""
+
+    def build_copy(self, epoch):
+        import subprocess, sys
+        tmp = tempfile.mkdtemp(prefix="hc-repro-")
+        repo = os.path.join(tmp, "ref")
+        skip = shutil.ignore_patterns(".git", "node_modules", "test-results", "audit", "docs", "todo", "published-download-copy")
+        try:
+            shutil.copytree(ROOT, repo, ignore=skip, copy_function=os.link)
+        except OSError:
+            shutil.rmtree(repo, ignore_errors=True)
+            shutil.copytree(ROOT, repo, ignore=skip)
+        for name in ("tools.json",):  # the build rewrites these in place: give the copy its own files, not hard links
+            for p in (os.path.join(repo, "manifests", name), os.path.join(repo, "src", "status.html")):
+                data = rd(p); os.remove(p)
+                with open(p, "wb") as fh:
+                    fh.write(data)
+        dl = os.path.join(tmp, "dl"); os.makedirs(dl)
+        env = dict(os.environ, SOURCE_DATE_EPOCH=str(epoch))
+        r = subprocess.run([sys.executable, "-I", "scripts/build_and_stamp.py", "--dist-repo", dl], cwd=repo, env=env, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout[-1500:] + r.stderr)
+        return tmp, repo, dl
+
+    def snapshot(self, repo, dl):
+        out = {}
+        for base, label in ((os.path.join(dl, "dist"), "dist"), (os.path.join(dl, "manifests"), "dl-manifests")):
+            for d, _, names in os.walk(base):
+                for n in names:
+                    p = os.path.join(d, n)
+                    out[label + "/" + os.path.relpath(p, base).replace("\\", "/")] = rd(p)
+        out["ref/manifests/tools.json"] = rd(os.path.join(repo, "manifests", "tools.json"))
+        out["ref/src/status.html"] = rd(os.path.join(repo, "src", "status.html"))
+        return out
+
+    def test_different_epochs_give_identical_output(self):
+        """Two SOURCE_DATE_EPOCH values: same day (different time of day) -> byte-identical; other day -> only the date text differs
+        (a different epoch means a different build date, so identical bytes are only possible once the date is masked)."""
+        import re
+        built = [self.build_copy(e) for e in (1700000000, 1800000000)]  # 2023-11-14, 2027-01-15
+        try:
+            snaps = [self.snapshot(r, d) for _, r, d in built]
+            mask = lambda b: re.sub(rb"\d{4}-\d{2}-\d{2}", b"@D@", re.sub(rb"[0-9a-f]{64}", b"@H@", b))
+            for k in sorted(snaps[0]):
+                self.assertEqual(mask(snaps[0][k]), mask(snaps[1][k]), k + " differs by more than the date")
+            self.assertIn(b"Generated on 2027-01-15 (UTC)", snaps[1]["ref/src/status.html"])
+            self.assertIn(b'"built_at": "2027-01-15"', snaps[1]["ref/manifests/tools.json"])
+            print("\n[repro] files compared:", len(snaps[0]), "(different day: equal after masking dates and stamps)")
+        finally:
+            for t, _, _ in built:
+                shutil.rmtree(t, ignore_errors=True)
+
+    def test_same_day_different_time_is_byte_identical(self):
+        a_ = self.build_copy(1700000000); b_ = self.build_copy(1700003000)  # same UTC day (2023-11-14), 50 minutes apart
+        try:
+            a, b = self.snapshot(a_[1], a_[2]), self.snapshot(b_[1], b_[2])
+            diff = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
+            print("\n[repro] same day: files compared:", len(a), "differing:", diff)
+            self.assertEqual(diff, [])
+            self.assertIn(b"Generated on 2023-11-14 (UTC)", a["ref/src/status.html"])
+        finally:
+            shutil.rmtree(a_[0], ignore_errors=True); shutil.rmtree(b_[0], ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

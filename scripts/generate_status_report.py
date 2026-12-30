@@ -6,6 +6,7 @@ scripts/build_and_stamp.py stamps and verifies it. Not listed in tools.json (sit
 Run from the repo root: python -I scripts/generate_status_report.py
 """
 import datetime as dt
+import os
 import html
 import json
 import re
@@ -211,7 +212,8 @@ def row(t, names):
 def main():
     data = json.loads(MANIFEST.read_text(encoding="utf-8"))
     tools = sorted(data.get("tools", []), key=lambda t: (t.get("rank", 9999), t.get("slug", "")))
-    date = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+    e = os.environ.get("SOURCE_DATE_EPOCH", "").strip()  # T29-D: reproducible build date
+    date = (dt.datetime.fromtimestamp(int(e), dt.timezone.utc) if e else dt.datetime.now(dt.timezone.utc)).strftime("%Y-%m-%d")
     names = homepage_names()
     rows = "\n".join(row(t, names) for t in tools)
     page = PAGE.replace("@@DATE@@", date).replace("@@COUNT@@", str(len(tools))).replace("@@ROWS@@", rows)

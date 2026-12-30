@@ -4,8 +4,8 @@
 - **Status:** `DRAFT`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-28` (plan `todo/batch-28.md`, status `todo/batch-28-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 3)` → `Claude Sonnet (Step 3 REVIEWER + FIXER; FIXED 2)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; FAIL 2)` → `Codex (Step 7 SECURITY / RE_VERIFY round 2; FAIL 1)` → `Codex (Step 7 SECURITY / RE_VERIFY round 3; FAIL 1)` → `Freebuff (Step 6 FIXER; owner fix; FIXED 1)` → `Codex (Step 7 SECURITY / RE_VERIFY round 4; CLEAN)` → PR + CI: `pending` → Final Sign-off by `pending`
-- **Steps:** `1 Build OK · 2 Security FAIL 3 · 3 Lead+Fix FIXED 2 · 4 Gate OK · 5 QA CLEAN · 6 Fix FIXED 1 (round 4, owner fix) · 7 Recheck CLEAN (round 4) · 8 PR pending · 9 Final pending · 10 Close pending`
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 3)` → `Claude Sonnet (Step 3 REVIEWER + FIXER; FIXED 2)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; FAIL 2)` → `Codex (Step 7 SECURITY / RE_VERIFY round 2; FAIL 1)` → `Codex (Step 7 SECURITY / RE_VERIFY round 3; FAIL 1)` → `Freebuff (Step 6 FIXER; owner fix; FIXED 1)` → `Codex (Step 7 SECURITY / RE_VERIFY round 4; CLEAN)` → PR + CI: `n/a - no PR review; PR #1 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build OK · 2 Security FAIL 3 · 3 Lead+Fix FIXED 2 · 4 Gate OK · 5 QA CLEAN · 6 Fix FIXED 1 (round 4, owner fix) · 7 Recheck CLEAN (round 4) · 8 PR n/a · 9 Final PASS · 10 Close OK`
 - **Dist Size:** `32,126 B raw / 10,309 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
@@ -29,8 +29,10 @@
 | 7 | 9 | 2026-12-29 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | FAIL | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FAIL 1 | reports/review/fence-calculator-security.md |
 | 6 | 10 | 2026-12-30 | FIXER | DEPENDENT_REVIEW | Freebuff (owner fix) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FIXED 1 | reports/review/fence-calculator-fixes.md |
 | 7 | 11 | 2026-12-30 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | CLEAN | reports/review/fence-calculator-security.md |
+| 8 | 12 | 2026-12-30 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #12 |
+| 9 | 13 | 2026-12-30 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #13 |
 
-Next row: Step 8 `PR_REVIEWER` (CI + PR review). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
+Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
 ---
 
@@ -152,3 +154,17 @@ Next row: Step 8 `PR_REVIEWER` (CI + PR review). Rows are appended in step order
 - Findings: S2-1/L3-2 confirmed Fixed: all 18 targeted checks pass, including 999999999999999.9 retained and two posts at 499999999999999.94 displayed as 999,999,999,999,999.90. No open security findings remain; S2-2 remains Fixed and S2-3 remains Accepted.
 - Rubric Findings: Security PASS for the scoped recheck; other rubric checks UNVERIFIED in this round. Browser/full gate not rerun. Receipt-only validator not applicable because rounding source changed.
 - Handoff Notes for Next Step: Proceed to Step 8 PR review and required later gates. Verdict: CLEAN.
+
+### Entry #12 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (PR + CI check; no PR review) (`2026-12-30`)
+- **Action Taken:** Pull request #1 (https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/1), head commit `3ef6e64dbd49`; CI check `build-and-verify` passed. Step 8 is the PR + CI check only: no PR review is used in this pipeline. no PR review in this pipeline; PR open, CI passed Report: `reports/review/batch-28-pr.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a` (PR open, CI passed; no PR review).
+- **Rubric Findings:** No PR review in this pipeline. The gate and QA results above are unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus).
+
+### Entry #13 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus` (`2026-12-30`)
+- **Action Taken:** Read the brief, rubric and Fix Log rows, the entry tails, the security (round 4 CLEAN), lead, fixes and QA verdicts, `batch-28-gate.txt` (latest run, 314 passed, GATE EXIT 0, sha `e74191f60000` matches the post round 4 snapshot and receipt), `token-log.tsv` lines and `batch-28-pr.md` (PR #1, CI build-and-verify SUCCESS, Verdict `n/a`). No source read or edited.
+- **Fixes:** none
+- **Findings:** none. S2-1 Fixed in round 4 (owner fix) and rechecked by Codex, which did not fix the page (18/18 checks); S2-2 Fixed round 2; S2-3 and L3-3 Accepted with reasons. No open High/Med, no process breach. Note: the round 4 owner fix came after Step 5 QA; the later gate run and CI cover the browser checks for that hash. Entry numbers #12 repeat (Step 7 and Step 8); the table pass numbers are correct. Receipt steps 6/7 synced to the ledger Steps line; Step 8 mark `n/a` matches the PR report.
+- **Verdict:** PASS
+- **Handoff Notes for Next Step:** Step 10 close (runner).

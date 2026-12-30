@@ -1,0 +1,1008 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Solar Panel Size & Payback Calculator
+Tool Slug:        solar-array-payback-estimator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Build spec _team/specs/build/solar-array-payback-estimator.md; daily kWh = monthly / 30.44 (365.25 / 12), array kW = daily kWh / (sun hours x (1 - loss/100)), panels = ceil(kW x 1000 / panel W), payback = net cost / year-one savings (variant 1, P0, no AI)
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop  2026-12-30  reports/review/solar-array-payback-estimator-build.md
+  Lead:      pending  pending  pending  findings 0 / fixed 0 / accepted 0
+  Security:  pending  pending  pending  rounds 0
+  QA:        pending  pending  pending  Big5 pending  Fallback n/a
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Solar Panel Calculator — Array Size, Cost &amp; Payback</title>
+  <meta name="description" content="Size a solar array from your monthly electricity use and sun hours. See panels, roof space, system cost, first-year savings and payback time. Free and private.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Solar Panel Size & Payback Calculator","url":"https://helpercove.com/home-and-project/solar-array-payback-estimator/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Size a solar array from your monthly electricity use and sun hours. See panels, roof space, system cost, first-year savings and payback time."}</script>
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+@media(max-width:520px){.fields{grid-template-columns:minmax(0,1fr)}}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .res-h{font-size:1.2rem;margin:0 0 .6rem}
+    .out{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;margin:0 0 4px}
+    .out dt{font-weight:600;min-width:0}
+    .out dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+    .formula{font-size:.92rem;color:var(--muted);margin:12px 0 0}
+    .field-err{color:var(--err);font-weight:700;font-size:.92rem;margin:.25rem 0 0}
+    .hint{color:var(--muted);font-size:.88rem;margin:.25rem 0 0}
+    .warnbox{color:var(--warn);font-weight:700;margin:12px 0 0}
+    .disc{font-size:.92rem;color:var(--muted);margin:12px 0 0}
+    .in-group{display:flex;align-items:center;gap:8px}
+    .in-group span{font-weight:700;white-space:nowrap}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-home">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#home" data-category>Home &amp; Project</a></p>
+      <h1>Solar Panel Size &amp; Payback Calculator</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Size a home solar array from your monthly electricity use and sun hours, then see panels, roof space, cost, year-one savings and payback.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="solar-array-payback-estimator.html" download="helpercove-solar-array-payback-estimator.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage two" aria-label="Solar calculator workspace">
+        <form class="controls" id="solar-form" novalidate>
+          <div class="fields">
+            <div>
+              <label for="monthlyUse">Monthly electricity use (kWh)</label>
+              <input id="monthlyUse" name="monthlyUse" type="number" inputmode="decimal" step="any" value="900" aria-describedby="monthlyUse-err">
+              <p class="hint">Average across the year, from a recent bill.</p>
+              <p class="field-err" id="monthlyUse-err" hidden></p>
+            </div>
+            <div>
+              <label for="price">Electricity price ($ per kWh)</label>
+              <input id="price" name="price" type="number" inputmode="decimal" step="any" value="0.16" aria-describedby="price-err">
+              <p class="hint">0 to 5. Price $0 shows savings of $0.00 and payback n/a.</p>
+              <p class="field-err" id="price-err" hidden></p>
+            </div>
+            <div>
+              <label for="sunHours">Peak sun hours per day</label>
+              <input id="sunHours" name="sunHours" type="number" inputmode="decimal" step="any" value="4.5" aria-describedby="sunHours-err sunHours-hint">
+              <p class="hint" id="sunHours-hint">A daily average for your location (for example 3–5 in much of Europe, 4–6 in much of the US).</p>
+              <p class="field-err" id="sunHours-err" hidden></p>
+            </div>
+            <div>
+              <label for="panelW">Panel wattage (W)</label>
+              <input id="panelW" name="panelW" type="number" inputmode="decimal" step="any" value="400" aria-describedby="panelW-err">
+              <p class="hint">100 to 800 W per panel.</p>
+              <p class="field-err" id="panelW-err" hidden></p>
+            </div>
+            <div>
+              <label for="loss">System loss (%)</label>
+              <input id="loss" name="loss" type="number" inputmode="decimal" step="any" value="14" aria-describedby="loss-err">
+              <p class="hint">Inverter, wiring, dust and temperature. 0 to 30%.</p>
+              <p class="field-err" id="loss-err" hidden></p>
+            </div>
+            <div>
+              <label for="costPerW">Installed cost ($ per watt)</label>
+              <input id="costPerW" name="costPerW" type="number" inputmode="decimal" step="any" value="2.80" aria-describedby="costPerW-err">
+              <p class="hint">0.50 to 10 per watt.</p>
+              <p class="field-err" id="costPerW-err" hidden></p>
+            </div>
+            <div>
+              <label for="incentive">Incentive (%)</label>
+              <input id="incentive" name="incentive" type="number" inputmode="decimal" step="any" value="0" aria-describedby="incentive-err">
+              <p class="hint">Enter any local rebate or tax credit as a percent of the system cost. Rules vary by country and change.</p>
+              <p class="field-err" id="incentive-err" hidden></p>
+            </div>
+            <div>
+              <label for="escalation">Price rise per year (%)</label>
+              <input id="escalation" name="escalation" type="number" inputmode="decimal" step="any" value="0" aria-describedby="escalation-err">
+              <p class="hint">Optional. 0 to 10% per year. Above 0 also shows payback with rising prices.</p>
+              <p class="field-err" id="escalation-err" hidden></p>
+            </div>
+            <div>
+              <label for="roofUnit">Roof area unit</label>
+              <select id="roofUnit" name="roofUnit">
+                <option value="sqft" selected>Square feet (sq ft)</option>
+                <option value="m2">Square metres (m²)</option>
+              </select>
+            </div>
+            <div>
+              <label for="roofArea">Usable roof area (<span id="roofAreaUnit">sq ft</span>)</label>
+              <input id="roofArea" name="roofArea" type="number" inputmode="decimal" step="any" value="400" aria-describedby="roofArea-err">
+              <p class="field-err" id="roofArea-err" hidden></p>
+            </div>
+            <div>
+              <label for="panelArea">Roof area per panel (<span id="panelAreaUnit">sq ft</span>)</label>
+              <input id="panelArea" name="panelArea" type="number" inputmode="decimal" step="any" value="18" aria-describedby="panelArea-err">
+              <p class="field-err" id="panelArea-err" hidden></p>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="run-btn" type="submit" class="btn-main">Calculate</button>
+            <button id="reset-btn" type="button">Reset</button>
+            <button id="copy-btn" type="button">Copy summary</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+        </form>
+        <div class="controls" aria-label="Results">
+          <p class="note" id="result-empty">Enter your numbers, then press Calculate. Everything stays on this page — nothing is uploaded or saved.</p>
+          <div id="results" hidden>
+            <h2 class="res-h">Your solar estimate</h2>
+            <dl class="out">
+              <dt>Daily electricity use</dt><dd id="outDaily">—</dd>
+              <dt>Array size (DC)</dt><dd id="outSize">—</dd>
+              <dt>Panels</dt><dd id="outPanels">—</dd>
+              <dt>Panel roof area</dt><dd id="outFootprint">—</dd>
+              <dt>System cost</dt><dd id="outCost">—</dd>
+              <dt>Net cost after incentive</dt><dd id="outNet">—</dd>
+              <dt>Year-one generation</dt><dd id="outGen">—</dd>
+              <dt>Year-one savings</dt><dd id="outSavings">—</dd>
+              <dt>Simple payback</dt><dd id="outPayback">—</dd>
+              <dt id="rowRisingLabel" hidden>Payback with rising prices</dt><dd id="outRising" hidden>—</dd>
+            </dl>
+            <p id="roofWarn" class="warnbox" role="status" hidden></p>
+            <p id="formula" class="formula"></p>
+            <p id="disclaimer" class="disc"></p>
+          </div>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="solar-array-payback-estimator.html" download="helpercove-solar-array-payback-estimator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/solar-array-payback-estimator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <div class="prose">
+        <h2>How to use it</h2>
+        <ol>
+          <li>Enter your average monthly electricity use in kWh and the price you pay per kWh.</li>
+          <li>Set peak sun hours for your location, panel wattage, system loss, installed cost and any incentive.</li>
+          <li>Press Calculate to see the array size, number of panels, roof space, cost, year-one savings and payback.</li>
+        </ol>
+        <h2>How the estimate works</h2>
+        <p>Daily use is your monthly kWh divided by 30.44 (the average days in a month). The array size is the daily use divided by peak sun hours and the system loss factor. Panels are rounded up from the array size and panel wattage. Year-one savings are the estimated generation multiplied by your price per kWh, and simple payback is the net cost divided by year-one savings.</p>
+        <table>
+          <thead><tr><th>Result</th><th>Formula</th></tr></thead>
+          <tbody>
+            <tr><td>Daily use</td><td>monthly kWh ÷ 30.44</td></tr>
+            <tr><td>Array size</td><td>daily kWh ÷ (sun hours × (1 − loss ÷ 100))</td></tr>
+            <tr><td>Panels</td><td>round up (kW × 1000 ÷ panel W)</td></tr>
+            <tr><td>System cost</td><td>kW × 1000 × cost per watt</td></tr>
+            <tr><td>Net cost</td><td>system cost × (1 − incentive ÷ 100)</td></tr>
+            <tr><td>Year-one generation</td><td>kW × sun hours × 365 × (1 − loss ÷ 100)</td></tr>
+            <tr><td>Simple payback</td><td>net cost ÷ (generation × price)</td></tr>
+          </tbody>
+        </table>
+        <h2>Limits</h2>
+        <p>The array is sized to offset average monthly use; there is no export credit or time-of-use modelling. The estimate does not include shading, roof pitch or direction, battery storage, permits or local fees. Incentives and export rules vary by country and change. Estimate only. Get quotes from local installers.</p>
+        <h2>FAQ</h2>
+        <details>
+          <summary>How many solar panels do I need?</summary>
+          <p>Divide your daily kWh use by sun hours and system losses to get the array size in kW, then divide by the panel wattage and round up.</p>
+        </details>
+        <details>
+          <summary>How is payback worked out?</summary>
+          <p>Net cost after any incentive, divided by the first year's electricity savings. If you enter a yearly price rise, the page also shows the shorter payback with rising prices.</p>
+        </details>
+        <details>
+          <summary>Is my data stored or sent anywhere?</summary>
+          <p>No. Everything runs in your browser; nothing is uploaded or saved.</p>
+        </details>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/solar-array-payback-estimator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>► Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>► Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [LIMIT] Hard caps: payback loop 40 years (MAX_PAYBACK_YEARS), panel ceiling tolerance 1e-9, month 30.44 days, year 365 days.
+    // [SEC:constants]
+    /** Average days per month (365.25 / 12), used to turn monthly kWh into daily kWh. */
+    var DAY_MONTH = 30.44;
+    /** Days per year for the generation estimate. */
+    var DAY_YEAR = 365;
+    /** Square feet in one square metre (international foot). */
+    var FT2_PER_M2 = 10.763910416709722;
+    /** Hard cap for the rising-price payback loop; more years than this shows "40+ years". */
+    var MAX_PAYBACK_YEARS = 40;
+    /** Small tolerance so an exact panel multiple does not add an extra panel. */
+    var PANEL_EPS = 1e-9;
+
+    // [SEC:defaults]
+    /** Raw default field text, kept as strings so Reset restores the same inputs. */
+    var DEFAULTS = { monthlyUse: "900", price: "0.16", sunHours: "4.5", panelW: "400", loss: "14", costPerW: "2.80", incentive: "0", escalation: "0", roofUnit: "sqft" };
+
+    // [DECISION] Roof unit switch resets only the roof area and panel area fields (sq ft: 400 / 18, m2: 37 / 1.7) and clears the result.
+    // [SEC:units]
+    /** Roof unit table: default area, default area per panel, allowed ranges, label and error keys. */
+    var UNITS = {
+      sqft: { roof: "400", perPanel: "18", roofMin: 0, roofMax: 100000, panelMin: 5, panelMax: 40, label: "sq ft", roofErr: "roofAreaSqft", panelErr: "panelAreaSqft" },
+      m2: { roof: "37", perPanel: "1.7", roofMin: 0, roofMax: 9300, panelMin: 0.5, panelMax: 3.7, label: "m²", roofErr: "roofAreaM2", panelErr: "panelAreaM2" }
+    };
+
+    // [SEC:messages]
+    /** Every user-facing message, label and template in one place. */
+    var MSG = {
+      done: "Done. Estimated on your device.",
+      cleared: "Cleared. Defaults are back.",
+      unitChanged: "Roof unit changed. Enter the roof area again, then press Calculate.",
+      copyOk: "Summary copied.",
+      copyFail: "Copy is not supported here — select the text and copy it manually.",
+      copyFirst: "Press Calculate first, then copy the summary.",
+      na: "n/a",
+      over40: "40+ years",
+      years: "{n} years",
+      roofWarn: "Needs {needs} {unit}; {over} {unit} over the roof area you entered.",
+      formulaDaily: "Daily = {monthly} ÷ 30.44 = {daily} kWh",
+      formulaSize: "Array = {daily} kWh/day ÷ ({sun} h × {factor}) = {kw} kW",
+      formulaPanels: "Panels = {watts} W ÷ {panel} W → round up = {panels}",
+      formulaJoin: " · ",
+      disclaimer: "Estimate only. Get quotes from local installers; incentives and export rules vary. The array is sized to offset average monthly use; no export credit or time-of-use modelling.",
+      rowRising: "Payback with rising prices ({pct}%/yr)",
+      summaryTitle: "Solar array and payback estimate",
+      sumDaily: "Daily use: {v}",
+      sumSize: "Array size: {v}",
+      sumPanels: "Panels: {v}",
+      sumFootprint: "Panel roof area: {v}",
+      sumCost: "System cost: {v}",
+      sumNet: "Net cost after incentive: {v}",
+      sumGen: "Year-one generation: {v}",
+      sumSavings: "Year-one savings: {v}",
+      sumPayback: "Simple payback: {v}",
+      sumRising: "Payback with rising prices: {v}",
+      errors: {
+        monthlyUse: "Enter a monthly use from 1 to 100,000 kWh.",
+        price: "Enter a price from $0 to $5 per kWh.",
+        sunHours: "Enter peak sun hours from 1 to 10.",
+        panelW: "Enter a panel rating from 100 to 800 W.",
+        loss: "Enter a system loss from 0 to 30%.",
+        costPerW: "Enter an installed cost from $0.50 to $10 per watt.",
+        incentive: "Enter an incentive from 0 to 60%.",
+        escalation: "Enter a yearly price rise from 0 to 10%.",
+        roofAreaSqft: "Enter a roof area from 0 to 100,000 sq ft.",
+        roofAreaM2: "Enter a roof area from 0 to 9,300 m².",
+        panelAreaSqft: "Enter a panel area from 5 to 40 sq ft.",
+        panelAreaM2: "Enter a panel area from 0.5 to 3.7 m²."
+      }
+    };
+
+    // [SEC:format-template]
+    /**
+     * Fill {name} tokens in a message template from a value map.
+     * @param {string} tpl - template text with {name} tokens.
+     * @param {Object} vals - token name to text.
+     * @returns {string} filled text.
+     * EDGE: unknown tokens stay as written; values are converted to text.
+     * WHY: all messages use the same tiny filler so text stays in MSG.
+     */
+    function fillTpl(tpl, vals) {
+      return String(tpl).replace(/\{(\w+)\}/g, function (m, k) {
+        return Object.prototype.hasOwnProperty.call(vals, k) ? String(vals[k]) : m;
+      });
+    }
+
+    // [SECURITY] User text to number: anchored linear decimal regex, finite check only, never eval.
+    // [SEC:parse-input]
+    /**
+     * Read one typed number. Returns NaN for blank, text or non-finite values.
+     * @param {string} raw - text from an input box.
+     * @returns {number} finite number or NaN.
+     * EDGE: blank, spaces, "1e3", ".5", "1.2.3", "Infinity" and huge text.
+     * WHY: one strict decimal pattern keeps odd input out before any math.
+     */
+    function parseNum(raw) {
+      var t = String(raw == null ? "" : raw).trim();
+      if (t === "") return NaN;
+      if (!/^[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(t)) return NaN;
+      var v = Number(t);
+      return isFinite(v) ? v : NaN;
+    }
+
+    // [SEC:rounding]
+    /**
+     * Round half-up to a fixed number of decimals without binary *100 drift.
+     * @param {number} v - value, >= 0 in this tool.
+     * @param {number} dp - decimal places (0 to 2).
+     * @returns {number} rounded value.
+     * EDGE: non-finite gives 0; exponent text falls back to plain scaling.
+     * WHY: the spec asks for display half-up rounding to 2 dp (1 dp for footprint and generation).
+     */
+    function roundDp(v, dp) {
+      if (!isFinite(v)) return 0;
+      var s = String(v);
+      if (s.indexOf("e") >= 0 || s.indexOf("E") >= 0) {
+        var p = Math.pow(10, dp);
+        return Math.round(v * p) / p;
+      }
+      return Number(Math.round(Number(s + "e" + dp)) + "e-" + dp);
+    }
+
+    // [SEC:format]
+    /**
+     * Format a number with US grouping and a fixed number of decimals.
+     * @param {number} v - value to format.
+     * @param {number} dp - decimal places (0 to 2).
+     * @returns {string} text such as "21,391.68".
+     * EDGE: non-finite values show "0".
+     * WHY: results, formula lines and the summary use one number format.
+     */
+    function fmtNum(v, dp) {
+      if (!isFinite(v)) return "0";
+      return new Intl.NumberFormat("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp }).format(roundDp(v, dp));
+    }
+
+    /**
+     * Format a number with 0 to dp decimals (no trailing zeros), used for area values.
+     * @param {number} v - value to format.
+     * @param {number} dp - maximum decimals (0 to 2).
+     * @returns {string} text such as "468" or "1.7".
+     * EDGE: -0 shows "0"; non-finite values show "0".
+     * WHY: the roof warning shows whole areas without a forced ".0".
+     */
+    function fmtTrim(v, dp) {
+      if (!isFinite(v)) return "0";
+      return new Intl.NumberFormat("en-US", { minimumFractionDigits: 0, maximumFractionDigits: dp }).format(roundDp(v, dp));
+    }
+
+    /**
+     * Format a whole count (panels).
+     * @param {number} v - count, >= 0.
+     * @returns {string} grouped integer text such as "1,200".
+     * EDGE: non-finite values show "0".
+     * WHY: panel counts are whole pieces and need grouping for large roofs.
+     */
+    function fmtInt(v) {
+      if (!isFinite(v)) return "0";
+      return new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(roundDp(v, 0));
+    }
+
+    /**
+     * Format dollars with cents.
+     * @param {number} v - amount in dollars, >= 0.
+     * @returns {string} text such as "$21,391.68".
+     * EDGE: non-finite values show "$0.00".
+     * WHY: cost and savings rows share one money format.
+     */
+    function fmtMoney(v) {
+      return "$" + fmtNum(v, 2);
+    }
+
+    /**
+     * Format a payback value in years, or its fallback text.
+     * @param {number|null} v - years, or null when there are no savings or the cap was hit.
+     * @param {boolean} capped - true when null means "over the 40-year cap".
+     * @returns {string} text such as "12.39 years", "40+ years" or "n/a".
+     * EDGE: price $0 gives null with capped false -> "n/a".
+     * WHY: price 0 has no payback, and the rising-price loop stops at MAX_PAYBACK_YEARS.
+     */
+    function paybackText(v, capped) {
+      if (v === null) return capped ? MSG.over40 : MSG.na;
+      return fillTpl(MSG.years, { n: fmtNum(v, 2) });
+    }
+
+    /**
+     * Choose the text for the rising-price payback row.
+     * @param {Object} res - result from computeSolar.
+     * @returns {string} "n/a" with no savings, "40+ years" past the cap, else "x.xx years".
+     * EDGE: price $0 gives savings 0 and shows "n/a" even when escalation is above 0.
+     * WHY: the cap message must not hide the fact that a $0 price has no payback at all.
+     */
+    function risingPaybackText(res) {
+      if (!(res.savings1 > 0)) return MSG.na;
+      return paybackText(res.risingPayback, true);
+    }
+
+    // [LIMIT] Spec ranges: monthly 1-100000 kWh, price 0-5, sun 1-10 h, panel 100-800 W, loss 0-30%, cost 0.5-10 $/W, incentive 0-60%, escalation 0-10%, roof 0-100000 sq ft (0-9300 m2), panel area 5-40 sq ft (0.5-3.7 m2).
+    // [SEC:validate]
+    /**
+     * Check every raw field against its allowed range for the chosen roof unit.
+     * @param {Object} raw - field id to raw string.
+     * @param {string} unit - "sqft" or "m2".
+     * @returns {{ok:boolean, errors:Object|null, values:Object|null}} ok true with parsed numbers, or ok false with errors keyed by field id.
+     * EDGE: blank and non-numeric fields fail with the field's range message; 0 is valid for price and roof area.
+     * WHY: all limits live in one table so the page and the spec stay equal.
+     */
+    function validateInputs(raw, unit) {
+      var T = UNITS[unit] || UNITS.sqft;
+      var errors = {};
+      /**
+       * Check one field and record its error message when outside range.
+       * @param {string} id - input id.
+       * @param {number} min - lowest allowed value.
+       * @param {number} max - highest allowed value.
+       * @param {string} msgKey - key in MSG.errors.
+       * @returns {number} parsed value or NaN.
+       * EDGE: NaN input fails the same check as an out-of-range value.
+       * WHY: keeps the ten checks short and identical.
+       */
+      function check(id, min, max, msgKey) {
+        var v = parseNum(raw[id]);
+        if (isNaN(v) || v < min || v > max) {
+          errors[id] = MSG.errors[msgKey];
+          return NaN;
+        }
+        return v;
+      }
+      var vals = {
+        monthly: check("monthlyUse", 1, 100000, "monthlyUse"),
+        price: check("price", 0, 5, "price"),
+        sunHours: check("sunHours", 1, 10, "sunHours"),
+        panelW: check("panelW", 100, 800, "panelW"),
+        loss: check("loss", 0, 30, "loss"),
+        costPerW: check("costPerW", 0.5, 10, "costPerW"),
+        incentive: check("incentive", 0, 60, "incentive"),
+        escalation: check("escalation", 0, 10, "escalation"),
+        roofArea: check("roofArea", T.roofMin, T.roofMax, T.roofErr),
+        panelArea: check("panelArea", T.panelMin, T.panelMax, T.panelErr),
+        unit: unit
+      };
+      if (Object.keys(errors).length) return { ok: false, errors: errors, values: null };
+      return { ok: true, errors: null, values: vals };
+    }
+
+    // [ASSUME] The array is sized to offset average monthly use; no export credit, time-of-use pricing or shading model.
+    // [SEC:compute]
+    /**
+     * Compute the array size, panels, costs, savings and payback from validated values.
+     * @param {Object} v - validated values from validateInputs.
+     * @returns {Object} raw results plus labels; money and display rounding happen in the view.
+     * EDGE: price 0 gives savings 0 and null paybacks; roofOver is set only when the footprint is larger than the roof.
+     * WHY: formulas follow the build spec: daily = monthly / 30.44, kW = daily / (sun x loss factor).
+     */
+    function computeSolar(v) {
+      var T = UNITS[v.unit] || UNITS.sqft;
+      var lossFactor = 1 - v.loss / 100;
+      var dailyKWh = v.monthly / DAY_MONTH;
+      var sizeKW = dailyKWh / (v.sunHours * lossFactor);
+      var panels = Math.ceil(sizeKW * 1000 / v.panelW - PANEL_EPS);
+      var footprint = panels * v.panelArea;
+      var systemCost = sizeKW * 1000 * v.costPerW;
+      var netCost = systemCost * (1 - v.incentive / 100);
+      var annualKWh = sizeKW * v.sunHours * DAY_YEAR * lossFactor;
+      var savings1 = annualKWh * v.price;
+      var simplePayback = savings1 > 0 ? netCost / savings1 : null;
+      var risingPayback = (v.escalation > 0 && savings1 > 0) ? escalatingPayback(netCost, savings1, v.escalation / 100) : null;
+      var over = footprint - v.roofArea;
+      return {
+        monthly: v.monthly, price: v.price, sunHours: v.sunHours, panelW: v.panelW,
+        loss: v.loss, costPerW: v.costPerW, incentive: v.incentive, escalation: v.escalation,
+        unit: v.unit, unitLabel: T.label, roofArea: v.roofArea,
+        lossFactor: lossFactor, dailyKWh: dailyKWh, sizeKW: sizeKW, panels: panels, footprint: footprint,
+        systemCost: systemCost, netCost: netCost, annualKWh: annualKWh, savings1: savings1,
+        simplePayback: simplePayback, risingPayback: risingPayback,
+        roofOver: over > 0 ? over : null
+      };
+    }
+
+    // [SEC:payback]
+    /**
+     * Payback in years when the electricity price rises each year.
+     * @param {number} netCost - net system cost in dollars, > 0.
+     * @param {number} year1 - first-year savings in dollars, > 0.
+     * @param {number} rate - yearly price rise as a fraction (0.03 = 3%).
+     * @returns {number|null} years, or null when not paid back within MAX_PAYBACK_YEARS.
+     * EDGE: rate 0 equals the simple payback; a very small year-1 saving hits the 40-year cap.
+     * WHY: spec rule: year n savings = year1 x (1 + rate)^(n - 1); add whole years until the total reaches net cost.
+     */
+    function escalatingPayback(netCost, year1, rate) {
+      var total = 0;
+      var save = year1;
+      for (var n = 1; n <= MAX_PAYBACK_YEARS; n++) {
+        if (n > 1) save = save * (1 + rate);
+        if (total + save >= netCost) return (n - 1) + (netCost - total) / save;
+        total += save;
+      }
+      return null;
+    }
+
+    // [SEC:formula]
+    /**
+     * Build the one-line working shown under the results.
+     * @param {Object} res - result from computeSolar.
+     * @returns {string} plain text such as "Daily = 900 ÷ 30.44 = 29.57 kWh · ...".
+     * EDGE: non-finite values are formatted as 0 by the formatters.
+     * WHY: the formula line makes the result easy to check against the formulas on the page.
+     */
+    function buildFormula(res) {
+      var parts = [
+        fillTpl(MSG.formulaDaily, { monthly: fmtTrim(res.monthly, 2), daily: fmtNum(res.dailyKWh, 2) }),
+        fillTpl(MSG.formulaSize, { daily: fmtNum(res.dailyKWh, 2), sun: fmtTrim(res.sunHours, 2), factor: fmtNum(res.lossFactor, 2), kw: fmtNum(res.sizeKW, 2) }),
+        fillTpl(MSG.formulaPanels, { watts: fmtNum(res.sizeKW * 1000, 1), panel: fmtTrim(res.panelW, 2), panels: fmtInt(res.panels) })
+      ];
+      return parts.join(MSG.formulaJoin);
+    }
+
+    // [SEC:roof-warning]
+    /**
+     * Text for the roof area warning, or empty text when the panels fit.
+     * @param {Object} res - result from computeSolar.
+     * @returns {string} warning sentence, or "" when the footprint fits.
+     * EDGE: exact fit (footprint equal to roof area) gives no warning.
+     * WHY: the spec asks for the needs/over figures so the user can see the gap.
+     */
+    function roofWarningText(res) {
+      if (res.roofOver === null) return "";
+      return fillTpl(MSG.roofWarn, { needs: fmtTrim(res.footprint, 1), over: fmtTrim(res.roofOver, 1), unit: res.unitLabel });
+    }
+
+    // [SEC:summary]
+    /**
+     * Build the plain-text summary that the Copy summary button puts on the clipboard.
+     * @param {Object} res - result from computeSolar.
+     * @returns {string} multi-line plain text with every headline result.
+     * EDGE: the rising-price line appears only when escalation > 0; the warning only when the roof is too small.
+     * WHY: one summary shape keeps the copied text equal to the rows on screen.
+     */
+    function buildSummary(res) {
+      var lines = [MSG.summaryTitle];
+      lines.push(fillTpl(MSG.sumDaily, { v: fmtNum(res.dailyKWh, 2) + " kWh" }));
+      lines.push(fillTpl(MSG.sumSize, { v: fmtNum(res.sizeKW, 2) + " kW (DC)" }));
+      lines.push(fillTpl(MSG.sumPanels, { v: fmtInt(res.panels) }));
+      lines.push(fillTpl(MSG.sumFootprint, { v: fmtNum(res.footprint, 1) + " " + res.unitLabel }));
+      lines.push(fillTpl(MSG.sumCost, { v: fmtMoney(res.systemCost) }));
+      lines.push(fillTpl(MSG.sumNet, { v: fmtMoney(res.netCost) }));
+      lines.push(fillTpl(MSG.sumGen, { v: fmtNum(res.annualKWh, 1) + " kWh" }));
+      lines.push(fillTpl(MSG.sumSavings, { v: fmtMoney(res.savings1) }));
+      lines.push(fillTpl(MSG.sumPayback, { v: paybackText(res.simplePayback, false) }));
+      if (res.escalation > 0) {
+        lines.push(fillTpl(MSG.sumRising, { v: risingPaybackText(res) }));
+      }
+      var warn = roofWarningText(res);
+      if (warn) lines.push(warn);
+      lines.push(MSG.disclaimer);
+      return lines.join("\n");
+    }
+
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    /** Last successful result, kept in memory only so Copy summary needs no storage. */
+    var lastResult = null;
+    /** Input ids checked and cleared together, in on-screen order. */
+    var FIELD_IDS = ["monthlyUse", "price", "sunHours", "panelW", "loss", "costPerW", "incentive", "escalation", "roofArea", "panelArea"];
+
+    /**
+     * Read the current form values as raw strings.
+     * @returns {Object} field id to raw value, including roofUnit.
+     * EDGE: missing inputs give empty strings.
+     * WHY: validateInputs takes raw text so parsing and range checks live in one pure function.
+     */
+    function readForm() {
+      var raw = { roofUnit: document.getElementById("roofUnit").value };
+      for (var i = 0; i < FIELD_IDS.length; i++) {
+        raw[FIELD_IDS[i]] = document.getElementById(FIELD_IDS[i]).value;
+      }
+      return raw;
+    }
+
+    // [SEC:errors]
+    /**
+     * Hide and empty every inline field error and clear aria-invalid.
+     * @returns {void}
+     * EDGE: safe when an error element is missing.
+     * WHY: one pass keeps old error text from staying on screen after a fix.
+     */
+    function clearErrors() {
+      for (var i = 0; i < FIELD_IDS.length; i++) {
+        var id = FIELD_IDS[i];
+        var el = document.getElementById(id + "-err");
+        if (el) { el.textContent = ""; el.hidden = true; }
+        var inp = document.getElementById(id);
+        if (inp) inp.removeAttribute("aria-invalid");
+      }
+    }
+
+    /**
+     * Show the inline error for each failed field and focus the first one.
+     * @param {Object} errors - field id to message text.
+     * @returns {void}
+     * EDGE: unknown keys are ignored; focus moves only when the input is visible.
+     * WHY: the error text sits next to its field and the first bad field gets focus for keyboard users.
+     */
+    function showErrors(errors) {
+      var first = "";
+      for (var i = 0; i < FIELD_IDS.length; i++) {
+        var id = FIELD_IDS[i];
+        if (!Object.prototype.hasOwnProperty.call(errors, id)) continue;
+        var el = document.getElementById(id + "-err");
+        var inp = document.getElementById(id);
+        if (el) { el.textContent = errors[id]; el.hidden = false; }
+        if (inp) inp.setAttribute("aria-invalid", "true");
+        if (!first) first = id;
+      }
+      var f = first ? document.getElementById(first) : null;
+      if (f && typeof f.focus === "function") f.focus();
+    }
+
+    // [SECURITY] Every value is written with textContent; user numbers never become HTML.
+    // [SEC:render]
+    /**
+     * Paint one computed result into the results panel.
+     * @param {Object} res - result from computeSolar.
+     * @returns {void}
+     * EDGE: the rising-price row appears only when escalation > 0; the roof warning only when the footprint is too big.
+     * WHY: all text goes through textContent and every row is written in one place.
+     */
+    function renderResult(res) {
+      document.getElementById("outDaily").textContent = fmtNum(res.dailyKWh, 2) + " kWh";
+      document.getElementById("outSize").textContent = fmtNum(res.sizeKW, 2) + " kW (DC)";
+      document.getElementById("outPanels").textContent = fmtInt(res.panels) + " panels";
+      document.getElementById("outFootprint").textContent = fmtNum(res.footprint, 1) + " " + res.unitLabel;
+      document.getElementById("outCost").textContent = fmtMoney(res.systemCost);
+      document.getElementById("outNet").textContent = fmtMoney(res.netCost);
+      document.getElementById("outGen").textContent = fmtNum(res.annualKWh, 1) + " kWh";
+      document.getElementById("outSavings").textContent = fmtMoney(res.savings1);
+      document.getElementById("outPayback").textContent = paybackText(res.simplePayback, false);
+      var showRising = res.escalation > 0;
+      var rowLabel = document.getElementById("rowRisingLabel");
+      var rowVal = document.getElementById("outRising");
+      rowLabel.hidden = !showRising;
+      rowVal.hidden = !showRising;
+      if (showRising) {
+        rowLabel.textContent = fillTpl(MSG.rowRising, { pct: fmtTrim(res.escalation, 2) });
+        rowVal.textContent = risingPaybackText(res);
+      } else {
+        rowVal.textContent = "—";
+      }
+      var warn = roofWarningText(res);
+      var warnEl = document.getElementById("roofWarn");
+      warnEl.textContent = warn;
+      warnEl.hidden = !warn;
+      document.getElementById("formula").textContent = buildFormula(res);
+      document.getElementById("disclaimer").textContent = MSG.disclaimer;
+      document.getElementById("result-empty").hidden = true;
+      document.getElementById("results").hidden = false;
+    }
+
+    /**
+     * Clear the results panel and show the empty-state note again.
+     * @returns {void}
+     * EDGE: safe before the first calculation.
+     * WHY: a failed validation or a unit change must not leave stale numbers on screen.
+     */
+    function clearResult() {
+      lastResult = null;
+      document.getElementById("results").hidden = true;
+      document.getElementById("result-empty").hidden = false;
+      document.getElementById("roofWarn").hidden = true;
+      document.getElementById("roofWarn").textContent = "";
+      document.getElementById("formula").textContent = "";
+      document.getElementById("rowRisingLabel").hidden = true;
+      document.getElementById("outRising").hidden = true;
+    }
+
+    /**
+     * Write the status line text and class.
+     * @param {string} text - message text.
+     * @param {string} kind - "" (plain), "ok" or "err".
+     * @returns {void}
+     * EDGE: any other kind falls back to plain styling.
+     * WHY: one helper keeps role=status updates consistent for screen readers.
+     */
+    function setStatus(text, kind) {
+      var el = document.getElementById("status-msg");
+      el.textContent = text;
+      el.className = "status " + (kind || "");
+    }
+
+    // [SEC:events-form]
+    /**
+     * Validate the form, compute the estimate and show either errors or the results.
+     * @returns {void}
+     * EDGE: bad input clears the results and focuses the first bad field; price 0 is valid and shows n/a.
+     * WHY: one handler for the Calculate button and the form's Enter key.
+     */
+    function runCalculate() {
+      clearErrors();
+      var raw = readForm();
+      var checked = validateInputs(raw, raw.roofUnit);
+      if (!checked.ok) {
+        clearResult();
+        showErrors(checked.errors);
+        setStatus(checked.errors[Object.keys(checked.errors)[0]] || "", "err");
+        return;
+      }
+      var res = computeSolar(checked.values);
+      lastResult = res;
+      renderResult(res);
+      setStatus(MSG.done, "ok");
+    }
+
+    // [SEC:unit-switch]
+    /**
+     * Update the unit labels next to the roof area fields.
+     * @returns {void}
+     * EDGE: unknown unit values use the sq ft label.
+     * WHY: the labels must match the numbers the user types.
+     */
+    function updateUnitLabels() {
+      var T = UNITS[document.getElementById("roofUnit").value] || UNITS.sqft;
+      document.getElementById("roofAreaUnit").textContent = T.label;
+      document.getElementById("panelAreaUnit").textContent = T.label;
+    }
+
+    /**
+     * On a roof unit change: reset the two roof fields to that unit's defaults and clear the result.
+     * @returns {void}
+     * EDGE: other fields keep their values; any old errors and results are removed.
+     * WHY: spec rule: switching between sq ft and m² resets the roof area and panel area only.
+     */
+    function onUnitChange() {
+      var T = UNITS[document.getElementById("roofUnit").value] || UNITS.sqft;
+      document.getElementById("roofArea").value = T.roof;
+      document.getElementById("panelArea").value = T.perPanel;
+      updateUnitLabels();
+      clearErrors();
+      clearResult();
+      setStatus(MSG.unitChanged, "");
+    }
+
+    // [SEC:events-reset]
+    /**
+     * Restore every field to its default, clear errors and results, and focus the first field.
+     * @returns {void}
+     * EDGE: the roof unit goes back to sq ft with 400 and 18.
+     * WHY: Reset and the Escape key must bring back the same known state.
+     */
+    function resetAll() {
+      document.getElementById("roofUnit").value = DEFAULTS.roofUnit;
+      var keys = ["monthlyUse", "price", "sunHours", "panelW", "loss", "costPerW", "incentive", "escalation"];
+      for (var i = 0; i < keys.length; i++) {
+        document.getElementById(keys[i]).value = DEFAULTS[keys[i]];
+      }
+      var T = UNITS[DEFAULTS.roofUnit];
+      document.getElementById("roofArea").value = T.roof;
+      document.getElementById("panelArea").value = T.perPanel;
+      updateUnitLabels();
+      clearErrors();
+      clearResult();
+      setStatus(MSG.cleared, "");
+      document.getElementById("monthlyUse").focus();
+    }
+
+    // [SECURITY] Clipboard write of the fixed summary text only, with a temporary textarea fallback removed after use.
+    // [SEC:copy]
+    /**
+     * Copy text through a temporary textarea (fallback when the clipboard API is missing).
+     * @param {string} text - text to copy.
+     * @returns {boolean} true when the copy command reported success.
+     * EDGE: adds and removes the textarea in all cases; blocked copy returns false.
+     * WHY: saved file:// copies may have no navigator.clipboard.
+     */
+    function copyFallback(text) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    /**
+     * Copy the last summary to the clipboard and report the outcome in the status line.
+     * @returns {void}
+     * EDGE: with no result yet it asks for Calculate first; clipboard denial falls back to copyFallback.
+     * WHY: the button copies the same text the results panel shows.
+     */
+    function copySummary() {
+      if (!lastResult) { setStatus(MSG.copyFirst, ""); return; }
+      var text = buildSummary(lastResult);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(text).then(function () {
+          setStatus(MSG.copyOk, "ok");
+        }, function () {
+          var ok = copyFallback(text);
+          setStatus(ok ? MSG.copyOk : MSG.copyFail, ok ? "ok" : "err");
+        });
+        return;
+      }
+      var ok2 = copyFallback(text);
+      setStatus(ok2 ? MSG.copyOk : MSG.copyFail, ok2 ? "ok" : "err");
+    }
+
+    // [SEC:events-bind]
+    /**
+     * Connect the form, Reset, Copy summary, roof unit and Escape key to their handlers.
+     * @returns {void}
+     * EDGE: Escape resets the whole form; Enter inside a field submits the form and calculates.
+     * WHY: all wiring sits in one block so reviewers see every handler at once.
+     */
+    (function wireEvents() {
+      document.getElementById("solar-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        runCalculate();
+      });
+      document.getElementById("reset-btn").addEventListener("click", resetAll);
+      document.getElementById("copy-btn").addEventListener("click", copySummary);
+      document.getElementById("roofUnit").addEventListener("change", onUnitChange);
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") resetAll();
+      });
+      updateUnitLabels();
+      setStatus("", "");
+    })();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

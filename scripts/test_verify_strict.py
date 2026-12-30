@@ -18,7 +18,9 @@ import hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "scripts", "build_and_stamp.py")
-REAL_DL = os.path.join(os.path.dirname(ROOT), "HelperCove.com-Download-Copy")
+REAL_DL = os.environ.get("DL_REPO") or os.path.join(os.path.dirname(ROOT), "HelperCove.com-Download-Copy")
+if not os.path.isdir(REAL_DL):
+    REAL_DL = os.path.join(ROOT, "published-download-copy")  # CI checks the Download Copy out here
 TOOL = "age-calculator"
 MODEL_TOOL = "image-to-text"
 MODEL = "tesseract-eng-fast-v1"

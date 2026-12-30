@@ -108,13 +108,13 @@ SHA-256 (dist):   PENDING_STAMP
     <a class="brand" href="index.html"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
     <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
   </div></header>
-  <div class="band"><div class="wrap">
+  <div class="band" role="region" aria-label="Page heading"><div class="wrap">
     <h1>Status and transparency</h1>
     <p>Every published tool, its status, size, security profile and SHA-256 stamp.</p>
   </div></div>
   <main id="main" class="wrap" tabindex="-1">
     <p class="intro">This table is generated from <code>manifests/tools.json</code>. It shows all @@COUNT@@ published tool pages: status, CSP profile, raw and gzip size, the SHA-256 of the built download, and the build date. <strong>Generated on @@DATE@@ (UTC).</strong></p>
-    <p class="note">Source and audit ledger links open on GitHub. Sizes and stamps are measured by <code>scripts/build_and_stamp.py</code>; check a downloaded copy by replacing its SHA-256 line with <code>PENDING_STAMP</code> and hashing the file.</p>
+    <p class="note">Source and audit ledger links open on GitHub. Sizes and stamps are measured by <code>scripts/build_and_stamp.py</code>; check a downloaded copy by replacing its SHA-256 line with <code>PENDING&#95;STAMP</code> and hashing the file.</p>
     <div class="tablewrap" role="region" aria-label="Tool status table" tabindex="0">
       <table>
         <thead><tr><th scope="col">Tool</th><th scope="col">Status</th><th scope="col">CSP</th><th scope="col">Raw bytes</th><th scope="col">Gzip bytes</th><th scope="col">SHA-256 (dist)</th><th scope="col">Built</th></tr></thead>

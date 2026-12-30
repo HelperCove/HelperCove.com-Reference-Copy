@@ -6,7 +6,7 @@ Tool Slug:        regex-tester
 Version:          2.0.0
 License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
 Formula/Source:   JavaScript (ECMAScript) RegExp matching and String.prototype.replace replacement tokens ($1, $&, $$); ported from the live HelperCove RegexTester (assets/regex.js, assets/app.js)
-CSP profile:      P0 (connect-src 'none')
+CSP profile:      P2 (connect-src 'none')
 Model(s):         none
 Audit Receipt:
   Builder+Annotator: Freebuff (Step 1 BUILDER / SELF_SMOKE)  2026-12-26  reports/review/regex-tester-build.md
@@ -22,7 +22,7 @@ SHA-256 (dist):   PENDING_STAMP
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; worker-src blob:; media-src blob:;">
   <title>Regex Tester &amp; Match Highlighter - HelperCove (Private, Offline)</title>
   <style>
     /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
@@ -198,7 +198,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         </div>
         <div class="controls" aria-label="Results">
           <h2>Live matches</h2>
-          <p id="summary" class="rx-summary" aria-live="polite">Enter a pattern and sample text to see matches.</p>
+          <p id="summary" class="rx-summary" aria-live="polite">Enter a pattern to see matches (a blank sample tests the empty string).</p>
           <div id="error-box" class="rx-error" role="alert" hidden></div>
           <div class="rx-block">
             <h3>Highlighted matches</h3>
@@ -248,7 +248,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         <p>Some patterns can match with no characters, such as <code>\b</code> at a word boundary or <code>^</code> at the start of a line. In the highlighted text these empty matches appear as <code>∅</code>, and the match list shows their index and a zero-length label. The tester moves forward one character after each empty match, so a global search always ends instead of looping forever.</p>
 
         <h2>Limits and speed</h2>
-        <p>The first 500 matches are highlighted and listed, and the summary shows a stop note when more exist. Sample text is capped at 20,000 characters, the pattern at 400 characters and the replacement at 400 characters; each cap shows a clear message. Very complex patterns with nested quantifiers can still be slow on long text because the browser runs the expression on one thread, so shorten the sample or simplify the pattern if the page pauses.</p>
+        <p>The first 500 matches are highlighted and listed, and the summary shows a stop note when more exist. Sample text is capped at 20,000 characters, the pattern at 400 characters and the replacement at 400 characters; each cap shows a clear message. Matching and replacement run in a local worker, including offline saved copies. A test that exceeds 1 second is stopped; edit the pattern or sample to try again. Editing or clearing cancels the previous test. A blank sample is tested as the empty string; for example, ^$ matches once.</p>
 
         <h2>Frequently asked questions</h2>
         <details><summary>Is this regex tester free and private?</summary><p>Yes. The regex tester is free, needs no account, and runs entirely in your browser. Your pattern, replacement and sample text are never uploaded or sent to a server.</p></details>
@@ -271,7 +271,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
     </details>
   </div></footer>
   <!-- ===== ZONE 2 END ===== -->
-  <script>
+  <script id="regex-engine">
     "use strict";
     /* ===== ZONE 3 START: Pure Logic Engine ===== */
     // [SEC:constants]
@@ -303,7 +303,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
     // [SEC:messages]
     /** Every user-facing text in one place, so reviewers can read all messages together. */
     const MSG = {
-      emptySummary: "Enter a pattern and sample text to see matches.",
+      emptySummary: "Enter a pattern to see matches (a blank sample tests the empty string).",
       emptyHighlight: "Highlighted matches will appear here.",
       emptyList: "No matches yet.",
       emptyReplacePreview: "Enter a pattern and replacement to preview the result.",
@@ -529,8 +529,8 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       });
     }
 
-    // [ASSUME] The browser RegExp engine runs on the main thread; nested quantifiers can still backtrack, so text, pattern and replacement are capped and the list stops at MAX_MATCHES. The caps do not interrupt one slow exec call.
-    // [DECISION] Main-thread regex keeps P0 (no worker, no WASM) and matches the live tool; the pattern is compiled data only and no dynamic code API is used.
+    // [LIMIT] The controller runs this engine in a worker and terminates it after 1 second. Input, match and output caps also bound rendering and memory.
+    // [DECISION] P2 permits local blob workers with no network. User patterns are data sent via postMessage, never worker source code.
     /**
      * Run one regex test: check limits, compile the pattern, collect matches (max MAX_MATCHES) and build the replace preview.
      * @param {string} text - sample text.
@@ -567,7 +567,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       var matches = [];
       var truncated = false;
       var i;
-      if (input.length > 0) {
+      {
         if (hasGlobal) {
           var match;
           while ((match = regex.exec(input)) !== null) {
@@ -733,6 +733,9 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       return lines.join("\n");
     }
     /* ===== ZONE 3 END ===== */
+  </script>
+  <script>
+    "use strict";
 
     /* ===== ZONE 4 START: DOM Controller ===== */
     // [SEC:state]
@@ -776,7 +779,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
      * @param {string} text - text to show.
      * @returns {void}
      * EDGE: null element is ignored.
-     * WHY: textContent keeps user text out of the HTML parser under P0 CSP.
+     * WHY: textContent keeps user text out of the HTML parser under P2 CSP.
      */
     function setText(el, text) { if (el) el.textContent = text; }
 
@@ -926,7 +929,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
      * WHY: one error path keeps the copy and download buttons disabled until the input is valid again.
      */
     function renderError(result) {
-      var label = result.errorKind === "limit" ? result.error : MSG.errorPrefix + result.error;
+      var label = result.errorKind === "syntax" ? MSG.errorPrefix + result.error : result.error;
       if (els.errorBox) { setText(els.errorBox, label); els.errorBox.hidden = false; }
       clearNode(els.highlight);
       setPlaceholder(els.highlight, MSG.errorHighlight);
@@ -1106,19 +1109,17 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
      * @param {Object} flags - flag map from activeFlags().
      * @param {string} replacement - replacement text (may be empty).
      * @returns {void}
-     * EDGE: error, empty pattern and missing sample text each show their own message; a valid run with 0 matches shows the plain sample text, "0 matches" and the unchanged preview.
-     * WHY: matches the live render() order: error, then empty pattern, then missing text, then results.
+     * EDGE: errors and empty patterns have dedicated states; empty samples are valid; a valid run with 0 matches shows the plain sample text, "0 matches" and the unchanged preview.
+     * WHY: only completed worker results reach the DOM; empty sample text can contain zero-length matches.
      */
-    function render(text, pattern, flags, replacement) {
-      var result = analyze(text, pattern, flags, replacement);
+    function renderResult(text, result) {
       state.result = result;
       if (!result.ok) {
-        setText(els.summary, result.errorKind === "limit" ? MSG.limitSummary : MSG.errorSummary);
+        setText(els.summary, result.errorKind === "limit" ? MSG.limitSummary : result.errorKind === "runtime" ? "Test stopped" : MSG.errorSummary);
         renderError(result);
         return;
       }
       if (result.empty) { renderEmptyPattern(); return; }
-      if (!text.length) { renderMissingText(); return; }
       if (els.errorBox) { els.errorBox.hidden = true; setText(els.errorBox, ""); }
       setText(els.summary, buildSummary(result));
       renderHighlight(text, result);
@@ -1149,7 +1150,62 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
      * EDGE: works with empty fields (shows the empty state).
      * WHY: shared body of flushRender() and the debounce timer.
      */
-    function renderCurrent() { var v = currentValues(); render(v.text, v.pattern, v.flags, v.replacement); }
+    const TEST_TIMEOUT_MS = 1000;
+    let activeJob = null;
+    // Blob source is the static engine script only; user values travel through postMessage.
+    // Both exec and replacement stay in the terminable worker, including compilation.
+    function cancelTest() {
+      if (!activeJob) return;
+      activeJob.worker.terminate();
+      clearTimeout(activeJob.timer);
+      URL.revokeObjectURL(activeJob.url);
+      activeJob = null;
+    }
+    function renderCurrent() {
+      cancelTest();
+      var v = currentValues();
+      state.result = null;
+      els.copyMatchesBtn.disabled = true;
+      els.copyPreviewBtn.disabled = true;
+      els.downloadBtn.disabled = true;
+      if (!v.pattern) { renderEmptyPattern(); return; }
+      setText(els.summary, "Testing (1 second limit)…");
+      if (els.errorBox) els.errorBox.hidden = true;
+      var url = null;
+      function failed(message) {
+        renderResult(v.text, { ok: false, errorKind: "runtime", error: message });
+      }
+      try {
+        var code = document.getElementById("regex-engine").textContent +
+          "\nonmessage = function(e) { var v = e.data; postMessage(analyze(v.text, v.pattern, v.flags, v.replacement)); };";
+        url = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+        var worker = new Worker(url);
+        var job = { worker: worker, url: url, timer: 0 };
+        activeJob = job;
+        worker.onmessage = function(e) {
+          if (activeJob !== job) return;
+          cancelTest();
+          renderResult(v.text, e.data);
+        };
+        worker.onerror = function(e) {
+          e.preventDefault();
+          if (activeJob !== job) return;
+          cancelTest();
+          failed("The local regex worker failed. Edit the pattern to try again.");
+        };
+        job.timer = setTimeout(function() {
+          if (activeJob !== job) return;
+          cancelTest();
+          failed("Regex test timed out after 1 second and was stopped. Simplify the pattern or shorten the sample, then edit to try again.");
+        }, TEST_TIMEOUT_MS);
+        worker.postMessage(v);
+      } catch (e) {
+        cancelTest();
+        if (url) URL.revokeObjectURL(url);
+        failed("This browser cannot start a local regex worker. Use a browser with blob worker support; testing is stopped.");
+      }
+    }
+    window.addEventListener("pagehide", cancelTest);
 
     /**
      * Cancel a pending debounce render and render now.
@@ -1306,7 +1362,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
      * EDGE: safe when no copy feedback is showing.
      * WHY: stale "Copied!" labels must not stay next to changed results.
      */
-    function onEditStart() { resetCopyState(); announce(""); }
+    function onEditStart() { cancelTest(); state.result = null; els.copyMatchesBtn.disabled = true; els.copyPreviewBtn.disabled = true; els.downloadBtn.disabled = true; resetCopyState(); announce(""); }
 
     /**
      * Event handler for input events on #pattern-input, #replacement-input and #test-text -> schedule a debounced render; errors show in #error-box.
@@ -1443,7 +1499,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       if (els.errorBox) els.errorBox.hidden = true;
       syncFlagClasses();
       renderEmptyPattern();
-      state.result = analyze("", "", activeFlags(), "");
+      state.result = null;
     }
     init();
     /* ===== ZONE 4 END ===== */

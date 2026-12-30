@@ -178,7 +178,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
             <div class="full">
               <label for="age">Age in years (optional)</label>
               <input id="age" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="3" placeholder="e.g. 35" aria-describedby="age-hint err-age">
-              <p class="note" id="age-hint">Adult categories apply to ages 20 and over.</p>
+              <p class="note" id="age-hint">Adult categories and weight ranges apply to ages 20 and over. Leave age blank only for an adult estimate.</p>
               <p class="err-line" id="err-age" role="alert"></p>
             </div>
           </div>
@@ -195,7 +195,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
             <p class="big" id="out-bmi"></p>
             <p class="cat" id="out-cat"></p>
             <p class="note" id="out-cat-note" style="margin:0"></p>
-            <dl>
+            <dl id="adult-targets">
               <dt>Healthy weight range</dt><dd id="out-range"></dd>
               <dt>Your weight</dt><dd id="out-diff"></dd>
             </dl>
@@ -219,20 +219,20 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
       <section class="prose" aria-label="About this calculator">
         <h2>How this BMI calculator works</h2>
-        <p>BMI is weight in kilograms divided by height in metres squared. Pounds and inches are converted with the exact factors 0.45359237 kg per pound and 2.54 cm per inch. The unrounded value is placed in the WHO and CDC adult categories.</p>
-        <table>
+        <p>BMI is weight in kilograms divided by height in metres squared. Pounds and inches are converted with the exact factors 0.45359237 kg per pound and 2.54 cm per inch. For ages 20 and over, the unrounded value is placed in the WHO and CDC adult categories. The displayed BMI is rounded to one decimal and can round across a category boundary; the category and advice use the unrounded value.</p>
+        <table id="adult-categories">
           <caption class="sr">Adult BMI categories</caption>
           <thead><tr><th scope="col">Category</th><th scope="col">BMI</th></tr></thead>
           <tbody>
             <tr><td>Underweight</td><td>below 18.5</td></tr>
-            <tr><td>Healthy weight</td><td>18.5 to 24.9</td></tr>
-            <tr><td>Overweight</td><td>25.0 to 29.9</td></tr>
-            <tr><td>Obesity class I</td><td>30.0 to 34.9</td></tr>
-            <tr><td>Obesity class II</td><td>35.0 to 39.9</td></tr>
+            <tr><td>Healthy weight</td><td>18.5 to below 25</td></tr>
+            <tr><td>Overweight</td><td>25 to below 30</td></tr>
+            <tr><td>Obesity class I</td><td>30 to below 35</td></tr>
+            <tr><td>Obesity class II</td><td>35 to below 40</td></tr>
             <tr><td>Obesity class III</td><td>40.0 or higher</td></tr>
           </tbody>
         </table>
-        <p>The healthy weight range is the weight that gives a BMI of 18.5 to 24.9 at your height. BMI is a screening estimate, not a diagnosis. It does not measure body fat.</p>
+        <p>The healthy weight range is the weight that gives a BMI of at least 18.5 and strictly below 25 at your height. The upper weight limit is exclusive. Adult ranges do not apply to children and teens under 20. BMI is a screening estimate, not a diagnosis. It does not measure body fat.</p>
       </section>
     </div>
   </main>
@@ -263,17 +263,17 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
     const IN_TO_CM = 2.54;         // NIST SP 811, exact
     const IN_PER_FT = 12;          // inches per foot
     const HEALTHY_MIN_BMI = 18.5;  // kg/m^2, WHO/CDC lower healthy bound
-    const HEALTHY_MAX_BMI = 24.9;  // kg/m^2, highest healthy value shown to 1 decimal
+    const HEALTHY_MAX_BMI = 25;  // kg/m^2, exclusive upper healthy bound
     const ADULT_AGE = 20;          // years; CDC adult categories start here
     const DECIMALS = 1;            // displayed decimals
     const COPY_TITLE = "BMI Calculator (HelperCove)"; // fixed first line of copied text
     // [DECISION] categories classify the unrounded BMI, as the live tool did.
     const CATEGORIES = Object.freeze([
-      { key: "underweight", label: "Underweight", note: "BMI below 18.5", max: 18.5 },
-      { key: "healthy", label: "Healthy weight", note: "BMI 18.5 to 24.9", max: 25 },
-      { key: "overweight", label: "Overweight", note: "BMI 25.0 to 29.9", max: 30 },
-      { key: "obesity-1", label: "Obesity class I", note: "BMI 30.0 to 34.9", max: 35 },
-      { key: "obesity-2", label: "Obesity class II", note: "BMI 35.0 to 39.9", max: 40 },
+      { key: "underweight", label: "Underweight", note: "BMI below 18.5", max: HEALTHY_MIN_BMI },
+      { key: "healthy", label: "Healthy weight", note: "BMI 18.5 to below 25", max: HEALTHY_MAX_BMI },
+      { key: "overweight", label: "Overweight", note: "BMI 25 to below 30", max: 30 },
+      { key: "obesity-1", label: "Obesity class I", note: "BMI 30 to below 35", max: 35 },
+      { key: "obesity-2", label: "Obesity class II", note: "BMI 35 to below 40", max: 40 },
       { key: "obesity-3", label: "Obesity class III", note: "BMI 40.0 or higher", max: Infinity }
     ]);
     const NUM_RE = /^[+-]?(\d+\.?\d*|\.\d+)$/; // plain decimals only: no hex, exponent, Infinity
@@ -294,7 +294,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       ageRange: "Age must be a whole number from 0 to 120.",
       empty: "Enter weight and height to see your BMI.",
       inside: "Inside the healthy range",
-      pediatric: "Adult BMI categories apply to ages 20 and over. Children and teens need age-and-sex percentile charts.",
+      pediatric: "Adult BMI categories and healthy weight ranges do not apply to children and teens under 20. Children and teens need age-and-sex percentile charts.",
       adultNote: "BMI is a screening estimate only. It does not measure body fat. Athletes, pregnant people and older adults need other context.",
       noResult: "Enter a valid weight and height first.",
       copied: "Results copied.",
@@ -388,8 +388,8 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
      * Compute BMI, category and healthy weight range.
      * @param {{units:string,kg:number,m:number,age:(number|null)}} v - validated values.
      * @returns {{bmi:number,category:{key:string,label:string,note:string},pediatric:boolean,unit:string,minW:number,maxW:number,diff:number,direction:string}} result; weights are in the chosen unit, unrounded.
-     * EDGE: age under 20 flags pediatric; weight on a range edge counts as inside.
-     * WHY: BMI = kg / m^2 (WHO); healthy range = 18.5 and 24.9 times m^2, converted back by LB_TO_KG.
+     * EDGE: age under 20 flags pediatric; the lower bound is inclusive and the upper bound is exclusive.
+     * WHY: BMI = kg / m^2 (WHO); healthy range = 18.5 and the exclusive limit 25 times m^2, converted back by LB_TO_KG.
      */
     function computeBmi(v) {
       const bmi = v.kg / (v.m * v.m);
@@ -398,8 +398,8 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       const maxKg = HEALTHY_MAX_BMI * v.m * v.m;
       const factor = v.units === "metric" ? 1 : 1 / LB_TO_KG;
       let diff = 0, direction = "inside";
-      if (v.kg < minKg) { diff = (minKg - v.kg) * factor; direction = "below"; }
-      else if (v.kg > maxKg) { diff = (v.kg - maxKg) * factor; direction = "above"; }
+      if (bmi < HEALTHY_MIN_BMI) { diff = (minKg - v.kg) * factor; direction = "below"; }
+      else if (bmi >= HEALTHY_MAX_BMI) { diff = (v.kg - maxKg) * factor; direction = "above"; }
       return {
         bmi, category, pediatric: v.age !== null && v.age < ADULT_AGE,
         unit: v.units === "metric" ? "kg" : "lb",
@@ -425,7 +425,9 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
      * WHY: one function feeds both the screen and the copied text.
      */
     function diffText(r) {
+      if (r.pediatric) return MSG.pediatric;
       if (r.direction === "inside") return MSG.inside;
+      if (r.direction === "above" && r.diff === 0) return "At the upper limit (outside the healthy range)";
       return fmt(r.diff) + " " + r.unit + (r.direction === "below" ? " below the range" : " above the range");
     }
     /**
@@ -438,7 +440,8 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
     function summaryText(r) {
       const lines = [COPY_TITLE, "BMI: " + fmt(r.bmi)];
       lines.push(r.pediatric ? "Category: hidden (age under 20)" : "Category: " + r.category.label + " (" + r.category.note + ")");
-      lines.push("Healthy weight range: " + fmt(r.minW) + " to " + fmt(r.maxW) + " " + r.unit);
+      if (r.pediatric) { lines.push(MSG.pediatric); return lines.join("\n"); }
+      lines.push("Healthy weight range: " + fmt(r.minW) + " to below " + fmt(r.maxW) + " " + r.unit);
       lines.push("Your weight: " + diffText(r));
       return lines.join("\n");
     }
@@ -488,6 +491,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       $("status-msg").textContent = ""; $("status-msg").className = "status copy-msg";
       if (!res.ok) {
         lastResult = null;
+        $("adult-categories").hidden = false;
         $("result-box").hidden = true; $("empty-msg").hidden = false;
         $("copy-btn").disabled = true;
         return;
@@ -498,8 +502,10 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       $("out-cat").textContent = r.pediatric ? "" : r.category.label;
       $("out-cat").hidden = r.pediatric;
       $("out-cat-note").textContent = r.pediatric ? "" : r.category.note;
-      $("out-range").textContent = fmt(r.minW) + " to " + fmt(r.maxW) + " " + r.unit;
-      $("out-diff").textContent = diffText(r);
+      $("adult-targets").hidden = r.pediatric;
+      $("adult-categories").hidden = r.pediatric;
+      $("out-range").textContent = r.pediatric ? "" : fmt(r.minW) + " to below " + fmt(r.maxW) + " " + r.unit;
+      $("out-diff").textContent = r.pediatric ? "" : diffText(r);
       $("out-warn").textContent = r.pediatric ? MSG.pediatric : "";
       $("out-warn").hidden = !r.pediatric;
       $("out-note").textContent = r.pediatric ? "" : MSG.adultNote;

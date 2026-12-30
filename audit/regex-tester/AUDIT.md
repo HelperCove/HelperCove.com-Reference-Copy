@@ -108,3 +108,9 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rubric rows 1-7 PASS from Step 5 QA (Antigravity (Gemini), a non-fixer). S2-2 (Med) Fixed with an output budget, confirmed at Step 5 and rechecked CLEAN by Codex at Step 7 round 1. S2-1 (Med, main-thread RegExp cannot be interrupted under P0) is Accepted with a reason: P0 allows no worker, caps and the [ASSUME] note stay, same risk as the live tool; Step 5 and Step 7 agreed. L3-1 to L3-3 (Low) are Accepted. No open High or Med. SHA `000b1ba6c40a` matches the gate. The Step 8 mark `n/a` matches the PR report. The Steps line matches the entries. Token log lines are present. Pass/Entry #7 is unused (numbering gap only).
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+### T13 remediation — 2026-12-30
+- Reproduced HC-024 / AUD-06 / I03: nested quantifier exceeded a 1-second VM limit. HC-025: ^$ on empty input returned zero matches.
+- Supersedes the earlier S2-1 main-thread risk acceptance: matching and replacement now run in a terminable local blob worker with a parent-side 1-second timeout; edits, Clear and pagehide terminate it. No synchronous fallback runs user patterns.
+- CSP is P2 (canonical blob worker policy, connect-src none); build_and_stamp.py derives the manifest profile. Empty samples are tested and zero-length matches retain the ∅ marker/index.
+- Focused verification is recorded in reports/review/fix-T13.md. No audit status or receipt changed by hand; no new sign-off.

@@ -116,3 +116,9 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none. S2-1 (High), S2-2, S2-3 / L3-1 Fixed and rechecked by Codex Step 7; L3-2, L3-3, L3-4 Accepted with reasons agreed by Step 5 QA. No open High/Med. Rubric rows 1-7 verdicts come from Codex and Antigravity (Gemini), not the fixer. Step 8 `n/a` (owner skipped Copilot; PR #11 CI passed) matches the PR report.
 - **Rubric Findings:** CSP/0-Net PASS, Security PASS, Big 5 PASS, A11y/Theme PASS, Size PASS, Sync N/A, Redesign PASS. **Final: PASS.**
 - **Handoff Notes for Next Step:** Step 10 Close.
+
+### Entry #10 — Re-sign-off after source change (patch 1) — `Claude Sonnet 5.5` (`2026-12-30`)
+- **Action Taken:** Source changed after the Step 9 sign-off (patch 1, task T06). Re-reviewed in `reports/review/fix-T06.md`; extra browser checks of the built page and the full gate (`verify_offline` + `verify_content`, 337 passed) are in `reports/review/fix-T05.md`. Patch 1: removed long aria-label from the role=button drop zone (visible text names it).
+- **Fixes:** none in this entry. Receipt `reports/zip-unzip.json`: `sha256_dist` `865c35a1ecb1` -> `cc11d4d01b70`, one row appended to `resignoffs`. No other receipt field changed.
+- **Findings:** none new. No open High finding; earlier findings and their status are unchanged above.
+- **Verdict:** PASS (re-sign-off of the changed build only). Status comes from `scripts/build_and_stamp.py`, not from this entry.

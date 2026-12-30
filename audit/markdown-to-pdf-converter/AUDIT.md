@@ -159,3 +159,9 @@ Fix rows 1-9 above cover every Step 3 finding.
 - **Rubric Findings:** CSP/0-Net, Security, Big 5, A11y/Theme, Size, Sync, Redesign PASS (Step 5 QA, Step 7 round 3, gate, CI).
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 Close.
+
+### Entry #13 — Re-sign-off after source change (patch 1) — `Claude Sonnet 5.5` (`2026-12-30`)
+- **Action Taken:** Source changed after the Step 9 sign-off (patch 1, task T06). Re-reviewed in `reports/review/fix-T06.md`; extra browser checks of the built page and the full gate (`verify_offline` + `verify_content`, 337 passed) are in `reports/review/fix-T05.md`. Also covered by `reports/review/fix-T10.md`. Patch 1 (WinAnsi accents, xref /Size) plus T10 (exact Latin-1 letter widths, reports/review/fix-T10.md). PDF output and strict xref checked; scripts/verify_markdown_pdf.py.
+- **Fixes:** none in this entry. Receipt `reports/markdown-to-pdf-converter.json`: `sha256_dist` `a66cbc78d7e8` -> `5eeeb2337e18`, one row appended to `resignoffs`. No other receipt field changed.
+- **Findings:** none new. No open High finding; earlier findings and their status are unchanged above.
+- **Verdict:** PASS (re-sign-off of the changed build only). Status comes from `scripts/build_and_stamp.py`, not from this entry.

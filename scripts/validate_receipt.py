@@ -256,6 +256,15 @@ def release_problems(rec, slug, digest, profile, models, root=ROOT, allow_na_big
     qa = sg.get("qa") if isinstance(sg.get("qa"), dict) else {}
     if qa.get("verdict") is not None and first_word(qa["verdict"]) != "CLEAN":
         why.append(f"signers.qa.verdict is {qa['verdict']!r}, not CLEAN")
+    # re-sign-off rows (T05): the newest row must describe this exact build and cite a real report
+    rs = rec.get("resignoffs")
+    if isinstance(rs, list) and rs:
+        last = rs[-1] if isinstance(rs[-1], dict) else {}
+        if last.get("sha256_dist") != rec.get("sha256_dist"):
+            why.append("resignoffs: newest row sha256_dist differs from the receipt sha256_dist")
+        bad = evidence_problem(last.get("report"), root)
+        if bad:
+            why.append(f"resignoffs: newest row report {last.get('report')!r}: {bad}")
     # placeholders anywhere in the receipt text
     for key in ("name", "version", "batch"):
         if PLACEHOLDER_VALUE.match(str(rec.get(key, ""))) or PLACEHOLDER_WORD.search(str(rec.get(key, ""))):

@@ -213,7 +213,7 @@ def browser_table(ids, models):
 def stamp_of(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
-def build(dist_repo):
+def build(dist_repo, final_pass=False):
     dist_dir = os.path.join(dist_repo, "dist")
     os.makedirs(dist_dir, exist_ok=True)
     models = load_models()
@@ -288,6 +288,23 @@ def build(dist_repo):
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p, "w", encoding="utf-8") as f:
             json.dump(manifest, f, indent=2)
+    if not final_pass:
+        sync_status_page(dist_repo)
+
+def sync_status_page(dist_repo):
+    """T05: src/status.html is generated from the manifest this build just wrote. If the page would change
+    (statuses moved because receipts or sources changed), regenerate it and build once more so the stamped
+    dist/status.html, both manifests and the page agree after ONE run. The second pass cannot loop:
+    the manifest is a pure function of src, receipts and models, so the page is stable after it."""
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = importlib.util.spec_from_file_location("generate_status_report", os.path.join(here, "generate_status_report.py"))
+    gen = importlib.util.module_from_spec(spec); spec.loader.exec_module(gen)
+    before = gen.OUT.read_bytes() if gen.OUT.is_file() else b""
+    gen.main()
+    if gen.OUT.read_bytes() != before:
+        print("[OK] status page changed after the manifest was written; building again so dist matches")
+        build(dist_repo, final_pass=True)
 
 def verify(dist_repo):
     bad = 0

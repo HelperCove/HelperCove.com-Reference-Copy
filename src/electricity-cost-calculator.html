@@ -1,0 +1,992 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Electricity Cost Calculator (kWh)
+Tool Slug:        electricity-cost-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   kWh = watts / 1,000 * hours * units; cost = kWh * price per kWh (average-rate method)
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Step 1 builder subagent)  2026-12-30  reports/review/electricity-cost-calculator-build.md
+  Lead:      pending  2026-12-30  pending  findings n / fixed n / accepted n
+  Security:  pending  2026-12-30  pending  rounds n
+  QA:        pending  2026-12-30  pending  Big5 pending  Fallback n/a
+  Fix rounds: n    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Electricity Cost Calculator — kWh &amp; Appliance Cost</title>
+  <meta name="description" content="See what an appliance costs to run per day, month and year from its watts, daily hours and your price per kWh. Free, private, works offline.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .unit-row{display:flex;gap:8px;align-items:end}
+    .unit-row input{flex:1 1 120px;min-width:0}
+    .unit-row .chips{flex:0 0 auto}
+    .errline{display:block;color:var(--err);font-weight:700;font-size:.9rem;margin-top:.25rem;min-height:0}
+    .resgrid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+    @media(max-width:460px){.resgrid{grid-template-columns:minmax(0,1fr)}}
+    .resitem{border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+    .reslab{display:block;font-size:.85rem;color:var(--muted)}
+    .resval{display:block;font-size:1.2rem;font-weight:800}
+    .formula{font-weight:700;margin:.25rem 0 0;overflow-wrap:anywhere}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-home">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#home" data-category>Home &amp; Project</a></p>
+      <h1>Electricity Cost Calculator (kWh)</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>See what one appliance costs to run per day, month and year from its watts, hours of use and your price per kWh.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="electricity-cost-calculator.html" download="helpercove-electricity-cost-calculator.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage two" aria-label="Tool workspace">
+        <div class="controls">
+          <div class="fields">
+            <div class="full">
+              <label for="preset">Appliance preset (optional)</label>
+              <select id="preset">
+                <option value="">(choose a preset)</option>
+              </select>
+            </div>
+            <div class="full">
+              <label for="power">Power</label>
+              <div class="unit-row">
+                <input id="power" type="number" inputmode="decimal" step="any" min="0" value="1500" aria-describedby="power-err">
+                <div class="chips" role="group" aria-label="Power unit">
+                  <button type="button" id="unitW" aria-pressed="true">W</button>
+                  <button type="button" id="unitKW" aria-pressed="false">kW</button>
+                </div>
+              </div>
+              <span class="errline" id="power-err" aria-live="polite"></span>
+            </div>
+            <div>
+              <label for="hours">Hours per day</label>
+              <input id="hours" type="number" inputmode="decimal" step="0.01" min="0" max="24" value="2" aria-describedby="hours-err">
+              <span class="errline" id="hours-err" aria-live="polite"></span>
+            </div>
+            <div>
+              <label for="days">Days per month</label>
+              <input id="days" type="number" inputmode="numeric" step="1" min="1" max="31" value="30" aria-describedby="days-err">
+              <span class="errline" id="days-err" aria-live="polite"></span>
+            </div>
+            <div>
+              <label for="units">Number of units</label>
+              <input id="units" type="number" inputmode="numeric" step="1" min="1" max="100" value="1" aria-describedby="units-err">
+              <span class="errline" id="units-err" aria-live="polite"></span>
+            </div>
+            <div>
+              <label for="price">Price per kWh ($)</label>
+              <input id="price" type="number" inputmode="decimal" step="any" min="0" value="0.16" aria-describedby="price-err">
+              <span class="errline" id="price-err" aria-live="polite"></span>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="calc-btn" type="button" class="btn-main">Calculate cost</button>
+            <button id="reset-btn" type="button">Reset</button>
+            <button id="copy-btn" type="button">Copy summary</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+        </div>
+        <div class="controls" id="result-card" aria-live="polite" hidden>
+          <h2 id="result-title">Your result</h2>
+          <p class="formula" id="formula-line"></p>
+          <div class="resgrid" role="group" aria-labelledby="result-title">
+            <div class="resitem"><span class="reslab">Energy per day</span><span class="resval" id="kwh-day"></span></div>
+            <div class="resitem"><span class="reslab">Energy per month</span><span class="resval" id="kwh-month"></span></div>
+            <div class="resitem"><span class="reslab">Energy per year</span><span class="resval" id="kwh-year"></span></div>
+            <div class="resitem"><span class="reslab">Cost per day</span><span class="resval" id="cost-day"></span></div>
+            <div class="resitem"><span class="reslab">Cost per month</span><span class="resval" id="cost-month"></span></div>
+            <div class="resitem"><span class="reslab">Cost per year</span><span class="resval" id="cost-year"></span></div>
+          </div>
+          <p class="note" id="zero-hint" hidden>Enter hours to see the cost.</p>
+          <p class="note">Based on your price per kWh. Excludes standing charges, time-of-use tariffs, tiered rates and taxes.</p>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="electricity-cost-calculator.html" download="helpercove-electricity-cost-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/electricity-cost-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+
+      <article class="prose">
+        <h2>How this calculator works</h2>
+        <p>Electricity is billed in kilowatt-hours (kWh). One kWh is 1,000 watts used for one hour. Enter the appliance power in watts or kilowatts, the hours it runs in a day, the days in your billing month, how many identical units run, and your average price per kWh. The calculator shows energy and cost for a day, a month and a year as you type.</p>
+        <p><strong>Energy per day (kWh)</strong> = watts ÷ 1,000 × hours per day × number of units.<br>
+        <strong>Energy per month (kWh)</strong> = energy per day × days per month.<br>
+        <strong>Energy per year (kWh)</strong> = energy per month × 12.<br>
+        <strong>Cost</strong> = energy (kWh) × price per kWh, rounded half-up to cents for display only.</p>
+        <h2>Worked example</h2>
+        <p>A 1,500 W space heater on 2 hours a day, 30 days a month, 1 unit, at $0.16 per kWh:</p>
+        <p>1,500 W ÷ 1,000 × 2 h × 1 = <strong>3.000 kWh/day</strong> → 90.00 kWh/month → 1,080.00 kWh/year.<br>
+        Cost: $0.48/day → $14.40/month → $172.80/year.</p>
+        <h2>Watts to kWh per hour</h2>
+        <table>
+          <thead><tr><th scope="col">Power</th><th scope="col">Energy in one hour</th></tr></thead>
+          <tbody>
+            <tr><td>10 W (LED bulb)</td><td>0.010 kWh</td></tr>
+            <tr><td>60 W (laptop or fan)</td><td>0.060 kWh</td></tr>
+            <tr><td>100 W (TV)</td><td>0.100 kWh</td></tr>
+            <tr><td>500 W (washing machine)</td><td>0.500 kWh</td></tr>
+            <tr><td>1,500 W (space heater)</td><td>1.500 kWh</td></tr>
+            <tr><td>3,500 W (central AC)</td><td>3.500 kWh</td></tr>
+          </tbody>
+        </table>
+        <h2>Limits and notes</h2>
+        <p>The price is your average rate per kWh from your bill. The result does not include standing charges, time-of-use tariffs, tiered rates or taxes. Days per month defaults to 30; the yearly figure uses 12 × that number. Hours can be 0 (the appliance is not used), which gives 0 kWh and $0.00. Power accepts 0.1 to 1,000,000 W (or 0.0001 to 1,000 kW), hours 0 to 24, days 1 to 31, units 1 to 100 and price 0 to 5.</p>
+
+        <h2>Questions</h2>
+        <details><summary>How do I calculate electricity cost?</summary>
+          <p>Multiply the power in watts by the hours used, divide by 1,000 to get kWh, then multiply by your price per kWh. This page does all three steps and shows day, month and year figures.</p>
+        </details>
+        <details><summary>How many kWh does a 1,500 W heater use?</summary>
+          <p>1.5 kWh for every hour it runs. At 2 hours a day and $0.16 per kWh that is 3 kWh and $0.48 a day.</p>
+        </details>
+        <details><summary>Is my data stored or sent anywhere?</summary>
+          <p>No. Everything runs in your browser; nothing is uploaded or saved.</p>
+        </details>
+      </article>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/electricity-cost-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>► Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>► Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+
+    // [LIMIT] Hard caps and named constants for every input range and output precision.
+    /**
+     * Input ranges and output rounding limits for the calculator.
+     * @type {Object<string, number>}
+     * EDGE: one object holds every magic number so a reviewer sees all limits at once.
+     * WHY: the build spec sets power 0.1 to 1,000,000 W, hours 0 to 24, days 1 to 31, units 1 to 100 and price 0 to 5.
+     */
+    const LIMITS = Object.freeze({
+      POWER_MIN_W: 0.1,
+      POWER_MAX_W: 1000000,
+      WATTS_PER_KW: 1000,
+      WH_PER_KWH: 1000,
+      POWER_SHOW_DP: 20,
+      INPUT_MAX_CHARS: 24,
+      HOURS_MIN: 0,
+      HOURS_MAX: 24,
+      HOURS_MAX_DECIMALS: 2,
+      DAYS_MIN: 1,
+      DAYS_MAX: 31,
+      UNITS_MIN: 1,
+      UNITS_MAX: 100,
+      PRICE_MIN: 0,
+      PRICE_MAX: 5,
+      PRICE_SHOW_DP: 20,
+      KWH_DAY_DP: 3,
+      KWH_MONTH_DP: 2,
+      MONEY_DP: 2,
+      MONTHS_PER_YEAR: 12
+    });
+
+    // [SEC:presets] Appliance preset table: labels are fixed text, values are watts only.
+    /**
+     * Appliance presets in display order.
+     * @type {Array<{name: string, watts: number}>}
+     * EDGE: choosing a preset only fills the power field (unit W); it never changes hours, days, units or price.
+     * WHY: the build spec lists these twelve watt values; keeping them in one array makes the list easy to check.
+     */
+    const PRESETS = Object.freeze([
+      { name: "Space heater", watts: 1500 },
+      { name: "Central AC", watts: 3500 },
+      { name: "Refrigerator", watts: 150 },
+      { name: "LED bulb", watts: 10 },
+      { name: "Laptop", watts: 60 },
+      { name: "TV", watts: 100 },
+      { name: "Washing machine", watts: 500 },
+      { name: "Dishwasher", watts: 1800 },
+      { name: "Ceiling fan", watts: 60 },
+      { name: "Electric oven", watts: 2400 },
+      { name: "Water heater", watts: 4500 },
+      { name: "EV charger", watts: 7200 }
+    ]);
+
+    // [SEC:defaults] Starting values for the form and for Reset.
+    /**
+     * Default field values from the build spec.
+     * @type {{power: string, unit: string, hours: string, days: string, units: string, price: string}}
+     * EDGE: strings, not numbers, so the inputs show the exact default text.
+     * WHY: Reset must return to these values and to "(choose a preset)".
+     */
+    const DEFAULTS = Object.freeze({
+      power: "1500",
+      unit: "W",
+      hours: "2",
+      days: "30",
+      units: "1",
+      price: "0.16"
+    });
+
+    // [SEC:messages] Every user-facing string lives in one object.
+    /**
+     * All messages shown by the page.
+     * @type {Object<string, string>}
+     * EDGE: text only; no user data is ever put inside these strings.
+     * WHY: doc 01 rule 8 asks for one MSG object so reviewers see all error text together.
+     */
+    const MSG = Object.freeze({
+      powerW: "Enter a power from 0.1 to 1,000,000 W.",
+      powerKW: "Enter a power from 0.0001 to 1,000 kW.",
+      hours: "Enter hours per day from 0 to 24, with up to 2 decimals.",
+      days: "Enter whole days per month from 1 to 31.",
+      units: "Enter a whole number of units from 1 to 100.",
+      price: "Enter a price per kWh from 0 to 5.",
+      overflow: "These values are too large to calculate.",
+      ok: "Cost calculated on your device.",
+      updated: "Result updated on your device.",
+      reset: "Reset to defaults.",
+      copied: "Summary copied.",
+      copyFail: "Copy is not supported here. Select the text and copy it yourself.",
+      invalid: "Fix the highlighted fields to see the cost.",
+      hintZero: "Enter hours to see the cost."
+    });
+
+    // [SECURITY] typed text is parsed by a linear regex; nothing is evaluated or inserted as markup.
+    // [DECISION] only hours are capped in decimals (2, per spec); power and price take any decimals up to INPUT_MAX_CHARS characters (fixes S2-2).
+    // [SEC:parse-number] Strict decimal parser: digits with one optional point, no signs or exponents.
+    /**
+     * Parse a typed decimal string with a digit-count limit.
+     * @param {string} raw - text from an input box.
+     * @param {number|null} maxDecimals - most digits allowed after the decimal point, or null for no cap.
+     * @returns {number|null} finite number, or null when the text is not a valid decimal in that form.
+     * EDGE: blank, "1e3", "+2", "-1", "1,5" and too many decimals return null; ".5" and "5." are accepted.
+     * WHY: one linear regex (no backtracking) rejects junk before Number() so nothing tricky reaches the maths.
+     */
+    function parseDecimal(raw, maxDecimals) {
+      const t = String(raw == null ? "" : raw).trim();
+      if (t.length > LIMITS.INPUT_MAX_CHARS) return null;
+      if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(t)) return null;
+      const dot = t.indexOf(".");
+      if (maxDecimals !== null && dot >= 0 && t.length - dot - 1 > maxDecimals) return null;
+      const v = Number(t);
+      return isFinite(v) ? v : null;
+    }
+
+    // [SEC:parse-whole] Strict whole-number parser for days per month and number of units.
+    /**
+     * Parse a typed whole number.
+     * @param {string} raw - text from an input box.
+     * @returns {number|null} finite non-negative integer, or null when the text is not whole digits.
+     * EDGE: "2.5", "-1", "1e2" and blank return null; "007" gives 7.
+     * WHY: days and units are counted in whole pieces, so decimals and signs are errors.
+     */
+    function parseWhole(raw) {
+      const t = String(raw == null ? "" : raw).trim();
+      if (!/^\d+$/.test(t)) return null;
+      const v = Number(t);
+      return isFinite(v) ? v : null;
+    }
+
+    // [SEC:rounding] Half-up rounding to a fixed number of decimals, done on the decimal text.
+    /**
+     * Round a non-negative number half-up to dp decimals.
+     * @param {number} v - value to round, >= 0.
+     * @param {number} dp - number of decimals, 0 to 6.
+     * @returns {number} rounded value.
+     * EDGE: tiny values with an exponent string use toFixed(dp+1) first; values at or above 1e15 are returned as is.
+     * WHY: costs round half-up to cents for display only; splitting the shortest decimal text and using BigInt avoids binary drift such as 1.005 * 100.
+     */
+    function roundDp(v, dp) {
+      if (!(v >= 0) || !isFinite(v)) return 0;
+      if (v >= 1e15) return v;
+      let s = String(v);
+      if (s.indexOf("e") !== -1 || s.indexOf("E") !== -1) s = v.toFixed(dp + 1);
+      const dot = s.indexOf(".");
+      const whole = dot < 0 ? s : s.slice(0, dot);
+      const frac = dot < 0 ? "" : s.slice(dot + 1);
+      let keep = frac.slice(0, dp);
+      while (keep.length < dp) keep += "0";
+      let units = BigInt(whole + keep);
+      const next = frac.length > dp ? frac.charCodeAt(dp) - 48 : 0;
+      if (next >= 5) units += BigInt(1);
+      const txt = units.toString();
+      if (dp === 0) return Number(txt);
+      const padded = txt.length <= dp ? "0".repeat(dp + 1 - txt.length) + txt : txt;
+      return Number(padded.slice(0, padded.length - dp) + "." + padded.slice(padded.length - dp));
+    }
+
+    // [SEC:exact-math] Exact decimal arithmetic for half-up display rounding (fixes S2-1).
+    /**
+     * Split a decimal string already accepted by parseDecimal into digits and a decimal count.
+     * @param {string} raw - validated decimal text such as "0.35", ".5" or "5.".
+     * @returns {{n: bigint, s: number}} all digits as a BigInt and the number of decimals.
+     * EDGE: "007" gives 7n; "5." gives 5n with 0 decimals.
+     * WHY: BigInt products of the typed digits have no binary drift, so half-cent ties round the right way.
+     */
+    function toScaled(raw) {
+      const t = String(raw).trim();
+      const dot = t.indexOf(".");
+      const whole = dot < 0 ? t : t.slice(0, dot);
+      const frac = dot < 0 ? "" : t.slice(dot + 1);
+      return { n: BigInt((whole + frac) || "0"), s: frac.length };
+    }
+
+    /**
+     * Round the exact value n / 10^s half-up to dp decimals.
+     * @param {bigint} n - scaled integer value, >= 0.
+     * @param {number} s - number of decimals n carries.
+     * @param {number} dp - decimals wanted in the result (1 or more).
+     * @returns {number} the rounded value as a Number.
+     * EDGE: s <= dp pads with zeros, no rounding needed.
+     * WHY: cost = kWh x price is rounded from the unrounded product, as the spec requires.
+     */
+    function roundScaled(n, s, dp) {
+      let units;
+      if (s <= dp) {
+        units = n * BigInt(10) ** BigInt(dp - s);
+      } else {
+        const div = BigInt(10) ** BigInt(s - dp);
+        units = n / div;
+        if ((n % div) * BigInt(2) >= div) units += BigInt(1);
+      }
+      const txt = units.toString();
+      const padded = txt.length <= dp ? "0".repeat(dp + 1 - txt.length) + txt : txt;
+      return Number(padded.slice(0, padded.length - dp) + "." + padded.slice(padded.length - dp));
+    }
+
+    // [SEC:format] US number formatting with grouping and a fixed decimal count.
+    /**
+     * Format a number with US grouping and a fixed number of decimals.
+     * @param {number} v - number to format.
+     * @param {number} dp - exact number of decimals, 0 to 4.
+     * @returns {string} text such as "1,080.00".
+     * EDGE: non-finite values give "0".
+     * WHY: every kWh and money figure uses the same grouping and decimal count.
+     */
+    function formatNumber(v, dp) {
+      if (!isFinite(v)) return "0";
+      return new Intl.NumberFormat("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp }).format(v);
+    }
+
+    // [SEC:format-short] Plain number for the formula line: no forced trailing zeros.
+    /**
+     * Format a number with up to maxDp decimals and no forced zeros.
+     * @param {number} v - number to format.
+     * @param {number} maxDp - most decimals to show.
+     * @returns {string} text such as "1,500" or "2.4".
+     * EDGE: non-finite values give "0".
+     * WHY: the formula line should show the typed power and hours, not padded zeros.
+     */
+    function formatShort(v, maxDp) {
+      if (!isFinite(v)) return "0";
+      return new Intl.NumberFormat("en-US", { minimumFractionDigits: 0, maximumFractionDigits: maxDp }).format(v);
+    }
+
+    // [DECISION] the formula line always shows watts (kW input is multiplied by 1,000 first) so one shape covers both units.
+    // [SEC:compute] Core maths with validation: watts to kWh, then kWh to money.
+    /**
+     * Validate the raw form text and compute energy and cost figures.
+     * @param {{power: string, unit: string, hours: string, days: string, units: string, price: string}} raw - typed field text and unit.
+     * @returns {{ok: boolean, errors?: Object<string, string>, values?: Object<string, number|string|boolean>}} errors keyed by field, or the computed values.
+     * EDGE: hours 0 is valid and gives zero energy and $0.00; any bad field returns errors for that field and no values; non-finite maths becomes an overflow error on power.
+     * WHY: daily kWh = watts / 1,000 * hours * units; monthly = daily * days; yearly = monthly * 12; cost = kWh * price from unrounded kWh.
+     */
+    function computeElectricity(raw) {
+      const errors = {};
+      const unit = raw && raw.unit === "kW" ? "kW" : "W";
+
+      let watts = null;
+      const p = parseDecimal(raw && raw.power, null);
+      if (p === null) {
+        errors.power = unit === "kW" ? MSG.powerKW : MSG.powerW;
+      } else {
+        watts = unit === "kW" ? p * LIMITS.WATTS_PER_KW : p;
+        if (!isFinite(watts) || watts < LIMITS.POWER_MIN_W || watts > LIMITS.POWER_MAX_W) {
+          errors.power = unit === "kW" ? MSG.powerKW : MSG.powerW;
+          watts = null;
+        }
+      }
+
+      let hours = null;
+      const h = parseDecimal(raw && raw.hours, LIMITS.HOURS_MAX_DECIMALS);
+      if (h === null || h < LIMITS.HOURS_MIN || h > LIMITS.HOURS_MAX) {
+        errors.hours = MSG.hours;
+      } else {
+        hours = h;
+      }
+
+      let days = null;
+      const d = parseWhole(raw && raw.days);
+      if (d === null || d < LIMITS.DAYS_MIN || d > LIMITS.DAYS_MAX) {
+        errors.days = MSG.days;
+      } else {
+        days = d;
+      }
+
+      let units = null;
+      const u = parseWhole(raw && raw.units);
+      if (u === null || u < LIMITS.UNITS_MIN || u > LIMITS.UNITS_MAX) {
+        errors.units = MSG.units;
+      } else {
+        units = u;
+      }
+
+      let price = null;
+      const pr = parseDecimal(raw && raw.price, null);
+      if (pr === null || pr < LIMITS.PRICE_MIN || pr > LIMITS.PRICE_MAX) {
+        errors.price = MSG.price;
+      } else {
+        price = pr;
+      }
+
+      if (Object.keys(errors).length > 0) return { ok: false, errors: errors };
+
+      // Exact BigInt maths from the typed digits; each figure is rounded half-up once, from the unrounded product.
+      const sp = toScaled(raw.power);
+      const sh = toScaled(raw.hours);
+      const spr = toScaled(raw.price);
+      const kwhN = sp.n * sh.n * BigInt(units);
+      const kwhS = sp.s + sh.s + (unit === "kW" ? 0 : 3);
+      const monthN = kwhN * BigInt(days);
+      const yearN = monthN * BigInt(LIMITS.MONTHS_PER_YEAR);
+      const costS = kwhS + spr.s;
+      const dailyKWh = roundScaled(kwhN, kwhS, LIMITS.KWH_DAY_DP);
+      const monthlyKWh = roundScaled(monthN, kwhS, LIMITS.KWH_MONTH_DP);
+      const yearlyKWh = roundScaled(yearN, kwhS, LIMITS.KWH_MONTH_DP);
+      const dailyCost = roundScaled(kwhN * spr.n, costS, LIMITS.MONEY_DP);
+      const monthlyCost = roundScaled(monthN * spr.n, costS, LIMITS.MONEY_DP);
+      const yearlyCost = roundScaled(yearN * spr.n, costS, LIMITS.MONEY_DP);
+      if (!isFinite(dailyKWh) || !isFinite(monthlyKWh) || !isFinite(yearlyKWh) ||
+          !isFinite(dailyCost) || !isFinite(monthlyCost) || !isFinite(yearlyCost)) {
+        return { ok: false, errors: { power: MSG.overflow } };
+      }
+
+      const formula = formatShort(roundScaled(unit === "kW" ? sp.n * BigInt(LIMITS.WATTS_PER_KW) : sp.n, sp.s, LIMITS.POWER_SHOW_DP), LIMITS.POWER_SHOW_DP) + " W \u00f7 1,000 \u00d7 " +
+        formatShort(hours, LIMITS.HOURS_MAX_DECIMALS) + " h \u00d7 " + formatShort(units, 0) +
+        " = " + formatNumber(roundDp(dailyKWh, LIMITS.KWH_DAY_DP), LIMITS.KWH_DAY_DP) + " kWh/day";
+
+      return {
+        ok: true,
+        values: {
+          watts: watts,
+          hours: hours,
+          days: days,
+          units: units,
+          price: price,
+          dailyKWh: dailyKWh,
+          monthlyKWh: monthlyKWh,
+          yearlyKWh: yearlyKWh,
+          dailyCost: dailyCost,
+          monthlyCost: monthlyCost,
+          yearlyCost: yearlyCost,
+          formula: formula,
+          zeroHours: hours === 0
+        }
+      };
+    }
+
+    // [SECURITY] display text is written with textContent only; numbers are formatted, never echoed as HTML.
+    // [SEC:render] Turn computed values into display text (text only, no markup).
+    /**
+     * Build the six display strings and the summary text from computed values.
+     * @param {Object<string, number|string|boolean>} v - values object from computeElectricity.
+     * @returns {{kwhDay: string, kwhMonth: string, kwhYear: string, costDay: string, costMonth: string, costYear: string, summary: string}} display text.
+     * EDGE: costs always show two decimals with a $ sign; energy per day always shows three decimals.
+     * WHY: one function builds the visible figures and the copied summary so they never disagree.
+     */
+    function buildDisplay(v) {
+      const kwhDay = formatNumber(roundDp(v.dailyKWh, LIMITS.KWH_DAY_DP), LIMITS.KWH_DAY_DP) + " kWh";
+      const kwhMonth = formatNumber(roundDp(v.monthlyKWh, LIMITS.KWH_MONTH_DP), LIMITS.KWH_MONTH_DP) + " kWh";
+      const kwhYear = formatNumber(roundDp(v.yearlyKWh, LIMITS.KWH_MONTH_DP), LIMITS.KWH_MONTH_DP) + " kWh";
+      const costDay = "$" + formatNumber(roundDp(v.dailyCost, LIMITS.MONEY_DP), LIMITS.MONEY_DP);
+      const costMonth = "$" + formatNumber(roundDp(v.monthlyCost, LIMITS.MONEY_DP), LIMITS.MONEY_DP);
+      const costYear = "$" + formatNumber(roundDp(v.yearlyCost, LIMITS.MONEY_DP), LIMITS.MONEY_DP);
+      const summary = [
+        "Electricity cost estimate",
+        v.formula,
+        "Energy: " + kwhDay + "/day \u00b7 " + kwhMonth + "/month \u00b7 " + kwhYear + "/year",
+        "Cost at $" + formatShort(v.price, LIMITS.PRICE_SHOW_DP) + "/kWh: " +
+          costDay + "/day \u00b7 " + costMonth + "/month \u00b7 " + costYear + "/year",
+        "Average rate only; excludes standing charges, time-of-use tariffs, tiered rates and taxes."
+      ].join("\n");
+      return {
+        kwhDay: kwhDay,
+        kwhMonth: kwhMonth,
+        kwhYear: kwhYear,
+        costDay: costDay,
+        costMonth: costMonth,
+        costYear: costYear,
+        summary: summary
+      };
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:controller] Form wiring: read fields, call computeElectricity, show text with textContent only.
+    (function () {
+      /**
+       * Short lookup for one element by id.
+       * @param {string} id - element id.
+       * @returns {HTMLElement} the element.
+       * EDGE: throws only if the page markup is broken (ids are fixed in Zone 2).
+       * WHY: keeps the controller terse and avoids repeated document.getElementById calls.
+       */
+      const $ = function (id) { return document.getElementById(id); };
+
+      /**
+       * Show a status line under the form.
+       * @param {string} text - message text.
+       * @param {string} kind - "ok", "err" or "" for neutral.
+       * @returns {void}
+       * EDGE: empty text clears the line.
+       * WHY: one status region tells the user what happened after an action.
+       */
+      function setStatus(text, kind) {
+        const el = $("status-msg");
+        el.textContent = text || "";
+        el.className = "status " + (kind || "");
+      }
+
+      /**
+       * Current power unit from the toggle buttons.
+       * @returns {string} "W" or "kW".
+       * EDGE: any state other than kW pressed counts as W.
+       * WHY: the toggle state is the single source of truth for the unit.
+       */
+      function getUnit() {
+        return $("unitKW").getAttribute("aria-pressed") === "true" ? "kW" : "W";
+      }
+
+      /**
+       * Read the five fields and unit into the raw object for computeElectricity.
+       * @returns {{power: string, unit: string, hours: string, days: string, units: string, price: string}} typed text and unit.
+       * EDGE: field values are strings; parsing happens in Zone 3.
+       * WHY: the pure engine never touches the DOM.
+       */
+      function readFields() {
+        return {
+          power: $("power").value,
+          unit: getUnit(),
+          hours: $("hours").value,
+          days: $("days").value,
+          units: $("units").value,
+          price: $("price").value
+        };
+      }
+
+      /**
+       * Map a field name to its error span id.
+       * @param {string} field - field key from computeElectricity errors.
+       * @returns {string} element id.
+       * EDGE: unknown keys fall back to the power error line so no message is lost.
+       * WHY: keeps error wiring in one place.
+       */
+      function errId(field) {
+        const map = { power: "power-err", hours: "hours-err", days: "days-err", units: "units-err", price: "price-err" };
+        return map[field] || "power-err";
+      }
+
+      /**
+       * Put each error message next to its field and mark the inputs.
+       * @param {Object<string, string>} errors - errors keyed by field.
+       * @returns {void}
+       * EDGE: fields without an error are cleared.
+       * WHY: inline field errors are required by the build spec.
+       */
+      function showErrors(errors) {
+        const fields = ["power", "hours", "days", "units", "price"];
+        fields.forEach(function (f) {
+          const msg = errors[f] || "";
+          const span = $(errId(f));
+          const input = $(f);
+          span.textContent = msg;
+          if (msg) input.setAttribute("aria-invalid", "true");
+          else input.removeAttribute("aria-invalid");
+        });
+      }
+
+      /**
+       * Show the result card with the computed figures or hide it and show errors.
+       * @param {{ok: boolean, errors?: Object<string, string>, values?: Object}} out - result of computeElectricity.
+       * @returns {boolean} true when a result is shown.
+       * EDGE: on errors the card is hidden and the first error goes to the status line.
+       * WHY: the spec says no result block for invalid input.
+       */
+      function render(out) {
+        const card = $("result-card");
+        if (!out.ok) {
+          showErrors(out.errors || {});
+          card.hidden = true;
+          const firstKey = Object.keys(out.errors || {})[0];
+          setStatus(firstKey ? (out.errors[firstKey] || MSG.invalid) : MSG.invalid, "err");
+          return false;
+        }
+        showErrors({});
+        const d = buildDisplay(out.values);
+        $("formula-line").textContent = out.values.formula;
+        $("kwh-day").textContent = d.kwhDay;
+        $("kwh-month").textContent = d.kwhMonth;
+        $("kwh-year").textContent = d.kwhYear;
+        $("cost-day").textContent = d.costDay;
+        $("cost-month").textContent = d.costMonth;
+        $("cost-year").textContent = d.costYear;
+        $("zero-hint").hidden = !out.values.zeroHours;
+        card.hidden = false;
+        return true;
+      }
+
+      /**
+       * Recalculate from the current fields and update the result card.
+       * @returns {Object|null} the values object when valid, else null.
+       * EDGE: invalid input clears the old result so stale numbers are never shown.
+       * WHY: every input change and the Calculate button call this one path.
+       */
+      function recalc() {
+        const out = computeElectricity(readFields());
+        render(out);
+        return out.ok ? out.values : null;
+      }
+
+      /**
+       * Set the power unit toggle and its pressed states.
+       * @param {string} unit - "W" or "kW".
+       * @returns {void}
+       * EDGE: any value other than "kW" selects W.
+       * WHY: presets must switch back to W; the user can pick either unit.
+       */
+      function setUnit(unit) {
+        const kw = unit === "kW";
+        $("unitW").setAttribute("aria-pressed", kw ? "false" : "true");
+        $("unitKW").setAttribute("aria-pressed", kw ? "true" : "false");
+      }
+
+      /**
+       * Fill the preset dropdown from the PRESETS array.
+       * @returns {void}
+       * EDGE: option values are preset indexes as text; labels are fixed text.
+       * WHY: the list lives in one named array (build spec note).
+       */
+      function fillPresets() {
+        const sel = $("preset");
+        PRESETS.forEach(function (p, i) {
+          const opt = document.createElement("option");
+          opt.value = String(i);
+          opt.textContent = p.name + " \u2014 " + formatShort(p.watts, 0) + " W";
+          sel.appendChild(opt);
+        });
+      }
+
+      /**
+       * Apply a chosen preset to the power field and unit W, then recalculate.
+       * @param {string} value - preset index text, or "" for none.
+       * @returns {void}
+       * EDGE: blank or out-of-range values change nothing except a recalculation.
+       * WHY: the spec says a preset fills the power field only.
+       */
+      function applyPreset(value) {
+        const idx = Number(value);
+        if (value !== "" && Number.isInteger(idx) && PRESETS[idx]) {
+          $("power").value = String(PRESETS[idx].watts);
+          setUnit("W");
+        }
+        recalc();
+        if ($("result-card").hidden === false) setStatus(MSG.updated, "ok");
+      }
+
+      /**
+       * Restore every control to its default value, clear errors and recalculate.
+       * @param {boolean} focusFirst - true to move focus to the power field after reset.
+       * @returns {void}
+       * EDGE: preset returns to "(choose a preset)" and unit returns to W.
+       * WHY: Reset and Escape share one restore path.
+       */
+      function resetAll(focusFirst) {
+        $("preset").value = "";
+        $("power").value = DEFAULTS.power;
+        setUnit(DEFAULTS.unit);
+        $("hours").value = DEFAULTS.hours;
+        $("days").value = DEFAULTS.days;
+        $("units").value = DEFAULTS.units;
+        $("price").value = DEFAULTS.price;
+        recalc();
+        setStatus(MSG.reset, "");
+        if (focusFirst) $("power").focus();
+      }
+
+      // [SECURITY] clipboard write sends only computed text; the fallback textarea is removed after the copy.
+      /**
+       * Copy the summary text to the clipboard with a fallback for older browsers.
+       * @returns {void}
+       * EDGE: when the Clipboard API is blocked, tries a hidden textarea and execCommand; if that fails shows a plain message.
+       * WHY: users want to paste the result into a note or sheet; no network or storage is used.
+       */
+      function copySummary() {
+        const out = recalc();
+        if (!out) {
+          setStatus(MSG.invalid, "err");
+          return;
+        }
+        const d = buildDisplay(out);
+        const done = function () { setStatus(MSG.copied, "ok"); };
+        const fail = function () { setStatus(MSG.copyFail, "err"); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(d.summary).then(done, function () {
+            if (!legacyCopy(d.summary)) fail();
+          });
+          return;
+        }
+        if (!legacyCopy(d.summary)) fail();
+      }
+
+      /**
+       * Fallback copy through a temporary textarea and execCommand.
+       * @param {string} text - summary text to copy.
+       * @returns {boolean} true when the browser reports the copy worked.
+       * EDGE: returns false when execCommand is missing or throws.
+       * WHY: some browsers block the async clipboard on pages opened from file://.
+       */
+      function legacyCopy(text) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = typeof document.execCommand === "function" && document.execCommand("copy");
+          document.body.removeChild(ta);
+          return !!ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      // [SECURITY] user input reaches the page only through computeElectricity and textContent.
+      // [SEC:events-input] Field edits: #power, #hours, #days, #units, #price input -> recalc; errors show under the field.
+      ["power", "hours", "days", "units", "price"].forEach(function (id) {
+        $("" + id).addEventListener("input", function () {
+          recalc();
+          if ($("result-card").hidden === false) setStatus(MSG.updated, "ok");
+        });
+      });
+
+      // [SEC:events-preset] #preset change -> applyPreset; fills power, switches to W, recalculates or shows field errors.
+      $("preset").addEventListener("change", function () {
+        applyPreset($("preset").value);
+      });
+
+      // [SEC:events-unit] #unitW / #unitKW click -> setUnit then recalc; a value outside the new unit range shows the power error.
+      $("unitW").addEventListener("click", function () {
+        setUnit("W");
+        recalc();
+        if ($("result-card").hidden === false) setStatus(MSG.updated, "ok");
+      });
+      $("unitKW").addEventListener("click", function () {
+        setUnit("kW");
+        recalc();
+        if ($("result-card").hidden === false) setStatus(MSG.updated, "ok");
+      });
+
+      // [SEC:events-actions] #calc-btn -> recalc; #copy-btn -> copySummary; #reset-btn and Escape -> resetAll. Failures show in #status-msg.
+      $("calc-btn").addEventListener("click", function () {
+        const out = recalc();
+        if (out) {
+          setStatus(MSG.ok, "ok");
+          $("result-title").focus();
+        }
+      });
+      $("copy-btn").addEventListener("click", function () {
+        copySummary();
+      });
+      $("reset-btn").addEventListener("click", function () {
+        resetAll(true);
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") resetAll(true);
+      });
+
+      // [SEC:init] Build preset options, apply defaults and draw the first result.
+      $("result-title").setAttribute("tabindex", "-1");
+      fillPresets();
+      resetAll(false);
+    })();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

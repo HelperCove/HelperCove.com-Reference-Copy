@@ -1,0 +1,10 @@
+# cron-dst-schedule-previewer — Step 3 fixes (FIXER / DEPENDENT_REVIEW, Claude Sonnet, 2026-12-30)
+
+Only `src/cron-dst-schedule-previewer.html` was edited. No shell was available in this session, so no script was run; each fix was checked by tracing the code by hand against the spec facts. Step 4 gate and Step 5 QA must confirm by running.
+
+- S2-1 (Med, [SEC:zone-format] `zonedToUtc`): Fixed. Offsets are now read one day either side of the wall time (they were read at ±2 h of a UTC-shaped guess, which missed the real offset). Traced: New York 2026-03-08 03:30 gives 07:30 UTC (03:30 EDT); London 2026-03-29 01:30 (gap) gives 01:00 UTC (02:00 BST, the first minute after the jump, shifted true); London 2026-10-25 01:30 gives the earlier 00:30 UTC. Not run.
+- S2-2 (Med, [SEC:compute-runs] `findRuns`): Fixed. A `seen` map of local wall minute to offset labels every second pass of a repeated hour, not only the run right after the first. Traced: `*/15 * * * *` London 2026-10-25 labels all four second 01:00–01:45 runs; test rows 2 and 3 notes are unchanged. Not run.
+- S2-3 (Med, [SEC:constants], [SEC:parse-start]): Fixed. Removed `START_YEAR_MIN/MAX` and the year check, the JSDoc year text and the "start years 2000 to 2099" prose line; date validity still goes through the round-trip probe (also catches years 0–99). 2100-01-01 is now accepted. Not run.
+- S2-4 (Low, tag table): Accepted. The build report may not be edited. The lead Grepped `[SEC:` (17 anchors) and read the named blocks; messages, theme and web-only blocks were not read, so they stay for the Step 4 gate and Step 5 QA.
+- L3-1 (Low, spec row 1): Accepted. Page follows the London jump fact (01:00 → 02:00 skips 01:00–01:59), so 02:30 BST runs at UTC 01:30. Spec row 1 ("no run on 29 Mar", "02:30 skipped") is wrong; the spec owner should change it to `30 1 * * *` or drop the skip. No shared file or page change.
+- L3-2 (Low, [SEC:parse-field]): Accepted. `*/2` in day or weekday counts as restricted for the OR rule (Vixie treats a leading `*` as unrestricted). Rare, the spec only says "neither is `*`", and a change would also touch the description text.

@@ -1,3 +1,7 @@
+Status: FOR OWNER REVIEW
+
+Owner decision 2026-12-30: T14b supersedes the blanket export refusal below. See [fix-T14b.md](fix-T14b.md) for the narrowed supported subset and current validation. Historical T14 findings and gate results follow unchanged.
+
 # T14 — Stop unfaithful raster PDF export
 
 ## Problem and reproduction (before editing)

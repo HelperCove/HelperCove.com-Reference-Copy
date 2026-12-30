@@ -285,6 +285,7 @@ const HCRender = (function () {
         else if (c === 41) { depth--; if (depth > 0) out += ")"; }
         else out += String.fromCharCode(c & 255);
       }
+      if (this.strict && depth) throw HCPdf.pdfError("parse", "Unterminated content string.");
       this.pos = p;
       return out;
     }
@@ -301,8 +302,10 @@ const HCRender = (function () {
         if ((p & 4095) === 0) this._tick(1);
         const c = s.charCodeAt(p++);
         if (c === 62) break;
+        if (this.strict && c !== 62 && !WS[c] && !/[0-9a-fA-F]/.test(String.fromCharCode(c))) throw HCPdf.pdfError("parse", "Invalid hex string.");
         if ((c >= 48 && c <= 57) || (c >= 65 && c <= 70) || (c >= 97 && c <= 102)) hex += s.charAt(p - 1);
       }
+      if (this.strict && s.charCodeAt(p - 1) !== 62) throw HCPdf.pdfError("parse", "Unterminated hex string.");
       this.pos = p;
       if ((hex.length & 1) !== 0) hex += "0";
       let out = "";
@@ -354,9 +357,11 @@ const HCRender = (function () {
           if (this.pos >= n) break;
           if (s.charCodeAt(this.pos) === 93) { this.pos++; break; }
           const item = this.readValue(level + 1);
+          if (this.strict && item.op) throw HCPdf.pdfError("parse", "Invalid array operand.");
           if (item.op) { if (!item.v) { this.pos++; continue; } break; }
           arr.push(item.v);
         }
+        if (this.strict && s.charCodeAt(this.pos - 1) !== 93) throw HCPdf.pdfError("parse", "Unterminated array.");
         return { op: false, v: arr };
       }
       const word = this.readWord();
@@ -366,6 +371,7 @@ const HCRender = (function () {
       if (word === "null") return { op: false, v: null };
       if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(word)) {
         const num = parseFloat(word);
+        if (this.strict && !Number.isFinite(num)) throw HCPdf.pdfError("parse", "Non-finite content number.");
         return { op: false, v: Number.isFinite(num) ? num : 0 };
       }
       return { op: true, v: word };
@@ -521,7 +527,7 @@ const HCRender = (function () {
     ctx.globalAlpha = unit(gs.fillAlpha);
     // Canvas images are y-down; the PDF image unit square is y-up, so flip locally.
     ctx.transform(1, 0, 0, -1, 0, 1);
-    try { ctx.drawImage(image, 0, 0, 1, 1); } catch (e) { /* skip an image the browser cannot draw */ }
+    ctx.drawImage(image, 0, 0, 1, 1);
     ctx.restore();
   }
 
@@ -806,12 +812,12 @@ const HCRender = (function () {
               if (doFill && !gs.fillSkip) {
                 ctx.globalAlpha = unit(gs.fillAlpha);
                 ctx.fillStyle = cssColor(gs.fillRGB, 1);
-                try { ctx.fillText(clean, 0, 0); } catch (e) { /* skip glyph */ }
+                ctx.fillText(clean, 0, 0);
               }
               if (doStroke && !gs.strokeSkip) {
                 ctx.globalAlpha = unit(gs.strokeAlpha);
                 ctx.strokeStyle = cssColor(gs.strokeRGB, 1);
-                try { ctx.strokeText(clean, 0, 0); } catch (e) { /* skip glyph */ }
+                ctx.strokeText(clean, 0, 0);
               }
             } finally { ctx.restore(); }
           }
@@ -1109,6 +1115,7 @@ const HCRender = (function () {
    */
   async function renderPage(doc, pageInfo, canvas, opts) {
     opts = opts || {};
+    if (opts.rasterExport) await assertRasterExportSupported(doc, [pageInfo]);
     if (!doc || !pageInfo || typeof doc.readContents !== "function") throw HCPdf.pdfError("parse", "No loaded PDF page to preview.");
     if (!canvas || typeof canvas.getContext !== "function") throw HCPdf.pdfError("parse", "No preview canvas was provided.");
     const ctx = canvas.getContext("2d");
@@ -1153,65 +1160,159 @@ const HCRender = (function () {
     }
     closeImageCache(state);
     return {
-      ok: true, label: LABEL, approximated: true, box: box, rotation: rotation,
+      ok: true, label: LABEL, approximated: true, rasterSupported: !!opts.rasterExport && !notices.size, box: box, rotation: rotation,
       displayWidth: disp.width, displayHeight: disp.height, scale: s,
       width: pxW, height: pxH, notices: Array.from(notices)
     };
   }
 
   // [SEC:raster-export-fidelity]
-  /**
-   * Fail closed before any export canvas or PDF writer is created. This renderer is
-   * approximate even without notices (font substitution, colour conversion and path
-   * approximations), so absence of a known feature is NOT a fidelity certificate.
-   * Resource checks are conservative: unused resources can also block export.
-   * Preview remains available; a faithful export needs a separate rendering engine.
-   * @param {object} doc @param {object[]} pages @returns {Promise<void>} always rejects
-   */
+  /** Validate the renderer's supported subset, including nested Forms. Unknowns refuse. */
   async function assertRasterExportSupported(doc, pages) {
-    const prefix = "Raster export stopped: the approximate preview renderer cannot guarantee visible content is preserved. ";
-    const suffix = " Use Keep text selectable or Max reduction instead. No raster PDF was created.";
-    for (let i = 0; i < pages.length; i++) {
-      const page = pages[i];
-      const limits = new Set();
-      try {
-        const dict = page.dict || {};
-        const resources = (await resolveDict(doc, dict.Resources === undefined ? (page.inherited || {}).Resources : dict.Resources)) || {};
-        // Do not recurse into Forms: rejecting all XObjects also covers nested features,
-        // masks, unsupported image formats, cycles and transparency groups within them.
-        const keys = { XObject: "images or Form XObjects (including masks and nested content)",
-          Shading: "shading", Pattern: "patterns", ExtGState: "transparency, soft masks or graphics states",
-          Font: "fonts (including Type3 and substituted fonts)", ColorSpace: "special colour spaces" };
-        for (const key of Object.keys(keys)) {
-          if (resources[key] !== undefined) limits.add(keys[key]);
+    const fail = function (page, feature) {
+      throw HCPdf.pdfError("unsupported", "Raster export stopped: Page " + page + ": " + feature +
+        ". Use Keep text selectable or Max reduction instead. No raster PDF was created.");
+    };
+    const name = function (v) { return v instanceof HCPdf.PdfName ? v.v : ""; };
+    const budget = doc.budget || HCPdf.makeBudget({});
+    const counts = {q:0,Q:0,cm:6,w:1,J:1,j:1,M:1,d:2,rg:3,RG:3,g:1,G:1,
+      m:2,l:2,c:6,v:4,y:4,h:0,re:4,f:0,F:0,"f*":0,S:0,s:0,B:0,"B*":0,b:0,"b*":0,n:0,
+      BT:0,ET:0,Tf:2,Tc:1,Tw:1,Tz:1,TL:1,Ts:1,Tr:1,Td:2,TD:2,Tm:6,"T*":0,Tj:1,TJ:1,"'":1,'"':3,Do:1};
+    for (let pi = 0; pi < pages.length; pi++) {
+      const pageNo = pi + 1, active = new Set();
+      const check = function (ok, feature) { if (!ok) fail(pageNo, feature); };
+      const dictionary = async function (raw) {
+        const d = await doc.resolve(raw);
+        check(d && typeof d === "object" && !Array.isArray(d) && !(d instanceof HCPdf.PdfStream), "unreadable resource dictionary");
+        return d;
+      };
+      const scan = async function (content, res, depth, initialFont) {
+        check(depth <= MAX_FORM_DEPTH, "Form XObject depth limit");
+        if (res.ColorSpace !== undefined) {
+          const spaces = await dictionary(res.ColorSpace);
+          check(["DefaultRGB","DefaultGray","DefaultCMYK"].every(k => spaces[k] === undefined), "default colour space overrides");
         }
-        if (dict.Group !== undefined) limits.add("transparency groups");
-        const annots = await doc.resolve(dict.Annots);
-        if (annots && (!Array.isArray(annots) || annots.length)) limits.add("annotations and their appearances");
-        if (dict.UserUnit !== undefined) limits.add("custom page units");
-        if (!limits.size) {
-          const content = await doc.readContents(dict.Contents);
-          const budget = doc.budget || HCPdf.makeBudget({});
-          const reader = new ContentReader(content, budget, 0);
-          for (let n = 0; reader.pos < content.length; n++) {
-            if (n >= 2000000) { limits.add("content token limit"); break; }
-            budget.tick(1);
-            if (budget.due()) await budget.pause();
-            const token = reader.readValue();
-            if (!token.op) continue;
-            const names = { BI: "inline images", sh: "shading", gs: "transparency or graphics states", Do: "images or Form XObjects", BT: "approximate text and fonts" };
-            if (names[token.v]) { limits.add(names[token.v]); break; }
+        const reader = new ContentReader(content, budget, 0), stack = [];
+        reader.strict = true;
+        let args = [], tokens = 0, inText = false, font = initialFont || null, path = false, closed = false;
+        while (reader.pos < content.length) {
+          reader.skipWS(); if (reader.pos >= content.length) break;
+          check(++tokens <= 2000000, "content token limit");
+          budget.tick(1); if (budget.due()) await budget.pause();
+          const tok = reader.readValue();
+          if (!tok.op) { args.push(tok.v); check(args.length <= 4096, "operand limit"); continue; }
+          const op = tok.v, a = args; args = [];
+          const labels = {BI:"inline images",sh:"shading",gs:"transparency or graphics states",cs:"special colour spaces or patterns",CS:"special colour spaces or patterns",scn:"patterns",SCN:"patterns",k:"CMYK colour conversion",K:"CMYK colour conversion",W:"clipping paths", "W*":"clipping paths"};
+          check(Object.prototype.hasOwnProperty.call(counts, op), labels[op] || "unknown or unsupported operator " + op);
+          check(a.length === counts[op], "damaged operands for " + op);
+          if (!["Tf","Tj","TJ","'",'"',"Do","d"].includes(op)) check(a.every(isNum), "non-numeric operands for " + op);
+          if (["q","Q"].includes(op)) check(!path, "graphics state inside an unfinished path");
+          if (op === "q") { check(stack.length < MAX_GS_DEPTH, "graphics state depth limit"); stack.push(font); }
+          if (op === "Q") { check(stack.length > 0, "unbalanced graphics state"); font = stack.pop(); }
+          if (op === "w") check(a[0] > 0 && a[0] <= 10000, "hairline or excessive stroke width");
+          if (op === "M") check(a[0] > 0 && a[0] <= 100, "miter limit");
+          if (op === "J" || op === "j") check([0,1,2].includes(a[0]), "invalid line style");
+          if (op === "d") check(Array.isArray(a[0]) && a[0].length <= 64 && a[0].every(v => isNum(v) && v >= 0) && a[1] === 0 && (!a[0].length || a[0].some(v => v > 0)), "dash limits or unsupported dash phase");
+          if (op === "Tz") check(a[0] > 0 && a[0] <= 100000, "text scale limit");
+          if (op === "Tr") check(a[0] === 0 || a[0] === 3, "text stroke or clipping rendering mode");
+          if (["l","c","v","y","h"].includes(op)) check(path, "path segment without a current path");
+          if (op === "v") check(!closed, "curve after a closed subpath");
+          if (["m","l","c","v","y","h","re"].includes(op)) { path = true; closed = op === "h"; }
+          if (["f","F","f*","S","s","B","B*","b","b*","n"].includes(op)) path = false;
+          if (op === "cm" || op === "Do") check(!path, "transform or XObject inside an unfinished path");
+          if (op === "BT") { check(!inText, "nested text object"); inText = true; }
+          if (op === "ET") { check(inText, "unbalanced text object"); inText = false; }
+          if (op === "Tf") {
+            const fonts = await dictionary(res.Font), fd = await dictionary(fonts[name(a[0])]);
+            const base = name(await doc.resolve(fd.BaseFont));
+            check(name(await doc.resolve(fd.Subtype)) === "Type1" && /^(Helvetica(-Bold|-Oblique|-BoldOblique)?|Courier(-Bold|-Oblique|-BoldOblique)?|Times-(Roman|Bold|Italic|BoldItalic))$/.test(base), "unsupported fonts (Type3, composite or custom font outlines)");
+            check(fd.ToUnicode === undefined && fd.FontDescriptor === undefined, "custom font outlines or Unicode mapping");
+            const enc = name(await doc.resolve(fd.Encoding));
+            check(!fd.Encoding || ["WinAnsiEncoding","StandardEncoding","MacRomanEncoding"].includes(enc), "unsupported font encoding");
+            check(isNum(a[1]) && a[1] > 0 && a[1] <= 100000, "font size limit");
+            font = await doc.getFont(fonts, name(a[0]));
+          }
+          if (["Tj","TJ","'",'"'].includes(op)) {
+            check(inText && font, "text without supported font");
+            const values = op === "TJ" ? a[0] : [a[a.length - 1]];
+            check(Array.isArray(values), "invalid text array");
+            if (op === '"') check(isNum(a[0]) && isNum(a[1]), "invalid text spacing");
+            for (const value of values) {
+              if (op === "TJ" && isNum(value)) continue;
+              check(typeof value === "string", "invalid text string");
+              for (let j = 0; j < value.length; j++) {
+                budget.tick(1); if (budget.due()) await budget.pause();
+                const code = value.charCodeAt(j), ch = font.enc && font.enc[code];
+                check(code >= 32 && code <= 126 && ch === value[j] && isNum(font.widthOf(code)) && font.widthOf(code) > 0, "fonts without supported glyphs or explicit widths/metrics");
+              }
+            }
+          }
+          if (op === "Do") {
+            const xobjects = await dictionary(res.XObject), xo = await doc.resolve(xobjects[name(a[0])]);
+            check(xo instanceof HCPdf.PdfStream, "missing or unsupported XObject");
+            const d = xo.dict, sub = name(await doc.resolve(d.Subtype));
+            if (sub === "Form") {
+              check(!active.has(xo) && depth < MAX_FORM_DEPTH, "Form XObject cycle or depth limit");
+              check(d.Group === undefined && d.OC === undefined && d.Ref === undefined, "Form XObject transparency groups or optional content");
+              const bb = await doc.resolve(d.BBox), matrix = await doc.resolve(d.Matrix);
+              check(Array.isArray(bb) && bb.length === 4 && bb.every(isNum) && bb[2] > bb[0] && bb[3] > bb[1], "invalid Form XObject bounds");
+              check(matrix === undefined || (Array.isArray(matrix) && matrix.length === 6 && matrix.every(isNum)), "invalid Form XObject matrix");
+              active.add(xo);
+              await scan(HCPdf.bytesToLatin1(await doc.decodeStream(xo)), d.Resources === undefined ? res : await dictionary(d.Resources), depth + 1, font);
+              active.delete(xo);
+            } else {
+              check(sub === "Image", "unsupported XObject subtype");
+              check(["Mask","SMask","ImageMask","Decode","DecodeParms","DP","OC","Alternates","SMaskInData"].every(k => d[k] === undefined), "unsupported image masks, decode transforms or parameters");
+              const w = await doc.resolve(d.Width), h = await doc.resolve(d.Height), cs = name(await doc.resolve(d.ColorSpace));
+              check(Number.isInteger(w) && Number.isInteger(h) && w > 0 && h > 0 && w*h <= MAX_IMAGE_PIXELS, "image size limit");
+              check(["DeviceRGB","DeviceGray"].includes(cs) && await doc.resolve(d.BitsPerComponent) === 8, "unsupported image colour spaces or bit depth");
+              let filters = await doc.resolve(d.Filter); filters = filters === undefined ? [] : Array.isArray(filters) ? filters : [filters];
+              const filter = filters.length ? name(await doc.resolve(filters[0])) : "";
+              check(filters.length <= 1, "unsupported image encoding chain");
+              if (/^(DCTDecode|DCT)$/.test(filter)) {
+                const frame = jpegFrameSize(xo.raw);
+                check(frame && frame.width === w && frame.height === h, "JPEG dimensions or decode limit");
+                // Native decode must fit; reject CMYK JPEG even with a misleading RGB dictionary.
+                let pos = 2, components = 0;
+                while (pos + 3 < xo.raw.length) {
+                  while (xo.raw[pos] === 255) pos++;
+                  const marker = xo.raw[pos++], len = (xo.raw[pos] << 8) | xo.raw[pos+1];
+                  if (marker >= 0xc0 && marker <= 0xcf && ![0xc4,0xc8,0xcc].includes(marker)) { components = xo.raw[pos+7]; break; }
+                  if (len < 2) break; pos += len;
+                }
+                check(components === (cs === "DeviceRGB" ? 3 : 1) && w*h*4 + 32*1024*1024 <= MAX_IMAGE_DECODE_BYTES, "JPEG colour components or decode budget");
+                check(typeof createImageBitmap === "function", "JPEG browser decoder unavailable");
+                const bitmap = await createImageBitmap(new Blob([xo.raw], {type:"image/jpeg"})); bitmap.close();
+              } else {
+                check(!filter || /^(FlateDecode|Fl|ASCIIHexDecode|AHx|ASCII85Decode|A85|RunLengthDecode|RL)$/.test(filter), "unsupported image encoding");
+                check(w <= 16384 && h <= 16384 && w*h <= MAX_RAW_PREVIEW_PIXELS, "raw image size/decode limit");
+                const data = await doc.decodeStream(xo);
+                check(data.length === w*h*(cs === "DeviceRGB" ? 3 : 1), "damaged image sample data");
+              }
+            }
           }
         }
+        check(!args.length && !stack.length && !inText && !path, "unfinished or damaged page content");
+      };
+      try {
+        const d = pages[pi].dict || {}, inherited = pages[pi].inherited || {};
+        check(d.Group === undefined, "transparency groups");
+        const annots = await doc.resolve(d.Annots);
+        check(annots === undefined || (Array.isArray(annots) && !annots.length), "annotations and their appearances");
+        check(d.UserUnit === undefined && d.OC === undefined && d.PresSteps === undefined, "custom page units or optional content");
+        const rotation = await doc.resolve(d.Rotate === undefined ? inherited.Rotate : d.Rotate);
+        check(rotation === undefined || (isNum(rotation) && rotation % 90 === 0 && (d.Rotate !== undefined || rotation === 0)), "unsupported page rotation");
+        check(d.CropBox !== undefined || inherited.CropBox === undefined, "inherited crop box unsupported by renderer");
+        const box = await doc.resolve(d.CropBox === undefined ? (d.MediaBox === undefined ? inherited.MediaBox : d.MediaBox) : d.CropBox);
+        check(Array.isArray(box) && box.length === 4 && box.every(isNum) && box[2] > box[0] && box[3] > box[1] && box[2]-box[0] <= 1e6 && box[3]-box[1] <= 1e6, "invalid page bounds");
+        const raw = d.Resources === undefined ? inherited.Resources : d.Resources;
+        await scan(await doc.readContents(d.Contents), raw === undefined ? {} : await dictionary(raw), 0, null);
       } catch (e) {
-        if (HCPdf.isHardStop(e)) throw e;
-        limits.add("unreadable or damaged page content");
+        if (e.code === "budget") throw HCPdf.pdfError("budget", "Raster export stopped: Page " + pageNo + ": decode or work limit exceeded. " + e.message + " No raster PDF was created.");
+        if (HCPdf.isHardStop(e) || (e.message && e.message.startsWith("Raster export stopped:"))) throw e;
+        fail(pageNo, "unreadable content, resources or image decode");
       }
-      if (limits.size) throw HCPdf.pdfError("unsupported", prefix + "Page " + (i + 1) + ": " + Array.from(limits).join("; ") + "." + suffix);
     }
-    // Even a path-only page uses an approximate engine: never infer safe export
-    // from a clean preview or from the diagnostic resource/operator scan above.
-    throw HCPdf.pdfError("unsupported", prefix + "Raster export is unavailable for all PDFs until a faithful renderer is installed." + suffix);
   }
 
   // [SEC:render-page-number]

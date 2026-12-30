@@ -50,6 +50,7 @@ Three security profiles:
 | `manifests/` | `tools.json` (sizes, SHA-256 stamps, profiles, status) and `models.json`. |
 | `scripts/` | `build_and_stamp.py`, `build_deploy.py`, `generate_status_report.py`, `validate_receipt.py`, Playwright checks. |
 | `scripts/build_deploy.py` | Deploy builder with a release gate. Production (default) fails before writing anything if any tool is unsigned: `python -I scripts/build_deploy.py --dist-repo ../HelperCove.com-Download-Copy --out <folder>`. Test build with unsigned tools: add `--staging` (writes `release.json` with `mode: staging`, logs NOT FOR PRODUCTION). Tests: `python -I scripts/test_build_deploy_gate.py`. |
+| `scripts/validate_receipt.py` | Two layers. Shape: `python -I scripts/validate_receipt.py reports/<slug>.json` (a Step 5 draft with `final_signoff` PENDING is valid). Release: add `--release` to also check the receipt against `manifests/tools.json`. `build_and_stamp.py` marks a tool PASSING only if both layers pass: big 5 tests PASS, fallback PASS for model tools, exact build hash, profile and models, findings reconciled and nonnegative, no unresolved Reopened id (latest `fix_log` row per id wins, history stays append-only), final step PASS, evidence files exist, no placeholders. Tests: `python -I scripts/test_receipt_gate.py`. |
 | `deploy/` | Cloudflare Pages files: `_headers`, `_redirects`, `sw.js`, `manifest.json`, `404.html`, icons. |
 | `docs/` | Coding rules, audit strategy, review process, scope and CSP notes; screenshots in `docs/screenshots/`. Start with `docs/AUDIT_STRATEGY.md`. |
 

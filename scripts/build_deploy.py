@@ -12,7 +12,14 @@ Rule (doc 12 section 6A.1): hosted pages get the PWA CSP split (P0/P1/P2 + manif
 + worker-src 'self' ...); connect-src is unchanged. Downloaded /dist/*.html files keep their
 exact stamped CSP and are not edited.
 
-Usage: python -I scripts/build_deploy.py --dist-repo PATH --out PATH
+Release gate (T04 / HC-008): the default mode is PRODUCTION. Before anything is written to --out,
+every tool in tools.json must be signed: status PASSING, a schema-valid receipt reports/<slug>.json
+with final_signoff PASS, and a sha256_dist that matches both tools.json and the dist file on disk.
+Any unsigned tool, and any dist page that is neither a tool nor a known site page, fails the release.
+--staging skips the gate, builds everything and marks the output as NOT FOR PRODUCTION
+(<out>/release.json "mode": "staging", plus a log line).
+
+Usage: python -I scripts/build_deploy.py --dist-repo PATH --out PATH [--staging] [--reports DIR]
 """
 import argparse
 import hashlib
@@ -52,6 +59,47 @@ SITE_PRECACHE = ["/about", "/privacy", "/contact", "/terms", "/status", "/sponso
                  "/code-tools", "/study-tools", "/money-tools", "/math-time-tools", "/home-health-tools"]
 PRECACHE_MAX_PAGE = 150_000
 PRECACHE_MAX_TOTAL = 4_000_000
+
+
+def load_stamp_module():
+    """Load build_and_stamp.py by path (python -I does not put scripts/ on sys.path)."""
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = importlib.util.spec_from_file_location("build_and_stamp", os.path.join(here, "build_and_stamp.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def release_problems(dist_src, tools, reports_dir):
+    """Return a list of reasons the set is not releasable. Reads only; writes nothing."""
+    bas = load_stamp_module()
+    allowed_pages = set(bas.SITE_PAGES) | {"index"}
+    problems = []
+    for slug, t in sorted(tools.items()):
+        why = []
+        if t.get("status") != "PASSING":
+            why.append(f"status is {t.get('status')!r}, not PASSING")
+        digest = t.get("sha256_dist")
+        rep = os.path.join(reports_dir, slug + ".json")
+        if not os.path.isfile(rep):
+            why.append("no receipt " + rep.replace(os.sep, "/"))
+        elif not bas.receipt_signed(rep, slug, digest):
+            why.append("receipt is invalid, not final_signoff PASS, or does not match sha256_dist")
+        p = os.path.join(dist_src, slug + ".html")
+        if not os.path.isfile(p):
+            why.append("dist file missing")
+        else:
+            txt = open(p, "r", encoding="utf-8").read()
+            mt = re.search(r"SHA-256 \(dist\):\s*([0-9a-f]{64})", txt)
+            if not mt or hashlib.sha256(txt.replace(mt.group(1), "PENDING_STAMP").encode("utf-8")).hexdigest() != digest:
+                why.append("dist file hash does not match tools.json")
+        if why:
+            problems.append(f"{slug}: " + "; ".join(why))
+    for fn in sorted(os.listdir(dist_src)):
+        if fn.endswith(".html") and fn[:-5] not in tools and fn[:-5] not in allowed_pages:
+            problems.append(f"{fn[:-5]}: dist page is not in tools.json and not a known site page")
+    return problems
 
 
 def fail(msg):
@@ -115,6 +163,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dist-repo", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--staging", action="store_true",
+                    help="build everything, including unsigned tools; output is marked NOT FOR PRODUCTION")
+    ap.add_argument("--reports", default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "reports"),
+                    help="folder with reports/<slug>.json receipts (default: this repo's reports/)")
     a = ap.parse_args()
     dist_src = os.path.join(a.dist_repo, "dist")
     man_src = os.path.join(a.dist_repo, "manifests", "tools.json")
@@ -126,9 +178,20 @@ def main():
     if not os.path.isdir(deploy_src):
         fail("deploy folder not found: " + os.path.abspath(deploy_src))
     out = a.out
-    os.makedirs(out, exist_ok=True)
     manifest = json.load(open(man_src, encoding="utf-8"))
     tools = {t["slug"]: t for t in manifest["tools"]}
+    # Release gate: runs before the publish folder is created or touched.
+    problems = release_problems(dist_src, tools, a.reports)
+    if a.staging:
+        print(f"[STAGING] NOT FOR PRODUCTION: {len(problems)} release problem(s) ignored")
+        for line in problems:
+            print("[STAGING]   " + line)
+    elif problems:
+        print(f"[FAIL] production release blocked: {len(problems)} problem(s). Nothing was written to {out}")
+        for line in problems:
+            print("  - " + line)
+        fail("production deploy needs every tool signed; use --staging for a test build")
+    os.makedirs(out, exist_ok=True)
 
     # 1. sealed downloads + same-origin models
     # Cloudflare Pages rejects files over 25 MiB. Larger model files (for example the
@@ -213,7 +276,13 @@ def main():
             bad += 1
     if bad:
         fail(f"{bad} sealed dist file(s) do not match tools.json")
-    print(f"[OK] deploy built: {n_hosted} hosted pages, {len(tools)} sealed downloads, "
+    release = {"mode": "staging" if a.staging else "production", "production_ok": not a.staging,
+               "unsigned_or_invalid": problems if a.staging else [], "tools": len(tools)}
+    if a.staging:
+        release["warning"] = "STAGING BUILD. NOT FOR PRODUCTION. May contain unsigned tools."
+    with open(os.path.join(out, "release.json"), "w", encoding="utf-8", newline="") as fh:
+        json.dump(release, fh, indent=2)
+    print(f"[OK] {'STAGING (NOT FOR PRODUCTION)' if a.staging else 'PRODUCTION'} deploy built: {n_hosted} hosted pages, {len(tools)} sealed downloads, "
           f"{len(precache)} precache entries ({len(SITE_PRECACHE)} site pages, {total} B tools), sw version {key}")
 
 

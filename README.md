@@ -49,6 +49,7 @@ Three security profiles:
 | `reports/` | Build, security, lead, QA and sign-off reports; receipts in `reports/<slug>.json`. |
 | `manifests/` | `tools.json` (sizes, SHA-256 stamps, profiles, status) and `models.json`. |
 | `scripts/` | `build_and_stamp.py`, `build_deploy.py`, `generate_status_report.py`, `validate_receipt.py`, Playwright checks. |
+| `scripts/build_deploy.py` | Deploy builder with a release gate. Production (default) fails before writing anything if any tool is unsigned: `python -I scripts/build_deploy.py --dist-repo ../HelperCove.com-Download-Copy --out <folder>`. Test build with unsigned tools: add `--staging` (writes `release.json` with `mode: staging`, logs NOT FOR PRODUCTION). Tests: `python -I scripts/test_build_deploy_gate.py`. |
 | `deploy/` | Cloudflare Pages files: `_headers`, `_redirects`, `sw.js`, `manifest.json`, `404.html`, icons. |
 | `docs/` | Coding rules, audit strategy, review process, scope and CSP notes; screenshots in `docs/screenshots/`. Start with `docs/AUDIT_STRATEGY.md`. |
 

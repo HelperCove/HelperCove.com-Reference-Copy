@@ -4,13 +4,13 @@
 - **Status:** `DRAFT`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-30` (plan `todo/batch-30.md`, status `todo/batch-30-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 6)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FAIL 6)` → `Claude Sonnet (Step 3 FIXER / DEPENDENT_REVIEW; FIXED 9)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY round 1; FAIL 1)` → `Claude Sonnet (Step 6 FIXER / DEPENDENT_REVIEW; FIXED 1)` → `Codex (Step 7 SECURITY / RE_VERIFY round 2; FAIL 1)` → `Claude Sonnet (Step 6 FIXER / DEPENDENT_REVIEW round 2; FIXED 1)` → `Codex (Step 7 SECURITY / RE_VERIFY round 3; CLEAN)` → PR + CI: `pending` → Final Sign-off by `pending`
-- **Steps:** `1 Build OK · 2 Security FAIL 6 · 3 Lead+Fix FIXED 9 · 4 Gate OK · 5 QA CLEAN · 6 Fix FIXED 1 (round 2) · 7 Recheck CLEAN (round 3) · 8 PR pending · 9 Final pending · 10 Close pending`
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 6)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FAIL 6)` → `Claude Sonnet (Step 3 FIXER / DEPENDENT_REVIEW; FIXED 9)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY round 1; FAIL 1)` → `Claude Sonnet (Step 6 FIXER / DEPENDENT_REVIEW; FIXED 1)` → `Codex (Step 7 SECURITY / RE_VERIFY round 2; FAIL 1)` → `Claude Sonnet (Step 6 FIXER / DEPENDENT_REVIEW round 2; FIXED 1)` → `Codex (Step 7 SECURITY / RE_VERIFY round 3; CLEAN)` → PR + CI: `n/a - no PR review; PR #3 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build OK · 2 Security FAIL 6 · 3 Lead+Fix FIXED 9 · 4 Gate OK · 5 QA CLEAN · 6 Fix FIXED 1 (round 2) · 7 Recheck CLEAN (round 3) · 8 PR n/a · 9 Final PASS · 10 Close OK`
 - **Dist Size:** `44,645 B raw / 14,262 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
 - **SHA-256 (`dist/`):** `a66cbc78d7e862a529b95ba0eeec09065dc2c502c4edecbd04a04b571d296617`
-- **Last Updated:** `2026-12-30` (Step 7 SECURITY / RE_VERIFY round 3)
+- **Last Updated:** `2026-12-30` (Step 9 FINAL_SIGNOFF / SIGN_OFF)
 
 ---
 
@@ -28,8 +28,10 @@
 | 7 | 8 | 2026-12-30 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | FAIL | FAIL | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FAIL 1 | reports/review/markdown-to-pdf-converter-security.md |
 | 6 | 9 | 2026-12-30 | FIXER | DEPENDENT_REVIEW | Claude Sonnet | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FIXED 1 | reports/review/markdown-to-pdf-converter-fixes.md |
 | 7 | 10 | 2026-12-30 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | CLEAN | reports/review/markdown-to-pdf-converter-security.md |
+| 8 | 11 | 2026-12-30 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #11 |
+| 9 | 12 | 2026-12-30 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #12 |
 
-Next row: Step 8 PR review (Step 7 SECURITY / RE_VERIFY round 3 CLEAN).
+Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
 ---
 
@@ -142,3 +144,18 @@ Fix rows 1-9 above cover every Step 3 finding.
 - Findings: S2-5 verified Fixed; verdict CLEAN. Mixed and same-type nested list lines preserve literal markers and leading indentation, including 4+ spaces, deeper mixed nesting and an indented parent. Previously closed security findings remain unchanged.
 - Rubric Findings: Actual parseMarkdown executed in Node with simple inline/run helpers stubbed for focused list inputs. Seven nested-line cases, two flat ul/ol cases and a multiple-nested-lines/later-sibling case passed. Literal inline markup inside a nested line is retained. Unchanged unsupported detection was not reread or rerun; the r2 diff leaves it unchanged. Browser, full PDF, CSP/network, visual, size, sync and receipt checks not rerun; CLEAN applies to the scoped security recheck, not final sign-off.
 - Handoff Notes for Next Step: Step 8 PR review. S2-5 is now closed by runtime parser verification; other security findings retain their prior verified status. Build/sync and final sign-off remain with their assigned steps.
+
+### Entry #11 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (PR + CI check; no PR review) (`2026-12-30`)
+- **Action Taken:** Pull request #3 (https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/3), head commit `ffaf487e1ee9`; CI check `build-and-verify` passed. Step 8 is the PR + CI check only: no PR review is used in this pipeline. no PR review in this pipeline; PR open, CI passed Report: `reports/review/batch-30-pr.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a` (PR open, CI passed; no PR review).
+- **Rubric Findings:** No PR review in this pipeline. The gate and QA results above are unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus).
+
+### Entry #12 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus` (`2026-12-30`)
+- **Action Taken:** Read the rubric and Fix Log rows, entry handoffs #1-#11, batch-30-gate.txt (336 passed, GATE EXIT 0, stamp sha a66cbc78d7e8 matches snapshot and receipt), batch-30-pr.md (PR #3, CI build-and-verify SUCCESS on head ffaf487, which holds the round-3 S2-5 fix; Verdict n/a) and the receipt. No source read or edited.
+- **Fixes:** none. Receipt synced: `6_fix` OK FIXED 1 (rounds 2-3, S2-5), `7_recheck` CLEAN (round 3, Codex) to match the Steps line; signers.pr_reviewer and signers.final added; fix_log left as Step 5 drafted (no Open rows copied).
+- **Findings:** none. S2-1/S2-2 (High) and S2-3..S2-6 (Med) Fixed; S2-5 reopened at Step 7 rounds 1-2 and closed by Codex round 3 (Fix #28). L3-4..L3-6 (Low) Accepted with reasons. Every recheck by a non-fixer (Antigravity (Gemini), Codex). No open High/Med. Note (non-blocking): Entry #9 sits before Entry #6 in the log; content and rubric rows are complete.
+- **Rubric Findings:** CSP/0-Net, Security, Big 5, A11y/Theme, Size, Sync, Redesign PASS (Step 5 QA, Step 7 round 3, gate, CI).
+- **Verdict:** PASS
+- **Handoff Notes for Next Step:** Step 10 Close.

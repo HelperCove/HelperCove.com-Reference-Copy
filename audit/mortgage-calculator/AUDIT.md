@@ -109,3 +109,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Findings:** none new. S2-1..S2-3 / L3-1..L3-3 (Med) Fixed and rechecked by Step 5 Playwright and Step 7 Codex; L3-4 (Low) Accepted with reason. No open High/Med.
 - **Rubric Findings:** All columns PASS from Entry #5 (Antigravity QA) and Entry #6 (Codex recheck); neither fixed the page. Sync N/A (P0). Gate `[OK] mortgage-calculator`, sha `bb872d79da85` matches, GATE EXIT 0. Step 8 `n/a` matches `batch-04-pr.md` (owner skip; PR #3 open, CI passed). Token log lines present for Steps 1, 2, 3, 5, 7.
 - **Handoff Notes for Next Step:** Step 10 close (runner). PASS.
+
+- **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/mortgage-calculator.json` `sha256_dist` `5793394e717e` -> `954c68b408d6`; reason: T19 source change; T23 build difference: none: old-script and new-script builds of the same source are byte-identical. Proof and evidence: `reports/review/fix-T05c.md`, fix-T19.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.

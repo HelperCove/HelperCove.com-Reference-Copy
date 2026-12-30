@@ -189,3 +189,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Fixes:** none in this entry. Receipt `reports/trim-video.json`: `sha256_dist` `39c3ce0323bb` -> `94e108a6b1b6`, one row appended to `resignoffs`. No other receipt field changed.
 - **Findings:** none new. No open High finding; earlier findings and their status are unchanged above.
 - **Verdict:** PASS (re-sign-off of the changed build only). Status comes from `scripts/build_and_stamp.py`, not from this entry.
+
+- **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/trim-video.json` `sha256_dist` `94e108a6b1b6` -> `0817b10f296e`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.

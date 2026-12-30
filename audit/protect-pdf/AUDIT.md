@@ -190,3 +190,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none blocking. Advisory: Sync UNVERIFIED; no rubric row for pass 10 (Step 6 fixer round 2, Entry #10), its result is in Fix #19 and was rechecked in #23.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close.
+
+- **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/protect-pdf.json` `sha256_dist` `cf2d5ea47075` -> `67fb6f1175e8`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.

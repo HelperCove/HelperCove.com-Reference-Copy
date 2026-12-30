@@ -94,3 +94,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none. Security CLEAN at Step 2; L3-1 to L3-3 (Low) Accepted with reasons and agreed by QA. No open High/Med; rubric verdicts come from Codex and Antigravity (Gemini), not the fixer. Steps 6 and 7 n/a.
 - **Rubric Findings:** CSP/0-Net PASS; Security PASS; Big 5 PASS; A11y/Theme PASS; Size PASS; Sync n/a (no AI twin); Redesign PASS.
 - **Handoff Notes for Next Step:** PASS. Step 10 close.
+
+- **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/resume-builder.json` `sha256_dist` `337471b96c53` -> `6f5ba8a03d6e`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.

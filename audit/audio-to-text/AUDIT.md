@@ -166,3 +166,5 @@ Next row: Step 10 Close (router; no page row). Rows are appended in step order; 
 - **Fixes:** none. Receipt: `final_signoff` PASS, `signers.final` set, `9_final` PASS, `10_close` OK.
 - **PASS** — `audio-to-text` signed off for `wave-rebuild-2026-12-29`.
 - **Handoff Notes for Next Step:** Step 10 Close (done).
+
+- **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/audio-to-text.json` `sha256_dist` `d19974de0d7c` -> `19f0f5f5d31a`; reason: T19 source change; T23 build difference: none: old-script and new-script builds of the same source are byte-identical. Proof and evidence: `reports/review/fix-T05c.md`, fix-T19.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.

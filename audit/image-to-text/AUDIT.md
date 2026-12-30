@@ -189,3 +189,5 @@ Next row: Step 10 Close (router; no page row). Rows are appended in step order; 
 - **Fixes:** none. Receipt: `final_signoff` PASS, `signers.final` set, `9_final` PASS, `10_close` OK.
 - **PASS** — `image-to-text` signed off for `wave-rebuild-2026-12-29`.
 - **Handoff Notes for Next Step:** Step 10 Close (done).
+
+- **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/image-to-text.json` `sha256_dist` `b7ebf3cbb963` -> `d42434c882d7`; reason: T14 + T15 source change (never re-signed); pdf-render.js; T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T14.md, fix-T15.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.

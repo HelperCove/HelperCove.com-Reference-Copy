@@ -206,3 +206,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none blocking. Advisory (ledger hygiene, not a process breach): Fix Log 21 uses status "Fixed-by-acceptance", read as Accepted; rubric rows for passes 9, 11, 14, 15 and Fix Log rows 17, 20, 21 sit outside their tables (L56, L131-136). Old lines kept as is. Residual: one crafted local PDF can still allocate memory in the PDF.js worker before the page pixel counter runs.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close. Follow-up: worker-side aggregate decode budget or a PDF.js decode-size API.
+
+- **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/pdf-image-extractor.json` `sha256_dist` `d587d0da51c5` -> `b70897dd5250`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.

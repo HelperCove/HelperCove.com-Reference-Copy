@@ -184,3 +184,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Rubric Findings:** All 7 columns PASS (Entry #12 Antigravity QA, Entry #13 Codex security R4; neither fixed the page).
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/remove-background.json` `sha256_dist` `5c1c9165ac1a` -> `0728cc00649f`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.

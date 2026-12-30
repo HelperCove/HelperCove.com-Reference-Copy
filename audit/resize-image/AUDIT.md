@@ -103,3 +103,5 @@ Next row: Step 10 Close (router; no page row). Rows are appended in step order; 
 - **Rubric Findings:** The cells were carried forward from the Pass #5 QA and the latest gate; nothing was re-run in this pass.
 - **PASS** — `resize-image` signed off for batch-01.
 - **Handoff Notes for Next Step:** Step 10 Close (summary, close marks, commit, push; owner merges PR #1).
+
+- **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/resize-image.json` `sha256_dist` `e2c4ad54ee83` -> `da9f83099f54`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.

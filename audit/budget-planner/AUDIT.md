@@ -182,3 +182,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rows 1-7 have verdicts from models that did not fix the page (Antigravity (Gemini) QA, Codex rechecks); Claude Sonnet fixed rounds 1-3, Freebuff (lead) fixed round 4. No process breach. Note: receipt `findings.fix_rounds` still reads 1 (QA draft); the ledger shows 4 rounds; bookkeeping only.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/budget-planner.json` `sha256_dist` `ba1d5f0981f3` -> `4bf92101d556`; reason: T19 source change; T23 build difference: none: old-script and new-script builds of the same source are byte-identical. Proof and evidence: `reports/review/fix-T05c.md`, fix-T19.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.

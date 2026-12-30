@@ -168,3 +168,5 @@ Next: Step 10 Close. Rows are appended in step order; Steps 6 and 7 rows exist o
 - **Fixes:** F31, F32 (disposition only, no code). Receipt: Fix Log rows added, counts set to fixed 7 / accepted 4 / reopened 0, `final_signoff` PASS, `signers.pr_reviewer` and `signers.final` added, `9_final` PASS.
 - **PASS** — `word-to-pdf` signed off for batch-02, with the R3/R7 feature deferral noted.
 - **Handoff Notes for Next Step:** Step 10 Close.
+
+- **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/word-to-pdf.json` `sha256_dist` `ae197c841840` -> `1afbfac452d3`; reason: shared zip.js change (T16); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T16.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.

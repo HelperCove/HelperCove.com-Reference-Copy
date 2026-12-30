@@ -184,8 +184,15 @@ def main():
             continue
         precache.append("/" + slug)
         total += size
-    key = hashlib.sha256((json.dumps(precache, separators=(",", ":")) + manifest.get("updated_at", "")).encode()).hexdigest()[:12]
     sw = open(os.path.join(deploy_src, "sw.js"), encoding="utf-8").read()
+    # The cache name must change whenever any published byte changes, or returning visitors keep old pages.
+    digest = hashlib.sha256((json.dumps(precache, separators=(",", ":")) + sw).encode("utf-8"))
+    for name in sorted(os.listdir(out)):
+        path = os.path.join(out, name)
+        if name != "sw.js" and os.path.isfile(path):
+            with open(path, "rb") as fh:
+                digest.update(name.encode("utf-8") + hashlib.sha256(fh.read()).digest())
+    key = digest.hexdigest()[:12]
     sw = sw.replace("__VERSION__", key).replace("__PRECACHE__", json.dumps(precache, separators=(",", ":")))
     open(os.path.join(out, "sw.js"), "w", encoding="utf-8", newline="").write(sw)
 

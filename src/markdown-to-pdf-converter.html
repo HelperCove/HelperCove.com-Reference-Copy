@@ -209,7 +209,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
           <li>Click Download PDF to save <code>markdown.pdf</code> on your device.</li>
         </ol>
         <h2>What converts</h2>
-        <p>Headings from # to ###, paragraphs, bold, italic, inline code, unordered and ordered lists, blockquotes, fenced code blocks and horizontal rules. A link shows as its text with the URL in parentheses. Tables, images, raw HTML, nested lists and reference links stay as plain text.</p>
+        <p>Headings from # to ###, paragraphs, bold, italic, inline code, unordered and ordered lists, blockquotes, fenced code blocks and horizontal rules. A link shows as its text with the URL in parentheses. Tables, images, raw HTML, nested lists and reference links stay as plain text. The PDF uses standard fonts that cover Latin characters only; other characters, such as emoji, Cyrillic or Chinese, show as <code>?</code>.</p>
         <h2>Limits and privacy</h2>
         <p>Up to 200,000 characters and 400 pages. Margins are fixed at 54 pt (0.75 in) and body text is 11 pt. Everything runs in your browser: no upload, no account, no storage. The text stays on your device.</p>
         <h2>Frequently asked questions</h2>
@@ -319,6 +319,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       var cp = ch.codePointAt(0);
       if (cp >= 32 && cp <= 126) return cp;
       if (Object.prototype.hasOwnProperty.call(WINANSI_EXTRA, ch)) return WINANSI_EXTRA[ch];
+      if (cp >= 160 && cp <= 255) return cp; // Latin-1 (accented letters and symbols) has the same codes in WinAnsi
       return 63;
     }
 
@@ -335,7 +336,14 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
     function glyphWidth(ch, font) {
       if (font === FONT_COURIER) return COURIER_WIDTH;
       var code = winAnsiCode(ch);
-      if (code > 126) return font === FONT_BOLD ? WIDTH_EXTRA_BOLD[code] : WIDTH_EXTRA_HELVETICA[code];
+      if (code > 126) {
+        var extra = (font === FONT_BOLD ? WIDTH_EXTRA_BOLD : WIDTH_EXTRA_HELVETICA)[code];
+        if (extra !== undefined) return extra;
+        if (code === 160) return 278; // non-breaking space
+        var base = ch.normalize("NFD").charCodeAt(0); // accented letters are as wide as the plain letter
+        if (base > 126) return 556;
+        code = base;
+      }
       if (font === FONT_BOLD) return WIDTH_HELVETICA_BOLD[code - 32];
       return WIDTH_HELVETICA[code - 32];
     }
@@ -927,7 +935,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
      * WHY: own minimal writer, uncompressed streams, base-14 fonts F1/F2/F3 as the spec names.
      */
     function buildPdf(pages, pageW, pageH) {
-      var chunks = [], offsets = [], count = pages.length, totalObjs = 5 + 2 * count, i, kids = [], byteLen = 0, stream, xrefAt, k, off, text, bytes, j;
+      var chunks = [], offsets = [], count = pages.length, totalObjs = 6 + 2 * count, i, kids = [], byteLen = 0, stream, xrefAt, k, off, text, bytes, j;
       /**
        * Append one ASCII chunk and count its bytes.
        * @param {string} s - chunk text.

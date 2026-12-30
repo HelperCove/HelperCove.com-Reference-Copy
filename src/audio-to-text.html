@@ -276,7 +276,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
           <li><strong>Video:</strong> only the sound track is decoded. A video file works when this browser can decode its audio codec; some MOV, MKV and FLAC files may not decode.</li>
         </ul>
         <h2>Limits and memory</h2>
-        <p>The file limit is 500 MB and the recording limit is 60 minutes. A longer recording is refused with a clear message before any transcription starts; use the start and end range boxes to transcribe a part, or split it into shorter files. The audio is held in memory while the page is open: 60 minutes is about 230 MB as 16 kHz mono samples, and decoding a large file can need more memory for a short time. The model needs about 1 GB of free memory on the device. To transcribe a long talk, use the range boxes or split it into shorter files.</p>
+        <p>The file limit is 500 MB and the recording limit is 60 minutes. Duration is checked from media metadata before reading the whole file or decoding audio. Longer recordings, unknown durations and metadata that cannot be read within 15 seconds are refused; split or export the file in a trusted audio app first. Range boxes select a part of an accepted recording. The audio is held in memory while the page is open: 60 minutes is about 230 MB as 16 kHz mono samples, and decoding a large file can need more memory for a short time. The model needs about 1 GB of free memory on the device.</p>
         <h2>Privacy and offline use</h2>
         <p>This page has no server and no analytics. Before any model file is used, its size and SHA-256 checksum are checked against the page's own model list. If a file is missing or does not match, the page refuses to use it and points you to the <a href="audio-to-text-no-ai.html" data-home>no-AI version</a>. After the model files are loaded, the browser makes no network requests and you can work offline. The model is not kept between visits; each new visit downloads it again from HelperCove's model host.</p>
       </section>
@@ -329,7 +329,8 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       NOT_AUDIO: "That file does not look like audio or video. Choose MP3, WAV, M4A, OGG, FLAC, AAC, Opus, MP4, WebM, MOV or MKV.",
       FILE_EMPTY: "That file is empty. Choose another audio or video file.",
       FILE_TOO_BIG: "That file is over 500 MB. Choose a smaller file.",
-      TOO_LONG: "That recording is longer than 60 minutes, the limit for this page. Split it into shorter parts, or use the start and end range boxes to transcribe only part of it.",
+      TOO_LONG: "That recording is longer than 60 minutes, the limit for this page. Split it into shorter files before loading it here.",
+      DURATION_UNKNOWN: "Could not verify this recording's duration before decoding. It was not loaded. Export a file with a finite duration (for example WAV or M4A) and try again.",
       DECODE_FAIL: "Could not decode audio from this file. It may be corrupt, or this browser may not have the codec for its sound (some MOV, MKV and FLAC files need a codec the browser does not have). Try MP3, WAV, M4A/AAC, OGG, WebM or a video that plays here.",
       LOADING_AUDIO: "Opening audio locally...",
       AUDIO_READY: "Audio ready. Click Transcribe audio when the model is loaded.",
@@ -508,6 +509,29 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
      * EDGE: NaN or non-positive duration is treated as bad input and refused.
      * WHY: 60 minutes is the named limit; longer files are refused before rendering or inference.
      */
+    // Metadata only: never create a Web Audio buffer for unverified or over-long media.
+    // A timeout/error/unknown duration fails closed; every outcome releases its blob URL.
+    function probeAudioDuration(file) {
+      return new Promise(function (resolve) {
+        var media = document.createElement("video");
+        var url = URL.createObjectURL(file);
+        var timer;
+        function finish(duration) {
+          media.onloadedmetadata = null; media.onerror = null;
+          clearTimeout(timer);
+          media.pause(); media.removeAttribute("src"); media.load();
+          URL.revokeObjectURL(url);
+          resolve(duration);
+        }
+        media.preload = "metadata";
+        media.onloadedmetadata = function () { finish(Number(media.duration)); };
+        media.onerror = function () { finish(NaN); };
+        timer = setTimeout(function () { finish(NaN); }, 15000);
+        media.src = url;
+        media.load();
+      });
+    }
+
     function durationError(duration) {
       const sec = Number(duration);
       if (!isFinite(sec) || sec <= 0) return MSG.DECODE_FAIL;
@@ -1247,6 +1271,13 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         E.speedNote.textContent = "";
         E.segmentStatus.textContent = "";
         setStatus(MSG.LOADING_AUDIO, "");
+        let metadataDuration;
+        try { metadataDuration = await probeAudioDuration(file); }
+        catch (error) { metadataDuration = NaN; }
+        if (token !== state.fileSeq) return;
+        if (!isFinite(metadataDuration) || metadataDuration <= 0) { setStatus(MSG.DURATION_UNKNOWN, "error"); return; }
+        const metadataError = durationError(metadataDuration);
+        if (metadataError) { setStatus(metadataError, "error"); return; }
         let buffer;
         try {
           buffer = await file.arrayBuffer();

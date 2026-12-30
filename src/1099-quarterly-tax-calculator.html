@@ -215,6 +215,8 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
               <label class="check" for="priorHighAgi"><input type="checkbox" id="priorHighAgi" name="priorHighAgi"><span><span id="highAgiLabel">Prior-year AGI over $150k</span><span class="sr" id="highAgiSr"> (adjusted gross income over $150,000)</span></span></label>
             </div>
           </div>
+          <label class="check" for="qbiEligible"><input type="checkbox" id="qbiEligible" checked><span>Include QBI: this is an eligible active business with no prior QBI losses</span></label>
+          <p class="note">QBI uses the simplified 2026 calculation below the income threshold. Uncheck for ineligible income. Above the threshold, no QBI deduction is estimated; the result will say so.</p>
           <p class="note" id="netHint" aria-live="polite">Net 1099 profit: $78,000.00</p>
           <div class="actions">
             <button id="copyBtn" type="button" class="btn-main">Copy summary</button>
@@ -295,8 +297,8 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         <p>Your number can be higher or lower depending on filing status, W-2 income, deductions, credits, and last year's tax. Recheck it after a large income change or a new W-2 job.</p>
         <h2>What this estimator includes and leaves out</h2>
         <p><strong>Included:</strong> self-employment tax (12.4% Social Security up to the 2026 wage base of $184,500, reduced by W-2 wages; 2.9% Medicare; and 0.9% Additional Medicare Tax above $200,000 single or head of household, $250,000 married filing jointly, or $125,000 married filing separately); the deductible half of Social Security and Medicare tax; the 2026 standard deduction ($16,100 single or married filing separately, $32,200 married filing jointly, $24,150 head of household); 2026 federal income tax brackets; and W-2 withholding as a credit against both targets.</p>
-        <p><strong>Not included:</strong> state and local income taxes, tax credits (child tax credit, education credits, earned income credit, and others), itemized deductions, the qualified business income deduction, retirement plan contributions, other income, above-the-line adjustments, prior-year overpayment credits, and the penalty calculation itself. Business losses floor net profit at $0 in this estimator; real losses may offset other income on your return. Use the Form 1040-ES worksheets or a tax professional for a filing-level answer.</p>
-        <h2>Assumptions and 2026 figures</h2>
+        <p><strong>Not included:</strong> state and local income taxes, tax credits (child tax credit, education credits, earned income credit, and others), itemized deductions, complex QBI phase-ins and loss carryforwards, retirement plan contributions, other income, above-the-line adjustments, prior-year overpayment credits, and the penalty calculation itself. Business losses floor net profit at $0 in this estimator; real losses may offset other income on your return. Use the Form 1040-ES worksheets or a tax professional for a filing-level answer.</p>
+        <p><strong>QBI:</strong> when eligible active business income is selected, the simplified deduction uses 20% of the smaller of qualified profit (after deductible SE tax) or taxable income before QBI, with the 2026 $400 minimum for at least $1,000 of active QBI. The simplified taxable-income thresholds are $403,500 joint, $201,775 married separate, and $201,750 otherwise. Above the threshold, this tool omits QBI and warns that tax may be overstated. No capital gains, prior QBI losses, cooperative income, retirement or health insurance deductions are modeled. See <a href="https://www.irs.gov/irb/2025-45_IRB" rel="noopener noreferrer">IRS 2026 thresholds</a> and <a href="https://www.irs.gov/forms-pubs/about-form-8995" rel="noopener noreferrer">Form 8995</a>.</p><h2>Assumptions and 2026 figures</h2>
         <ul>
           <li>Tax year: 2026. Tax table updated 2026-12-16 from IRS Rev. Proc. 2025-32, IRS Publication 505 (2026), IRS Publication 15 (2026), and IRS Topic No. 560.</li>
           <li>Additional Medicare Tax is computed on W-2 wages above the threshold plus self-employment earnings above the threshold reduced by W-2 wages.</li>
@@ -694,6 +696,11 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         { id: "Q3", period: "Jun 1 – Aug 31", due: utcDate(taxYear, 8, 15) },
         { id: "Q4", period: "Sep 1 – Dec 31", due: utcDate(taxYear + 1, 0, 15) }
       ];
+      // Use the adjusted date everywhere: countdown, next row, labels and exported summary.
+      defs.forEach(function (d) {
+        d.original = new Date(d.due.getTime());
+        while (d.due.getUTCDay() === 0 || d.due.getUTCDay() === 6) d.due = new Date(d.due.getTime() + 86400000);
+      });
       let nextId = null;
       let remaining = 0;
       for (let i = 0; i < defs.length; i++) {
@@ -706,13 +713,10 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         }
       }
       const rows = defs.map(function (d) {
-        const dow = d.due.getUTCDay();
+        const dow = d.original.getUTCDay();
         const weekend = dow === 0 || dow === 6;
         let adjusted = new Date(d.due.getTime());
-        /* Weekend only; legal holidays are not modeled and are noted in the note text. */
-        if (weekend) {
-          do { adjusted = new Date(adjusted.getTime() + 86400000); } while (adjusted.getUTCDay() === 0 || adjusted.getUTCDay() === 6);
-        }
+        /* Weekend adjustment was applied once above; legal holidays are not modeled. */
         return {
           id: d.id,
           period: d.period,
@@ -774,7 +778,17 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       /* Federal income tax: AGI minus the standard deduction, then brackets. */
       const adjustedGrossIncome = Math.max(0, w2Wages + netProfit - seDeduction);
       const standardDeduction = TAX_CONFIG.standardDeduction[filingStatus];
-      const taxableIncome = Math.max(0, adjustedGrossIncome - standardDeduction);
+      const taxableBeforeQbi = Math.max(0, adjustedGrossIncome - standardDeduction);
+      const qbiEligible = raw.qbiEligible === true;
+      const qbiThreshold = filingStatus === "mfj" ? 403500 : filingStatus === "mfs" ? 201775 : 201750;
+      const qbiLimited = qbiEligible && taxableBeforeQbi > qbiThreshold;
+      // Simplified Form 8995: qualifying net profit less deductible SE tax; no capital gains
+      // or loss carryforwards are modeled. Active eligible QBI >= $1,000 has a $400 minimum.
+      const qualifiedBusinessIncome = Math.max(0, netProfit - seDeduction);
+      const qbiDeduction = qbiEligible && !qbiLimited ? Math.max(
+        Math.min(0.2 * qualifiedBusinessIncome, 0.2 * taxableBeforeQbi),
+        qualifiedBusinessIncome >= 1000 ? 400 : 0) : 0;
+      const taxableIncome = Math.max(0, taxableBeforeQbi - qbiDeduction);
       const federalIncomeTax = bracketTax(taxableIncome, TAX_CONFIG.brackets[filingStatus]);
 
       const totalCurrentYearTax = seTax + federalIncomeTax;
@@ -820,6 +834,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         netProfit: netProfit, businessLoss: businessLoss, seTaxableBase: seTaxableBase, ssWageRoom: ssWageRoom, ssTaxable: ssTaxable,
         ssTax: ssTax, medicareTax: medicareTax, additionalMedicareTax: additionalMedicareTax, seTax: seTax, seDeduction: seDeduction,
         adjustedGrossIncome: adjustedGrossIncome, standardDeduction: standardDeduction, taxableIncome: taxableIncome, federalIncomeTax: federalIncomeTax,
+        qbiDeduction: qbiDeduction, qbiLimited: qbiLimited, qualifiedBusinessIncome: qualifiedBusinessIncome,
         totalCurrentYearTax: totalCurrentYearTax, remainingCurrentYearNeeded: remainingCurrentYearNeeded,
         safeHarborMultiplier: safeHarborMultiplier, safeHarborTarget: safeHarborTarget, safeHarborBasis: safeHarborBasis, remainingSafeHarborNeeded: remainingSafeHarborNeeded,
         ninetyPercentCurrentTarget: ninetyPercentCurrentTarget, remainingNinetyPercentCurrent: remainingNinetyPercentCurrent, ninetyPercentCurrentIsLower: ninetyPercentCurrentIsLower,
@@ -966,7 +981,8 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         w2Withholding: el.w2Withholding.value,
         priorYearTax: el.priorTax.value,
         priorYearUnknown: el.priorUnknown.checked,
-        priorYearHighAgi: el.priorHighAgi.checked
+        priorYearHighAgi: el.priorHighAgi.checked,
+        qbiEligible: byId("qbiEligible").checked
       };
     }
 
@@ -1092,6 +1108,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       lines.push("");
       lines.push(MSG.sDetail);
       lines.push(MSG.sStdDed + formatMoney(r.standardDeduction));
+      lines.push("QBI deduction: " + formatMoney(r.qbiDeduction) + (r.qbiLimited ? " (not estimated above the simplified income threshold; tax may be overstated)" : ""));
       lines.push(MSG.sTaxable + formatMoney(r.taxableIncome));
       lines.push("");
       lines.push(MSG.sDisclaimer);
@@ -1156,7 +1173,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       const cadence = cadenceValue();
       el.currentAmount.textContent = formatMoney(cadence === "month" ? r.monthlyCurrent : r.perQuarterCurrent);
       el.currentSub.textContent = describeTiming(r, r.perQuarterCurrent, r.perRemainingCurrent, r.monthlyCurrent);
-      el.currentNote.textContent = MSG.currentNote;
+      el.currentNote.textContent = MSG.currentNote + ". QBI deduction: " + formatMoney(r.qbiDeduction) + (r.qbiLimited ? ". Above the simplified QBI income threshold: deduction not estimated; tax may be overstated. Use Form 8995-A." : "");
       el.safeAmount.textContent = formatMoney(cadence === "month" ? r.monthlySafe : r.perQuarterSafe);
       el.safeSub.textContent = describeTiming(r, r.perQuarterSafe, r.perRemainingSafe, r.monthlySafe);
       el.safeNote.textContent = safeNoteText(r);
@@ -1388,6 +1405,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       el.priorTax.value = DEFAULTS.priorTax;
       el.priorUnknown.checked = DEFAULTS.priorUnknown;
       el.priorHighAgi.checked = DEFAULTS.priorHighAgi;
+      byId("qbiEligible").checked = true;
       setCadence(DEFAULTS.cadence);
       el.copyText.value = "";
       update();
@@ -1446,7 +1464,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
 
     // [SEC:events-input]
     /* input/change on the 6 fields and 2 checkboxes -> update(); change on the cadence radios -> update(). */
-    [el.filingStatus, el.gross, el.expenses, el.w2Wages, el.w2Withholding, el.priorTax, el.priorUnknown, el.priorHighAgi].forEach(function (input) {
+    [el.filingStatus, el.gross, el.expenses, el.w2Wages, el.w2Withholding, el.priorTax, el.priorUnknown, el.priorHighAgi, byId("qbiEligible")].forEach(function (input) {
       input.addEventListener("input", update);
       input.addEventListener("change", update);
     });

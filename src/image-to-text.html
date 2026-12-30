@@ -227,6 +227,13 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
               </select>
             </div>
             <div>
+              <label for="pdfMode">PDF reading mode</label>
+              <select id="pdfMode">
+                <option value="auto">Text layer first (warn about images)</option>
+                <option value="all">OCR all selected pages</option>
+              </select>
+            </div>
+            <div>
               <label for="pdfRange">PDF page range (optional)</label>
               <input type="text" id="pdfRange" inputmode="numeric" placeholder="e.g. 1-3,5 (empty = all pages)" autocomplete="off">
             </div>
@@ -294,7 +301,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         <h2>Limits and what this model is bad at</h2>
         <ul>
           <li><strong>Limits:</strong> images up to 50 MB and 64 megapixels are accepted; OCR runs on at most 12 megapixels and 6,000 px per side, so larger pictures are scaled down first. PDFs up to 50 MB each; up to 20 files per run and up to 30 PDF pages per run. Languages: English, Spanish, French, German, Portuguese and Italian.</li>
-          <li><strong>PDF pages:</strong> a page with a usable PDF text layer needs no OCR. A scanned or image-only page is drawn with an approximate built-in PDF renderer and then read with OCR; complex layouts, unusual fonts, forms and vector-only pages may lose text or look different from a full PDF app.</li>
+          <li><strong>PDF pages:</strong> Text layer first copies searchable text and warns when image resources or inline images may contain missing text. Choose <strong>OCR all selected pages</strong> to read the rendered page instead. Image detection is conservative and may flag unused resources. The built-in PDF renderer is approximate; per-page warnings identify omitted or approximated content. Always compare OCR with the original, especially complex layouts, unusual fonts, forms and vector-only pages.</li>
           <li><strong>Quality:</strong> good on clean, straight, printed text in the chosen language. Weak on handwriting, receipts, heavy skew, dense tables and mixed languages. Pick the language that matches the document.</li>
           <li><strong>Privacy:</strong> your files and text never leave your device. The page sets <code>connect-src 'self'</code> plus the HelperCove model host in its Content Security Policy, so it can fetch only its own model files listed in its manifest. It makes no other network request. After the model is in the page memory, it works with no connection at all.</li>
         </ul>
@@ -607,6 +614,38 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
     }
 
+    // Conservative metadata scan: unused image resources may also trigger the warning.
+    // Bound traversal; unknown content fails closed to a partial-page warning.
+    async function pdfImageWarning(doc, page) {
+      var seen = new Set(), count = 0;
+      async function scan(content, raw, depth) {
+        if (depth > 16 || ++count > 5000) throw new Error("resource limit");
+        if (/(^|\s)BI(?=\s|$)/.test(content)) return true;
+        var resources = await doc.resolve(raw);
+        var objects = resources && await doc.resolve(resources.XObject);
+        for (var key of Object.keys(objects || {})) {
+          if (++count > 5000) throw new Error("resource limit");
+          var xo = await doc.resolve(objects[key]);
+          if (!xo || !xo.dict) continue;
+          var subtype = await doc.resolve(xo.dict.Subtype);
+          if (subtype && subtype.v === "Image") return true;
+          if (subtype && subtype.v === "Form" && !seen.has(xo)) {
+            seen.add(xo);
+            if (await scan(HCPdf.bytesToLatin1(await doc.decodeStream(xo)), xo.dict.Resources === undefined ? resources : xo.dict.Resources, depth + 1)) return true;
+          }
+        }
+        return false;
+      }
+      try {
+        var inherited = page.inherited || {};
+        var images = await scan(await doc.readContents(page.dict.Contents), page.dict.Resources === undefined ? inherited.Resources : page.dict.Resources, 0);
+        return images ? "Partial page: this text layer excludes image content, which may contain scanned text. Choose OCR all selected pages to read images too." : "";
+      } catch (error) {
+        if (HCPdf.isHardStop(error)) throw error;
+        return "Partial page: image coverage could not be checked. Choose OCR all selected pages and review the original.";
+      }
+    }
+
     // [SEC:pdf-error-text]
     /**
      * Turn a PDF library error into a plain message for the status line.
@@ -849,6 +888,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         fileMeta: document.getElementById("fileMeta"),
         langSelect: document.getElementById("langSelect"),
         pdfRange: document.getElementById("pdfRange"),
+        pdfMode: document.getElementById("pdfMode"),
         viewPlaceholder: document.getElementById("viewPlaceholder"),
         previewCanvas: document.getElementById("previewCanvas"),
         imageMeta: document.getElementById("imageMeta"),
@@ -948,6 +988,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         E.cancelOcrBtn.hidden = !state.ocrBusy;
         E.langSelect.disabled = state.ocrBusy || state.modelLoading;
         E.pdfRange.disabled = state.ocrBusy;
+        E.pdfMode.disabled = state.ocrBusy;
         E.chooseBtn.disabled = state.ocrBusy || state.loading;
         E.sampleBtn.disabled = state.ocrBusy || state.loading;
       }
@@ -1366,7 +1407,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
             title.textContent = typeof r.label === "string" && r.label ? r.label : "Result " + (idx + 1);
             var badge = document.createElement("span");
             badge.className = "result-badge";
-            badge.textContent = (r.method || "OCR") + (String(r.text || "").trim() ? "" : " \u00b7 no text found");
+            badge.textContent = (r.method || "OCR") + (String(r.text || "").trim() ? "" : " \u00b7 no text found") + (r.warning ? " - " + r.warning : "");
             head.appendChild(title);
             head.appendChild(badge);
             var ta = document.createElement("textarea");
@@ -1497,6 +1538,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
           var method = "PDF text layer";
           var conf = null;
           var haveLayer = false;
+          var warning = "";
           try {
             var ext = await doc.extractPage(pages[pageNo - 1], pageNo);
             if (job.token !== state.ocrSeq) return;
@@ -1505,17 +1547,20 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
           } catch (error) {
             if (error && (error.code === "cancelled" || error.code === "budget" || error.code === "unsupported")) throw error;
           }
-          if (!haveLayer) {
+          if (haveLayer && E.pdfMode.value !== "all") warning = await pdfImageWarning(doc, pages[pageNo - 1]);
+          if (!haveLayer || E.pdfMode.value === "all") {
             method = "OCR";
-            setStatus("No text layer on " + item.name + " page " + pageNo + ". Rendering the page and reading it with OCR...", "");
+            setStatus("Rendering " + item.name + " page " + pageNo + " and reading it with OCR...", "");
             var canvas = document.createElement("canvas");
-            await HCRender.renderPage(doc, pages[pageNo - 1], canvas, {
+            var rendered = await HCRender.renderPage(doc, pages[pageNo - 1], canvas, {
               scale: PDF_RENDER_SCALE,
               background: "#ffffff",
               isCancelled: function () { return job.token !== state.ocrSeq; },
               maxSide: PDF_RENDER_MAX_SIDE,
               maxPixels: PDF_RENDER_MAX_PIXELS
             });
+            warning = "Review against the original: OCR uses an approximate PDF preview and can miss text.";
+            if (rendered.notices && rendered.notices.length) warning = "Partial page: PDF preview omitted or approximated content (" + rendered.notices.join(", ") + "). OCR may miss text; review the original.";
             if (job.token !== state.ocrSeq) return;
             drawPreviewSource(canvas, canvas.width, canvas.height);
             var prepared = await prepareOcrSource(canvas, canvas.width, canvas.height);
@@ -1527,7 +1572,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
             text = outputText(res);
             conf = res && res.confidence;
           }
-          addResult({ sourceName: item.name, label: item.name + " - page " + pageNo, kind: "pdf", pageNo: pageNo, method: method, text: text, confidence: conf });
+          addResult({ sourceName: item.name, label: item.name + " - page " + pageNo, kind: "pdf", pageNo: pageNo, method: method, text: text, confidence: conf, warning: warning });
           if (doc.budget && typeof doc.budget.due === "function" && doc.budget.due()) await doc.budget.pause();
         }
       }
@@ -1581,8 +1626,10 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
           if (!anyText) {
             setStatus(MSG.EMPTY_RESULT, "warn");
           } else {
+            var warnings = state.results.filter(function (r) { return !!r.warning; }).length;
             var tail = job.errors.length ? " Skipped: " + job.errors.join(" ") : "";
-            setStatus(MSG.DONE + elapsed + " ms (" + state.results.length + (state.results.length === 1 ? " result" : " results") + ")." + tail, job.errors.length ? "warn" : "success");
+            if (warnings) tail += " Review " + warnings + " page warning(s) below; some content may be missing.";
+            setStatus(MSG.DONE + elapsed + " ms (" + state.results.length + (state.results.length === 1 ? " result" : " results") + ")." + tail, job.errors.length || warnings ? "warn" : "success");
           }
         } catch (error) {
           if (job.token !== state.ocrSeq) return;

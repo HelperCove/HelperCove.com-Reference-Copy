@@ -36,7 +36,7 @@ SHA-256 (dist):   PENDING_STAMP
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
   <title>Compress PDF to a Target Size (50 KB, 100 KB, 200 KB, 500 KB, 1 MB) — HelperCove v2 (Private, Offline)</title>
-  <meta name="description" content="Shrink a PDF under a target size such as 200 KB, 500 KB or 1 MB in your browser. Embedded photos are recompressed and text stays selectable. Raster export is blocked until faithful rendering is available. The file never leaves your device.">
+  <meta name="description" content="Shrink a PDF under a target size such as 200 KB, 500 KB or 1 MB in your browser. Embedded photos are recompressed and text stays selectable. Raster export works for simple PDFs and stops for content the renderer cannot keep. The file never leaves your device.">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -44,7 +44,7 @@ SHA-256 (dist):   PENDING_STAMP
     "mainEntity": [
       { "@type": "Question", "name": "How does this tool hit an exact KB limit for a PDF?", "acceptedAnswer": { "@type": "Answer", "text": "It converts your target to bytes using 1 KB = 1,024 bytes, then re-encodes the PDF's embedded photos as JPEG. It runs a bounded binary search over JPEG quality at each of a fixed list of resolution passes and stops at the first result at or under the limit. The exact byte count is shown so you can check it against the portal rule. JPG, PNG, and WebP image files use the same presets: they are redrawn at a smaller size if needed and re-encoded as JPG or WebP, and the original is offered if it is smaller." } },
       { "@type": "Question", "name": "What is the difference between Keep text selectable and Max reduction?", "acceptedAnswer": { "@type": "Answer", "text": "Both modes keep text, fonts, vectors and page layout untouched. Keep text selectable starts with larger image resolutions and higher JPEG quality. Max reduction starts at lower resolutions and lower quality to reach smaller targets. If neither reaches the target after its fixed passes, the smallest result is shown so you can still download it." } },
-      { "@type": "Question", "name": "What does Rasterise pages (max reduction) do?", "acceptedAnswer": { "@type": "Answer", "text": "Raster export is currently blocked for all PDFs because the approximate preview renderer can omit visible content. A warning names detected limits and no raster PDF is created. Use Keep text selectable or Max reduction." } },
+      { "@type": "Question", "name": "What does Rasterise pages (max reduction) do?", "acceptedAnswer": { "@type": "Answer", "text": "Raster export turns simple PDFs into page pictures. It stops with a named warning for content the renderer cannot keep, such as shading, patterns, unsupported fonts or images, transparency and annotations. Text becomes images. Use Keep text selectable or Max reduction for unsupported PDFs." } },
       { "@type": "Question", "name": "Why can't my PDF reach a very small target?", "acceptedAnswer": { "@type": "Answer", "text": "In the default modes only the embedded photos are recompressed. Text, fonts and vector graphics are never turned into images, so a PDF whose size comes mainly from text, embedded fonts or unsupported images has a floor. Images with transparency masks, stencil masks, CMYK or other unusual colour spaces, or unsupported compression are left as they are and listed in the report. Three-channel ICC RGB photos are handled like ordinary RGB photos. If you do not need selectable text, choose Rasterise pages: it turns the pages into pictures and can reach much smaller sizes, up to 20 pages at a time." } },
       { "@type": "Question", "name": "Are my files uploaded to a server?", "acceptedAnswer": { "@type": "Answer", "text": "No. The PDF is read and rewritten inside this page. Nothing is sent anywhere, and the page's security policy blocks every network connection." } },
       { "@type": "Question", "name": "Which PDFs work best, and what is skipped?", "acceptedAnswer": { "@type": "Answer", "text": "PDFs with JPEG photos or plain RGB/grayscale Flate images get the most savings. Photos already stored as JPEG are decoded, resized and re-encoded. Images with a soft mask, a stencil mask, a custom Decode array, CMYK or other unusual colour spaces, bit depths other than 8, or unknown filters are skipped and counted in the report. The original picture is kept whenever the new JPEG is not smaller. Mask streams are never rewritten as photos." } },
@@ -237,7 +237,7 @@ SHA-256 (dist):   PENDING_STAMP
         <p><a href="index.html#pdf">PDF and documents</a></p>
         <h1>Compress PDF to a Target Size</h1>
       <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
-        <p>Shrink a PDF, JPG, PNG, or WebP under a limit such as 200 KB, 500 KB or 1 MB. Embedded photos are recompressed and PDF text stays selectable. Everything runs on your device. Keep text selectable and Max reduction preserve page content while recompressing supported images. Raster export is currently blocked because the preview renderer cannot guarantee faithful output.</p>
+        <p>Shrink a PDF, JPG, PNG, or WebP under a limit such as 200 KB, 500 KB or 1 MB. Embedded photos are recompressed and PDF text stays selectable. Everything runs on your device. Keep text selectable and Max reduction preserve page content while recompressing supported images. Raster export works for simple PDFs and stops with a named warning for content the renderer cannot keep.</p>
       </div>
     </div>
 
@@ -288,7 +288,7 @@ SHA-256 (dist):   PENDING_STAMP
         </select>
       </div>
 
-      <p class="notice warn-box raster-warn" id="rasterWarn" hidden>Raster export is currently unavailable: the approximate preview renderer can omit visible content. The tool stops with a page-specific warning instead of creating a raster PDF. Use Keep text selectable or Max reduction.</p>
+      <p class="notice warn-box raster-warn" id="rasterWarn" hidden>Raster export works for simple PDFs. Text becomes images. If a page contains content the renderer cannot keep, export stops with a page-specific warning and no raster PDF is created. Use Keep text selectable or Max reduction for unsupported PDFs.</p>
 
       <div class="options-row compact" id="imageFormatRow" hidden>
         <label class="field-label" for="imageFormat">Image output</label>
@@ -322,7 +322,7 @@ SHA-256 (dist):   PENDING_STAMP
           <span id="previewLabel" role="status" aria-live="polite"></span>
           <button type="button" class="btn-small" id="previewNext">Next</button>
         </div>
-        <p class="empty-hint" id="previewNote">Approximate preview of the original page. This preview can omit visible content and is not used for raster export.</p>
+        <p class="empty-hint" id="previewNote">Approximate preview of the original page. This preview can omit unsupported content. Raster export separately checks every page before drawing.</p>
       </section>
 
       <section class="result-card" id="resultCard" hidden aria-labelledby="resultHeading">
@@ -375,7 +375,7 @@ SHA-256 (dist):   PENDING_STAMP
       <ol class="steps">
         <li><strong>Drop a PDF or image.</strong> Choose a PDF, JPG, PNG, or WebP up to 200 MB, or drag one onto the box. Images can be saved as JPG or WebP.</li>
         <li><strong>Pick a target.</strong> Use 50 KB, 100 KB, 200 KB, 500 KB, or 1 MB, or enter a custom value in KB or MB. The tool uses 1 KB = 1,024 bytes.</li>
-        <li><strong>Choose a mode.</strong> Keep text selectable for the best quality; Max reduction starts with smaller images if you need a lower size. Rasterise pages is currently blocked because faithful rendering is unavailable.</li>
+        <li><strong>Choose a mode.</strong> Keep text selectable for the best quality; Max reduction starts with smaller images if you need a lower size. Rasterise pages turns supported simple PDFs into pictures; unsupported content stops export with a named warning.</li>
         <li><strong>Check the preview, compare and download.</strong> The page preview is approximate; check the PDF in a full PDF reader. Then read the before and after sizes, the exact byte count against the limit, and the per-image report, and download.</li>
       </ol>
       <h2>How the exact-size search works</h2>
@@ -387,7 +387,7 @@ SHA-256 (dist):   PENDING_STAMP
         <li><strong>Kept:</strong> all text, fonts, vector graphics, links, page order, page sizes and rotations, form fields. Text stays selectable and sharp.</li>
         <li><strong>Recompressed:</strong> JPEG photos (RGB, including 3-channel ICC-based RGB profiles) and plain 8-bit RGB or grayscale images stored raw or with Flate (1-channel ICC gray profiles included). Soft-mask and mask streams are never touched. An image is replaced only when the new JPEG is smaller than what was there, and the JPEG frame size is checked against the PDF dictionary before decoding.</li>
         <li><strong>Skipped and counted:</strong> images with a soft mask (/SMask) or stencil/colour-key mask, stencil image masks, mask streams, CMYK or other unusual colour spaces, bit depths other than 8, custom Decode arrays, unexpected filter chains, or images whose JPEG frame does not match the PDF dictionary. Skipped images stay exactly as they were.</li>
-        <li><strong>Raster mode:</strong> currently blocked for all PDFs. The approximate preview renderer cannot guarantee faithful output, including text, images, Form XObjects, shading, patterns, inline images, transparency and annotations. No raster PDF is created; use Keep text selectable or Max reduction.</li>
+        <li><strong>Raster mode:</strong> works for simple PDFs with supported text, paths and RGB or grayscale images. Shading, patterns, inline images, unsupported fonts or images, transparency groups, annotations and exceeded limits stop export. Forms are checked recursively. Text becomes images; use Keep text selectable or Max reduction for unsupported PDFs.</li>
         <li><strong>Not done:</strong> compression keeps any PDF actions and links in the default modes and does no security cleaning. When the file is rebuilt, document-level metadata (/Info and XMP) is removed; metadata stored on individual objects is left alone. When the original is offered, nothing is changed and metadata is retained.</li>
         <li>Resolution passes aim for an image's long side at the chosen DPI as if it filled a US Letter page (11 inches). For photos placed smaller on the page, the real printed resolution is higher than the target shown.</li>
       </ul>
@@ -430,11 +430,11 @@ SHA-256 (dist):   PENDING_STAMP
       </details>
       <details class="faq">
         <summary>What does Rasterise pages (max reduction) do?</summary>
-        <p>Raster export is currently blocked for all PDFs because the approximate preview renderer can omit visible content. Selecting this mode stops with a warning naming detected limits and creates no raster PDF. Use Keep text selectable or Max reduction.</p>
+        <p>Raster export turns supported simple PDFs into page pictures, so text is no longer selectable. Every page is checked, including nested Forms. Content the renderer cannot keep stops export with a named warning and no raster PDF is created. Use Keep text selectable or Max reduction for unsupported PDFs.</p>
       </details>
       <details class="faq">
         <summary>What does the page preview show?</summary>
-        <p>The preview draws the current page with the page's built-in approximate renderer. It draws paths, text, JPEG photos and plain RGB or grayscale images, but skips shading, patterns, Type 3 fonts and some rare colour spaces. Raster export is blocked; preview success does not prove that all visible content was drawn. The preview is a check aid, not a print engine; open the downloaded file in your PDF reader before you send it.</p>
+        <p>The preview draws the current page with the page's built-in approximate renderer. It draws paths, text, JPEG photos and plain RGB or grayscale images, but skips shading, patterns, Type 3 fonts and some rare colour spaces. Raster export works only for the supported subset after a separate content check; preview success alone does not prove export support. The preview is a check aid, not a print engine; open the downloaded file in your PDF reader before you send it.</p>
       </details>
       <details class="faq">
         <summary>Why can't my PDF reach a very small target?</summary>
@@ -528,7 +528,7 @@ SHA-256 (dist):   PENDING_STAMP
     // [SEC:raster-limits]
     // [LIMIT] raster mode: 20 pages, 4 MP per page canvas, 4 DPI passes, 6 quality steps per pass.
     // [PERF] one reusable canvas; each page is drawn once per trial and released before the next.
-    // [DECISION] HCRender is preview-only. Raster export fails closed until a faithful renderer is available (HC-029).
+    // [DECISION] Raster export accepts only the preflighted supported subset (HC-029, T14b).
     const MAX_RASTER_PAGES = 20; // pages: larger PDFs are refused in raster mode before any canvas work
     const RASTER_MAX_PIXELS = 4000000; // 4 MP per page canvas: keeps one page draw inside the 256 MB job budget
     const RASTER_MAX_SIDE = 4096; // px per side, same ceiling as HCRender
@@ -1293,7 +1293,7 @@ SHA-256 (dist):   PENDING_STAMP
         state.previewMode = "original"; state.previewPage = page;
         els.previewBox.hidden = false;
         els.previewLabel.textContent = "Page " + page + " of " + state.originalPages + " (original)";
-        els.previewNote.textContent = "Approximate preview of the original page. This preview can omit visible content and is not used for raster export.";
+        els.previewNote.textContent = "Approximate preview of the original page. This preview can omit unsupported content. Raster export separately checks every page before drawing.";
         els.previewPrev.disabled = page <= 1;
         els.previewNext.disabled = page >= state.originalPages;
         try {
@@ -2036,12 +2036,12 @@ SHA-256 (dist):   PENDING_STAMP
             if (state.cancelled) throw cancelledError();
             let info = null;
             try {
-              info = await HCRender.renderPage(doc, pagesInfo[pi], canvas, { scale: scale, background: "#ffffff", maxSide: RASTER_MAX_SIDE, maxPixels: RASTER_MAX_PIXELS, isCancelled: function () { return state.cancelled; } });
+              info = await HCRender.renderPage(doc, pagesInfo[pi], canvas, { scale: scale, background: "#ffffff", rasterExport: true, maxSide: RASTER_MAX_SIDE, maxPixels: RASTER_MAX_PIXELS, isCancelled: function () { return state.cancelled; } });
             } catch (e) {
               if (HCPdf.isHardStop(e)) throw e;
               throw userError(MSG.rasterPageFailed);
             }
-            if (!info || !info.ok || info.approximated || (info.notices && info.notices.length)) throw userError("Raster export stopped: this page was only approximately rendered. No raster PDF was created.");
+            if (!info || !info.ok || !info.rasterSupported || (info.notices && info.notices.length)) throw userError("Raster export stopped: this page could not retain supported content. No raster PDF was created.");
             if (state.cancelled) throw cancelledError();
             const blob = await canvasToBlob(canvas, "image/jpeg", quality);
             if (state.cancelled) throw cancelledError();

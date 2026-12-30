@@ -49,6 +49,7 @@ LIGHT_HEAD = ("<script>document.documentElement.dataset.theme='light';(function(
               "addListener:function(){},removeListener:function(){},onchange:null};}return mm.call(window,q);};})();</script>")
 # Header brand mark: use the owner icon image instead of the old inline wave SVG (hosted pages only).
 BRAND_RE = re.compile(r'(<a class="brand"[^>]*>)\s*<svg\b.*?</svg>', re.S)
+RAW_BLOCK_RE = re.compile(r"(<(?:script|style|textarea|pre)\b[^>]*>.*?</(?:script|style|textarea|pre)\s*>)", re.S | re.I)
 BRAND_IMG = '<img class="brand-mark" src="/icon-192.png" alt="" width="30" height="30">'
 PWA_HEAD = ('<link rel="icon" type="image/png" href="/icon-192.png">'
             '<link rel="apple-touch-icon" href="/icon-192.png">'
@@ -255,7 +256,13 @@ def hosted_page(html, slug, log=None):
     edits.append((head_open[3], head_open[3], LIGHT_HEAD))
     for s, e, text in sorted(edits, key=lambda x: (x[0], x[1]), reverse=True):
         html = html[:s] + text + html[e:]
-    html, nb = BRAND_RE.subn(lambda bm: bm.group(1) + BRAND_IMG, html)
+    # brand mark: only in markup, never inside script/style/textarea/pre text (T29-C)
+    nb, parts = 0, []
+    for k, piece in enumerate(RAW_BLOCK_RE.split(html)):
+        if k % 2 == 0:  # even pieces are markup, odd pieces are whole raw-text elements
+            piece, c = BRAND_RE.subn(lambda bm: bm.group(1) + BRAND_IMG, piece); nb += c
+        parts.append(piece)
+    html = "".join(parts)
     if nb != 1:
         fail(f"{slug}: brand mark match count {nb} (expected 1)")
     return html

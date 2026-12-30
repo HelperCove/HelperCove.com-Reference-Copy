@@ -85,5 +85,14 @@ class Injection(unittest.TestCase):
         self.assertIn("CSP meta", str(cm.exception))
 
 
+    def test_brand_like_markup_inside_script_does_not_break_the_build(self):
+        fake = "var t = '<a class=\"brand\" href=\"/\"><svg></svg></a>';"
+        body = "<script>" + fake + "</script>"
+        out = bd.hosted_page(page(body_extra=body), "x")
+        self.assertIn(body, out)  # script text unchanged
+        self.assertEqual(out.count(bd.BRAND_IMG), 1)  # the real brand mark (outside the script) is still replaced
+        self.assertNotIn('<a class="brand" href="/"><svg></svg></a></body>', out)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

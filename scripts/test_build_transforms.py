@@ -61,5 +61,20 @@ class Transforms(unittest.TestCase):
             bas.apply_stamp("<html>no field</html>", "0" * 64)
 
 
+class RegexLiteralAfterParen(unittest.TestCase):
+    def test_regex_after_if_paren_stays_intact(self):
+        line = "if (true) /[/*]/.test('x'); next();"
+        self.assertEqual(bas.strip_js_comments(line), line)
+
+    def test_regex_after_while_for_with_paren(self):
+        for kw in ("while", "for", "with"):
+            line = kw + " (a) /[/*]/.test('x'); next();"
+            self.assertEqual(bas.strip_js_comments(line), line)
+
+    def test_slash_after_other_paren_is_division_and_comment_still_stripped(self):
+        self.assertEqual(bas.strip_js_comments("var x = (a + b) / 2; // c\nnext();"), "var x = (a + b) / 2;\nnext();")
+        self.assertEqual(bas.strip_js_comments("var y = f(a) / 2 /* c */ / 3;"), "var y = f(a) / 2   / 3;")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

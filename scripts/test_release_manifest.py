@@ -242,7 +242,7 @@ class Drift(unittest.TestCase):
     def make(self, root, extra=None):
         os.makedirs(os.path.join(root, "dist"))
         os.makedirs(os.path.join(root, "manifests"))
-        for n, body in {"a.html": "A", "status.html": "date 1", **(extra or {})}.items():
+        for n, body in {"a.html": "A", "status.html": "<p>Generated on 2026-12-30 (UTC)</p>", **(extra or {})}.items():
             with open(os.path.join(root, "dist", n), "w") as fh:
                 fh.write(body)
         with open(os.path.join(root, "manifests", "tools.json"), "w") as fh:
@@ -254,7 +254,7 @@ class Drift(unittest.TestCase):
             b, d = os.path.join(t, "b"), os.path.join(t, "d")
             self.make(b)
             self.make(d)
-            open(os.path.join(d, "dist", "status.html"), "w").write("date 2")  # day-dependent page: ignored
+            open(os.path.join(d, "dist", "status.html"), "w").write("<p>Generated on 2026-12-01 (UTC)</p>")  # only the build date differs: ignored (T29-E; other changes fail, see test_compare_dist.py)
             json.dump({"tools": [{"slug": "a", "sha256_dist": "1", "built_at": "2026-12-01"}]}, open(os.path.join(d, "manifests", "tools.json"), "w"))
             self.assertEqual(cmp.compare(b, d), [])
             open(os.path.join(d, "dist", "a.html"), "w").write("B")

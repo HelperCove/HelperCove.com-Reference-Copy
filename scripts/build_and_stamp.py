@@ -37,6 +37,7 @@ META_RE = lambda n: re.compile(r'<meta\s+name="%s"\s+content="([^"]*)"' % n, re.
 MODELS_MARK = "/*@models-json*/{}"
 STAMP = "PENDING_STAMP"
 STAMP_FIELD_RE = re.compile(r"(SHA-256 \(dist\):\s*)([0-9a-f]{64}|PENDING_STAMP)")  # the one stamp field of a page (first match)
+KNOWN_STATUSES = {"PASSING", "BUILT-NOT-SIGNED"}
 GZIP_LEVEL = 9  # pinned (T25). Python's own default differs by version (6 on 3.15, 9 on older)
 GZIP_TOLERANCE = 0.03  # --verify allows 3% on gzip size only: zlib vs zlib-ng give slightly different bytes at the same level
 SCRIPT_RE = re.compile(r"(<script>)(.*?)(</script>)", re.DOTALL)
@@ -45,6 +46,16 @@ SCRIPT_RE = re.compile(r"(<script>)(.*?)(</script>)", re.DOTALL)
 COMMENT_OR_RAW_RE = re.compile(r"<!--.*?-->|<(script|style)\b[^>]*>.*?</\1\s*>", re.DOTALL | re.IGNORECASE)
 REGEX_PREV = set("(,=:[!&|?{};+-*%<>~^")
 REGEX_KW = ("return", "typeof", "case", "do", "else", "in", "of", "void", "yield", "await", "delete", "throw", "new")
+
+def build_date():
+    """T29-D: build date for built_at / updated_at. SOURCE_DATE_EPOCH (seconds, the reproducible-builds variable) when set, else today (UTC)."""
+    e = os.environ.get("SOURCE_DATE_EPOCH", "").strip()
+    if e:
+        try:
+            return datetime.datetime.fromtimestamp(int(e), datetime.timezone.utc).date().isoformat()
+        except (ValueError, OverflowError, OSError):
+            fail(f"SOURCE_DATE_EPOCH must be whole seconds, got {e!r}")
+    return datetime.datetime.now(datetime.timezone.utc).date().isoformat()
 
 def sha256_file(p):
     h = hashlib.sha256()
@@ -64,6 +75,21 @@ def inline_includes(html):
         with open(p, "r", encoding="utf-8") as f:
             return f.read()
     return INCLUDE_RE.sub(rep, html)
+
+def paren_is_control(out, k):
+    """out[k] is ')'. True when its matching '(' follows if/while/for/with (so a '/' after it starts a regex literal)."""
+    depth, m = 0, k
+    while m >= 0:
+        tok = out[m]
+        if tok == ")": depth += 1
+        elif tok == "(":
+            depth -= 1
+            if depth == 0: break
+        m -= 1
+    if m < 0: return False
+    q = m - 1
+    while q >= 0 and out[q] in " \t\r\n": q -= 1
+    return re.search(r"(^|[^\w$.])(if|while|for|with)$", "".join(out[max(0, q-8):q+1])) is not None
 
 def strip_js_comments(js):
     """Remove // and /* */ comments, keep strings, template literals, regex literals and /*! */ comments."""
@@ -105,7 +131,11 @@ def strip_js_comments(js):
                 else: out.append("\n" if "\n" in js[i:j] else " ")  # a comment with a line break still breaks the line (return/*\n*/42)
                 i = j; continue
             k = prev_sig(); tail = "".join(out[max(0, k-7):k+1])
-            if k < 0 or out[k] in REGEX_PREV or any(re.search(r"(^|[^\w$])" + kw + "$", tail) for kw in REGEX_KW):
+            if k >= 0 and out[k] == ")":
+                regex_ok = paren_is_control(out, k)  # `)` then `/` is division, unless the `(` belonged to if/while/for/with
+            else:
+                regex_ok = k < 0 or out[k] in REGEX_PREV or any(re.search(r"(^|[^\w$])" + kw + "$", tail) for kw in REGEX_KW)
+            if regex_ok:
                 j = i + 1; cls = False
                 while j < n and js[j] != "\n":
                     if js[j] == "\\": j += 2; continue
@@ -273,6 +303,7 @@ def prune_dist(dist_dir, expected):
     return sorted(removed)
 
 def build(dist_repo, final_pass=False, clean=True):
+    BUILD_DATE = build_date()
     dist_dir = os.path.join(dist_repo, "dist")
     os.makedirs(dist_dir, exist_ok=True)
     models = load_models()
@@ -339,7 +370,7 @@ def build(dist_repo, final_pass=False, clean=True):
         t = tmap.setdefault(slug, {"slug": slug, "name": slug})
         t.update({"csp_profile": profile, "models": ids, "size_raw_bytes": len(final), "size_gzip_bytes": gzip_size(final),
                   "model_bytes": model_bytes, "sha256_dist": digest, "csp_verified": True,
-                  "status": "PASSING" if signed else "BUILT-NOT-SIGNED", "built_at": datetime.date.today().isoformat()})
+                  "status": "PASSING" if signed else "BUILT-NOT-SIGNED", "built_at": BUILD_DATE})
         print(f"[OK] {slug} {profile} raw={len(final)}B models={model_bytes}B sha={digest[:12]}")
     if clean:
         # Clean-build rule (T25): dist holds exactly what src builds. Pages and model files with no source, and tools in
@@ -349,7 +380,7 @@ def build(dist_repo, final_pass=False, clean=True):
         for rel in prune_dist(dist_dir, {s + ".html" for s in slugs} | copied_models):
             print(f"[CLEAN] dist/{rel} removed (no source)")
     manifest["tools"] = sorted(tmap.values(), key=lambda x: x.get("rank", 9999))
-    manifest["updated_at"] = datetime.date.today().isoformat()
+    manifest["updated_at"] = BUILD_DATE
     for p in (mpath, os.path.join(dist_repo, "manifests", "tools.json")):
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p, "w", encoding="utf-8") as f:
@@ -417,6 +448,19 @@ def verify_problems(dist_repo, root=None):
                    + (", ..." if len(diff) > 5 else "") + ")" if diff else "manifest drift: Reference and Download tools.json differ (top-level fields)")
     # Field checks use the Download manifest: it is the one shipped next to dist/. Drift from Reference is reported above.
     tools = {t["slug"]: t for t in (dl_man if dl_man is not None else ref_man).get("tools", [])}
+    # status must be derived from the receipts (T29-A): reuse check_manifest_sync.check_receipts, never trust the manifest text
+    for slug, t in sorted(tools.items()):
+        if t.get("status") not in KNOWN_STATUSES:
+            bad.append(f"{slug}: unknown status {t.get('status')!r} in tools.json (allowed: {', '.join(sorted(KNOWN_STATUSES))})")
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("check_manifest_sync", os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_manifest_sync.py"))
+        cms = importlib.util.module_from_spec(spec); spec.loader.exec_module(cms)
+        for line in cms.check_receipts({"tools": list(tools.values())}, root):
+            if "unknown status" not in line:
+                bad.append("status not backed by receipt: " + line)
+    except Exception as exc:  # fail closed: a verifier that cannot check receipts must not pass
+        bad.append(f"cannot check status against receipts ({exc})")
     # exact page list: every src page, and nothing else
     src_dir = os.path.join(root, "src")
     src_slugs = {f[:-5] for f in os.listdir(src_dir) if f.endswith(".html") and not f.startswith("template-")} if os.path.isdir(src_dir) else set()

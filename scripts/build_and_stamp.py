@@ -142,8 +142,14 @@ def csp_in_head(html):
         return None
     return p.csp
 
-def receipt_signed(rep, slug, digest):
-    """True only when the receipt passes the schema (scripts/validate_receipt.py) and is PASS for this slug and exact build."""
+def receipt_signed(rep, slug, digest, profile=None, models=None):
+    """True only when the receipt has a valid SHAPE (scripts/validate_receipt.py) and passes the RELEASE rules
+    (validate_receipt.release_problems) for this slug, exact build hash, CSP profile and model list.
+    profile and models come from the build (or tools.json); None fails closed. receipt_problems() gives the reasons."""
+    return not receipt_problems(rep, slug, digest, profile, models)
+
+def receipt_problems(rep, slug, digest, profile=None, models=None):
+    """List of reasons the receipt file may not make the tool PASSING; empty list means signed."""
     import importlib.util  # loaded by path: `python -I` does not put scripts/ on sys.path
     here = os.path.dirname(os.path.abspath(__file__))
     spec = importlib.util.spec_from_file_location("validate_receipt", os.path.join(here, "validate_receipt.py"))
@@ -151,13 +157,9 @@ def receipt_signed(rep, slug, digest):
     try:
         with open(os.path.join(os.path.dirname(here), "manifests", "audit_log_schema.json"), "r", encoding="utf-8") as fh:
             schema = json.load(fh)
-        if vr.validate(rep, schema):
-            return False
-        with open(rep, "r", encoding="utf-8") as fh:
-            rec = json.load(fh)
-    except (OSError, ValueError):
-        return False
-    return rec.get("final_signoff") == "PASS" and rec.get("slug") == slug and rec.get("sha256_dist") == digest
+        return vr.release_check(rep, schema, slug, digest, profile, models, root=os.path.dirname(here))
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return [f"cannot check receipt ({exc})"]
 
 def minify_html(html):
     m = re.match(r"^(<!--.*?-->\s*)", html, flags=re.DOTALL)  # Zone 1 receipt stays
@@ -274,7 +276,7 @@ def build(dist_repo):
         rep = f"reports/{slug}.json"
         signed = False  # PASSING only when the receipt is for this slug and this exact build (stale receipts do not count)
         if os.path.isfile(rep):
-            signed = receipt_signed(rep, slug, digest)  # schema-valid receipt, else BUILT-NOT-SIGNED (bad JSON no longer crashes the build)
+            signed = receipt_signed(rep, slug, digest, profile, ids)  # valid shape AND release rules (T20), else BUILT-NOT-SIGNED (bad JSON no longer crashes the build)
         t = tmap.setdefault(slug, {"slug": slug, "name": slug})
         t.update({"csp_profile": profile, "models": ids, "size_raw_bytes": len(final), "size_gzip_bytes": len(gzip.compress(final)),
                   "model_bytes": model_bytes, "sha256_dist": digest, "csp_verified": True,

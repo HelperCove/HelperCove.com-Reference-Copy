@@ -84,8 +84,10 @@ def release_problems(dist_src, tools, reports_dir):
         rep = os.path.join(reports_dir, slug + ".json")
         if not os.path.isfile(rep):
             why.append("no receipt " + rep.replace(os.sep, "/"))
-        elif not bas.receipt_signed(rep, slug, digest):
-            why.append("receipt is invalid, not final_signoff PASS, or does not match sha256_dist")
+        else:
+            bad = bas.receipt_problems(rep, slug, digest, t.get("csp_profile"), t.get("models", []))
+            if bad:
+                why.append("receipt fails release rules: " + " | ".join(bad[:4]) + (f" (+{len(bad) - 4} more)" if len(bad) > 4 else ""))
         p = os.path.join(dist_src, slug + ".html")
         if not os.path.isfile(p):
             why.append("dist file missing")

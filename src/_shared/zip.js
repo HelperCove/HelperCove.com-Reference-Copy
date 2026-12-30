@@ -14,6 +14,28 @@ const HCZip = (() => {
   const MAX_STREAM = 64 * 1024 * 1024;
   const MAX_TOTAL = 256 * 1024 * 1024;
 
+  // Keep one canonical path spelling; never silently repair absolute/traversal paths.
+  function entryName(value) {
+    const name = String(value || "").replace(/\\/g, "/");
+    const parts = name.split("/");
+    if (!name || /[\u0000-\u001f\u007f:]/.test(name) || name.startsWith("/") ||
+        parts.some((p, i) => p === ".." || p === "." || (!p && i < parts.length - 1))) {
+      throw fail("bad-entry", "Unsafe ZIP entry name or path.");
+    }
+    const bytes = new TextEncoder().encode(name);
+    if (bytes.length > 65535 || new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes) !== name) {
+      throw fail("bad-entry", "ZIP name must be valid UTF-8 and at most 65,535 bytes.");
+    }
+    return name;
+  }
+
+  function decodeName(bytes, flags) {
+    // Legacy non-ASCII encodings are ambiguous; OOXML and our writer use UTF-8.
+    if (!(flags & 0x0800) && bytes.some(b => b >= 128)) throw fail("bad-entry", "Non-UTF-8 ZIP names are unsupported.");
+    try { return entryName(new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes)); }
+    catch (e) { throw fail("bad-entry", "Invalid UTF-8 ZIP entry name or unsafe path."); }
+  }
+
   // [SEC:zip-errors]
   /**
    * Make an Error with a short machine code.
@@ -190,7 +212,9 @@ const HCZip = (() => {
   async function deflateRaw(input) {
     if (typeof CompressionStream !== "function") throw fail("unsupported", "This browser has no built-in DEFLATE compression. Use a current browser.");
     const src = toU8(input);
-    const cs = new CompressionStream("deflate-raw");
+    let cs;
+    try { cs = new CompressionStream("deflate-raw"); }
+    catch (e) { throw fail("unsupported", "Raw DEFLATE compression is unavailable."); }
     const writer = cs.writable.getWriter();
     const feed = (async () => {
       try { await writer.write(src); await writer.close(); } catch (e) { /* surfaced by readAll */ }
@@ -242,7 +266,7 @@ const HCZip = (() => {
     if (cdOff + cdSize > bytes.length) throw fail("corrupt", "The ZIP central directory is out of bounds.");
 
     const files = new Map();
-    const decoder = new TextDecoder("utf-8");
+    const names = new Set();
     let p = cdOff;
     let used = 0;
     for (let i = 0; i < total; i++) {
@@ -258,16 +282,23 @@ const HCZip = (() => {
       const commentLen = u16(bytes, p + 32);
       const localOff = u32(bytes, p + 42);
       if (p + 46 + nameLen + extraLen + commentLen > bytes.length) throw fail("corrupt", "ZIP central directory runs past the file.");
-      const name = decoder.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+      const name = decodeName(bytes.subarray(p + 46, p + 46 + nameLen), flags);
+      const key = name.replace(/\/$/, "");
+      if (names.has(key)) throw fail("duplicate", "Duplicate ZIP entry name: " + name);
+      names.add(key);
       p += 46 + nameLen + extraLen + commentLen;
       if (flags & 1) throw fail("encrypted", "The ZIP entry \"" + name + "\" is encrypted.");
       if (compSize === 0xFFFFFFFF || uncompSize === 0xFFFFFFFF || localOff === 0xFFFFFFFF) throw fail("zip64", "ZIP64 entries are not supported here.");
-      if (name.endsWith("/")) continue;
       if (method !== 0 && method !== 8) throw fail("unsupported", "ZIP entry \"" + name + "\" uses unsupported compression method " + method + ".");
       if (uncompSize > maxStream) throw fail("bomb", "ZIP entry \"" + name + "\" declares " + uncompSize + " bytes, past the " + maxStream + "-byte per-entry safety cap.");
       if (uncompSize > maxTotal - used) throw fail("bomb", "The ZIP expands past the " + maxTotal + "-byte total safety cap.");
       if (localOff + 30 > bytes.length || u32(bytes, localOff) !== 0x04034B50) throw fail("corrupt", "Bad ZIP local header for \"" + name + "\".");
       const start = localOff + 30 + u16(bytes, localOff + 26) + u16(bytes, localOff + 28);
+      if (start > bytes.length || u16(bytes, localOff + 6) !== flags || u16(bytes, localOff + 8) !== method ||
+          decodeName(bytes.subarray(localOff + 30, localOff + 30 + u16(bytes, localOff + 26)), flags) !== name ||
+          (!(flags & 8) && (u32(bytes, localOff + 14) !== crc || u32(bytes, localOff + 18) !== compSize || u32(bytes, localOff + 22) !== uncompSize))) {
+        throw fail("corrupt", "ZIP local header does not match directory name, method or sizes.");
+      }
       if (start + compSize > bytes.length) throw fail("corrupt", "ZIP entry data for \"" + name + "\" is out of bounds.");
       const comp = bytes.subarray(start, start + compSize);
       let data;
@@ -284,7 +315,7 @@ const HCZip = (() => {
       if (data.length > maxTotal - used) throw fail("bomb", "The ZIP expands past the total safety cap.");
       if (crc32(data) !== crc) throw fail("crc", "ZIP entry \"" + name + "\" failed its CRC check (damaged data).");
       used += data.length;
-      files.set(name, data);
+      if (!name.endsWith("/")) files.set(name, data);
     }
     return files;
   }
@@ -305,21 +336,24 @@ const HCZip = (() => {
     opts = opts || {};
     if (!Array.isArray(entries)) throw fail("bad-input", "zip expects an array of entries.");
     if (entries.length > MAX_ENTRIES) throw fail("too-many-entries", "Too many entries (" + entries.length + "; limit " + MAX_ENTRIES + ").");
-    if (typeof CompressionStream !== "function") throw fail("unsupported", "This browser has no built-in DEFLATE compression.");
     const now = opts.date instanceof Date ? opts.date : new Date();
     const year = Math.max(1980, Math.min(2107, now.getFullYear()));
     const dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
     const dosDate = (((year - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
-    const wantDeflate = opts.method !== "store";
+    let wantDeflate = opts.method !== "store" && typeof CompressionStream === "function";
     const encoder = new TextEncoder();
+    const names = new Set();
     const locals = [];
     const centrals = [];
     let offset = 0;
     let total = 0;
     for (let i = 0; i < entries.length; i++) {
       const e = entries[i] || {};
-      const nameBytes = encoder.encode(String(e.name || "").replace(/\\/g, "/").replace(/^\/+/, ""));
-      if (!nameBytes.length) throw fail("bad-entry", "ZIP entry needs a name.");
+      const name = entryName(e.name);
+      const key = name.replace(/\/$/, "");
+      if (names.has(key)) throw fail("duplicate", "Duplicate ZIP entry name: " + name);
+      names.add(key);
+      const nameBytes = encoder.encode(name);
       const data = toU8(e.data);
       if (data.length > MAX_STREAM) throw fail("too-large", "ZIP entry \"" + e.name + "\" is larger than the 64 MB per-entry cap.");
       if (data.length > MAX_TOTAL - total) throw fail("too-large", "ZIP contents exceed the 256 MB total cap.");
@@ -328,8 +362,13 @@ const HCZip = (() => {
       let method = 0;
       let payload = data;
       if (wantDeflate && data.length > 0) {
-        const z = await deflateRaw(data);
-        if (z.length < data.length) { method = 8; payload = z; }
+        try {
+          const z = await deflateRaw(data);
+          if (z.length < data.length) { method = 8; payload = z; }
+        } catch (error) {
+          if (!error || error.code !== "unsupported") throw error;
+          wantDeflate = false; // STORE needs no compression API, including older raw-DEFLATE runtimes.
+        }
       }
       const lh = new Uint8Array(30 + nameBytes.length);
       const lv = new DataView(lh.buffer);

@@ -22,7 +22,11 @@ Any unsigned tool, and any dist page that is neither a tool nor a known site pag
 Clean build (T25): --out must be missing or empty. A non-empty --out is refused; --clean empties it first, but only if it
 holds a release.json from an earlier run and is not the dist repo, this repo or the current folder.
 
-Usage: python -I scripts/build_deploy.py --dist-repo PATH --out PATH [--staging] [--clean] [--reports DIR]
+Signed release manifest (T22): the last step writes <out>/release-manifest.json (every published file, SHA-256, size, tool status,
+release ID) and <out>/release-manifest.sig (Ed25519 with --sign-key, else a hash-only file and a warning). Verify with
+scripts/verify_release_manifest.py. See scripts/release_manifest.py for the key model.
+
+Usage: python -I scripts/build_deploy.py --dist-repo PATH --out PATH [--staging] [--clean] [--reports DIR] [--sign-key PATH] [--release-id ID]
 """
 import argparse
 import hashlib
@@ -68,6 +72,15 @@ def load_stamp_module():
     import importlib.util
     here = os.path.dirname(os.path.abspath(__file__))
     spec = importlib.util.spec_from_file_location("build_and_stamp", os.path.join(here, "build_and_stamp.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def load_release_manifest_module():
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = importlib.util.spec_from_file_location("release_manifest", os.path.join(here, "release_manifest.py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -265,6 +278,10 @@ def main():
                     help="build everything, including unsigned tools; output is marked NOT FOR PRODUCTION")
     ap.add_argument("--clean", action="store_true",
                     help="if --out holds a previous deploy build (release.json), empty it first. Without this a non-empty --out is refused")
+    ap.add_argument("--sign-key", default=None,
+                    help="Ed25519 seed file (64 hex characters) kept OUTSIDE the repo; signs release-manifest.json (or env HC_RELEASE_SIGNING_KEY)")
+    ap.add_argument("--require-signature", action="store_true", help="fail instead of writing a hash-only (unsigned) release manifest")
+    ap.add_argument("--release-id", default=None, help="release ID to use (default: derived from the file hashes), for example the git tag")
     ap.add_argument("--reports", default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "reports"),
                     help="folder with reports/<slug>.json receipts (default: this repo's reports/)")
     a = ap.parse_args()
@@ -386,12 +403,22 @@ def main():
             bad += 1
     if bad:
         fail(f"{bad} sealed dist file(s) do not match tools.json")
-    release = {"mode": "staging" if a.staging else "production", "production_ok": not a.staging,
+    rm = load_release_manifest_module()
+    if a.require_signature and not (a.sign_key or os.environ.get("HC_RELEASE_SIGNING_KEY")):
+        fail("--require-signature: no signing key (--sign-key PATH or HC_RELEASE_SIGNING_KEY)")
+    mode = "staging" if a.staging else "production"
+    release_id = a.release_id or rm.build_manifest(out, tools)["release_id"]
+    release = {"mode": mode, "production_ok": not a.staging, "release_id": release_id,
                "unsigned_or_invalid": problems if a.staging else [], "tools": len(tools)}
     if a.staging:
         release["warning"] = "STAGING BUILD. NOT FOR PRODUCTION. May contain unsigned tools."
     with open(os.path.join(out, "release.json"), "w", encoding="utf-8", newline="") as fh:
         json.dump(release, fh, indent=2)
+    # T22: one signed inventory per release: every published file (hosted pages, dist downloads, models, sw.js, headers, icons).
+    skipped_entries = [{"path": os.path.relpath(pth, a.dist_repo).replace("\\", "/"), "sha256": rm.sha256_file(pth), "size": size,
+                        "reason": "over 25 MiB: not on Pages, served from R2"} for pth, size in sorted(skipped)]
+    rman = rm.write_release_manifest(out, tools, a.sign_key, release_id, mode, skipped_entries)
+    print(f"[OK] release manifest {rman['release_id']}: {len(rman['files'])} files hashed")
     print(f"[OK] {'STAGING (NOT FOR PRODUCTION)' if a.staging else 'PRODUCTION'} deploy built: {n_hosted} hosted pages, {len(tools)} sealed downloads, "
           f"{len(precache)} precache entries ({len(SITE_PRECACHE)} site pages, {total} B tools), sw version {key}")
 

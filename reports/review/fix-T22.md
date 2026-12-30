@@ -1,0 +1,15 @@
+# fix-T22: signed release manifest
+
+**Problem.** The only integrity proof was the self-stamp inside each dist page. Nothing listed what was actually published (hosted pages, `sw.js`, `_headers`, icons, models), and nothing proved who published it (HC-009, HC-010).
+**Reproduced:** yes. `build_deploy.py --staging` into a temp folder produced 154 hosted pages, 138 downloads, `sw.js`, `_headers`, icons and `release.json` with no per-file hash, no signature, no release ID, and no script that could detect a changed hosted page.
+**Cause.** `release.json` only held mode and tool count; hosted bytes (PWA hooks, hosted CSP) were never hashed.
+**Change.**
+- `scripts/release_manifest.py`: builds `release-manifest.json` (every file: path, role, SHA-256, size, tool slug/status/CSP profile; downloads also carry the `tools.json` stamp; release ID; `not_deployed` list for the >25 MiB model served from R2). Hosted page hash and sealed download hash are separate entries. Ed25519 (RFC 8032, pure Python, no pip package) signs the manifest bytes into `release-manifest.sig`. `keygen --out` writes a key and refuses a path inside the repo. Signing also refuses a key inside the repo.
+- Hash-only mode when no key: `.sig` says `alg: none`, build prints a warning that it does not prove who published.
+- `scripts/build_deploy.py`: new `--sign-key`, `--require-signature`, `--release-id`; writes the manifest as its last step; `release.json` now has `release_id`.
+- `scripts/verify_release_manifest.py`: full check of a deploy folder, or `--dist-repo ... --manifest ...` for the Download Copy. Needs a pinned `--pubkey` (or `--trust-embedded-key`); unsigned needs `--allow-unsigned`. Fails on changed, missing or extra file, bad stamp, manifest changed after signing, wrong key.
+**No real signing key was created or committed.** The owner runs keygen once and commits only the public key (see docs/RELEASE-AND-ROLLBACK.md).
+**Tests** (`python -I scripts/test_release_manifest.py`, 12 tests OK, temp keys outside the repo): RFC 8032 vector; valid signed release passes and lists sw.js, _headers, icons, dist, hosted pages; hosted page tampered fails (`signed-one.html: size 1444 differs from manifest 1427`); same-size dist file tampered fails (`dist/signed-one.html: SHA-256 differs from manifest`); extra and missing file fail; manifest rewritten to match a tampered page but without the key fails (`Ed25519 signature does NOT verify`); wrong or missing pinned key fails; hash-only warns, fails without `--allow-unsigned`, still catches a changed file; `--require-signature` without key fails; key inside repo refused.
+**Real data:** staging deploy of the current Download Copy gives `release manifest rel-98d4fb0f9655: 362 files hashed`; `verify_release_manifest.py <deploy> --allow-unsigned` is `[OK]`; downloads-only check against the real Download Copy is `[OK]` (the Whisper model over 25 MiB is in `not_deployed` and hash-checked there).
+**Gate:** all five gate commands exit 0 (`fix-T22-T28-gate.txt`).
+**Files:** scripts/release_manifest.py (new), scripts/verify_release_manifest.py (new), scripts/test_release_manifest.py (new), scripts/build_deploy.py.

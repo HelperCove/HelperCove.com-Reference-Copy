@@ -1,0 +1,1337 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Cron Expression Generator (DST-aware preview)
+Tool Slug:        cron-dst-schedule-previewer
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Standard 5-field Vixie cron fields; DST from the browser Intl time-zone data
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Step 1 BUILDER / SELF_SMOKE)  2026-12-30  reports/review/cron-dst-schedule-previewer-build.md
+  Lead:      pending  2026-12-30  pending  findings 0 / fixed 0 / accepted 0
+  Security:  pending  2026-12-30  pending  rounds 0
+  QA:        pending  2026-12-30  pending  Big5 pending  Fallback n/a
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Cron Expression Generator — DST-Aware Run Preview</title>
+  <meta name="description" content="Build a 5-field cron expression, read it in plain English and preview the next runs in your time zone, with DST gaps and repeated hours shown. Free and private.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.fun-fact,.support-note{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .stack{display:grid;gap:14px}
+    .row2{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .row2>*{min-width:0}
+    @media(max-width:480px){.row2{grid-template-columns:minmax(0,1fr)}}
+    fieldset{border:0;margin:0;padding:0;min-width:0}
+    legend{font-weight:700;margin-bottom:.25rem;padding:0}
+    .radio-list{display:flex;flex-wrap:wrap;gap:2px 14px}
+    .radio-list label{display:inline-flex;align-items:center;gap:.4rem;font-weight:600;margin:0;min-height:44px}
+    .sched-panel{margin-top:10px}
+    .expr-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .expr-row input{flex:1 1 200px;min-width:0;font-family:ui-monospace,Consolas,"Courier New",monospace}
+    .desc{font-weight:700;margin:.25rem 0 0;min-height:1.5em}
+    .results{margin-top:22px}
+    .results h2{font-size:1.3rem;margin-top:22px}
+    .table-wrap{overflow-x:auto;border:3px solid var(--line);border-radius:var(--r);padding:4px 10px}
+    .runs{width:100%;border-collapse:collapse;font-size:.92rem;min-width:540px}
+    .runs th{white-space:nowrap}
+    .notes-list{margin:.4rem 0 0;padding-left:1.2rem}
+    .notes-list li{margin-bottom:.35rem}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#text" data-category>File &amp; Text</a></p>
+      <h1>Cron Expression Generator</h1>
+      <p class="trust">Runs right in your browser—your schedules stay private, with zero tracking.</p>
+      <p>DST-aware run preview: build a 5-field cron schedule, read it in plain English, and see the next runs with daylight-saving gaps and repeated hours.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="cron-dst-schedule-previewer.html" download="helpercove-cron-dst-schedule-previewer.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage" aria-label="Tool workspace">
+        <div class="controls" id="controls">
+          <div class="stack">
+            <fieldset>
+              <legend>Schedule type</legend>
+              <div class="radio-list">
+                <label><input type="radio" name="schedType" id="type-minute" value="minute"> Every minute</label>
+                <label><input type="radio" name="schedType" id="type-hour" value="hour"> Every hour at minute</label>
+                <label><input type="radio" name="schedType" id="type-day" value="day" checked> Every day at</label>
+                <label><input type="radio" name="schedType" id="type-week" value="week"> Every week on</label>
+                <label><input type="radio" name="schedType" id="type-month" value="month"> Every month on day</label>
+                <label><input type="radio" name="schedType" id="type-custom" value="custom"> Custom (5 fields or a macro)</label>
+              </div>
+              <div id="rowHourMin" class="sched-panel" hidden>
+                <label for="minHour">Minute of the hour</label>
+                <select id="minHour"></select>
+              </div>
+              <div id="rowTime" class="sched-panel">
+                <div class="row2">
+                  <div><label for="timeHour">Hour (0–23)</label><select id="timeHour"></select></div>
+                  <div><label for="timeMin">Minute (0–59)</label><select id="timeMin"></select></div>
+                </div>
+              </div>
+              <div id="rowWeek" class="sched-panel" hidden>
+                <fieldset>
+                  <legend>Days of the week</legend>
+                  <div class="radio-list" id="weekDays">
+                    <label><input type="checkbox" value="1" checked> Mon</label>
+                    <label><input type="checkbox" value="2" checked> Tue</label>
+                    <label><input type="checkbox" value="3" checked> Wed</label>
+                    <label><input type="checkbox" value="4" checked> Thu</label>
+                    <label><input type="checkbox" value="5" checked> Fri</label>
+                    <label><input type="checkbox" value="6"> Sat</label>
+                    <label><input type="checkbox" value="0"> Sun</label>
+                  </div>
+                </fieldset>
+              </div>
+              <div id="rowDom" class="sched-panel" hidden>
+                <label for="domDay">Day of the month (1–31)</label>
+                <select id="domDay"></select>
+              </div>
+              <div id="rowCustom" class="sched-panel" hidden>
+                <label for="customExpr">Cron expression</label>
+                <input id="customExpr" type="text" value="*/15 * * * *" spellcheck="false" autocomplete="off" aria-describedby="customHint">
+                <p class="note" id="customHint">5 fields: minute hour day month weekday. Macros: @yearly, @monthly, @weekly, @daily, @hourly.</p>
+              </div>
+            </fieldset>
+
+            <div class="row2">
+              <div><label for="zoneSelect">Time zone</label><select id="zoneSelect"></select></div>
+              <div><label for="runsCount">Runs to show (1–50)</label><input id="runsCount" type="number" min="1" max="50" step="1" value="10" inputmode="numeric"></div>
+            </div>
+            <div class="row2">
+              <div><label for="startDate">Start date (in that zone)</label><input id="startDate" type="date"></div>
+              <div><label for="startTime">Start time (24-hour)</label><input id="startTime" type="time"></div>
+            </div>
+
+            <div>
+              <label for="exprOut">Cron expression</label>
+              <div class="expr-row">
+                <input id="exprOut" type="text" readonly aria-label="Cron expression result">
+                <button id="copyExprBtn" type="button">Copy expression</button>
+              </div>
+              <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+            </div>
+
+            <p id="descOut" class="desc" aria-live="polite"></p>
+
+            <div class="actions">
+              <button id="run-btn" type="button" class="btn-main">Preview runs</button>
+              <button id="copySummaryBtn" type="button">Copy summary</button>
+              <button id="reset-btn" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="results" aria-label="Preview results">
+        <h2>Next runs</h2>
+        <div class="table-wrap">
+          <table class="runs" id="runsTable">
+            <caption class="sr">Next scheduled runs in local time and UTC</caption>
+            <thead><tr><th scope="col">#</th><th scope="col">Local time</th><th scope="col">UTC</th><th scope="col">Offset</th><th scope="col">Note</th></tr></thead>
+            <tbody id="runsBody"></tbody>
+          </table>
+        </div>
+        <h2>DST notes</h2>
+        <ul id="dstNotes" class="notes-list"></ul>
+        <p class="note" id="scopeNote">Standard 5-field cron. This page only previews run times; it does not connect to a server or scheduler.</p>
+      </section>
+
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="cron-dst-schedule-previewer.html" download="helpercove-cron-dst-schedule-previewer.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/cron-dst-schedule-previewer.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+
+      <div class="prose">
+        <h2>How to use</h2>
+        <ol>
+          <li>Pick a schedule type (or Custom) and fill in the time, days and zone. The cron expression and its plain-English meaning update as you go.</li>
+          <li>Set the time zone and the start date and time. The preview shows the next runs in local time and in UTC.</li>
+          <li>Read the DST notes to see clock changes in the window and any run that is skipped or repeated.</li>
+          <li>Use Copy expression or Copy summary to keep the result.</li>
+        </ol>
+        <h2>Limits and notes</h2>
+        <ul>
+          <li>Standard 5-field cron only: minute, hour, day of month, month, weekday. No seconds field and no <code>L</code>, <code>W</code> or <code>#</code> extensions.</li>
+          <li>When both day-of-month and weekday are restricted, a day matches when either one matches (Vixie cron rule).</li>
+          <li>Nine time zones are listed. The rules come from your browser's built-in time-zone data; the page makes no network request.</li>
+          <li>Runs to show: 1 to 50. The search looks up to 400 days ahead. Expressions are limited to 120 characters.</li>
+          <li>Clock-change detection assumes the listed zones change their offset on the whole hour.</li>
+        </ul>
+        <h2>FAQ</h2>
+        <details>
+          <summary>Why does my job skip a run on clock-change day?</summary>
+          <p>On spring-forward day some local wall-clock times do not exist, so a job scheduled in that gap does not run. The preview marks the skipped slot in the DST notes.</p>
+        </details>
+        <details>
+          <summary>Why do two runs show the same local time?</summary>
+          <p>On fall-back day the clock repeats an hour. A job in that hour runs twice, once at each UTC instant. The second row is marked "Repeated hour — runs twice".</p>
+        </details>
+        <details>
+          <summary>Is my data stored or sent anywhere?</summary>
+          <p>No. The preview runs in your browser with your device's built-in time-zone data; nothing is uploaded or saved.</p>
+        </details>
+      </div>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/cron-dst-schedule-previewer/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>► Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>► Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:messages]
+    /* One object holds every user-facing string, so reviewers see all messages together. */
+    var MSG = {
+      needFive: "Enter 5 fields: minute hour day month weekday (or a macro such as @daily)",
+      emptyField: "Fill all 5 fields",
+      badToken: "Use numbers, names (JAN–DEC, SUN–SAT), * , lists, ranges or steps",
+      stepMin: "Step must be at least 1",
+      rangeOrder: "Range start must not be after the range end",
+      minuteRange: "Minute must be 0–59",
+      hourRange: "Hour must be 0–23",
+      domRange: "Day of month must be 1–31",
+      monthRange: "Month must be 1–12 or JAN–DEC",
+      dowRange: "Weekday must be 0–7 or SUN–SAT",
+      tooLong: "Expression is too long (120 characters max)",
+      pickDay: "Pick at least one day of the week",
+      startDate: "Enter a valid start date (YYYY-MM-DD)",
+      startTime: "Enter a valid start time (HH:MM)",
+      runsRange: "Runs to show must be 1–50",
+      noRuns: "No run found within 400 days.",
+      doneOne: "Done. 1 run previewed on your device.",
+      doneMany: "Done. {n} runs previewed on your device.",
+      noClockChange: "No clock changes in the preview window.",
+      copiedExpr: "Expression copied.",
+      copiedSummary: "Summary copied.",
+      nothingToCopy: "Nothing to copy yet — fix the expression first.",
+      copyFail: "Copy is not supported here — select and copy the text.",
+      reset: "Reset to defaults.",
+      repeat: "Repeated hour — runs twice",
+      offsetChanged: "Offset changed ({a} → {b})"
+    };
+
+    // [SEC:constants]
+    /* Fixed zone whitelist, macro table and hard limits. Values are the spec constants. */
+    var ZONES = ["UTC", "Europe/London", "Europe/Berlin", "America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "Australia/Sydney", "Asia/Tokyo"]; // [LIMIT] 9 zones only, no device zone lookup
+    var MACROS = { "@yearly": "0 0 1 1 *", "@annually": "0 0 1 1 *", "@monthly": "0 0 1 * *", "@weekly": "0 0 * * 0", "@daily": "0 0 * * *", "@midnight": "0 0 * * *", "@hourly": "0 * * * *" };
+    var DEFAULT_HOUR = 9, DEFAULT_MINUTE = 0; // default builder time 09:00
+    var CUSTOM_DEFAULT_EXPR = "*/15 * * * *"; // default Custom expression
+    var DEFAULT_RUNS = 10, MIN_RUNS = 1, MAX_RUNS = 50; // [LIMIT] runs shown in the table
+    var SEARCH_DAYS = 400; // [LIMIT] preview search window in days
+    var MAX_EXPR_LEN = 120; // [LIMIT] longest expression text accepted
+    var MS_MINUTE = 60000, MS_HOUR = 3600000, MS_DAY = 86400000;
+    var FIELD_RANGES = [[0, 59], [0, 23], [1, 31], [1, 12], [0, 7]]; // min..max accepted per field; weekday 7 = Sunday
+    var STAR_MAX = [59, 23, 31, 12, 6]; // max value a "*" group expands to (weekday "*" stops at Saturday)
+    var FIELD_ERRORS = [MSG.minuteRange, MSG.hourRange, MSG.domRange, MSG.monthRange, MSG.dowRange];
+    var MONTH_NAMES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    var MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    var MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    var DAY_NAMES = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+    var DAY_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    var DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    var ZONE_FORMATTERS = {}; // cached Intl formatters, one per whitelisted zone
+
+    // [SEC:format]
+    /**
+     * Pad a number below 10 with a leading zero.
+     * @param {number} n - whole number 0-99.
+     * @returns {string} two-character text such as "07".
+     * EDGE: values 10 and above are returned as plain text.
+     * WHY: hours, minutes and dates in the table and notes use one two-digit shape.
+     */
+    function pad2(n) {
+      return (n < 10 ? "0" : "") + String(n);
+    }
+
+    /**
+     * Format a UTC offset in minutes as UTC+0, UTC+1 or UTC−5 (U+2212 minus sign).
+     * @param {number} offMin - offset east of UTC in minutes.
+     * @returns {string} label such as "UTC+0" or "UTC−5".
+     * EDGE: half-hour offsets such as 330 show as UTC+5:30; zero shows UTC+0.
+     * WHY: the Offset column, the notes and the summary share one label.
+     */
+    function formatOffset(offMin) {
+      if (offMin === 0) return "UTC+0";
+      var sign = offMin > 0 ? "+" : "−";
+      var a = Math.abs(offMin);
+      var h = Math.floor(a / 60), m = a % 60;
+      return "UTC" + sign + h + (m ? ":" + pad2(m) : "");
+    }
+
+    /**
+     * Build a local date label such as "Sat 28 Mar 2026".
+     * @param {number} y - full year.
+     * @param {number} mo - month 1-12.
+     * @param {number} d - day 1-31.
+     * @param {number} wd - weekday 0=Sunday .. 6=Saturday.
+     * @returns {string} date label.
+     * EDGE: a weekday outside 0-6 shows "?" for the day name.
+     * WHY: the table rows and the DST notes use the same date shape.
+     */
+    function dateLabel(y, mo, d, wd) {
+      return (DAY_SHORT[wd] || "?") + " " + d + " " + (MONTH_SHORT[mo - 1] || "?") + " " + y;
+    }
+
+    /**
+     * Format an hour and minute as 24-hour time.
+     * @param {number} h - hour 0-23.
+     * @param {number} mi - minute 0-59.
+     * @returns {string} text such as "02:30".
+     * EDGE: midnight is "00:00", never "24:00".
+     * WHY: every time on the page is shown in 24-hour form.
+     */
+    function formatTime(h, mi) {
+      return pad2(h) + ":" + pad2(mi);
+    }
+
+    /**
+     * Format a UTC instant as YYYY-MM-DD HH:MM.
+     * @param {number} utcMs - UTC time in milliseconds, whole minutes.
+     * @returns {string} UTC date and time text.
+     * EDGE: uses UTC fields only, so the device zone never changes the result.
+     * WHY: the UTC column must match the scan instant exactly.
+     */
+    function formatUtc(utcMs) {
+      var d = new Date(utcMs);
+      return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate()) + " " + pad2(d.getUTCHours()) + ":" + pad2(d.getUTCMinutes());
+    }
+
+    // [SEC:parse-value]
+    /**
+     * Resolve one numeric or name token for a cron field.
+     * @param {string} tok - token text: digits, JAN–DEC (month) or SUN–SAT (weekday).
+     * @param {number} idx - field index 0 minute, 1 hour, 2 day of month, 3 month, 4 weekday.
+     * @returns {number|null} number in the field scale (weekday 0-7) or null when the token is not valid.
+     * EDGE: names are case-insensitive; weekday 7 stays 7 here and counts as Sunday in the day rule.
+     * WHY: numeric and name tokens share one range check inside parseField.
+     */
+    function resolveToken(tok, idx) {
+      var up = tok.toUpperCase();
+      if (/^\d+$/.test(up)) return Number(up);
+      if (idx === 3) {
+        var m = MONTH_NAMES.indexOf(up);
+        return m >= 0 ? m + 1 : null;
+      }
+      if (idx === 4) {
+        var w = DAY_NAMES.indexOf(up);
+        return w >= 0 ? w : null;
+      }
+      return null;
+    }
+
+    // [SEC:parse-field]
+    // [SECURITY]
+    /**
+     * Parse one cron field into a boolean set of accepted values.
+     * @param {string} raw - field text, e.g. a star with a step, a range like 1-5, or JAN,MAR.
+     * @param {number} idx - field index 0..4.
+     * @returns {{ok:boolean, field?:Object, error?:string}} ok true with {raw,set,restricted}, or ok false with a message.
+     * EDGE: "*" with a step starts at the field minimum; "5/10" means 5,15,25,…; reversed ranges, step 0 and out-of-range values are errors.
+     * WHY: standard Vixie field syntax written as a small linear parser, so no library is needed.
+     */
+    function parseField(raw, idx) {
+      if (raw === "") return { ok: false, error: MSG.emptyField };
+      var set = [];
+      var parts = raw.split(",");
+      for (var p = 0; p < parts.length; p++) {
+        var part = parts[p];
+        if (part === "") return { ok: false, error: MSG.badToken };
+        var seg = part.split("/");
+        if (seg.length > 2) return { ok: false, error: MSG.badToken };
+        var base = seg[0];
+        var step = 1;
+        if (seg.length === 2) {
+          if (!/^\d+$/.test(seg[1])) return { ok: false, error: MSG.badToken };
+          step = Number(seg[1]);
+          if (step < 1) return { ok: false, error: MSG.stepMin };
+        }
+        var lo, hi;
+        if (base === "*") {
+          lo = FIELD_RANGES[idx][0];
+          hi = STAR_MAX[idx];
+        } else if (base.indexOf("-") >= 0) {
+          var ab = base.split("-");
+          if (ab.length !== 2) return { ok: false, error: MSG.badToken };
+          var a = resolveToken(ab[0], idx), b = resolveToken(ab[1], idx);
+          if (a === null || b === null) return { ok: false, error: MSG.badToken };
+          if (a < FIELD_RANGES[idx][0] || a > FIELD_RANGES[idx][1] || b < FIELD_RANGES[idx][0] || b > FIELD_RANGES[idx][1]) return { ok: false, error: FIELD_ERRORS[idx] };
+          if (a > b) return { ok: false, error: MSG.rangeOrder };
+          lo = a;
+          hi = b;
+        } else {
+          var v = resolveToken(base, idx);
+          if (v === null) return { ok: false, error: MSG.badToken };
+          if (v < FIELD_RANGES[idx][0] || v > FIELD_RANGES[idx][1]) return { ok: false, error: FIELD_ERRORS[idx] };
+          lo = v;
+          hi = seg.length === 2 ? STAR_MAX[idx] : v;
+        }
+        for (var x = lo; x <= hi; x += step) set[x] = true;
+      }
+      return { ok: true, field: { raw: raw, set: set, restricted: raw !== "*" } };
+    }
+
+    // [SEC:parse-cron]
+    /**
+     * Parse a 5-field cron expression or a macro into field sets.
+     * @param {string} expr - user text, e.g. "30 2 * * *" or "@daily".
+     * @returns {{ok:boolean, parsed?:Object, error?:string}} ok true with {minute,hour,dom,month,dow,expanded,macro}, else an error message.
+     * EDGE: runs of spaces are collapsed; text over MAX_EXPR_LEN is rejected; an unknown @macro gives the 5-field error.
+     * WHY: one pure function keeps the builder, description and engine in step.
+     */
+    function parseCron(expr) {
+      var text = String(expr == null ? "" : expr).trim().replace(/\s+/g, " ");
+      if (text.length === 0) return { ok: false, error: MSG.needFive };
+      if (text.length > MAX_EXPR_LEN) return { ok: false, error: MSG.tooLong };
+      var macro = false;
+      if (text.charAt(0) === "@") {
+        var k = text.toLowerCase();
+        if (!Object.prototype.hasOwnProperty.call(MACROS, k)) return { ok: false, error: MSG.needFive };
+        text = MACROS[k];
+        macro = true;
+      }
+      var parts = text.split(" ");
+      if (parts.length !== 5) return { ok: false, error: MSG.needFive };
+      var f = {};
+      var names = ["minute", "hour", "dom", "month", "dow"];
+      for (var i = 0; i < 5; i++) {
+        var r = parseField(parts[i], i);
+        if (!r.ok) return { ok: false, error: r.error };
+        f[names[i]] = r.field;
+      }
+      return { ok: true, parsed: { minute: f.minute, hour: f.hour, dom: f.dom, month: f.month, dow: f.dow, expanded: parts.join(" "), macro: macro } };
+    }
+    // [SEC:describe]
+    /**
+     * Describe the weekday field as day names, ranges and an "and" list.
+     * @param {string} raw - weekday field text, e.g. "1-5" or "1,3,5".
+     * @returns {string} text such as "Monday to Friday" or "Monday, Wednesday and Friday".
+     * EDGE: 0 and 7 are both Sunday; a range across Sunday wraps (5-7 gives Friday to Sunday).
+     * WHY: the spec fixes these exact strings for the page copy and the test table.
+     */
+    function describeDows(raw) {
+      var out = [];
+      var parts = raw.split(",");
+      for (var i = 0; i < parts.length; i++) {
+        var part = parts[i];
+        var mm = part.match(/^(\d+)-(\d+)$/);
+        if (mm) {
+          var a = Number(mm[1]) % 7, b = Number(mm[2]) % 7;
+          out.push(DAY_FULL[a] + " to " + DAY_FULL[b]);
+        } else {
+          var v = resolveToken(part, 4);
+          out.push(v === null ? part : DAY_FULL[v % 7]);
+        }
+      }
+      if (out.length === 1) return out[0];
+      if (out.length === 2) return out[0] + " and " + out[1];
+      return out.slice(0, out.length - 1).join(", ") + " and " + out[out.length - 1];
+    }
+
+    /**
+     * Build the plain-English description of a parsed expression.
+     * @param {Object} p - parsed object from parseCron.
+     * @returns {string} sentence such as "At 08:30, Monday to Friday".
+     * EDGE: complex time fields fall back to "At the listed times"; day tokens are shown as written.
+     * WHY: deterministic wording so the preview and tests read the same for one expression.
+     */
+    function describeCron(p) {
+      var mRaw = p.minute.raw, hRaw = p.hour.raw, dRaw = p.dom.raw, moRaw = p.month.raw, wRaw = p.dow.raw;
+      var timePart;
+      if (mRaw === "*" && hRaw === "*") timePart = "Every minute";
+      else if (/^\*\/\d+$/.test(mRaw) && hRaw === "*") timePart = "Every " + Number(mRaw.slice(2)) + " minutes";
+      else if (/^\d+$/.test(mRaw) && hRaw === "*") timePart = "At minute " + Number(mRaw) + " of every hour";
+      else if (/^\d+$/.test(mRaw) && /^\d+$/.test(hRaw)) timePart = "At " + pad2(Number(hRaw)) + ":" + pad2(Number(mRaw));
+      else timePart = "At the listed times";
+      var domR = dRaw !== "*", dowR = wRaw !== "*";
+      var dayPart;
+      if (!domR && !dowR) dayPart = "every day";
+      else if (domR && !dowR) dayPart = "on day " + dRaw + " of the month";
+      else if (!domR && dowR) dayPart = describeDows(wRaw);
+      else dayPart = "on day " + dRaw + " of the month and " + describeDows(wRaw);
+      var monthPart = "";
+      if (moRaw !== "*") {
+        var full = null;
+        if (/^\d+$/.test(moRaw)) full = MONTH_FULL[Number(moRaw) - 1] || null;
+        else full = MONTH_FULL[MONTH_NAMES.indexOf(moRaw.toUpperCase())] || null;
+        monthPart = full ? " in " + full : " in month " + moRaw;
+      }
+      return timePart + ", " + dayPart + monthPart;
+    }
+
+    // [SEC:day-rule]
+    /**
+     * Apply the standard Vixie day rule for one local date.
+     * @param {Object} p - parsed fields.
+     * @param {number} d - day of month 1-31.
+     * @param {number} wd - weekday 0=Sunday .. 6=Saturday.
+     * @returns {boolean} true when the date matches the day-of-month and weekday fields.
+     * EDGE: both fields restricted = OR rule; one restricted = that one decides; weekday 7 counts as Sunday.
+     * WHY: standard Vixie cron runs a job when EITHER the day of month or the weekday matches.
+     */
+    function dayMatches(p, d, wd) {
+      var domOk = !!p.dom.set[d];
+      var dowOk = !!p.dow.set[wd] || (wd === 0 && !!p.dow.set[7]);
+      if (p.dom.restricted && p.dow.restricted) return domOk || dowOk;
+      if (p.dom.restricted) return domOk;
+      if (p.dow.restricted) return dowOk;
+      return true;
+    }
+
+    // [SEC:zone-format]
+    /**
+     * Get (and cache) an en-GB formatter that reads wall-clock fields in one zone.
+     * @param {string} zone - one of ZONES.
+     * @returns {Intl.DateTimeFormat} formatter with hourCycle h23.
+     * EDGE: only whitelisted zones reach here; callers check the list first.
+     * WHY: zone rules come from the browser's built-in Intl data; h23 avoids "24" for midnight.
+     */
+    function zoneFormatter(zone) {
+      if (!ZONE_FORMATTERS[zone]) {
+        ZONE_FORMATTERS[zone] = new Intl.DateTimeFormat("en-GB", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: "h23" });
+      }
+      return ZONE_FORMATTERS[zone];
+    }
+
+    /**
+     * Read the local wall-clock fields of one UTC instant in a zone.
+     * @param {number} utcMs - UTC time in milliseconds, whole minutes.
+     * @param {string} zone - one of ZONES.
+     * @returns {{y:number,mo:number,d:number,h:number,mi:number,wd:number}} local parts; wd 0=Sunday.
+     * EDGE: hourCycle h23 keeps midnight as 00; weekday is mapped from the English short name.
+     * WHY: Intl supplies the zone offset rules, so the page stores no time-zone table.
+     */
+    function zoneWall(utcMs, zone) {
+      var parts = zoneFormatter(zone).formatToParts(new Date(utcMs));
+      var o = {};
+      for (var i = 0; i < parts.length; i++) {
+        var t = parts[i].type;
+        if (t === "year" || t === "month" || t === "day" || t === "hour" || t === "minute" || t === "weekday") o[t] = parts[i].value;
+      }
+      var wd = DAY_SHORT.indexOf(o.weekday);
+      return { y: Number(o.year), mo: Number(o.month), d: Number(o.day), h: Number(o.hour), mi: Number(o.minute), wd: wd < 0 ? 0 : wd };
+    }
+
+    /**
+     * Offset of a zone at one UTC instant, in minutes east of UTC.
+     * @param {number} utcMs - UTC time in milliseconds, whole minutes.
+     * @param {string} zone - one of ZONES.
+     * @returns {number} minutes such as 60 for UTC+1 or -300 for UTC−5.
+     * EDGE: computed from the rounded minute so seconds never shift the result.
+     * WHY: comparing the zone wall clock with UTC gives the offset without another API.
+     */
+    function offsetMinutesAt(utcMs, zone) {
+      var p = zoneWall(utcMs, zone);
+      var asUtc = Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi);
+      return Math.round((asUtc - Math.floor(utcMs / MS_MINUTE) * MS_MINUTE) / MS_MINUTE);
+    }
+
+    /**
+     * Convert a wall-clock date and time in a zone to the UTC instant.
+     * @param {number} y - four-digit year.
+     * @param {number} mo - month 1-12.
+     * @param {number} d - day 1-31.
+     * @param {number} h - hour 0-23.
+     * @param {number} mi - minute 0-59.
+     * @param {string} zone - one of ZONES.
+     * @returns {{utcMs:number, shifted:boolean}} UTC instant; shifted true when the wall time does not exist (DST gap).
+     * EDGE: a repeated wall time picks the earlier instant; a time inside a spring gap moves forward to the first valid instant after the jump.
+     * WHY: the start field is typed in the chosen zone, so the scan needs the matching UTC minute.
+     */
+    function zonedToUtc(y, mo, d, h, mi, zone) {
+      var guess = Date.UTC(y, mo - 1, d, h, mi);
+      // offsets one day either side bracket any clock change near this wall time (zone offsets are within 14 h)
+      var offs = [offsetMinutesAt(guess - MS_DAY, zone), offsetMinutesAt(guess, zone), offsetMinutesAt(guess + MS_DAY, zone)];
+      var best = null, lo = null, hi = null;
+      for (var i = 0; i < offs.length; i++) {
+        var t = guess - offs[i] * MS_MINUTE;
+        var p = zoneWall(t, zone);
+        if (p.y === y && p.mo === mo && p.d === d && p.h === h && p.mi === mi) {
+          if (best === null || t < best) best = t;
+        }
+        if (lo === null || t < lo) lo = t;
+        if (hi === null || t > hi) hi = t;
+      }
+      if (best !== null) return { utcMs: best, shifted: false };
+      // wall time in a spring-forward gap: use the first minute after the jump (first minute whose offset equals the later one)
+      var after = offsetMinutesAt(hi, zone);
+      for (var m = lo; m < hi; m += MS_MINUTE) {
+        if (offsetMinutesAt(m, zone) === after) return { utcMs: m, shifted: true };
+      }
+      return { utcMs: hi, shifted: true };
+    }
+    // [SEC:compute-runs]
+    /**
+     * Find the next matching UTC minutes for a parsed expression, with per-run notes.
+     * @param {Object} p - parsed fields from parseCron.
+     * @param {string} zone - one of ZONES.
+     * @param {number} startUtcMs - first allowed UTC instant (ms); scanning starts at the next whole minute.
+     * @param {number} count - number of runs to collect, 1..MAX_RUNS.
+     * @returns {{runs:Array, notes:Array}} runs in time order and DST notes for the run window.
+     * EDGE: stops after SEARCH_DAYS days; scan steps in whole UTC minutes, so a repeated hour matches twice and a skipped hour never matches.
+     * WHY: a minute-by-minute UTC scan gives correct DST behaviour with no stored zone tables.
+     */
+    function findRuns(p, zone, startUtcMs, count) {
+      var runs = [];
+      var t = Math.ceil(startUtcMs / MS_MINUTE) * MS_MINUTE;
+      var end = t + SEARCH_DAYS * MS_DAY; // [PERF] at most 576,000 minute steps
+      var off = offsetMinutesAt(t, zone);
+      var prev = null;
+      var seen = Object.create(null); // local wall minute -> offset of its first run, to label every second pass of a repeated hour
+      // [DECISION] spec test row 1 says 02:30 is skipped on 29 Mar 2026 in Europe/London, but the spec jump fact (01:00 → 02:00) skips 01:00-01:59 only, so 02:30 BST exists and runs at UTC 01:30; the scan follows the jump fact
+      while (t <= end && runs.length < count) {
+        var localMs = t + off * MS_MINUTE;
+        var mi = new Date(localMs).getUTCMinutes();
+        // [ASSUME] listed zones change offset on whole hours, so re-reading the offset at local :00 and :30 catches every change
+        if (mi === 0 || mi === 30) {
+          var o2 = offsetMinutesAt(t, zone);
+          if (o2 !== off) {
+            off = o2;
+            localMs = t + off * MS_MINUTE;
+          }
+        }
+        var lm = new Date(localMs);
+        var h = lm.getUTCHours(), mo = lm.getUTCMonth() + 1, d = lm.getUTCDate(), wd = lm.getUTCDay(), mn = lm.getUTCMinutes(), yy = lm.getUTCFullYear();
+        if (p.minute.set[mn] && p.hour.set[h] && p.month.set[mo] && dayMatches(p, d, wd)) {
+          var note = "";
+          var key = yy + "-" + mo + "-" + d + " " + h + ":" + mn;
+          if (seen[key] !== undefined && seen[key] !== off) note = MSG.repeat;
+          else if (prev && prev.offMin !== off) note = MSG.offsetChanged.replace("{a}", formatOffset(prev.offMin)).replace("{b}", formatOffset(off));
+          if (seen[key] === undefined) seen[key] = off;
+          var run = { n: runs.length + 1, utcMs: t, y: yy, mo: mo, d: d, h: h, mi: mn, wd: wd, offMin: off, note: note };
+          runs.push(run);
+          prev = run;
+        }
+        t += MS_MINUTE;
+      }
+      var notes = [];
+      if (runs.length) notes = findDstNotes(zone, Math.ceil(startUtcMs / MS_MINUTE) * MS_MINUTE, runs[runs.length - 1].utcMs, p);
+      return { runs: runs, notes: notes };
+    }
+
+    // [SEC:dst-notes]
+    /**
+     * Build the note line for one DST transition.
+     * @param {string} zone - one of ZONES.
+     * @param {number} trMs - UTC instant of the transition (first minute with the new offset).
+     * @param {number} prevOff - offset before the transition, minutes.
+     * @param {number} newOff - offset after the transition, minutes.
+     * @param {Object} p - parsed fields, used to find scheduled slots in the skipped or repeated wall time.
+     * @returns {string} plain line for the DST notes list.
+     * EDGE: a forward jump lists each scheduled slot inside the gap; a backward jump names the first scheduled slot in the repeated hour.
+     * WHY: the spec asks for the skipped time or the repeated local time in plain words.
+     */
+    function dstNote(zone, trMs, prevOff, newOff, p) {
+      var beforeWall = new Date(trMs + prevOff * MS_MINUTE); // wall clock the jump starts from
+      var afterWall = new Date(trMs + newOff * MS_MINUTE); // wall clock the jump lands on
+      var label = dateLabel(afterWall.getUTCFullYear(), afterWall.getUTCMonth() + 1, afterWall.getUTCDate(), afterWall.getUTCDay());
+      var fromT = formatTime(beforeWall.getUTCHours(), beforeWall.getUTCMinutes());
+      var toT = formatTime(afterWall.getUTCHours(), afterWall.getUTCMinutes());
+      var offText = formatOffset(prevOff) + " → " + formatOffset(newOff);
+      if (newOff > prevOff) {
+        var slots = [];
+        for (var m = beforeWall.getTime(); m < afterWall.getTime(); m += MS_MINUTE) {
+          var w = new Date(m);
+          if (p.minute.set[w.getUTCMinutes()] && p.hour.set[w.getUTCHours()] && p.month.set[w.getUTCMonth() + 1] && dayMatches(p, w.getUTCDate(), w.getUTCDay())) {
+            var s = formatTime(w.getUTCHours(), w.getUTCMinutes());
+            if (slots.indexOf(s) < 0) slots.push(s);
+          }
+        }
+        if (slots.length) return label + " " + slots.join(", ") + (slots.length > 1 ? " do not exist" : " does not exist") + " in " + zone + " (clocks jump " + fromT + " → " + toT + "); no run that day.";
+        return label + " — clocks go forward " + fromT + " → " + toT + " (" + offText + "); no scheduled run in the skipped hour.";
+      }
+      var first = "";
+      for (var mm = afterWall.getTime(); mm < beforeWall.getTime(); mm += MS_MINUTE) {
+        var ww = new Date(mm);
+        if (p.minute.set[ww.getUTCMinutes()] && p.hour.set[ww.getUTCHours()] && p.month.set[ww.getUTCMonth() + 1] && dayMatches(p, ww.getUTCDate(), ww.getUTCDay())) {
+          first = formatTime(ww.getUTCHours(), ww.getUTCMinutes());
+          break;
+        }
+      }
+      if (first) return label + " — clocks go back " + fromT + " → " + toT + " (" + offText + "); " + first + " occurs twice.";
+      return label + " — clocks go back " + fromT + " → " + toT + " (" + offText + "); no scheduled run in the repeated hour.";
+    }
+
+    /**
+     * List clock changes between two UTC instants and the scheduled slots they skip or repeat.
+     * @param {string} zone - one of ZONES.
+     * @param {number} startMs - window start (UTC ms).
+     * @param {number} endMs - window end (UTC ms).
+     * @param {Object} p - parsed fields, used to name the skipped or repeated slot.
+     * @returns {string[]} one line per transition; empty when no clock change falls in the window.
+     * EDGE: transitions are found hour by hour then pinned to the minute; transitions after endMs are ignored.
+     * WHY: the notes explain why a run is missing or doubled on a clock-change day.
+     */
+    function findDstNotes(zone, startMs, endMs, p) {
+      var out = [];
+      var h = Math.floor(startMs / MS_HOUR) * MS_HOUR;
+      var prevOff = offsetMinutesAt(h, zone);
+      while (h < endMs + MS_HOUR) {
+        var next = h + MS_HOUR;
+        var off = offsetMinutesAt(next, zone);
+        if (off !== prevOff) {
+          var tr = next;
+          for (var m = h + MS_MINUTE; m <= next; m += MS_MINUTE) {
+            if (offsetMinutesAt(m, zone) !== prevOff) {
+              tr = m;
+              break;
+            }
+          }
+          if (tr <= endMs) out.push(dstNote(zone, tr, prevOff, off, p));
+          prevOff = off;
+        }
+        h = next;
+      }
+      return out;
+    }
+
+    // [SEC:summary]
+    /**
+     * Build the multi-line summary text for the Copy summary button.
+     * @param {Object} p - parsed fields.
+     * @param {Object} result - output of findRuns.
+     * @param {string} zone - chosen time zone.
+     * @param {string} desc - plain-English description.
+     * @returns {string} plain text with the expression, meaning, zone, runs and notes.
+     * EDGE: no runs gives one line that says no run was found; notes are listed when present.
+     * WHY: one pure function builds the clipboard text so the button stays simple.
+     */
+    function buildSummary(p, result, zone, desc) {
+      var lines = ["Cron: " + p.expanded, "Means: " + desc, "Time zone: " + zone];
+      if (!result.runs.length) {
+        lines.push(MSG.noRuns);
+        return lines.join("\n");
+      }
+      for (var i = 0; i < result.runs.length; i++) {
+        var r = result.runs[i];
+        lines.push(r.n + ". " + dateLabel(r.y, r.mo, r.d, r.wd) + " " + formatTime(r.h, r.mi) + " " + formatOffset(r.offMin) + " (UTC " + formatUtc(r.utcMs) + ")" + (r.note ? " — " + r.note : ""));
+      }
+      if (result.notes.length) {
+        lines.push("DST notes:");
+        for (var j = 0; j < result.notes.length; j++) lines.push("- " + result.notes[j]);
+      }
+      return lines.join("\n");
+    }
+
+    // [SEC:start-default]
+    /**
+     * Round now up to the next whole minute and read it as a wall date and time in a zone.
+     * @param {number} nowMs - current time in milliseconds.
+     * @param {string} zone - one of ZONES.
+     * @returns {{utcMs:number,date:string,time:string}} UTC instant and input values in that zone.
+     * EDGE: an exact whole minute rounds to itself; seconds are dropped.
+     * WHY: the default start is "now, rounded up to the next whole minute" in the chosen zone.
+     */
+    function defaultStart(nowMs, zone) {
+      var t = Math.ceil(nowMs / MS_MINUTE) * MS_MINUTE;
+      var w = zoneWall(t, zone);
+      return { utcMs: t, date: w.y + "-" + pad2(w.mo) + "-" + pad2(w.d), time: formatTime(w.h, w.mi) };
+    }
+
+    // [SEC:parse-start]
+    /**
+     * Parse the start date, start time and runs count inputs.
+     * @param {string} dateText - value of the date input, YYYY-MM-DD.
+     * @param {string} timeText - value of the time input, HH:MM (seconds optional).
+     * @param {string} runsText - value of the runs input.
+     * @returns {{ok:boolean, y?:number, mo?:number, d?:number, h?:number, mi?:number, runs?:number, error?:string}} parsed values or one error message.
+     * EDGE: any real 4-digit year is accepted (the year-0 to 99 Date.UTC shift is caught by the round-trip check); 24:00, 31 February and runs outside 1-50 are errors.
+     * WHY: typed values are checked before any date arithmetic or zone conversion.
+     */
+    function parseStart(dateText, timeText, runsText) {
+      var dm = String(dateText || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!dm) return { ok: false, error: MSG.startDate };
+      var y = Number(dm[1]), mo = Number(dm[2]), d = Number(dm[3]);
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) return { ok: false, error: MSG.startDate };
+      var probe = new Date(Date.UTC(y, mo - 1, d));
+      if (probe.getUTCFullYear() !== y || probe.getUTCMonth() + 1 !== mo || probe.getUTCDate() !== d) return { ok: false, error: MSG.startDate };
+      var tm = String(timeText || "").match(/^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/);
+      if (!tm) return { ok: false, error: MSG.startTime };
+      var rt = String(runsText == null ? "" : runsText).trim();
+      if (!/^\d+$/.test(rt)) return { ok: false, error: MSG.runsRange };
+      var runs = Number(rt);
+      if (runs < MIN_RUNS || runs > MAX_RUNS) return { ok: false, error: MSG.runsRange };
+      return { ok: true, y: y, mo: mo, d: d, h: Number(tm[1]), mi: Number(tm[2]), runs: runs };
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:controller]
+    (function () {
+      var UPDATE_DELAY_MS = 120; // [LIMIT] debounce while typing so the scan does not run on every key
+      var timer = 0;
+      var state = { autoStart: true, defaultStartMs: 0, lastResult: null, lastParsed: null, lastDesc: "", lastZone: "UTC" };
+
+      /**
+       * Find one element by id.
+       * @param {string} id - element id in this page.
+       * @returns {HTMLElement} the element.
+       * EDGE: ids are fixed in the markup; a missing id means a markup bug.
+       * WHY: short helper keeps the event code readable.
+       */
+      function $(id) { return document.getElementById(id); }
+
+      /**
+       * Show one status or error line under the expression box.
+       * @param {string} msg - text to show.
+       * @param {string} kind - "ok", "err" or empty.
+       * @returns {void}
+       * EDGE: sets textContent only, so message text can never inject markup.
+       * WHY: every message, error and copy result uses the same live region.
+       */
+      function status(msg, kind) {
+        var el = $("status-msg");
+        el.textContent = msg;
+        el.className = "status " + (kind || "");
+      }
+
+      /**
+       * Fill a select with whole numbers.
+       * @param {HTMLSelectElement} sel - target select.
+       * @param {number} from - first value.
+       * @param {number} to - last value, inclusive.
+       * @returns {void}
+       * EDGE: none; ranges are small named constants (0-59, 0-23, 1-31).
+       * WHY: hour, minute and day options are built from the same field limits as the parser.
+       */
+      function fillSelect(sel, from, to) {
+        for (var i = from; i <= to; i++) {
+          var o = document.createElement("option");
+          o.value = String(i);
+          o.textContent = pad2(i);
+          sel.appendChild(o);
+        }
+      }
+
+      /**
+       * Fill the start date and time inputs with now rounded up to the next minute in a zone.
+       * @param {string} zone - one of ZONES.
+       * @returns {void}
+       * EDGE: sets autoStart so update() uses this exact instant, even during a repeated hour.
+       * WHY: the default start is "now, rounded up" and stays fixed until the user edits it.
+       */
+      function autoFillStart(zone) {
+        var d = defaultStart(Date.now(), zone);
+        state.autoStart = true;
+        state.defaultStartMs = d.utcMs;
+        $("startDate").value = d.date;
+        $("startTime").value = d.time;
+      }
+
+      /**
+       * Show only the builder rows that belong to the selected schedule type.
+       * @returns {void}
+       * EDGE: Custom hides the hour, minute and day rows; Day, Week and Month share the time row.
+       * WHY: one panel with conditional rows keeps the layout short at 320 px.
+       */
+      function showPanels() {
+        var t = currentType();
+        $("rowHourMin").hidden = t !== "hour";
+        $("rowTime").hidden = !(t === "day" || t === "week" || t === "month");
+        $("rowWeek").hidden = t !== "week";
+        $("rowDom").hidden = t !== "month";
+        $("rowCustom").hidden = t !== "custom";
+      }
+
+      /**
+       * Read the selected schedule type radio.
+       * @returns {string} "minute", "hour", "day", "week", "month" or "custom".
+       * EDGE: falls back to "day" if no radio is checked.
+       * WHY: the builder expression depends on this value.
+       */
+      function currentType() {
+        var r = document.querySelector('input[name="schedType"]:checked');
+        return r ? r.value : "day";
+      }
+
+      /**
+       * Read the weekday checkboxes and build the weekday field value.
+       * @returns {{ok:boolean, value?:string, error?:string}} ok true with "1,2,3" style text, or ok false when no day is ticked.
+       * EDGE: all seven days ticked gives "*" (same meaning, simpler expression).
+       * WHY: the Week builder needs the same "pick a day" check before a preview can run.
+       */
+      function weekDowList() {
+        var boxes = $("weekDays").querySelectorAll("input[type=checkbox]");
+        var picked = [];
+        for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) picked.push(Number(boxes[i].value));
+        if (!picked.length) return { ok: false, error: MSG.pickDay };
+        if (picked.length === boxes.length) return { ok: true, value: "*" };
+        // [DECISION] Monday-Saturday runs become ranges (Mon-Fri = 1-5); Sunday (0) is always listed last because 6-0 would read as a reversed range
+        var parts = [];
+        var runStart = -1, runPrev = -1;
+        for (var d = 1; d <= 6; d++) {
+          if (picked.indexOf(d) >= 0) {
+            if (runStart < 0) runStart = d;
+            runPrev = d;
+          } else if (runStart >= 0) {
+            parts.push(runStart === runPrev ? String(runStart) : runStart + "-" + runPrev);
+            runStart = -1;
+          }
+        }
+        if (runStart >= 0) parts.push(runStart === runPrev ? String(runStart) : runStart + "-" + runPrev);
+        if (picked.indexOf(0) >= 0) parts.push("0");
+        return { ok: true, value: parts.join(",") };
+      }
+
+      /**
+       * Build the cron expression from the visual builder inputs.
+       * @returns {{ok:boolean, value?:string, error?:string}} expression text, or the first builder error.
+       * EDGE: Custom returns the typed text as is; the parser checks its length and fields.
+       * WHY: the visual builder always produces the simple, readable forms the description expects.
+       */
+      function buildExpression() {
+        var t = currentType();
+        if (t === "minute") return { ok: true, value: "* * * * *" };
+        if (t === "hour") return { ok: true, value: Number($("minHour").value) + " * * * *" };
+        var h = Number($("timeHour").value), mi = Number($("timeMin").value);
+        if (t === "day") return { ok: true, value: mi + " " + h + " * * *" };
+        if (t === "week") {
+          var d = weekDowList();
+          if (!d.ok) return d;
+          return { ok: true, value: mi + " " + h + " * * " + d.value };
+        }
+        if (t === "month") return { ok: true, value: mi + " " + h + " " + Number($("domDay").value) + " * *" };
+        return { ok: true, value: String($("customExpr").value) };
+      }
+
+      /**
+       * Clear the description, run table and DST notes and forget the last result.
+       * @returns {void}
+       * EDGE: empty textContent removes all old rows and notes, so no stale result stays on screen.
+       * WHY: an error must never leave an old preview visible.
+       */
+      function clearResults() {
+        $("runsBody").textContent = "";
+        $("dstNotes").textContent = "";
+        $("descOut").textContent = "";
+        state.lastResult = null;
+        state.lastParsed = null;
+        state.lastDesc = "";
+      }
+
+      /**
+       * Draw the run table rows from a result object.
+       * @param {Object} result - output of findRuns.
+       * @returns {void}
+       * EDGE: the note column shows an em dash when the run has no note.
+       * WHY: all cells use textContent, so zone names and notes can never inject markup.
+       */
+      // [SECURITY]
+      function renderRuns(result) {
+        var body = $("runsBody");
+        body.textContent = "";
+        for (var i = 0; i < result.runs.length; i++) {
+          var r = result.runs[i];
+          var tr = document.createElement("tr");
+          var cells = [String(r.n), dateLabel(r.y, r.mo, r.d, r.wd) + " " + formatTime(r.h, r.mi), formatUtc(r.utcMs), formatOffset(r.offMin), r.note || "—"];
+          for (var c = 0; c < cells.length; c++) {
+            var td = document.createElement("td");
+            td.textContent = cells[c];
+            tr.appendChild(td);
+          }
+          body.appendChild(tr);
+        }
+      }
+
+      /**
+       * Draw the DST notes list for a result.
+       * @param {Object} result - output of findRuns.
+       * @returns {void}
+       * EDGE: no runs clears the list; no clock changes shows one plain line.
+       * WHY: the notes are plain list items built with textContent.
+       */
+      function renderNotes(result) {
+        var ul = $("dstNotes");
+        ul.textContent = "";
+        if (!result.runs.length) return;
+        var items = result.notes.length ? result.notes : [MSG.noClockChange];
+        for (var i = 0; i < items.length; i++) {
+          var li = document.createElement("li");
+          li.textContent = items[i];
+          ul.appendChild(li);
+        }
+      }
+
+      /**
+       * Rebuild the expression, description, table and notes from the current inputs.
+       * @returns {void}
+       * EDGE: any builder, expression, start or runs error clears the preview and shows one message.
+       * WHY: one update function keeps every control and output in step.
+       */
+      function update() {
+        var exprRes = buildExpression();
+        var err = exprRes.ok ? null : exprRes.error;
+        var parsed = null;
+        if (!err) {
+          var pr = parseCron(exprRes.value);
+          if (pr.ok) parsed = pr.parsed;
+          else err = pr.error;
+        }
+        if (!parsed) {
+          $("exprOut").value = "";
+          clearResults();
+          status(err || MSG.needFive, "err");
+          return;
+        }
+        $("exprOut").value = parsed.expanded;
+        var zEl = $("zoneSelect").value;
+        var zone = ZONES.indexOf(zEl) >= 0 ? zEl : "UTC";
+        var st = parseStart($("startDate").value, $("startTime").value, $("runsCount").value);
+        if (!st.ok) {
+          clearResults();
+          status(st.error, "err");
+          return;
+        }
+        var startUtc = state.autoStart && state.defaultStartMs ? state.defaultStartMs : zonedToUtc(st.y, st.mo, st.d, st.h, st.mi, zone).utcMs;
+        var result = findRuns(parsed, zone, startUtc, st.runs);
+        var desc = describeCron(parsed);
+        state.lastResult = result;
+        state.lastParsed = parsed;
+        state.lastDesc = desc;
+        state.lastZone = zone;
+        $("descOut").textContent = desc;
+        renderRuns(result);
+        renderNotes(result);
+        if (!result.runs.length) {
+          status(MSG.noRuns, "err");
+          return;
+        }
+        status(result.runs.length === 1 ? MSG.doneOne : MSG.doneMany.replace("{n}", String(result.runs.length)), "ok");
+      }
+            /**
+       * Copy text with a temporary textarea and the old copy command.
+       * @param {string} text - text to copy.
+       * @returns {boolean} true when the browser reports the copy worked.
+       * EDGE: works without the Clipboard API (for example on file:// pages); the textarea is removed straight after.
+       * WHY: the fallback path for Copy expression and Copy summary when navigator.clipboard is missing or blocked.
+       */
+      function legacyCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        document.body.appendChild(ta);
+        ta.select();
+        var done = false;
+        try { done = document.execCommand("copy"); } catch (e) { done = false; }
+        document.body.removeChild(ta);
+        return done;
+      }
+
+      /**
+       * Copy text to the clipboard and report the result in the status line.
+       * @param {string} text - text to copy.
+       * @param {string} okMsg - status text on success.
+       * @returns {void}
+       * EDGE: a blocked Clipboard API falls back to legacyCopy, then shows MSG.copyFail.
+       * WHY: both copy buttons share one path and one failure message.
+       */
+      // [SECURITY]
+      function copyText(text, okMsg) {
+        /**
+         * Show the success message after a copy.
+         * @returns {void}
+         * EDGE: none.
+         * WHY: one handler for both copy paths.
+         */
+        function ok() { status(okMsg, "ok"); }
+        /**
+         * Show the copy-failure message.
+         * @returns {void}
+         * EDGE: none.
+         * WHY: one handler for both copy paths.
+         */
+        function fail() { status(MSG.copyFail, "err"); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(ok, function () { if (legacyCopy(text)) ok(); else fail(); });
+        } else if (legacyCopy(text)) ok();
+        else fail();
+      }
+
+      /**
+       * Queue one update after the typing delay.
+       * @returns {void}
+       * EDGE: rapid keystrokes reset the timer, so only the last value runs the scan.
+       * WHY: keeps the page responsive while the user types a custom expression.
+       */
+      function scheduleUpdate() {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () { timer = 0; update(); }, UPDATE_DELAY_MS);
+      }
+
+      /**
+       * Restore every control to its default state and reset the start to now.
+       * @returns {void}
+       * EDGE: clears the debounce timer first, then drawPanels and update run at once.
+       * WHY: the Reset button and the Escape key use one default path.
+       */
+      function applyDefaults() {
+        if (timer) { clearTimeout(timer); timer = 0; }
+        $("type-day").checked = true;
+        $("minHour").value = "0";
+        $("timeHour").value = String(DEFAULT_HOUR);
+        $("timeMin").value = String(DEFAULT_MINUTE);
+        $("domDay").value = "1";
+        $("customExpr").value = CUSTOM_DEFAULT_EXPR;
+        var boxes = $("weekDays").querySelectorAll("input[type=checkbox]");
+        for (var i = 0; i < boxes.length; i++) boxes[i].checked = boxes[i].value !== "0" && boxes[i].value !== "6";
+        $("zoneSelect").value = "UTC";
+        $("runsCount").value = String(DEFAULT_RUNS);
+        autoFillStart("UTC");
+        showPanels();
+      }
+
+      /**
+       * Handle input and change events from the whole control panel.
+       * @param {Event} e - input or change event bubbling from a control.
+       * @returns {void}
+       * EDGE: edits to start date or time turn off autoStart; a zone change with autoStart on refills the start in the new zone.
+       * WHY: one listener on the card covers every control and keeps the builder panels in step.
+       */
+      function onControlEvent(e) {
+        var t = e.target;
+        if (!t) return;
+        if (t.name === "schedType") {
+          showPanels();
+          scheduleUpdate();
+          return;
+        }
+        if (t.id === "startDate" || t.id === "startTime") {
+          state.autoStart = false;
+          scheduleUpdate();
+          return;
+        }
+        if (t.id === "zoneSelect") {
+          if (state.autoStart) autoFillStart(ZONES.indexOf(t.value) >= 0 ? t.value : "UTC");
+          scheduleUpdate();
+          return;
+        }
+        scheduleUpdate();
+      }
+
+      /**
+       * Wire the page once at load: fill selects, restore defaults, attach listeners.
+       * @returns {void}
+       * EDGE: no storage is read or written; every load starts from defaults and the current time.
+       * WHY: init runs after the markup and script exist, so every id is present.
+       */
+      function init() {
+        fillSelect($("minHour"), 0, 59);
+        fillSelect($("timeHour"), 0, 23);
+        fillSelect($("timeMin"), 0, 59);
+        fillSelect($("domDay"), 1, 31);
+        var zs = $("zoneSelect");
+        for (var i = 0; i < ZONES.length; i++) {
+          var o = document.createElement("option");
+          o.value = ZONES[i];
+          o.textContent = ZONES[i];
+          zs.appendChild(o);
+        }
+        $("controls").addEventListener("input", onControlEvent);
+        $("controls").addEventListener("change", onControlEvent);
+        $("run-btn").addEventListener("click", function () { if (timer) { clearTimeout(timer); timer = 0; } update(); });
+        $("reset-btn").addEventListener("click", function () { applyDefaults(); update(); status(MSG.reset, ""); });
+        $("copyExprBtn").addEventListener("click", function () {
+          var v = $("exprOut").value;
+          if (!v) { status(MSG.nothingToCopy, "err"); return; }
+          copyText(v, MSG.copiedExpr);
+        });
+        $("copySummaryBtn").addEventListener("click", function () {
+          if (!state.lastResult || !state.lastParsed) { status(MSG.nothingToCopy, "err"); return; }
+          copyText(buildSummary(state.lastParsed, state.lastResult, state.lastZone, state.lastDesc), MSG.copiedSummary);
+        });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape") $("reset-btn").click(); });
+        applyDefaults();
+        update();
+      }
+
+      init();
+    })();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

@@ -1,0 +1,1466 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        HTML to PDF Converter
+Tool Slug:        html-to-pdf-converter
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Own HTML tokenizer + own minimal PDF 1.4 writer (base-14 Helvetica/Courier width tables from the Adobe AFM)
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Step 1 BUILDER / SELF_SMOKE)  2026-12-30  reports/review/html-to-pdf-converter-build.md
+  Lead:      pending  pending  pending  findings 0 / fixed 0 / accepted 0
+  Security:  pending  pending  rounds 0
+  QA:        pending  pending  pending  Big5 pending  Fallback n/a
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>HTML to PDF Converter — Free, Offline, No Upload</title>
+  <meta name="description" content="Paste or drop simple HTML and download a clean PDF, right in your browser. Text, headings, lists, bold and code; no upload, no signup.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .field-row{margin-top:12px}
+    .actions.second{margin-top:10px}
+    #html-input{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:.92rem;min-height:180px;resize:vertical}
+    .prev-head{font-size:1.15rem;margin:0 0 .5rem}
+    .preview-body{min-height:14rem;overflow-wrap:anywhere}
+    .preview-body p{margin:0 0 .6rem}
+    .preview-body h4,.preview-body h5,.preview-body h6{margin:.7rem 0 .4rem;line-height:1.2}
+    .preview-body ul,.preview-body ol{margin:0 0 .6rem;padding-left:1.4rem}
+    .preview-body li{margin-bottom:.2rem}
+    .preview-body pre{border-left:3px solid var(--line);padding-left:.6rem;margin:0 0 .6rem;white-space:pre-wrap;font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:.9rem}
+    .preview-body blockquote{margin:0 0 .6rem;padding-left:.8rem;border-left:3px solid var(--muted)}
+    .preview-body hr{border:0;border-top:2px solid var(--line);margin:.8rem 0}
+    .preview-body .d1{margin-left:1.1rem}
+    .preview-body .d2{margin-left:2.2rem}
+    .preview-body .d3{margin-left:3.3rem}
+    .preview-body code{font-family:ui-monospace,Consolas,"Courier New",monospace}
+    .drop-on{outline:3px dashed var(--focus);outline-offset:4px}
+    .warn:empty,.note:empty{display:none}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#text" data-category>File &amp; Text</a></p>
+      <h1>HTML to PDF Converter</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Turn pasted or dropped HTML into a clean PDF. Headings, lists, bold and code; no upload, no signup.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="html-to-pdf-converter.html" download="helpercove-html-to-pdf-converter.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage two" aria-label="Tool workspace">
+        <div class="controls" id="drop-zone">
+          <label for="html-input">HTML source</label>
+          <textarea id="html-input" rows="10" spellcheck="false" placeholder="&lt;h1&gt;Hello&lt;/h1&gt;&lt;p&gt;This is &lt;b&gt;bold&lt;/b&gt; HTML.&lt;/p&gt;">&lt;h1&gt;Hello&lt;/h1&gt;&lt;p&gt;This is &lt;b&gt;bold&lt;/b&gt; HTML.&lt;/p&gt;</textarea>
+          <p class="note drop-trust">Paste HTML, or drop an .html, .htm or .txt file here. Up to 200,000 characters.</p>
+          <div class="fields field-row">
+            <div><label for="file-input">Open an HTML file</label><input id="file-input" type="file" accept=".html,.htm,.txt,text/html,text/plain"></div>
+            <div><label for="page-size">Page size</label><select id="page-size"><option value="letter" selected>Letter (8.5 × 11 in)</option><option value="a4">A4</option></select></div>
+          </div>
+          <div class="actions">
+            <button id="run-btn" type="button" class="btn-main">Convert</button>
+            <button id="download-btn" type="button" disabled>Download PDF</button>
+          </div>
+          <div class="actions second">
+            <button id="copy-btn" type="button">Copy summary</button>
+            <button id="reset-btn" type="button">Clear</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+          <p id="warn-msg" class="warn" aria-live="polite"></p>
+          <p id="stats-msg" class="note"></p>
+        </div>
+        <div class="controls" aria-label="Preview">
+          <h2 class="prev-head">Preview</h2>
+          <div id="preview" class="preview-body"></div>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="html-to-pdf-converter.html" download="helpercove-html-to-pdf-converter.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/html-to-pdf-converter.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+      <section class="prose" aria-label="About this tool">
+        <h2>What it does</h2>
+        <p>This page reads simple HTML and writes a clean PDF with its own small HTML reader and its own PDF writer. It runs fully in your browser: no upload, no account, no print dialog.</p>
+        <h2>How it works</h2>
+        <ol>
+          <li>Paste HTML into the box, or drop an .html, .htm or .txt file. The default sample shows the basic formatting.</li>
+          <li>Check the preview. Headings, paragraphs, lists, quotes, rules, bold, italic and code come through.</li>
+          <li>Pick Letter or A4, then press <strong>Download PDF</strong> to save <code>page.pdf</code>.</li>
+        </ol>
+        <h2>What is kept and what is dropped</h2>
+        <ul>
+          <li>Kept: headings h1 to h6, paragraphs, line breaks, horizontal rules, bullet and numbered lists, quotes, preformatted blocks, bold, italic, inline code, and links shown as <code>text (url)</code>.</li>
+          <li>Removed with their content: scripts, styles, the page head and title, embeds, SVG, iframes and objects.</li>
+          <li>Flattened to text: images, video, audio, forms and tables (cells are joined with a space, one paragraph per row).</li>
+          <li>Ignored: CSS, classes, inline styles, web fonts and custom page layout.</li>
+        </ul>
+        <h2>Limits</h2>
+        <ul>
+          <li>Up to 200,000 characters of HTML and files up to 800,000 bytes.</li>
+          <li>Uses the standard PDF fonts Helvetica and Courier; Latin (WinAnsi) characters only, other characters show as <code>?</code>.</li>
+          <li>Output stops after 400 pages with a warning.</li>
+          <li>Long words are not hyphenated; they run past the text margin.</li>
+        </ul>
+        <h2>Questions</h2>
+        <details><summary>Is my HTML sent anywhere?</summary><p>No. The page reads the HTML and writes the PDF in your browser; nothing leaves your device.</p></details>
+        <details><summary>Does it run my page's CSS and JavaScript?</summary><p>No. Scripts and styles are removed, so the output is clean text with headings, lists and simple formatting.</p></details>
+        <details><summary>Can I convert images or web fonts?</summary><p>No. Images are skipped and the PDF uses the standard PDF fonts (Helvetica and Courier).</p></details>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/html-to-pdf-converter/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>► Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>► Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+/* ===== ZONE 3 START: Pure Logic Engine ===== */
+// [SEC:constants]
+// [LIMIT] Hard limits for this page, named in one place so reviewers see them together.
+var MAX_HTML_CHARS = 200000;      // code points accepted from the text box or a file [LIMIT]
+var MAX_FILE_BYTES = 800000;      // bytes accepted from a picked or dropped file (about 200,000 UTF-8 chars) [LIMIT]
+var MAX_PAGES = 400;              // pages after which the layout stops and warns [LIMIT]
+var MAX_NESTING = 200;            // HTML element depth kept; deeper tags are ignored, their text kept [LIMIT]
+var DEBOUNCE_MS = 150;            // live Convert delay after typing, ms
+var MARGIN_PT = 54;               // page margin on all four sides, points
+var BODY_PT = 11;                 // body text size, points (fixed by the spec)
+var PAGE_SIZES = { letter: [612, 792], a4: [595.28, 841.89] }; // width, height in points
+var BLOCKQUOTE_INDENT_PT = 18;    // left indent inside a blockquote, points
+var LIST_INDENT_PT = 18;          // indent per list level, points
+var LIST_MARKER_GAP_PT = 14;      // space from the list marker to the item text, points
+var PRE_INDENT_PT = 4;            // extra left indent for preformatted blocks, points
+var HR_THICKNESS_PT = 0.75;       // horizontal rule line width, points
+var HR_SPACE_PT = 8;              // space above and below a horizontal rule, points
+var BLOCKQUOTE_RULE_PT = 1.5;     // left rule width of a blockquote, points
+var BLOCKQUOTE_RULE_GREY = 0.6;   // grey level (0 black .. 1 white) of the blockquote rule
+var COURIER_WIDTH = 600;          // every Courier glyph is 600/1000 em
+var NONASCII_WIDTH = { F1: 556, F2: 556, F3: 600 }; // measured width for WinAnsi bytes outside ASCII 32-126 [DECISION] no AFM table for them
+// Text styles: base-14 font key, size in points, line height in points (from the spec table).
+var STYLES = {
+  body: { font: "F1", size: 11, lh: 14 },
+  h1: { font: "F2", size: 20, lh: 26 },
+  h2: { font: "F2", size: 16, lh: 21 },
+  h3: { font: "F2", size: 14, lh: 19 },
+  h4: { font: "F2", size: 13, lh: 18 },
+  h5: { font: "F2", size: 12, lh: 16 },
+  h6: { font: "F2", size: 11, lh: 14 },
+  pre: { font: "F3", size: 9.5, lh: 12 }
+};
+// Per-1000-em glyph widths for ASCII 32-126, read from the standard Helvetica and Helvetica-Bold AFM tables.
+var HELV_W = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+var HELV_BOLD_W = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+// Unicode code point -> WinAnsiEncoding byte for the punctuation that sits in 0x80-0x9F (Latin-1 0xA0-0xFF maps to itself).
+var WINANSI_SPECIAL = { 8364:128, 8218:130, 402:131, 8222:132, 8230:133, 8224:134, 8225:135, 710:136, 8240:137, 352:138, 8249:139, 338:140, 381:142, 8216:145, 8217:146, 8220:147, 8221:148, 8226:149, 8211:150, 8212:151, 732:152, 8482:153, 353:154, 8250:155, 339:156, 382:158, 376:159 };
+// [SEC:messages]
+// Every user-facing text of the converter lives here (one object, easy review).
+var MSG = {
+  empty: "Nothing to convert",
+  tooLong: "HTML is too long (200,000 characters max). Nothing was converted.",
+  tooLongFile: "File is too large (800,000 bytes max). Nothing was converted.",
+  badFile: "Unsupported file type. Use .html, .htm or .txt.",
+  fileReadError: "Could not read the file.",
+  converted: "Converted in your browser.",
+  nothingDownload: "Nothing to download — convert HTML first.",
+  downloaded: "Downloaded page.pdf.",
+  copied: "Summary copied.",
+  copyFail: "Copy is not supported here — select the summary text and copy it.",
+  cleared: "Cleared.",
+  images: function (n) { return n + (n === 1 ? " image skipped" : " images skipped"); },
+  tables: function (n) { return n + (n === 1 ? " table flattened" : " tables flattened"); },
+  scripts: function (n) { return n + (n === 1 ? " script removed" : " scripts removed"); },
+  cut: "Output cut at " + MAX_PAGES + " pages"
+};
+// [SEC:entities]
+/**
+ * Decode the HTML entities the tokenizer understands in text and attribute values.
+ * @param {string} text - raw text or attribute value.
+ * @returns {string} text with named and numeric entities replaced.
+ * EDGE: unknown entities stay as written; invalid numeric codes become U+FFFD.
+ * WHY: one small table covers every entity the spec lists plus decimal and hex numbers.
+ */
+function decodeEntities(text) {
+  return String(text).replace(/&(#[xX][0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g, function (m, body) {
+    if (body.charAt(0) === "#") {
+      var cp = (body.charAt(1) === "x" || body.charAt(1) === "X") ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
+      if (!isFinite(cp) || cp <= 0 || cp > 1114111 || (cp >= 55296 && cp <= 57343)) return "\uFFFD";
+      return String.fromCodePoint(cp);
+    }
+    var named = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: "\u00A0" };
+    var k = body.toLowerCase();
+    return Object.prototype.hasOwnProperty.call(named, k) ? named[k] : m;
+  });
+}
+// [SEC:tokenizer]
+// Elements dropped together with their content (the tokenizer skips them whole).
+var SKIP_TREE_TAGS = { noscript: 1, template: 1, svg: 1, iframe: 1, object: 1 };
+// Elements that never have a closing tag.
+var VOID_TAGS = { area: 1, base: 1, br: 1, col: 1, embed: 1, hr: 1, img: 1, input: 1, link: 1, meta: 1, param: 1, source: 1, track: 1, wbr: 1 };
+/**
+ * Find the end of a raw-text element (script, style, title) and return the index after its closing tag.
+ * @param {string} lower - lower-cased source text.
+ * @param {number} from - index to start searching at.
+ * @param {string} name - lower-case tag name.
+ * @returns {number} index after "</name>" or the end of the input.
+ * EDGE: a missing closing tag drops the rest of the input.
+ * WHY: raw-text content must not be parsed as tags, so it is skipped in one scan.
+ */
+function skipRawElement(lower, from, name) {
+  var at = lower.indexOf("</" + name, from);
+  while (at >= 0 && /[^ \t\n\f\r\/>]/.test(lower.charAt(at + 2 + name.length))) at = lower.indexOf("</" + name, at + 1);
+  if (at < 0) return lower.length;
+  var gt = lower.indexOf(">", at);
+  return gt < 0 ? lower.length : gt + 1;
+}
+/**
+ * Skip a dropped element that can nest inside itself, keeping the depth count.
+ * @param {string} lower - lower-cased source text.
+ * @param {number} from - index right after the opening tag.
+ * @param {string} name - lower-case tag name.
+ * @returns {number} index after the matching closing tag or the end of the input.
+ * EDGE: an unclosed element drops the rest of the input.
+ * WHY: svg, iframe, object, noscript and template carry content the spec drops whole.
+ */
+function skipTreeElement(lower, from, name) {
+  var n = lower.length, i = from, depth = 1, lt, m, j, q, ch, end;
+  while (i < n) {
+    lt = lower.indexOf("<", i);
+    if (lt < 0) return n;
+    if (lower.substr(lt, 4) === "<!--") { end = lower.indexOf("-->", lt + 4); i = end < 0 ? n : end + 3; continue; }
+    m = /^<\s*(\/?)\s*([a-z][a-z0-9:-]*)/.exec(lower.slice(lt, lt + 80));
+    if (!m) { i = lt + 1; continue; }
+    j = lt + m[0].length; q = "";
+    while (j < n) { ch = lower.charAt(j); if (q) { if (ch === q) q = ""; } else if (ch === "\"" || ch === "'") q = ch; else if (ch === ">") break; j++; }
+    end = j < n ? j + 1 : n;
+    if (!m[1] && (m[2] === "script" || m[2] === "style" || m[2] === "title")) { i = skipRawElement(lower, end, m[2]); continue; }
+    if (m[2] === name) {
+      if (m[1] === "/") { depth--; if (depth === 0) return end; }
+      else if (!/\/\s*$/.test(lower.slice(lt, j))) depth++;
+    }
+    i = end;
+  }
+  return n;
+}
+/**
+ * Check a tag name against a tag map using own properties only.
+ * @param {Object} map - tag lookup table such as VOID_TAGS.
+ * @param {string} name - lower-case tag name.
+ * @returns {boolean} true when the map lists the name itself (not an inherited key like "constructor").
+ * EDGE: names such as constructor or toString are unknown tags, so their text stays.
+ * WHY: plain-object lookups would otherwise treat inherited keys as real tags.
+ */
+function hasOwnTag(map, name) {
+  return Object.prototype.hasOwnProperty.call(map, name);
+}
+/**
+ * Split HTML source into open-tag, close-tag and text tokens; dropped elements vanish here.
+ * @param {string} src - HTML source, LF line endings.
+ * @returns {{tokens:Array,scripts:number}} token list and the number of script elements removed.
+ * EDGE: comments, doctype and processing instructions are skipped; an unclosed tag at the end is dropped.
+ * WHY: the page must never use DOMParser or innerHTML, so it reads tags with its own scanner.
+ */
+function tokenizeHtml(src) {
+  var tokens = [], scripts = 0, i = 0, n = src.length, lower = src.replace(/[A-Z]/g, function (c) { return c.toLowerCase(); }); // ASCII-only lower-casing keeps every index aligned with src
+  while (i < n) {
+    var lt = src.indexOf("<", i);
+    if (lt < 0) { tokens.push({ type: "text", text: decodeEntities(src.slice(i)) }); break; }
+    if (lt > i) tokens.push({ type: "text", text: decodeEntities(src.slice(i, lt)) });
+    var n1 = src.charAt(lt + 1);
+    if (src.substr(lt, 4) === "<!--") { var ce = src.indexOf("-->", lt + 4); i = ce < 0 ? n : ce + 3; continue; }
+    if (n1 === "!" || n1 === "?") { var de = src.indexOf(">", lt + 2); i = de < 0 ? n : de + 1; continue; }
+    if (n1 === "/") {
+      var cm = /^<\/\s*([a-zA-Z][a-zA-Z0-9:-]*)/.exec(src.slice(lt, lt + 80));
+      var cg = src.indexOf(">", lt + 2);
+      i = cg < 0 ? n : cg + 1;
+      if (cm) tokens.push({ type: "close", name: cm[1].toLowerCase() });
+      continue;
+    }
+    var om = /^<([a-zA-Z][a-zA-Z0-9:-]*)/.exec(src.slice(lt, lt + 80));
+    if (!om) { tokens.push({ type: "text", text: "<" }); i = lt + 1; continue; }
+    var j = lt + om[0].length, q = "", ch;
+    while (j < n) { ch = src.charAt(j); if (q) { if (ch === q) q = ""; } else if (ch === "\"" || ch === "'") q = ch; else if (ch === ">") break; j++; }
+    if (j >= n) { i = n; break; }
+    var raw = src.slice(lt + 1, j), name = om[1].toLowerCase();
+    i = j + 1;
+    if (name === "script") { scripts++; i = skipRawElement(lower, i, "script"); continue; }
+    if (name === "style" || name === "title") { i = skipRawElement(lower, i, name); continue; }
+    if (name === "head") {
+      var he = lower.indexOf("</head", i);
+      if (he < 0) { i = n; } else { var hg = lower.indexOf(">", he); i = hg < 0 ? n : hg + 1; }
+      continue;
+    }
+    var selfClose = /\/\s*$/.test(raw) || hasOwnTag(VOID_TAGS, name);
+    if (hasOwnTag(SKIP_TREE_TAGS, name)) { if (!/\/\s*$/.test(raw)) i = skipTreeElement(lower, i, name); continue; }
+    var href = "";
+    if (name === "a") {
+      var hm = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(raw);
+      if (hm) {
+        var hv = hm[1] != null ? hm[1] : (hm[2] != null ? hm[2] : hm[3]);
+        href = decodeEntities(hv);
+      }
+    }
+    tokens.push({ type: "open", name: name, href: href, selfClose: selfClose });
+  }
+  return { tokens: tokens, scripts: scripts };
+}
+// [SEC:tree]
+/**
+ * Build an element tree from tokens; stray closing tags are ignored and open tags close at the end.
+ * @param {Array} tokens - output of tokenizeHtml.
+ * @returns {Object} root node with children (element and text nodes).
+ * EDGE: depth over MAX_NESTING is ignored but its text stays; mismatched close tags pop to the matching open one.
+ * WHY: a tree lets the block builder walk nested inline and block elements without recursion tricks.
+ */
+function parseTree(tokens) {
+  var root = { type: "el", tag: "#root", href: "", children: [] };
+  var stack = [root], ignored = 0, i, k, t, parent, el, idx;
+  for (i = 0; i < tokens.length; i++) {
+    t = tokens[i];
+    parent = stack[stack.length - 1];
+    if (t.type === "text") { if (parent) parent.children.push({ type: "text", text: t.text }); continue; }
+    if (t.type === "open") {
+      if (t.selfClose) { if (parent) parent.children.push({ type: "el", tag: t.name, href: t.href, children: [] }); continue; }
+      if (ignored > 0 || stack.length - 1 >= MAX_NESTING) { ignored++; continue; }
+      el = { type: "el", tag: t.name, href: t.href, children: [] };
+      parent.children.push(el);
+      stack.push(el);
+      continue;
+    }
+    if (ignored > 0) { ignored--; continue; }
+    if (stack.length <= 1) continue;
+    idx = -1;
+    for (k = stack.length - 1; k >= 1; k--) { if (stack[k].tag === t.name) { idx = k; break; } }
+    if (idx > 0) stack.length = idx;
+  }
+  return root;
+}
+// [SEC:runs]
+// Tags that break the current paragraph and start a new block on both sides.
+var BLOCK_BREAK_TAGS = { p: 1, div: 1, section: 1, article: 1, header: 1, footer: 1, main: 1, nav: 1, aside: 1, figure: 1, figcaption: 1, address: 1, center: 1, form: 1, fieldset: 1, legend: 1, dl: 1, dt: 1, dd: 1, details: 1, summary: 1, caption: 1, hgroup: 1, menu: 1 };
+/**
+ * Pick the PDF font key for a run from its formatting counters.
+ * @param {{bold:number,italic:number,code:number}} fmt - active formatting counters.
+ * @returns {string} "F3" for code, "F2" for bold, else "F1".
+ * EDGE: italic has no base-14 italic face here, so italic text uses the normal face.
+ * WHY: the PDF uses only Helvetica, Helvetica-Bold and Courier.
+ */
+function plainFont(fmt) { return fmt.code > 0 ? "F3" : (fmt.bold > 0 ? "F2" : "F1"); }
+/**
+ * Copy a formatting state with one counter raised.
+ * @param {{bold:number,italic:number,code:number}} fmt - current state.
+ * @param {string} key - "bold", "italic" or "code".
+ * @returns {{bold:number,italic:number,code:number}} new state object.
+ * EDGE: never mutates the input, so nested tags restore cleanly.
+ * WHY: counters handle nesting like <b><b>x</b></b> without a stack of flags.
+ */
+function bump(fmt, key) {
+  var out = { bold: fmt.bold, italic: fmt.italic, code: fmt.code };
+  out[key] = out[key] + 1;
+  return out;
+}
+/**
+ * Append normal text to a run list, collapsing whitespace to single spaces.
+ * @param {Array} runs - run list to extend.
+ * @param {string} text - decoded text.
+ * @param {string} font - PDF font key.
+ * @param {boolean} [it] - true for italic text (kept as a run flag; the PDF uses the normal face).
+ * @returns {void}
+ * EDGE: no leading space at the start of a paragraph or after a break; adjacent runs of one font and style merge.
+ * WHY: HTML whitespace collapse is required for clean PDF text.
+ */
+function appendSpaced(runs, text, font, it) {
+  var t = String(text).replace(/[\s\u00A0]+/g, " ");
+  if (!t) return;
+  var last = runs.length ? runs[runs.length - 1] : null;
+  if (!last || last.br) t = t.replace(/^ /, "");
+  else if (/ $/.test(last.text) && t.charAt(0) === " ") t = t.slice(1);
+  if (!t) return;
+  if (last && !last.br && last.font === font && !!last.it === !!it) last.text += t;
+  else runs.push({ text: t, font: font, it: !!it });
+}
+/**
+ * Append fixed text (a link URL in brackets or a table cell space) without collapsing it.
+ * @param {Array} runs - run list to extend.
+ * @param {string} text - text to add unchanged.
+ * @param {string} font - PDF font key.
+ * @returns {void}
+ * EDGE: adjacent runs of one font merge.
+ * WHY: "text (url)" and the space between table cells must not be trimmed.
+ */
+function appendDirect(runs, text, font) {
+  if (!text) return;
+  var last = runs.length ? runs[runs.length - 1] : null;
+  if (last && !last.br && last.font === font && !last.it) last.text += text;
+  else runs.push({ text: text, font: font, it: false });
+}
+/**
+ * Tidy a run list: merge same-font runs, drop empty runs and trim breaks and spaces at both ends.
+ * @param {Array} runs - raw run list (text runs and {br:true} breaks).
+ * @returns {Array} clean run list (may be empty).
+ * EDGE: an empty paragraph gives []; two breaks in a row become one.
+ * WHY: layout code assumes no leading or trailing whitespace and no empty runs.
+ */
+function cleanRuns(runs) {
+  var out = [], i, r, t, last;
+  for (i = 0; i < runs.length; i++) {
+    r = runs[i];
+    if (r.br) { if (out.length && !out[out.length - 1].br) out.push({ br: true }); continue; }
+    t = r.text;
+    if (!t) continue;
+    last = out.length ? out[out.length - 1] : null;
+    if (last && !last.br && / $/.test(last.text) && t.charAt(0) === " ") t = t.slice(1);
+    if (!t) continue;
+    if (last && !last.br && last.font === r.font && !!last.it === !!r.it) last.text += t;
+    else out.push({ text: t, font: r.font, it: !!r.it });
+  }
+  while (out.length) {
+    last = out[out.length - 1];
+    if (last.br) { out.pop(); continue; }
+    last.text = last.text.replace(/ +$/, "");
+    if (!last.text) { out.pop(); continue; }
+    break;
+  }
+  while (out.length && out[0].br) out.shift();
+  return out;
+}
+/**
+ * True when an anchor href should be printed after its text.
+ * @param {string} href - anchor href, already entity-decoded.
+ * @returns {boolean} true for http, https and mailto links.
+ * EDGE: relative links, #anchors and javascript: links stay as text only.
+ * WHY: the spec prints only web and mail links; other schemes are not safe to show as links.
+ */
+function isWebLink(href) {
+  return /^(https?:|mailto:)/i.test(String(href || "").trim());
+}
+// [SEC:block-builder]
+/**
+ * Turn the element tree into a flat list of layout blocks (paragraphs, headings, lists, quotes, pre, rules).
+ * @param {Object} root - root node from parseTree.
+ * @returns {{blocks:Array,warnings:{images:number,tables:number}}} blocks and the dropped-content counts.
+ * EDGE: images count as skipped, tables flatten to one paragraph per row, empty lists and quotes render nothing.
+ * WHY: separating parsing from layout keeps the PDF writer simple and testable.
+ */
+function blocksFromTree(root) {
+  var warnings = { images: 0, tables: 0 };
+  var frames = [newFrame(0)];
+  var inTable = 0;
+  /**
+   * Make a block output frame (its own block list, inline runs, list stack and current list item).
+   * @param {number} indent - left indent for blocks in this frame, points.
+   * @returns {Object} fresh frame.
+   * EDGE: used for the root frame (0) and each blockquote (parent indent + 18).
+   * WHY: blockquotes nested in blockquotes then need no special cases.
+   */
+  function newFrame(indent) { return { indent: indent, out: [], runs: [], lists: [], item: null }; }
+  /**
+   * Current (innermost) frame.
+   * @returns {Object} frame on top of the stack.
+   * EDGE: never empty because the root frame is always present.
+   * WHY: short alias used by every helper below.
+   */
+  function fr() { return frames[frames.length - 1]; }
+  /**
+   * Finish the current inline run list and push it as a paragraph (or append it to the open list item).
+   * @returns {void}
+   * EDGE: a second paragraph inside one list item is joined with a hard break; empty runs do nothing.
+   * WHY: every block boundary calls this so text never leaks across blocks.
+   */
+  function flush() {
+    var f = fr(), runs = cleanRuns(f.runs), i;
+    f.runs = [];
+    if (!runs.length) return;
+    if (f.item) {
+      if (!f.item.runs.length) f.item.runs = runs;
+      else { f.item.runs.push({ br: true }); for (i = 0; i < runs.length; i++) f.item.runs.push(runs[i]); }
+    } else {
+      f.out.push({ type: "p", runs: runs });
+    }
+  }
+  /**
+   * Add a hard line break to the current runs.
+   * @returns {void}
+   * EDGE: a break at the start of a paragraph is ignored when the runs are cleaned.
+   * WHY: <br> is the only element that makes a hard break inside a paragraph.
+   */
+  function pushBreak() { if (fr().runs.length && !fr().runs[fr().runs.length - 1].br) fr().runs.push({ br: true }); }
+  /**
+   * Collect inline content of a node list into a run list (used for headings, list items and anchors).
+   * @param {Array} children - child nodes.
+   * @param {Object} fmt - formatting counters.
+   * @param {Array} runs - target run list.
+   * @returns {void}
+   * EDGE: block tags inside inline content are ignored, their text kept; images are counted as skipped.
+   * WHY: headings and anchors mix text, bold, italic, code and breaks in one line.
+   */
+  function collectInline(children, fmt, runs) {
+    var i, ch, tag;
+    for (i = 0; i < children.length; i++) {
+      ch = children[i];
+      if (ch.type === "text") { appendSpaced(runs, ch.text, plainFont(fmt), fmt.italic > 0); continue; }
+      tag = ch.tag;
+      if (tag === "br") { if (runs.length && !runs[runs.length - 1].br) runs.push({ br: true }); continue; }
+      if (tag === "img") { warnings.images++; continue; }
+      if (tag === "strong" || tag === "b") { collectInline(ch.children, bump(fmt, "bold"), runs); continue; }
+      if (tag === "em" || tag === "i") { collectInline(ch.children, bump(fmt, "italic"), runs); continue; }
+      if (tag === "code") { collectInline(ch.children, bump(fmt, "code"), runs); continue; }
+      if (tag === "a") {
+        collectInline(ch.children, fmt, runs);
+        if (isWebLink(ch.href)) appendDirect(runs, " (" + ch.href.trim() + ")", "F1");
+        continue;
+      }
+      collectInline(ch.children, fmt, runs);
+    }
+  }
+  /**
+   * Raw text of a node list (for <pre>), keeping every space and newline and turning <br> into a newline.
+   * @param {Object} node - element node.
+   * @returns {string} concatenated text.
+   * EDGE: all tags inside pre are ignored except <br>; entities were already decoded.
+   * WHY: preformatted text must not be whitespace-collapsed.
+   */
+  function rawText(node) {
+    var out = "", i, ch;
+    for (i = 0; i < node.children.length; i++) {
+      ch = node.children[i];
+      if (ch.type === "text") out += ch.text;
+      else if (ch.tag === "br") out += "\n";
+      else out += rawText(ch);
+    }
+    return out;
+  }
+  /**
+   * Walk an element's children and append blocks to the current frame.
+   * @param {Object} node - element node.
+   * @param {Object} fmt - active formatting counters.
+   * @returns {void}
+   * EDGE: unknown tags keep their children; inside a table only inline formatting survives.
+   * WHY: one recursive walker covers paragraphs, headings, lists, quotes, pre and tables.
+   */
+  function walk(node, fmt) {
+    var i, ch, tag, f, list, item, prev, sub, runs, j;
+    for (i = 0; i < node.children.length; i++) {
+      ch = node.children[i];
+      if (ch.type === "text") { appendSpaced(fr().runs, ch.text, plainFont(fmt), fmt.italic > 0); continue; }
+      tag = ch.tag;
+      if (inTable > 0 && !(tag === "table" || tag === "tr" || tag === "td" || tag === "th")) {
+        if (tag === "br") { pushBreak(); continue; }
+        if (tag === "img") { warnings.images++; continue; }
+        if (tag === "strong" || tag === "b") { walk(ch, bump(fmt, "bold")); continue; }
+        if (tag === "em" || tag === "i") { walk(ch, bump(fmt, "italic")); continue; }
+        if (tag === "code") { walk(ch, bump(fmt, "code")); continue; }
+        if (tag === "a") {
+          collectInline(ch.children, fmt, fr().runs);
+          if (isWebLink(ch.href)) appendDirect(fr().runs, " (" + ch.href.trim() + ")", "F1");
+          continue;
+        }
+        walk(ch, fmt);
+        continue;
+      }
+      if (tag === "table") { warnings.tables++; inTable++; walk(ch, fmt); inTable--; if (inTable === 0) flush(); continue; }
+      if (tag === "tr") { flush(); walk(ch, fmt); flush(); continue; }
+      if (tag === "td" || tag === "th") { walk(ch, fmt); appendDirect(fr().runs, " ", "F1"); continue; }
+      if (tag === "br") { pushBreak(); continue; }
+      if (tag === "img") { warnings.images++; continue; }
+      if (tag === "hr") { flush(); fr().out.push({ type: "hr" }); continue; }
+      if (/^h[1-6]$/.test(tag)) {
+        flush();
+        runs = [];
+        collectInline(ch.children, bump(fmt, "bold"), runs);
+        runs = cleanRuns(runs);
+        if (runs.length) fr().out.push({ type: "h", level: parseInt(tag.charAt(1), 10), runs: runs });
+        continue;
+      }
+      if (tag === "ul" || tag === "ol") {
+        flush();
+        f = fr();
+        list = { type: tag, depth: f.lists.length, items: [] };
+        f.out.push(list);
+        f.lists.push(list);
+        walk(ch, fmt);
+        flush();
+        f.lists.pop();
+        continue;
+      }
+      if (tag === "li") {
+        flush();
+        f = fr();
+        if (!f.lists.length) { walk(ch, fmt); continue; }
+        list = f.lists[f.lists.length - 1];
+        item = { runs: [], depth: list.depth };
+        list.items.push(item);
+        prev = f.item;
+        f.item = item;
+        walk(ch, fmt);
+        flush();
+        f.item = prev;
+        continue;
+      }
+      if (tag === "pre") { flush(); fr().out.push({ type: "pre", text: rawText(ch) }); continue; }
+      if (tag === "blockquote") {
+        flush();
+        sub = newFrame(fr().indent + BLOCKQUOTE_INDENT_PT);
+        frames.push(sub);
+        walk(ch, fmt);
+        flush();
+        frames.pop();
+        fr().out.push({ type: "blockquote", blocks: sub.out, indent: sub.indent });
+        continue;
+      }
+      if (tag === "strong" || tag === "b") { walk(ch, bump(fmt, "bold")); continue; }
+      if (tag === "em" || tag === "i") { walk(ch, bump(fmt, "italic")); continue; }
+      if (tag === "code") { walk(ch, bump(fmt, "code")); continue; }
+      if (tag === "a") {
+        collectInline(ch.children, fmt, fr().runs);
+        if (isWebLink(ch.href)) appendDirect(fr().runs, " (" + ch.href.trim() + ")", "F1");
+        continue;
+      }
+      if (hasOwnTag(BLOCK_BREAK_TAGS, tag)) { flush(); walk(ch, fmt); flush(); continue; }
+      walk(ch, fmt);
+    }
+  }
+  walk(root, { bold: 0, italic: 0, code: 0 });
+  flush();
+  return { blocks: frames[0].out, warnings: warnings };
+}
+/**
+ * Parse HTML source into layout blocks plus warnings.
+ * @param {string} src - HTML source, LF line endings.
+ * @returns {{blocks:Array,warnings:{images:number,tables:number,scripts:number}}} parsed result.
+ * EDGE: empty source returns no blocks.
+ * WHY: one entry point for the converter and the tests.
+ */
+function parseHtml(src) {
+  var tok = tokenizeHtml(src);
+  var tree = parseTree(tok.tokens);
+  var built = blocksFromTree(tree);
+  built.warnings.scripts = tok.scripts;
+  return built;
+}
+// [SEC:unicode]
+/**
+ * Replace lone UTF-16 surrogates with U+FFFD so every later scan sees clean text.
+ * @param {string} s - any text.
+ * @returns {string} text with valid surrogate pairs kept and lone ones replaced.
+ * EDGE: a high surrogate not followed by a low one and any stray low surrogate become U+FFFD.
+ * WHY: the spec asks for U+FFFD on lone surrogates.
+ */
+function cleanUnicode(s) {
+  var out = "", i, c, nx, t = String(s);
+  for (i = 0; i < t.length; i++) {
+    c = t.charCodeAt(i);
+    if (c >= 55296 && c <= 56319) {
+      nx = t.charCodeAt(i + 1);
+      if (nx >= 56320 && nx <= 57343) { out += t.charAt(i) + t.charAt(i + 1); i++; }
+      else out += "\uFFFD";
+    } else if (c >= 56320 && c <= 57343) out += "\uFFFD";
+    else out += t.charAt(i);
+  }
+  return out;
+}
+/**
+ * Count Unicode code points in a string.
+ * @param {string} s - clean text.
+ * @returns {number} number of code points.
+ * EDGE: astral characters count as one; this is the unit of MAX_HTML_CHARS.
+ * WHY: the 200,000 character limit is defined in characters, not UTF-16 units.
+ */
+function codePointCount(s) {
+  var n = 0, i, c, nx;
+  for (i = 0; i < s.length; i++) {
+    c = s.charCodeAt(i);
+    if (c >= 55296 && c <= 56319) { nx = s.charCodeAt(i + 1); if (nx >= 56320 && nx <= 57343) i++; }
+    n++;
+  }
+  return n;
+}
+/**
+ * Count layout blocks for the stats line (lists count their items, quotes their children).
+ * @param {Array} list - block list.
+ * @returns {number} block count.
+ * EDGE: an empty list is 0.
+ * WHY: the stats line shows how many blocks were produced.
+ */
+function countBlocks(list) {
+  var n = 0, i, b;
+  for (i = 0; i < list.length; i++) {
+    b = list[i];
+    n++;
+    if (b.type === "blockquote") n += countBlocks(b.blocks);
+    else if (b.type === "ul" || b.type === "ol") n += b.items.length;
+  }
+  return n;
+}
+// [SEC:winansi]
+/**
+ * Convert text to WinAnsiEncoding bytes for PDF strings.
+ * @param {string} text - clean text (valid surrogate pairs only).
+ * @returns {Array<number>} byte values.
+ * EDGE: ASCII 0x20-0x7E and Latin-1 0xA0-0xFF map to themselves; mapped punctuation uses 0x80-0x9F; anything else becomes '?'.
+ * WHY: the PDF uses the standard Helvetica and Courier fonts with WinAnsiEncoding, so text must be single bytes.
+ */
+function toWinAnsiBytes(text) {
+  var out = [], s = String(text), i, c, nx;
+  for (i = 0; i < s.length; i++) {
+    c = s.charCodeAt(i);
+    if (c >= 55296 && c <= 56319) {
+      nx = s.charCodeAt(i + 1);
+      if (nx >= 56320 && nx <= 57343) { i++; out.push(63); continue; }
+      out.push(63); continue;
+    }
+    if (c >= 56320 && c <= 57343) { out.push(63); continue; }
+    if ((c >= 32 && c <= 126) || (c >= 160 && c <= 255)) { out.push(c); continue; }
+    if (Object.prototype.hasOwnProperty.call(WINANSI_SPECIAL, c)) { out.push(WINANSI_SPECIAL[c]); continue; }
+    out.push(63);
+  }
+  return out;
+}
+// [SEC:pdf-string]
+/**
+ * Write one PDF literal string with WinAnsi bytes and the required escapes.
+ * @param {string} text - text to write.
+ * @returns {string} ASCII PDF string such as (Hi) or (\\251).
+ * EDGE: backslash, '(' and ')' get a backslash; bytes under 32 or over 126 become three-digit octal.
+ * WHY: all PDF syntax stays ASCII, so string length equals byte length and xref offsets are simple.
+ */
+function pdfString(text) {
+  var bytes = toWinAnsiBytes(text), out = "(", i, b;
+  for (i = 0; i < bytes.length; i++) {
+    b = bytes[i];
+    if (b === 40 || b === 41 || b === 92) out += "\\" + String.fromCharCode(b);
+    else if (b < 32 || b > 126) out += "\\" + ("000" + b.toString(8)).slice(-3);
+    else out += String.fromCharCode(b);
+  }
+  return out + ")";
+}
+/**
+ * Format a small PDF number with at most two decimals, no trailing zeros.
+ * @param {number} v - finite number.
+ * @returns {string} text such as "54", "595.28" or "0.75".
+ * EDGE: negative zero shows as "0".
+ * WHY: PDF coordinates need compact, stable text for xref offsets and tests.
+ */
+function fnum(v) {
+  var r = Math.round(Number(v) * 100) / 100;
+  return String(r === 0 ? 0 : r);
+}
+// [SEC:widths]
+/**
+ * Measure a text run in points with the own Helvetica, Helvetica-Bold and Courier width tables.
+ * @param {string} text - run text.
+ * @param {string} font - "F1", "F2" or "F3".
+ * @param {number} size - font size in points.
+ * @returns {number} width in points.
+ * EDGE: non-ASCII characters use the NONASCII_WIDTH fallback; Courier is 600 for every glyph.
+ * WHY: greedy line wrapping needs the same widths the PDF fonts really use.
+ */
+function measureText(text, font, size) {
+  var total = 0, i, c, w, s = String(text);
+  for (i = 0; i < s.length; i++) {
+    c = s.charCodeAt(i);
+    if (font === "F3") w = COURIER_WIDTH;
+    else if (c >= 32 && c <= 126) w = (font === "F2" ? HELV_BOLD_W : HELV_W)[c - 32];
+    else w = NONASCII_WIDTH[font] || 556;
+    total += w;
+  }
+  return total * size / 1000;
+}
+// [SEC:wrapping]
+/**
+ * Merge neighbouring text segments that share one font.
+ * @param {Array} segs - segments {text, font}.
+ * @returns {Array} merged segments.
+ * EDGE: empty segments are dropped.
+ * WHY: one Tj per font run keeps the content stream small and clean.
+ */
+function mergeSegs(segs) {
+  var out = [], i, s;
+  for (i = 0; i < segs.length; i++) {
+    s = segs[i];
+    if (!s.text) continue;
+    if (out.length && out[out.length - 1].font === s.font) out[out.length - 1].text += s.text;
+    else out.push({ text: s.text, font: s.font });
+  }
+  return out;
+}
+/**
+ * Greedy word wrap of a run list into lines of measured segments.
+ * @param {Array} runs - clean runs {text, font} and {br:true} breaks.
+ * @param {number} width - maximum line width in points.
+ * @param {number} size - font size in points.
+ * @returns {Array<Array<{text:string,font:string}>>} lines of segments.
+ * EDGE: no hyphenation; a word wider than the line sits alone and overflows to the margin; hard breaks start a new line.
+ * WHY: the spec asks for greedy wrapping with the own width tables.
+ */
+function wrapRuns(runs, width, size) {
+  var lines = [], line = [], lineW = 0, hasSpace = false, spaceW = 0, spaceFont = "F1";
+  /**
+   * Close the current line (if it has words) and reset the wrap state.
+   * @returns {void}
+   * EDGE: an empty line is skipped, so two breaks never make a blank line.
+   * WHY: keeps the greedy loop short.
+   */
+  function pushLine() {
+    if (line.length) lines.push(mergeSegs(line));
+    line = []; lineW = 0; hasSpace = false; spaceW = 0;
+  }
+  var i, p, run, parts, word, w, add;
+  for (i = 0; i < runs.length; i++) {
+    run = runs[i];
+    if (run.br) { pushLine(); continue; }
+    parts = run.text.split(" ");
+    for (p = 0; p < parts.length; p++) {
+      if (p > 0) { hasSpace = true; spaceFont = run.font; spaceW = measureText(" ", run.font, size); }
+      word = parts[p];
+      if (!word) continue;
+      w = measureText(word, run.font, size);
+      if (line.length) {
+        add = (hasSpace ? spaceW : 0) + w;
+        if (lineW + add <= width + 0.001) {
+          if (hasSpace) { line.push({ text: " ", font: spaceFont }); lineW += spaceW; }
+          line.push({ text: word, font: run.font });
+          lineW += w;
+        } else {
+          pushLine();
+          line.push({ text: word, font: run.font });
+          lineW = w;
+        }
+      } else {
+        line.push({ text: word, font: run.font });
+        lineW = w;
+      }
+      hasSpace = false;
+    }
+  }
+  pushLine();
+  return lines;
+}
+// [SEC:layout]
+/**
+ * Place blocks on pages: greedy lines, page breaks at the bottom margin, 400-page cap.
+ * @param {Array} blocks - block list from blocksFromTree.
+ * @param {string} pageSizeKey - "letter" or "a4".
+ * @returns {{pages:Array<truncated:boolean}} page ops (PDF text and line commands) and the cut flag.
+ * EDGE: a block that needs more room starts on a new page; once 400 pages exist no more is added.
+ * WHY: the same layout serves preview stats and the PDF writer; positions are in points from the page top-left.
+ */
+function layoutPdf(blocks, pageSizeKey) {
+  var sz = PAGE_SIZES[pageSizeKey] || PAGE_SIZES.letter;
+  var W = sz[0], H = sz[1];
+  var contentW = W - 2 * MARGIN_PT;
+  var bottom = H - MARGIN_PT;
+  var pages = [], cur = null, y = 0, truncated = false;
+  /**
+   * Start a new page and reset the top cursor.
+   * @returns {void}
+   * EDGE: callers check the page cap with ensure() first.
+   * WHY: every draw helper writes into the current page object.
+   */
+  function newPage() { cur = { ops: [] }; pages.push(cur); y = MARGIN_PT; }
+  /**
+   * Make sure a block of the given height fits, moving to a new page when needed.
+   * @param {number} h - height needed, points.
+   * @returns {boolean} false when the MAX_PAGES cap is reached (layout stops).
+   * EDGE: sets truncated when the cap stops the layout.
+   * WHY: headings and paragraphs should not split across pages mid-line.
+   */
+  function ensure(h) {
+    if (y + h <= bottom + 0.01) return true;
+    if (pages.length >= MAX_PAGES) { truncated = true; return false; }
+    newPage();
+    return true;
+  }
+  /**
+   * Append one text-drawing command at x from the left and top from the page top.
+   * @param {number} x - left edge, points.
+   * @param {number} top - top of the line box from the page top, points.
+   * @param {string} font - "F1", "F2" or "F3".
+   * @param {number} size - font size, points.
+   * @param {string} text - text to draw.
+   * @returns {void}
+   * EDGE: baseline sits size points below the line top, the simple rule this page uses everywhere.
+   * WHY: PDF text placement is one BT..ET block with font, position and a literal string.
+   */
+  function drawText(x, top, font, size, text) {
+    var baseline = H - top - size;
+    cur.ops.push("BT /" + font + " " + fnum(size) + " Tf 1 0 0 1 " + fnum(x) + " " + fnum(baseline) + " Tm " + pdfString(text) + " Tj ET");
+  }
+  /**
+   * Draw a run list as wrapped lines, optionally with a list marker on the first line.
+   * @param {Array} runs - clean runs.
+   * @param {number} x - left edge, points.
+   * @param {{font:string,size:number,lh:number}} style - font, size and line height.
+   * @param {number} width - wrap width, points.
+   * @param {{text:string,x:number}|null} marker - list bullet or number, or null.
+   * @returns {void}
+   * EDGE: stops quietly when the page cap is reached.
+   * WHY: paragraphs, headings and list items all share this line drawer.
+   */
+  function drawRuns(runs, x, style, width, marker) {
+    var lines = wrapRuns(runs, width, style.size), i, s, seg, cx;
+    for (i = 0; i < lines.length; i++) {
+      if (!ensure(style.lh)) return;
+      if (i === 0 && marker) drawText(marker.x, y, "F1", style.size, marker.text);
+      cx = x;
+      for (s = 0; s < lines[i].length; s++) {
+        seg = lines[i][s];
+        drawText(cx, y, seg.font, style.size, seg.text);
+        cx += measureText(seg.text, seg.font, style.size);
+      }
+      y += style.lh;
+    }
+  }
+  /**
+   * Draw one block at the given left indent.
+   * @param {Object} b - layout block.
+   * @param {number} indent - left indent for this block, points.
+   * @returns {void}
+   * EDGE: pre lines do not wrap; a quote rule is drawn only when the quote stays on one page; short lists skip empty items.
+   * WHY: one function per block type keeps the layout rules easy to check.
+   */
+  function renderBlock(b, indent) {
+    if (truncated) return;
+    var x = MARGIN_PT + indent, width = contentW - indent, st, stp, lines, i, yStart, pageStart, k, item, d, itemIndent, ix, iw, marker, markerX;
+    if (b.type === "p") { drawRuns(b.runs, x, STYLES.body, width, null); return; }
+    if (b.type === "h") { st = STYLES["h" + b.level] || STYLES.body; drawRuns(b.runs, x, st, width, null); return; }
+    if (b.type === "pre") {
+      stp = STYLES.pre;
+      lines = String(b.text).split("\n");
+      for (i = 0; i < lines.length; i++) {
+        if (!ensure(stp.lh)) return;
+        drawText(x + PRE_INDENT_PT, y, stp.font, stp.size, lines[i]);
+        y += stp.lh;
+      }
+      return;
+    }
+    if (b.type === "hr") {
+      if (!ensure(HR_SPACE_PT + HR_THICKNESS_PT + HR_SPACE_PT)) return;
+      y += HR_SPACE_PT;
+      cur.ops.push("q " + fnum(HR_THICKNESS_PT) + " w " + fnum(x) + " " + fnum(H - y - HR_THICKNESS_PT / 2) + " m " + fnum(x + width) + " " + fnum(H - y - HR_THICKNESS_PT / 2) + " l S Q");
+      y += HR_THICKNESS_PT + HR_SPACE_PT;
+      return;
+    }
+    if (b.type === "blockquote") {
+      yStart = y;
+      pageStart = cur;
+      renderBlocks(b.blocks, indent + BLOCKQUOTE_INDENT_PT);
+      if (cur === pageStart && y > yStart) {
+        cur.ops.push("q " + fnum(BLOCKQUOTE_RULE_GREY) + " g " + fnum(x + 4) + " " + fnum(H - y) + " " + fnum(BLOCKQUOTE_RULE_PT) + " " + fnum(y - yStart) + " re f Q");
+      }
+      return;
+    }
+    if (b.type === "ul" || b.type === "ol") {
+      for (k = 0; k < b.items.length; k++) {
+        item = b.items[k];
+        d = item.depth || 0;
+        itemIndent = indent + LIST_INDENT_PT * (d + 1);
+        ix = MARGIN_PT + itemIndent;
+        iw = contentW - itemIndent;
+        marker = b.type === "ul" ? "\u2022" : (k + 1) + ".";
+        markerX = ix - LIST_MARKER_GAP_PT;
+        drawRuns(item.runs, ix, STYLES.body, iw, { text: marker, x: markerX });
+      }
+      return;
+    }
+  }
+  /**
+   * Draw a list of blocks in order at one indent level.
+   * @param {Array} list - block list.
+   * @param {number} indent - left indent, points.
+   * @returns {void}
+   * EDGE: stops when the layout is truncated.
+   * WHY: blockquotes recurse into this function.
+   */
+  function renderBlocks(list, indent) {
+    for (var i = 0; i < list.length; i++) {
+      if (truncated) return;
+      renderBlock(list[i], indent);
+    }
+  }
+  newPage();
+  renderBlocks(blocks, 0);
+  return { pages: pages, truncated: truncated };
+}
+// [SEC:pdf-writer]
+/**
+ * Assemble a PDF 1.4 file from layout pages: catalog, pages, three fonts, page and content objects, xref, trailer.
+ * @param {Array} pages - page ops from layoutPdf.
+ * @param {string} pageSizeKey - "letter" or "a4".
+ * @returns {{text:string,bytes:Uint8Array}} the PDF as ASCII text and UTF-8 bytes.
+ * EDGE: offsets are byte counts via TextEncoder, so the xref table is exact; empty pages still get one blank page.
+ * WHY: the spec wants a small own writer with base-14 fonts and uncompressed streams.
+ */
+function buildPdf(pages, pageSizeKey) {
+  var sz = PAGE_SIZES[pageSizeKey] || PAGE_SIZES.letter;
+  var W = sz[0], H = sz[1];
+  var n = pages.length, firstPageObj = 6, i, p, kids = [], objs = [], pageId, contentId, streamText;
+  for (i = 0; i < n; i++) kids.push((firstPageObj + i * 2) + " 0 R");
+  objs.push("<< /Type /Catalog /Pages 2 0 R >>");
+  objs.push("<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + n + " >>");
+  objs.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  objs.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  objs.push("<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>");
+  for (p = 0; p < n; p++) {
+    pageId = firstPageObj + p * 2;
+    contentId = pageId + 1;
+    streamText = pages[p].ops.join("\n");
+    objs.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + fnum(W) + " " + fnum(H) + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents " + contentId + " 0 R >>");
+    objs.push("<< /Length " + streamText.length + " >>\nstream\n" + streamText + "\nendstream");
+  }
+  var enc = new TextEncoder();
+  var out = "%PDF-1.4\n", offsets = [], o;
+  /**
+   * Byte length of an ASCII string as UTF-8 (equal to its length here).
+   * @param {string} s - ASCII text.
+   * @returns {number} byte count.
+   * EDGE: never called with non-ASCII, because strings are octal-escaped.
+   * WHY: xref offsets and stream lengths count bytes, not characters.
+   */
+  function blen(s) { return enc.encode(s).length; }
+  for (o = 0; o < objs.length; o++) {
+    offsets.push(blen(out));
+    out += (o + 1) + " 0 obj\n" + objs[o] + "\nendobj\n";
+  }
+  var xref = blen(out), count = objs.length + 1, e;
+  out += "xref\n0 " + count + "\n0000000000 65535 f \n";
+  for (e = 0; e < offsets.length; e++) out += ("000000000" + offsets[e]).slice(-10) + " 00000 n \n";
+  out += "trailer\n<< /Size " + count + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n";
+  return { text: out, bytes: enc.encode(out) };
+}
+// [SEC:convert]
+/**
+ * Convert HTML source to PDF bytes, blocks and warnings (the one function the page controller calls).
+ * @param {string} src - raw HTML text from the text box or file.
+ * @param {string} pageSizeKey - "letter" or "a4".
+ * @returns {{ok:boolean,error?:string,blocks?:Array,pages?:number,bytes?:number,pdfBytes?:Uint8Array,pdfText?:string,warnings?:Array,blockCount?:number}} result.
+ * EDGE: over 200,000 code points or empty input returns ok:false with a message and nothing converted.
+ * WHY: keeps parsing, layout and writing behind one checked entry point.
+ */
+function convertHtml(src, pageSizeKey) {
+  var clean = cleanUnicode(typeof src === "string" ? src : "");
+  if (codePointCount(clean) > MAX_HTML_CHARS) return { ok: false, error: MSG.tooLong };
+  var text = clean.replace(/\r\n?/g, "\n");
+  if (!text.replace(/[\s\u00A0]+/g, "").length) return { ok: false, error: MSG.empty };
+  var key = pageSizeKey === "a4" ? "a4" : "letter";
+  var parsed = parseHtml(text);
+  var lay = layoutPdf(parsed.blocks, key);
+  var pdf = buildPdf(lay.pages, key);
+  var warnParts = [];
+  if (parsed.warnings.images) warnParts.push(MSG.images(parsed.warnings.images));
+  if (parsed.warnings.tables) warnParts.push(MSG.tables(parsed.warnings.tables));
+  if (parsed.warnings.scripts) warnParts.push(MSG.scripts(parsed.warnings.scripts));
+  if (lay.truncated) warnParts.push(MSG.cut);
+  return {
+    ok: true, blocks: parsed.blocks, pages: lay.pages.length, bytes: pdf.bytes.length,
+    pdfBytes: pdf.bytes, pdfText: pdf.text, warnings: warnParts, blockCount: countBlocks(parsed.blocks)
+  };
+}
+/* ===== ZONE 3 END ===== */
+/* ===== ZONE 4 START: DOM Controller ===== */
+// [SEC:preview]
+/**
+ * Make one element with textContent only.
+ * @param {string} tag - element name.
+ * @param {string} [text] - text to set, or omitted for an empty element.
+ * @returns {Element} new element.
+ * EDGE: text is set through textContent, never as HTML.
+ * WHY: user HTML must never become live DOM.
+ */
+function makeEl(tag, text) {
+  var e = document.createElement(tag);
+  if (text != null) e.textContent = text;
+  return e;
+}
+/**
+ * Append runs of a block to a paragraph element as spans, strong, code and br nodes.
+ * @param {Element} p - target paragraph element.
+ * @param {Array} runs - clean runs.
+ * @returns {void}
+ * EDGE: a break run adds a <br>; code uses <code>, bold uses <strong>, italic stays plain text.
+ * WHY: the preview shows the same text and emphasis the PDF gets.
+ */
+function appendRunsToEl(p, runs) {
+  var i, r, tag;
+  for (i = 0; i < runs.length; i++) {
+    r = runs[i];
+    if (r.br) { p.appendChild(document.createElement("br")); continue; }
+    tag = r.font === "F2" ? "strong" : (r.font === "F3" ? "code" : (r.it ? "em" : "span"));
+    p.appendChild(makeEl(tag, r.text));
+  }
+}
+/**
+ * Build preview nodes for a block list into a container (cleared first).
+ * @param {Element} container - preview container.
+ * @param {Array} list - layout blocks.
+ * @returns {void}
+ * EDGE: unknown block types are skipped; empty lists make an empty element.
+ * WHY: one recursive builder covers paragraphs, headings, lists, quotes, pre and rules.
+ */
+function appendBlocksToEl(container, list) {
+  var i, b, el, p, tag, k, listEl, li;
+  for (i = 0; i < list.length; i++) {
+    b = list[i];
+    if (b.type === "p") {
+      p = makeEl("p"); appendRunsToEl(p, b.runs); container.appendChild(p);
+    } else if (b.type === "h") {
+      tag = "h" + Math.min(6, b.level + 2);
+      el = makeEl(tag); appendRunsToEl(el, b.runs); container.appendChild(el);
+    } else if (b.type === "pre") {
+      el = makeEl("pre", b.text); container.appendChild(el);
+    } else if (b.type === "hr") {
+      container.appendChild(document.createElement("hr"));
+    } else if (b.type === "blockquote") {
+      el = makeEl("blockquote"); appendBlocksToEl(el, b.blocks); container.appendChild(el);
+    } else if (b.type === "ul" || b.type === "ol") {
+      listEl = makeEl(b.type);
+      for (k = 0; k < b.items.length; k++) {
+        li = makeEl("li");
+        if (b.items[k].depth) li.className = "d" + Math.min(3, b.items[k].depth);
+        appendRunsToEl(li, b.items[k].runs);
+        listEl.appendChild(li);
+      }
+      container.appendChild(listEl);
+    }
+  }
+}
+/**
+ * Replace the preview content with the parsed blocks (textContent only).
+ * @param {Element} container - preview container.
+ * @param {Array} blocks - layout blocks.
+ * @returns {void}
+ * EDGE: clears old nodes first; never builds HTML from the source.
+ * WHY: the preview must always match the last successful conversion.
+ */
+function renderPreview(container, blocks) {
+  while (container.firstChild) container.removeChild(container.firstChild);
+  if (blocks && blocks.length) appendBlocksToEl(container, blocks);
+}
+/**
+ * Format an integer with US thousands commas.
+ * @param {number} n - non-negative integer.
+ * @returns {string} text such as "12,345".
+ * EDGE: non-finite values show "0".
+ * WHY: the stats line is easier to read with grouped bytes.
+ */
+function groupNum(n) {
+  if (!isFinite(n)) return "0";
+  return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+// [SEC:controller]
+/**
+ * Wire the page controls: live Convert, Download, Copy summary, Clear, file open, drag and drop.
+ * @returns {void}
+ * EDGE: bad input shows MSG text and disables Download; Escape clears the form.
+ * WHY: one closure holds all DOM state and timer; nothing is stored outside memory.
+ */
+(function initConverter() {
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { timer: null, result: null };
+  var input = $("html-input"), preview = $("preview"), statusEl = $("status-msg"), warnEl = $("warn-msg"), statsEl = $("stats-msg"), pageSel = $("page-size"), dl = $("download-btn"), dropZone = $("drop-zone");
+  /**
+   * Show a message in the status line with an optional kind class.
+   * @param {string} msg - message text.
+   * @param {string} kind - "ok", "err" or empty.
+   * @returns {void}
+   * EDGE: empty kind removes the color class.
+   * WHY: the status line is the single aria-live region for results and errors.
+   */
+  function setStatus(msg, kind) {
+    statusEl.textContent = msg;
+    statusEl.className = "status" + (kind ? " " + kind : "");
+  }
+  /**
+   * Clear the preview, warnings and stats and reset the last result.
+   * @returns {void}
+   * EDGE: Download is disabled while there is no result.
+   * WHY: callers that reject input must not leave an old preview on screen.
+   */
+  function clearOutput() {
+    state.result = null;
+    dl.disabled = true;
+    renderPreview(preview, []);
+    warnEl.textContent = "";
+    statsEl.textContent = "";
+  }
+  /**
+   * Convert the current text box value and update preview, stats, warnings and Download.
+   * @returns {void}
+   * EDGE: empty text, too-long text and parse results that fail show a message and no download.
+   * WHY: live typing, the Convert button, file open and page-size changes all run this one path.
+   */
+  function runConvert() {
+    var r = convertHtml(input.value, pageSel.value);
+    if (!r.ok) { clearOutput(); setStatus(r.error, "err"); return; }
+    state.result = r;
+    renderPreview(preview, r.blocks);
+    warnEl.textContent = r.warnings.length ? r.warnings.join(" · ") : "";
+    statsEl.textContent = groupNum(r.blockCount) + " blocks · " + r.pages + (r.pages === 1 ? " page · " : " pages · ") + groupNum(r.bytes) + " PDF bytes";
+    dl.disabled = false;
+    setStatus(MSG.converted, "ok");
+  }
+  /**
+   * Queue one live conversion after the debounce delay, replacing an older queued one.
+   * @returns {void}
+   * EDGE: only the last keystroke within 150 ms converts.
+   * WHY: converting on every keystroke would waste work on long HTML.
+   */
+  function scheduleConvert() {
+    if (state.timer) clearTimeout(state.timer);
+    state.timer = setTimeout(function () { state.timer = null; runConvert(); }, DEBOUNCE_MS);
+  }
+  /**
+   * Read a picked or dropped file, check type, size and length, then convert it.
+   * @param {File} file - file from the input or a drop.
+   * @returns {void}
+   * EDGE: wrong extension or too big shows a message and leaves the old text; read errors show MSG.fileReadError.
+   * WHY: files are read locally with file.text(); nothing is uploaded.
+   */
+  function loadFile(file) {
+    if (!file) return;
+    if (!/\.(html?|txt)$/i.test(file.name || "")) { setStatus(MSG.badFile, "err"); return; }
+    if (file.size > MAX_FILE_BYTES) { setStatus(MSG.tooLongFile, "err"); return; }
+    file.text().then(function (txt) {
+      if (codePointCount(cleanUnicode(txt)) > MAX_HTML_CHARS) { setStatus(MSG.tooLong, "err"); return; }
+      input.value = txt;
+      runConvert();
+    }).catch(function () { setStatus(MSG.fileReadError, "err"); });
+  }
+  /**
+   * Save the last PDF as page.pdf through a blob URL.
+   * @returns {void}
+   * EDGE: no result shows MSG.nothingDownload; the blob URL is revoked after the click.
+   * WHY: the download must stay fully local and release its memory.
+   */
+  function downloadPdf() {
+    var r = state.result;
+    if (!r) { setStatus(MSG.nothingDownload, "err"); return; }
+    var blob = new Blob([r.pdfBytes], { type: "application/pdf" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "page.pdf";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setStatus(MSG.downloaded, "ok");
+  }
+  /**
+   * Copy the current stats and warnings line to the clipboard.
+   * @returns {void}
+   * EDGE: without clipboard access shows MSG.copyFail and keeps the summary text on screen for manual copy.
+   * WHY: the summary is short and gives blocks, pages, bytes and warnings at once.
+   */
+  function copySummary() {
+    var r = state.result;
+    var text = r ? (groupNum(r.blockCount) + " blocks, " + r.pages + (r.pages === 1 ? " page, " : " pages, ") + groupNum(r.bytes) + " PDF bytes" + (r.warnings.length ? " — " + r.warnings.join(", ") : "")) : MSG.nothingDownload;
+    statsEl.textContent = text;
+    if (!navigator.clipboard || !navigator.clipboard.writeText) { setStatus(MSG.copyFail, "err"); return; }
+    navigator.clipboard.writeText(text).then(function () { setStatus(MSG.copied, "ok"); }, function () { setStatus(MSG.copyFail, "err"); });
+  }
+  /**
+   * Clear the text box, preview and result, then focus the text box.
+   * @returns {void}
+   * EDGE: resets the page-size select to Letter too.
+   * WHY: Clear puts the whole form back to an empty start.
+   */
+  function clearAll() {
+    if (state.timer) { clearTimeout(state.timer); state.timer = null; }
+    input.value = "";
+    pageSel.value = "letter";
+    clearOutput();
+    setStatus(MSG.cleared, "");
+    input.focus();
+  }
+  input.addEventListener("input", scheduleConvert);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runConvert(); }
+  });
+  $("run-btn").addEventListener("click", function () { if (state.timer) { clearTimeout(state.timer); state.timer = null; } runConvert(); });
+  dl.addEventListener("click", downloadPdf);
+  $("copy-btn").addEventListener("click", copySummary);
+  $("reset-btn").addEventListener("click", clearAll);
+  pageSel.addEventListener("change", runConvert);
+  $("file-input").addEventListener("change", function (e) { var f = e.target.files && e.target.files[0]; loadFile(f); e.target.value = ""; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") clearAll(); });
+  dropZone.addEventListener("dragover", function (e) { e.preventDefault(); dropZone.classList.add("drop-on"); });
+  dropZone.addEventListener("dragleave", function () { dropZone.classList.remove("drop-on"); });
+  dropZone.addEventListener("drop", function (e) {
+    e.preventDefault();
+    dropZone.classList.remove("drop-on");
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) loadFile(e.dataTransfer.files[0]);
+  });
+  runConvert();
+})();
+
+// [SEC:theme]
+/**
+ * Apply a theme to the page and sync the toggle label.
+ * @param {"light"|"dark"} theme - theme to apply.
+ * @returns {void}
+ * EDGE: any value other than "dark" is treated as light for the label.
+ * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+ */
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+  document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+}
+/**
+ * Pick the first theme from the system setting and follow later system changes until the user toggles.
+ * @returns {void}
+ * EDGE: without matchMedia the page starts light; old browsers use addListener.
+ * WHY: the theme stays in memory only, so the page stores nothing on the device.
+ */
+(function initTheme() {
+  var choice = null;
+  var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  applyTheme(mq && mq.matches ? "dark" : "light");
+  if (mq) {
+    /**
+     * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+     * @param {MediaQueryListEvent} ev - media query change event.
+     * @returns {void}
+     * EDGE: ignored after a manual toggle (choice is set).
+     * WHY: follows the system until the user picks a theme for this visit.
+     */
+    var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+    if (mq.addEventListener) mq.addEventListener("change", followSystem);
+    else if (mq.addListener) mq.addListener(followSystem);
+  }
+  /**
+   * Event handler for #themeBtn click -> flips between light and dark for this page view.
+   * @param {MouseEvent} event - click event (unused).
+   * @returns {void}
+   * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+   * WHY: users can override the system theme without any storage.
+   */
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    choice = current === "dark" ? "light" : "dark";
+    applyTheme(choice);
+  });
+})();
+
+// [SEC:web-only]
+/**
+ * Hide site-only links and controls when the page runs as a saved file from disk.
+ * @returns {void}
+ * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+ * WHY: a downloaded copy has no index.html page and nothing to download.
+ */
+(function hideWebOnlyOnFile() {
+  if (location.protocol !== "file:") return;
+  document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+  document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+})();
+/* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

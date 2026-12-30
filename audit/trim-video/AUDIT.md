@@ -183,3 +183,9 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none blocking. Advisory (ledger hygiene, no process breach): the Step 6 fix r2 Entry #10 (no source change) has no rubric row, and the number #12 is used by two entries; old rows left as written. Token log lines 819/821 name gemini-4-neon-low while the notes say Codex fallback. Snapshot CSP/Redesign/SHA filled from QA rows and gate.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close.
+
+### Entry #14 — Re-sign-off after source change (patch 1) — `Claude Sonnet 5.5` (`2026-12-30`)
+- **Action Taken:** Source changed after the Step 9 sign-off (patch 1, task T06). Re-reviewed in `reports/review/fix-T06.md`; extra browser checks of the built page and the full gate (`verify_offline` + `verify_content`, 337 passed) are in `reports/review/fix-T05.md`. Patch 1: removed long aria-label from the role=button drop zone (visible text names it).
+- **Fixes:** none in this entry. Receipt `reports/trim-video.json`: `sha256_dist` `39c3ce0323bb` -> `94e108a6b1b6`, one row appended to `resignoffs`. No other receipt field changed.
+- **Findings:** none new. No open High finding; earlier findings and their status are unchanged above.
+- **Verdict:** PASS (re-sign-off of the changed build only). Status comes from `scripts/build_and_stamp.py`, not from this entry.

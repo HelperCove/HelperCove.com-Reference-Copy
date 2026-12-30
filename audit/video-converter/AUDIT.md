@@ -112,3 +112,9 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none blocking. Advisory: QA Sync PASS rests on the gate run, not a separate src/dist diff. Receipt `7_recheck` synced to the ledger (CLEAN). Snapshot CSP/Redesign/SHA filled from the QA row and gate.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close.
+
+### Entry #10 — Re-sign-off after source change (patch 1) — `Claude Sonnet 5.5` (`2026-12-30`)
+- **Action Taken:** Source changed after the Step 9 sign-off (patch 1, task T06). Re-reviewed in `reports/review/fix-T06.md`; extra browser checks of the built page and the full gate (`verify_offline` + `verify_content`, 337 passed) are in `reports/review/fix-T05.md`. Patch 1: removed long aria-label from the role=button drop zone (visible text names it).
+- **Fixes:** none in this entry. Receipt `reports/video-converter.json`: `sha256_dist` `8a2ac2e13feb` -> `195116b2c195`, one row appended to `resignoffs`. No other receipt field changed.
+- **Findings:** none new. No open High finding; earlier findings and their status are unchanged above.
+- **Verdict:** PASS (re-sign-off of the changed build only). Status comes from `scripts/build_and_stamp.py`, not from this entry.

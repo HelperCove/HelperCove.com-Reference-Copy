@@ -236,3 +236,9 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Fixes:** none. Receipt: `final_signoff` PASS, `signers.final` set, `9_final` PASS, `10_close` OK.
 - **PASS** — `split-pdf` signed off for `wave-rebuild-2026-12-29`.
 - **Handoff Notes for Next Step:** Step 10 Close (done).
+
+### Entry #22 — Re-sign-off after source change (patch 1) — `Claude Sonnet 5.5` (`2026-12-30`)
+- **Action Taken:** Source changed after the Step 9 sign-off (patch 1, task T06). Re-reviewed in `reports/review/fix-T06.md`; extra browser checks of the built page and the full gate (`verify_offline` + `verify_content`, 337 passed) are in `reports/review/fix-T05.md`. Patch 1: file input moved out of the role=button dropzone and given its own aria-label. Checked: dropzone holds no input; click and Enter on the dropzone both open the file chooser in built dist.
+- **Fixes:** none in this entry. Receipt `reports/split-pdf.json`: `sha256_dist` `d7c9959cca9a` -> `58af5fa4cb00`, one row appended to `resignoffs`. No other receipt field changed.
+- **Findings:** none new. No open High finding; earlier findings and their status are unchanged above.
+- **Verdict:** PASS (re-sign-off of the changed build only). Status comes from `scripts/build_and_stamp.py`, not from this entry.

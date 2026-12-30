@@ -91,3 +91,9 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rows 1-7 verdicts from models that did not fix the page (no source fixes; Antigravity (Gemini) QA PASS on all columns). Steps 6/7 n/a correctly. No process breach.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+### Entry #8 — Re-sign-off after source change (patch 1) — `Claude Sonnet 5.5` (`2026-12-30`)
+- **Action Taken:** Source changed after the Step 9 sign-off (patch 1, task T06). Re-reviewed in `reports/review/fix-T06.md`; extra browser checks of the built page and the full gate (`verify_offline` + `verify_content`, 337 passed) are in `reports/review/fix-T05.md`. Patch 1: .thumb.t-light .cap colour #555555 for contrast. Checked: rgb(85,85,85) on white in built dist (about 7:1).
+- **Fixes:** none in this entry. Receipt `reports/logo-maker.json`: `sha256_dist` `697bc21b276f` -> `369aa0b9ac18`, one row appended to `resignoffs`. No other receipt field changed.
+- **Findings:** none new. No open High finding; earlier findings and their status are unchanged above.
+- **Verdict:** PASS (re-sign-off of the changed build only). Status comes from `scripts/build_and_stamp.py`, not from this entry.

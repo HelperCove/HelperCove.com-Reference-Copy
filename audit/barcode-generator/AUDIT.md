@@ -122,3 +122,9 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rows 1-7 have verdicts from models that did not fix the page (Antigravity (Gemini) QA and recheck, Codex recheck); Claude Sonnet fixed. No process breach. Notes, bookkeeping only: the Step 3 REVIEWER row verdict reads `DRAFT` (three Low findings, so it should read FAIL 3); the local gate log may predate the Step 6 fix (same SHA as before it), and CI on the PR head is the latest gate run.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+### Entry #11 — Re-sign-off after source change (patch 1) — `Claude Sonnet 5.5` (`2026-12-30`)
+- **Action Taken:** Source changed after the Step 9 sign-off (patch 1, task T06). Re-reviewed in `reports/review/fix-T06.md`; extra browser checks of the built page and the full gate (`verify_offline` + `verify_content`, 337 passed) are in `reports/review/fix-T05.md`. Patch 1: validRows() empty-batch infinite recursion fixed (RangeError reproduced before, gone after, in built dist).
+- **Fixes:** none in this entry. Receipt `reports/barcode-generator.json`: `sha256_dist` `7a6d62a81a71` -> `ce778ecb1c0c`, one row appended to `resignoffs`. No other receipt field changed.
+- **Findings:** none new. No open High finding; earlier findings and their status are unchanged above.
+- **Verdict:** PASS (re-sign-off of the changed build only). Status comes from `scripts/build_and_stamp.py`, not from this entry.

@@ -105,3 +105,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close (runner).
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/audio-converter.json` `sha256_dist` `b65a7567d2b7` -> `262855ccbc54`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (T53 L1b, Freebuff (Buffy), 2026-12-31):** receipt `reports/audio-converter.json` `sha256_dist` `262855ccbc54` -> `c54e32c410ce`; reason: T53 L1 Escape guard follow-up found by T41; proof: `reports/review/fix-T53-L1b.md`. Status comes from `scripts/build_and_stamp.py`.

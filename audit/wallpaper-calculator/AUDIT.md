@@ -134,3 +134,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none. S2-1 and S2-2 (reopened round 1) are Fixed in round 2 and rechecked by Codex, which did not fix the page; S2-3, S2-4 Fixed; L3-3 Accepted with a reason. No open High/Med, no process breach. Receipt steps 6/7 synced to the ledger Steps line; Step 8 mark `n/a` matches the PR report.
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (T53 L1b, Freebuff (Buffy), 2026-12-31):** receipt `reports/wallpaper-calculator.json` `sha256_dist` `a2b764bb600a` -> `21da830bece7`; reason: T53 L1 Escape guard follow-up found by T41; proof: `reports/review/fix-T53-L1b.md`. Status comes from `scripts/build_and_stamp.py`.

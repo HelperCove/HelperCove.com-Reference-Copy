@@ -241,3 +241,5 @@ Next: Step 10 Close. Rows are appended in step order; Steps 6 and 7 rows exist o
 - **Handoff Notes for Next Step:** Step 10 Close (done).
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/pdf-to-word.json` `sha256_dist` `1ccfbdc626cc` -> `fed55fd1630c`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (T42, Freebuff (Buffy), 2026-12-31):** receipt `reports/pdf-to-word.json` `sha256_dist` `fed55fd1630c` -> `103c85cb57bc`; reason: T42 accessibility fix in `src/pdf-to-word.html`; proof: `reports/review/fix-T42.md`. Status comes from `scripts/build_and_stamp.py`.

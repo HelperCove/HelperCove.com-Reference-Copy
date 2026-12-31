@@ -98,3 +98,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close (runner).
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/water-intake-calculator.json` `sha256_dist` `43c95dc91609` -> `0965ff45a17f`; reason: T53 L1 Escape guard in `src/water-intake-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (T42, Freebuff (Buffy), 2026-12-31):** receipt `reports/water-intake-calculator.json` `sha256_dist` `0965ff45a17f` -> `b2fff6716346`; reason: T42 accessibility fix in `src/water-intake-calculator.html`; proof: `reports/review/fix-T42.md`. Status comes from `scripts/build_and_stamp.py`.

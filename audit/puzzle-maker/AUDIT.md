@@ -111,3 +111,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rows 5 and 7 come from models that did not fix the page (Antigravity (Gemini) PASS on all columns; Codex Security PASS). Step 7 made no source edit, so the Step 5 runtime evidence stands. No process breach.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (T42, Freebuff (Buffy), 2026-12-31):** receipt `reports/puzzle-maker.json` `sha256_dist` `6d9dae0845fa` -> `65486cca6205`; reason: T42 accessibility fix in `src/puzzle-maker.html`; proof: `reports/review/fix-T42.md`. Status comes from `scripts/build_and_stamp.py`.

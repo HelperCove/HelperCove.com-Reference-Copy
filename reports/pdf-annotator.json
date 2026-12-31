@@ -1,0 +1,190 @@
+{
+  "slug": "pdf-annotator",
+  "name": "PDF Annotator",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "batch": "batch-31",
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-31",
+      "report": "reports/review/pdf-annotator-build.md",
+      "verdict": "DRAFT"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-31",
+      "report": "reports/review/pdf-annotator-fixes.md",
+      "verdict": "FIXED 5"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-31",
+      "report": "reports/review/pdf-annotator-security.md",
+      "verdict": "FAIL 4"
+    },
+    "qa": {
+      "model": "Antigravity (Gemini)",
+      "date": "2026-12-31",
+      "report": "reports/review/pdf-annotator-qa.md",
+      "verdict": "CLEAN"
+    }
+  },
+  "findings": {
+    "total": 6,
+    "fixed": 5,
+    "accepted": 1,
+    "fix_rounds": 1
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "54ad0322e7674aab3afa000c5b51f38edc36afb403237f322ae9dddf65d6d799",
+  "final_signoff": "PENDING",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 4",
+    "3_lead_fix": "OK (FIXED 5)",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "n/a",
+    "7_recheck": "n/a",
+    "8_pr": "pending",
+    "9_final": "pending",
+    "10_close": "pending"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "L3-1 / S2-4",
+      "severity": "Med",
+      "where": "[SEC:model] addAnnotation",
+      "change": "Scanned-page text-tool draw now sets the spec sentence MSG_SCANNED_DRAW + tool + \" was drawn.\"",
+      "verified_by": "Code trace; no runtime test",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:messages] textNoneShort",
+      "change": "Wording changed to \"...highlights become drawn rectangles.\"",
+      "verified_by": "Text compared to spec",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:render] renderTextLayer",
+      "change": "\"N of M pages have selectable text\" status not built: needs a text scan of every page, slow on large PDFs; per-page status stays",
+      "verified_by": "Reasoned, not run",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:selection] onPointerUp, [SEC:model] pushUndo",
+      "change": "pushUndo takes an optional snapshot; move/resize pushes the pre-drag page state, and only when the data changed",
+      "verified_by": "Code trace; no runtime test",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "5",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:render] renderTextLayer",
+      "change": "Each span uses sans-serif and a scaleX so its width matches item.width x viewport scale (canvas measureText, clamped 0.2..5)",
+      "verified_by": "Code trace; no runtime test",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "6",
+      "step": 3,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:render] drawBoxText",
+      "change": "layoutTextBox limits now minFont 7 and maxFont max(7, boxH x 0.62), both x pixels-per-point",
+      "verified_by": "Code trace vs spec; no runtime test",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "L3-1 / S2-4",
+      "severity": "Med",
+      "where": "[SEC:model] addAnnotation",
+      "change": "Confirmed scanned-page highlight emits exact spec sentence",
+      "verified_by": "Playwright browser test (Antigravity (Gemini))",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:messages] textNoneShort",
+      "change": "Confirmed spec wording matches",
+      "verified_by": "Antigravity (Gemini)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "9",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:render] renderTextLayer",
+      "change": "Agreed: per-page status avoids slow full-PDF text scan on large files",
+      "verified_by": "Antigravity (Gemini)",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "10",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:selection] onPointerUp, [SEC:model] pushUndo",
+      "change": "Confirmed drag move then Ctrl+Z restores original 28%/25% position",
+      "verified_by": "Playwright browser test (Antigravity (Gemini))",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "11",
+      "step": 5,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:render] renderTextLayer",
+      "change": "Confirmed text layer span renders with scaleX transform",
+      "verified_by": "Playwright browser test (Antigravity (Gemini))",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "12",
+      "step": 5,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:render] drawBoxText",
+      "change": "Confirmed layoutTextBox limits and rendering match spec",
+      "verified_by": "Playwright browser test (Antigravity (Gemini))",
+      "round": 1,
+      "status": "Fixed"
+    }
+  ]
+}

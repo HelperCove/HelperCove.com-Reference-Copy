@@ -115,3 +115,5 @@ Next row: Step 8 `PR_REVIEWER` / `PR_CHECK`. Rows are appended in step order; St
 - Verification: Static source trace and 16 Node arithmetic/guard checks of the changed expression. Natural width 100 with advances 10/100/1000 at scales 0.5/1/3 matches the requested advance; zero/nonfinite natural width, nonpositive/nonfinite advance and overflowing ratio omit scaleX. No browser rendering, rotation/alignment, network or full-suite tests run; these remain UNVERIFIED by this recheck.
 - Verdict: CLEAN for the scoped recheck; no open security findings remain from S2-1 through S2-4. Prior round results and entries preserved. Last Updated remains 2026-12-31.
 - Handoff Notes for Next Step: Step 8 PR review; browser confirmation of extreme-width highlight alignment across zoom and rotation remains outstanding validation.
+
+- **Re-sign-off (T42 batch-31, Freebuff (Buffy), 2026-12-31):** receipt `reports/pdf-annotator.json` `sha256_dist` `54ad0322e767` -> `c1e8591fb58a`; reason: T42 accessibility fix in `src/pdf-annotator.html`; proof: `reports/review/fix-batch31-a11y.md`. Status comes from `scripts/build_and_stamp.py`.

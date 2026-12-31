@@ -101,3 +101,5 @@ Next row: Step 8 PR, then Step 9 Final. Rows are appended in step order; Steps 6
 - **Findings:** none remaining in the scoped static recheck. Verdict: CLEAN.
 - **Rubric Findings:** Camera start serialization/token cleanup, post-decode cap/reset guards, white JPEG compositing and bounded keyboard crop movement with restored focus are present. Static verification only; no browser/runtime tests, full gate or receipt validation rerun. Earlier runtime results are not claimed as this step's tests.
 - **Handoff Notes for Next Step:** Step 8 PR review, then Step 9 Final Sign-off. No source changes made or required by this recheck.
+
+- **Re-sign-off (T42 batch-31, Freebuff (Buffy), 2026-12-31):** receipt `reports/document-scanner.json` `sha256_dist` `c8cc2e940dca` -> `6b54e3a3a6cb`; reason: T42 accessibility fix in `src/document-scanner.html`; proof: `reports/review/fix-batch31-a11y.md`. Status comes from `scripts/build_and_stamp.py`.

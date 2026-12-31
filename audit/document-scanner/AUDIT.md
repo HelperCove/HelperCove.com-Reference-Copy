@@ -4,8 +4,8 @@
 - **Status:** `DRAFT`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-31` (plan `todo/batch-31.md`, status `todo/batch-31-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 4)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FAIL 1)` → `Claude Sonnet (Step 3 FIXER / DEPENDENT_REVIEW; FIXED 5)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; CLEAN)` → PR + CI: `pending` → Final Sign-off by `pending`
-- **Steps:** `1 Build OK · 2 Security FAIL 4 · 3 Lead+Fix FIXED 5 · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck CLEAN · 8 PR pending · 9 Final pending · 10 Close pending`
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 4)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FAIL 1)` → `Claude Sonnet (Step 3 FIXER / DEPENDENT_REVIEW; FIXED 5)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; CLEAN)` → PR + CI: `n/a - no PR review; PR #27 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; FAIL 2)`
+- **Steps:** `1 Build OK · 2 Security FAIL 4 · 3 Lead+Fix FIXED 5 · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck CLEAN · 8 PR n/a · 9 Final FAIL · 10 Close pending`
 - **Dist Size:** `582,624 B raw / 226,271 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
@@ -24,8 +24,10 @@
 | 3 | 4 | 2026-12-31 | FIXER | DEPENDENT_REVIEW | Claude Sonnet | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FIXED 5 | Entry #4 |
 | 5 | 5 | 2026-12-31 | TESTER | RE_VERIFY | Antigravity (Gemini) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | CLEAN | Entry #5 |
 | 7 | 6 | 2026-12-31 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | CLEAN | Entry #6 |
+| 8 | 8 | 2026-12-31 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #8 |
+| 9 | 9 | 2026-12-31 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | UNVERIFIED | PASS | FAIL | PASS | FAIL 2 | Entry #9 |
 
-Next row: Step 8 PR, then Step 9 Final. Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
+Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
 ---
 
@@ -105,3 +107,26 @@ Next row: Step 8 PR, then Step 9 Final. Rows are appended in step order; Steps 6
 - **Re-sign-off (T42 batch-31, Freebuff (Buffy), 2026-12-31):** receipt `reports/document-scanner.json` `sha256_dist` `c8cc2e940dca` -> `6b54e3a3a6cb`; reason: T42 accessibility fix in `src/document-scanner.html`; proof: `reports/review/fix-batch31-a11y.md`. Status comes from `scripts/build_and_stamp.py`.
 
 - **Re-sign-off (T42 batch-31, Freebuff (Buffy), 2026-12-31):** receipt `reports/document-scanner.json` `sha256_dist` `6b54e3a3a6cb` -> `a1f578a66d4a`; reason: T42 accessibility / breadcrumb fix in `src/document-scanner.html`; proof: `reports/review/fix-batch31-a11y.md`. Status comes from `scripts/build_and_stamp.py`.
+
+### Entry #8 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (PR + CI check; no PR review) (`2026-12-31`)
+- **Action Taken:** Pull request #27 (https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/27), head commit `27be5447e672`; CI check `build-and-verify` passed. Step 8 is the PR + CI check only: no PR review is used in this pipeline. no PR review in this pipeline; PR open, CI passed Report: `reports/review/batch-31-pr.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a` (PR open, CI passed; no PR review).
+- **Rubric Findings:** No PR review in this pipeline. The gate and QA results above are unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus).
+
+### Entry #9 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus` (`2026-12-31`)
+- **Action Taken:** Read the brief, ledger rows and tail, `reports/review/batch-31-gate.txt`, `reports/review/batch-31-pr.md`, token log rows and the receipt. No source read or edited.
+- **Fixes:** none. Receipt `steps.7_recheck` synced to the ledger (`CLEAN`).
+- **Findings:** F9-1 (Med, Sync): after Step 5 QA and Step 7 recheck, two T42 accessibility/breadcrumb edits to `src/document-scanner.html` moved `sha256_dist` `c8cc2e940dca` -> `a1f578a66d4a`, but `batch-31-gate.txt` still records `sha=c8cc2e940dca`. The gate log is not the latest run for the dist being shipped, and the Snapshot SHA line is also stale. F9-2 (Med, Process): nobody other than the fixer re-verified the T42 edits. The re-sign-off is by Freebuff (Buffy), which built the page, and the Step 5 A11y/Theme PASS came before the edits. PR #27 CI build-and-verify SUCCESS is noted, but it is not a rubric verdict. The Fix Log findings are otherwise Fixed or Accepted, with rechecks (Fix Log 13-16).
+- **Rubric Findings:** A11y/Theme UNVERIFIED and Sync FAIL for the current dist. The other categories carry over from Step 5 QA. The `8 PR n/a` mark matches the report.
+- **Verdict:** FAIL 2
+- **Handoff Notes for Next Step:** Rerun the local gate to refresh `batch-31-gate.txt`. Then a model other than the fixer re-verifies the T42 diff (A11y/Theme, Sync, Snapshot SHA). Then run Step 9 again.
+
+### Entry - T42 RE_VERIFY - Antigravity (Gemini) (2026-12-31)
+- **Action Taken:** Read `reports/review/fix-batch31-a11y.md` and `git diff 39e082e..27be544` for `src/document-scanner.html` (commits `55f5ddd`, `f2a70d5`), ran `python -I scripts/test_T42_accessibility.py` (165 pages checked, 0 failing) and `python -I scripts/build_and_stamp.py --verify` (`[OK] verify: 162 pages, file list, hashes, sizes, models and licences match`), cross-checked `manifests/tools.json`, `reports/document-scanner.json` and dist build, and read `reports/review/batch-31-gate.txt` (`353 passed`, `GATE EXIT 0`). Report: `reports/review/batch-31-t42-recheck.md`.
+- **Fixes:** none
+- **Findings:** none
+- **Rubric Findings:** A11y/Theme PASS (`<h2 class="sr">Editor</h2>` resolves `h1 -> h3` skip; `.sr` CSS present; T42 0 failing), Sync PASS (manifest, receipt and dist match `a1f578a66d4a32fc0bb652804c42b890a92dd8b06f61637550ed113e7e9ccdab`, 582,851 B raw / 226,326 B gzip; `--verify` OK), Snapshot SHA PASS (`batch-31-gate.txt` `[OK] document-scanner P0 raw=582851B models=0B sha=a1f578a66d4a`, Playwright tests 102–103 passed, `GATE EXIT 0`).
+- **Verdict:** CLEAN
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus) rerun (update Current Snapshot `SHA-256 (dist/)` to `a1f578a66d4a32fc0bb652804c42b890a92dd8b06f61637550ed113e7e9ccdab` and `Dist Size` to `582,851 B raw / 226,326 B gzip`).

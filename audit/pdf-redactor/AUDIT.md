@@ -108,3 +108,5 @@ Next row: Step 8 PR review. Rows are appended in step order; Steps 6 and 7 rows 
 - Handoff Notes for Next Step: Step 8 PR review; verify current build/receipt synchronization through the normal gate before final sign-off. No security blocker remains from this recheck.
 
 - **Re-sign-off (T42 batch-31, Freebuff (Buffy), 2026-12-31):** receipt `reports/pdf-redactor.json` `sha256_dist` `9fd3f6b63e24` -> `1d15b853fd5e`; reason: T42 accessibility fix in `src/pdf-redactor.html`; proof: `reports/review/fix-batch31-a11y.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (T42 batch-31, Freebuff (Buffy), 2026-12-31):** receipt `reports/pdf-redactor.json` `sha256_dist` `1d15b853fd5e` -> `6fb28e6d91db`; reason: T42 accessibility / breadcrumb fix in `src/pdf-redactor.html`; proof: `reports/review/fix-batch31-a11y.md`. Status comes from `scripts/build_and_stamp.py`.

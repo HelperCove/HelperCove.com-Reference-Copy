@@ -98,3 +98,5 @@ Next row: Step 8 `PR_REVIEWER` / `PR_REVIEW` (when PR opens). Rows are appended 
 - **Handoff Notes for Next Step:** Step 8 PR review; no remaining blocker from S2-1 or S2-2. No receipt-only finding was identified in the round 1 fix notes, so receipt validation was not required by this recheck.
 
 - **Re-sign-off (T42 batch-31, Freebuff (Buffy), 2026-12-31):** receipt `reports/passport-photo-maker.json` `sha256_dist` `f1716d991271` -> `131a57ee71c5`; reason: T42 accessibility fix in `src/passport-photo-maker.html`; proof: `reports/review/fix-batch31-a11y.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (T42 batch-31, Freebuff (Buffy), 2026-12-31):** receipt `reports/passport-photo-maker.json` `sha256_dist` `131a57ee71c5` -> `e3dc1d27fac7`; reason: T42 accessibility / breadcrumb fix in `src/passport-photo-maker.html`; proof: `reports/review/fix-batch31-a11y.md`. Status comes from `scripts/build_and_stamp.py`.

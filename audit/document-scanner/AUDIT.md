@@ -103,3 +103,5 @@ Next row: Step 8 PR, then Step 9 Final. Rows are appended in step order; Steps 6
 - **Handoff Notes for Next Step:** Step 8 PR review, then Step 9 Final Sign-off. No source changes made or required by this recheck.
 
 - **Re-sign-off (T42 batch-31, Freebuff (Buffy), 2026-12-31):** receipt `reports/document-scanner.json` `sha256_dist` `c8cc2e940dca` -> `6b54e3a3a6cb`; reason: T42 accessibility fix in `src/document-scanner.html`; proof: `reports/review/fix-batch31-a11y.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (T42 batch-31, Freebuff (Buffy), 2026-12-31):** receipt `reports/document-scanner.json` `sha256_dist` `6b54e3a3a6cb` -> `a1f578a66d4a`; reason: T42 accessibility / breadcrumb fix in `src/document-scanner.html`; proof: `reports/review/fix-batch31-a11y.md`. Status comes from `scripts/build_and_stamp.py`.

@@ -102,3 +102,5 @@ Next row: Step 8 PR, then Step 9 Final Sign-off. Rows are appended in step order
 - Findings: none open in the targeted recheck. The handoff overstates zero href/setAttribute uses: line 1243 assigns a generated local blob URL; lines 1353/1366 set fixed aria-hidden values. These are safe and do not invalidate closure.
 - Rubric Findings: Security PASS for the targeted static data-flow check; other rubric columns UNVERIFIED this round. No runtime tests, receipt validation or network requests. Verdict CLEAN.
 - Handoff Notes for Next Step: Proceed to Step 8 PR and Step 9 Final Sign-off; prior ledger rows and entries remain historical evidence.
+
+- **Re-sign-off (T42 batch-31, Freebuff (Buffy), 2026-12-31):** receipt `reports/text-compare.json` `sha256_dist` `d4f7aad01bd0` -> `8a4b3da1435a`; reason: T42 accessibility / breadcrumb fix in `src/text-compare.html`; proof: `reports/review/fix-batch31-a11y.md`. Status comes from `scripts/build_and_stamp.py`.

@@ -117,3 +117,5 @@ Next row: Step 8 `PR_REVIEWER` / `PR_CHECK`. Rows are appended in step order; St
 - Handoff Notes for Next Step: Step 8 PR review; browser confirmation of extreme-width highlight alignment across zoom and rotation remains outstanding validation.
 
 - **Re-sign-off (T42 batch-31, Freebuff (Buffy), 2026-12-31):** receipt `reports/pdf-annotator.json` `sha256_dist` `54ad0322e767` -> `c1e8591fb58a`; reason: T42 accessibility fix in `src/pdf-annotator.html`; proof: `reports/review/fix-batch31-a11y.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (T42 batch-31, Freebuff (Buffy), 2026-12-31):** receipt `reports/pdf-annotator.json` `sha256_dist` `c1e8591fb58a` -> `5073128f880f`; reason: T42 accessibility / breadcrumb fix in `src/pdf-annotator.html`; proof: `reports/review/fix-batch31-a11y.md`. Status comes from `scripts/build_and_stamp.py`.

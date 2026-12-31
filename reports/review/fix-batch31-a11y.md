@@ -21,6 +21,9 @@ CI `build-and-verify` on PR #27 failed in `scripts/test_T42_accessibility.py`
 - `src/photo-metadata-remover.html`: added `<h2 class="sr">Photo metadata summary</h2>` inside `#summary`.
 - `src/passport-photo-maker.html`: removed `tabindex="0"` and `role="button"` from `#drop-zone`; the visible `#pick-btn` button and drag/drop handlers stay.
 - `src/pdf-annotator.html`, `src/pdf-redactor.html`: removed the overriding `aria-label` from `#dropZone` (visible text names it) and added `aria-label="Choose a PDF file"` to `#fileInput`.
+- `src/image-redactor.html`, `src/passport-photo-maker.html`: category breadcrumb now points to `image-tools.html` ("Images and design"), not the missing `index.html#text` anchor.
+- `src/text-compare.html`: category breadcrumb now points to `writing-tools.html` ("Writing and text"), not the missing `index.html#file-and-text` anchor.
+- Ran `scripts/fill_receipt_headers.py` to refresh the 8 batch-31 audit headers.
 
 ## Checks
 

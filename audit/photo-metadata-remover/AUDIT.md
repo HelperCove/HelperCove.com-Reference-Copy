@@ -107,3 +107,5 @@ Next row: Step 8 PR review. Rows are appended in step order; Steps 6 and 7 rows 
 - **Handoff Notes for Next Step:** Step 8 PR review. Security recheck round 1 CLEAN; square-image test verifies controller behavior with mocked browser-oriented decode, not browser pixel fidelity. Existing L3-3 Accepted status unchanged.
 
 - **Re-sign-off (T42 batch-31, Freebuff (Buffy), 2026-12-31):** receipt `reports/photo-metadata-remover.json` `sha256_dist` `c80247760ff7` -> `2033a5760963`; reason: T42 accessibility fix in `src/photo-metadata-remover.html`; proof: `reports/review/fix-batch31-a11y.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (T42 batch-31, Freebuff (Buffy), 2026-12-31):** receipt `reports/photo-metadata-remover.json` `sha256_dist` `2033a5760963` -> `b40c73af222d`; reason: T42 accessibility / breadcrumb fix in `src/photo-metadata-remover.html`; proof: `reports/review/fix-batch31-a11y.md`. Status comes from `scripts/build_and_stamp.py`.

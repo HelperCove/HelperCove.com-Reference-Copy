@@ -15,7 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "manifests" / "tools.json"
 OUT = ROOT / "src" / "status.html"
-GH = "https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main"
+REF_FILE = ROOT / "manifests" / "source-commit.txt"  # T50: pin Source/Ledger links to a commit, not the moving main branch
+GH_BASE = "https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/"
 HOME = ROOT / "src" / "index.html"
 LI_RE = re.compile(r'<li data-name="[^"]*"><a href="([a-z0-9-]+)[.]html">([^<]+)</a>')
 
@@ -115,7 +116,19 @@ SHA-256 (dist):   PENDING_STAMP
   </div></div>
   <main id="main" class="wrap" tabindex="-1">
     <p class="intro">This table is generated from <code>manifests/tools.json</code>. It shows all @@COUNT@@ published tool pages: status, CSP profile, raw and gzip size, the SHA-256 of the built download, and the build date. <strong>Generated on @@DATE@@ (UTC).</strong></p>
-    <p class="note">Source and audit ledger links open on GitHub. Sizes and stamps are measured by <code>scripts/build_and_stamp.py</code>; check a downloaded copy by replacing its SHA-256 line with <code>PENDING&#95;STAMP</code> and hashing the file.</p>
+    <p class="note">Source and audit ledger links open on GitHub at a pinned commit (the commit in <code>manifests/source-commit.txt</code>). Sizes, security profiles and stamps are measured from each built file by <code>scripts/build_and_stamp.py</code>.</p>
+    <details>
+      <summary>How to check a download (hash steps)</summary>
+      <ol>
+        <li>Get the tool file: on the live site it is <code>/dist/&lt;slug&gt;.html</code>; in the Download Copy repo it is <code>dist/&lt;slug&gt;.html</code>.</li>
+        <li>Open that file in a plain text editor. In the header comment at the top, find the line <code>SHA-256 (dist):</code> followed by 64 hex characters.</li>
+        <li>Replace only those 64 characters with <code>PENDING&#95;STAMP</code>, so the line reads <code>SHA-256 (dist):   PENDING&#95;STAMP</code>. Keep every other byte the same; do not add or remove a line break.</li>
+        <li>Save the edited copy under a new name.</li>
+        <li>Compute the SHA-256 of that saved copy: <code>certutil -hashfile &lt;file&gt; SHA256</code> on Windows, <code>shasum -a 256 &lt;file&gt;</code> on macOS, or <code>sha256sum &lt;file&gt;</code> on Linux.</li>
+        <li>The hash must equal the original stamp and the SHA-256 (dist) value in the table above for that tool.</li>
+        <li>To check every file at once, run <code>python -I scripts/build_and_stamp.py --dist-repo &lt;Download Copy folder&gt; --verify</code> in the Reference Copy.</li>
+      </ol>
+    </details>
     <div class="tablewrap" role="region" aria-label="Tool status table" tabindex="0">
       <table>
         <thead><tr><th scope="col">Tool</th><th scope="col">Status</th><th scope="col">CSP</th><th scope="col">Raw bytes</th><th scope="col">Gzip bytes</th><th scope="col">SHA-256 (dist)</th><th scope="col">Built</th></tr></thead>
@@ -185,22 +198,36 @@ def homepage_names():
     return {slug: html.unescape(label).strip() for slug, label in LI_RE.findall(text)}
 
 
-def row(t, names):
+def source_ref():
+    """T50: the pinned commit for Source and Ledger links. Read from manifests/source-commit.txt so every build
+    (local, CI, Download Copy) produces the same links; never the moving 'main' branch."""
+    if not REF_FILE.is_file():
+        raise SystemExit("[FAIL] manifests/source-commit.txt is missing: add the commit hash to pin the GitHub links")
+    ref = REF_FILE.read_text(encoding="utf-8").strip().split("\n")[0].strip()
+    if not re.fullmatch(r"[0-9a-f]{7,64}", ref):  # this repo uses SHA-256 git object ids (64 hex); SHA-1 repos give 40
+        raise SystemExit(f"[FAIL] manifests/source-commit.txt must hold one commit hash (7-64 hex), got {ref!r}")
+    return ref
+
+
+def row(t, names, ref):
     slug = html.escape(str(t.get("slug", "")))
     name = html.escape(names.get(str(t.get("slug", ""))) or str(t.get("name") or slug))
     status = str(t.get("status") or "")
     cls = "ok" if status == "PASSING" else "bad"
-    csp = html.escape(str(t.get("csp_profile") or ""))
+    # T53/L7: show the CSP profile only when the build measured it (csp_verified); never trust an unmeasured flag
+    csp = html.escape(str(t.get("csp_profile") or "")) if t.get("csp_verified") is True else "NOT VERIFIED"
     raw = num(t.get("size_raw_bytes") or 0)
     gz = num(t.get("size_gzip_bytes") or 0)
     sha = html.escape(str(t.get("sha256_dist") or ""))
     built = html.escape(str(t.get("built_at") or ""))
-    src_url = html.escape(f"{GH}/src/{slug}.html")
-    led_url = html.escape(f"{GH}/audit/{slug}/AUDIT.md")
-    dl_url = html.escape(f"dist/{slug}.html")
+    src_url = html.escape(f"{GH_BASE}{ref}/src/{slug}.html")
+    led_url = html.escape(f"{GH_BASE}{ref}/audit/{slug}/AUDIT.md")
+    # T50: sibling link ({slug}.html): works in the Download Copy / a saved copy (dist/status.html next to dist/<slug>.html).
+    # On the hosted page build_deploy.py rewrites the class="pill" ... download= links to /dist/<slug>.html, like tool pages.
+    dl_url = html.escape(f"{slug}.html")
     return (
         f'<tr><td class="tool"><strong><a href="{slug}.html">{name}</a></strong><br><span class="links">'
-        f'<a href="{dl_url}" download>Download</a> &middot; '
+        f'<a class="pill" href="{dl_url}" download="helpercove-{slug}.html">Download</a> &middot; '
         f'<a href="{src_url}" rel="noopener noreferrer">Source</a> &middot; '
         f'<a href="{led_url}" rel="noopener noreferrer">Ledger</a></span></td>'
         f'<td class="{cls}">{html.escape(status)}</td><td>{csp}</td>'
@@ -215,10 +242,11 @@ def main():
     e = os.environ.get("SOURCE_DATE_EPOCH", "").strip()  # T29-D: reproducible build date
     date = (dt.datetime.fromtimestamp(int(e), dt.timezone.utc) if e else dt.datetime.now(dt.timezone.utc)).strftime("%Y-%m-%d")
     names = homepage_names()
-    rows = "\n".join(row(t, names) for t in tools)
+    ref = source_ref()
+    rows = "\n".join(row(t, names, ref) for t in tools)
     page = PAGE.replace("@@DATE@@", date).replace("@@COUNT@@", str(len(tools))).replace("@@ROWS@@", rows)
     OUT.write_text(page, encoding="utf-8", newline="\n")
-    print(f"[OK] Generated {OUT.relative_to(ROOT).as_posix()} ({len(tools)} tools, {len(page)} B)")
+    print(f"[OK] Generated {OUT.relative_to(ROOT).as_posix()} ({len(tools)} tools, {len(page)} B, links at commit {ref[:7]})")
 
 
 if __name__ == "__main__":

@@ -111,3 +111,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none. L3-1 (High), S2-1, S2-2 (Med) Fixed and confirmed by QA and Codex recheck; L3-2 (Low) Accepted with reason. No open High/Med; rubric verdicts come from Antigravity (Gemini) and Codex, not the fixer.
 - **Rubric Findings:** CSP/0-Net PASS; Security PASS; Big 5 PASS; A11y/Theme PASS; Size PASS; Sync N/A (no AI twin); Redesign PASS.
 - **Handoff Notes for Next Step:** PASS. Step 10 close.
+
+- **Re-sign-off (T53 L1b, Freebuff (Buffy), 2026-12-31):** receipt `reports/graphing-calculator.json` `sha256_dist` `78137e00ad01` -> `98d95cf3498d`; reason: T53 L1 Escape guard follow-up found by T41; proof: `reports/review/fix-T53-L1b.md`. Status comes from `scripts/build_and_stamp.py`.

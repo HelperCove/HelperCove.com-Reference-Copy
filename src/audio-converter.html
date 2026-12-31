@@ -1507,14 +1507,15 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
        * Event handler for document keydown -> Escape resets when idle.
        * @param {KeyboardEvent} e - key event.
        * @returns {void}
-       * EDGE: ignored while loading, converting, or inside an open select.
-       * WHY: keyboard shortcut from the page shell; never interrupts a running job.
+       * EDGE: ignored while loading or converting, or inside a form field (input, textarea, select, contenteditable).
+       * WHY: keyboard shortcut from the page shell; never interrupts a running job or wipes typed text.
        */
       function onKeyDown(e) {
         if (e.key !== "Escape") return;
         if (state.busy || state.loading) return;
-        const tag = e.target && e.target.tagName ? e.target.tagName : "";
-        if (tag === "SELECT") return;
+        const t = e.target || document.activeElement;
+        const tag = t && t.tagName ? t.tagName : "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
         resetAll();
       }
       document.addEventListener("keydown", onKeyDown);

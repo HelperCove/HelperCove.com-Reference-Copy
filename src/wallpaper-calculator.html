@@ -791,11 +791,17 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
        * Keyboard handler: Enter in a box calculates; Escape resets.
        * @param {KeyboardEvent} e - keydown event.
        * @returns {void}
-       * EDGE: Enter on a button keeps its normal click action.
+       * EDGE: Enter on a button keeps its normal click action; Escape inside a form field does nothing.
        * WHY: keyboard users can run and clear without a mouse.
        */
       function onKeydown(e) {
-        if (e.key === "Escape") { resetAll(); return; }
+        if (e.key === "Escape") {
+          var escTarget = e.target || document.activeElement;
+          var escTag = escTarget && escTarget.tagName ? escTarget.tagName : "";
+          if (/^(INPUT|TEXTAREA|SELECT)$/.test(escTag) || (escTarget && escTarget.isContentEditable)) return;
+          resetAll();
+          return;
+        }
         if (e.key === "Enter" && e.target && e.target.tagName === "INPUT") { e.preventDefault(); run(); }
       }
 

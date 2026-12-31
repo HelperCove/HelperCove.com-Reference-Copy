@@ -110,3 +110,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rows 5 and 7 come from models that did not fix the page. Bookkeeping note (Low, not a code defect): the Step 7 rubric row (`| 7 | 6 | ... | CLEAN | Entry #6 |`) was written into the Fix Log table, not the rubric table; left in place under the append-only rule, and Entry #6 plus the security report carry the same verdict. No source process breach.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (T53 L1b, Freebuff (Buffy), 2026-12-31):** receipt `reports/qr-code-generator.json` `sha256_dist` `bb45bc15266f` -> `a75d0777464c`; reason: T53 L1 Escape guard follow-up found by T41; proof: `reports/review/fix-T53-L1b.md`. Status comes from `scripts/build_and_stamp.py`.

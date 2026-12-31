@@ -122,3 +122,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Fixes:** none in this entry. Receipt `reports/zip-unzip.json`: `sha256_dist` `865c35a1ecb1` -> `cc11d4d01b70`, one row appended to `resignoffs`. No other receipt field changed.
 - **Findings:** none new. No open High finding; earlier findings and their status are unchanged above.
 - **Verdict:** PASS (re-sign-off of the changed build only). Status comes from `scripts/build_and_stamp.py`, not from this entry.
+
+- **Re-sign-off (T42, Freebuff (Buffy), 2026-12-31):** receipt `reports/zip-unzip.json` `sha256_dist` `cc11d4d01b70` -> `67c545ebfb3c`; reason: T42 accessibility fix in `src/zip-unzip.html`; proof: `reports/review/fix-T42.md`. Status comes from `scripts/build_and_stamp.py`.

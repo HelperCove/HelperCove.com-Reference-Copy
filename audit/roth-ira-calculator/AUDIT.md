@@ -108,3 +108,5 @@ Update (Entry #9): Step 9 PASS; next row: Step 10 close (runner).
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/roth-ira-calculator.json` `sha256_dist` `e0b16b48f88c` -> `925836d94388`; reason: T53 L1 Escape guard in `src/roth-ira-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (T42, Freebuff (Buffy), 2026-12-31):** receipt `reports/roth-ira-calculator.json` `sha256_dist` `925836d94388` -> `f0c9b0db5229`; reason: T42 accessibility fix in `src/roth-ira-calculator.html`; proof: `reports/review/fix-T42.md`. Status comes from `scripts/build_and_stamp.py`.

@@ -9,7 +9,7 @@
 - **Dist Size:** `861,031 B raw / 226,583 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (exact `P2`, `movie-maker`):** `PASS` (wave-rebuild QA: exact CSP string, 0 extra requests, 0 storage, 0 CSP violations)
 - **Redesign (Design B "Signs"):** `PASS` (wave-rebuild QA: shell, footer panels, theme, 320/768/1280 layout, saved `file://` copy)
-- **SHA-256 (`dist/`):** `b780b263545b0b55fc20825f7164c36a0d429be8f38c492b2596ddeec65987bc`
+- **SHA-256 (`dist/`):** `744c744eaa5c6d9402355370ae365f99a04fa5a784c5b953612d3afa93fbda74`
 - **Last Updated:** `2026-12-29` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Entry #14)
 
 ---
@@ -160,3 +160,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Verdict:** PASS (re-sign-off of the changed build only). Status comes from `scripts/build_and_stamp.py`, not from this entry.
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/movie-maker.json` `sha256_dist` `4c5b22635d22` -> `d5f7f6db49a6`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/movie-maker.json` `sha256_dist` `d5f7f6db49a6` -> `744c744eaa5c`; reason: master fix list changes in `src/movie-maker.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

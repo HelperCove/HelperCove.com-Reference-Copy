@@ -9,7 +9,7 @@
 - **Dist Size:** `31,685 B raw / 10,435 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `e3e1f784f7149e58a0a774e0c49d7d015d63e60e0322752e01fb2b0958a51210`
+- **SHA-256 (`dist/`):** `702b7bfec715bab8821bf39c320099bec1422982539830cdf928fa26fd889775`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Claude Opus)
 
 ---
@@ -99,3 +99,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 Close.
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/area-calculator.json` `sha256_dist` `e3e1f784f714` -> `e688e2d3de2c`; reason: T53 L1 Escape guard in `src/area-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/area-calculator.json` `sha256_dist` `e688e2d3de2c` -> `702b7bfec715`; reason: master fix list changes in `src/area-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

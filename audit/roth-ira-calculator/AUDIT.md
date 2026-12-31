@@ -9,7 +9,7 @@
 - **Dist Size:** `49,765 B raw / 14,696 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `e0b16b48f88c19ef812f2163a04d29f18c5c345c3d62904a26988d03f324200e`
+- **SHA-256 (`dist/`):** `e3e04eadd66029739296045907cee243c11b539a7cc3c5c642dcca9e09126616`
 - **Last Updated:** `2026-12-26` (Step 9)
 
 ---
@@ -110,3 +110,5 @@ Update (Entry #9): Step 9 PASS; next row: Step 10 close (runner).
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/roth-ira-calculator.json` `sha256_dist` `e0b16b48f88c` -> `925836d94388`; reason: T53 L1 Escape guard in `src/roth-ira-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
 
 - **Re-sign-off (T42, Freebuff (Buffy), 2026-12-31):** receipt `reports/roth-ira-calculator.json` `sha256_dist` `925836d94388` -> `f0c9b0db5229`; reason: T42 accessibility fix in `src/roth-ira-calculator.html`; proof: `reports/review/fix-T42.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/roth-ira-calculator.json` `sha256_dist` `f0c9b0db5229` -> `e3e04eadd660`; reason: master fix list changes in `src/roth-ira-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

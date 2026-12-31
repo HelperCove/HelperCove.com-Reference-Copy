@@ -9,7 +9,7 @@
 - **Dist Size:** `49,532 B raw / 15,304 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `03adbca9f9e024e8a6387ac3db5368e9a38ef2211a04a91ffd202ac744afd6ce`
+- **SHA-256 (`dist/`):** `5885c65a6c5ea650db707c2f6e15ed65f7d14f4f2dd85d7e9a36fc9f9a9fc7c6`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF)
 
 ---
@@ -109,3 +109,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rows 5 and 7 come from models that did not fix the page (Antigravity (Gemini) PASS on all columns; Codex Security PASS). Step 7 made no source edit, so the Step 5 runtime evidence stands. No process breach.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/favicon-generator.json` `sha256_dist` `03adbca9f9e0` -> `5885c65a6c5e`; reason: master fix list changes in `src/favicon-generator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

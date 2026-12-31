@@ -9,7 +9,7 @@
 - **Dist Size:** `52,274 B raw / 15,240 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `5188098536e535ad6422b3197c450bca44b25e4a665e1525952f3c1636ebe84b`
+- **SHA-256 (`dist/`):** `c6ad77135744f16c81281d7a46844b1bf23dd4f78904a58d05aecf22f4f216a6`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF)
 
 ---
@@ -111,3 +111,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rows 5 and 7 come from models that did not fix the page. Bookkeeping note (Low, not a code defect): the Step 7 rubric row (`| 7 | 6 | ... | CLEAN | Entry #6 |`) was written into the Fix Log table, not the rubric table; left in place under the append-only rule, and Entry #6 plus the security report carry the same verdict. No source process breach.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/email-signature-generator.json` `sha256_dist` `5188098536e5` -> `c6ad77135744`; reason: master fix list changes in `src/email-signature-generator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

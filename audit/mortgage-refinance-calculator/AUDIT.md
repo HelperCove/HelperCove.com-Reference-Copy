@@ -9,7 +9,7 @@
 - **Dist Size:** `60,941 B raw / 17,064 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `c93c1dff82614942505bf52ae61e483f26e161ff1b7cc0818b2604564b9aded9`
+- **SHA-256 (`dist/`):** `83f989058bf4c0c15f06c473027e76a136836120f510c41420202a435f8b32d9`
 - **Last Updated:** `2026-12-26` (Step 9)
 
 ---
@@ -116,3 +116,5 @@ Update (Entry #9): Step 9 PASS; next row: Step 10 close (runner).
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/mortgage-refinance-calculator.json` `sha256_dist` `c93c1dff8261` -> `8f0710c01d29`; reason: T53 L1 Escape guard in `src/mortgage-refinance-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/mortgage-refinance-calculator.json` `sha256_dist` `8f0710c01d29` -> `83f989058bf4`; reason: master fix list changes in `src/mortgage-refinance-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

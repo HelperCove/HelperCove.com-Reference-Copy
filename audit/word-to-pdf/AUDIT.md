@@ -9,7 +9,7 @@
 - **Dist Size:** `437,557 B raw / 206,223 B gzip` *(Budget: <= 10 MB / <= 3 MB; current manifest)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS` (router: outside=0, own-extra=0; storage writes=0)
 - **Redesign (Design B "Signs"):** `PASS` (fixed footer link in current dist; router theme, 320/768/1280 overflow and saved-copy checks verified)
-- **SHA-256 (`dist/`):** `ae197c841840b1fb009132f244275a5fd6b0c02dcfe5b7ca13092d0dbf24860e`
+- **SHA-256 (`dist/`):** `ee2961f34d1867f8108e10aa62f61f5dfb0331c114970d947d749bca824fd9fb`
 - **Last Updated:** `2026-12-26` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Pass #12)
 
 ---
@@ -170,3 +170,5 @@ Next: Step 10 Close. Rows are appended in step order; Steps 6 and 7 rows exist o
 - **Handoff Notes for Next Step:** Step 10 Close.
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/word-to-pdf.json` `sha256_dist` `ae197c841840` -> `1afbfac452d3`; reason: shared zip.js change (T16); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T16.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/word-to-pdf.json` `sha256_dist` `1afbfac452d3` -> `ee2961f34d18`; reason: master fix list changes in `src/word-to-pdf.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

@@ -9,7 +9,7 @@
 - **Dist Size:** `72,500 B raw / 21,268 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (exact `P0`, `audio-to-text-no-ai`):** `PASS` (wave-rebuild QA: exact CSP string, 0 extra requests, 0 storage, 0 CSP violations)
 - **Redesign (Design B "Signs"):** `PASS` (wave-rebuild QA: shell, footer panels, theme, 320/768/1280 layout, saved `file://` copy)
-- **SHA-256 (`dist/`):** `7f2bfa86cd28af432822bb228b35b5d251c1e8c701739f42e99a38b345c4bfd8`
+- **SHA-256 (`dist/`):** `8e5ef4ea9f560c451110cafac59e84306711cae4c07830a62055ef671a7b1e3f`
 - **Last Updated:** `2026-12-29` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Entry #16)
 
 ---
@@ -175,3 +175,5 @@ Next row: Step 10 Close (router; no page row). Rows are appended in step order; 
 - **Fixes:** none. Receipt: `final_signoff` PASS, `signers.final` set, `9_final` PASS, `10_close` OK.
 - **PASS** — `audio-to-text-no-ai` signed off for `wave-rebuild-2026-12-29`.
 - **Handoff Notes for Next Step:** Step 10 Close (done).
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/audio-to-text-no-ai.json` `sha256_dist` `7f2bfa86cd28` -> `8e5ef4ea9f56`; reason: master fix list changes in `src/audio-to-text-no-ai.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

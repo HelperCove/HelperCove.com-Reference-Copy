@@ -9,7 +9,7 @@
 - **Dist Size:** `27,652 B raw / 9,426 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `3a7694fffbc8c83bb49448219a47b344a3c46ce08b0e50b540d5ef5bd32b2b8c`
+- **SHA-256 (`dist/`):** `e181ccbbeb11ce9d121c05e8584fc79e76039d09684ef0a3d33ae27ad9d38a10`
 - **Last Updated:** `2026-12-27`
 
 ---
@@ -99,3 +99,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** CSP/0-Net PASS, Security PASS, Big 5 PASS, A11y/Theme PASS, Size PASS (27,643 B raw), Sync N/A, Redesign PASS.
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 close.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/sleep-calculator.json` `sha256_dist` `3a7694fffbc8` -> `e181ccbbeb11`; reason: master fix list changes in `src/sleep-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

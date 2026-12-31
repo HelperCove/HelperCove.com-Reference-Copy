@@ -9,7 +9,7 @@
 - **Dist Size:** `215,440 B raw / 73,651 B gzip` *(Budget: <= 10 MB / <= 3 MB; source 246,837 B raw / 80,410 B gzip-9, incl. 169,114 B inlined lamejs)*
 - **CSP (`connect-src 'none'`, `P2`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `b65a7567d2b729abf300282d1a6035cf276fd61be4d72b5ab95aecfdbe803d4f`
+- **SHA-256 (`dist/`):** `b32ebd5cd950a223d7e555da5012e040f1bc39610cc15573c32a4861ce55fce9`
 - **Last Updated:** `2026-12-28`
 
 ---
@@ -107,3 +107,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/audio-converter.json` `sha256_dist` `b65a7567d2b7` -> `262855ccbc54`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
 
 - **Re-sign-off (T53 L1b, Freebuff (Buffy), 2026-12-31):** receipt `reports/audio-converter.json` `sha256_dist` `262855ccbc54` -> `c54e32c410ce`; reason: T53 L1 Escape guard follow-up found by T41; proof: `reports/review/fix-T53-L1b.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/audio-converter.json` `sha256_dist` `c54e32c410ce` -> `b32ebd5cd950`; reason: master fix list changes in `src/audio-converter.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

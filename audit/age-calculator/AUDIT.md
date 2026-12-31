@@ -9,7 +9,7 @@
 - **Dist Size:** `24,096 B raw / 8,581 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `44e6b41cc125d5602b2ebd7f660ad90b1edc6e05da63350dc5c444ddb88ae489`
+- **SHA-256 (`dist/`):** `25ded508ca0a2e62ba431f597deb81389cb0148cd9c7fa41094a37539e217a66`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -98,3 +98,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Handoff Notes for Next Step:** Step 10 close (runner). PASS.
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/age-calculator.json` `sha256_dist` `44e6b41cc125` -> `afaf1c5cadd1`; reason: T53 L1 Escape guard in `src/age-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/age-calculator.json` `sha256_dist` `afaf1c5cadd1` -> `25ded508ca0a`; reason: master fix list changes in `src/age-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

@@ -9,7 +9,7 @@
 - **Dist Size:** `54,792 B raw / 15,326 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `936c1855de4d4c1f18d4b5c37684b8348df30f9f38dda6dcbbbc77d2e12863d7`
+- **SHA-256 (`dist/`):** `bc7bb69ab03c8203830b3e2c6316115593cf8f659cc07c23aadc6241124248fe`
 - **Last Updated:** `2026-12-26` (Step 9)
 
 ---
@@ -106,3 +106,5 @@ Update (Entry #9): Step 9 PASS; next row: Step 10 close (runner).
 - **Findings:** none new. S2-1/L3-1 (Med) Fixed (rows 4, 7: QA Playwright $333.33 / $500.00; Codex Node sweep). S2-2 and L3-2 (Low) Accepted with reasons, and QA agreed. No open High/Med.
 - **Rubric Findings:** Rows 1-7 verdicts come from Codex (Entries #2, #6) and Antigravity QA (Entry #5). Neither fixed the page. Gate log is the latest run: `[OK] heloc-calculator` sha `aada42f08d70` (54,783 B), 69/69, GATE EXIT 0. That sha matches the snapshot, the receipt and `manifests/tools.json`. All columns PASS; Sync N/A (P0). Step 8 `n/a` matches `batch-07-pr.md` (owner skip; PR #3 open, CI passed). Token log lines present for Steps 1, 2, 3, 5, 7 r1.
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/heloc-calculator.json` `sha256_dist` `936c1855de4d` -> `bc7bb69ab03c`; reason: master fix list changes in `src/heloc-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

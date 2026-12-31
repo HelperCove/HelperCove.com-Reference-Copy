@@ -9,7 +9,7 @@
 - **Dist Size:** `102,454 B raw / 29,755 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `1e9ebc9cd1d28581acc5d49ad829163c5b7b2071a926df1ad999953cfe7f5fdd`
+- **SHA-256 (`dist/`):** `3033b885cfc0d9fef5b6c46b443d0c625d32eaacdb109b8fa339dcecc82ef8b0`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -160,3 +160,5 @@ Next row: Step 10 close (runner). Only the Step 9 row may write the final `PASS`
 - **Handoff Notes for Next Step:** Step 10 close (runner); keep the S2-5 GIF typed-buffer follow-up on the backlog.
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/image-format-converter.json` `sha256_dist` `1e9ebc9cd1d2` -> `a0a7c227d4a4`; reason: shared zip.js change (T16); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T16.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/image-format-converter.json` `sha256_dist` `a0a7c227d4a4` -> `3033b885cfc0`; reason: master fix list changes in `src/image-format-converter.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

@@ -9,7 +9,7 @@
 - **Dist Size:** `40,735 B raw / 12,118 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `773906df944a573f6dcff441f1cec0a57654eff2f0f4f56c4745a2a3a4565f1c`
+- **SHA-256 (`dist/`):** `dbb1c21d6060ffee83782ed26a12f523f45af93f875911d94fe7f3a3d51bb6cc`
 - **Last Updated:** `2026-12-26` (Step 9)
 
 ---
@@ -90,3 +90,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none new. Security CLEAN at Step 2. L3-1 (Low) Accepted with reason (rows 1-2); QA agreed. No open High/Med. Steps 6/7 n/a (nothing fixed), so no recheck was due.
 - **Rubric Findings:** Rows 1-7 verdicts come from Antigravity QA (Entry #5) and Codex (Entry #2); neither fixed the page (Step 3 made no edits). Gate log is the latest run: `[OK] date-calculator` sha `db95b430ca88` (40,726 B), 74/74, GATE EXIT 0; sha matches snapshot and receipt. Sync N/A (P0). Step 8 `n/a` matches `batch-08-pr.md` (owner skip; PR #3 open, CI passed). Token log lines present for Steps 1, 2, 3, 5.
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/date-calculator.json` `sha256_dist` `773906df944a` -> `dbb1c21d6060`; reason: master fix list changes in `src/date-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

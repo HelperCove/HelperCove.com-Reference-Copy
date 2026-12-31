@@ -9,7 +9,7 @@
 - **Dist Size:** `30,113 B raw / 9,767 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `bd12711dd9c306c91aab9f332cdb2de57d0f8a6e32b55f5fea6a5719da215b99`
+- **SHA-256 (`dist/`):** `5a618e7aa27b777579c5c436a308fff99297ad89e9d4376a5c0fc918ada87074`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Claude Opus)
 
 ---
@@ -108,3 +108,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none. S2-1 (Med) Fixed and rechecked by Codex Step 7; L3-1 Fixed; L3-2 Accepted with reason agreed by Step 5 QA. No open High/Med. Rubric rows 1-7 verdicts come from Codex and Antigravity (Gemini), not the fixer. Step 8 `n/a` (owner skipped Copilot; PR #11 CI passed) matches the PR report.
 - **Rubric Findings:** CSP/0-Net PASS, Security PASS, Big 5 PASS, A11y/Theme PASS, Size PASS, Sync N/A, Redesign PASS. **Final: PASS.**
 - **Handoff Notes for Next Step:** Step 10 Close.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/dice-roller.json` `sha256_dist` `bd12711dd9c3` -> `5a618e7aa27b`; reason: master fix list changes in `src/dice-roller.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

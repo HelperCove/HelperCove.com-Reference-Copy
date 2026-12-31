@@ -9,7 +9,7 @@
 - **Dist Size:** `1,151,179 B raw / 359,956 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `337471b96c53fbb6f54b9a0e66a0d4f3000ee7813cd01b3dc052e2af9545ee63`
+- **SHA-256 (`dist/`):** `ec1dba900eb1be60920885559630acb34c7d35642f7e1d2825b65d3b211bf55f`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)
 
 ---
@@ -96,3 +96,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** PASS. Step 10 close.
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/resume-builder.json` `sha256_dist` `337471b96c53` -> `6f5ba8a03d6e`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/resume-builder.json` `sha256_dist` `6f5ba8a03d6e` -> `ec1dba900eb1`; reason: master fix list changes in `src/resume-builder.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

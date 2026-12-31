@@ -9,7 +9,7 @@
 - **Dist Size:** `44,911 B raw / 13,669 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `64f75fd9374190138ae75060d1a83ae24890d8616fa9faadc4031dd84f5d1110`
+- **SHA-256 (`dist/`):** `113cf824f2fb4fcf113f58b3f3127be32a0ee317d1843a0225399e9402d802b8`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -146,3 +146,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close (runner). Recommended: a browser smoke test of PNG/JPEG import on the final source, and an owner decision on whether BMP support needs a header parser.
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/collage-maker.json` `sha256_dist` `64f75fd93741` -> `f6220a3087a0`; reason: T53 L1 Escape guard in `src/collage-maker.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/collage-maker.json` `sha256_dist` `f6220a3087a0` -> `113cf824f2fb`; reason: master fix list changes in `src/collage-maker.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

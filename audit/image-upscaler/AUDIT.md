@@ -9,7 +9,7 @@
 - **Dist Size:** `40,872 B raw / 12,995 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `37f49b658e0faee76b852e3bd52d3272db7ad64536958c26ccd2ff8981d0833b`
+- **SHA-256 (`dist/`):** `def25d990de55744980bf28521043f676fe3b16e86788cf5b115e199e1e16f0a`
 - **Last Updated:** `2026-12-26` (Step 9)
 
 ---
@@ -101,3 +101,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/image-upscaler.json` `sha256_dist` `37f49b658e0f` -> `df4c53d6cc41`; reason: T53 L1 Escape guard in `src/image-upscaler.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/image-upscaler.json` `sha256_dist` `df4c53d6cc41` -> `def25d990de5`; reason: master fix list changes in `src/image-upscaler.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

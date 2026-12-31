@@ -9,7 +9,7 @@
 - **Dist Size:** `56,082 B raw / 17,022 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `6d9dae0845fafc345cb4932ca0bd22ddd8422549c6841f74cdeae37518b38c1e`
+- **SHA-256 (`dist/`):** `9ec02e4a17884a5cb767b1c2d2200b77575b455e6ad20d9c94619b0320309401`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF)
 
 ---
@@ -113,3 +113,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close (runner).
 
 - **Re-sign-off (T42, Freebuff (Buffy), 2026-12-31):** receipt `reports/puzzle-maker.json` `sha256_dist` `6d9dae0845fa` -> `65486cca6205`; reason: T42 accessibility fix in `src/puzzle-maker.html`; proof: `reports/review/fix-T42.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/puzzle-maker.json` `sha256_dist` `65486cca6205` -> `9ec02e4a1788`; reason: master fix list changes in `src/puzzle-maker.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

@@ -9,7 +9,7 @@
 - **Dist Size:** `49,982 B raw / 17,551 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `4b73bc3c7d44457e23d8384ab396e2cffa73142b6ccf3953151858fc2c32e8a4`
+- **SHA-256 (`dist/`):** `a9f19d9a7e6b6ba1d768a3f1a1eb8c6511b0ec635fed58fe36a354ca18526631`
 - **Last Updated:** `2026-12-26` (Step 9 FINAL_SIGNOFF / SIGN_OFF)
 
 ---
@@ -111,3 +111,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Findings:** none new. L3-1, S2-1/L3-3 (Med) and L3-2, L3-4 (Low) Fixed and rechecked by Step 5 Playwright and Step 7 Codex; L3-5, L3-6/S2-2 (Low) Accepted with reasons. CSV `'` prefix changes exported cells starting with `= + - @`; disclosed on the page, TXT stays exact. No open High/Med.
 - **Rubric Findings:** All columns PASS from Entry #5 (Antigravity QA) and Entry #6 (Codex recheck); neither fixed the page. Sync N/A (P0). Step 8 `n/a` matches `batch-04-pr.md` (owner skip; PR #3 open, CI passed). Token log lines present for Steps 1, 2, 3, 5, 7.
 - **Handoff Notes for Next Step:** Step 10 close (runner). PASS.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/password-generator.json` `sha256_dist` `4b73bc3c7d44` -> `a9f19d9a7e6b`; reason: master fix list changes in `src/password-generator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

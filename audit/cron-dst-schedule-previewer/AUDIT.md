@@ -113,3 +113,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 Close.
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/cron-dst-schedule-previewer.json` `sha256_dist` `30fe9f1e6d1f` -> `dd8a22a11b30`; reason: T53 L1 Escape guard in `src/cron-dst-schedule-previewer.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/cron-dst-schedule-previewer.json` `sha256_dist` `dd8a22a11b30` -> `3df1ef8da898`; reason: master fix list changes in `src/cron-dst-schedule-previewer.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

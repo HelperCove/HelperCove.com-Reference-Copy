@@ -9,7 +9,7 @@
 - **Dist Size:** `52,331 B raw / 15,431 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `96007f4c30d48c4b63124c862705acbd2521e49478d26fc6b06edd163b7adaad`
+- **SHA-256 (`dist/`):** `2893baec52eebbe93781468dbc7c8ca8b507dbf60dd01872c6deb8eebbda82b1`
 - **Last Updated:** `2026-12-27`
 
 ---
@@ -106,3 +106,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rows 1-7 have verdicts from models that did not fix the page (Antigravity (Gemini) QA, Codex recheck); Claude Sonnet fixed. No process breach. Note: pass numbers jump 6 to 8 (no pass #7); bookkeeping only.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/random-picker.json` `sha256_dist` `96007f4c30d4` -> `2893baec52ee`; reason: master fix list changes in `src/random-picker.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

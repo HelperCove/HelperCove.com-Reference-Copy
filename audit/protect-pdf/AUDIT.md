@@ -9,7 +9,7 @@
 - **Dist Size:** `3,100,252 B raw / 1,031,646 B gzip` *(not stamped yet; source 3,123,755 B raw / 1,038,567 B gzip; budget <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P2`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `cf2d5ea47075acdbeabeb16f9933085544cd61367f34b85d5a498343ef544517`
+- **SHA-256 (`dist/`):** `c79583d6a0e3ab956c1cf662dcaf4fdeb29bf444347552cf5aa0241ecee739af`
 - **Last Updated:** `2026-12-28`
 
 ---
@@ -194,3 +194,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/protect-pdf.json` `sha256_dist` `cf2d5ea47075` -> `67fb6f1175e8`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/protect-pdf.json` `sha256_dist` `67fb6f1175e8` -> `c5a61330947f`; reason: T53 L1 Escape guard in `src/protect-pdf.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/protect-pdf.json` `sha256_dist` `c5a61330947f` -> `c79583d6a0e3`; reason: master fix list changes in `src/protect-pdf.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

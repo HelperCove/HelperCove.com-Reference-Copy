@@ -9,7 +9,7 @@
 - **Dist Size:** `1,404,304 B raw / 361,431 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `73198298a06d9a3d9055356714b7cf2ff75e97de262be1c679704d0e47258b69`
+- **SHA-256 (`dist/`):** `c2ea9dad8cfdfa63d63068b04e493245ccb35d956dd56bb1a1c5250d6d7f88b6`
 - **Last Updated:** `2026-12-28`
 
 ---
@@ -230,3 +230,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close. Keep the vendor follow-up for S2-1 on the backlog.
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/heic-to-jpg.json` `sha256_dist` `73198298a06d` -> `b03001efc195`; reason: T18 source change; T23 build difference: none: old-script and new-script builds of the same source are byte-identical. Proof and evidence: `reports/review/fix-T05c.md`, fix-T18.md (FOR OWNER REVIEW). No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/heic-to-jpg.json` `sha256_dist` `b03001efc195` -> `c2ea9dad8cfd`; reason: master fix list changes in `src/heic-to-jpg.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

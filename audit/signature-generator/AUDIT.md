@@ -9,7 +9,7 @@
 - **Dist Size:** `45,780 B raw / 13,586 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `6ca9b4b3fd14a08d311ae215d3080205d0528f3419e483b20fc9dcd91608392e`
+- **SHA-256 (`dist/`):** `d57e4b4fcc22044f658771c5c519b3fc6ac3450887f78ea42f3909945cb804a7`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -103,3 +103,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rubric rows 1-7 PASS from Step 5 QA (Antigravity (Gemini), a non-fixer). S2-1 (Low) Fixed by Claude Sonnet, confirmed at Step 5 and rechecked CLEAN by Codex at Step 7 round 1. L3-1 and L3-2 (Low) are Accepted with reasons. No open High or Med. SHA `b0424a6048be` matches the gate. The Step 8 mark `n/a` matches the PR report. The Steps line matches the entries. Token log lines are present. Pass/Entry #7 is unused (numbering gap only, no missing step).
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/signature-generator.json` `sha256_dist` `6ca9b4b3fd14` -> `d57e4b4fcc22`; reason: master fix list changes in `src/signature-generator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

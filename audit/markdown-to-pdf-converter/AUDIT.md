@@ -9,7 +9,7 @@
 - **Dist Size:** `44,645 B raw / 14,262 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `a66cbc78d7e862a529b95ba0eeec09065dc2c502c4edecbd04a04b571d296617`
+- **SHA-256 (`dist/`):** `84a0928c69350815d4bd49762583ac06aa9bfaf5adbcf23c67b9180b010ecf7a`
 - **Last Updated:** `2026-12-30` (Step 9 FINAL_SIGNOFF / SIGN_OFF)
 
 ---
@@ -169,3 +169,5 @@ Fix rows 1-9 above cover every Step 3 finding.
 - **Re-sign-off (T05c owner review, recorded by Buffy, 2026-12-30):** receipt `reports/markdown-to-pdf-converter.json` `sha256_dist` `5eeeb2337e18` -> `1713aea724db`; reason: owner reviewed the built page and accepted the visible sample text kept by the T23 build change (the old build flattened it); proof and evidence: `reports/review/fix-T05c.md` (section 8). No open High finding. Status comes from `scripts/build_and_stamp.py`.
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/markdown-to-pdf-converter.json` `sha256_dist` `1713aea724db` -> `82ce424cfed2`; reason: T53 L1 Escape guard in `src/markdown-to-pdf-converter.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/markdown-to-pdf-converter.json` `sha256_dist` `82ce424cfed2` -> `84a0928c6935`; reason: master fix list changes in `src/markdown-to-pdf-converter.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

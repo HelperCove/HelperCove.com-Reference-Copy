@@ -9,7 +9,7 @@
 - **Dist Size:** `34,830 B raw / 11,152 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `689a672b0e1788d3cf8537ddb4a2499525873a05bf2a321fab7f80ad099d0341`
+- **SHA-256 (`dist/`):** `857489fa0f4c5eb48e8c4c450867717df82188fe5e6d06ec94c7f22276fd1f28`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -132,3 +132,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Fixes:** none in this entry. Receipt `reports/base64-encoder-decoder.json`: `sha256_dist` `689a672b0e17` -> `0b51f4f35279`, one row appended to `resignoffs`. No other receipt field changed.
 - **Findings:** none new. No open High finding; earlier findings and their status are unchanged above.
 - **Verdict:** PASS (re-sign-off of the changed build only). Status comes from `scripts/build_and_stamp.py`, not from this entry.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/base64-encoder-decoder.json` `sha256_dist` `0b51f4f35279` -> `857489fa0f4c`; reason: master fix list changes in `src/base64-encoder-decoder.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

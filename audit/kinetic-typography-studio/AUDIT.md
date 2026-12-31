@@ -9,7 +9,7 @@
 - **Dist Size:** `32,871 B raw / 10,724 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `291b9ce2a01f24f658a473864b74becdb17e842c07fbeacc61a507d78a9ffed8`
+- **SHA-256 (`dist/`):** `516404077b9c932c3c81cc0e6753eb382833045ada89b2369ae647ca748eb977`
 - **Last Updated:** `2026-12-30`
 
 ---
@@ -108,3 +108,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none. All 7 rubric rows PASS from Antigravity (Gemini), which did not fix the page. L3-1, L3-2, S2-1, S2-2 Fixed and rechecked (S2-1/S2-2 by Codex in Step 7); L3-3, L3-4 Low Accepted with reasons. No open High/Med, no process breach. Receipt `7_recheck` synced to the ledger Steps line (CLEAN); Step 8 mark `n/a` matches the PR report.
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/kinetic-typography-studio.json` `sha256_dist` `291b9ce2a01f` -> `516404077b9c`; reason: master fix list changes in `src/kinetic-typography-studio.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

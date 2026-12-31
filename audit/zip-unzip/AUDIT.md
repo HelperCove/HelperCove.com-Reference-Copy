@@ -9,7 +9,7 @@
 - **Dist Size:** `104,432 B raw / 30,763 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `865c35a1ecb14e9c87b327ae9a51fb593faaff4f8dc2516787ee4c8ab575044f`
+- **SHA-256 (`dist/`):** `53ddfb58f05d40e0b32fa2bc84be547adb02a48a0181aacdda17445fa9ea3377`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Claude Opus)
 
 ---
@@ -124,3 +124,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Verdict:** PASS (re-sign-off of the changed build only). Status comes from `scripts/build_and_stamp.py`, not from this entry.
 
 - **Re-sign-off (T42, Freebuff (Buffy), 2026-12-31):** receipt `reports/zip-unzip.json` `sha256_dist` `cc11d4d01b70` -> `67c545ebfb3c`; reason: T42 accessibility fix in `src/zip-unzip.html`; proof: `reports/review/fix-T42.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/zip-unzip.json` `sha256_dist` `67c545ebfb3c` -> `53ddfb58f05d`; reason: master fix list changes in `src/zip-unzip.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

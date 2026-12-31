@@ -9,7 +9,7 @@
 - **Dist Size:** `27,287 B raw / 8,837 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `00b531209986dafe9f5857bd7647bb03b5c1c75870e4c4ef773ea4e046953918`
+- **SHA-256 (`dist/`):** `c70c91d99b74cab630a568b72fc56e647db348ab5a320c825afc249b42c26552`
 - **Last Updated:** `2026-12-26` (Step 9 FINAL_SIGNOFF / SIGN_OFF)
 
 ---
@@ -107,3 +107,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close (runner).
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/url-encoder-decoder.json` `sha256_dist` `00b531209986` -> `2c86f1080063`; reason: T53 L1 Escape guard in `src/url-encoder-decoder.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/url-encoder-decoder.json` `sha256_dist` `2c86f1080063` -> `c70c91d99b74`; reason: master fix list changes in `src/url-encoder-decoder.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

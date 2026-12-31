@@ -9,7 +9,7 @@
 - **Dist Size:** `31,300 B raw / 10,159 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `60738758b0a837367193b27ffe631c081b4bfaac3a2fd6dc2f32962ba3b4791e`
+- **SHA-256 (`dist/`):** `d4ee61bdcb5de7d76083e9bff86b19165f0793247f085cb91765d386a89cd72d`
 - **Last Updated:** `2026-12-30`
 
 ---
@@ -93,3 +93,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close (runner).
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/brick-calculator.json` `sha256_dist` `60738758b0a8` -> `4086798583d2`; reason: T53 L1 Escape guard in `src/brick-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/brick-calculator.json` `sha256_dist` `4086798583d2` -> `d4ee61bdcb5d`; reason: master fix list changes in `src/brick-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

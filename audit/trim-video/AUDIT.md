@@ -9,7 +9,7 @@
 - **Dist Size:** `839,847 B raw / 223,009 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P2`):** `PASS` (Step 5 QA)
 - **Redesign (Design B "Signs"):** `PASS` (Q5-3 recheck)
-- **SHA-256 (`dist/`):** `39c3ce0323bbbaf4c7a9dd1a9a1e00e4be154c5a86bdfc2965a108507f994b58`
+- **SHA-256 (`dist/`):** `ad0fdce8d03c413c4ea079c5772ac1dd30d4a3ae1ed029d2ff3f094f7f01dfbd`
 - **Last Updated:** `2026-12-28` (Step 9 FINAL_SIGNOFF / SIGN_OFF)
 
 ---
@@ -191,3 +191,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Verdict:** PASS (re-sign-off of the changed build only). Status comes from `scripts/build_and_stamp.py`, not from this entry.
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/trim-video.json` `sha256_dist` `94e108a6b1b6` -> `0817b10f296e`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/trim-video.json` `sha256_dist` `0817b10f296e` -> `ad0fdce8d03c`; reason: master fix list changes in `src/trim-video.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

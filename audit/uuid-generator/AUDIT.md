@@ -9,7 +9,7 @@
 - **Dist Size:** `28,224 B raw / 9,541 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `543ba450a0ba766e0b06d24202e2bdb9ff9199223adc3e79b74b3dd9234902a9`
+- **SHA-256 (`dist/`):** `0beaf1300e21322939fc0ec065e63a3ef22bf580f182a168aac48af27cba9251`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Claude Opus)
 
 ---
@@ -108,3 +108,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none. S2-1 (Low) Fixed and rechecked by Codex Step 7; L3-1, L3-2 Accepted with reasons agreed by Step 5 QA. No open High/Med. Rubric rows 1-7 verdicts come from Codex and Antigravity (Gemini), not the fixer. Step 8 `n/a` (owner skipped Copilot; PR #11 CI passed) matches the PR report.
 - **Rubric Findings:** CSP/0-Net PASS, Security PASS, Big 5 PASS, A11y/Theme PASS, Size PASS, Sync N/A, Redesign PASS. **Final: PASS.**
 - **Handoff Notes for Next Step:** Step 10 Close.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/uuid-generator.json` `sha256_dist` `543ba450a0ba` -> `0beaf1300e21`; reason: master fix list changes in `src/uuid-generator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

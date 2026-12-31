@@ -5,6 +5,7 @@ Output : src/<slug>.html (P0 site pages, design B "Signs"; stamped by build_and_
 Run    : python -I scripts/generate_category_pages.py
 """
 import datetime as dt
+import html
 import re
 from pathlib import Path
 
@@ -65,7 +66,7 @@ CSS = r"""
     .wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
     .head{border-bottom:2px solid var(--line)}
     .head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
-    .brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+    .brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
     @media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}}
     .band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
     .band h1{margin:0 0 .2em;font-size:clamp(1.9rem,6vw,2.8rem)}
@@ -84,9 +85,10 @@ CSS = r"""
     .signs a:hover{text-decoration:underline}
     .signs a[aria-current=page]{outline:3px solid var(--line);outline-offset:2px}
     .toollist{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
-    .toollist li{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .4rem;border:var(--bw) solid var(--line);border-radius:10px;padding:.55rem .8rem}
+    .toollist li{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 .4rem;border:var(--bw) solid var(--line);border-radius:10px;padding:.55rem .8rem}
     .toollist a{font-weight:700;flex:1 1 auto;min-width:0}
-    .toollist .sz{color:var(--muted);font-size:.85rem;font-weight:600;white-space:nowrap}
+    .toollist .sz{color:var(--muted);font-size:.85rem;font-weight:600;max-width:8.5rem;text-align:right}
+    .toollist .what{grid-column:1/-1;color:var(--muted);font-size:.92rem}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 """
 
@@ -100,12 +102,8 @@ License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
 Formula/Source:   Category landing page (generated from the home page tool groups)
 CSP profile:      P0 (connect-src 'none')
 Model(s):         none
-Audit Receipt:
-  Builder+Annotator: Freebuff Desktop (Step 1 builder)  @@DATE@@  reports/review/@@SLUG@@-build.md
-  Lead:      <model>  <date>  <verdict>  findings n / fixed n / accepted n
-  Security:  <model>  <date>  <verdict>  rounds n
-  QA:        <model>  <date>  <verdict>  Big5 n/a  Fallback n/a
-  Fix rounds: n    Final sign-off: <model> <date>
+Audit Receipt:    none. This is a site page, not a tool, so it has no signed receipt for this build.
+  Checked by the build gate (stamp, security policy, accessibility, links and content).
 SHA-256 (dist):   PENDING_STAMP
 ================================================================================
 -->
@@ -116,6 +114,7 @@ SHA-256 (dist):   PENDING_STAMP
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
   <title>@@TITLE@@ - Free tools - HelperCove</title>
+  <meta name="description" content="@@BLURB@@">
   <style>@@CSS@@  </style>
 </head>
 <body class="site hue-@@HUE@@">
@@ -159,8 +158,8 @@ SHA-256 (dist):   PENDING_STAMP
       <li><a href="sponsors.html">Sponsors</a></li>
     </ul>
     <p class="note">Running v2.0.0 &mdash; Last updated: @@DATE@@. Check helpercove.com for updates.</p>
-    <details><summary>► Verify privacy</summary><p>Press F12, open the Network tab, then reload this page. You will see no requests after the page loads, because its security policy blocks network connections. Your files and inputs are never uploaded. No ads, no accounts, no tracking.</p></details>
-    <details><summary>► Support HelperCove (optional, no ads)</summary><p>This tool is free public utility software. If it saved you time, you can support ongoing audits on <a href="https://ko-fi.com/helpercove" rel="noopener noreferrer">Ko-fi</a>, <a href="https://github.com/sponsors/HelperCove" rel="noopener noreferrer">GitHub Sponsors</a>, or <a href="https://opencollective.com/helpercove" rel="noopener noreferrer">Open Collective</a>. No popups, no account walls.</p></details>
+    <details><summary>Verify privacy</summary><p>Press F12, open the Network tab, then reload this page. You will see no requests after the page loads, because its security policy blocks network connections. Your files and inputs are never uploaded. No ads, no accounts, no tracking.</p></details>
+    <details><summary>Support HelperCove (optional, no ads)</summary><p>This tool is free public utility software. If it saved you time, you can support ongoing audits on <a href="https://ko-fi.com/helpercove" rel="noopener noreferrer">Ko-fi</a>, <a href="https://github.com/sponsors/HelperCove" rel="noopener noreferrer">GitHub Sponsors</a>, or <a href="https://opencollective.com/helpercove" rel="noopener noreferrer">Open Collective</a>. No popups, no account walls.</p></details>
   </div></footer>
   <!-- ===== ZONE 2 END ===== -->
   <script>
@@ -197,6 +196,16 @@ SHA-256 (dist):   PENDING_STAMP
 """
 
 
+def what_it_does(slug):
+    """First sentence of the tool page's own description, so the list text never drifts from the page."""
+    head = (SRC / f"{slug}.html").read_text(encoding="utf-8").split("<style", 1)[0]
+    m = re.search(r'<meta name="description" content="([^"]*)"', head)
+    if not m:
+        raise SystemExit(f"[FAIL] {slug}.html has no meta description")
+    text = html.unescape(m.group(1))
+    return html.escape(re.split(r"(?<=[.!?])\s+(?=[A-Z])", text)[0], quote=False)
+
+
 def section_tools(index_html, sid):
     m = re.search(r'<section[^>]*id="%s"[^>]*>(.*?)</section>' % re.escape(sid), index_html, re.S)
     if not m:
@@ -207,7 +216,8 @@ def section_tools(index_html, sid):
     for it in items:
         inner = re.sub(r'^<li data-name="[^"]*">', "", it)
         inner = inner[:-len("</li>")]
-        out.append("        <li>" + inner + "</li>")
+        slug = re.search(r'href="([a-z0-9-]+)\.html"', inner).group(1)
+        out.append("        <li>" + inner + '<span class="what">' + what_it_does(slug) + "</span></li>")
     return out
 
 

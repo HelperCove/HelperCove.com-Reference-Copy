@@ -9,7 +9,7 @@
 - **Dist Size:** `66,374 B raw / 18,641 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `d12d8921500ab19bc60eb905ca3255874f07e682fdf4bcc656c887ce5a2a28e4`
+- **SHA-256 (`dist/`):** `0353e0c19397fa79d6cf91ce43f12910cf0acbe3c6a401374f76db586e16cc2e`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF)
 
 ---
@@ -117,3 +117,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rows 1-7 have verdicts from models that did not fix the page (Antigravity (Gemini) QA, Codex recheck); Claude Sonnet fixed. No process breach. Note: the Step 6 receipt fix (Fix #13, "OK FIXED 2") came after the Step 7 recheck and had no separate recheck; checked here against the receipt pattern; bookkeeping only.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/diagram-maker.json` `sha256_dist` `d12d8921500a` -> `0353e0c19397`; reason: master fix list changes in `src/diagram-maker.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

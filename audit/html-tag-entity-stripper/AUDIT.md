@@ -9,7 +9,7 @@
 - **Dist Size:** `29,682 B raw / 9,914 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `3599599201b8e6050915dd0e49e9bd03976f38ec7ff4df5045765689efb02afa`
+- **SHA-256 (`dist/`):** `a9302c69bd030c3e8c4fb83334703eea9a37dbbe8fc06ad3013625a5f28f9ca9`
 - **Last Updated:** `2026-12-27`
 
 ---
@@ -111,3 +111,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close.
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/html-tag-entity-stripper.json` `sha256_dist` `3599599201b8` -> `e6153c8c359b`; reason: T53 L1 Escape guard in `src/html-tag-entity-stripper.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/html-tag-entity-stripper.json` `sha256_dist` `e6153c8c359b` -> `a9302c69bd03`; reason: master fix list changes in `src/html-tag-entity-stripper.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

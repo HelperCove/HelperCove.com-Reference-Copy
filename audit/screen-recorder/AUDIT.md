@@ -9,7 +9,7 @@
 - **Dist Size:** `70,870 B raw / 19,891 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P2`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `cc488e1f0a61f59d54dcb39a51eb3e705ba8bd72954595cec83ab97f089ba405`
+- **SHA-256 (`dist/`):** `ed3b67dd486c329c318af0dcc71d21ef888800067fc6e63dfae35150bfc9053d`
 - **Last Updated:** `2026-12-28` (Step 9 FINAL_SIGNOFF / SIGN_OFF)
 
 ---
@@ -119,3 +119,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none blocking. Advisory: QA ran on the Codex fallback (Antigravity quota), recorded in the QA row; physical camera/mic/screen-picker behaviour stays UNVERIFIED (synthetic media only). Receipt `7_recheck` synced to the ledger (CLEAN).
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/screen-recorder.json` `sha256_dist` `cc488e1f0a61` -> `ed3b67dd486c`; reason: master fix list changes in `src/screen-recorder.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

@@ -9,7 +9,7 @@
 - **Dist Size:** `234,610 B raw / 78,029 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P2`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `ec2ea56c3f36907bcf12d1a57c2a9fb8b2873ae19650a8c03cae1ce7d47d0188`
+- **SHA-256 (`dist/`):** `e9c3b8b06bea114a6e5629f6bd002927093d429c7c3e53835d1c7322e3889e91`
 - **Last Updated:** `2026-12-28`
 
 ---
@@ -173,3 +173,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close (runner). Track the S2-1 follow-up (decode-size preflight).
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/audio-cutter.json` `sha256_dist` `ec2ea56c3f36` -> `366167c9783f`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/audio-cutter.json` `sha256_dist` `366167c9783f` -> `e9c3b8b06bea`; reason: master fix list changes in `src/audio-cutter.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

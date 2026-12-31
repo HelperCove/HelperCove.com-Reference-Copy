@@ -9,7 +9,7 @@
 - **Dist Size:** `35,390 B raw / 11,420 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `1c727e4282eccfe4cb55eb8838493d4dc4fc3073e25d71aa596a3b63e2371d78`
+- **SHA-256 (`dist/`):** `705aac03335083cb9250809b65670300c97e708f418df5f2087e1ecb4c8bccfe`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -107,3 +107,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Findings:** none new. S2-1/L3-1 (Med) Fixed and rechecked by Step 5 Playwright and Step 7 Codex; L3-2, L3-3 (Low) Accepted with reasons. No open High/Med.
 - **Rubric Findings:** All columns PASS from Entry #5 (Antigravity QA) and Entry #6 (Codex recheck); neither fixed the page. Sync N/A (P0). Step 8 `n/a` matches `batch-04-pr.md` (owner skip; PR #3 open, CI passed). Token log lines present for Steps 1, 2, 3, 5, 7.
 - **Handoff Notes for Next Step:** Step 10 close (runner). PASS.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/length-converter.json` `sha256_dist` `1c727e4282ec` -> `705aac033350`; reason: master fix list changes in `src/length-converter.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

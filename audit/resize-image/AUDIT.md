@@ -9,7 +9,7 @@
 - **Dist Size:** `81,906 B raw / 23,700 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `e2c4ad54ee83b6c4a87bca55426ca6c62555ceb8abac21882962b21a42919772`
+- **SHA-256 (`dist/`):** `a294f395c51d8029847ce4fa2c7b6777f390d2d162ba72c376d075e00bc3f0ec`
 - **Last Updated:** `2026-12-26` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Pass #8)
 
 ---
@@ -105,3 +105,5 @@ Next row: Step 10 Close (router; no page row). Rows are appended in step order; 
 - **Handoff Notes for Next Step:** Step 10 Close (summary, close marks, commit, push; owner merges PR #1).
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/resize-image.json` `sha256_dist` `e2c4ad54ee83` -> `da9f83099f54`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/resize-image.json` `sha256_dist` `da9f83099f54` -> `a294f395c51d`; reason: master fix list changes in `src/resize-image.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

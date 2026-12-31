@@ -9,7 +9,7 @@
 - **Dist Size:** `33,260 B raw / 10,987 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS` (static check of the P0 meta line)
 - **Redesign (Design B "Signs"):** `PASS` (static check of shell order and hue-text)
-- **SHA-256 (`dist/`):** `2f9f9cb9cfbc4c8941ea9644965904a83d6cd046173ed292eb294b7ee6479b51`
+- **SHA-256 (`dist/`):** `0aac57e5752a2ae3c110545eee5c9b17052f2906b19d80e88b32b24cc59aebe2`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Claude Opus)
 
 ---
@@ -95,3 +95,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none. L3-1, L3-2 (Low) Accepted with reasons agreed by Step 5 QA. Step 2 security CLEAN, so Step 7 n/a. No open High/Med. Rubric rows 1-7 verdicts come from Codex and Antigravity (Gemini), not the fixer. Step 8 `n/a` (owner skipped Copilot; PR #11 CI passed) matches the PR report.
 - **Rubric Findings:** CSP/0-Net PASS, Security PASS, Big 5 PASS, A11y/Theme PASS, Size PASS, Sync N/A, Redesign PASS. **Final: PASS.**
 - **Handoff Notes for Next Step:** Step 10 Close.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/duplicate-line-remover.json` `sha256_dist` `2f9f9cb9cfbc` -> `0aac57e5752a`; reason: master fix list changes in `src/duplicate-line-remover.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

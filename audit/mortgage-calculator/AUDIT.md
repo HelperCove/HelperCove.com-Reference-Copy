@@ -9,7 +9,7 @@
 - **Dist Size:** `32,571 B raw / 10,464 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `5793394e717ef633dee7a451e3f65b5f616b92a2ba63870aeb587530b3b7fa19`
+- **SHA-256 (`dist/`):** `fbba6e47f9f14442653e17411c88eb2f112b96ef487d07f047e9f27424ae2ddf`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -113,3 +113,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/mortgage-calculator.json` `sha256_dist` `5793394e717e` -> `954c68b408d6`; reason: T19 source change; T23 build difference: none: old-script and new-script builds of the same source are byte-identical. Proof and evidence: `reports/review/fix-T05c.md`, fix-T19.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/mortgage-calculator.json` `sha256_dist` `954c68b408d6` -> `52fb1975c4f3`; reason: T53 L1 Escape guard in `src/mortgage-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/mortgage-calculator.json` `sha256_dist` `52fb1975c4f3` -> `fbba6e47f9f1`; reason: master fix list changes in `src/mortgage-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

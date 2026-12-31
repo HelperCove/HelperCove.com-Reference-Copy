@@ -8,12 +8,13 @@ License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
 Formula/Source:   Future value of a series with monthly compounding: FV = P*(1+i)^n + C*((1+i)^n - 1)/i * (1 + i*b), where i = annual return / 100 / 12, n = years * 12, b = 1 when contributions go in at the beginning of the month. Source: SEC Investor.gov Compound Interest Calculator and the standard future-value-of-annuity formula. Today's dollars: FV / (1 + inflation)^years. Required monthly for a goal: (G - P*(1+i)^n) * i / [((1+i)^n - 1) * (1 + i*b)].
 CSP profile:      P0 (connect-src 'none')
 Model(s):         none
-Audit Receipt:
-  Builder+Annotator: Freebuff (Step 1 BUILDER / SELF_SMOKE)  2026-12-26  reports/review/investment-calculator-build.md
-  Lead:      pending  pending  pending  findings 0 / fixed 0 / accepted 0
-  Security:  pending  pending  pending  rounds 0
-  QA:        pending  pending  pending  Big5 pending  Fallback n/a
-  Fix rounds: 0    Final sign-off: pending pending
+Audit Receipt:    from reports/investment-calculator.json (full review). Later re-sign-offs are listed there.
+  Builder+Annotator: Freebuff  2026-12-26  DRAFT  reports/review/investment-calculator-build.md
+  Lead:              Claude Sonnet  2026-12-26  CLEAN  reports/review/investment-calculator-lead.md
+  Security:          Codex  2026-12-26  FAIL 2  reports/review/investment-calculator-security.md
+  QA:                Antigravity (Gemini)  2026-12-26  CLEAN  reports/review/investment-calculator-qa.md
+  Final sign-off:    Claude Opus  2026-12-26  PASS  audit/investment-calculator/AUDIT.md
+  Findings: 4 / fixed 1 / accepted 3    Fix rounds: 1    Big 5: PASS    Fallback: n/a
 SHA-256 (dist):   PENDING_STAMP
 ================================================================================
 -->
@@ -24,6 +25,7 @@ SHA-256 (dist):   PENDING_STAMP
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
   <title>Investment / Savings Growth Calculator - HelperCove (Private, Offline)</title>
+  <meta name="description" content="Project how your savings can grow with monthly contributions and inflation, and see the monthly amount needed to reach a goal. Free and private: it runs in your browser.">
   <style>
     /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
 :root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
@@ -66,13 +68,13 @@ button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-
 .wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
 .head{border-bottom:2px solid var(--line)}
 .head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
-.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
-.head nav a{color:inherit;font-weight:600}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
 .band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
 .band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
 .band p{margin:0;font-size:1.1rem}
-.band a{color:inherit;font-weight:700}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
 .band :focus-visible{outline-color:var(--on-hue)}
 .controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
 .stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
@@ -100,6 +102,8 @@ details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:
 summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
 details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
 .foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
     /* Page-specific CSS (shared variables only) */
     .status{margin-top:.75rem;min-height:1.4em}
@@ -149,7 +153,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
   </div></header>
   <main id="main" tabindex="-1">
     <div class="band"><div class="wrap">
-      <p><a href="index.html#money" data-category>Money</a></p>
+      <p><a href="money-tools.html" data-category>Money</a></p>
       <h1>Investment &amp; Savings Growth Calculator</h1>
       <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
       <p>Project how your savings can grow with monthly contributions and inflation, and see the monthly amount needed to reach a goal.</p>
@@ -293,11 +297,19 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
   </main>
   <footer class="foot"><div class="wrap">
     <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
     <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/investment-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
-    <details><summary>► Verify privacy</summary>
+    <details><summary>Verify privacy</summary>
       <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
     </details>
-    <details><summary>► Support HelperCove (optional, no ads)</summary>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
       <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
     </details>
   </div></footer>
@@ -735,6 +747,23 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       return !!(els.starting && els.annualRate && els.years);
     }
 
+    // [SEC:quiet-start]
+    /** Ids of the fields the visitor has edited. An empty field shows no error before that. */
+    const touched = new Set();
+    document.addEventListener("input", function (e) { if (e.target) touched.add(e.target.id || e.target.name); if (e.target && e.target.name) touched.add(e.target.name); }, true);
+    /**
+     * Hold back the error of a field nobody has edited yet.
+     * @param {string[]} ids - ids (or radio group names) that belong to one message.
+     * @param {string} message - error text, or "".
+     * @returns {string} the message once a field was edited or holds a value, else "".
+     * EDGE: a value put back by the browser counts as edited, so a bad restored value still shows its error.
+     * WHY: red errors on a page nobody has used yet look like something is broken.
+     */
+    function quietError(ids, message) {
+      const used = ids.some(function (id) { const f = document.getElementById(id); return touched.has(id) || Boolean(f && f.value); });
+      return used ? message || "" : "";
+    }
+    
     // [SEC:render-errors]
     /**
      * Show or clear the inline error under one field and mark the input as invalid.
@@ -889,7 +918,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       var v = validateInputs(raw);
       if (!v.ok) {
         v.errors.forEach(function (err) {
-          setFieldError(err.field, err.message);
+          setFieldError(err.field, quietError([err.field], err.message));
         });
         showIdle(MSG.idle);
         return;
@@ -1009,6 +1038,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
      * WHY: one reset path is used by the Reset button, Escape and the first paint.
      */
     function resetAll() {
+      touched.clear();
       els.starting.value = DEFAULTS.starting;
       els.monthly.value = DEFAULTS.monthly;
       els.annualRate.value = DEFAULTS.annualRate;

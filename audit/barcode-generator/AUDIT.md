@@ -9,7 +9,7 @@
 - **Dist Size:** `63,580 B raw / 19,142 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `7a6d62a81a713a95587d5edf1fcdca6ced3260cf39a42ec49abd29479af8e1b4`
+- **SHA-256 (`dist/`):** `5b492feecc0e0122384cb0c6ff2262b07a41cc526d3c73e971c402379aa202d5`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF)
 
 ---
@@ -128,3 +128,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Fixes:** none in this entry. Receipt `reports/barcode-generator.json`: `sha256_dist` `7a6d62a81a71` -> `ce778ecb1c0c`, one row appended to `resignoffs`. No other receipt field changed.
 - **Findings:** none new. No open High finding; earlier findings and their status are unchanged above.
 - **Verdict:** PASS (re-sign-off of the changed build only). Status comes from `scripts/build_and_stamp.py`, not from this entry.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/barcode-generator.json` `sha256_dist` `ce778ecb1c0c` -> `5b492feecc0e`; reason: master fix list changes in `src/barcode-generator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

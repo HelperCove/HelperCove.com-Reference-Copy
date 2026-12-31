@@ -9,7 +9,7 @@
 - **Dist Size:** `74,022 B raw / 21,189 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `697bc21b276f956484afc522875aa1cdf54093b4255923b22db98ead1dcbf6a4`
+- **SHA-256 (`dist/`):** `c2a53c5de74a25d0bd97b6a7f4ce362b9be0118b3e181d1d921c2644fdba823b`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF)
 
 ---
@@ -99,3 +99,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Verdict:** PASS (re-sign-off of the changed build only). Status comes from `scripts/build_and_stamp.py`, not from this entry.
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/logo-maker.json` `sha256_dist` `369aa0b9ac18` -> `4b1bcc798435`; reason: T53 L1 Escape guard in `src/logo-maker.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/logo-maker.json` `sha256_dist` `4b1bcc798435` -> `c2a53c5de74a`; reason: master fix list changes in `src/logo-maker.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

@@ -9,7 +9,7 @@
 - **Dist Size:** `221,795 B raw / 75,568 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P2`):** `PASS` (meta line equals the P2 profile in docs/01 section 10)
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `9974c7556dbc7da3f18fa3088c89d102dce10494dcf65a6db199885a8db12cad`
+- **SHA-256 (`dist/`):** `f0cdb270456c52adf63aa5c71817724f4067884eb4420b629def9966c292a7f0`
 - **Last Updated:** `2026-12-28`
 
 ---
@@ -180,3 +180,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/mp4-to-mp3.json` `sha256_dist` `9974c7556dbc` -> `d107aceb5f68`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/mp4-to-mp3.json` `sha256_dist` `d107aceb5f68` -> `9b73efbed042`; reason: T53 L1 Escape guard in `src/mp4-to-mp3.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/mp4-to-mp3.json` `sha256_dist` `9b73efbed042` -> `f0cdb270456c`; reason: master fix list changes in `src/mp4-to-mp3.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

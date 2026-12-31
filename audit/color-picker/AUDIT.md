@@ -9,7 +9,7 @@
 - **Dist Size:** `58,352 B raw / 17,031 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `0ccd10daecea35ae03f857a591ef2cf3283a142c5c1fab66bad18f3d3a62d3e7`
+- **SHA-256 (`dist/`):** `c5b4b80d8714d9dce61b1e3ac4d34b5839de19f66c368c2b1d14835b5959dbd5`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -95,3 +95,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rubric rows 1-7 PASS from Step 5 QA (Antigravity (Gemini), a non-fixer). S2-1 and S2-2 (Med) Fixed, confirmed in Playwright at Step 5 and rechecked CLEAN by Codex at Step 7; L3-1 (Low) Accepted, covered by the S2-1 cap. No open High or Med. SHA `963966c65f6a` matches the gate. The Step 8 mark `n/a` matches the PR report. The Steps line matches the entries. Token log lines are present.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/color-picker.json` `sha256_dist` `0ccd10daecea` -> `c5b4b80d8714`; reason: master fix list changes in `src/color-picker.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

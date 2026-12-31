@@ -9,7 +9,7 @@
 - **Dist Size:** `52,613 B raw / 15,017 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `1ebdd28c1abf324c978f443e412d87a1b6a69f57a4955689585b9e54b12d5130`
+- **SHA-256 (`dist/`):** `efb4e8e000b7f4ded40bfa8ef553a3538cda72c244f39c8868dd20bad3d8b1ca`
 - **Last Updated:** `2026-12-27`
 
 ---
@@ -104,3 +104,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rows 1-7 have verdicts from models that did not fix the page (Antigravity (Gemini) QA, Codex recheck); Claude Sonnet fixed. No process breach. Note: the Step 7 rubric row (pass 6) was written into the Fix Log table (after Fix #8) instead of the rubric table; left in place (append-only); bookkeeping only.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/countdown-timer.json` `sha256_dist` `1ebdd28c1abf` -> `efb4e8e000b7`; reason: master fix list changes in `src/countdown-timer.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

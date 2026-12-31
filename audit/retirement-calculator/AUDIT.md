@@ -9,7 +9,7 @@
 - **Dist Size:** `39,475 B raw / 11,530 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `b7f12de4bf11dcf89e467eaae5d5652da3f8f22856f34170cb91150ed720bed2`
+- **SHA-256 (`dist/`):** `fd486ecce6b2e22ee4216b1d40bb57892be26ac60488170fea3baccb3189b181`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -102,3 +102,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rubric rows 1-7 PASS from Step 5 QA (Antigravity (Gemini), a non-fixer). All 5 Low findings (L3-1..3, S2-1, S2-2) are Accepted with reasons and confirmed at Step 5. No source fix, so Steps 6-7 are n/a. No open High or Med. SHA `57f6891aa2cd` matches the gate. The Step 8 mark `n/a` matches the PR report. The Steps line matches the entries. Token log lines are present.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/retirement-calculator.json` `sha256_dist` `b7f12de4bf11` -> `fd486ecce6b2`; reason: master fix list changes in `src/retirement-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

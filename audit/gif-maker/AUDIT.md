@@ -9,7 +9,7 @@
 - **Dist Size:** `62,010 B raw / 18,722 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `33a96ba81f01ec47f60960a380cf93b139a51b6b3f63eb19216611226ec14f57`
+- **SHA-256 (`dist/`):** `fcb7612a3ec3ef5ef1f20ac89b3aa73916ceaa825e578a1b4953b6440f52186e`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -144,3 +144,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rubric rows 1-7 PASS from Step 5 QA (Antigravity (Gemini), a non-fixer); the security row after the last fix is PASS from Codex (Step 7 round 3, a non-fixer). S2-2 (Med) Fixed and rechecked in round 1. S2-1 (Med) was reopened twice and closed in round 3: the pre-decode GIF traversal bounds frame sizes, with 16 Node VM assertions on the real parser. Two Step 6 rounds stay inside the runner limit (section 11) and the 4-round max. L3-1 to L3-3 (Low) Accepted with reasons. No open High or Med. SHA `786055ff658c` matches the gate. The Step 8 mark `n/a` matches the PR report. Token log lines are present. Note: Step 5 QA ran before the round 2-3 parser change; the change is limited to `[SEC:image-load]`, and the gate and Codex covered it.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner). Optional: a browser smoke test of a normal animated GIF import on the final source.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/gif-maker.json` `sha256_dist` `33a96ba81f01` -> `fcb7612a3ec3`; reason: master fix list changes in `src/gif-maker.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

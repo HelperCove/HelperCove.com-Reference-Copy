@@ -9,7 +9,7 @@
 - **Dist Size:** `82,645 B raw / 23,590 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `78137e00ad01adfc808819abff8d79f83c4edec1b59d7ac75e1df9b942b78bcb`
+- **SHA-256 (`dist/`):** `6fec3fa1de6cf612f72d0f2fc906fd3dd451d6e8b16b3066b1b57bdfb8118bfc`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)
 
 ---
@@ -113,3 +113,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** PASS. Step 10 close.
 
 - **Re-sign-off (T53 L1b, Freebuff (Buffy), 2026-12-31):** receipt `reports/graphing-calculator.json` `sha256_dist` `78137e00ad01` -> `98d95cf3498d`; reason: T53 L1 Escape guard follow-up found by T41; proof: `reports/review/fix-T53-L1b.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/graphing-calculator.json` `sha256_dist` `98d95cf3498d` -> `6fec3fa1de6c`; reason: master fix list changes in `src/graphing-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

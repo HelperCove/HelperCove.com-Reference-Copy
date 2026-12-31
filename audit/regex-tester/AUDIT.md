@@ -9,7 +9,7 @@
 - **Dist Size:** `46,109 B raw / 13,434 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `95a89c2117a4bfd210be68b3870bff7cfb0caab6f385601f8440839070e49280`
+- **SHA-256 (`dist/`):** `a03546dd6c10e1178c1f65317b8490f5e45e031e8b7586f09cce683d01d94e2c`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -116,3 +116,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - Focused verification is recorded in reports/review/fix-T13.md. No audit status or receipt changed by hand; no new sign-off.
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/regex-tester.json` `sha256_dist` `95a89c2117a4` -> `e05cc02dad63` and csp_profile P2; reason: T13 source change + CSP P0->P2 (never re-signed); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T13.md (and fix-T12.md gate). No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/regex-tester.json` `sha256_dist` `e05cc02dad63` -> `a03546dd6c10`; reason: master fix list changes in `src/regex-tester.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

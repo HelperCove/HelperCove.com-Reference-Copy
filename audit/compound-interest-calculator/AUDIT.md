@@ -9,7 +9,7 @@
 - **Dist Size:** `27,684 B raw / 9,287 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `6c0473927c78357b95d81cf200118de7a1cea6042994a364f1bbbaef6b1872cb`
+- **SHA-256 (`dist/`):** `e7f061fa2da566d74198c2dc6866d6a2b9ebdd20f97a8cf276969083bbdd815a`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -110,3 +110,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Handoff Notes for Next Step:** Step 10 close (runner). PASS.
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/compound-interest-calculator.json` `sha256_dist` `6c0473927c78` -> `a83c75b19e36`; reason: T53 L1 Escape guard in `src/compound-interest-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/compound-interest-calculator.json` `sha256_dist` `a83c75b19e36` -> `e7f061fa2da5`; reason: master fix list changes in `src/compound-interest-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

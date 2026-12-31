@@ -9,7 +9,7 @@
 - **Dist Size:** `28,611 B raw / 9,513 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `a2b764bb600a9274fc0ebcc72ea7674f36899cf42d2a10b09bd59423e7443bbb`
+- **SHA-256 (`dist/`):** `e3574a48a70b5e8a56ed00f190b873f204953bc1bc22dfec870362c5748b926d`
 - **Last Updated:** `2026-12-30`
 
 ---
@@ -136,3 +136,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close (runner).
 
 - **Re-sign-off (T53 L1b, Freebuff (Buffy), 2026-12-31):** receipt `reports/wallpaper-calculator.json` `sha256_dist` `a2b764bb600a` -> `21da830bece7`; reason: T53 L1 Escape guard follow-up found by T41; proof: `reports/review/fix-T53-L1b.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/wallpaper-calculator.json` `sha256_dist` `21da830bece7` -> `e3574a48a70b`; reason: master fix list changes in `src/wallpaper-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

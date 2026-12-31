@@ -9,7 +9,7 @@
 - **Dist Size:** `76,702 B raw / 21,340 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `5948c63a439cf799cf1224c822dc351b9b4ddae6a764f842c139e7ec3b250c3b`
+- **SHA-256 (`dist/`):** `38cd64fca65f93cd94acdd85a2f3be2b8a2b4f6e764898f0f3c0c1158050c9bc`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF)
 
 ---
@@ -108,3 +108,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rows 1-7 have verdicts from models that did not fix the page (Antigravity (Gemini) QA, Codex recheck); Claude Sonnet fixed. No process breach. Note: pass and entry #7 are not used (Step 8 is pass/entry #8); bookkeeping only.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/flashcard-maker.json` `sha256_dist` `5948c63a439c` -> `38cd64fca65f`; reason: master fix list changes in `src/flashcard-maker.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

@@ -9,7 +9,7 @@
 - **Dist Size:** `32,322 B raw / 10,269 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `34a003c46f6bcbb6d5e65e4d6ca96452843028a6f7ec966317b8403280428eea`
+- **SHA-256 (`dist/`):** `3f23ac851cfdcdfdd8428fa62b5f9bc7eeb2e5d252ce73b8e605cc005f117c54`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -122,3 +122,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rubric rows 1-7 PASS from Step 5 QA (Antigravity (Gemini), a non-fixer). L3-1, L3-2 and S2-1 are Low and Accepted with reasons. RECEIPT-1 is Fixed and rechecked. No open High or Med. SHA `3b093290936e` matches the gate.
 - **Verdict:** PASS. The Step 8 mark stays `n/a` (owner skip).
 - **Handoff Notes for Next Step:** Step 10 close.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/ovulation-calculator.json` `sha256_dist` `34a003c46f6b` -> `3f23ac851cfd`; reason: master fix list changes in `src/ovulation-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

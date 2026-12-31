@@ -9,7 +9,7 @@
 - **Dist Size:** `97,642 B raw / 28,253 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `5c1c9165ac1aaa6f63f002a8e4ea985b24b34f95955dd5ee0392a750d5a58815`
+- **SHA-256 (`dist/`):** `e5fa56d15ed4ec57edc13d9fc7e528e86f98fe091b64dd0881e074c9bc515d7c`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -186,3 +186,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Handoff Notes for Next Step:** Step 10 close (runner).
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/remove-background.json` `sha256_dist` `5c1c9165ac1a` -> `0728cc00649f`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/remove-background.json` `sha256_dist` `0728cc00649f` -> `e5fa56d15ed4`; reason: master fix list changes in `src/remove-background.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

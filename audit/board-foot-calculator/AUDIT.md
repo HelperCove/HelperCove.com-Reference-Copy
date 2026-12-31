@@ -9,7 +9,7 @@
 - **Dist Size:** `68,412 B raw / 18,877 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `d58d36da76168848febb81fce5b6506f62b9300380466d83d0bc8a669fd7b43d`
+- **SHA-256 (`dist/`):** `ef8935292cea38b68e0c0dd0b61753342a1519fa7dca34518507e252962586c7`
 - **Last Updated:** `2026-12-27`
 
 ---
@@ -118,3 +118,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** CSP/0-Net PASS, Security PASS, Big 5 PASS, A11y/Theme PASS, Size PASS (68,403 B raw), Sync N/A, Redesign PASS.
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 close.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/board-foot-calculator.json` `sha256_dist` `d58d36da7616` -> `ef8935292cea`; reason: master fix list changes in `src/board-foot-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

@@ -9,7 +9,7 @@
 - **Dist Size:** `34,893 B raw / 11,009 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `718a09ceb61c259c06a7cc86688c6eb432ee05d611e563f2b6fd9cdab2a021ae`
+- **SHA-256 (`dist/`):** `4c26895378a8193ae21449f8661c8f6427a4d01cb4c25dad13e6a45d1af7d944`
 - **Last Updated:** `2026-12-27`
 
 ---
@@ -114,3 +114,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Re-sign-off (T05c owner review, recorded by Buffy, 2026-12-30):** receipt `reports/csv-to-markdown-table-converter.json` `sha256_dist` `718a09ceb61c` -> `5927ca6cb8b8`; reason: owner reviewed the built page and accepted the visible sample text kept by the T23 build change (the old build flattened it); proof and evidence: `reports/review/fix-T05c.md` (section 8). No open High finding. Status comes from `scripts/build_and_stamp.py`.
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/csv-to-markdown-table-converter.json` `sha256_dist` `5927ca6cb8b8` -> `8bfe6695c6df`; reason: T53 L1 Escape guard in `src/csv-to-markdown-table-converter.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/csv-to-markdown-table-converter.json` `sha256_dist` `8bfe6695c6df` -> `4c26895378a8`; reason: master fix list changes in `src/csv-to-markdown-table-converter.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

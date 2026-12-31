@@ -9,7 +9,7 @@
 - **Dist Size:** `36,119 B raw / 11,552 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `65f9f8f398c87e05cd6453826f5242a89849d098e18677c8a7133e052bd3c45f`
+- **SHA-256 (`dist/`):** `74be762317169b8c68f37735dab6cdf1fb7a5f3a5036be297ef3d51bf839c965`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -148,3 +148,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Findings:** none new. L3-1/S2-1 (Med) reopened twice by Codex recheck (Fix #6, #8), fixed by Sonnet in rounds 2-3, and confirmed Fixed by Codex round 3 (Fix #10: surrogate, exponent and depth repros rejected in both modes). L3-2/S2-2, L3-3, L3-4 (Low) Accepted with reasons. No open High/Med.
 - **Rubric Findings:** Rows 1-7 verdicts come from Codex (Entries #2, #6, #8, #10) and Antigravity QA (Entry #5); neither fixed the page. QA ran before the Step 6 rounds; those rounds changed only [SEC:compute] size budgets, covered by gate run 3 (`[OK] json-formatter-validator` 36,110 B, 59/59, GATE EXIT 0) and the scoped Codex recheck. Sync N/A (P0). Step 8 `n/a` matches `batch-05-pr.md`. Token log lines present for Steps 1, 2, 3, 5, 7 r1-r3, 6 (x3).
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/json-formatter-validator.json` `sha256_dist` `65f9f8f398c8` -> `74be76231716`; reason: master fix list changes in `src/json-formatter-validator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

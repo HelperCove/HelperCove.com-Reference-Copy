@@ -9,7 +9,7 @@
 - **Dist Size:** `36,741 B raw / 11,225 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `afeb7346ff87a4c4addedc80e80556e089ad9e5164b1a1f2812b814d7d8d9792`
+- **SHA-256 (`dist/`):** `4fa67ddf0c9b7d8456003ba5144967b20700878fbec8e8081bb97bfc0f763cc0`
 - **Last Updated:** `2026-12-26` (Step 9)
 
 ---
@@ -104,3 +104,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/square-footage-calculator.json` `sha256_dist` `afeb7346ff87` -> `97d2a722860f`; reason: T53 L1 Escape guard in `src/square-footage-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/square-footage-calculator.json` `sha256_dist` `97d2a722860f` -> `4fa67ddf0c9b`; reason: master fix list changes in `src/square-footage-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

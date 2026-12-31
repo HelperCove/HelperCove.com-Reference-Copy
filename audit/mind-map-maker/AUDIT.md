@@ -9,7 +9,7 @@
 - **Dist Size:** `75,377 B raw / 21,205 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `7a75861625e3e2cc36293f70b42c6793f8e0b255b37f9731a33c7a963c6345e1`
+- **SHA-256 (`dist/`):** `6a3feca01c44bd98cf6cfb504069b2ad06d36c663f726b11e41b2c489a9e002f`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF)
 
 ---
@@ -111,3 +111,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close (runner).
 
 - **Re-sign-off (T42, Freebuff (Buffy), 2026-12-31):** receipt `reports/mind-map-maker.json` `sha256_dist` `7a75861625e3` -> `10de263d473b`; reason: T42 accessibility fix in `src/mind-map-maker.html`; proof: `reports/review/fix-T42.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/mind-map-maker.json` `sha256_dist` `10de263d473b` -> `6a3feca01c44`; reason: master fix list changes in `src/mind-map-maker.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

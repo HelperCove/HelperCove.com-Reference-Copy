@@ -9,7 +9,7 @@
 - **Dist Size:** `177,589 B raw / 51,622 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `455946ec489b9f3a99bbdb19044e1b1abf7b99955048f7cf1f936ad503f5be10`
+- **SHA-256 (`dist/`):** `62bab838de5a0831c8b9992c95a7d50450674bbe92152b08971d4ef448d24ed5`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)
 
 ---
@@ -134,3 +134,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none new. S2-1/L3-1 and S2-2 (Med) reopened at Step 7 round 1, fixed in Step 6 round 2 and confirmed Fixed by Codex round 2 (Fix Log #14, #15); L3-2 Fixed; L3-3 (Low) Accepted with reason. No open High/Med. Notes: the Step 1 row is dated `2026-12-28` (a day after this batch ran; date slip only); the round 2 loader change was checked in Node with decode stubbed, with no browser rerun after Step 5.
 - **Rubric Findings:** CSP/0-Net PASS; Security PASS; Big 5 PASS; A11y/Theme PASS; Size PASS (177,589 B raw); Sync N/A (no AI twin; QA left it UNVERIFIED); Redesign PASS.
 - **Handoff Notes for Next Step:** PASS. Step 10 close.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/layered-image-editor.json` `sha256_dist` `455946ec489b` -> `62bab838de5a`; reason: master fix list changes in `src/layered-image-editor.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

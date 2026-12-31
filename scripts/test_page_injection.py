@@ -36,7 +36,7 @@ class Injection(unittest.TestCase):
         out = bd.hosted_page(page(body_extra=body), "x")
         self.assertIn(body, out)  # script text untouched, including the fake link
         self.assertEqual(out.count(bd.PWA_HEAD), 1)
-        self.assertTrue(out.index(bd.PWA_HEAD) < out.index("<title>") + 20 + len("t</title>"))
+        self.assertTrue(out.index("<title>t</title>") < out.index(bd.PWA_HEAD) < out.index("<body>"))  # in the real head
         self.assertTrue(out.index(bd.PWA_SCRIPT) > out.index("</script>"))
 
     def test_closing_tag_text_inside_comment_is_not_a_tag(self):
@@ -84,6 +84,39 @@ class Injection(unittest.TestCase):
             bd.hosted_page(broken, "x")
         self.assertIn("CSP meta", str(cm.exception))
 
+
+    def test_internal_links_are_clean_but_downloads_and_scripts_are_not_touched(self):
+        body = ('<a href="tip-calculator.html">t</a><a href="index.html#pdf">p</a><a href="index.html">h</a>'
+                '<a href="https://example.com/x.html">e</a><a href="zip-unzip.html" download="z.html">z</a>'
+                "<script>var a = '<a href=\"tip-calculator.html\">';</script>")
+        out = bd.hosted_page(page(body_extra=body), "x")
+        for want in ('<a href="/tip-calculator">t</a>', '<a href="/#pdf">p</a>', '<a href="/">h</a>', 'href="https://example.com/x.html"',
+                     '<a href="zip-unzip.html" download="z.html">', "'<a href=\"tip-calculator.html\">'"):
+            self.assertIn(want, out)
+
+    def test_canonical_and_preview_tags(self):
+        out = bd.hosted_page(page(head_extra='<meta name="description" content="A &quot;b&quot; &amp; c">'), "tip-calculator")
+        self.assertEqual(out.count('<link rel="canonical" href="https://helpercove.com/tip-calculator">'), 1)
+        self.assertIn('<meta property="og:description" content="A &quot;b&quot; &amp; c">', out)
+        self.assertIn('<meta property="og:title" content="t">', out)
+        self.assertIn('href="https://helpercove.com/">', bd.hosted_page(page(), "index"))
+
+    def test_email_marks_only_when_the_page_has_an_address(self):
+        out = bd.hosted_page(page(body_extra="<p>hello@helpercove.com</p>"), "x")
+        self.assertIn("<body>" + bd.EMAIL_OFF, out)
+        self.assertIn(bd.EMAIL_ON + bd.PWA_SCRIPT + "</body>", out)
+        self.assertNotIn(bd.EMAIL_OFF, bd.hosted_page(page(), "x"))
+
+    def test_large_embedded_text_is_fast(self):
+        import time
+        start = time.perf_counter()
+        bd.hosted_page(page(body_extra="<script>var x='" + "A" * 3_000_000 + "';</script>"), "x")
+        self.assertLess(time.perf_counter() - start, 5)
+
+    def test_sitemap_lists_clean_addresses_home_first(self):
+        xml = bd.sitemap_xml(["tip-calculator", "index", "about"])
+        self.assertEqual([x.split("</loc>")[0] for x in xml.split("<loc>")[1:]],
+                         ["https://helpercove.com/", "https://helpercove.com/about", "https://helpercove.com/tip-calculator"])
 
     def test_brand_like_markup_inside_script_does_not_break_the_build(self):
         fake = "var t = '<a class=\"brand\" href=\"/\"><svg></svg></a>';"

@@ -9,7 +9,7 @@
 - **Dist Size:** `69,353 B raw / 18,760 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `745b160bd0aee7bb31efea9e31d3950d9c01d909fe8cfb544ab1dd347363e4f5`
+- **SHA-256 (`dist/`):** `571cf9f8f9e3ac26a6493d9b2dce0163ec64d6d298914bff94b5dfd468bfa10d`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF)
 
 ---
@@ -88,3 +88,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rows 1-7 verdicts from models that did not fix the page (no fixes made; Antigravity (Gemini) QA PASS on all columns). Steps 6/7 n/a correctly. No process breach.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/gpa-calculator.json` `sha256_dist` `745b160bd0ae` -> `571cf9f8f9e3`; reason: master fix list changes in `src/gpa-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

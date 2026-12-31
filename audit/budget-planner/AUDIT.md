@@ -9,7 +9,7 @@
 - **Dist Size:** `95,769 B raw / 26,796 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `ba1d5f0981f340d3de70c591821322b4178e09d8f78338170ffd716a98f5c24c`
+- **SHA-256 (`dist/`):** `118deba1bae185dc2981d774b413b50f4a37a98df73554b18a6da0571bba4c84`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF)
 
 ---
@@ -184,3 +184,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close (runner).
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/budget-planner.json` `sha256_dist` `ba1d5f0981f3` -> `4bf92101d556`; reason: T19 source change; T23 build difference: none: old-script and new-script builds of the same source are byte-identical. Proof and evidence: `reports/review/fix-T05c.md`, fix-T19.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/budget-planner.json` `sha256_dist` `4bf92101d556` -> `118deba1bae1`; reason: master fix list changes in `src/budget-planner.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

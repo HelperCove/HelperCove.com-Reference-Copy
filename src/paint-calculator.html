@@ -8,12 +8,13 @@ License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
 Formula/Source:   Walls = 2 x (length + width) x height; subtract openings (editable planning defaults 20 sq ft per door, 15 sq ft per window); optional ceiling adds length x width; total area x coats / coverage = exact gallons; round up to whole quarts. Coverage: typical interior latex 350-400 sq ft per gallon per coat (Lowe's Paint Calculator guide; Valspar coverage note; checked 2026-12-19)
 CSP profile:      P0 (connect-src 'none')
 Model(s):         none
-Audit Receipt:
-  Builder+Annotator: Freebuff Desktop (Freebuff)  2026-12-26  reports/review/paint-calculator-build.md
-  Lead:      pending  2026-12-26  pending  findings 0 / fixed 0 / accepted 0
-  Security:  pending  2026-12-26  pending  rounds 0
-  QA:        pending  2026-12-26  pending  Big5 pending  Fallback n/a
-  Fix rounds: 0    Final sign-off: pending
+Audit Receipt:    from reports/paint-calculator.json (full review). Later re-sign-offs are listed there.
+  Builder+Annotator: Freebuff  2026-12-26  DRAFT  reports/review/paint-calculator-build.md
+  Lead:              Claude Sonnet  2026-12-26  FIXED 3  reports/review/paint-calculator-lead.md
+  Security:          Codex  2026-12-26  FAIL 1  reports/review/paint-calculator-security.md
+  QA:                Antigravity (Gemini)  2026-12-26  CLEAN  reports/review/paint-calculator-qa.md
+  Final sign-off:    Claude Opus  2026-12-26  PASS  audit/paint-calculator/AUDIT.md
+  Findings: 3 / fixed 1 / accepted 2    Fix rounds: 2    Big 5: PASS    Fallback: n/a
 SHA-256 (dist):   PENDING_STAMP
 ================================================================================
 -->
@@ -24,6 +25,7 @@ SHA-256 (dist):   PENDING_STAMP
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
   <title>Paint Calculator - HelperCove (Private, Offline)</title>
+  <meta name="description" content="Estimate how much paint your room needs — gallons, quarts, and cost. Free and private: it runs in your browser.">
   <style>
     /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
 :root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
@@ -66,13 +68,13 @@ button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-
 .wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
 .head{border-bottom:2px solid var(--line)}
 .head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
-.brand{display:flex;align-items:center;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
-.head nav a{color:inherit;font-weight:600}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
 .band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
 .band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
 .band p{margin:0;font-size:1.1rem}
-.band a{color:inherit;font-weight:700}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
 .band :focus-visible{outline-color:var(--on-hue)}
 .controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
 .stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
@@ -100,6 +102,8 @@ details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:
 summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
 details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
 .foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
     /* Page-specific CSS (shared variables only) */
     .controls h2{margin:0 0 .75rem;font-size:1.25rem}
@@ -148,7 +152,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
   </div></header>
   <main id="main" tabindex="-1">
     <div class="band"><div class="wrap">
-      <p><a href="index.html#home" data-category>Home and health</a></p>
+      <p><a href="home-health-tools.html" data-category>Home and health</a></p>
       <h1>Paint Calculator</h1>
       <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
       <p>Estimate how much paint your room needs — gallons, quarts, and cost.</p>
@@ -307,11 +311,19 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
   </main>
   <footer class="foot"><div class="wrap">
     <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
     <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/paint-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
-    <details><summary>► Verify privacy</summary>
+    <details><summary>Verify privacy</summary>
       <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
     </details>
-    <details><summary>► Support HelperCove (optional, no ads)</summary>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
       <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
     </details>
   </div></footer>
@@ -731,6 +743,23 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         };
       }
 
+      // [SEC:quiet-start]
+      /** Ids of the fields the visitor has edited. An empty field shows no error before that. */
+      const touched = new Set();
+      document.addEventListener("input", function (e) { if (e.target) touched.add(e.target.id || e.target.name); if (e.target && e.target.name) touched.add(e.target.name); }, true);
+      /**
+       * Hold back the error of a field nobody has edited yet.
+       * @param {string[]} ids - ids (or radio group names) that belong to one message.
+       * @param {string} message - error text, or "".
+       * @returns {string} the message once a field was edited or holds a value, else "".
+       * EDGE: a value put back by the browser counts as edited, so a bad restored value still shows its error.
+       * WHY: red errors on a page nobody has used yet look like something is broken.
+       */
+      function quietError(ids, message) {
+        const used = ids.some(function (id) { const f = document.getElementById(id); return touched.has(id) || Boolean(f && f.value); });
+        return used ? message || "" : "";
+      }
+      
       // [SEC:errors]
       /**
        * Show one message under each bad field and list them in the error box.
@@ -744,6 +773,9 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         FIELD_IDS.forEach(function (key) {
           const node = el.err[key];
           if (node) node.textContent = errors[key] || "";
+          const field = $(key);
+          if (field && errors[key]) field.setAttribute("aria-invalid", "true");  // so a screen reader says it (WCAG 3.3.1)
+          else if (field) field.removeAttribute("aria-invalid");
         });
         el.formErrorList.textContent = "";
         const keys = Object.keys(errors);
@@ -818,7 +850,12 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
         const out = calculate(readInputs());
         if (!out.ok) {
           lastOutcome = null;
-          renderErrors(out.errors);
+          const shown = {};
+          Object.keys(out.errors).forEach(function (key) {
+            const message = quietError([el[key] ? el[key].id : key], out.errors[key]);
+            if (message) shown[key] = message;
+          });
+          renderErrors(shown);
           el.resultBody.hidden = true;
           el.placeholder.hidden = false;
           return;
@@ -856,6 +893,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
        * WHY: Reset must return the page to the same state as a fresh load.
        */
       function reset() {
+        touched.clear();
         setDefaults();
         el.copyStatus.textContent = "";
         update();

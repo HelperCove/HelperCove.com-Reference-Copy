@@ -9,7 +9,7 @@
 - **Dist Size:** `33,072 B raw / 10,366 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `43c95dc91609bfa4533213f3b1015de2891f33536bf9f2c42ebc461820617055`
+- **SHA-256 (`dist/`):** `086960c0420a7057f3df610d6ca8b7f3633cc8068b1e3b6b8b283e79d3290802`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -100,3 +100,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/water-intake-calculator.json` `sha256_dist` `43c95dc91609` -> `0965ff45a17f`; reason: T53 L1 Escape guard in `src/water-intake-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
 
 - **Re-sign-off (T42, Freebuff (Buffy), 2026-12-31):** receipt `reports/water-intake-calculator.json` `sha256_dist` `0965ff45a17f` -> `b2fff6716346`; reason: T42 accessibility fix in `src/water-intake-calculator.html`; proof: `reports/review/fix-T42.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/water-intake-calculator.json` `sha256_dist` `b2fff6716346` -> `086960c0420a`; reason: master fix list changes in `src/water-intake-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

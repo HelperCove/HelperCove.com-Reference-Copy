@@ -9,7 +9,7 @@
 - **Dist Size:** `70,082 B raw / 20,664 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (exact `P0`, `image-to-text-no-ai`):** `PASS` (wave-rebuild QA: exact CSP string, 0 extra requests, 0 storage, 0 CSP violations)
 - **Redesign (Design B "Signs"):** `PASS` (wave-rebuild QA: shell, footer panels, theme, 320/768/1280 layout, saved `file://` copy)
-- **SHA-256 (`dist/`):** `def54cf623e009e70f003f795b2b7009687dec73f04ccfac61d047efa2039882`
+- **SHA-256 (`dist/`):** `31b6a9cc2addc65ba258f8481aee2bc0506fe56fb521852ea4c841a6493a5e11`
 - **Last Updated:** `2026-12-29` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Entry #15)
 
 ---
@@ -162,3 +162,5 @@ Next row: Step 10 Close (router; no page row). Rows are appended in step order; 
 - **Fixes:** none. Receipt: `final_signoff` PASS, `signers.final` set, `9_final` PASS, `10_close` OK.
 - **PASS** — `image-to-text-no-ai` signed off for `wave-rebuild-2026-12-29`.
 - **Handoff Notes for Next Step:** Step 10 Close (done).
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/image-to-text-no-ai.json` `sha256_dist` `def54cf623e0` -> `31b6a9cc2add`; reason: master fix list changes in `src/image-to-text-no-ai.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

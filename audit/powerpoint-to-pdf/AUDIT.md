@@ -9,7 +9,7 @@
 - **Dist Size:** `648,656 B raw / 246,793 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `19f9485141c391eed73f917074e8c12049e0a475dff0cfcca114cb96f34f6cce`
+- **SHA-256 (`dist/`):** `17b752773bba25f29884be697767a286be773589fecb54a23f436a315d0e220a`
 - **Last Updated:** `2026-12-28`
 
 ---
@@ -191,3 +191,5 @@ Next row: Step 9 FINAL_SIGNOFF / SIGN_OFF rerun. Only Step 9 may write final `PA
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/powerpoint-to-pdf.json` `sha256_dist` `19f9485141c3` -> `3bbbf8a3c27a`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/powerpoint-to-pdf.json` `sha256_dist` `3bbbf8a3c27a` -> `8747b4ffa152`; reason: T53 L1 Escape guard in `src/powerpoint-to-pdf.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/powerpoint-to-pdf.json` `sha256_dist` `8747b4ffa152` -> `17b752773bba`; reason: master fix list changes in `src/powerpoint-to-pdf.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

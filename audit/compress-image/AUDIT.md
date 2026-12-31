@@ -9,7 +9,7 @@
 - **Dist Size:** `122,714 B raw / 33,371 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (exact `P2`, `compress-image`):** `PASS` (wave-rebuild QA: exact CSP string, 0 extra requests, 0 storage, 0 CSP violations)
 - **Redesign (Design B "Signs"):** `PASS` (wave-rebuild QA: shell, footer panels, theme, 320/768/1280 layout, saved `file://` copy)
-- **SHA-256 (`dist/`):** `1ecf93a442cab983327e6b712b3b447464d8ccc7e71b03bfdd86535df7bf2721`
+- **SHA-256 (`dist/`):** `3141323edae0df958580e4b0bdb8f83542493a19e4c3391abed0f82cb7f64313`
 - **Last Updated:** `2026-12-29` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Entry #22)
 
 ---
@@ -232,3 +232,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Handoff Notes for Next Step:** Step 10 Close (done).
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/compress-image.json` `sha256_dist` `1ecf93a442ca` -> `b0b1c7c16d3e`; reason: shared zip.js change (T16); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T16.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/compress-image.json` `sha256_dist` `b0b1c7c16d3e` -> `3141323edae0`; reason: master fix list changes in `src/compress-image.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

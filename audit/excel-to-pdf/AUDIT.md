@@ -9,7 +9,7 @@
 - **Dist Size:** `1,555,089 B raw / 568,492 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `d09124332c7e832a40d0faa0797836c7168d1a1caebbe62c59ecfc6610b2b897`
+- **SHA-256 (`dist/`):** `b7230c7270ca1024b64ec37f7722c9be15fb9d93b55726df430740abcffc659f`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)
 
 ---
@@ -227,3 +227,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** PASS. Step 10 close; consider a browser smoke of XLSX upload in the next QA touch.
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/excel-to-pdf.json` `sha256_dist` `d09124332c7e` -> `25afdb6f5ecb`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/excel-to-pdf.json` `sha256_dist` `25afdb6f5ecb` -> `b7230c7270ca`; reason: master fix list changes in `src/excel-to-pdf.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

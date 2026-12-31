@@ -9,7 +9,7 @@
 - **Dist Size:** `37,503 B raw / 11,816 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `02a09dedf44830761b07a82ab134f55eb2d7eea53e6f271aaf5647fb3b9564b4`
+- **SHA-256 (`dist/`):** `b94876371e092c5cac114de243fb7c07f4a241132cc7ea9d0ab308fa8f021e95`
 - **Last Updated:** `2026-12-28`
 
 ---
@@ -140,3 +140,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none blocking. Advisory: Sync UNVERIFIED; speech checks used a mocked speech API, native audio not tested.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/text-to-speech.json` `sha256_dist` `02a09dedf448` -> `b94876371e09`; reason: master fix list changes in `src/text-to-speech.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

@@ -9,7 +9,7 @@
 - **Dist Size:** `34,105 B raw / 10,898 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `cc190b73e5791b0059bd5390add421cb86d9e9363a93333185321d7b36d2c141`
+- **SHA-256 (`dist/`):** `26da264541945d3e54bfbe1659a7e8de95da888f1eba5ba96fc94f63f8ff9a06`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -107,3 +107,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Findings:** none new. S2-1/L3-1 (Med) and S2-2/L3-2 Fixed, confirmed at runtime by QA (Fix #6-#7) and rechecked by Codex (Fix #11-#12); literals, L3-3, L3-4 (Low) Accepted with reasons, agreed by QA. No open High/Med.
 - **Rubric Findings:** Rows 1-7 verdicts come from Codex (Entries #2, #6) and Antigravity QA (Entry #5); neither fixed the page. Gate log is the latest run: `[OK] auto-loan-calculator` sha `940584403657` matches; 59/59, GATE EXIT 0. Sync N/A (P0). Step 8 `n/a` matches `batch-05-pr.md` (owner skip; PR #3 open, CI passed). Token log lines present for Steps 1, 2, 3, 5, 7.
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/auto-loan-calculator.json` `sha256_dist` `cc190b73e579` -> `26da26454194`; reason: master fix list changes in `src/auto-loan-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

@@ -9,7 +9,7 @@
 - **Dist Size:** `61,622 B raw / 18,390 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS` (Step 5 QA; gate profile P2)
 - **Redesign (Design B "Signs"):** `PASS` (Q5-1 recheck round 1)
-- **SHA-256 (`dist/`):** `070551ad467c57e2d305f02eacd30a56d84a9b233c7be70f7f10aa68ba002d77`
+- **SHA-256 (`dist/`):** `8913cb5d33090cea121b4dd6dbd7c5f57ad9f63ba7f8967a70695b9b2d3e825c`
 - **Last Updated:** `2026-12-28` (Step 9 FINAL_SIGNOFF / SIGN_OFF)
 
 ---
@@ -137,3 +137,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close.
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/video-to-gif.json` `sha256_dist` `070551ad467c` -> `96151d82238b`; reason: T53 L1 Escape guard in `src/video-to-gif.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/video-to-gif.json` `sha256_dist` `96151d82238b` -> `8913cb5d3309`; reason: master fix list changes in `src/video-to-gif.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

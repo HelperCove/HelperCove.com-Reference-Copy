@@ -9,7 +9,7 @@
 - **Dist Size:** `31,379 B raw / 10,045 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `474889484382fed6bcb7079f6305314f2c019ad3546615a986f4e75514b1fdd5`
+- **SHA-256 (`dist/`):** `b859b42ef5c46d5565833282174c673455ec5a2e3b226ad46eb155ba6e2bbf88`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -106,3 +106,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rows 1-7 have verdicts from models that did not fix the page (Antigravity (Gemini) QA, Codex recheck); Claude Sonnet fixed. No process breach found. Note: pass numbers jump 6 to 8 (no pass #7); bookkeeping only.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/case-converter.json` `sha256_dist` `474889484382` -> `b859b42ef5c4`; reason: master fix list changes in `src/case-converter.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

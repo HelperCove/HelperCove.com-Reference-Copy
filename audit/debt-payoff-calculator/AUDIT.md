@@ -9,7 +9,7 @@
 - **Dist Size:** `57,981 B raw / 16,699 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `c58a18d38d645bb51cf88170ba27a11c26898b115c4df9ad7c950769b78bdfb6`
+- **SHA-256 (`dist/`):** `dc9f870ee850bebc0c61b051d2b150295abdd1216a8266e89f86630565d89acc`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -92,3 +92,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rubric rows 1-7 PASS from Step 5 QA (Antigravity (Gemini), a non-fixer). S2-1 (Med) is a build-report read-scope defect, not a page defect: Step 3 read the omitted copy/download/events blocks and wrote the anchor ranges; Step 5 confirmed copy, download and Escape at runtime. Accepted with reason. L3-1 (Low) Accepted. No source fix, so Steps 6-7 are n/a. No open High or Med. SHA `a89d7aad1ccc` matches the gate. The Step 8 mark `n/a` matches the PR report. The Steps line matches the entries. Token log lines are present.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner). Owner note: the Step 1 build report tag table should list every [SEC:] anchor with block ranges.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/debt-payoff-calculator.json` `sha256_dist` `c58a18d38d64` -> `dc9f870ee850`; reason: master fix list changes in `src/debt-payoff-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

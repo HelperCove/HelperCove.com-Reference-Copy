@@ -9,7 +9,7 @@
 - **Dist Size:** `38,173 B raw / 11,789 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `0224a55d8b07957e2870bd28137ca754465ee1d594a9a3d9cd9e2413a75e0e66`
+- **SHA-256 (`dist/`):** `e498e1c21874011fb97e3de331dd7ce11c29e5a66bc81c7cf74c9bc420bbe970`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Claude Opus)
 
 ---
@@ -94,3 +94,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none. Step 2 security CLEAN; L3-1, L3-2 (Low) Accepted with reasons agreed by Step 5 QA; no source change, so Steps 6/7 n/a. No open High/Med. Rubric rows 1-7 verdicts come from Codex and Antigravity (Gemini), not the fixer (Claude Sonnet). Step 8 `n/a` (owner skipped Copilot; PR #12 CI passed) matches the PR report.
 - **Rubric Findings:** CSP/0-Net PASS, Security PASS, Big 5 PASS, A11y/Theme PASS, Size PASS, Sync N/A, Redesign PASS. **Final: PASS.**
 - **Handoff Notes for Next Step:** Step 10 Close.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/force-converter.json` `sha256_dist` `0224a55d8b07` -> `e498e1c21874`; reason: master fix list changes in `src/force-converter.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

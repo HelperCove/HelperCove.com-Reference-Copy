@@ -6,7 +6,14 @@ Reads  : <dist-repo>/dist/*.html + models/, <dist-repo>/manifests/tools.json, de
 Writes : <out>/index.html, <out>/<slug>.html (hosted copies with PWA hooks),
          <out>/dist/ (sealed downloads, unchanged), <out>/models/ (same-origin models),
          <out>/manifest.json, <out>/sw.js, <out>/icon-192.png, <out>/icon-512.png,
-         <out>/_headers, <out>/_redirects
+         <out>/_headers, <out>/_redirects, <out>/404.html, <out>/favicon.ico, <out>/robots.txt,
+         <out>/sitemap.xml (one line per hosted page), <out>/.well-known/security.txt
+
+Hosted copies only (never the sealed /dist/ files): canonical link, link-preview tags, clean internal links
+(age-calculator.html -> /age-calculator) and Cloudflare email_off marks around the page body.
+
+_headers and _redirects are instructions for Cloudflare Pages, not pages. A direct upload must send them as their own
+form fields when the deployment is created. If they are uploaded as plain assets, no redirect or header works.
 
 Rule (doc 12 section 6A.1): hosted pages get the PWA CSP split (P0/P1/P2 + manifest-src 'self'
 + worker-src 'self' ...); connect-src is unchanged. Downloaded /dist/*.html files keep their
@@ -30,6 +37,7 @@ Usage: python -I scripts/build_deploy.py --dist-repo PATH --out PATH [--staging]
 """
 import argparse
 import hashlib
+import html as html_lib
 import json
 import os
 import re
@@ -58,6 +66,12 @@ PWA_HEAD = ('<link rel="icon" type="image/png" href="/icon-192.png">'
             '@media(max-width:420px){.brand img.brand-mark{width:26px;height:26px}}</style>')
 PWA_SCRIPT = ("<script>if('serviceWorker' in navigator){addEventListener('load',"
               "function(){navigator.serviceWorker.register('/sw.js').catch(function(){})});}</script>")
+SITE_URL = "https://helpercove.com"
+PAGE_LINK_RE = re.compile(r'(\shref=")([a-z0-9-]+)\.html((?:#[^"]*)?")')
+DESC_RE = re.compile(r'<meta\s+name="description"\s+content="([^"]*)"', re.I)
+EMAIL_RE = re.compile(r"[A-Za-z0-9]@[A-Za-z0-9-]{1,63}\.[A-Za-z]{2,}")  # starts at one character: no slow scan over embedded libraries
+# Cloudflare Email Address Obfuscation leaves the text between these comments alone (Cloudflare docs, Scrape Shield).
+EMAIL_OFF, EMAIL_ON = "<!--email_off-->", "<!--/email_off-->"
 SHELL = ["/", "/manifest.json", "/icon-192.png", "/icon-512.png"]
 # Site pages go in the precache too: the 6 footer pages and the 9 category pages.
 # They are small, so offline home -> category -> footer links works after install.
@@ -224,6 +238,39 @@ def _one(tags, name, is_end, slug, what):
     return found[0]
 
 
+def page_url(slug):
+    return SITE_URL + ("/" if slug == "index" else "/" + slug)
+
+
+def clean_link(tag):
+    """href="tool.html#x" -> href="/tool#x" and index.html -> /. Download links keep the file name."""
+    if re.search(r"\sdownload\b", tag):
+        return tag
+    return PAGE_LINK_RE.sub(lambda m: m.group(1) + ("/" if m.group(2) == "index" else "/" + m.group(2)) + m.group(3), tag, count=1)
+
+
+def meta_head(html, slug, tags):
+    """Canonical link and link-preview tags, built from the page's own title and description."""
+    url = page_url(slug)
+    out = f'<link rel="canonical" href="{url}">'
+    desc = next((m.group(1) for n, end, s, e in tags if n == "meta" and not end for m in [DESC_RE.search(html[s:e])] if m), None)
+    start = next((e for n, end, s, e in tags if n == "title" and not end), None)
+    title = html[start:html.index("</title", start)].strip() if start is not None else None
+    if not desc or not title:
+        return out  # scripts/check_site_quality.py fails the build for a page without them
+    q = lambda v: html_lib.escape(html_lib.unescape(v), quote=True)
+    return (out + '<meta property="og:type" content="website"><meta property="og:site_name" content="HelperCove">'
+            f'<meta property="og:title" content="{q(title)}"><meta property="og:description" content="{q(desc)}">'
+            f'<meta property="og:url" content="{url}"><meta property="og:image" content="{SITE_URL}/icon-512.png">'
+            '<meta name="twitter:card" content="summary">')
+
+
+def sitemap_xml(slugs):
+    rows = "".join(f"  <url><loc>{page_url(s)}</loc></url>\n" for s in sorted(slugs, key=lambda s: (s != "index", s)))
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + rows + "</urlset>\n")
+
+
 def hosted_page(html, slug, log=None):
     """Hosted copy of one dist page. Edits are placed at real tag positions found by scan_tags(), then applied
     last-to-first so no offset shifts. log (dict) collects the count and an example of the link rewrite."""
@@ -248,11 +295,18 @@ def hosted_page(html, slug, log=None):
                     pm = PIN_RE.search(tag)
                     example = example or f"{pm.group(1)}.html -> /dist/{pm.group(1)}.html"
         log["pin_links"] = (n_pin, example)
+    for name, is_end, s, e in tags:
+        if name == "a" and not is_end and clean_link(html[s:e]) != html[s:e]:
+            edits.append((s, e, clean_link(html[s:e])))
     head_open = _one(tags, "head", False, slug, "<head> start tag")
     head_end = _one(tags, "head", True, slug, "</head> end tag")
     body_end = _one(tags, "body", True, slug, "</body> end tag")
-    edits.append((body_end[2], body_end[2], PWA_SCRIPT))
-    edits.append((head_end[2], head_end[2], PWA_HEAD))
+    body_open = _one(tags, "body", False, slug, "<body> start tag")
+    has_email = bool(EMAIL_RE.search(html, body_open[3], body_end[2]))
+    if has_email:
+        edits.append((body_open[3], body_open[3], EMAIL_OFF))
+    edits.append((body_end[2], body_end[2], (EMAIL_ON if has_email else "") + PWA_SCRIPT))
+    edits.append((head_end[2], head_end[2], meta_head(html, slug, tags) + PWA_HEAD))
     edits.append((head_open[3], head_open[3], LIGHT_HEAD))
     for s, e, text in sorted(edits, key=lambda x: (x[0], x[1]), reverse=True):
         html = html[:s] + text + html[e:]
@@ -361,8 +415,13 @@ def main():
     print(f"[LINK] total: {pin_total} download link(s) rewritten on {pin_pages} page(s)")
 
     # 3. PWA files
-    for name in ("_headers", "_redirects", "manifest.json", "404.html"):
+    for name in ("_headers", "_redirects", "manifest.json", "404.html", "robots.txt", "favicon.ico"):
         shutil.copyfile(os.path.join(deploy_src, name), os.path.join(out, name))
+    os.makedirs(os.path.join(out, ".well-known"), exist_ok=True)
+    shutil.copyfile(os.path.join(deploy_src, "security.txt"), os.path.join(out, ".well-known", "security.txt"))
+    pages = [fn[:-5] for fn in os.listdir(dist_src) if fn.endswith(".html")]
+    with open(os.path.join(out, "sitemap.xml"), "w", encoding="utf-8", newline="") as fh:
+        fh.write(sitemap_xml(pages))
     make_icons(deploy_src, out)
 
     # 4. sw.js with precache list: shell + site pages + light P0 tools (doc 12 6A.3)
@@ -372,7 +431,8 @@ def main():
             fail(f"site page for precache missing in dist: {p}")
         precache.append(p)
     total = 0
-    for slug in sorted(tools):
+    # smallest first: the size limit then holds as many tools as possible, not just the start of the alphabet
+    for slug in sorted(tools, key=lambda s: (int(tools[s].get("size_raw_bytes", 0)), s)):
         t = tools[slug]
         if t.get("csp_profile") != "P0":
             continue

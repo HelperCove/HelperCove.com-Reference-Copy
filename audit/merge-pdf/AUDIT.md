@@ -9,7 +9,7 @@
 - **Dist Size:** `233,198 B raw / 61,981 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (exact `P0`, `merge-pdf`):** `PASS` (wave-rebuild QA: exact CSP string, 0 extra requests, 0 storage, 0 CSP violations)
 - **Redesign (Design B "Signs"):** `PASS` (wave-rebuild QA: shell, footer panels, theme, 320/768/1280 layout, saved `file://` copy)
-- **SHA-256 (`dist/`):** `8733f07c0b4611768507182a3a1291f646d5eb3a8d249fdb5c92b0fad6b42d12`
+- **SHA-256 (`dist/`):** `8a9b0d0cb5f817d74d9b8e96472a9a1634febc3c5fc955613a007353a230e5f8`
 - **Last Updated:** `2026-12-29` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Entry #20)
 
 ---
@@ -230,3 +230,5 @@ Next: Step 10 Close. Rows are appended in step order; Steps 6 and 7 rows exist o
 - **Handoff Notes for Next Step:** Step 10 Close (done).
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/merge-pdf.json` `sha256_dist` `8733f07c0b46` -> `64c2d00c7ce4`; reason: shared pdf-render.js change (T14/T14b); never re-signed; T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T14.md (consumer note) + scripts/verify_T05c_pdf_consumers.spec.js. No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/merge-pdf.json` `sha256_dist` `64c2d00c7ce4` -> `8a9b0d0cb5f8`; reason: master fix list changes in `src/merge-pdf.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

@@ -9,7 +9,7 @@
 - **Dist Size:** `844,388 B raw / 223,971 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS` (Step 5 QA; gate profile P2)
 - **Redesign (Design B "Signs"):** `PASS` (Step 5 QA)
-- **SHA-256 (`dist/`):** `f4dd61e5ed05b74dffbeed8580142a155edceb730231e4254f80a2126d048788`
+- **SHA-256 (`dist/`):** `b45e86458c82b221646107b8d38fe9ac03edce6b23a0a33c96de8741bd29d378`
 - **Last Updated:** `2026-12-28` (Step 9 FINAL_SIGNOFF / SIGN_OFF)
 
 ---
@@ -116,3 +116,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/video-compressor.json` `sha256_dist` `f4dd61e5ed05` -> `a2271dbd937c`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/video-compressor.json` `sha256_dist` `a2271dbd937c` -> `4546e38149a7`; reason: T53 L1 Escape guard in `src/video-compressor.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/video-compressor.json` `sha256_dist` `4546e38149a7` -> `b45e86458c82`; reason: master fix list changes in `src/video-compressor.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

@@ -9,7 +9,7 @@
 - **Dist Size:** `39,037 B raw / 13,069 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `cd67cac349f705caf0dff6ac020ff4ff169697d3e5a1755ed1ecf5ccc963cf13`
+- **SHA-256 (`dist/`):** `31a5371d31c6eb3fbc81ff81ad6c10255fd94d03405542405761d2bdc563d258`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -93,3 +93,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close (runner).
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/typing-test.json` `sha256_dist` `cd67cac349f7` -> `61f849e34b13`; reason: T53 L1 Escape guard in `src/typing-test.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/typing-test.json` `sha256_dist` `61f849e34b13` -> `31a5371d31c6`; reason: master fix list changes in `src/typing-test.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

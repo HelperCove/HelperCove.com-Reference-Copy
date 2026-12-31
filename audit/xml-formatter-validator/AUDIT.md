@@ -9,7 +9,7 @@
 - **Dist Size:** `45,418 B raw / 14,157 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `18e70f569825d2606195f881c1d2e4a8b375b2724f34519ec61e9ffa6daa5a4c`
+- **SHA-256 (`dist/`):** `fe410c92ac94a799dbc2316d2d99a90ecb01ce56e3486a08b46c9620fa4dea2a`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -155,3 +155,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close (runner). Optional: a browser smoke test of format/minify/JSON on a normal sample on the final source.
 
 - **Re-sign-off (T05c owner review, recorded by Buffy, 2026-12-30):** receipt `reports/xml-formatter-validator.json` `sha256_dist` `18e70f569825` -> `ab3e988c177c`; reason: owner reviewed the built page and accepted the visible sample text kept by the T23 build change (the old build flattened it); proof and evidence: `reports/review/fix-T05c.md` (section 8). No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/xml-formatter-validator.json` `sha256_dist` `ab3e988c177c` -> `fe410c92ac94`; reason: master fix list changes in `src/xml-formatter-validator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

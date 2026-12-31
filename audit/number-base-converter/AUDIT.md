@@ -9,7 +9,7 @@
 - **Dist Size:** `30,241 B raw / 9,840 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS` (Step 5 runtime 0-Net verified)
 - **Redesign (Design B "Signs"):** `PASS` (Step 5 runtime verified at 320/768/1280 px, light/dark, file://)
-- **SHA-256 (`dist/`):** `35a171ee11dc750a52cfd8ede20c8fef63b712a219fd71271845fc6d140f49a9`
+- **SHA-256 (`dist/`):** `f5131ad1f3620d23a535878fe65c54998f113718d35a1c2fedee2a83092f83b1`
 - **Last Updated:** `2026-12-27`
 
 ---
@@ -110,3 +110,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close.
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/number-base-converter.json` `sha256_dist` `35a171ee11dc` -> `504df902a977`; reason: T53 L1 Escape guard in `src/number-base-converter.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/number-base-converter.json` `sha256_dist` `504df902a977` -> `f5131ad1f362`; reason: master fix list changes in `src/number-base-converter.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

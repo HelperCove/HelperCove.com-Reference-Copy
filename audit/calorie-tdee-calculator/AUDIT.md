@@ -9,7 +9,7 @@
 - **Dist Size:** `39,614 B raw / 12,102 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `86f6fdaccb2ff55330313ee4e77d49d35d270c3489d7c3c8dba6e8cc875a80a1`
+- **SHA-256 (`dist/`):** `b0396a198da417053a059af4bbbcb7737b4e22b1026864ad9ad0ce480eda63d0`
 - **Last Updated:** `2026-12-26` (Step 9)
 
 ---
@@ -119,3 +119,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/calorie-tdee-calculator.json` `sha256_dist` `86f6fdaccb2f` -> `76410b88b42d`; reason: T53 L1 Escape guard in `src/calorie-tdee-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/calorie-tdee-calculator.json` `sha256_dist` `76410b88b42d` -> `b0396a198da4`; reason: master fix list changes in `src/calorie-tdee-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

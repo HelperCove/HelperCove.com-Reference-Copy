@@ -9,7 +9,7 @@
 - **Dist Size:** `2,366,122 B raw / 754,950 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P2`):** `PASS` (exact P2 meta line checked; file:// offline load showed 0 requests and 0 CSP violations in Chromium)
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `e02872bdb6bf5046d01435dd29fdcdd5953c8d510d304e78dc268316832e768d`
+- **SHA-256 (`dist/`):** `1ee07d4de66659901bdbb016ab6a1aef0fc4edd72da4a59da3ddcf5f9bc71bd6`
 - **Last Updated:** `2026-12-28`
 
 ---
@@ -231,3 +231,5 @@ Next row: Step 9 FINAL_SIGNOFF rerun after Q6-1 browser recheck CLEAN; Step 7 Re
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/sign-pdf.json` `sha256_dist` `e02872bdb6bf` -> `09700c187240`; reason: T23 build change only (receipt hash matched the T05 build; source unchanged); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T23.md, fix-T06.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
 
 - **Re-sign-off (T42, Freebuff (Buffy), 2026-12-31):** receipt `reports/sign-pdf.json` `sha256_dist` `09700c187240` -> `8631bfdf6963`; reason: T42 accessibility fix in `src/sign-pdf.html`; proof: `reports/review/fix-T42.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/sign-pdf.json` `sha256_dist` `8631bfdf6963` -> `1ee07d4de666`; reason: master fix list changes in `src/sign-pdf.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

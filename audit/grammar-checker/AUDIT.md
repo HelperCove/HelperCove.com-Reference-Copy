@@ -9,7 +9,7 @@
 - **Dist Size:** `1,444,719 B raw / 687,557 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `5a8c8fadc2d3b2f07a66a54da2fd63f0df9903b32f48b6e859b4705b66b66b37`
+- **SHA-256 (`dist/`):** `950c45dbb31491fdcad7873f4e806dadc426f099c398061e1fc9899c13f54fa2`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)
 
 ---
@@ -116,3 +116,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** F9-1 closed: the Step 7 Codex row (pass 6) now sits in the Grading Rubric Ledger after the Step 5 row, and the Fix Log has only 9-column rows (Fix #1-#7). Each rubric column has a verdict from a model that did not fix the page (QA Antigravity, Codex). S2-1 (Med) Fixed and rechecked; L3-1 and L3-2 (Low) Accepted with reasons; no open High/Med. Note: pass/entry #7 is unused (numbering gap, harmless).
 - **Rubric Findings:** CSP/0-Net PASS; Security PASS; Big 5 PASS; A11y/Theme PASS; Size PASS; Sync N/A (no AI twin); Redesign PASS. Verdict PASS.
 - **Handoff Notes for Next Step:** PASS. Step 10 close.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/grammar-checker.json` `sha256_dist` `5a8c8fadc2d3` -> `950c45dbb314`; reason: master fix list changes in `src/grammar-checker.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

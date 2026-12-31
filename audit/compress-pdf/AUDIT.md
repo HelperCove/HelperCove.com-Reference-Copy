@@ -9,7 +9,7 @@
 - **Dist Size:** `287,798 B raw / 77,297 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (exact `P0`, `compress-pdf`):** `PASS` (wave-rebuild QA: exact CSP string, 0 extra requests, 0 storage, 0 CSP violations)
 - **Redesign (Design B "Signs"):** `PASS` (wave-rebuild QA: shell, footer panels, theme, 320/768/1280 layout, saved `file://` copy)
-- **SHA-256 (`dist/`):** `8e8ae6395021f7ae5dfb02ab43eb1efbe0b613895c2eb68cba5e07d7ffc4819d`
+- **SHA-256 (`dist/`):** `973571e08bbe67e95317609f0ebae97b083d02e3431838a5131d936f47066a48`
 - **Last Updated:** `2026-12-29` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Entry #18)
 
 ---
@@ -214,3 +214,5 @@ Next: Step 10 Close. Rows are appended in step order; Steps 6 and 7 rows exist o
 - **Handoff Notes for Next Step:** Step 10 Close (done).
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/compress-pdf.json` `sha256_dist` `8e8ae6395021` -> `25deb3b145b8`; reason: T14 + T14b source change (never re-signed); pdf-render.js; T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T14.md, fix-T14b.md (FOR OWNER REVIEW). No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/compress-pdf.json` `sha256_dist` `25deb3b145b8` -> `973571e08bbe`; reason: master fix list changes in `src/compress-pdf.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

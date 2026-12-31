@@ -9,7 +9,7 @@
 - **Dist Size:** `33,628 B raw / 10,856 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `157822102754dd3547a667057a272516d850a427f3bdf49af97badb4652d79a7`
+- **SHA-256 (`dist/`):** `69c0bebaa273e822cf6cb1a024ebce697e0744ff99d6b383c245606e8e35bc54`
 - **Last Updated:** `2026-12-30`
 
 ---
@@ -105,3 +105,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close (runner).
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/hvac-btu-room-load-estimator.json` `sha256_dist` `157822102754` -> `9879d60ed6c1`; reason: T53 L1 Escape guard in `src/hvac-btu-room-load-estimator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/hvac-btu-room-load-estimator.json` `sha256_dist` `9879d60ed6c1` -> `69c0bebaa273`; reason: master fix list changes in `src/hvac-btu-room-load-estimator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

@@ -9,7 +9,7 @@
 - **Dist Size:** `37,382 B raw / 11,864 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `0354dbefcc9d4a1939c932135883b1b808e9f2e46428b253b4ea068cbb0b78a3`
+- **SHA-256 (`dist/`):** `bb817cf6d0434c31b7f4ace785a7425582b8b0ba2815c5a59412541c452ce7ea`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -131,3 +131,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close (runner).
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/body-fat-calculator.json` `sha256_dist` `0354dbefcc9d` -> `8bce74f4b706`; reason: T53 L1 Escape guard in `src/body-fat-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/body-fat-calculator.json` `sha256_dist` `8bce74f4b706` -> `bb817cf6d043`; reason: master fix list changes in `src/body-fat-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

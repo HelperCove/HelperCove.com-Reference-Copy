@@ -9,7 +9,7 @@
 - **Dist Size:** `28,159 B raw / 9,716 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `3fe544f24fc813c04840c1ac1a83dbef1488eabbb8530a13fec90cc28df57c4d`
+- **SHA-256 (`dist/`):** `af2194a38f0b60740b06fe5f97edee6ddea739dc162b2e4e099d712bb5f451b1`
 - **Last Updated:** `2026-12-27`
 
 ---
@@ -97,3 +97,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** CSP/0-Net PASS, Security PASS, Big 5 PASS, A11y/Theme PASS, Size PASS (28,150 B raw), Sync N/A, Redesign PASS.
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 close.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/gcf-calculator.json` `sha256_dist` `3fe544f24fc8` -> `af2194a38f0b`; reason: master fix list changes in `src/gcf-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

@@ -9,7 +9,7 @@
 - **Dist Size:** `63,205 B raw / 17,789 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `ee12ebaa746081d0b8c1db73d7f5052e89e4d1b201527bf41de0c04ca263e671`
+- **SHA-256 (`dist/`):** `1bf628d6afe3c5dd5a6040b3f431e46ec8cfca6d298bf829511d533e23c83b7b`
 - **Last Updated:** `2026-12-26` (Step 9)
 
 ---
@@ -116,3 +116,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Findings:** none new; nothing has changed since Entry #9. S2-1/L3-1 (Med) Fixed; L3-3 Fixed; L3-2 Accepted. No open High/Med.
 - **Rubric Findings:** Gate sha `e6ec3ca5c960` still matches the snapshot and receipt; 64/64, GATE EXIT 0. Step 8 `n/a` matches `batch-06-pr.md`. Entry #9 verdicts confirmed.
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/rent-vs-buy-calculator.json` `sha256_dist` `ee12ebaa7460` -> `1bf628d6afe3`; reason: master fix list changes in `src/rent-vs-buy-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

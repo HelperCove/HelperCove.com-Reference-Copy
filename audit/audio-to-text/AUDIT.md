@@ -9,7 +9,7 @@
 - **Dist Size:** `69,556 B raw / 20,646 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (exact `P1`, `audio-to-text`):** `PASS` (wave-rebuild QA: exact CSP string, 0 extra requests, 0 storage, 0 CSP violations)
 - **Redesign (Design B "Signs"):** `PASS` (wave-rebuild QA: shell, footer panels, theme, 320/768/1280 layout, saved `file://` copy)
-- **SHA-256 (`dist/`):** `d19974de0d7c7e34c31bf06f1354e8966e43c761bd65a136840cf6abe9d618dc`
+- **SHA-256 (`dist/`):** `add98922ad4d15dc3f5fd083e18cfaec24bc91c86e69fc3a041253c2b1beaade`
 - **Last Updated:** `2026-12-29` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Entry #15)
 
 ---
@@ -168,3 +168,5 @@ Next row: Step 10 Close (router; no page row). Rows are appended in step order; 
 - **Handoff Notes for Next Step:** Step 10 Close (done).
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/audio-to-text.json` `sha256_dist` `d19974de0d7c` -> `19f0f5f5d31a`; reason: T19 source change; T23 build difference: none: old-script and new-script builds of the same source are byte-identical. Proof and evidence: `reports/review/fix-T05c.md`, fix-T19.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/audio-to-text.json` `sha256_dist` `19f0f5f5d31a` -> `add98922ad4d`; reason: master fix list changes in `src/audio-to-text.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

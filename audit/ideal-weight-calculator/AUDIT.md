@@ -9,7 +9,7 @@
 - **Dist Size:** `28,564 B raw / 9,504 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `83eb30661182ee38ac939e2167f20ce9cfb87990d615525515e3f1a9f7188769`
+- **SHA-256 (`dist/`):** `279b64373e452ed07e1b045ef973d926aa76a9c9e7adea1fbcb0e07cf015afb4`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -93,3 +93,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close (runner).
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/ideal-weight-calculator.json` `sha256_dist` `83eb30661182` -> `e6f8eff9b0af`; reason: T53 L1 Escape guard in `src/ideal-weight-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/ideal-weight-calculator.json` `sha256_dist` `e6f8eff9b0af` -> `279b64373e45`; reason: master fix list changes in `src/ideal-weight-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

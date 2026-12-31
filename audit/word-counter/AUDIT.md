@@ -9,7 +9,7 @@
 - **Dist Size:** `31,181 B raw / 9,930 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `a83e9f2b9791b203431352fbcac4a4272a293814a30d8fcea0be646ef7ddfaec`
+- **SHA-256 (`dist/`):** `93e3d308bbc859c2b4efddbf68d7e23dd60a5f58f0eb1cbe895539da0ac74c02`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -109,3 +109,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rubric rows 1-7 PASS from Step 5 QA (Antigravity (Gemini), a non-fixer). S2-1, L3-1 and L3-3 (Low) Fixed, confirmed at Step 5 and rechecked CLEAN by Codex at Step 7; L3-2 and L3-4 (Low) Accepted with reasons. No open High or Med. SHA `71237c1bac21` matches the gate. The Step 8 mark `n/a` matches the PR report. The Steps line matches the entries. Token log lines are present.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/word-counter.json` `sha256_dist` `a83e9f2b9791` -> `93e3d308bbc8`; reason: master fix list changes in `src/word-counter.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

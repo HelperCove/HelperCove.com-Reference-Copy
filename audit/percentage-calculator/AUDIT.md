@@ -9,7 +9,7 @@
 - **Dist Size:** `46,848 B raw / 13,213 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `52d413f73553781b3c4124681f3c0cff7e309ad29649d59edde2a62e3be6f5c2`
+- **SHA-256 (`dist/`):** `92c6ae18dca85eb43bf9a60c7a3c43e9f2854ee4df974389b7c2b8b570c3d1f2`
 - **Last Updated:** `2026-12-26` (Step 9)
 
 ---
@@ -112,3 +112,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/percentage-calculator.json` `sha256_dist` `52d413f73553` -> `291f88649992`; reason: T53 L1 Escape guard in `src/percentage-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/percentage-calculator.json` `sha256_dist` `291f88649992` -> `92c6ae18dca8`; reason: master fix list changes in `src/percentage-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

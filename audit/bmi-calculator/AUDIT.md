@@ -9,7 +9,7 @@
 - **Dist Size:** `25,790 B raw / 8,819 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `4a3e1ab6275b0094f0c5fd7f2b1be49d42ad6470b5e16b24d9f7cc0e38354599`
+- **SHA-256 (`dist/`):** `e4440fc56658c4cbe9aaf3aadf0d7aef8a8c67806b35eefa6b6a0ccbf3aa51f7`
 - **Last Updated:** `2026-12-26` (Step 9)
 
 ---
@@ -117,3 +117,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/bmi-calculator.json` `sha256_dist` `4a3e1ab6275b` -> `47ad0304fae4`; reason: T12 source change (never re-signed); T23 build difference: none: old-script and new-script builds of the same source are byte-identical. Proof and evidence: `reports/review/fix-T05c.md`, fix-T12.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/bmi-calculator.json` `sha256_dist` `47ad0304fae4` -> `4e419b909e4f`; reason: T53 L1 Escape guard in `src/bmi-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/bmi-calculator.json` `sha256_dist` `4e419b909e4f` -> `e4440fc56658`; reason: master fix list changes in `src/bmi-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

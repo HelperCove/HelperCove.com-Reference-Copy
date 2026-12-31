@@ -9,7 +9,7 @@
 - **Dist Size:** `32,578 B raw / 10,683 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `58872696a82cbe4ab241c5876a782d587a627a9ad131c979a6c41451bd72ab84`
+- **SHA-256 (`dist/`):** `f651eec684d817028971c5e504e5dfe1512ca8f72fe0c5f5a3110ba1543c7c13`
 - **Last Updated:** `2026-12-27` (Step 9 FINAL_SIGNOFF)
 
 ---
@@ -97,3 +97,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close.
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/volume-calculator.json` `sha256_dist` `58872696a82c` -> `e763b6c3e641`; reason: T53 L1 Escape guard in `src/volume-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/volume-calculator.json` `sha256_dist` `e763b6c3e641` -> `f651eec684d8`; reason: master fix list changes in `src/volume-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

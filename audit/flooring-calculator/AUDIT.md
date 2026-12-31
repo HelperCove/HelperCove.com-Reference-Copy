@@ -9,7 +9,7 @@
 - **Dist Size:** `32,770 B raw / 10,948 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `a7ebdc85758263dd0a0116a9cadd596a28d05d3bcaff9960c910369504a54b74`
+- **SHA-256 (`dist/`):** `4e049fc240c944531adebd27ff160417608f5a80389ad1a087162951806832eb`
 - **Last Updated:** `2026-12-30` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Claude Opus)
 
 ---
@@ -96,3 +96,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close (runner).
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/flooring-calculator.json` `sha256_dist` `a7ebdc857582` -> `b51b3c1f2882`; reason: T53 L1 Escape guard in `src/flooring-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/flooring-calculator.json` `sha256_dist` `b51b3c1f2882` -> `4e049fc240c9`; reason: master fix list changes in `src/flooring-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

@@ -9,7 +9,7 @@
 - **Dist Size:** `736,279 B raw / 270,104 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (exact `P2`, `split-pdf`):** `PASS` (wave-rebuild QA: exact CSP string, 0 extra requests, 0 storage, 0 CSP violations)
 - **Redesign (Design B "Signs"):** `PASS` (wave-rebuild QA: shell, footer panels, theme, 320/768/1280 layout, saved `file://` copy)
-- **SHA-256 (`dist/`):** `d7c9959cca9a427503aa230a7b0a28bc30b008a63fcf12758b06c93d18fe8d36`
+- **SHA-256 (`dist/`):** `f731574b779149a24ce23c7104733e820276a7bb89e7baa8b7f9942403c45912`
 - **Last Updated:** `2026-12-29` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Entry #21)
 
 ---
@@ -246,3 +246,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/split-pdf.json` `sha256_dist` `58af5fa4cb00` -> `3b4390820a4d`; reason: shared pdf-render.js change (T14/T14b); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T14.md (consumer note) + scripts/verify_T05c_pdf_consumers.spec.js. No open High finding. Status comes from `scripts/build_and_stamp.py`.
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/split-pdf.json` `sha256_dist` `3b4390820a4d` -> `a03e72d894fd`; reason: T53 L1 Escape guard in `src/split-pdf.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/split-pdf.json` `sha256_dist` `a03e72d894fd` -> `f731574b7791`; reason: master fix list changes in `src/split-pdf.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

@@ -9,7 +9,7 @@
 - **Dist Size:** `229,181 B raw / 63,740 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (exact `P1`, `image-to-text`):** `PASS` (wave-rebuild QA: exact CSP string, 0 extra requests, 0 storage, 0 CSP violations)
 - **Redesign (Design B "Signs"):** `PASS` (wave-rebuild QA: shell, footer panels, theme, 320/768/1280 layout, saved `file://` copy)
-- **SHA-256 (`dist/`):** `b7ebf3cbb963f1dda41d98bac46fb36c131e22ea4a8bb2cc891623c3acf26499` (from `manifests/tools.json`; matches the gate's `2581a9b34147`)
+- **SHA-256 (`dist/`):** `777384769f890c049954ddbf556d4f8e7899e63b4ad20c5f845910e818f93ae4` (from `manifests/tools.json`; matches the gate's `2581a9b34147`)
 - **Last Updated:** `2026-12-29` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Entry #17)
 
 ---
@@ -191,3 +191,5 @@ Next row: Step 10 Close (router; no page row). Rows are appended in step order; 
 - **Handoff Notes for Next Step:** Step 10 Close (done).
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/image-to-text.json` `sha256_dist` `b7ebf3cbb963` -> `d42434c882d7`; reason: T14 + T15 source change (never re-signed); pdf-render.js; T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T14.md, fix-T15.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/image-to-text.json` `sha256_dist` `d42434c882d7` -> `777384769f89`; reason: master fix list changes in `src/image-to-text.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

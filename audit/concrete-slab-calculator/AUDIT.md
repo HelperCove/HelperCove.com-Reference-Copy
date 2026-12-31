@@ -9,7 +9,7 @@
 - **Dist Size:** `43,204 B raw / 12,828 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `e231243452f5c6a2612e1af00fa77a567b802be2191c7c5c233cdcb8e8236d50`
+- **SHA-256 (`dist/`):** `66866319affac77e4830af8253fe4084cfa025199d3143f1e39f284d86ff505a`
 - **Last Updated:** `2026-12-26` (Step 9)
 
 ---
@@ -114,3 +114,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/concrete-slab-calculator.json` `sha256_dist` `e231243452f5` -> `31cad08c1648`; reason: T53 L1 Escape guard in `src/concrete-slab-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/concrete-slab-calculator.json` `sha256_dist` `31cad08c1648` -> `66866319affa`; reason: master fix list changes in `src/concrete-slab-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

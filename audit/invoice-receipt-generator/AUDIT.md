@@ -9,7 +9,7 @@
 - **Dist Size:** `66,174 B raw / 18,826 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `6a3487561f8c05e056fed5305ffc833d4af0051fdf4d5fd395c68971ce6ced63`
+- **SHA-256 (`dist/`):** `6f10d0981367532b19c17de10abe3b4de76882370454b1f5c0b7268eb79b0a63`
 - **Last Updated:** `2026-12-27`
 
 ---
@@ -129,3 +129,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close (runner).
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/invoice-receipt-generator.json` `sha256_dist` `6a3487561f8c` -> `fd736a15a170`; reason: T53 L1 Escape guard in `src/invoice-receipt-generator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/invoice-receipt-generator.json` `sha256_dist` `fd736a15a170` -> `6f10d0981367`; reason: master fix list changes in `src/invoice-receipt-generator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

@@ -10,12 +10,14 @@ One command does it in the right order:
 python -I scripts/build_all.py --dist-repo ../HelperCove.com-Download-Copy
 ```
 
+0. `fill_receipt_headers.py` copies each receipt into the audit header of its page.
 1. `build_and_stamp.py` writes the final manifest (`manifests/tools.json` in both repos; statuses come from receipts).
 2. `generate_status_report.py` writes `src/status.html` from that manifest.
+   Then `generate_home_sizes.py` fills the download sizes on the home page.
 3. `generate_category_pages.py` writes the 9 category pages from the home page groups (a page whose tool list did not change keeps its date).
 4. `generate_readme_counts.py` fills the numbers marked `<!--hc:key-->n<!--/hc-->` in `README.md`. Never type those numbers by hand.
 5. `build_and_stamp.py` runs again so the pages from steps 2 to 4 are stamped into `dist/` (repeats until no source file changes).
-6. `build_and_stamp.py --verify`, then `check_build_consistency.py` (status page, category pages, home count, README and manifests agree).
+6. `build_and_stamp.py --verify`, then `check_build_consistency.py` (status page, category pages, home count, README and manifests agree). `check_site_quality.py` runs between them (titles, descriptions, links, redirects, headers).
 
 The older single commands still work. Run them in this order if you do not use `build_all.py`: `build_and_stamp.py`, `generate_status_report.py`, `generate_category_pages.py`, `generate_readme_counts.py`, `build_and_stamp.py`, `build_and_stamp.py --verify`.
 
@@ -43,7 +45,7 @@ Publish steps (owner, one release at a time):
 2. `python -I scripts/build_all.py`, then a **production** `build_deploy.py` into an empty folder with `--sign-key` and `--release-id rel-…`; run `verify_release_manifest.py` on it.
 3. Download Copy: copy `release-manifest.json` and `release-manifest.sig` from the deploy folder into `release/`. Commit `dist/`, `manifests/` and `release/` in one commit. (The `dist/` files come from step 2's `build_and_stamp.py`; do not edit them.)
 4. Tag both repos with the same ID and push: `git tag rel-… && git push origin rel-…` (Reference first, then Download). The Download Copy CI checks that the tag equals the release ID in `release/release-manifest.json`.
-5. Publish the deploy folder to Cloudflare Pages.
+5. Publish the deploy folder to Cloudflare Pages. An upload made through the API must send `_headers` and `_redirects` as form fields of the deployment, not as files: sent as files they are only published as text and do nothing. Check after publishing: `https://helpercove.com/_headers` must answer 404, and an old address such as `/money-and-insurance/` must redirect.
 
 ## 4. Protect `main` in both repos (owner; GitHub settings)
 

@@ -9,7 +9,7 @@
 - **Dist Size:** `35,962 B raw / 11,376 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `62966ce73b51d293db91faea1e94a1f5ba5599cd79b5ae8145d9dd9df1587122`
+- **SHA-256 (`dist/`):** `3f3c9aa0728aec838b2af8d810d1d3bef65da51fc319456ebf6646efdb8d0bf0`
 - **Last Updated:** `2026-12-30`
 
 ---
@@ -115,3 +115,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 close (runner).
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/solar-array-payback-estimator.json` `sha256_dist` `62966ce73b51` -> `d8f34f55f950`; reason: T53 L1 Escape guard in `src/solar-array-payback-estimator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/solar-array-payback-estimator.json` `sha256_dist` `d8f34f55f950` -> `3f3c9aa0728a`; reason: master fix list changes in `src/solar-array-payback-estimator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

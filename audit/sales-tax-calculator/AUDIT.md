@@ -9,7 +9,7 @@
 - **Dist Size:** `24,326 B raw / 8,323 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `8c008899a64e322a1c0fddb9995c0c3fabb1cd477139cd4da334746c5c2eed8a`
+- **SHA-256 (`dist/`):** `eaa6010cfb493f5ab9d488ce6503e08774e05b4b3ec2c4587617b11603b9917b`
 - **Last Updated:** `2026-12-26`
 
 ---
@@ -107,3 +107,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
 
 - **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/sales-tax-calculator.json` `sha256_dist` `8c008899a64e` -> `aefa9e65e3b8`; reason: T53 L1 Escape guard in `src/sales-tax-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (master fix list, Claude Opus 5.6, 2026-12-31):** receipt `reports/sales-tax-calculator.json` `sha256_dist` `aefa9e65e3b8` -> `eaa6010cfb49`; reason: master fix list changes in `src/sales-tax-calculator.html`; proof: `reports/review/fix-master-2026-12-31.md`. Same model made the fixes and ran the checks; no second reviewer. Status comes from `scripts/build_and_stamp.py`.

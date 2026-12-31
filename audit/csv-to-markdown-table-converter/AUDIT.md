@@ -110,3 +110,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** CSP/0-Net PASS, Security PASS, Big 5 PASS, A11y/Theme PASS, Size PASS (34,884 B raw), Sync N/A, Redesign PASS.
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 close.
+
+- **Re-sign-off (T05c owner review, recorded by Buffy, 2026-12-30):** receipt `reports/csv-to-markdown-table-converter.json` `sha256_dist` `718a09ceb61c` -> `5927ca6cb8b8`; reason: owner reviewed the built page and accepted the visible sample text kept by the T23 build change (the old build flattened it); proof and evidence: `reports/review/fix-T05c.md` (section 8). No open High finding. Status comes from `scripts/build_and_stamp.py`.

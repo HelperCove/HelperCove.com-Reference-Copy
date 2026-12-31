@@ -137,7 +137,7 @@ SHA-256 (dist):   PENDING_STAMP
       <ul class="toollist">
 @@ITEMS@@
       </ul>
-      <p class="note">Looking for something else? <a href="index.html">See all 122 tools</a> and use the search box on the home page, or pick another category below.</p>
+      <p class="note">Looking for something else? <a href="index.html">See all @@TOTAL@@ tools</a> and use the search box on the home page, or pick another category below.</p>
       <h2 id="categories">Other categories</h2>
       <ul class="signs" aria-label="Categories">
 @@CATNAV@@
@@ -214,6 +214,7 @@ def section_tools(index_html, sid):
 def main():
     index_html = INDEX.read_text(encoding="utf-8")
     date = dt.datetime.now(dt.timezone.utc).date().isoformat()
+    listed = len(re.findall(r'<li data-name="[^"]*"><a href="[a-z0-9-]+\.html">', index_html))  # T26: no hard-coded tool count
     total = 0
     for slug, sid, hue, title, more, blurb in CATS:
         items = section_tools(index_html, sid)
@@ -233,6 +234,7 @@ def main():
                     .replace("@@BLURB@@", blurb)
                     .replace("@@MORE@@", more)
                     .replace("@@COUNT@@", str(len(items)))
+                    .replace("@@TOTAL@@", str(listed))
                     .replace("@@ITEMS@@", "\n".join(items))
                     .replace("@@CATNAV@@", "\n".join(nav))
                     .replace("@@DATE@@", day))
@@ -247,7 +249,6 @@ def main():
         out.write_text(render(date), encoding="utf-8", newline="\n")
         print(f"[OK] {slug}.html ({len(items)} tools)")
     print("[OK] total tools in category pages:", total)
-    listed = len(re.findall(r'<li data-name="[^"]*"><a href="[a-z0-9-]+\.html">', index_html))  # T26: no hard-coded tool count
     if total != listed:
         raise SystemExit(f"[FAIL] category pages hold {total} tools but the home page lists {listed}")
 

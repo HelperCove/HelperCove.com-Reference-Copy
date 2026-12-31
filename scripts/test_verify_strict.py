@@ -186,9 +186,12 @@ class Strict(unittest.TestCase):
         self.assertIn("unknown status", r.stdout)
 
     def test_passing_claimed_without_signed_receipt_fails(self):
+        # T05c follow-up: every tool in the real manifest is signed now, so make the case here: the manifest says
+        # PASSING, but the receipt no longer signs this build (its sha256_dist is not the one in the manifest).
         m = self.manifest()
-        t = next(t for t in m["tools"] if t["status"] == "BUILT-NOT-SIGNED")
-        t["status"] = "PASSING"; self.save_manifest(m)
+        t = next(t for t in m["tools"] if t["status"] == "PASSING")
+        t["sha256_dist"] = "0" * 64
+        self.save_manifest(m)
         self.expect_fail(f"status not backed by receipt: {t['slug']}: manifest says PASSING but receipts say BUILT-NOT-SIGNED")
 
     def test_signed_tool_shown_as_built_not_signed_fails(self):

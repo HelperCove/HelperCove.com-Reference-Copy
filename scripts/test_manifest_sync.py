@@ -92,9 +92,11 @@ class RealRepo(unittest.TestCase):
     def test_hand_flipped_status_is_caught(self):
         m = copy.deepcopy(self.manifest)
         t = next(x for x in m["tools"] if x["status"] == "PASSING")
-        t["status"] = "BUILT-NOT-SIGNED"
-        u = next(x for x in m["tools"] if x["status"] == "BUILT-NOT-SIGNED" and x["slug"] != t["slug"])
-        u["status"] = "PASSING"
+        t["status"] = "BUILT-NOT-SIGNED"  # signed tool shown as unsigned: receipts say PASSING
+        # T05c follow-up: every tool is signed now, so make the opposite case here: the manifest says PASSING but the
+        # receipt no longer signs this build (sha256_dist changed), so the receipts say BUILT-NOT-SIGNED.
+        u = next(x for x in m["tools"] if x["status"] == "PASSING" and x["slug"] != t["slug"])
+        u["sha256_dist"] = "0" * 64
         out = cms.check_receipts(m, ROOT)
         self.assertEqual(len(out), 2)
         self.assertTrue(any(t["slug"] in o and "receipts say PASSING" in o for o in out))

@@ -167,3 +167,5 @@ Fix rows 1-9 above cover every Step 3 finding.
 - **Verdict:** PASS (re-sign-off of the changed build only). Status comes from `scripts/build_and_stamp.py`, not from this entry.
 
 - **Re-sign-off (T05c owner review, recorded by Buffy, 2026-12-30):** receipt `reports/markdown-to-pdf-converter.json` `sha256_dist` `5eeeb2337e18` -> `1713aea724db`; reason: owner reviewed the built page and accepted the visible sample text kept by the T23 build change (the old build flattened it); proof and evidence: `reports/review/fix-T05c.md` (section 8). No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/markdown-to-pdf-converter.json` `sha256_dist` `1713aea724db` -> `82ce424cfed2`; reason: T53 L1 Escape guard in `src/markdown-to-pdf-converter.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

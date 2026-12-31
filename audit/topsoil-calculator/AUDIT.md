@@ -101,3 +101,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none. S2-1/L3-1 Fixed (spec SEO title) and rechecked by Antigravity (Gemini) and Codex, which did not fix the page; S2-2/L3-2 Accepted with a reason. No open High/Med, no process breach. Receipt step 7 synced to the ledger Steps line; Step 8 mark `n/a` matches the PR report.
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/topsoil-calculator.json` `sha256_dist` `200ea7fc4637` -> `7aed3c77caa9`; reason: T53 L1 Escape guard in `src/topsoil-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

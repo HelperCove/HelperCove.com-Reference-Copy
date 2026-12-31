@@ -129,3 +129,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rubric rows 1-7 PASS from Step 5 QA (Antigravity (Gemini), a non-fixer). The 3 Med findings were fixed: S2-1 and S2-2 rechecked at Step 7 r1, S2-3 rechecked at Step 7 r2, all by Codex. The last status of each is Fixed (Fix #13, #14, #17). L3-1..3 are Low and Accepted. No open High or Med. SHA `fcfd38598a71` matches the gate. The Step 8 mark `n/a` matches the PR report. Token log lines are present.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/body-fat-calculator.json` `sha256_dist` `0354dbefcc9d` -> `8bce74f4b706`; reason: T53 L1 Escape guard in `src/body-fat-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

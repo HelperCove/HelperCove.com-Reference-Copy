@@ -91,3 +91,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none. All 7 rubric rows PASS from Antigravity (Gemini), which did not fix the page. S2-1 (Med, anchor map only, no code defect), S2-2, L3-1, L3-2 Accepted with reasons and agreed by QA; no source change, so Steps 6 and 7 are correctly n/a. No open High/Med, no process breach. Step 8 mark `n/a` matches the PR report.
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/brick-calculator.json` `sha256_dist` `60738758b0a8` -> `4086798583d2`; reason: T53 L1 Escape guard in `src/brick-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

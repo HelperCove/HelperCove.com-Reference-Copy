@@ -127,3 +127,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rows 1-7 have verdicts from models that did not fix the page (Antigravity (Gemini) QA, Codex rechecks); Claude Sonnet fixed. No process breach. Note: the round 2 S2-1 fix was checked in Node, not in a browser; the gate and CI on PR head passed after it.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/invoice-receipt-generator.json` `sha256_dist` `6a3487561f8c` -> `fd736a15a170`; reason: T53 L1 Escape guard in `src/invoice-receipt-generator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

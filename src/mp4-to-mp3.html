@@ -1658,12 +1658,15 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
        * Event handler for document keydown Escape -> cancels a running export, otherwise resets the edits.
        * @param {KeyboardEvent} e - key event.
        * @returns {void}
-       * EDGE: ignored when focus is in a text field while editing.
+       * EDGE: cancels a running export; otherwise resets only when focus is outside a form field.
        * WHY: keyboard users need a quick stop for a long encode.
        */
       function onEscape(e) {
         if (e.key !== "Escape") return;
         if (state.busy) { onCancelClick(); return; }
+        var escTarget = e.target || document.activeElement;
+        var escTag = escTarget && escTarget.tagName ? escTarget.tagName : "";
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(escTag) || (escTarget && escTarget.isContentEditable)) return;
         if (state.buffer && !state.loading) resetEdits();
       }
 

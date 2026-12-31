@@ -105,3 +105,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rubric rows 1-7 PASS from Step 5 QA (Antigravity (Gemini), a non-fixer). The Med finding S2-1 was fixed at Step 3, confirmed at Step 5, and rechecked by Codex at Step 7 (CLEAN). S2-2, L3-1 and L3-2 are Low and Accepted with reasons. No open High or Med. SHA `69903cf35938` matches the gate. The Step 8 mark `n/a` matches the PR report. Token log lines are present.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/investment-calculator.json` `sha256_dist` `45b6f1249fa5` -> `771bdb646c9b`; reason: T53 L1 Escape guard in `src/investment-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

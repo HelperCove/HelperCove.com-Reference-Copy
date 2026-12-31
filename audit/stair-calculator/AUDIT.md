@@ -123,3 +123,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none. All 7 rubric rows PASS from Antigravity (Gemini), which did not fix the page. S2-1 Fixed and rechecked by Codex (8 cases); S2-2, L3-1 (Med, spec test row 7 contradicts the spec's own range; owner to correct the spec), L3-2, L3-3 Accepted with reasons. Step 6 round 1 edited only the receipt (RECEIPT Fixed), so no source recheck was needed. Entry #7 (Step 6) follows Entry #6 (Step 7); order noted, no breach. No open High/Med. Step 8 mark `n/a` matches the PR report.
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 close (runner). Spec owner: correct stair spec test row 7 (metric comfort 63.57 cm is outside 61–63.5 cm).
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/stair-calculator.json` `sha256_dist` `dceac42c8626` -> `e88438df97a3`; reason: T53 L1 Escape guard in `src/stair-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

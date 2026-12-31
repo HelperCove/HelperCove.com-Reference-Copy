@@ -108,3 +108,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** CSP/0-Net PASS, Security PASS, Big 5 PASS, A11y/Theme PASS, Size PASS (39,404 B raw), Sync PASS, Redesign PASS.
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 close.
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/flow-rate-converter.json` `sha256_dist` `3cb77912d128` -> `7c3ddbe6fe27`; reason: T53 L1 Escape guard in `src/flow-rate-converter.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

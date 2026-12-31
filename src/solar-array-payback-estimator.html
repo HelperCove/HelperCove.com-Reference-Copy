@@ -923,7 +923,7 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
     /**
      * Connect the form, Reset, Copy summary, roof unit and Escape key to their handlers.
      * @returns {void}
-     * EDGE: Escape resets the whole form; Enter inside a field submits the form and calculates.
+     * EDGE: Escape resets the form when focus is outside a form field; Enter inside a field submits the form and calculates.
      * WHY: all wiring sits in one block so reviewers see every handler at once.
      */
     (function wireEvents() {
@@ -935,7 +935,11 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
       document.getElementById("copy-btn").addEventListener("click", copySummary);
       document.getElementById("roofUnit").addEventListener("change", onUnitChange);
       document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape") resetAll();
+        if (e.key !== "Escape") return;
+        var escTarget = e.target || document.activeElement;
+        var escTag = escTarget && escTarget.tagName ? escTarget.tagName : "";
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(escTag) || (escTarget && escTarget.isContentEditable)) return;
+        resetAll();
       });
       updateUnitLabels();
       setStatus("", "");

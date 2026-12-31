@@ -108,3 +108,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Findings:** none new. L3-1/S2-1 (Med) Fixed and rechecked by Step 5 Playwright and Step 7 Codex; L3-2/S2-2, L3-3, L3-4, L3-5 (Low) Accepted with reasons. No open High/Med.
 - **Rubric Findings:** All 7 columns PASS from Entry #5 (Antigravity QA) and Entry #6 (Codex recheck); neither fixed the page. Gate `[OK] compound-interest-calculator`, sha `238cbf1e7238` matches, GATE EXIT 0. Step 8 `n/a` matches `batch-04-pr.md` (owner skip; PR #3 open, CI passed). Token log lines present for Steps 1, 2, 3, 5, 7.
 - **Handoff Notes for Next Step:** Step 10 close (runner). PASS.
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/compound-interest-calculator.json` `sha256_dist` `6c0473927c78` -> `a83c75b19e36`; reason: T53 L1 Escape guard in `src/compound-interest-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

@@ -111,3 +111,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none. S2-1 and S2-2 Fixed and rechecked by Codex and Antigravity (Gemini), which did not fix the page; L3-1 and L3-2 Accepted with reasons. No open High/Med, no process breach. Receipt step 7 synced to the ledger Steps line; Step 8 mark `n/a` matches the PR report.
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/sod-calculator.json` `sha256_dist` `4ac65b0639b2` -> `c4a9172a8099`; reason: T53 L1 Escape guard in `src/sod-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

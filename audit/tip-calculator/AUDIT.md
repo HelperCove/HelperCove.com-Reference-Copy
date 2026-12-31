@@ -104,3 +104,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Findings:** none new. L3-1 (High, file:// hiding) Fixed by Sonnet and confirmed at runtime by Antigravity QA (Fix #5); L3-2, L3-3, S2-1 (Low) Accepted with reasons, agreed by QA. Only security finding S2-1 was Accepted, so no Step 7 recheck was due. No open High/Med.
 - **Rubric Findings:** Rows 1-7 verdicts come from Antigravity QA (Entry #5), which did not fix the page. Note: Codex both built the page (Step 1) and ran Step 2 security; the independent QA and Sonnet lead review cover that. Sync N/A (P0). Step 8 `n/a` matches `batch-05-pr.md` (owner skip; PR #3 open, CI passed). Token log lines present for Steps 1 (x2), 2, 3, 5.
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/tip-calculator.json` `sha256_dist` `c9186376636c` -> `dde6e4d6e3e2`; reason: T53 L1 Escape guard in `src/tip-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

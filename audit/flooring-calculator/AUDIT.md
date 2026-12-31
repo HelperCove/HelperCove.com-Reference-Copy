@@ -94,3 +94,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none. Rubric rows 1-7 have verdicts from models that did not fix the page (Codex, Antigravity (Gemini)). L3-1 Low is Accepted with a reason. No open High/Med, no process breach. Steps 6-7 n/a (no fixes after QA). Step 8 mark `n/a` matches the PR report.
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/flooring-calculator.json` `sha256_dist` `a7ebdc857582` -> `b51b3c1f2882`; reason: T53 L1 Escape guard in `src/flooring-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

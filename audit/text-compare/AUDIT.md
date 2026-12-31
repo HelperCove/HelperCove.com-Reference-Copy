@@ -4,13 +4,13 @@
 - **Status:** `DRAFT`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-31` (plan `todo/batch-31.md`, status `todo/batch-31-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 1)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; DRAFT)` → `Claude Sonnet (Step 3 FIXER / DEPENDENT_REVIEW; FIXED 1)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; FAIL 1)` → `Codex (Step 7 SECURITY / RE_VERIFY, round 2; CLEAN)` → PR + CI: `n/a - no PR review; PR #27 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; FAIL 2)`
-- **Steps:** `1 Build OK · 2 Security FAIL 1 · 3 Lead+Fix FIXED 1 · 4 Gate OK · 5 QA CLEAN · 6 Fix FIXED 1 (round 1) · 7 Recheck CLEAN (round 2) · 8 PR n/a · 9 Final FAIL · 10 Close pending`
-- **Dist Size:** `51,095 B raw / 14,573 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 1)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; DRAFT)` → `Claude Sonnet (Step 3 FIXER / DEPENDENT_REVIEW; FIXED 1)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; FAIL 1)` → `Codex (Step 7 SECURITY / RE_VERIFY, round 2; CLEAN)` → PR + CI: `n/a - no PR review; PR #27 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build OK · 2 Security FAIL 1 · 3 Lead+Fix FIXED 1 · 4 Gate OK · 5 QA CLEAN · 6 Fix FIXED 1 (round 1) · 7 Recheck CLEAN (round 2) · 8 PR n/a · 9 Final PASS · 10 Close OK`
+- **Dist Size:** `51,516 B raw / 14,690 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `VERIFIED` (meta exact P0; headless Chromium from file:// showed 0 requests)
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `d4f7aad01bd0c3416b0953379506205e3dc0c9dc56d0d4774a2ab1652e265477`
-- **Last Updated:** `2026-12-31` (Step 7 SECURITY / RE_VERIFY, round 2)
+- **SHA-256 (`dist/`):** `8a4b3da1435ae732a46d05235a1483d87aaa9ec0cf1a275e7272d88751cd9f15`
+- **Last Updated:** `2026-12-31` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Claude Opus)
 
 ---
 
@@ -28,6 +28,7 @@
 | 7 | 8 | 2026-12-31 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | CLEAN | reports/review/text-compare-security.md |
 | 8 | 9 | 2026-12-31 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #9 |
 | 9 | 10 | 2026-12-31 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | UNVERIFIED | PASS | FAIL | PASS | FAIL 2 | Entry #10 |
+| 9 | 11 | 2026-12-31 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #11 |
 
 Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
@@ -129,3 +130,12 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** A11y/Theme PASS (breadcrumb updated from `index.html#file-and-text` to `writing-tools.html` "Writing and text", matching `src/writing-tools.html`; T42 0 failing), Sync PASS (manifest, receipt and dist match `8a4b3da1435ae732a46d05235a1483d87aaa9ec0cf1a275e7272d88751cd9f15`, 51,516 B raw / 14,690 B gzip; `--verify` OK), Snapshot SHA PASS (`batch-31-gate.txt` `[OK] text-compare P0 raw=51516B models=0B sha=8a4b3da1435a`, Playwright tests 310–311 passed, `GATE EXIT 0`).
 - **Verdict:** CLEAN
 - **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus) rerun (update Current Snapshot `SHA-256 (dist/)` to `8a4b3da1435ae732a46d05235a1483d87aaa9ec0cf1a275e7272d88751cd9f15` and `Dist Size` to `51,516 B raw / 14,690 B gzip`).
+
+### Entry #11 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus` (`2026-12-31`)
+- **Action Taken:** Batch retry after Entry #10 FAIL 2. Read the brief, ledger rows and tail, `reports/review/batch-31-gate.txt`, `reports/review/batch-31-pr.md`, `reports/review/batch-31-t42-recheck.md`, token log rows and the receipt. No source read or edited.
+- **Fixes:** none. Snapshot SHA and Dist Size synced to the gate and receipt.
+- **Findings:** Entry #10 F9-1 and F9-2 are closed. The gate log is the latest run (`[OK] text-compare P0 raw=51516B sha=8a4b3da1435a`, 353 passed, `GATE EXIT 0`) and matches the receipt and manifest. Antigravity (Gemini), not the fixer, re-verified the T42 edit: CLEAN. S2-1 (Open at Fix #5) was Fixed in Step 6 (#6) and independently confirmed by Codex in round 2 (#7). No open High/Med.
+- **Rubric Findings:** Rows 1-7 come from Antigravity (Gemini) Step 5 QA, with A11y/Theme and Sync renewed by the T42 recheck. Neither of them fixed the page. PR #27 CI build-and-verify SUCCESS, Verdict `n/a`, matching `8 PR n/a`. Token log rows present. No process breach on this page.
+- **Batch note:** `bank-statement-to-csv` keeps its Entry #9 PASS, but its receipt and Snapshot `sha256_dist` `3b6346883270` no longer match the manifest and gate (`31d6596d35da`, raw 1,588,258 B). The batch is blocked until that page is re-verified.
+- **Verdict:** PASS
+- **Handoff Notes for Next Step:** Step 10 close, once the bank-statement-to-csv sync blocker is cleared.

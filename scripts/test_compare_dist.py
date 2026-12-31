@@ -63,6 +63,31 @@ class Compare(unittest.TestCase):
         make(self.a, with_status=False); make(self.b, STATUS % (H1, "2026-12-01", "2026-12-01"))
         self.assertTrue(any("dist/status.html" in x and "missing" in x for x in cd.compare(self.a, self.b)))
 
+    def test_gzip_size_difference_between_zlib_builds_passes(self):
+        # T27 follow-up: zlib vs zlib-ng (Python builds) give slightly different gzip sizes; that is not drift.
+        make(self.a, STATUS % (H1, "2026-12-01", "2026-12-01")); make(self.b, STATUS % (H1, "2026-12-01", "2026-12-01"))
+        row_a = '<tr><td>x</td><td class="num">61,467</td><td class="num">17,789</td><td><code class="sha">%s</code></td></tr>' % H1
+        row_b = row_a.replace("17,789", "17,801")
+        for r, row in ((self.a, row_a), (self.b, row_b)):
+            with open(os.path.join(r, "dist", "status.html"), "a") as fh:
+                fh.write("<table>" + row + "</table>")
+            with open(os.path.join(r, "manifests", "tools.json"), "w") as fh:
+                json.dump({"tools": [{"slug": "age", "built_at": "2026-01-01", "size_raw_bytes": 61467,
+                                     "size_gzip_bytes": 17789 if r == self.a else 17801}]}, fh)
+        self.assertEqual(cd.compare(self.a, self.b), [])
+
+    def test_raw_size_difference_still_fails(self):
+        make(self.a, STATUS % (H1, "2026-12-01", "2026-12-01")); make(self.b, STATUS % (H1, "2026-12-01", "2026-12-01"))
+        row_a = '<tr><td>x</td><td class="num">61,467</td><td class="num">17,789</td><td><code class="sha">%s</code></td></tr>' % H1
+        for r, row in ((self.a, row_a), (self.b, row_a.replace("61,467", "61,500"))):
+            with open(os.path.join(r, "dist", "status.html"), "a") as fh:
+                fh.write("<table>" + row + "</table>")
+            with open(os.path.join(r, "manifests", "tools.json"), "w") as fh:
+                json.dump({"tools": [{"slug": "age", "built_at": "2026-01-01", "size_raw_bytes": 61467 if r == self.a else 61500}]}, fh)
+        bad = cd.compare(self.a, self.b)
+        self.assertIn("dist/status.html: differs from the Download Copy", bad)
+        self.assertIn("manifests/tools.json: 'age' differs from the Download Copy", bad)
+
     def test_other_files_still_byte_exact(self):
         make(self.a, STATUS % (H1, "2026-12-01", "2026-12-01")); make(self.b, STATUS % (H1, "2026-12-01", "2026-12-01"))
         with open(os.path.join(self.b, "dist", "age.html"), "w") as fh:

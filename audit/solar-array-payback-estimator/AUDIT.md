@@ -113,3 +113,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none. All 7 rubric rows PASS from Antigravity (Gemini), which did not fix the page. S2-1 (Med), S2-2, L3-1 Fixed and rechecked by Codex in Step 7 (40k-digit parse 0.145 ms); L3-2 Low Accepted with reason. No open High/Med, no process breach. Receipt `7_recheck` synced to the ledger Steps line (CLEAN); Step 8 mark `n/a` matches the PR report.
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/solar-array-payback-estimator.json` `sha256_dist` `62966ce73b51` -> `d8f34f55f950`; reason: T53 L1 Escape guard in `src/solar-array-payback-estimator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

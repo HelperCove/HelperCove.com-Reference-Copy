@@ -51,6 +51,8 @@ class Gate(unittest.TestCase):
         os.makedirs(self.reports)
         with open(os.path.join(ROOT, "reports", "age-calculator.json"), encoding="utf-8") as fh:
             self.template = json.load(fh)
+        # A synthetic tool has no re-sign history: a copied resignoffs row would point at the template's hash.
+        self.template.pop("resignoffs", None)
         self.tools = []
         for n in SITE + ["index"]:
             self.write(n, page(n))

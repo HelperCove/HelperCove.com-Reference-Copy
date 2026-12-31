@@ -57,6 +57,8 @@ class OutFolder(unittest.TestCase):
         os.makedirs(os.path.join(self.repo, "dist")); os.makedirs(os.path.join(self.repo, "manifests")); os.makedirs(self.reports)
         with open(os.path.join(ROOT, "reports", "age-calculator.json"), encoding="utf-8") as fh:
             template = json.load(fh)
+        # A synthetic tool has no re-sign history: a copied resignoffs row would point at the template's hash.
+        template.pop("resignoffs", None)
         for n in gate.SITE + ["index"]:
             self.write(n, gate.page(n))
         html, digest = gate.sealed("signed-one")

@@ -96,3 +96,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rubric rows 1-7 PASS from Step 5 QA (Antigravity (Gemini), a non-fixer). L3-1 to L3-4 (Low) are Accepted with reasons and confirmed at Step 5. No source fix, so Steps 6-7 are n/a. No open High or Med. SHA `a1e6118a48ea` matches the gate (snapshot SHA filled from the receipt). The Step 8 mark `n/a` matches the PR report. The Steps line matches the entries. Token log lines are present.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/water-intake-calculator.json` `sha256_dist` `43c95dc91609` -> `0965ff45a17f`; reason: T53 L1 Escape guard in `src/water-intake-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

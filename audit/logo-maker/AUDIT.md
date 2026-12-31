@@ -97,3 +97,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Fixes:** none in this entry. Receipt `reports/logo-maker.json`: `sha256_dist` `697bc21b276f` -> `369aa0b9ac18`, one row appended to `resignoffs`. No other receipt field changed.
 - **Findings:** none new. No open High finding; earlier findings and their status are unchanged above.
 - **Verdict:** PASS (re-sign-off of the changed build only). Status comes from `scripts/build_and_stamp.py`, not from this entry.
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/logo-maker.json` `sha256_dist` `369aa0b9ac18` -> `4b1bcc798435`; reason: T53 L1 Escape guard in `src/logo-maker.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

@@ -113,3 +113,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Handoff Notes for Next Step:** Step 10 Close.
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/yaml-json-toml-converter.json` `sha256_dist` `62b82b2b7300` -> `c52a6a005842`; reason: T11 source change (never re-signed); T23 build difference: none: old-script and new-script builds of the same source are byte-identical. Proof and evidence: `reports/review/fix-T05c.md`, fix-T11.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/yaml-json-toml-converter.json` `sha256_dist` `c52a6a005842` -> `e6f81f4ff609`; reason: T53 L1 Escape guard in `src/yaml-json-toml-converter.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

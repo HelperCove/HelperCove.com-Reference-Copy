@@ -97,3 +97,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none. Step 2 security CLEAN; L3-1, L3-2, L3-3 (Low) Accepted with reasons agreed by Step 5 QA; no source change, so Steps 6/7 n/a. No open High/Med. Rubric rows 1-7 verdicts come from Codex and Antigravity (Gemini), not the fixer (Claude Sonnet). Step 8 `n/a` (owner skipped Copilot; PR #12 CI passed) matches the PR report.
 - **Rubric Findings:** CSP/0-Net PASS, Security PASS, Big 5 PASS, A11y/Theme PASS, Size PASS, Sync N/A, Redesign PASS. **Final: PASS.**
 - **Handoff Notes for Next Step:** Step 10 Close.
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/area-calculator.json` `sha256_dist` `e3e1f784f714` -> `e688e2d3de2c`; reason: T53 L1 Escape guard in `src/area-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

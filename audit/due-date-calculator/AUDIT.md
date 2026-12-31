@@ -100,3 +100,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none new. S2-1 (Low) Fixed (row 3 QA `file://` Copy, 0 textareas left; row 5 Codex recheck, 7/7 Node stub cases). L3-1 (Low) Accepted with reason; QA agreed. No open High/Med. Note: pass/entry #7 unused (Step 8 took #8); numbering gap only, no breach.
 - **Rubric Findings:** Rows 1-7 verdicts come from Antigravity QA (Entry #5) and Codex (Entries #2, #6); neither fixed the page (fixer: Claude Sonnet). Gate log is the latest run: `[OK] due-date-calculator` sha `dd8af715651a` (32,733 B), 74/74, GATE EXIT 0; sha matches snapshot and receipt. Step 8 `n/a` matches `batch-08-pr.md` (owner skip; PR #3 open, CI passed). Token log lines present for Steps 1, 2, 3, 5, 7 r1.
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/due-date-calculator.json` `sha256_dist` `d124e611a080` -> `8529e98da918`; reason: T53 L1 Escape guard in `src/due-date-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

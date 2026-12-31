@@ -96,3 +96,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none. L3-1 (Low) Fixed and confirmed by Step 5 QA; L3-2 (Low) Accepted per builder [DECISION], agreed by Step 5 QA. Step 2 security CLEAN, so Step 7 n/a. No open High/Med. Rubric rows 1-7 verdicts come from Codex and Antigravity (Gemini), not the fixer. Step 8 `n/a` (owner skipped Copilot; PR #11 CI passed) matches the PR report.
 - **Rubric Findings:** CSP/0-Net PASS, Security PASS, Big 5 PASS, A11y/Theme PASS, Size PASS, Sync N/A, Redesign PASS. **Final: PASS.**
 - **Handoff Notes for Next Step:** Step 10 Close.
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/smart-quotes-dashes-normalizer.json` `sha256_dist` `db8375ea5a5b` -> `7e7fb5dc330f`; reason: T53 L1 Escape guard in `src/smart-quotes-dashes-normalizer.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

@@ -97,3 +97,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** CSP/0-Net PASS, Security PASS, Big 5 PASS, A11y/Theme PASS, Size PASS (31,317 B raw), Sync N/A, Redesign PASS.
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 close.
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/lcm-calculator.json` `sha256_dist` `3b727a60a2b4` -> `4c471bb919cb`; reason: T53 L1 Escape guard in `src/lcm-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

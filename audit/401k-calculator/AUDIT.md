@@ -100,3 +100,5 @@ Update (Entry #9): Step 9 PASS; next row: Step 10 close (runner).
 - **Findings:** none new. S2-1/L3-1 (Med) Fixed (QA: 1e-15 return gives $78,000 and the default gives $159,882; Codex row 4: 15-case recurrence match). L3-2 (Low) Fixed. L3-3 (Low) Accepted with a reason, and QA agreed. No open High/Med.
 - **Rubric Findings:** Rows 1-7 verdicts come from Codex (Entries #2, #6) and Antigravity QA (Entry #5). Neither fixed the page. Gate log is the latest run: `[OK] 401k-calculator` sha `5889044aa99c` (58,745 B), 69/69, GATE EXIT 0. That sha matches the snapshot, the receipt and `manifests/tools.json`. All columns PASS. Sync is N/A for a P0 page, although QA wrote PASS. Step 8 `n/a` matches `batch-07-pr.md` (owner skip; PR #3 open, CI passed). Token log lines present for Steps 1, 2, 3, 5, 7 r1.
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/401k-calculator.json` `sha256_dist` `45274779e031` -> `8dbb2caef106`; reason: T53 L1 Escape guard in `src/401k-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

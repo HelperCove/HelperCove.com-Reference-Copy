@@ -107,3 +107,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none. All 7 rubric rows PASS from Antigravity (Gemini), which did not fix the page. S2-1 (and duplicate L3-1) Fixed and rechecked by Codex in Step 7. No open High/Med, no process breach. Snapshot SHA-256 was `PENDING_STAMP`; set to the stamped hash from the receipt. Receipt `7_recheck` synced to the ledger Steps line (CLEAN); Step 8 mark `n/a` matches the PR report.
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/paver-calculator.json` `sha256_dist` `59e6b15244b6` -> `58b95495db9a`; reason: T53 L1 Escape guard in `src/paver-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

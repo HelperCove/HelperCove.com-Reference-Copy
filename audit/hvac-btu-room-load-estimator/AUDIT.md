@@ -103,3 +103,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none. All 7 rubric rows PASS from Antigravity (Gemini), which did not fix the page. S2-1 (Low) Fixed and rechecked by Codex in Step 7; L3-1, L3-2 Low Accepted with reasons. No open High/Med, no process breach. Receipt `7_recheck` synced to the ledger Steps line (CLEAN); Step 8 mark `n/a` matches the PR report.
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/hvac-btu-room-load-estimator.json` `sha256_dist` `157822102754` -> `9879d60ed6c1`; reason: T53 L1 Escape guard in `src/hvac-btu-room-load-estimator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

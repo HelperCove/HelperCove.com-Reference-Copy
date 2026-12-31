@@ -117,3 +117,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Findings:** none new; nothing has changed since Entry #9. S2-1 Fixed; L3-1..L3-4 Accepted. No open High/Med.
 - **Rubric Findings:** Gate sha `dff7cf10d119` still matches the snapshot and receipt; 64/64, GATE EXIT 0. Step 8 `n/a` matches `batch-06-pr.md`. Entry #9 verdicts confirmed.
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/calorie-tdee-calculator.json` `sha256_dist` `86f6fdaccb2f` -> `76410b88b42d`; reason: T53 L1 Escape guard in `src/calorie-tdee-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

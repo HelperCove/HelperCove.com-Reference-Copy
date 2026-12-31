@@ -96,3 +96,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Findings:** none new. Security CLEAN; L3-1..L3-4 (Low) Accepted with reasons, agreed by Step 5 QA. No fixes, so Steps 6-7 n/a. No open High/Med.
 - **Rubric Findings:** All columns PASS from Entry #2 (Codex) and Entry #5 (Antigravity QA); no model fixed the page after Step 1. Sync N/A (P0). Step 8 `n/a` matches `batch-04-pr.md` (owner skip; PR #3 open, CI passed). Token log lines present for Steps 1, 1 gate repair, 2, 3, 5.
 - **Handoff Notes for Next Step:** Step 10 close (runner). PASS.
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/age-calculator.json` `sha256_dist` `44e6b41cc125` -> `afaf1c5cadd1`; reason: T53 L1 Escape guard in `src/age-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

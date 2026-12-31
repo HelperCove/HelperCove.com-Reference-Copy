@@ -683,10 +683,14 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
      * @param {KeyboardEvent} ev - keydown event.
      * @returns {void}
      * EDGE: ignored while an IME composition is active (ev.isComposing).
-     * WHY: Escape clears from anywhere, matching the template shell.
+     * WHY: Escape clears when focus is outside a form field, matching the template shell.
      */
     function handleKeydown(ev) {
-      if (ev.key === "Escape" && !ev.isComposing) handleClear();
+      if (ev.key !== "Escape") return;
+      var escTarget = ev.target || document.activeElement;
+      var escTag = escTarget && escTarget.tagName ? escTarget.tagName : "";
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(escTag) || (escTarget && escTarget.isContentEditable)) return;
+      if (!ev.isComposing) handleClear();
     }
 
     // [SEC:controller]

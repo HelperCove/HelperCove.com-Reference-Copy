@@ -153,3 +153,5 @@ Update (Entry #12): Step 9 PASS; next row: Step 10 close (runner).
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/1099-quarterly-tax-calculator.json` `sha256_dist` `e0c49a1b9ae0` -> `69430c3ff494`; reason: T15-T19 source change; T23 build difference: none: old-script and new-script builds of the same source are byte-identical. Proof and evidence: `reports/review/fix-T05c.md`, fix-T19.md. No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/1099-quarterly-tax-calculator.json` `sha256_dist` `69430c3ff494` -> `bf1971525cb1`; reason: T53 L1 Escape guard in `src/1099-quarterly-tax-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

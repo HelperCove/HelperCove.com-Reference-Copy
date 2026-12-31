@@ -135,3 +135,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none blocking. Advisory: Sync stays UNVERIFIED (no model checked src/dist equivalence; hashes agree across gate, manifest and receipt). Maximum-resource GIF assembly time unmeasured. QA ran on the Codex fallback (Antigravity quota). Snapshot CSP/Redesign/SHA updated from the QA rows and gate.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close.
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/video-to-gif.json` `sha256_dist` `070551ad467c` -> `96151d82238b`; reason: T53 L1 Escape guard in `src/video-to-gif.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

@@ -102,3 +102,5 @@ Next row: Step 10 close (runner). Rows are appended in step order; Steps 6 and 7
 - **Findings:** none new; nothing has changed since Entry #7. L3-1 Fixed; L3-2 Accepted. No open High/Med.
 - **Rubric Findings:** Gate sha `86efadc89519` still matches the snapshot and receipt; 64/64, GATE EXIT 0. Step 8 `n/a` matches `batch-06-pr.md`. Entry #7 verdicts confirmed.
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/square-footage-calculator.json` `sha256_dist` `afeb7346ff87` -> `97d2a722860f`; reason: T53 L1 Escape guard in `src/square-footage-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

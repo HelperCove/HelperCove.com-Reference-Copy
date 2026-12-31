@@ -106,3 +106,5 @@ Update (Entry #9): Step 9 PASS; next row: Step 10 close (runner).
 - **Findings:** none new. S2-1/L3-1 (Med) Fixed (rows 3, 5: $80,000,000.00 in Chromium; Codex 16/16 Node). L3-2 (Low) Accepted with a reason, and QA agreed. No open High/Med.
 - **Rubric Findings:** Rows 1-7 verdicts come from Codex (Entries #2, #6) and Antigravity QA (Entry #5). Neither fixed the page. Gate log is the latest run: `[OK] roth-ira-calculator` sha `09ae563bd2a2` (49,756 B), 69/69, GATE EXIT 0. That sha matches the snapshot, the receipt and `manifests/tools.json`. All columns PASS; Sync N/A (P0). Step 8 `n/a` matches `batch-07-pr.md` (owner skip; PR #3 open, CI passed). Token log lines present for Steps 1, 2, 3, 5, 7 r1.
 - **Handoff Notes for Next Step:** Step 10 close (runner). **PASS.**
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/roth-ira-calculator.json` `sha256_dist` `e0b16b48f88c` -> `925836d94388`; reason: T53 L1 Escape guard in `src/roth-ira-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

@@ -105,3 +105,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rubric rows 1-7 PASS from Step 5 QA (Antigravity (Gemini), a non-fixer). S2-1 (Low) Fixed by Claude Sonnet, confirmed at runtime at Step 5 and rechecked CLEAN by Codex at Step 7 round 1. L3-1 to L3-3 (Low) are Accepted with reasons. No open High or Med. SHA `d6b535082758` matches the gate (snapshot SHA filled from the receipt). The Step 8 mark `n/a` matches the PR report. The Steps line matches the entries. Token log lines are present. Pass/Entry #7 is unused (numbering gap only, no missing step).
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/url-encoder-decoder.json` `sha256_dist` `00b531209986` -> `2c86f1080063`; reason: T53 L1 Escape guard in `src/url-encoder-decoder.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

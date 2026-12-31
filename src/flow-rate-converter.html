@@ -1008,11 +1008,15 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
        * Event handler for keydown on document -> Escape triggers Reset.
        * @param {KeyboardEvent} event - key event.
        * @returns {void}
-       * EDGE: only the Escape key; other keys pass through untouched.
+       * EDGE: only the Escape key; other keys pass through untouched; Escape inside a form field does nothing.
        * WHY: keyboard users can clear a bad entry without reaching for the mouse.
        */
       function onKeydown(event) {
-        if (event.key === "Escape") onReset();
+        if (event.key !== "Escape") return;
+        var escTarget = event.target || document.activeElement;
+        var escTag = escTarget && escTarget.tagName ? escTarget.tagName : "";
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(escTag) || (escTarget && escTarget.isContentEditable)) return;
+        onReset();
       }
 
       els.input.addEventListener("input", onInput);

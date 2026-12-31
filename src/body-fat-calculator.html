@@ -1114,12 +1114,16 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
      * Event handler for document keydown -> Escape calls reset().
      * @param {KeyboardEvent} event - key event.
      * @returns {void}
-     * EDGE: other keys and IME composition are ignored; Escape clears the form from anywhere on the page.
+     * EDGE: other keys and IME composition are ignored; Escape clears the form when focus is outside a form field.
      * WHY: keyboard users can clear the measurements and start over without reaching the button.
      */
     function onKeydown(event) {
       if (event.isComposing) return;
-      if (event.key === "Escape") reset();
+      if (event.key !== "Escape") return;
+      var escTarget = event.target || document.activeElement;
+      var escTag = escTarget && escTarget.tagName ? escTarget.tagName : "";
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(escTag) || (escTarget && escTarget.isContentEditable)) return;
+      reset();
     }
 
     /**

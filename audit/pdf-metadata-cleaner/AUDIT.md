@@ -112,3 +112,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rows 1-7 have verdicts from models that did not fix the page (Antigravity (Gemini) QA, Codex recheck); Claude Sonnet fixed. No process breach found. Note: no Step 7 rubric pass #7 exists (pass numbers jump 6 to 8); bookkeeping only. Residual limits from Entry #6 (per-stream inflate cap, up to 10M object numbers) are documented and bounded.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/pdf-metadata-cleaner.json` `sha256_dist` `3a71e271c326` -> `364e778214e3`; reason: T53 L1 Escape guard in `src/pdf-metadata-cleaner.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

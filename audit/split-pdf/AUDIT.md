@@ -244,3 +244,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Verdict:** PASS (re-sign-off of the changed build only). Status comes from `scripts/build_and_stamp.py`, not from this entry.
 
 - **Re-sign-off (T05c, Claude Sonnet 5.5, 2026-12-30):** receipt `reports/split-pdf.json` `sha256_dist` `58af5fa4cb00` -> `3b4390820a4d`; reason: shared pdf-render.js change (T14/T14b); T23 build difference: whitespace only inside script (indent, blank lines, kept licence comments); no markup or text change. Proof and evidence: `reports/review/fix-T05c.md`, fix-T14.md (consumer note) + scripts/verify_T05c_pdf_consumers.spec.js. No open High finding. Status comes from `scripts/build_and_stamp.py`.
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/split-pdf.json` `sha256_dist` `3b4390820a4d` -> `a03e72d894fd`; reason: T53 L1 Escape guard in `src/split-pdf.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

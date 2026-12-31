@@ -827,11 +827,15 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
        * Event handler for keydown on the page -> Escape triggers Reset.
        * @param {KeyboardEvent} ev - key event from any focused element.
        * @returns {void}
-       * EDGE: only the Escape key is handled; every other key keeps its browser behaviour.
+       * EDGE: only the Escape key is handled; every other key keeps its browser behaviour; Escape inside a form field does nothing.
        * WHY: keyboard shortcut from the page template; nothing is stored.
        */
       function onKeydown(ev) {
-        if (ev.key === "Escape") onReset();
+        if (ev.key !== "Escape") return;
+        var escTarget = ev.target || document.activeElement;
+        var escTag = escTarget && escTarget.tagName ? escTarget.tagName : "";
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(escTag) || (escTarget && escTarget.isContentEditable)) return;
+        onReset();
       }
       /**
        * Event handler for keydown inside valueInput -> Enter runs the conversion.

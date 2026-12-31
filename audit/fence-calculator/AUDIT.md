@@ -168,3 +168,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Findings:** none. S2-1 Fixed in round 4 (owner fix) and rechecked by Codex, which did not fix the page (18/18 checks); S2-2 Fixed round 2; S2-3 and L3-3 Accepted with reasons. No open High/Med, no process breach. Note: the round 4 owner fix came after Step 5 QA; the later gate run and CI cover the browser checks for that hash. Entry numbers #12 repeat (Step 7 and Step 8); the table pass numbers are correct. Receipt steps 6/7 synced to the ledger Steps line; Step 8 mark `n/a` matches the PR report.
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 close (runner).
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/fence-calculator.json` `sha256_dist` `e74191f60000` -> `57c76604ccc1`; reason: T53 L1 Escape guard in `src/fence-calculator.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

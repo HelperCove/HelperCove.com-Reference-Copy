@@ -111,3 +111,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** CSP/0-Net, Security, Big 5, A11y/Theme, Size, Sync, Redesign PASS (Step 5 QA, Step 7 recheck, gate, CI).
 - **Verdict:** PASS
 - **Handoff Notes for Next Step:** Step 10 Close.
+
+- **Re-sign-off (T53 L1, Freebuff (Buffy), 2026-12-31):** receipt `reports/cron-dst-schedule-previewer.json` `sha256_dist` `30fe9f1e6d1f` -> `dd8a22a11b30`; reason: T53 L1 Escape guard in `src/cron-dst-schedule-previewer.html`; proof: `reports/review/fix-T53-L1.md`. Status comes from `scripts/build_and_stamp.py`.

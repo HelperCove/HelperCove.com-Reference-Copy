@@ -1414,14 +1414,16 @@ details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
      * Event handler for Escape on the document -> Clear all: removes loaded images and resets the view to idle.
      * @param {KeyboardEvent} event - keydown event.
      * @returns {void}
-     * EDGE: does nothing when the key is not Escape; focus moves to the file input afterwards.
+     * EDGE: does nothing inside a form field; focus moves to the file input afterwards.
      * WHY: keyboard users need a quick way out; same result as Clear all ([DECISION] Escape wipes loaded images, no storage keeps a copy).
      */
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") {
-        clearAll();
-        showStatus(MSG.CLEARED, "");
-      }
+      if (event.key !== "Escape") return;
+      var escTarget = event.target || document.activeElement;
+      var escTag = escTarget && escTarget.tagName ? escTarget.tagName : "";
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(escTag) || (escTarget && escTarget.isContentEditable)) return;
+      clearAll();
+      showStatus(MSG.CLEARED, "");
     });
 
     // [SEC:theme]

@@ -88,3 +88,8 @@ The new output matches the source; the old one was the bug fixed by T23. The rev
 - Before: 100 PASSING, 38 BUILT-NOT-SIGNED. After: **135 PASSING, 3 BUILT-NOT-SIGNED** (138 tools).
 - Remaining unsigned (visible `<pre>`/`<textarea>` text differs from the old build; needs code review): xml-formatter-validator, csv-to-markdown-table-converter, markdown-to-pdf-converter.
 - Gate (output in reports/review/fix-T05c-gate.txt), all exit 0: test_build_deploy_gate, test_receipt_gate, generate_status_report, build_and_stamp, `--verify` (154 pages OK), check_manifest_sync (138 tools agree), playwright verify_offline + verify_content (337 passed), test_verify_strict, test_build_transforms, test_page_injection, test_clean_builds, plus verify_T05c_pdf_consumers (3 passed).
+
+## 8. Owner review of the 3 unsigned tools (2026-12-30)
+The owner looked at the built pages `xml-formatter-validator`, `csv-to-markdown-table-converter` and `markdown-to-pdf-converter` and accepted the visible sample text (the T23 build keeps the source indentation and the blank line; the old build flattened them). Signed the same way as the 35 tools above:
+- Receipts: `sha256_dist` updated to the current build hash (xml `ab3e988c177c`, csv `5927ca6cb8b8`, markdown `1713aea724db`); one `resignoffs` row each, citing this report; one line appended to each `audit/<slug>/AUDIT.md`.
+- After the rebuild: 138 PASSING, 0 BUILT-NOT-SIGNED.

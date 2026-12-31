@@ -165,3 +165,5 @@ Fix rows 1-9 above cover every Step 3 finding.
 - **Fixes:** none in this entry. Receipt `reports/markdown-to-pdf-converter.json`: `sha256_dist` `a66cbc78d7e8` -> `5eeeb2337e18`, one row appended to `resignoffs`. No other receipt field changed.
 - **Findings:** none new. No open High finding; earlier findings and their status are unchanged above.
 - **Verdict:** PASS (re-sign-off of the changed build only). Status comes from `scripts/build_and_stamp.py`, not from this entry.
+
+- **Re-sign-off (T05c owner review, recorded by Buffy, 2026-12-30):** receipt `reports/markdown-to-pdf-converter.json` `sha256_dist` `5eeeb2337e18` -> `1713aea724db`; reason: owner reviewed the built page and accepted the visible sample text kept by the T23 build change (the old build flattened it); proof and evidence: `reports/review/fix-T05c.md` (section 8). No open High finding. Status comes from `scripts/build_and_stamp.py`.

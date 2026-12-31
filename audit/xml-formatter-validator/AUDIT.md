@@ -153,3 +153,5 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rows 1-7 have verdicts from models that did not fix the page (Antigravity (Gemini) QA, Codex recheck); Claude Sonnet fixed. No process breach found. Notes, non-blocking: the rubric row for Entry #7 has Step `8` and reuses pass 6 (it is the Step 6 fixer pass); left as written (append-only). QA did not re-run in a browser after the Step 6 fixes; the Codex Node recheck and the PR CI gate cover them.
 - **Verdict:** PASS.
 - **Handoff Notes for Next Step:** Step 10 close (runner). Optional: a browser smoke test of format/minify/JSON on a normal sample on the final source.
+
+- **Re-sign-off (T05c owner review, recorded by Buffy, 2026-12-30):** receipt `reports/xml-formatter-validator.json` `sha256_dist` `18e70f569825` -> `ab3e988c177c`; reason: owner reviewed the built page and accepted the visible sample text kept by the T23 build change (the old build flattened it); proof and evidence: `reports/review/fix-T05c.md` (section 8). No open High finding. Status comes from `scripts/build_and_stamp.py`.

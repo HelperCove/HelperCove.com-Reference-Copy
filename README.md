@@ -47,7 +47,8 @@ Three security profiles:
 | `src/_shared/` | Shared engines (PDF, image, ZIP) inlined at build. |
 | `audit/<slug>/AUDIT.md` | Append-only audit ledger per tool and per site page. |
 | `reports/` | Build, security, lead, QA and sign-off reports; receipts in `reports/<slug>.json`. |
-| `manifests/` | `tools.json` (sizes, SHA-256 stamps, profiles, status) and `models.json`. |
+| `manifests/` | `tools.json` (sizes, SHA-256 stamps, profiles, status), `models.json`, `source-commit.txt` (commit that the status page Source/Ledger links pin to) and `release-signing.pub` (release manifest public key). |
+| `SECURITY.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `THIRD-PARTY-NOTICES.md` | How to report a vulnerability (never send private files), how a page is built/reviewed/signed, the change list, and the licences of bundled libraries and models. |
 | `scripts/` | `build_and_stamp.py`, `build_deploy.py`, `generate_status_report.py`, `validate_receipt.py`, Playwright checks. |
 | `scripts/build_deploy.py` | Deploy builder with a release gate. Production (default) fails before writing anything if any tool is unsigned: `python -I scripts/build_deploy.py --dist-repo ../HelperCove.com-Download-Copy --out <folder>`. Test build with unsigned tools: add `--staging` (writes `release.json` with `mode: staging`, logs NOT FOR PRODUCTION). Tests: `python -I scripts/test_build_deploy_gate.py`. |
 | `scripts/validate_receipt.py` | Two layers. Shape: `python -I scripts/validate_receipt.py reports/<slug>.json` (a Step 5 draft with `final_signoff` PENDING is valid). Release: add `--release` to also check the receipt against `manifests/tools.json`. `build_and_stamp.py` marks a tool PASSING only if both layers pass: big 5 tests PASS, fallback PASS for model tools, exact build hash, profile and models, findings reconciled and nonnegative, no unresolved Reopened id (latest `fix_log` row per id wins, history stays append-only), final step PASS, evidence files exist, no placeholders. Tests: `python -I scripts/test_receipt_gate.py`. |
@@ -95,6 +96,8 @@ python -I scripts/test_clean_builds.py                                          
 python -I scripts/test_release_manifest.py                                                # signed release manifest + rollback rehearsal
 python -I scripts/test_build_all.py                                                       # orchestrator and consistency check (runs a full build in a temp dist repo)
 python -I scripts/check_build_consistency.py                                              # status page, category pages, README and manifests agree
+python -I scripts/test_T50_status_page.py                                                 # T50: status page links (saved copy + hosted /dist/), pinned commit, hash steps
+python -I scripts/test_compare_dist.py                                                    # T27: drift check ignores only gzip size
 python -I scripts/compare_dist.py <fresh build repo> ../HelperCove.com-Download-Copy      # drift between a fresh build and the Download Copy
 DIST_REPO=../HelperCove.com-Download-Copy npx playwright test scripts/verify_offline.spec.js scripts/verify_content.spec.js
 DIST_REPO=../HelperCove.com-Download-Copy npx playwright test scripts/verify_T40_content.spec.js     # T40 money, health, PDF and budget content tests, plus every tool with empty input
@@ -115,7 +118,8 @@ Build rules:
 
 ## Release and rollback
 
-- **Order.** `scripts/build_all.py` runs: final manifest, status page, category pages, README counts, stamp again, verify, consistency check. Counts in this README are generated (`scripts/generate_readme_counts.py`); do not type them.
+- **Order.** `scripts/build_all.py` runs: final manifest, status page, category pages, README counts, stamp again, verify, consistency check. Counts in this README are generated (`scripts/generate_readme_counts.py`); do not type them. The same script updates the Download Copy README counts when the sibling repo is present.
+- **Pinned links (T50).** The status page Source and Ledger links point to the commit in `manifests/source-commit.txt`, not to `main`. Update that file to the published commit at each publish (or leave it: the links stay valid at the older pinned commit).
 - **Signed release manifest.** `scripts/build_deploy.py` writes `release-manifest.json` and `release-manifest.sig` next to the deploy output: every published file (hosted pages, downloads, models, `sw.js`, `_headers`, icons) with SHA-256, size, tool status and the release ID. Check it with `scripts/verify_release_manifest.py`. With `--sign-key` (an Ed25519 key kept outside the repo) it proves who published; without a key it is hash-only and says so.
 - **CI.** `.github/workflows/audit-and-build.yml` runs on pushes to `main` and on pull requests, with pinned actions and `npm ci`. It builds, verifies, builds the deploy output, verifies its release manifest and fails if a fresh build differs from the Download Copy on `main`. The Download Copy has its own workflow (`verify-download-copy.yml`).
 - **Tags, branch protection and rollback steps:** [docs/RELEASE-AND-ROLLBACK.md](docs/RELEASE-AND-ROLLBACK.md). Tag both repos with the same release ID.

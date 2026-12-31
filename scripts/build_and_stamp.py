@@ -353,6 +353,12 @@ def build(dist_repo, final_pass=False, clean=True):
         final = apply_stamp(out, digest, slug).encode("utf-8")
         with open(os.path.join(dist_dir, slug + ".html"), "wb") as f:
             f.write(final)
+        # T53/L7: csp_verified is a measurement of the bytes written to dist/, not a constant. Read them back and
+        # parse the CSP meta again; the manifest value records whether that measured profile equals the declared one.
+        measured_raw = (csp_in_head(final.decode("utf-8")) or "").strip().rstrip(";").strip()
+        measured_profile = {P0: "P0", P1: "P1", P2: "P2"}.get(measured_raw)
+        if measured_profile != profile:
+            fail(f"{slug}: built file CSP profile {measured_profile!r} differs from the declared {profile}")
         if slug == "index" or slug in SITE_PAGES:
             continue  # homepage and site pages: built and stamped, but not tools (not added to tools.json)
         model_bytes = 0
@@ -369,7 +375,7 @@ def build(dist_repo, final_pass=False, clean=True):
             signed = receipt_signed(rep, slug, digest, profile, ids)  # valid shape AND release rules (T20), else BUILT-NOT-SIGNED (bad JSON no longer crashes the build)
         t = tmap.setdefault(slug, {"slug": slug, "name": slug})
         t.update({"csp_profile": profile, "models": ids, "size_raw_bytes": len(final), "size_gzip_bytes": gzip_size(final),
-                  "model_bytes": model_bytes, "sha256_dist": digest, "csp_verified": True,
+                  "model_bytes": model_bytes, "sha256_dist": digest, "csp_verified": measured_profile == profile,
                   "status": "PASSING" if signed else "BUILT-NOT-SIGNED", "built_at": BUILD_DATE})
         print(f"[OK] {slug} {profile} raw={len(final)}B models={model_bytes}B sha={digest[:12]}")
     if clean:
@@ -514,6 +520,8 @@ def verify_problems(dist_repo, root=None):
             bad.append(f"{slug}: CSP in the dist file is not exactly P0, P1 or P2")
         elif prof != t.get("csp_profile"):
             bad.append(f"{slug}: csp_profile is {prof} in the file but {t.get('csp_profile')} in tools.json")
+        if t.get("csp_verified") is not True:  # T53/L7: the flag is a per-build measurement; verify fails if it is not true
+            bad.append(f"{slug}: csp_verified is {t.get('csp_verified')!r} in tools.json, not the measured true")
         mm = META_RE("hc-models").search(txt)
         ids = [x.strip() for x in mm.group(1).split(",") if x.strip()] if mm else []
         if ids != list(t.get("models", [])):

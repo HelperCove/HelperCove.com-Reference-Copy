@@ -6,7 +6,9 @@
 Compared: every file under dist/ (byte for byte) and manifests/tools.json (all fields).
 dist/status.html must exist in both and is compared byte for byte after only its date fields are normalized
 (the "Generated on DATE" text, the per-row build-date cells, and the stamp, which changes with those dates).
-Left out on purpose in tools.json: built_at / updated_at (they change with the day of the build, not the sources).
+Left out on purpose in tools.json: built_at / updated_at (they change with the day of the build, not the sources),
+and size_gzip_bytes (the gzip byte count differs a little between zlib and zlib-ng, so between Python builds;
+build_and_stamp.py --verify already allows 3% on it). The gzip size cell on the status page is masked for the same reason.
 """
 import re
 import json
@@ -14,7 +16,7 @@ import os
 import sys
 
 NORMALIZED_FILES = {"dist/status.html"}
-SKIP_FIELDS = {"built_at", "updated_at"}
+SKIP_FIELDS = {"built_at", "updated_at", "size_gzip_bytes"}
 
 
 def files(repo):
@@ -38,6 +40,8 @@ def normalized(path):
     b = re.sub(rb"(Generated on )" + DATE.encode() + rb"( \(UTC\))", rb"\1@DATE@\2", b)
     b = re.sub(rb"(<td>)" + DATE.encode() + rb"(</td></tr>)", rb"\1@DATE@\2", b)
     b = re.sub(rb"(SHA-256 \(dist\):\s*)[0-9a-f]{64}", rb"\1@STAMP@", b)
+    # gzip size cell (the size cell right before the SHA-256 cell): zlib vs zlib-ng differ a little, see the docstring
+    b = re.sub(rb'(<td class="num">)[\d,]+(</td><td><code class="sha">)', rb"\1@GZIP@\2", b)
     return b
 
 

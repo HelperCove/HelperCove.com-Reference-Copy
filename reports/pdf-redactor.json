@@ -1,0 +1,154 @@
+{
+  "slug": "pdf-redactor",
+  "name": "PDF Redactor",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-31",
+      "report": "reports/review/pdf-redactor-build.md",
+      "verdict": "DRAFT"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-31",
+      "report": "reports/review/pdf-redactor-lead.md",
+      "verdict": "FIXED 4"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-31",
+      "report": "reports/review/pdf-redactor-security.md",
+      "verdict": "FAIL 4"
+    },
+    "qa": {
+      "model": "Antigravity (Gemini)",
+      "date": "2026-12-31",
+      "report": "reports/review/pdf-redactor-qa.md",
+      "verdict": "CLEAN"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2026-12-31",
+      "report": "reports/review/batch-31-pr.md",
+      "verdict": "n/a"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-31",
+      "report": "audit/pdf-redactor/AUDIT.md",
+      "verdict": "PASS"
+    }
+  },
+  "findings": {
+    "total": 6,
+    "fixed": 4,
+    "accepted": 2,
+    "fix_rounds": 1
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "6fb28e6d91dbc8267a795cc98f18b00549de8be7c69b0804d51735cd8e93b76d",
+  "final_signoff": "PASS",
+  "batch": "batch-31",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 4",
+    "3_lead_fix": "OK (FIXED 4, 2 accepted)",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "OK FIXED 1 (round 1, S2-1)",
+    "7_recheck": "CLEAN (round 2)",
+    "8_pr": "n/a (no PR review; PR #27 open, CI passed)",
+    "9_final": "PASS (pass 11)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:file-load] renderCurrentPage ~1054",
+      "change": "Set pageBitmap = null right after the render token so gestures are blocked until the new page renders",
+      "verified_by": "Code read: all pointer handlers return when pageBitmap is null",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:file-load] cancelPassword ~961",
+      "change": "Added openToken += 1 so an in-flight unlock is discarded after Cancel",
+      "verified_by": "Code read: loadDocument token check destroys the stale document",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:export] ~1646",
+      "change": "None: button stays clickable and shows MSG.noBoxes (documented [DECISION]); zero-box export is blocked either way",
+      "verified_by": "Code read of exportPdf",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "S2-4",
+      "severity": "Med",
+      "where": "[SEC:export] drawBoxesOn ~1124",
+      "change": "Grow each box 1 px outward on every side after floor/ceil, clipped to the canvas",
+      "verified_by": "Code read against spec",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "5",
+      "step": 3,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "[SEC:file-load] loadDocument ~885",
+      "change": "Removed dead statement $(\"pendingPw\") ? null : null",
+      "verified_by": "Code read",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "6",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:geometry] formatBytes ~616",
+      "change": "None: 9.97 KB prints \"10.0 KB\"; cosmetic, outside spec cases",
+      "verified_by": "Hand trace of spec cases 7",
+      "round": 1,
+      "status": "Accepted"
+    }
+  ],
+  "resignoffs": [
+    {
+      "date": "2026-12-31",
+      "model": "Freebuff (Buffy)",
+      "report": "reports/review/fix-batch31-a11y.md",
+      "prev_sha256_dist": "9fd3f6b63e24125fe3f18d1b28932b4e5058c55b5252da7690d803eacc8953f6",
+      "sha256_dist": "1d15b853fd5ee62c4593b8cac58877b6d6f8e78bfff339a5712cf630d321c03b",
+      "reason": "T42 WCAG 2.2 AA fix in src/pdf-redactor.html (batch-31 CI failure; Freebuff/Buffy). Rebuild moved 9fd3f6b63e24 -> 1d15b853fd5e. Evidence: reports/review/fix-batch31-a11y.md, scripts/test_T42_accessibility.py."
+    },
+    {
+      "date": "2026-12-31",
+      "model": "Freebuff (Buffy)",
+      "report": "reports/review/fix-batch31-a11y.md",
+      "prev_sha256_dist": "1d15b853fd5ee62c4593b8cac58877b6d6f8e78bfff339a5712cf630d321c03b",
+      "sha256_dist": "6fb28e6d91dbc8267a795cc98f18b00549de8be7c69b0804d51735cd8e93b76d",
+      "reason": "T42 WCAG 2.2 AA / breadcrumb link fix in src/pdf-redactor.html (batch-31 CI failure; Freebuff/Buffy). Rebuild moved 1d15b853fd5e -> 6fb28e6d91db. Evidence: reports/review/fix-batch31-a11y.md, scripts/test_T42_accessibility.py."
+    }
+  ]
+}

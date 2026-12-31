@@ -1,0 +1,242 @@
+{
+  "slug": "photo-metadata-remover",
+  "name": "Photo Metadata Remover",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "batch": "batch-31",
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-31",
+      "report": "reports/review/photo-metadata-remover-build.md",
+      "verdict": "DRAFT"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-31",
+      "report": "reports/review/photo-metadata-remover-lead.md",
+      "verdict": "FIXED 7"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-31",
+      "report": "reports/review/photo-metadata-remover-security.md",
+      "verdict": "FAIL 5"
+    },
+    "qa": {
+      "model": "Antigravity (Gemini)",
+      "date": "2026-12-31",
+      "report": "reports/review/photo-metadata-remover-qa.md",
+      "verdict": "CLEAN"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2026-12-31",
+      "report": "reports/review/batch-31-pr.md",
+      "verdict": "n/a"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-31",
+      "report": "audit/photo-metadata-remover/AUDIT.md",
+      "verdict": "PASS"
+    }
+  },
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 5",
+    "3_lead_fix": "OK FIXED 7",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "n/a",
+    "7_recheck": "CLEAN",
+    "8_pr": "n/a (no PR review; PR #27 open, CI passed)",
+    "9_final": "PASS (pass 10)",
+    "10_close": "OK"
+  },
+  "findings": {
+    "total": 7,
+    "fixed": 6,
+    "accepted": 1,
+    "fix_rounds": 1
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:jpeg-parse]+jpegScanMeta, [SEC:jpeg-strip]+stripJpeg",
+      "change": "New jpegScanMeta walks the data after SOS; scanJpeg flags APPn/COM found between scans, stripJpeg drops them",
+      "verified_by": "Code inspection only (no shell this session); needs Step 5 probe",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "High",
+      "where": "[SEC:webp]+readWebpChunks, stripWebp",
+      "change": "Walk fails closed unless it ends exactly at the RIFF end; RIFF size larger than the file is rejected; chunk bounds use the RIFF end; unchanged copy only when RIFF size matches the file length",
+      "verified_by": "Code inspection only; needs Step 5 probe",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:png]+parsePng text branches",
+      "change": "Text bytes passed to the decoder capped at MAX_VALUE_CHARS+1 (tEXt) and MAX_VALUE_CHARS*4+4 (iTXt) before allocation",
+      "verified_by": "Code inspection only",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "S2-4",
+      "severity": "Med",
+      "where": "[SEC:tiff]+readTiffValue",
+      "change": "BYTE (type 1) values now keep a numeric raw array (first 8 bytes), so GPSAltitudeRef 1 gives a negative altitude",
+      "verified_by": "Code inspection only",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "5",
+      "step": 3,
+      "finding_id": "S2-5 / L3-1",
+      "severity": "Med",
+      "where": "[SEC:export-resave]+resaveViaCanvas",
+      "change": "5-8 transform applied only when width !== height; square images are treated as already rotated by the browser",
+      "verified_by": "Code inspection only",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "6",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Med",
+      "where": "[SEC:jpeg-strip]+stripJpeg",
+      "change": "Byte-at-a-time array replaced by copied ranges joined into one preallocated Uint8Array",
+      "verified_by": "Code inspection only",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "7",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:strip-image]+stripImageBytes",
+      "change": "None: orientation 2-4 relies on the browser rotating on decode, which all current browsers do (build report [DECISION])",
+      "verified_by": "Accepted by lead",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "High",
+      "where": "[SEC:jpeg-parse]+jpegScanMeta, [SEC:jpeg-strip]+stripJpeg",
+      "change": "Confirmed closed: inter-scan COM detected and stripped",
+      "verified_by": "Antigravity (Gemini) Node VM probe",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "9",
+      "step": 5,
+      "finding_id": "S2-2",
+      "severity": "High",
+      "where": "[SEC:webp]+readWebpChunks, stripWebp",
+      "change": "Confirmed closed: 4096 JUNK + EXIF WebP fails closed; normal WebP strips cleanly",
+      "verified_by": "Antigravity (Gemini) Node VM probe",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "10",
+      "step": 5,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:png]+parsePng text branches",
+      "change": "Confirmed closed: 200 KB PNG tEXt bounded to <=205 chars in <200 ms",
+      "verified_by": "Antigravity (Gemini) Node VM probe",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "11",
+      "step": 5,
+      "finding_id": "S2-4",
+      "severity": "Med",
+      "where": "[SEC:tiff]+readTiffValue",
+      "change": "Confirmed closed: GPSAltitudeRef BYTE 1 returns altRef=1, BYTE 0 returns altRef=0",
+      "verified_by": "Antigravity (Gemini) Node VM probe",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "12",
+      "step": 5,
+      "finding_id": "S2-5 / L3-1",
+      "severity": "Med",
+      "where": "[SEC:export-resave]+resaveViaCanvas",
+      "change": "Confirmed closed: square oriented JPEG skips double 5-8 transform",
+      "verified_by": "Antigravity (Gemini) code inspection",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "13",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Med",
+      "where": "[SEC:jpeg-strip]+stripJpeg",
+      "change": "Confirmed closed: preallocated Uint8Array range-copy preserves SOS..EOI bytes",
+      "verified_by": "Antigravity (Gemini) Node VM probe",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "14",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:strip-image]+stripImageBytes",
+      "change": "Agreed with Accepted status: current browsers rotate orientation 2-4 on decode",
+      "verified_by": "Antigravity (Gemini) Step 5 QA",
+      "round": 1,
+      "status": "Accepted"
+    }
+  ],
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "b40c73af222dfeee090937aafa4a6fc4751658fa18f9027b34b0447604424765",
+  "final_signoff": "PASS",
+  "resignoffs": [
+    {
+      "date": "2026-12-31",
+      "model": "Freebuff (Buffy)",
+      "report": "reports/review/fix-batch31-a11y.md",
+      "prev_sha256_dist": "c80247760ff79c7b5700dd1b08bca58a7d202ad8bda784df71e00cdabbc90169",
+      "sha256_dist": "2033a576096399e34e37ad9c1b8a0b9f67e15030f1b117aaf1d0ec7d077485dc",
+      "reason": "T42 WCAG 2.2 AA fix in src/photo-metadata-remover.html (batch-31 CI failure; Freebuff/Buffy). Rebuild moved c80247760ff7 -> 2033a5760963. Evidence: reports/review/fix-batch31-a11y.md, scripts/test_T42_accessibility.py."
+    },
+    {
+      "date": "2026-12-31",
+      "model": "Freebuff (Buffy)",
+      "report": "reports/review/fix-batch31-a11y.md",
+      "prev_sha256_dist": "2033a576096399e34e37ad9c1b8a0b9f67e15030f1b117aaf1d0ec7d077485dc",
+      "sha256_dist": "b40c73af222dfeee090937aafa4a6fc4751658fa18f9027b34b0447604424765",
+      "reason": "T42 WCAG 2.2 AA / breadcrumb link fix in src/photo-metadata-remover.html (batch-31 CI failure; Freebuff/Buffy). Rebuild moved 2033a5760963 -> b40c73af222d. Evidence: reports/review/fix-batch31-a11y.md, scripts/test_T42_accessibility.py."
+    }
+  ]
+}

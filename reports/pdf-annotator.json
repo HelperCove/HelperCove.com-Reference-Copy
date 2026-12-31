@@ -1,0 +1,220 @@
+{
+  "slug": "pdf-annotator",
+  "name": "PDF Annotator",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "batch": "batch-31",
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2026-12-31",
+      "report": "reports/review/pdf-annotator-build.md",
+      "verdict": "DRAFT"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2026-12-31",
+      "report": "reports/review/pdf-annotator-fixes.md",
+      "verdict": "FIXED 5"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2026-12-31",
+      "report": "reports/review/pdf-annotator-security.md",
+      "verdict": "FAIL 4"
+    },
+    "qa": {
+      "model": "Antigravity (Gemini)",
+      "date": "2026-12-31",
+      "report": "reports/review/pdf-annotator-qa.md",
+      "verdict": "CLEAN"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2026-12-31",
+      "report": "reports/review/batch-31-pr.md",
+      "verdict": "n/a"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2026-12-31",
+      "report": "audit/pdf-annotator/AUDIT.md",
+      "verdict": "PASS"
+    }
+  },
+  "findings": {
+    "total": 6,
+    "fixed": 5,
+    "accepted": 1,
+    "fix_rounds": 1
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "5073128f880f79a7cf86ed577c7e031ed73c0307ec3ae59051a8aa8dfab25ef7",
+  "final_signoff": "PASS",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 4",
+    "3_lead_fix": "OK (FIXED 5)",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "OK FIXED 1 (round 1, S2-2)",
+    "7_recheck": "CLEAN (round 2)",
+    "8_pr": "n/a (no PR review; PR #27 open, CI passed)",
+    "9_final": "PASS (pass 11)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "L3-1 / S2-4",
+      "severity": "Med",
+      "where": "[SEC:model] addAnnotation",
+      "change": "Scanned-page text-tool draw now sets the spec sentence MSG_SCANNED_DRAW + tool + \" was drawn.\"",
+      "verified_by": "Code trace; no runtime test",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:messages] textNoneShort",
+      "change": "Wording changed to \"...highlights become drawn rectangles.\"",
+      "verified_by": "Text compared to spec",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:render] renderTextLayer",
+      "change": "\"N of M pages have selectable text\" status not built: needs a text scan of every page, slow on large PDFs; per-page status stays",
+      "verified_by": "Reasoned, not run",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:selection] onPointerUp, [SEC:model] pushUndo",
+      "change": "pushUndo takes an optional snapshot; move/resize pushes the pre-drag page state, and only when the data changed",
+      "verified_by": "Code trace; no runtime test",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "5",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:render] renderTextLayer",
+      "change": "Each span uses sans-serif and a scaleX so its width matches item.width x viewport scale (canvas measureText, clamped 0.2..5)",
+      "verified_by": "Code trace; no runtime test",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "6",
+      "step": 3,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:render] drawBoxText",
+      "change": "layoutTextBox limits now minFont 7 and maxFont max(7, boxH x 0.62), both x pixels-per-point",
+      "verified_by": "Code trace vs spec; no runtime test",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "L3-1 / S2-4",
+      "severity": "Med",
+      "where": "[SEC:model] addAnnotation",
+      "change": "Confirmed scanned-page highlight emits exact spec sentence",
+      "verified_by": "Playwright browser test (Antigravity (Gemini))",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:messages] textNoneShort",
+      "change": "Confirmed spec wording matches",
+      "verified_by": "Antigravity (Gemini)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "9",
+      "step": 5,
+      "finding_id": "L3-3",
+      "severity": "Low",
+      "where": "[SEC:render] renderTextLayer",
+      "change": "Agreed: per-page status avoids slow full-PDF text scan on large files",
+      "verified_by": "Antigravity (Gemini)",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "10",
+      "step": 5,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:selection] onPointerUp, [SEC:model] pushUndo",
+      "change": "Confirmed drag move then Ctrl+Z restores original 28%/25% position",
+      "verified_by": "Playwright browser test (Antigravity (Gemini))",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "11",
+      "step": 5,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:render] renderTextLayer",
+      "change": "Confirmed text layer span renders with scaleX transform",
+      "verified_by": "Playwright browser test (Antigravity (Gemini))",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "12",
+      "step": 5,
+      "finding_id": "S2-3",
+      "severity": "Med",
+      "where": "[SEC:render] drawBoxText",
+      "change": "Confirmed layoutTextBox limits and rendering match spec",
+      "verified_by": "Playwright browser test (Antigravity (Gemini))",
+      "round": 1,
+      "status": "Fixed"
+    }
+  ],
+  "resignoffs": [
+    {
+      "date": "2026-12-31",
+      "model": "Freebuff (Buffy)",
+      "report": "reports/review/fix-batch31-a11y.md",
+      "prev_sha256_dist": "54ad0322e7674aab3afa000c5b51f38edc36afb403237f322ae9dddf65d6d799",
+      "sha256_dist": "c1e8591fb58a92f5b01a3ce0e7ab42ee4369b86341686f7abb4933ab534908b0",
+      "reason": "T42 WCAG 2.2 AA fix in src/pdf-annotator.html (batch-31 CI failure; Freebuff/Buffy). Rebuild moved 54ad0322e767 -> c1e8591fb58a. Evidence: reports/review/fix-batch31-a11y.md, scripts/test_T42_accessibility.py."
+    },
+    {
+      "date": "2026-12-31",
+      "model": "Freebuff (Buffy)",
+      "report": "reports/review/fix-batch31-a11y.md",
+      "prev_sha256_dist": "c1e8591fb58a92f5b01a3ce0e7ab42ee4369b86341686f7abb4933ab534908b0",
+      "sha256_dist": "5073128f880f79a7cf86ed577c7e031ed73c0307ec3ae59051a8aa8dfab25ef7",
+      "reason": "T42 WCAG 2.2 AA / breadcrumb link fix in src/pdf-annotator.html (batch-31 CI failure; Freebuff/Buffy). Rebuild moved c1e8591fb58a -> 5073128f880f. Evidence: reports/review/fix-batch31-a11y.md, scripts/test_T42_accessibility.py."
+    }
+  ]
+}

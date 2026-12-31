@@ -1,0 +1,2174 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Photo Metadata Remover
+Tool Slug:        photo-metadata-remover
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Own pure-JS EXIF/TIFF, PNG chunk and WebP RIFF reader and lossless stripper
+                  (JEITA CP-3451 EXIF 2.3, PNG 1.2 chunk layout, WebP RIFF container spec)
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:    from reports/photo-metadata-remover.json (full review). Later re-sign-offs are listed there.
+  Builder+Annotator: Freebuff  2026-12-31  DRAFT  reports/review/photo-metadata-remover-build.md
+  Lead:              Claude Sonnet  2026-12-31  FIXED 7  reports/review/photo-metadata-remover-lead.md
+  Security:          Codex  2026-12-31  FAIL 5  reports/review/photo-metadata-remover-security.md
+  QA:                Antigravity (Gemini)  2026-12-31  CLEAN  reports/review/photo-metadata-remover-qa.md
+  Final sign-off:    Claude Opus  2026-12-31  PASS  audit/photo-metadata-remover/AUDIT.md
+  Findings: 7 / fixed 6 / accepted 1    Fix rounds: 1    Big 5: PASS    Fallback: n/a
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Photo Metadata Remover — Remove EXIF and GPS Data, Free - HelperCove</title>
+  <meta name="description" content="See the hidden EXIF, GPS location and camera data in a photo, then download a clean copy with the metadata removed. Runs in your browser; no upload.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .dropzone{border:2px dashed var(--line);border-radius:var(--r);padding:14px;display:grid;gap:8px;justify-items:start}
+    .dropzone.is-dragover{outline:3px solid var(--focus);outline-offset:2px}
+    .dropzone p{margin:0}
+    .drop-title{font-weight:800;font-size:1.1rem;overflow-wrap:anywhere}
+    .dropzone input[type=file]{padding:.4rem;max-width:100%}
+    .preview-wrap{margin-top:14px;display:grid;gap:8px;justify-items:start}
+    .preview-wrap p{margin:0;overflow-wrap:anywhere}
+    .preview-wrap img{max-width:100%;max-height:320px;height:auto;border:2px solid var(--line);border-radius:var(--r)}
+    .gps-alert{border:3px solid var(--warn);border-radius:var(--r);padding:10px 14px;margin-top:14px;font-weight:700;color:var(--warn)}
+    @media(max-width:419px){.gps-alert{display:none}}
+    .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin-top:16px}
+    @media(min-width:860px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    .card{border:2px solid var(--line);border-radius:var(--r);padding:10px 12px;min-width:0}
+    .card h3{margin:0 0 6px;font-size:1rem}
+    .card dl{margin:0;display:grid;gap:4px}
+    .card dt{font-weight:700;font-size:.8rem;color:var(--muted)}
+    .card dd{margin:0;overflow-wrap:anywhere}
+    .card dd.is-missing{color:var(--muted)}
+    .gps-hint{font-size:.85rem;font-weight:700;color:var(--warn);margin:6px 0 0}
+    .found-head{margin:16px 0 4px;font-size:1.05rem}
+    .found{margin:12px 0 0;padding-left:1.2em}
+    .found li{margin-bottom:2px}
+    .tag-wrap{margin-top:16px}
+    .tag-toggle{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:10px 0 6px}
+    .tag-toggle label{margin:0}
+    .tag-count{margin-left:auto}
+    .tag-table{width:100%;border-collapse:collapse;font-size:.9rem;table-layout:fixed}
+    .tag-table th,.tag-table td{text-align:left;vertical-align:top;padding:.4rem .5rem .4rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+    .tag-table th:nth-child(1),.tag-table td:nth-child(1){width:22%}
+    .tag-table th:nth-child(2),.tag-table td:nth-child(2){width:32%}
+    .result-box{border:2px solid var(--ok);border-radius:var(--r);padding:12px 14px;margin-top:16px}
+    .result-box strong{display:block}
+    .result-box p{margin:.35rem 0 0;overflow-wrap:anywhere}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .drop-trust{font-weight:600}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-img">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="image-tools.html" data-category>Images and design</a></p>
+      <h1>Photo Metadata Remover</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>See the hidden EXIF, GPS location, camera and text data in a photo, then download a clean copy with that metadata removed. Nothing is uploaded.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="photo-metadata-remover.html" download="helpercove-photo-metadata-remover.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Save offline copy</a></p>
+      <p class="note type-trust">Your photo stays on your screen and is never tracked or saved.</p>
+      <section class="stage" aria-label="Tool workspace">
+        <div class="controls">
+          <div class="dropzone" id="dropzone">
+            <p class="note drop-trust">Drop your photo here. It stays right on your device and is never uploaded anywhere.</p>
+            <p class="drop-title" id="drop-title">Choose a photo to check</p>
+            <label for="file-input" class="lab">Choose a photo</label>
+            <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.bmp">
+            <p class="note" id="drop-hint">or drop a JPEG, PNG, WebP, GIF or BMP file here. Nothing is uploaded.</p>
+          </div>
+          <div class="preview-wrap" id="preview-wrap" hidden>
+            <p class="note" id="file-line"></p>
+            <img id="preview-img" alt="Preview of the loaded photo" hidden>
+            <p class="note" id="preview-note" hidden></p>
+          </div>
+          <div class="gps-alert" id="gps-alert" role="note" hidden>GPS location found. The clean copy removes it before you share.</div>
+          <div class="actions">
+            <button id="strip-btn" type="button" class="btn-main" disabled>Strip Metadata &amp; Download</button>
+            <button id="reset-btn" type="button">Clear</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+          <div id="summary" hidden>
+            <h2 class="sr">Photo metadata summary</h2>
+            <div class="cards">
+              <div class="card">
+                <h3>Location</h3>
+                <dl>
+                  <div><dt>Decimal degrees</dt><dd id="loc-decimal" class="is-missing">Not found</dd></div>
+                  <div><dt>Degrees, minutes, seconds</dt><dd id="loc-dms" class="is-missing">Not found</dd></div>
+                  <div><dt>Altitude</dt><dd id="loc-alt" class="is-missing">Not found</dd></div>
+                </dl>
+                <p class="gps-hint" id="loc-hint" hidden>GPS location found: removed in the clean copy.</p>
+                <p><a id="loc-map" href="#" target="_blank" rel="noopener noreferrer" hidden>Open in OpenStreetMap</a></p>
+              </div>
+              <div class="card">
+                <h3>Camera</h3>
+                <dl>
+                  <div><dt>Make</dt><dd id="cam-make" class="is-missing">Not found</dd></div>
+                  <div><dt>Model</dt><dd id="cam-model" class="is-missing">Not found</dd></div>
+                  <div><dt>Lens</dt><dd id="cam-lens" class="is-missing">Not found</dd></div>
+                </dl>
+              </div>
+              <div class="card">
+                <h3>Dates</h3>
+                <dl>
+                  <div><dt>Captured</dt><dd id="date-captured" class="is-missing">Not found</dd></div>
+                  <div><dt>Modified</dt><dd id="date-modified" class="is-missing">Not found</dd></div>
+                </dl>
+              </div>
+              <div class="card">
+                <h3>Image</h3>
+                <dl>
+                  <div><dt>Dimensions</dt><dd id="img-dims" class="is-missing">Not found</dd></div>
+                  <div><dt>Orientation</dt><dd id="img-orient" class="is-missing">Not found</dd></div>
+                </dl>
+              </div>
+              <div class="card">
+                <h3>Author</h3>
+                <dl>
+                  <div><dt>Artist</dt><dd id="auth-artist" class="is-missing">Not found</dd></div>
+                  <div><dt>Copyright</dt><dd id="auth-copy" class="is-missing">Not found</dd></div>
+                </dl>
+              </div>
+            </div>
+            <h3 class="found-head">Found in this photo</h3>
+            <ul class="found" id="found-list" aria-label="Metadata found in this photo"></ul>
+            <div class="tag-wrap">
+              <div class="tag-toggle">
+                <input type="checkbox" id="show-all">
+                <label for="show-all">Show all tags</label>
+                <span class="note tag-count" id="tag-count"></span>
+              </div>
+              <table class="tag-table">
+                <thead><tr><th scope="col">Group</th><th scope="col">Tag</th><th scope="col">Value</th></tr></thead>
+                <tbody id="tag-body"></tbody>
+              </table>
+              <p class="note" id="tag-note" hidden></p>
+            </div>
+          </div>
+          <div class="result-box" id="result-box" hidden>
+            <strong id="result-title">Clean copy downloaded</strong>
+            <p id="result-text"></p>
+            <p id="result-removed"></p>
+          </div>
+          <p class="note">Privacy: the photo is read and cleaned in this browser tab. The original file is not changed.</p>
+          <p class="sr" id="announce" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="photo-metadata-remover.html" download="helpercove-photo-metadata-remover.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/photo-metadata-remover.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+      <div class="prose">
+        <h2>What photo metadata can reveal</h2>
+        <p>A photo is more than the pixels you see. Cameras and phones often embed an EXIF block with the make and model, the lens, the date and time the picture was taken, software used to edit it, and sometimes the exact GPS latitude and longitude. Files can also carry an XMP packet, an IPTC block, a JPEG comment, or PNG text tags. When you post or send a photo, that hidden data can show where you live, where your children go to school, or when and how the photo was edited.</p>
+        <p>This page reads those hidden blocks in your browser, shows what it found, and makes a clean copy with the metadata removed. Your original file is never changed, and nothing is uploaded.</p>
+        <h2>How to check and clean a photo</h2>
+        <ol>
+          <li><strong>Choose the photo.</strong> Pick a JPEG, PNG, WebP, GIF or BMP file, or drop it on the box. The file is read in this browser tab.</li>
+          <li><strong>Read the summary.</strong> The cards show location, camera, dates, image details and author. "Found in this photo" lists what the clean copy will remove. Tick "Show all tags" for the full tag table.</li>
+          <li><strong>Strip and download.</strong> Select <em>Strip Metadata &amp; Download</em>. The tool removes the metadata, reads the clean copy again to confirm no metadata is left, and downloads it with <strong>_clean</strong> added to the name.</li>
+          <li><strong>Check it yourself.</strong> Load the downloaded copy back into this page. It should report no metadata tags found.</li>
+        </ol>
+        <h2>What gets removed and what is kept</h2>
+        <table>
+          <thead><tr><th scope="col">Data</th><th scope="col">In the clean copy</th></tr></thead>
+          <tbody>
+            <tr><td>EXIF tags (camera, lens, settings, software, serial numbers)</td><td>Removed</td></tr>
+            <tr><td>GPS location, altitude and GPS timestamps</td><td>Removed</td></tr>
+            <tr><td>XMP metadata packet</td><td>Removed</td></tr>
+            <tr><td>IPTC block and JPEG comments</td><td>Removed</td></tr>
+            <tr><td>PNG text tags, embedded EXIF and time chunk</td><td>Removed</td></tr>
+            <tr><td>WebP EXIF and XMP chunks</td><td>Removed</td></tr>
+            <tr><td>Photo pixels (JPEG, PNG and WebP are not re-compressed)</td><td>Kept unchanged</td></tr>
+            <tr><td>Colour profile (ICC)</td><td>Kept</td></tr>
+          </tbody>
+        </table>
+        <h3>Rotation and other formats</h3>
+        <p>Some cameras store a rotation tag instead of turning the pixels. If a photo has one, the clean copy is re-saved upright so it looks the same after the tag is removed. GIF and BMP files are re-saved as PNG, because those formats have no reliable way to strip hidden data in place. For JPEG, PNG and WebP without a rotation tag, the metadata is removed at the file-structure level and the image is not re-compressed.</p>
+        <h3>Large photos</h3>
+        <p>Files over 60 MB skip the on-screen preview to keep the page fast; the summary, tag list and clean copy still work. Very large photos are best handled in a desktop browser with more memory.</p>
+        <h2>Questions</h2>
+        <h3>Is my photo uploaded?</h3>
+        <p>No. The photo is read and cleaned in your browser; nothing leaves your device.</p>
+        <h3>Does removing metadata change the picture?</h3>
+        <p>No. For JPEG, PNG and WebP the metadata is removed at the file-structure level without re-compressing the pixels. If a photo has a rotation tag, the clean copy is re-saved upright so it still looks the same.</p>
+        <h3>How do I know the data is really gone?</h3>
+        <p>After the clean copy is made, the tool reads it again and only offers the download when a second scan finds no metadata. You can also load the downloaded file back into this page to check.</p>
+      </div>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/photo-metadata-remover/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [LIMIT] Hard caps: 60 MB preview note, 512 IFD entries, IFD depth 3, 4096 values per tag,
+    // 65,536 value bytes, 4000 tags kept, 4096 JPEG segments, 10,000 PNG chunks, 4096 WebP chunks,
+    // 200 shown value chars, 500 comment chars.
+    const LIMITS = {
+      MAX_PREVIEW_NOTE: 60 * 1024 * 1024,
+      MAX_IFD_ENTRIES: 512,
+      MAX_IFD_DEPTH: 3,
+      MAX_TAG_COUNT: 4096,
+      MAX_TIFF_VALUE_BYTES: 65536,
+      MAX_TAGS: 4000,
+      MAX_JPEG_SEGMENTS: 4096,
+      MAX_PNG_CHUNKS: 10000,
+      MAX_WEBP_CHUNKS: 4096,
+      MAX_VALUE_CHARS: 200,
+      MAX_COMMENT_CHARS: 500,
+      JPEG_QUALITY: 0.92,
+      GPS_DECIMALS: 6
+    };
+
+    // [SEC:messages]
+    const MSG = {
+      empty: "This file is empty. Choose a photo file to check.",
+      unsupported: "Unsupported file type. Choose a JPEG, PNG, WebP, GIF or BMP image.",
+      damaged: "Could not read that image. The file may be damaged or not a supported format.",
+      noMeta: "No metadata tags found. This photo has no embedded EXIF, GPS, or text metadata.",
+      foundMeta: "Metadata found. Check the tags below, then download a clean copy.",
+      gpsAlert: "GPS location found. The clean copy removes it before you share.",
+      gpsHint: "GPS location found: removed in the clean copy.",
+      cleanOk: "Clean copy downloaded. It keeps the photo and removes all embedded metadata tags.",
+      notClean: "Could not produce a clean copy of this file.",
+      oriented: "Rotated photo: the clean copy is re-saved to keep the same visual orientation.",
+      resavedPng: "Re-saved as PNG: the clean copy keeps the same look without the metadata.",
+      previewSkipped: "Preview is skipped for very large files.",
+      reading: "Reading metadata...",
+      making: "Making the clean copy...",
+      dropTitleIdle: "Choose a photo to check",
+      dropTitleLoaded: "Photo loaded",
+      dropHintIdle: "or drop a JPEG, PNG, WebP, GIF or BMP file here. Nothing is uploaded.",
+      notFound: "Not found",
+      tagsShown: "Showing {n} of {m} tags.",
+      noTags: "No tags to show.",
+      foundNone: "No removable metadata found.",
+      removedPrefix: "Removed: ",
+      downloadedPrefix: "Clean copy downloaded: ",
+      resetDone: "Cleared.",
+      dimsUnknown: "Read when the clean copy is made",
+      orientationNormal: "Normal",
+      orientationRotated: "Rotated (tag {n})",
+      mapLink: "Open in OpenStreetMap",
+      loadedLine: "{name} - {size} - {format}"
+    };
+
+    // [SEC:bytes]
+    // [SECURITY] Every numeric read is bounds-checked and returns -1 when out of range, so a hostile file
+    // cannot throw or read past the buffer.
+    /**
+     * Read a 16-bit big-endian integer.
+     * @param {Uint8Array} b - bytes.
+     * @param {number} p - offset.
+     * @returns {number} value, or -1 when out of range.
+     * EDGE: negative or past-end offset returns -1.
+     * WHY: JPEG and PNG store lengths big-endian (ISO/IEC 10918, PNG 1.2).
+     */
+    function readU16BE(b, p) { if (p < 0 || p + 2 > b.length) return -1; return (b[p] << 8) | b[p + 1]; }
+    /**
+     * Read a 16-bit little-endian integer.
+     * @param {Uint8Array} b - bytes.
+     * @param {number} p - offset.
+     * @returns {number} value, or -1 when out of range.
+     * EDGE: negative or past-end offset returns -1.
+     * WHY: WebP RIFF chunks store sizes little-endian (RIFF spec).
+     */
+    function readU16LE(b, p) { if (p < 0 || p + 2 > b.length) return -1; return b[p] | (b[p + 1] << 8); }
+    /**
+     * Read an unsigned 32-bit big-endian integer.
+     * @param {Uint8Array} b - bytes.
+     * @param {number} p - offset.
+     * @returns {number} value 0..4294967295, or -1 when out of range.
+     * EDGE: uses multiplication to avoid signed shift overflow.
+     * WHY: PNG chunk lengths and CRC positions are 32-bit big-endian.
+     */
+    function readU32BE(b, p) { if (p < 0 || p + 4 > b.length) return -1; return ((b[p] * 16777216) + (b[p + 1] << 16) + (b[p + 2] << 8) + b[p + 3]); }
+    /**
+     * Read an unsigned 32-bit little-endian integer.
+     * @param {Uint8Array} b - bytes.
+     * @param {number} p - offset.
+     * @returns {number} value 0..4294967295, or -1 when out of range.
+     * EDGE: uses multiplication to avoid signed shift overflow.
+     * WHY: RIFF sizes and TIFF little-endian offsets are 32-bit little-endian.
+     */
+    function readU32LE(b, p) { if (p < 0 || p + 4 > b.length) return -1; return (b[p] + (b[p + 1] << 8) + (b[p + 2] << 16) + (b[p + 3] * 16777216)); }
+    /**
+     * Read a 16-bit integer in the given byte order.
+     * @param {Uint8Array} b - bytes.
+     * @param {number} p - offset.
+     * @param {boolean} little - true for little-endian.
+     * @returns {number} value or -1.
+     * EDGE: delegates bounds checks to the LE/BE readers.
+     * WHY: one helper for TIFF entries whose byte order is set by the file header.
+     */
+    function readU16(b, p, little) { return little ? readU16LE(b, p) : readU16BE(b, p); }
+    /**
+     * Read a 32-bit integer in the given byte order.
+     * @param {Uint8Array} b - bytes.
+     * @param {number} p - offset.
+     * @param {boolean} little - true for little-endian.
+     * @returns {number} value or -1.
+     * EDGE: delegates bounds checks to the LE/BE readers.
+     * WHY: one helper for TIFF offsets and LONG values.
+     */
+    function readU32(b, p, little) { return little ? readU32LE(b, p) : readU32BE(b, p); }
+    /**
+     * Decode bytes as single-byte text (Latin-1).
+     * @param {Uint8Array} b - bytes.
+     * @param {number} start - first byte.
+     * @param {number} len - byte count (clamped).
+     * @returns {string} text.
+     * EDGE: out-of-range start or length gives an empty or shortened string.
+     * WHY: EXIF ASCII, JPEG comments and PNG tEXt are byte strings, not UTF-8.
+     */
+    function decodeBytes(b, start, len) {
+      if (start < 0) start = 0;
+      if (len < 0) len = 0;
+      var end = Math.min(b.length, start + len);
+      var out = "";
+      for (var i = start; i < end; i++) out += String.fromCharCode(b[i]);
+      return out;
+    }
+    /**
+     * Decode UTF-8 bytes with TextDecoder when available.
+     * @param {Uint8Array} b - bytes.
+     * @param {number} start - first byte.
+     * @param {number} len - byte count.
+     * @returns {string} text.
+     * EDGE: invalid sequences become the replacement char; falls back to Latin-1 without TextDecoder.
+     * WHY: PNG iTXt text may be UTF-8 (PNG 1.2).
+     */
+    function decodeUtf8(b, start, len) {
+      if (start < 0) start = 0;
+      if (len < 0) len = 0;
+      var end = Math.min(b.length, start + len);
+      if (typeof TextDecoder === "function") {
+        try { return new TextDecoder("utf-8", { fatal: false }).decode(b.subarray(start, end)); } catch (e) { /* fall through */ }
+      }
+      return decodeBytes(b, start, len - start);
+    }
+    /**
+     * Check whether bytes at an offset start with a text pattern.
+     * @param {Uint8Array} b - bytes.
+     * @param {number} start - offset.
+     * @param {string} s - pattern (single-byte chars).
+     * @returns {boolean} true when the pattern fits and matches.
+     * EDGE: a pattern past the end returns false.
+     * WHY: format and namespace detection by magic bytes, never by file name.
+     */
+    function bytesStartWith(b, start, s) {
+      if (start < 0 || start + s.length > b.length) return false;
+      for (var i = 0; i < s.length; i++) if (b[start + i] !== s.charCodeAt(i)) return false;
+      return true;
+    }
+    /**
+     * Read a float or double in the given byte order.
+     * @param {Uint8Array} b - bytes.
+     * @param {number} p - offset.
+     * @param {boolean} little - byte order.
+     * @param {boolean} isDouble - true for 8-byte double, false for 4-byte float.
+     * @returns {number} value, or NaN when out of range.
+     * EDGE: out-of-range offset returns NaN.
+     * WHY: TIFF type 11/12 values are IEEE floats.
+     */
+    function readFloat(b, p, little, isDouble) {
+      var n = isDouble ? 8 : 4;
+      if (p < 0 || p + n > b.length) return NaN;
+      var dv = new DataView(b.buffer, b.byteOffset + p, n);
+      return isDouble ? dv.getFloat64(0, little) : dv.getFloat32(0, little);
+    }
+
+    // [SEC:maps]
+    // Tag name tables (EXIF 2.3 tag ids, GPS IFD tag ids). Names are display-only.
+    const EXIF_TAGS = {
+      0x0100: "ImageWidth", 0x0101: "ImageLength", 0x010E: "ImageDescription", 0x010F: "Make", 0x0110: "Model",
+      0x0112: "Orientation", 0x011A: "XResolution", 0x011B: "YResolution", 0x0128: "ResolutionUnit",
+      0x0131: "Software", 0x0132: "DateTime", 0x013B: "Artist", 0x0213: "YCbCrPositioning", 0x8298: "Copyright",
+      0x829A: "ExposureTime", 0x829D: "FNumber", 0x8769: "ExifIFDPointer", 0x8822: "ExposureProgram",
+      0x8827: "ISOSpeedRatings", 0x8825: "GPSInfoIFDPointer", 0x9000: "ExifVersion", 0x9003: "DateTimeOriginal",
+      0x9004: "DateTimeDigitized", 0x9201: "ShutterSpeedValue", 0x9202: "ApertureValue", 0x9204: "ExposureBiasValue",
+      0x9207: "MeteringMode", 0x9208: "LightSource", 0x9209: "Flash", 0x920A: "FocalLength", 0x927C: "MakerNote",
+      0x9286: "UserComment", 0xA000: "FlashpixVersion", 0xA001: "ColorSpace", 0xA002: "PixelXDimension",
+      0xA003: "PixelYDimension", 0xA005: "InteroperabilityIFDPointer", 0xA402: "ExposureMode", 0xA403: "WhiteBalance",
+      0xA405: "FocalLengthIn35mmFilm", 0xA406: "SceneCaptureType", 0xA430: "CameraOwnerName", 0xA431: "BodySerialNumber",
+      0xA433: "LensMake", 0xA434: "LensModel"
+    };
+    const GPS_TAGS = {
+      0x0000: "GPSVersionID", 0x0001: "GPSLatitudeRef", 0x0002: "GPSLatitude", 0x0003: "GPSLongitudeRef",
+      0x0004: "GPSLongitude", 0x0005: "GPSAltitudeRef", 0x0006: "GPSAltitude", 0x0007: "GPSTimeStamp",
+      0x0008: "GPSSatellites", 0x0009: "GPSStatus", 0x000A: "GPSMeasureMode", 0x000B: "GPSDOP",
+      0x000C: "GPSSpeedRef", 0x000D: "GPSSpeed", 0x000E: "GPSTrackRef", 0x000F: "GPSTrack",
+      0x0010: "GPSImgDirectionRef", 0x0011: "GPSImgDirection", 0x0012: "GPSMapDatum", 0x0013: "GPSDestLatitudeRef",
+      0x0014: "GPSDestLatitude", 0x0015: "GPSDestLongitudeRef", 0x0016: "GPSDestLongitude",
+      0x0017: "GPSDestBearingRef", 0x0018: "GPSDestBearing", 0x0019: "GPSDestDistanceRef", 0x001A: "GPSDestDistance",
+      0x001B: "GPSProcessingMethod", 0x001C: "GPSAreaInformation", 0x001D: "GPSDateStamp",
+      0x001E: "GPSDifferential", 0x001F: "GPSHPositioningError"
+    };
+    const INTEROP_TAGS = { 0x0001: "InteroperabilityIndex", 0x0002: "InteroperabilityVersion", 0x1000: "RelatedImageFileFormat", 0x1001: "RelatedImageWidth", 0x1002: "RelatedImageLength" };
+    // Tags shown in the default table view; "Show all tags" shows the full list.
+    const KEY_TAG_NAMES = {
+      Make: true, Model: true, LensModel: true, LensMake: true, Orientation: true, DateTime: true,
+      DateTimeOriginal: true, DateTimeDigitized: true, Software: true, Artist: true, Copyright: true,
+      ImageWidth: true, ImageLength: true, ExposureTime: true, FNumber: true, ISOSpeedRatings: true,
+      FocalLength: true, BodySerialNumber: true, CameraOwnerName: true
+    };
+
+    // [SEC:gps]
+    /**
+     * Turn one rational or number into a finite number.
+     * @param {({num:number,den:number}|number)} x - rational pair or plain number.
+     * @returns {number} value; 0 for anything unusable.
+     * EDGE: zero or negative denominator, null, NaN -> 0.
+     * WHY: EXIF rational values are num/den pairs; added values can be plain numbers.
+     */
+    function rationalOne(x) {
+      if (typeof x === "number") return isFinite(x) ? x : 0;
+      if (!x || typeof x !== "object") return 0;
+      var n = Number(x.num), d = Number(x.den);
+      if (!isFinite(n) || !isFinite(d) || d === 0) return 0;
+      return n / d;
+    }
+    /**
+     * Convert EXIF GPS degrees/minutes/seconds parts to signed decimal degrees.
+     * @param {Array} parts - up to 3 rational/number parts: degrees, minutes, seconds.
+     * @param {string} ref - hemisphere letter (N, S, E, W).
+     * @returns {number|null} decimal degrees rounded to 6 dp; null when parts are missing.
+     * EDGE: S and W are negative; missing minutes/seconds count as 0.
+     * WHY: decimal = deg + min/60 + sec/3600 (EXIF 2.3 GPS IFD).
+     */
+    function gpsDecimal(parts, ref) {
+      if (!Array.isArray(parts) || parts.length === 0) return null;
+      var d = rationalOne(parts[0]) || 0, m = rationalOne(parts[1]) || 0, s = rationalOne(parts[2]) || 0;
+      var dec = d + m / 60 + s / 3600;
+      if (!isFinite(dec)) return null;
+      var r = String(ref || "").trim().toUpperCase();
+      if (r === "S" || r === "W") dec = -dec;
+      var f = Math.pow(10, LIMITS.GPS_DECIMALS);
+      return Math.round(dec * f) / f;
+    }
+    /**
+     * Format EXIF GPS parts as degrees, minutes and seconds text.
+     * @param {Array} parts - up to 3 rational/number parts.
+     * @param {string} ref - hemisphere letter.
+     * @returns {string} e.g. 51\u00b030'26.00"N; empty string when parts are missing.
+     * EDGE: seconds rounding to 60 carries into minutes and degrees; uses the absolute value.
+     * WHY: shows the human-readable form beside the decimal value.
+     */
+    function formatGps(parts, ref) {
+      if (!Array.isArray(parts) || parts.length === 0) return "";
+      var d = rationalOne(parts[0]) || 0, m = rationalOne(parts[1]) || 0, s = rationalOne(parts[2]) || 0;
+      var total = Math.abs(d) * 3600 + m * 60 + s;
+      if (!isFinite(total)) return "";
+      var sec = Math.round(total * 100) / 100;
+      var deg = Math.floor(sec / 3600);
+      sec -= deg * 3600;
+      var min = Math.floor(sec / 60);
+      sec -= min * 60;
+      if (sec >= 59.995) { sec = 0; min += 1; }
+      if (min >= 60) { min = 0; deg += 1; }
+      var r = String(ref || "").trim().toUpperCase();
+      return deg + "\u00b0" + min + "'" + sec.toFixed(2) + "\"" + (r === "S" || r === "W" ? r : (r === "E" ? "E" : (r === "N" ? "N" : "")));
+    }
+    /**
+     * Build the location summary from collected GPS values.
+     * @param {Object} gps - raw GPS values (latRaw, lonRaw, refs, altitude).
+     * @returns {Object|null} {lat, lon, latText, lonText, altitude, altitudeText} or null.
+     * EDGE: altitude is negative when GPSAltitudeRef is 1 (below sea level).
+     * WHY: one place converts raw GPS rationals into what the Location card shows.
+     */
+    function locationFromGps(gps) {
+      if (!gps || !Array.isArray(gps.latRaw) || !Array.isArray(gps.lonRaw)) return null;
+      var latRef = gps.latRef === "S" ? "S" : "N";
+      var lonRef = gps.lonRef === "W" ? "W" : "E";
+      var lat = gpsDecimal(gps.latRaw, latRef), lon = gpsDecimal(gps.lonRaw, lonRef);
+      if (lat === null || lon === null) return null;
+      var loc = { lat: lat, lon: lon, latText: formatGps(gps.latRaw, latRef), lonText: formatGps(gps.lonRaw, lonRef), altitude: null, altitudeText: "" };
+      if (Array.isArray(gps.altRaw) && gps.altRaw.length > 0) {
+        var a = rationalOne(gps.altRaw[0]);
+        if (isFinite(a)) {
+          if (gps.altRef === 1) a = -a;
+          loc.altitude = a;
+          loc.altitudeText = a.toFixed(1) + " m";
+        }
+      }
+      return loc;
+    }
+
+    // [SEC:tiff]
+    // [SECURITY] TIFF/EXIF reader: hard caps on entries, depth, value count and value bytes; never writes.
+    /**
+     * Byte size of one TIFF field type (EXIF 2.3 types 1-12).
+     * @param {number} type - TIFF type id.
+     * @returns {number} bytes per value, or 0 for an unknown type.
+     * EDGE: types outside 1-12 return 0 and the entry is skipped.
+     * WHY: value layout depends on the type size.
+     */
+    function tiffTypeSize(type) {
+      switch (type) {
+        case 1: case 2: case 6: case 7: return 1;
+        case 3: case 8: return 2;
+        case 4: case 9: case 11: return 4;
+        case 5: case 10: case 12: return 8;
+        default: return 0;
+      }
+    }
+    /**
+     * Show a rational num/den as text.
+     * @param {number} num - numerator.
+     * @param {number} den - denominator.
+     * @returns {string} integer when exact, else up to 4 decimals, or num/0.
+     * EDGE: zero denominator is shown as num/0, never Infinity.
+     * WHY: readable tag values for FNumber 28/10 -> 2.8.
+     */
+    function formatRational(num, den) {
+      if (den === 0) return String(num) + "/0";
+      if (num % den === 0) return String(num / den);
+      return (num / den).toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
+    }
+    /**
+     * Read and display one TIFF entry value.
+     * @param {Uint8Array} b - whole file bytes.
+     * @param {number} tiffStart - TIFF header offset.
+     * @param {number} tiffEnd - end offset of the TIFF block.
+     * @param {number} ep - entry offset (12 bytes).
+     * @param {number} type - TIFF type id.
+     * @param {number} count - number of values.
+     * @param {boolean} little - byte order.
+     * @returns {({raw:*,display:string}|null)} value or null when out of bounds or over a cap.
+     * EDGE: values over 65,536 bytes or 4096 items are skipped; long lists are shown as first 8.
+     * WHY: EXIF values are inline for 4 bytes or less, otherwise at an offset (EXIF 2.3).
+     */
+    function readTiffValue(b, tiffStart, tiffEnd, ep, type, count, little) {
+      var size = tiffTypeSize(type);
+      if (!size || count < 1 || count > LIMITS.MAX_TAG_COUNT) return null;
+      var total = size * count;
+      if (total > LIMITS.MAX_TIFF_VALUE_BYTES) return null;
+      var pos;
+      if (total <= 4) {
+        pos = ep + 8;
+      } else {
+        var off = readU32(b, ep + 8, little);
+        if (off < 0) return null;
+        pos = tiffStart + off;
+      }
+      if (pos < tiffStart || pos + total > tiffEnd || pos + total > b.length) return null;
+      var raw = null, display = "";
+      if (type === 2) {
+        var end = pos;
+        while (end < pos + total && b[end] !== 0) end += 1;
+        var str = decodeBytes(b, pos, end - pos);
+        raw = str;
+        display = str.length > LIMITS.MAX_VALUE_CHARS ? str.slice(0, LIMITS.MAX_VALUE_CHARS) + "..." : str;
+      } else if (type === 7 || type === 1 || type === 6) {
+        var lim = Math.min(total, 24), hex = [], printable = true;
+        for (var i = 0; i < lim; i++) {
+          var c = b[pos + i];
+          if (c < 32 || c > 126) printable = false;
+          hex.push((c < 16 ? "0" : "") + c.toString(16));
+        }
+        if (type === 7 && printable && total > 0) {
+          var t = decodeBytes(b, pos, Math.min(total, LIMITS.MAX_VALUE_CHARS));
+          raw = t; display = t;
+        } else {
+          display = "0x" + hex.join("") + (total > lim ? " (" + total + " bytes)" : "");
+        }
+        if (type === 1) {
+          raw = [];
+          for (var bi = 0; bi < Math.min(total, 8); bi++) raw.push(b[pos + bi]);
+        }
+      } else {
+        var vals = [], out = [], maxVals = Math.min(count, 8);
+        for (var j = 0; j < maxVals; j++) {
+          var vp = pos + j * size;
+          if (type === 3) { var v3 = readU16(b, vp, little); vals.push(v3); out.push(String(v3)); }
+          else if (type === 8) { var v8 = readU16(b, vp, little); if (v8 > 32767) v8 -= 65536; vals.push(v8); out.push(String(v8)); }
+          else if (type === 4) { var v4 = readU32(b, vp, little); vals.push(v4); out.push(String(v4)); }
+          else if (type === 9) { var v9 = readU32(b, vp, little); if (v9 > 2147483647) v9 -= 4294967296; vals.push(v9); out.push(String(v9)); }
+          else if (type === 5 || type === 10) {
+            var n = readU32(b, vp, little), d = readU32(b, vp + 4, little);
+            if (type === 10) { if (n > 2147483647) n -= 4294967296; if (d > 2147483647) d -= 4294967296; }
+            vals.push({ num: n, den: d }); out.push(formatRational(n, d));
+          } else if (type === 11 || type === 12) {
+            var fv = readFloat(b, vp, little, type === 12);
+            vals.push(fv); out.push(isFinite(fv) ? (fv.toFixed(4).replace(/0+$/, "").replace(/\.$/, "")) : "NaN");
+          }
+        }
+        var more = count - maxVals;
+        display = out.join(", ") + (more > 0 ? ", +" + more + " more" : "");
+        if (display.length > LIMITS.MAX_VALUE_CHARS) display = display.slice(0, LIMITS.MAX_VALUE_CHARS) + "...";
+        raw = vals;
+      }
+      return { raw: raw, display: display };
+    }
+    /**
+     * Store the GPS tags that build the Location card.
+     * @param {Object} gps - accumulator object.
+     * @param {number} tag - GPS tag id.
+     * @param {Object} v - value from readTiffValue.
+     * @returns {void}
+     * EDGE: unknown tags are ignored; refs are upper-cased and trimmed.
+     * WHY: the Location card needs the raw latitude/longitude parts, not just display text.
+     */
+    function collectGps(gps, tag, v) {
+      if (tag === 0x0001 && typeof v.raw === "string") gps.latRef = v.raw.trim().toUpperCase();
+      else if (tag === 0x0002 && Array.isArray(v.raw)) gps.latRaw = v.raw;
+      else if (tag === 0x0003 && typeof v.raw === "string") gps.lonRef = v.raw.trim().toUpperCase();
+      else if (tag === 0x0004 && Array.isArray(v.raw)) gps.lonRaw = v.raw;
+      else if (tag === 0x0005) { gps.altRef = Array.isArray(v.raw) && typeof v.raw[0] === "number" ? v.raw[0] : 0; }
+      else if (tag === 0x0006 && Array.isArray(v.raw)) gps.altRaw = v.raw;
+      else if (tag === 0x0007 && Array.isArray(v.raw)) gps.timeRaw = v.raw;
+      else if (tag === 0x001D && typeof v.raw === "string") gps.dateText = v.raw.trim();
+    }
+    /**
+     * Parse a TIFF/EXIF block: IFD0, Exif IFD, GPS IFD and Interop IFD.
+     * @param {Uint8Array} b - whole file bytes.
+     * @param {number} tiffStart - TIFF header offset.
+     * @param {number} tiffLen - TIFF block length in bytes.
+     * @returns {Object} {ok, tags:[{group,id,name,value,raw,type}], gps} .
+     * EDGE: bad byte order, magic or offsets -> ok:false; visited offsets and depth caps stop loops.
+     * WHY: EXIF 2.3 stores tags in IFD chains with a pointer to the GPS IFD.
+     */
+    function parseTiff(b, tiffStart, tiffLen) {
+      var tiffEnd = Math.min(b.length, tiffStart + Math.max(0, tiffLen));
+      var res = { ok: false, tags: [], gps: { latRaw: null, lonRaw: null, latRef: "", lonRef: "", altRaw: null, altRef: 0, timeRaw: null, dateText: "" } };
+      if (tiffStart < 0 || tiffStart + 8 > tiffEnd) return res;
+      var b0 = b[tiffStart], b1 = b[tiffStart + 1], little;
+      if (b0 === 0x49 && b1 === 0x49) little = true;
+      else if (b0 === 0x4D && b1 === 0x4D) little = false;
+      else return res;
+      if (readU16(b, tiffStart + 2, little) !== 42) return res;
+      var ifd0 = readU32(b, tiffStart + 4, little);
+      if (ifd0 < 8) return res;
+      var seen = {};
+      /**
+       * Walk one IFD chain, collecting tag values and following sub-IFD pointers.
+       * @param {number} offset - IFD offset relative to the TIFF header.
+       * @param {string} group - EXIF, GPS or Interop.
+       * @param {number} depth - recursion depth (cap 3).
+       * @returns {void}
+       * EDGE: visited offsets, depth over 3 and out-of-bounds tables stop the walk.
+       * WHY: the same offset twice would loop forever on a crafted file.
+       */
+      var walk = function (offset, group, depth) {
+        if (depth > LIMITS.MAX_IFD_DEPTH || offset < 8) return;
+        var key = group + ":" + offset;
+        if (seen[key]) return;
+        seen[key] = true;
+        var pos = tiffStart + offset;
+        if (pos < tiffStart || pos + 2 > tiffEnd) return;
+        var count = readU16(b, pos, little);
+        if (count < 0) return;
+        if (count > LIMITS.MAX_IFD_ENTRIES) count = LIMITS.MAX_IFD_ENTRIES;
+        for (var i = 0; i < count; i++) {
+          if (res.tags.length >= LIMITS.MAX_TAGS) break;
+          var ep = pos + 2 + i * 12;
+          if (ep + 12 > tiffEnd) break;
+          var tag = readU16(b, ep, little);
+          var type = readU16(b, ep + 2, little);
+          var n = readU32(b, ep + 4, little);
+          if (tag < 0 || type < 0 || n < 0) continue;
+          if (group === "EXIF" && (tag === 0x8769 || tag === 0x8825 || tag === 0xA005)) {
+            var ptr = readU32(b, ep + 8, little);
+            if (ptr > 0 && depth < LIMITS.MAX_IFD_DEPTH) walk(ptr, tag === 0x8825 ? "GPS" : (tag === 0xA005 ? "Interop" : "EXIF"), depth + 1);
+            continue;
+          }
+          var names = group === "GPS" ? GPS_TAGS : (group === "Interop" ? INTEROP_TAGS : EXIF_TAGS);
+          var name = names[tag] || ("Tag 0x" + (tag < 4096 ? (tag < 256 ? "0" : "") : "") + tag.toString(16).toUpperCase());
+          var v = readTiffValue(b, tiffStart, tiffEnd, ep, type, n, little);
+          if (!v) continue;
+          res.tags.push({ group: group, id: tag, name: name, value: v.display, raw: v.raw, type: type });
+          if (group === "GPS") collectGps(res.gps, tag, v);
+        }
+        var nextPos = pos + 2 + count * 12;
+        if (nextPos + 4 <= tiffEnd) {
+          var next = readU32(b, nextPos, little);
+          if (next > 0) walk(next, group, depth + 1);
+        }
+      };
+      walk(ifd0, "EXIF", 1);
+      res.ok = true;
+      return res;
+    }
+
+    // [SEC:info]
+    /**
+     * Create an empty metadata info record.
+     * @param {string} format - jpeg, png, webp, gif or bmp.
+     * @returns {Object} info record with zero/empty fields.
+     * EDGE: flags start false so a clean file reports no metadata.
+     * WHY: every parser fills the same shape for the UI and describeRemoved.
+     */
+    function emptyInfo(format) {
+      return {
+        ok: false, format: format, width: 0, height: 0, tags: [],
+        hasExif: false, hasGps: false, hasXmp: false, hasIptc: false, hasComment: false,
+        hasText: false, hasTime: false, hasIcc: false, hasMetadata: false,
+        orientation: 1, comment: "",
+        camera: { make: "", model: "", lens: "" },
+        dates: { captured: "", modified: "" },
+        author: { artist: "", copyright: "" },
+        location: null
+      };
+    }
+    /**
+     * Find the first tag value by group and tag id.
+     * @param {Array} tags - tag list.
+     * @param {string} group - EXIF, GPS or Interop.
+     * @param {number} id - tag id.
+     * @returns {string} trimmed text, or empty string.
+     * EDGE: missing tag returns empty string.
+     * WHY: summary cards read a few known tags from the flat tag list.
+     */
+    function firstTagText(tags, group, id) {
+      for (var i = 0; i < tags.length; i++) {
+        if (tags[i].group === group && tags[i].id === id && typeof tags[i].raw === "string") return tags[i].raw.trim();
+      }
+      return "";
+    }
+    /**
+     * Turn an EXIF date string into YYYY-MM-DD HH:MM:SS when it matches.
+     * @param {string} s - raw EXIF date text.
+     * @returns {string} formatted date, or the input trimmed.
+     * EDGE: non-matching text is returned unchanged.
+     * WHY: EXIF writes 2026:12:31 10:15:00; dashes read better.
+     */
+    function formatExifDate(s) {
+      var t = String(s || "").trim();
+      return t.replace(/^(\d{4}):(\d{2}):(\d{2})/, "$1-$2-$3");
+    }
+    /**
+     * Merge parsed TIFF tags into the info record and fill the summary fields.
+     * @param {Object} info - info record to update.
+     * @param {Object} t - result of parseTiff.
+     * @returns {void}
+     * EDGE: unreadable TIFF leaves the hasExif flag set by the caller but adds no tags.
+     * WHY: JPEG, PNG eXIf and WebP EXIF all share the same TIFF parser.
+     */
+    function addTiff(info, t) {
+      if (!t || !t.ok) return;
+      for (var i = 0; i < t.tags.length && info.tags.length < LIMITS.MAX_TAGS; i++) info.tags.push(t.tags[i]);
+      var orient = 1;
+      for (var j = 0; j < t.tags.length; j++) {
+        if (t.tags[j].group === "GPS") { info.hasGps = true; }
+        if (t.tags[j].group === "EXIF" && t.tags[j].id === 0x0112) {
+          var ov = Array.isArray(t.tags[j].raw) ? t.tags[j].raw[0] : 1;
+          if (typeof ov === "number" && ov >= 1 && ov <= 8) orient = ov;
+        }
+      }
+      info.orientation = orient;
+      info.camera.make = firstTagText(t.tags, "EXIF", 0x010F);
+      info.camera.model = firstTagText(t.tags, "EXIF", 0x0110);
+      info.camera.lens = firstTagText(t.tags, "EXIF", 0xA434);
+      info.dates.captured = formatExifDate(firstTagText(t.tags, "EXIF", 0x9003) || firstTagText(t.tags, "EXIF", 0x9004));
+      info.dates.modified = formatExifDate(firstTagText(t.tags, "EXIF", 0x0132));
+      info.author.artist = firstTagText(t.tags, "EXIF", 0x013B);
+      info.author.copyright = firstTagText(t.tags, "EXIF", 0x8298);
+      var loc = locationFromGps(t.gps);
+      if (loc) { info.location = loc; info.hasGps = true; }
+    }
+    /**
+     * Set the hasMetadata flag from the individual flags.
+     * @param {Object} info - info record.
+     * @returns {Object} the same record.
+     * EDGE: a file with only text or a time chunk still counts as having metadata.
+     * WHY: one definition of "has metadata" drives the message and the clean-copy check.
+     */
+    function finalizeInfo(info) {
+      info.hasMetadata = Boolean(info.hasExif || info.hasGps || info.hasXmp || info.hasIptc || info.hasComment || info.hasText || info.hasTime);
+      return info;
+    }
+
+    // [SEC:jpeg-parse]
+    // [SECURITY] JPEG marker walk with bounds checks, segment cap and a safe end-of-image scan.
+    /**
+     * Find the end of the image data after a scan starts.
+     * @param {Uint8Array} b - bytes.
+     * @param {number} from - first byte after the SOS header.
+     * @returns {number} offset just after EOI (0xD9), or -1 when not found.
+     * EDGE: skips stuffed 0xFF00, restart markers D0-D7 and other marker segments; -1 when truncated.
+     * WHY: 0xFF bytes inside compressed data are not markers when followed by 0x00 (JPEG spec).
+     */
+    function findJpegEoi(b, from) {
+      var i = from;
+      while (i < b.length) {
+        if (b[i] !== 0xFF) { i += 1; continue; }
+        if (i + 1 >= b.length) return -1;
+        var n = b[i + 1];
+        if (n === 0x00 || n === 0x01 || (n >= 0xD0 && n <= 0xD7)) { i += 2; continue; }
+        if (n === 0xFF) { i += 1; continue; }
+        if (n === 0xD9) return i + 2;
+        var l = readU16BE(b, i + 2);
+        if (l >= 2 && i + 2 + l <= b.length) { i += 2 + l; continue; }
+        return -1;
+      }
+      return -1;
+    }
+    // [SECURITY] Walks the entropy-coded data after SOS and lists APPn/COM segments hidden between scans.
+    /**
+     * Find the real EOI after a SOS header and list metadata segments met on the way.
+     * @param {Uint8Array} b - JPEG bytes.
+     * @param {number} from - first byte after the SOS header.
+     * @returns {Object} {eoi, meta:[[start,end],...]}; eoi is -1 when the walk is broken.
+     * EDGE: skips FF 00, FF 01, restart markers and fill bytes; a bad segment length gives eoi -1.
+     * WHY: progressive or hostile JPEGs can hide APPn/COM segments between scans.
+     */
+    function jpegScanMeta(b, from) {
+      var res = { eoi: -1, meta: [] };
+      var i = from;
+      while (i < b.length) {
+        if (b[i] !== 0xFF) { i += 1; continue; }
+        if (i + 1 >= b.length) return res;
+        var n = b[i + 1];
+        if (n === 0x00 || n === 0x01 || (n >= 0xD0 && n <= 0xD7)) { i += 2; continue; }
+        if (n === 0xFF) { i += 1; continue; }
+        if (n === 0xD9) { res.eoi = i + 2; return res; }
+        var l = readU16BE(b, i + 2);
+        if (!(l >= 2 && i + 2 + l <= b.length)) return res;
+        if ((n >= 0xE0 && n <= 0xEF) || n === 0xFE) res.meta.push([i, i + 2 + l]);
+        i += 2 + l;
+      }
+      return res;
+    }
+    /**
+     * Parse a JPEG: dimensions, EXIF/XMP/IPTC/comment segments and orientation.
+     * @param {Uint8Array} b - bytes.
+     * @returns {Object} info record; ok:false when damaged.
+     * EDGE: missing SOS or EOI -> damaged; APPn/COM segments are recorded as metadata.
+     * WHY: lossless cleanup only needs to drop APPn and COM segments.
+     */
+    function scanJpeg(b) {
+      var info = emptyInfo("jpeg");
+      if (b.length < 4 || b[0] !== 0xFF || b[1] !== 0xD8) return info;
+      var pos = 2, segs = 0, foundSos = false;
+      while (pos + 2 <= b.length && segs < LIMITS.MAX_JPEG_SEGMENTS) {
+        if (b[pos] !== 0xFF) return info;
+        while (pos < b.length && b[pos] === 0xFF) pos += 1;
+        if (pos >= b.length) return info;
+        var marker = b[pos]; pos += 1;
+        segs += 1;
+        if (marker === 0xD9) break;
+        if (marker === 0x01 || marker === 0xD8 || (marker >= 0xD0 && marker <= 0xD7)) continue;
+        var len = readU16BE(b, pos);
+        if (len < 2 || pos + len > b.length) return info;
+        var dataStart = pos + 2, dataLen = len - 2;
+        if (marker >= 0xE0 && marker <= 0xEF) {
+          if (marker === 0xE1) {
+            if (bytesStartWith(b, dataStart, "Exif\u0000\u0000") && dataLen >= 6) {
+              info.hasExif = true;
+              addTiff(info, parseTiff(b, dataStart + 6, dataLen - 6));
+            } else if (bytesStartWith(b, dataStart, "http://ns.adobe.com/xap/1.0/\u0000")) {
+              info.hasXmp = true;
+              info.tags.push({ group: "XMP", id: 0, name: "XMP packet", value: "Present (embedded XML metadata)", raw: null, type: 0 });
+            }
+          } else if (marker === 0xED) {
+            if (bytesStartWith(b, dataStart, "Photoshop 3.0\u0000")) {
+              info.hasIptc = true;
+              info.tags.push({ group: "IPTC", id: 0, name: "IPTC block", value: "Present (Photoshop image resource block)", raw: null, type: 0 });
+            }
+          } else if (marker === 0xE2) {
+            if (bytesStartWith(b, dataStart, "ICC_PROFILE\u0000")) {
+              info.hasIcc = true;
+              info.tags.push({ group: "JPEG", id: 0, name: "Colour profile (kept)", value: "Embedded ICC profile", raw: null, type: 0 });
+            }
+          }
+        } else if (marker === 0xFE) {
+          info.hasComment = true;
+          var c = decodeBytes(b, dataStart, Math.min(dataLen, LIMITS.MAX_COMMENT_CHARS)).replace(/\u0000+$/, "");
+          info.comment = c;
+          info.tags.push({ group: "JPEG", id: 0, name: "Comment", value: c, raw: c, type: 0 });
+        } else if (marker >= 0xC0 && marker <= 0xCF && marker !== 0xC4 && marker !== 0xC8 && marker !== 0xCC) {
+          if (dataLen >= 5 && !info.width) {
+            info.height = readU16BE(b, dataStart + 1);
+            info.width = readU16BE(b, dataStart + 3);
+          }
+        } else if (marker === 0xDA) {
+          var scan = jpegScanMeta(b, pos + len);
+          var eoi = scan.eoi;
+          if (eoi < 0) return info;
+          if (scan.meta.length > 0) {
+            info.hasComment = true;
+            info.tags.push({ group: "JPEG", id: 0, name: "Metadata after image data", value: scan.meta.length + " APPn/COM segment(s) between scans", raw: null, type: 0 });
+          }
+          info.sosHeaderPos = pos;
+          info.eoiEnd = eoi;
+          foundSos = true;
+          break;
+        }
+        pos += len;
+      }
+      if (!foundSos) return info;
+      info.ok = true;
+      return finalizeInfo(info);
+    }
+
+    // [SEC:jpeg-strip]
+    // [SECURITY] Rebuilds a JPEG without APPn/COM segments; image data is copied byte-for-byte.
+    /**
+     * Copy a JPEG without APP0-APP15 or COM segments (lossless pixel data).
+     * @param {Uint8Array} b - original JPEG bytes.
+     * @returns {Uint8Array|null} clean JPEG, or null when the structure is broken.
+     * EDGE: keeps every other marker and all bytes from SOS through EOI, except APPn/COM segments
+     *        hidden between scans (dropped too); null on a bad length.
+     * WHY: dropping APPn/COM removes EXIF, XMP, IPTC, ICC and comments without touching pixels.
+     */
+    function stripJpeg(b) {
+      if (b.length < 4 || b[0] !== 0xFF || b[1] !== 0xD8) return null;
+      var ranges = [[0, 2]], total = 2;
+      var pos = 2, segs = 0;
+      while (pos + 2 <= b.length && segs < LIMITS.MAX_JPEG_SEGMENTS) {
+        if (b[pos] !== 0xFF) return null;
+        var ffPos = pos;
+        while (pos < b.length && b[pos] === 0xFF) pos += 1;
+        if (pos >= b.length) return null;
+        var marker = b[pos]; pos += 1;
+        segs += 1;
+        if (marker === 0xD9) return null;
+        if (marker === 0x01 || marker === 0xD8 || (marker >= 0xD0 && marker <= 0xD7)) {
+          ranges.push([ffPos, pos]); total += pos - ffPos;
+          continue;
+        }
+        var len = readU16BE(b, pos);
+        if (len < 2 || pos + len > b.length) return null;
+        if (marker === 0xDA) {
+          var scan = jpegScanMeta(b, pos + len);
+          if (scan.eoi < 0) return null;
+          var cs = ffPos;
+          for (var m = 0; m < scan.meta.length; m++) {
+            if (scan.meta[m][0] > cs) { ranges.push([cs, scan.meta[m][0]]); total += scan.meta[m][0] - cs; }
+            cs = scan.meta[m][1];
+          }
+          ranges.push([cs, scan.eoi]); total += scan.eoi - cs;
+          var res = new Uint8Array(total), off = 0;
+          for (var r = 0; r < ranges.length; r++) {
+            res.set(b.subarray(ranges[r][0], ranges[r][1]), off);
+            off += ranges[r][1] - ranges[r][0];
+          }
+          return res;
+        }
+        if (!(marker >= 0xE0 && marker <= 0xEF) && marker !== 0xFE) {
+          ranges.push([ffPos, pos + len]); total += pos + len - ffPos;
+        }
+        pos += len;
+      }
+      return null;
+    }
+
+    // [SEC:png]
+    // [SECURITY] PNG chunk walk with count, length and bounds caps; no pixel decoding.
+    /**
+     * Strip a PNG signature and list its chunks.
+     * @param {Uint8Array} b - PNG bytes.
+     * @returns {Object} {ok, chunks:[{type,start,dataStart,len,total}]} .
+     * EDGE: truncated chunk, bad length or over 10,000 chunks -> ok:false.
+     * WHY: PNG is [len][type][data][crc]; metadata lives in a few chunk types.
+     */
+    function parsePngChunks(b) {
+      var res = { ok: false, chunks: [] };
+      if (b.length < 8 || b[0] !== 0x89 || b[1] !== 0x50 || b[2] !== 0x4E || b[3] !== 0x47) return res;
+      var pos = 8, guard = 0;
+      while (pos + 12 <= b.length && guard < LIMITS.MAX_PNG_CHUNKS) {
+        guard += 1;
+        var len = readU32BE(b, pos);
+        if (len < 0 || len > 2147483647) return { ok: false, chunks: [] };
+        if (pos + 12 + len > b.length) return { ok: false, chunks: [] };
+        var type = decodeBytes(b, pos + 4, 4);
+        var c = { type: type, start: pos, dataStart: pos + 8, len: len, total: 12 + len };
+        res.chunks.push(c);
+        pos += c.total;
+      }
+      res.ok = res.chunks.length > 0;
+      return res;
+    }
+    /**
+     * Find the end of a NUL-terminated byte string inside a range.
+     * @param {Uint8Array} b - bytes.
+     * @param {number} from - start offset.
+     * @param {number} end - exclusive end offset.
+     * @returns {number} offset of the NUL, or end when none is found.
+     * EDGE: missing NUL returns end.
+     * WHY: PNG text keywords and iTXt fields are NUL-terminated.
+     */
+    function findNul(b, from, end) {
+      var i = from;
+      while (i < end && b[i] !== 0) i += 1;
+      return i;
+    }
+    /**
+     * Trim text to the display cap.
+     * @param {string} s - text.
+     * @returns {string} text with "..." when longer than 200 chars.
+     * EDGE: non-string input becomes empty text.
+     * WHY: hostile text tags cannot bloat the table.
+     */
+    function capText(s) {
+      var t = String(s == null ? "" : s);
+      return t.length > LIMITS.MAX_VALUE_CHARS ? t.slice(0, LIMITS.MAX_VALUE_CHARS) + "..." : t;
+    }
+    /**
+     * Parse a PNG: size, embedded EXIF, text tags and time chunk.
+     * @param {Uint8Array} b - PNG bytes.
+     * @returns {Object} info record; ok:false when damaged.
+     * EDGE: iCCP and other kept chunks are listed but do not count as metadata.
+     * WHY: PNG text, eXIf and tIME chunks hold the hidden data.
+     */
+    function parsePng(b) {
+      var info = emptyInfo("png");
+      var pc = parsePngChunks(b);
+      if (!pc.ok) return info;
+      var sawEnd = false;
+      for (var i = 0; i < pc.chunks.length; i++) {
+        var c = pc.chunks[i], p = c.dataStart, e = p + c.len;
+        if (c.type === "IHDR" && c.len >= 8) {
+          info.width = readU32BE(b, p);
+          info.height = readU32BE(b, p + 4);
+        } else if (c.type === "eXIf") {
+          info.hasExif = true;
+          var ts = p;
+          if (bytesStartWith(b, p, "Exif\u0000\u0000") && c.len >= 6) ts = p + 6;
+          addTiff(info, parseTiff(b, ts, e - ts));
+        } else if (c.type === "tEXt" || c.type === "zTXt" || c.type === "iTXt") {
+          info.hasText = true;
+          var kEnd = findNul(b, p, e);
+          var keyword = decodeBytes(b, p, Math.min(kEnd - p, 79));
+          var value = "";
+          if (c.type === "tEXt") {
+            value = capText(decodeBytes(b, Math.min(kEnd + 1, e), Math.min(Math.max(0, e - kEnd - 1), LIMITS.MAX_VALUE_CHARS + 1)));
+          } else if (c.type === "zTXt") {
+            value = "(compressed text)";
+          } else {
+            var q = Math.min(kEnd + 1, e);
+            var compFlag = q < e ? b[q] : 1;
+            var after = Math.min(q + 2, e);
+            var langEnd = findNul(b, after, e);
+            var transEnd = findNul(b, Math.min(langEnd + 1, e), e);
+            if (compFlag === 1) value = "(compressed text)";
+            else value = capText(decodeUtf8(b, Math.min(transEnd + 1, e), Math.min(Math.max(0, e - transEnd - 1), LIMITS.MAX_VALUE_CHARS * 4 + 4)));
+          }
+          info.tags.push({ group: "PNG text", id: 0, name: keyword || "(no keyword)", value: value, raw: value, type: 0 });
+        } else if (c.type === "tIME" && c.len >= 7) {
+          info.hasTime = true;
+          var yy = readU16BE(b, p), mo = b[p + 2], dd = b[p + 3], hh = b[p + 4], mi = b[p + 5], ss = b[p + 6];
+          var pad = function (x) { return (x < 10 ? "0" : "") + x; };
+          var timeText = yy + "-" + pad(mo) + "-" + pad(dd) + " " + pad(hh) + ":" + pad(mi) + ":" + pad(ss);
+          info.tags.push({ group: "PNG time", id: 0, name: "Last modified", value: timeText, raw: timeText, type: 0 });
+        } else if (c.type === "iCCP") {
+          info.hasIcc = true;
+          info.tags.push({ group: "PNG", id: 0, name: "Colour profile (kept)", value: "Embedded ICC profile", raw: null, type: 0 });
+        } else if (c.type === "IEND") {
+          sawEnd = true;
+          break;
+        }
+        if (info.tags.length >= LIMITS.MAX_TAGS) break;
+      }
+      if (!sawEnd) return emptyInfo("png");
+      info.ok = true;
+      return finalizeInfo(info);
+    }
+    /**
+     * Rebuild a PNG without tEXt, zTXt, iTXt, eXIf and tIME chunks.
+     * @param {Uint8Array} b - original PNG bytes.
+     * @returns {Uint8Array|null} clean PNG, or null when the chunk list is broken.
+     * EDGE: keeps IHDR, PLTE, IDAT, IEND, iCCP, gAMA, pHYs, sRGB and unknown chunks byte-for-byte.
+     * WHY: removing the metadata chunk types keeps pixel data and CRCs untouched.
+     */
+    function stripPng(b) {
+      var pc = parsePngChunks(b);
+      if (!pc.ok) return null;
+      var drop = { tEXt: true, zTXt: true, iTXt: true, eXIf: true, tIME: true };
+      var parts = [b.subarray(0, 8)], total = 8, sawEnd = false;
+      for (var i = 0; i < pc.chunks.length; i++) {
+        var c = pc.chunks[i];
+        if (drop[c.type]) continue;
+        parts.push(b.subarray(c.start, c.start + c.total));
+        total += c.total;
+        if (c.type === "IEND") { sawEnd = true; break; }
+      }
+      if (!sawEnd) return null;
+      var out = new Uint8Array(total), off = 0;
+      for (var j = 0; j < parts.length; j++) { out.set(parts[j], off); off += parts[j].length; }
+      return out;
+    }
+
+    // [SEC:webp]
+    // [SECURITY] RIFF chunk walk with count, size and bounds caps.
+    /**
+     * List the chunks of a WebP RIFF file.
+     * @param {Uint8Array} b - WebP bytes.
+     * @returns {Object} {ok, chunks:[{fourcc,start,dataStart,size,total}]} .
+     * EDGE: bad signature, chunk past end or over 4096 chunks -> ok:false.
+     * WHY: WebP metadata lives in EXIF and XMP chunks inside the RIFF container.
+     */
+    function readWebpChunks(b) {
+      var res = { ok: false, chunks: [] };
+      if (b.length < 12) return res;
+      if (!bytesStartWith(b, 0, "RIFF") || !bytesStartWith(b, 8, "WEBP")) return res;
+      var riffSize = readU32LE(b, 4);
+      if (riffSize < 4) return res;
+      var end = 8 + riffSize;
+      if (end > b.length) return res;
+      var pos = 12, guard = 0;
+      while (pos + 8 <= end && guard < LIMITS.MAX_WEBP_CHUNKS) {
+        guard += 1;
+        var fourcc = decodeBytes(b, pos, 4);
+        var size = readU32LE(b, pos + 4);
+        if (size < 0 || size > 2147483647) return { ok: false, chunks: [] };
+        var dataStart = pos + 8;
+        if (dataStart + size > end) return { ok: false, chunks: [] };
+        var total = 8 + size + (size & 1);
+        if (dataStart + size + (size & 1) > end) return { ok: false, chunks: [] };
+        res.chunks.push({ fourcc: fourcc, start: pos, dataStart: dataStart, size: size, total: total });
+        pos = dataStart + size + (size & 1);
+      }
+      // [SECURITY] A walk stopped by the chunk cap or by leftover bytes is incomplete: fail closed.
+      if (pos !== end) return { ok: false, chunks: [] };
+      res.ok = res.chunks.length > 0;
+      return res;
+    }
+    /**
+     * Read the canvas size from a WebP VP8X, VP8 or VP8L chunk.
+     * @param {Uint8Array} b - bytes.
+     * @param {Array} chunks - WebP chunk list.
+     * @returns {Object} {width, height} in pixels, 0 when unknown.
+     * EDGE: sizes are 14-bit (VP8/VP8L) or 24-bit plus one (VP8X); unknown layouts give 0.
+     * WHY: the Image card shows dimensions for lossy, lossless and extended WebP files.
+     */
+    function webpDimensions(b, chunks) {
+      var w = 0, h = 0;
+      for (var i = 0; i < chunks.length; i++) {
+        var c = chunks[i], p = c.dataStart;
+        if (c.fourcc === "VP8X" && c.size >= 10) {
+          w = 1 + (b[p + 4] + (b[p + 5] << 8) + (b[p + 6] << 16));
+          h = 1 + (b[p + 7] + (b[p + 8] << 8) + (b[p + 9] << 16));
+          return { width: w, height: h };
+        }
+        if (c.fourcc === "VP8 " && c.size >= 10 && b[p + 3] === 0x9D && b[p + 4] === 0x01 && b[p + 5] === 0x2A) {
+          w = readU16LE(b, p + 6) & 0x3FFF;
+          h = readU16LE(b, p + 8) & 0x3FFF;
+          return { width: w, height: h };
+        }
+        if (c.fourcc === "VP8L" && c.size >= 5 && b[p] === 0x2F) {
+          var bits = b[p + 1] + (b[p + 2] << 8) + (b[p + 3] << 16) + (b[p + 4] * 16777216);
+          w = 1 + (bits & 0x3FFF);
+          h = 1 + ((bits >> 14) & 0x3FFF);
+          return { width: w, height: h };
+        }
+      }
+      return { width: 0, height: 0 };
+    }
+    /**
+     * Parse a WebP: size, EXIF block, XMP chunk and ICC flag.
+     * @param {Uint8Array} b - WebP bytes.
+     * @returns {Object} info record; ok:false when damaged.
+     * EDGE: EXIF chunk may start with Exif\0\0; XMP is recorded as present, not shown.
+     * WHY: WebP stores the same EXIF TIFF block inside a RIFF chunk.
+     */
+    function parseWebp(b) {
+      var info = emptyInfo("webp");
+      var wc = readWebpChunks(b);
+      if (!wc.ok) return info;
+      var dim = webpDimensions(b, wc.chunks);
+      info.width = dim.width;
+      info.height = dim.height;
+      for (var i = 0; i < wc.chunks.length; i++) {
+        var c = wc.chunks[i], p = c.dataStart, e = p + c.size;
+        if (c.fourcc === "EXIF") {
+          info.hasExif = true;
+          var ts = p;
+          if (bytesStartWith(b, p, "Exif\u0000\u0000") && c.size >= 6) ts = p + 6;
+          addTiff(info, parseTiff(b, ts, e - ts));
+        } else if (c.fourcc === "XMP ") {
+          info.hasXmp = true;
+          info.tags.push({ group: "XMP", id: 0, name: "XMP packet", value: "Present (embedded XML metadata)", raw: null, type: 0 });
+        } else if (c.fourcc === "ICCP") {
+          info.hasIcc = true;
+          info.tags.push({ group: "WebP", id: 0, name: "Colour profile (kept)", value: "Embedded ICC profile", raw: null, type: 0 });
+        }
+        if (info.tags.length >= LIMITS.MAX_TAGS) break;
+      }
+      info.ok = true;
+      return finalizeInfo(info);
+    }
+    /**
+     * Rebuild a WebP without EXIF or XMP chunks and clear the VP8X flag bits.
+     * @param {Uint8Array} b - original WebP bytes.
+     * @returns {Uint8Array|null} clean WebP, or null when the RIFF structure is broken.
+     * EDGE: no metadata chunks -> copy of the input; VP8X EXIF (0x08) and XMP (0x04) bits cleared.
+     * WHY: RIFF chunks are self-contained, so the image chunks can be copied unchanged.
+     */
+    function stripWebp(b) {
+      var wc = readWebpChunks(b);
+      if (!wc.ok) return null;
+      var hasMeta = false;
+      for (var i = 0; i < wc.chunks.length; i++) {
+        if (wc.chunks[i].fourcc === "EXIF" || wc.chunks[i].fourcc === "XMP ") { hasMeta = true; break; }
+      }
+      if (!hasMeta && 8 + readU32LE(b, 4) === b.length) return b.slice(0);
+      var parts = [], total = 0;
+      for (var j = 0; j < wc.chunks.length; j++) {
+        var c = wc.chunks[j];
+        if (c.fourcc === "EXIF" || c.fourcc === "XMP ") continue;
+        var copy = b.slice(c.start, c.start + c.total);
+        if (c.fourcc === "VP8X" && copy.length >= 9) {
+          copy[8] = copy[8] & 0xF3;
+        }
+        parts.push(copy);
+        total += copy.length;
+      }
+      var out = new Uint8Array(12 + total);
+      out.set([0x52, 0x49, 0x46, 0x46], 0);
+      var riff = 4 + total;
+      out[4] = riff & 0xFF; out[5] = (riff >> 8) & 0xFF; out[6] = (riff >> 16) & 0xFF; out[7] = (riff >> 24) & 0xFF;
+      out.set([0x57, 0x45, 0x42, 0x50], 8);
+      var off = 12;
+      for (var k = 0; k < parts.length; k++) { out.set(parts[k], off); off += parts[k].length; }
+      return out;
+    }
+
+    // [SEC:detect]
+    /**
+     * Detect the image format from its first bytes.
+     * @param {Uint8Array} b - file bytes.
+     * @returns {string} jpeg, png, webp, gif, bmp or "" when unknown.
+     * EDGE: the file name and extension are never used.
+     * WHY: a renamed file must not be trusted (magic bytes only).
+     */
+    function detectFormat(b) {
+      if (!b || b.length < 2) return "";
+      if (b.length >= 3 && b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) return "jpeg";
+      if (b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47 && b[4] === 0x0D && b[5] === 0x0A && b[6] === 0x1A && b[7] === 0x0A) return "png";
+      if (b.length >= 12 && bytesStartWith(b, 0, "RIFF") && bytesStartWith(b, 8, "WEBP")) return "webp";
+      if (bytesStartWith(b, 0, "GIF87a") || bytesStartWith(b, 0, "GIF89a")) return "gif";
+      if (b.length >= 2 && b[0] === 0x42 && b[1] === 0x4D) return "bmp";
+      return "";
+    }
+
+    // [SEC:parse-image]
+    /**
+     * Parse any supported image into one info record.
+     * @param {Uint8Array} b - file bytes.
+     * @returns {Object} info record; ok:false with error "unsupported" when the format is not known.
+     * EDGE: GIF and BMP are accepted for reading with no parsed tags; dimensions come from the canvas re-save.
+     * WHY: one entry point for the summary, the tag table and the clean-copy check.
+     */
+    function parseImage(b) {
+      var fmt = detectFormat(b);
+      if (fmt === "jpeg") return scanJpeg(b);
+      if (fmt === "png") return parsePng(b);
+      if (fmt === "webp") return parseWebp(b);
+      if (fmt === "gif" || fmt === "bmp") {
+        var g = emptyInfo(fmt);
+        g.ok = true;
+        g.width = 0;
+        g.height = 0;
+        return finalizeInfo(g);
+      }
+      return { ok: false, format: "", error: "unsupported" };
+    }
+
+    // [SEC:strip-image]
+    // [SECURITY] Every clean copy is re-parsed before it is offered; a failed check returns ok:false.
+    /**
+     * Make a clean copy of the image bytes without metadata.
+     * @param {Uint8Array} b - original image bytes.
+     * @returns {Object} {ok:true, bytes, format, ext, mime} or {ok:false, needsResave, reason} or {ok:false, error}.
+     * EDGE: rotated JPEG, GIF and BMP return needsResave:true (the UI re-saves them through a canvas).
+     * WHY: the clean copy must pass a second scan before any download.
+     */
+    function stripImageBytes(b) {
+      var fmt = detectFormat(b);
+      if (fmt === "jpeg") {
+        var ji = scanJpeg(b);
+        if (!ji.ok) return { ok: false, error: MSG.damaged };
+        if (ji.orientation >= 2 && ji.orientation <= 8) return { ok: false, needsResave: true, reason: "orientation" };
+        var jc = stripJpeg(b);
+        if (!jc) return { ok: false, error: MSG.notClean };
+        var jcheck = parseImage(jc);
+        if (!jcheck.ok || jcheck.hasMetadata) return { ok: false, error: MSG.notClean };
+        return { ok: true, bytes: jc, format: "jpeg", ext: "jpg", mime: "image/jpeg" };
+      }
+      if (fmt === "png") {
+        var pi = parsePng(b);
+        if (!pi.ok) return { ok: false, error: MSG.damaged };
+        var pc = stripPng(b);
+        if (!pc) return { ok: false, error: MSG.notClean };
+        var pcheck = parseImage(pc);
+        if (!pcheck.ok || pcheck.hasMetadata) return { ok: false, error: MSG.notClean };
+        return { ok: true, bytes: pc, format: "png", ext: "png", mime: "image/png" };
+      }
+      if (fmt === "webp") {
+        var wi = parseWebp(b);
+        if (!wi.ok) return { ok: false, error: MSG.damaged };
+        var wc = stripWebp(b);
+        if (!wc) return { ok: false, error: MSG.notClean };
+        var wcheck = parseImage(wc);
+        if (!wcheck.ok || wcheck.hasMetadata) return { ok: false, error: MSG.notClean };
+        return { ok: true, bytes: wc, format: "webp", ext: "webp", mime: "image/webp" };
+      }
+      if (fmt === "gif" || fmt === "bmp") return { ok: false, needsResave: true, reason: "png" };
+      return { ok: false, error: MSG.unsupported };
+    }
+
+    // [SEC:describe]
+    /**
+     * List the metadata kinds removed from a photo, in display order.
+     * @param {Object} info - info record of the original photo.
+     * @returns {string[]} labels such as "GPS location" or "EXIF tags".
+     * EDGE: GPS tags without a usable position show "GPS tags"; empty when nothing was found.
+     * WHY: the "Found in this photo" list and the result line use the same labels.
+     */
+    function describeRemoved(info) {
+      var out = [];
+      if (!info) return out;
+      if (info.location) out.push("GPS location");
+      else if (info.hasGps) out.push("GPS tags");
+      if (info.camera.make || info.camera.model) out.push("camera make and model");
+      if (info.dates.captured || info.dates.modified) out.push("capture date and time");
+      if (info.orientation >= 2 && info.orientation <= 8) out.push("orientation tag");
+      if (info.hasXmp) out.push("XMP metadata");
+      if (info.hasIptc) out.push("IPTC metadata");
+      if (info.hasComment) out.push("JPEG comments");
+      if (info.hasText) out.push("embedded text");
+      if (info.hasExif) out.push("EXIF tags");
+      return out;
+    }
+    /**
+     * Build the clean download file name.
+     * @param {string} original - original file name.
+     * @param {string} ext - output extension without dot (jpg, png, webp).
+     * @returns {string} base + "_clean." + ext with unsafe characters replaced.
+     * EDGE: empty base becomes "photo"; path parts are stripped; characters outside A-Za-z0-9._ and space become _.
+     * WHY: fixed, safe download name from user input (no path tricks).
+     */
+    function buildCleanName(original, ext) {
+      var name = String(original || "").replace(/^.*[\\/]/, "");
+      var dot = name.lastIndexOf(".");
+      var base = dot > 0 ? name.slice(0, dot) : name;
+      base = base.replace(/[^A-Za-z0-9._ -]+/g, "_").replace(/\s+/g, " ").replace(/^[._ ]+|[._ ]+$/g, "");
+      if (!base) base = "photo";
+      if (base.length > 80) base = base.slice(0, 80);
+      var e = String(ext || "png").replace(/[^a-z0-9]/gi, "").toLowerCase() || "png";
+      return base + "_clean." + e;
+    }
+
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:controller]
+    // [SECURITY] All dynamic text goes through textContent; user photo bytes are only read, never sent anywhere.
+    (function () {
+      // [SEC:dom-refs]
+      var el = {
+        dropzone: document.getElementById("dropzone"),
+        fileInput: document.getElementById("file-input"),
+        dropTitle: document.getElementById("drop-title"),
+        dropHint: document.getElementById("drop-hint"),
+        previewWrap: document.getElementById("preview-wrap"),
+        fileLine: document.getElementById("file-line"),
+        previewImg: document.getElementById("preview-img"),
+        previewNote: document.getElementById("preview-note"),
+        gpsAlert: document.getElementById("gps-alert"),
+        stripBtn: document.getElementById("strip-btn"),
+        resetBtn: document.getElementById("reset-btn"),
+        status: document.getElementById("status-msg"),
+        summary: document.getElementById("summary"),
+        locDecimal: document.getElementById("loc-decimal"),
+        locDms: document.getElementById("loc-dms"),
+        locAlt: document.getElementById("loc-alt"),
+        locHint: document.getElementById("loc-hint"),
+        locMap: document.getElementById("loc-map"),
+        camMake: document.getElementById("cam-make"),
+        camModel: document.getElementById("cam-model"),
+        camLens: document.getElementById("cam-lens"),
+        dateCaptured: document.getElementById("date-captured"),
+        dateModified: document.getElementById("date-modified"),
+        imgDims: document.getElementById("img-dims"),
+        imgOrient: document.getElementById("img-orient"),
+        authArtist: document.getElementById("auth-artist"),
+        authCopy: document.getElementById("auth-copy"),
+        foundList: document.getElementById("found-list"),
+        showAll: document.getElementById("show-all"),
+        tagCount: document.getElementById("tag-count"),
+        tagBody: document.getElementById("tag-body"),
+        tagNote: document.getElementById("tag-note"),
+        resultBox: document.getElementById("result-box"),
+        resultTitle: document.getElementById("result-title"),
+        resultText: document.getElementById("result-text"),
+        resultRemoved: document.getElementById("result-removed"),
+        announce: document.getElementById("announce")
+      };
+
+      // [SEC:state]
+      // [DECISION] State lives in memory only (P0, no storage). A new file or Clear drops the old bytes and URLs.
+      var state = { seq: 0, fileName: "", fileSize: 0, bytes: null, info: null, previewUrl: "", busy: false };
+
+      /**
+       * Write the status line text and style class.
+       * @param {string} m - message text.
+       * @param {string} k - "" | "ok" | "err".
+       * @returns {void}
+       * EDGE: empty message clears the line.
+       * WHY: one place updates #status-msg so screen readers hear it once.
+       */
+      function setStatus(m, k) {
+        el.status.textContent = m || "";
+        el.status.className = "status " + (k || "");
+      }
+      /**
+       * Announce a short sentence to screen readers.
+       * @param {string} m - message text.
+       * @returns {void}
+       * EDGE: empty text clears the live region.
+       * WHY: visual result panels need a spoken counterpart.
+       */
+      function announce(m) { el.announce.textContent = m || ""; }
+      /**
+       * Fill one summary field or mark it as not found.
+       * @param {HTMLElement} node - target dd element.
+       * @param {string} value - text to show.
+       * @returns {void}
+       * EDGE: empty value shows MSG.notFound and the is-missing class.
+       * WHY: cards and the tag table must use textContent only.
+       */
+      function setField(node, value) {
+        var v = value == null ? "" : String(value);
+        if (v) { node.textContent = v; node.classList.remove("is-missing"); }
+        else { node.textContent = MSG.notFound; node.classList.add("is-missing"); }
+      }
+      /**
+       * Format a byte count for the file line.
+       * @param {number} n - bytes.
+       * @returns {string} e.g. 812 KB or 2.4 MB.
+       * EDGE: negative or non-numeric input returns "0 B".
+       * WHY: tells the user which file and how large it is.
+       */
+      function formatSize(n) {
+        if (!isFinite(n) || n < 0) return "0 B";
+        if (n < 1024) return n + " B";
+        if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+        return (n / (1024 * 1024)).toFixed(2) + " MB";
+      }
+      /**
+       * Enable or disable the main button and refresh the busy state.
+       * @returns {void}
+       * EDGE: the button is off without a loaded photo or while a clean copy is being made.
+       * WHY: prevents a second download while the first is still working.
+       */
+      function updateButtons() {
+        el.stripBtn.disabled = !(state.bytes && state.info && state.info.ok && !state.busy);
+        el.dropzone.setAttribute("aria-busy", state.busy ? "true" : "false");
+      }
+
+      // [SEC:render-preview]
+      /**
+       * Release the current preview object URL.
+       * @returns {void}
+       * EDGE: nothing to revoke is ignored.
+       * WHY: blob URLs hold memory until revoked.
+       */
+      function clearPreviewUrl() {
+        if (state.previewUrl) {
+          try { URL.revokeObjectURL(state.previewUrl); } catch (e) { /* ignore */ }
+          state.previewUrl = "";
+        }
+      }
+      /**
+       * Show the photo preview when the file is not too large.
+       * @param {string} fileName - original file name.
+       * @param {number} fileSize - bytes.
+       * @param {Uint8Array} bytes - file bytes.
+       * @param {Object} info - parsed info.
+       * @returns {void}
+       * EDGE: files over 60 MB skip the preview and show the skip note; preview errors are ignored.
+       * WHY: preview is a convenience; the summary and clean copy must still work for large files.
+       */
+      function renderPreview(fileName, fileSize, bytes, info) {
+        clearPreviewUrl();
+        el.previewWrap.hidden = false;
+        var fmt = info.format ? info.format.toUpperCase() : "";
+        el.fileLine.textContent = MSG.loadedLine.replace("{name}", fileName).replace("{size}", formatSize(fileSize)).replace("{format}", fmt);
+        if (fileSize > LIMITS.MAX_PREVIEW_NOTE) {
+          el.previewImg.hidden = true;
+          el.previewImg.removeAttribute("src");
+          el.previewNote.hidden = false;
+          el.previewNote.textContent = MSG.previewSkipped;
+          return;
+        }
+        var mime = info.format === "jpeg" ? "image/jpeg" : (info.format === "png" ? "image/png" : (info.format === "webp" ? "image/webp" : (info.format === "gif" ? "image/gif" : "image/bmp")));
+        try {
+          state.previewUrl = URL.createObjectURL(new Blob([bytes], { type: mime }));
+          el.previewImg.hidden = false;
+          el.previewNote.hidden = true;
+          el.previewNote.textContent = "";
+          el.previewImg.src = state.previewUrl;
+        } catch (e) {
+          el.previewImg.hidden = true;
+          el.previewNote.hidden = false;
+          el.previewNote.textContent = MSG.previewSkipped;
+        }
+      }
+
+      // [SEC:render-info]
+      /**
+       * Fill the summary cards, GPS alert, found list and tag table from an info record.
+       * @param {Object} info - parsed info.
+       * @param {boolean} loaded - true to show the summary, false to hide it.
+       * @returns {void}
+       * EDGE: missing values show "Not found"; the OpenStreetMap link is hidden without a position.
+       * WHY: one render path for both the loaded photo and the cleared state.
+       */
+      function renderInfo(info, loaded) {
+        el.summary.hidden = !loaded;
+        if (!loaded) {
+          el.gpsAlert.hidden = true;
+          el.foundList.textContent = "";
+          el.tagBody.textContent = "";
+          el.tagCount.textContent = "";
+          el.tagNote.hidden = true;
+          return;
+        }
+        var loc = info.location;
+        el.gpsAlert.hidden = !loc;
+        el.locHint.hidden = !loc;
+        if (loc) {
+          el.locDecimal.textContent = loc.lat.toFixed(LIMITS.GPS_DECIMALS) + ", " + loc.lon.toFixed(LIMITS.GPS_DECIMALS);
+          el.locDecimal.classList.remove("is-missing");
+          el.locDms.textContent = loc.latText + ", " + loc.lonText;
+          el.locDms.classList.remove("is-missing");
+          setField(el.locAlt, loc.altitudeText);
+          el.locMap.href = "https://www.openstreetmap.org/?mlat=" + loc.lat + "&mlon=" + loc.lon + "#map=15";
+          el.locMap.textContent = MSG.mapLink;
+          el.locMap.hidden = false;
+        } else {
+          setField(el.locDecimal, "");
+          setField(el.locDms, "");
+          setField(el.locAlt, "");
+          el.locMap.removeAttribute("href");
+          el.locMap.hidden = true;
+        }
+        setField(el.camMake, info.camera.make);
+        setField(el.camModel, info.camera.model);
+        setField(el.camLens, info.camera.lens);
+        setField(el.dateCaptured, info.dates.captured);
+        setField(el.dateModified, info.dates.modified);
+        if (info.width && info.height) setField(el.imgDims, info.width + " x " + info.height + " px");
+        else setField(el.imgDims, (info.format === "gif" || info.format === "bmp") ? MSG.dimsUnknown : "");
+        if (info.format === "gif" || info.format === "bmp") setField(el.imgOrient, "");
+        else if (info.orientation >= 2 && info.orientation <= 8) setField(el.imgOrient, MSG.orientationRotated.replace("{n}", String(info.orientation)));
+        else setField(el.imgOrient, MSG.orientationNormal);
+        setField(el.authArtist, info.author.artist);
+        setField(el.authCopy, info.author.copyright);
+        var removed = describeRemoved(info);
+        el.foundList.textContent = "";
+        var frag = document.createDocumentFragment();
+        if (!removed.length) {
+          var none = document.createElement("li");
+          none.textContent = MSG.foundNone;
+          frag.appendChild(none);
+        } else {
+          for (var i = 0; i < removed.length; i++) {
+            var li = document.createElement("li");
+            li.textContent = removed[i];
+            frag.appendChild(li);
+          }
+        }
+        el.foundList.appendChild(frag);
+        renderTags(info);
+      }
+
+      // [SEC:render-tags]
+      // [SECURITY] Every tag cell is written with textContent; hostile EXIF text stays plain text.
+      /**
+       * Fill the tag table, either the key tags or all tags when "Show all tags" is ticked.
+       * @param {Object} info - parsed info.
+       * @returns {void}
+       * EDGE: no tags shows the empty note; rows are capped at the LIMITS.MAX_TAGS cap.
+       * WHY: full EXIF blocks can be long; the key view keeps the common fields readable.
+       */
+      function renderTags(info) {
+        var all = Boolean(el.showAll.checked);
+        var tags = info.tags || [];
+        var shown = [];
+        for (var i = 0; i < tags.length && shown.length < LIMITS.MAX_TAGS; i++) {
+          var t = tags[i];
+          var keep = all || t.group === "GPS" || t.group === "XMP" || t.group === "IPTC" || t.group === "PNG text" || t.group === "PNG time" || t.group === "PNG" || t.group === "JPEG" || t.group === "WebP" || KEY_TAG_NAMES[t.name] === true;
+          if (keep) shown.push(t);
+        }
+        var frag = document.createDocumentFragment();
+        for (var j = 0; j < shown.length; j++) {
+          var tr = document.createElement("tr");
+          var td1 = document.createElement("td"); td1.textContent = shown[j].group;
+          var td2 = document.createElement("td"); td2.textContent = shown[j].name;
+          var td3 = document.createElement("td"); td3.textContent = shown[j].value;
+          tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+          frag.appendChild(tr);
+        }
+        el.tagBody.textContent = "";
+        el.tagBody.appendChild(frag);
+        el.tagCount.textContent = tags.length ? MSG.tagsShown.replace("{n}", String(shown.length)).replace("{m}", String(tags.length)) : "";
+        el.tagNote.hidden = tags.length > 0;
+        if (!tags.length) el.tagNote.textContent = MSG.noTags;
+      }
+
+      // [SEC:render-result]
+      /**
+       * Show the post-download result box.
+       * @param {Object} check - parsed info of the clean copy.
+       * @param {string[]} removed - labels from describeRemoved on the original.
+       * @param {string} fileName - download name.
+       * @param {string} note - optional re-save note (empty when none).
+       * @returns {void}
+       * EDGE: an empty removed list writes only the download line.
+       * WHY: confirms the clean copy passed its second scan.
+       */
+      function showResult(check, removed, fileName, note) {
+        el.resultTitle.textContent = MSG.downloadedPrefix + fileName;
+        var dims = check.width && check.height ? " (" + check.width + " x " + check.height + " px)" : "";
+        el.resultText.textContent = MSG.cleanOk + dims + (note ? " " + note : "");
+        el.resultRemoved.textContent = removed.length ? MSG.removedPrefix + removed.join(", ") : "";
+        el.resultBox.hidden = false;
+      }
+      /**
+       * Hide the result box.
+       * @returns {void}
+       * EDGE: none.
+       * WHY: a new file or a new strip action starts from a clean panel.
+       */
+      function hideResult() { el.resultBox.hidden = true; }
+
+      // [SEC:file-load]
+      /**
+       * Read a chosen file, parse its metadata and render the summary.
+       * @param {File} file - chosen photo file.
+       * @returns {Promise<void>}
+       * EDGE: empty file, unknown format or damaged bytes stop with an error message; a newer choice cancels an older one.
+       * WHY: the only entry point for photo bytes; nothing is uploaded.
+       */
+      async function loadFile(file) {
+        state.seq += 1;
+        var seq = state.seq;
+        state.bytes = null;
+        state.info = null;
+        state.fileName = file && file.name ? String(file.name) : "";
+        state.fileSize = file && typeof file.size === "number" ? file.size : 0;
+        hideResult();
+        clearPreviewUrl();
+        el.previewImg.removeAttribute("src");
+        el.previewImg.hidden = true;
+        el.previewWrap.hidden = true;
+        el.dropTitle.textContent = state.fileName || MSG.dropTitleIdle;
+        el.dropTitle.title = state.fileName || "";
+        el.dropHint.textContent = MSG.dropHintIdle;
+        renderInfo(null, false);
+        updateButtons();
+        if (!file) return;
+        if (state.fileSize === 0) { setStatus(MSG.empty, "err"); announce(MSG.empty); return; }
+        setStatus(MSG.reading, "");
+        var buf;
+        try { buf = await file.arrayBuffer(); } catch (e) { if (seq === state.seq) { setStatus(MSG.damaged, "err"); announce(MSG.damaged); } return; }
+        if (seq !== state.seq) return;
+        var bytes = new Uint8Array(buf);
+        if (!detectFormat(bytes)) { setStatus(MSG.unsupported, "err"); announce(MSG.unsupported); return; }
+        var info = null;
+        try { info = parseImage(bytes); } catch (e) { info = null; }
+        if (seq !== state.seq) return;
+        if (!info || !info.ok) { setStatus(MSG.damaged, "err"); announce(MSG.damaged); return; }
+        state.bytes = bytes;
+        state.info = info;
+        el.dropTitle.textContent = MSG.dropTitleLoaded;
+        renderPreview(state.fileName, state.fileSize, bytes, info);
+        renderInfo(info, true);
+        updateButtons();
+        if (info.hasMetadata) { setStatus(MSG.foundMeta, "ok"); announce(MSG.foundMeta); }
+        else { setStatus(MSG.noMeta, ""); announce(MSG.noMeta); }
+      }
+
+      // [SEC:export-resave]
+      // [SECURITY] Canvas re-save from a local blob URL; the drawn result is re-parsed before it is used.
+      /**
+       * Decode a Blob into an HTMLImageElement.
+       * @param {Blob} blob - image bytes as a blob.
+       * @returns {Promise<HTMLImageElement>} decoded image.
+       * EDGE: rejects on decode error or timeout-free error event.
+       * WHY: fallback when createImageBitmap is not available.
+       */
+      function loadImageElement(blob) {
+        return new Promise(function (resolve, reject) {
+          var url = "";
+          var img = new Image();
+          try { url = URL.createObjectURL(blob); } catch (e) { reject(e); return; }
+          img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+          img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("decode")); };
+          img.src = url;
+        });
+      }
+      /**
+       * Re-save a photo upright or as PNG through a canvas when lossless stripping cannot be used.
+       * @param {Uint8Array} bytes - original bytes.
+       * @param {Object} info - parsed info (format and orientation).
+       * @param {number} seq - load sequence to cancel stale jobs.
+       * @returns {Promise<Object>} {ok:true, bytes, ext, mime} or {ok:false}.
+       * EDGE: decode failure or a cancelled job returns ok:false; JPEG keeps quality 0.92;
+       *        the transform is applied only when the decoded size equals the raw SOF size (browser did not rotate).
+       * WHY: orientation-tagged JPEGs and GIF/BMP files need the browser decoder to keep the same look.
+       */
+      async function resaveViaCanvas(bytes, info, seq) {
+        var blob;
+        try { blob = new Blob([bytes], { type: "application/octet-stream" }); } catch (e) { return { ok: false }; }
+        var source = null, sw = 0, sh = 0;
+        if (typeof createImageBitmap === "function") {
+          try {
+            var bmp = await createImageBitmap(blob);
+            source = bmp; sw = bmp.width; sh = bmp.height;
+          } catch (e) { source = null; }
+        }
+        if (!source) {
+          try {
+            var img = await loadImageElement(blob);
+            source = img; sw = img.naturalWidth; sh = img.naturalHeight;
+          } catch (e) { return { ok: false }; }
+        }
+        try {
+          if (seq !== state.seq) return { ok: false };
+          if (!sw || !sh) return { ok: false };
+          // Modern browsers apply EXIF orientation when decoding, so the decoded size is already upright for 5-8.
+          // [ASSUME] Only when the decoded size still equals the raw SOF size do we apply the 5-8 transform ourselves.
+          // A square image cannot be told apart by size, so it is treated as already rotated by the browser.
+          var raw = info.format === "jpeg" ? (info.orientation || 1) : 1;
+          var needsTransform = raw >= 5 && raw <= 8 && info.width > 0 && info.height > 0 && info.width !== info.height && sw === info.width && sh === info.height;
+          var orient = needsTransform ? raw : 1;
+          var swap = orient >= 5 && orient <= 8;
+          var cw = swap ? sh : sw, ch = swap ? sw : sh;
+          var canvas = document.createElement("canvas");
+          canvas.width = cw;
+          canvas.height = ch;
+          var ctx = canvas.getContext("2d");
+          if (!ctx) return { ok: false };
+          ctx.save();
+          if (orient === 2) ctx.transform(-1, 0, 0, 1, cw, 0);
+          else if (orient === 3) ctx.transform(-1, 0, 0, -1, cw, ch);
+          else if (orient === 4) ctx.transform(1, 0, 0, -1, 0, ch);
+          else if (orient === 5) ctx.transform(0, 1, 1, 0, 0, 0);
+          else if (orient === 6) ctx.transform(0, 1, -1, 0, cw, 0);
+          else if (orient === 7) ctx.transform(0, -1, -1, 0, cw, ch);
+          else if (orient === 8) ctx.transform(0, -1, 1, 0, 0, ch);
+          ctx.drawImage(source, 0, 0, sw, sh);
+          ctx.restore();
+          var mime = info.format === "jpeg" ? "image/jpeg" : (info.format === "webp" && info.orientation > 1 ? "image/webp" : "image/png");
+          var ext = mime === "image/jpeg" ? "jpg" : (mime === "image/webp" ? "webp" : "png");
+          var quality = mime === "image/jpeg" ? LIMITS.JPEG_QUALITY : undefined;
+          var outBlob = await new Promise(function (resolve) { canvas.toBlob(resolve, mime, quality); });
+          if (!outBlob || seq !== state.seq) return { ok: false };
+          var ab = await outBlob.arrayBuffer();
+          return { ok: true, bytes: new Uint8Array(ab), ext: ext, mime: mime };
+        } catch (e) {
+          return { ok: false };
+        } finally {
+          if (source && typeof source.close === "function") { try { source.close(); } catch (e) { /* ignore */ } }
+        }
+      }
+
+      // [SEC:export-download]
+      // [SECURITY] Blob object URL from clean local bytes; the link is clicked once, removed and the URL revoked after 1.5 s.
+      /**
+       * Start a browser download from bytes with a fixed file name.
+       * @param {Uint8Array} data - clean file bytes.
+       * @param {string} name - download file name.
+       * @param {string} mime - MIME type.
+       * @returns {void}
+       * EDGE: URL revoked after 1.5 s; no network involved.
+       * WHY: Blob download works offline and from file://.
+       */
+      function downloadData(data, name, mime) {
+        var blob = new Blob([data], { type: mime });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = name;
+        link.rel = "noopener";
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        window.setTimeout(function () {
+          try { link.remove(); } catch (e) { /* ignore */ }
+          try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ }
+        }, 1500);
+      }
+
+      // [SEC:events-actions]
+      /**
+       * Make the clean copy, verify it with a second scan and download it.
+       * @returns {Promise<void>}
+       * EDGE: no photo or a busy job returns at once; a failed verification shows MSG.notClean and downloads nothing.
+       * WHY: main action; the original file is never changed.
+       */
+      async function stripAndDownload() {
+        if (!state.bytes || !state.info || state.busy) return;
+        var seq = state.seq;
+        var info = state.info;
+        state.busy = true;
+        hideResult();
+        updateButtons();
+        setStatus(MSG.making, "");
+        try {
+          var res = stripImageBytes(state.bytes);
+          var outBytes = null, ext = "", mime = "", note = "";
+          if (res.ok) {
+            outBytes = res.bytes; ext = res.ext; mime = res.mime;
+          } else if (res.needsResave) {
+            var rs = await resaveViaCanvas(state.bytes, info, seq);
+            if (seq !== state.seq) return;
+            if (!rs.ok) { setStatus(MSG.notClean, "err"); announce(MSG.notClean); return; }
+            outBytes = rs.bytes; ext = rs.ext; mime = rs.mime;
+            note = res.reason === "orientation" ? MSG.oriented : MSG.resavedPng;
+          } else {
+            setStatus(res.error || MSG.notClean, "err"); announce(res.error || MSG.notClean); return;
+          }
+          var check = null;
+          try { check = parseImage(outBytes); } catch (e) { check = null; }
+          if (!check || !check.ok || check.hasMetadata) { setStatus(MSG.notClean, "err"); announce(MSG.notClean); return; }
+          var name = buildCleanName(state.fileName, ext);
+          downloadData(outBytes, name, mime);
+          var removed = describeRemoved(info);
+          showResult(check, removed, name, note);
+          setStatus(MSG.cleanOk, "ok");
+          announce(MSG.downloadedPrefix + name + ". " + MSG.cleanOk);
+        } catch (e) {
+          if (seq === state.seq) { setStatus(MSG.notClean, "err"); announce(MSG.notClean); }
+        } finally {
+          if (seq === state.seq) { state.busy = false; updateButtons(); }
+        }
+      }
+
+      // [SEC:reset]
+      /**
+       * Clear the loaded photo, preview, summary and result.
+       * @param {boolean} moveFocus - true to put focus back on the file picker.
+       * @returns {void}
+       * EDGE: a running clean-copy job is cancelled through the sequence counter.
+       * WHY: one reset path for the Clear button, Escape and a new file.
+       */
+      function resetAll(moveFocus) {
+        state.seq += 1;
+        state.bytes = null;
+        state.info = null;
+        state.fileName = "";
+        state.fileSize = 0;
+        state.busy = false;
+        clearPreviewUrl();
+        el.previewWrap.hidden = true;
+        el.previewImg.removeAttribute("src");
+        el.previewImg.hidden = true;
+        el.previewNote.hidden = true;
+        el.fileLine.textContent = "";
+        el.fileInput.value = "";
+        el.dropTitle.textContent = MSG.dropTitleIdle;
+        el.dropTitle.title = "";
+        el.dropHint.textContent = MSG.dropHintIdle;
+        el.showAll.checked = false;
+        hideResult();
+        renderInfo(null, false);
+        updateButtons();
+        setStatus(moveFocus ? MSG.resetDone : "", "");
+        announce(MSG.resetDone);
+        if (moveFocus) el.fileInput.focus();
+      }
+
+      // [SEC:events-file]
+      /**
+       * Event handler: #file-input change -> load the chosen file.
+       * @param {Event} event - change event.
+       * @returns {void}
+       * EDGE: no file selected is ignored; one file per load.
+       * WHY: picker entry to loadFile.
+       */
+      function onFileChange(event) {
+        var files = event.target && event.target.files ? event.target.files : null;
+        if (files && files.length > 0) loadFile(files[0]);
+      }
+      /**
+       * Event handler: #dropzone dragenter / dragover -> allow the drop and show the outline.
+       * @param {DragEvent} event - drag event.
+       * @returns {void}
+       * EDGE: ignored while a clean copy is being made.
+       * WHY: dropping a file on the box is the second way to choose a photo.
+       */
+      function onDragOver(event) {
+        if (state.busy) return;
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+        el.dropzone.classList.add("is-dragover");
+      }
+      /**
+       * Event handler: #dropzone drop -> load the first dropped file.
+       * @param {DragEvent} event - drop event.
+       * @returns {void}
+       * EDGE: multiple files: only the first is read; missing dataTransfer is ignored.
+       * WHY: drop entry to loadFile.
+       */
+      function onDrop(event) {
+        event.preventDefault();
+        el.dropzone.classList.remove("is-dragover");
+        if (state.busy) return;
+        var files = event.dataTransfer && event.dataTransfer.files ? event.dataTransfer.files : null;
+        if (files && files.length > 0) loadFile(files[0]);
+      }
+
+      // [SEC:events]
+      /**
+       * Event handler: #strip-btn click -> make and download the clean copy.
+       * @returns {void}
+       * EDGE: disabled until a photo is loaded; shows MSG.notClean on failure.
+       * WHY: main button wiring.
+       */
+      function onStripClick() { stripAndDownload(); }
+      /**
+       * Event handler: #reset-btn click -> clear everything.
+       * @returns {void}
+       * EDGE: always allowed, also while busy (cancels the job).
+       * WHY: reset button wiring.
+       */
+      function onResetClick() { resetAll(true); }
+      /**
+       * Event handler: document keydown Escape -> clear everything unless the user is typing in a field.
+       * @param {KeyboardEvent} e - key event.
+       * @returns {void}
+       * EDGE: ignored inside input, textarea, select or contentEditable targets.
+       * WHY: Escape clears without stealing the key from form fields.
+       */
+      function onEscape(e) {
+        if (e.key !== "Escape") return;
+        var t = e.target || document.activeElement;
+        var tag = t && t.tagName ? t.tagName : "";
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (t && t.isContentEditable)) return;
+        resetAll(true);
+      }
+      /**
+       * Event handler: #show-all change -> redraw the tag table.
+       * @returns {void}
+       * EDGE: ignored when no photo is loaded.
+       * WHY: full tag view toggle wiring.
+       */
+      function onShowAllChange() {
+        if (state.info && state.info.ok) renderTags(state.info);
+      }
+      /**
+       * Event handler: #dropzone click -> open the file picker unless the click is inside the file input.
+       * @param {MouseEvent} event - click event.
+       * @returns {void}
+       * EDGE: ignored while busy; a synthetic click on the input does not loop.
+       * WHY: the whole dropzone behaves like a picker.
+       */
+      function onDropzoneClick(event) {
+        if (state.busy) return;
+        if (event.target === el.fileInput) return;
+        el.fileInput.click();
+      }
+      el.fileInput.addEventListener("change", onFileChange);
+      el.stripBtn.addEventListener("click", onStripClick);
+      el.resetBtn.addEventListener("click", onResetClick);
+      el.showAll.addEventListener("change", onShowAllChange);
+      el.dropzone.addEventListener("click", onDropzoneClick);
+      el.dropzone.addEventListener("dragenter", onDragOver);
+      el.dropzone.addEventListener("dragover", onDragOver);
+      el.dropzone.addEventListener("dragleave", function () { el.dropzone.classList.remove("is-dragover"); });
+      el.dropzone.addEventListener("drop", onDrop);
+      document.addEventListener("keydown", onEscape);
+      updateButtons();
+      renderInfo(null, false);
+    })();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (node) { node.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

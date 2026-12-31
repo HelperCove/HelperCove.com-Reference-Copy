@@ -1,0 +1,1548 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Image Redactor
+Tool Slug:        image-redactor
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Own canvas pixel engine (black fill, block average pixelate, box blur) from _team/specs/build/image-redactor.md
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:    from reports/image-redactor.json (full review). Later re-sign-offs are listed there.
+  Builder+Annotator: Freebuff  2026-12-31  not recorded  reports/review/image-redactor-build.md
+  Lead:              Claude Sonnet  2026-12-31  not recorded  reports/review/image-redactor-lead.md
+  Security:          Codex  2026-12-31  not recorded  reports/review/image-redactor-security.md
+  QA:                Antigravity (Gemini)  2026-12-31  not recorded  reports/review/image-redactor-qa.md
+  Final sign-off:    Claude Opus  2026-12-31  PASS  audit/image-redactor/AUDIT.md
+  Findings: 4 / fixed 3 / accepted 1    Fix rounds: 1    Big 5: PASS    Fallback: n/a
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Image Redactor — Black Out, Pixelate or Blur Parts of a Photo, Free</title>
+  <meta name="description" content="Hide text, faces or numbers in an image with black boxes, pixelation or blur, then download a flattened copy where the pixels are removed. Runs in your browser; no upload.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .drop{border:3px dashed var(--line);border-radius:var(--r);padding:22px;text-align:center}
+    .drop.over{outline:3px solid var(--focus);outline-offset:2px}
+    .drop .actions{justify-content:center}
+    .workspace{display:grid;gap:16px}
+    .toolbar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;border:3px solid var(--line);border-radius:var(--r);padding:14px}
+    .grp{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;min-width:0}
+    .grp>label,.grp>.lab{margin:0;font-size:.92rem;width:100%}
+    .grp select{width:auto;min-width:9rem}
+    .grp input[type=range]{width:9rem}
+    .stagebox{position:relative;overflow:hidden;border:3px solid var(--line);border-radius:var(--r);background:#ffffff repeating-conic-gradient(#e2e2e2 0 25%,#ffffff 0 50%) 0 0/24px 24px;min-height:220px;max-height:70vh;display:flex;align-items:center;justify-content:center;touch-action:none}
+    #canvas{display:block;cursor:crosshair;max-width:none}
+    .export{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;border:3px solid var(--line);border-radius:var(--r);padding:14px}
+    .export .actions{margin-top:0;flex:1 1 240px}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="image-tools.html" data-category>Images and design</a></p>
+      <h1>Image Redactor</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Black out, pixelate or blur parts of a photo, then download a copy where those pixels are gone.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="image-redactor.html" download="helpercove-image-redactor.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage" aria-label="Tool workspace">
+        <div class="drop" id="drop">
+          <p class="drop-trust" id="dropText">Drop a PNG, JPG or WebP image here, or choose a file. It never leaves your device.</p>
+          <div class="actions">
+            <button type="button" class="btn-main" id="chooseBtn">Choose Image</button>
+            <input type="file" id="fileInput" class="sr" accept="image/png,image/jpeg,image/webp" aria-label="Choose an image">
+          </div>
+        </div>
+        <p id="statusMsg" class="status" role="status" aria-live="polite"></p>
+        <section id="editor" class="workspace" aria-label="Redaction editor" hidden>
+          <div class="toolbar" role="toolbar" aria-label="Redaction tools">
+            <div class="grp">
+              <span class="lab" id="toolLab">Tool</span>
+              <div class="chips" role="group" aria-labelledby="toolLab">
+                <button type="button" id="toolBox" aria-pressed="true">Box</button>
+                <button type="button" id="toolBrush" aria-pressed="false">Brush</button>
+                <button type="button" id="toolPan" aria-pressed="false">Pan</button>
+              </div>
+            </div>
+            <div class="grp">
+              <label for="styleSel">Mark style</label>
+              <select id="styleSel">
+                <option value="black" selected>Solid black</option>
+                <option value="pixelate">Pixelate</option>
+                <option value="blur">Blur</option>
+              </select>
+            </div>
+            <div class="grp" id="strengthGrp" hidden>
+              <label for="strengthRange">Strength <span id="strengthVal">16</span> px</label>
+              <input type="range" id="strengthRange" min="4" max="48" step="1" value="16">
+            </div>
+            <div class="grp" id="brushGrp" hidden>
+              <label for="brushRange">Brush size <span id="brushVal">8</span> px</label>
+              <input type="range" id="brushRange" min="2" max="60" step="1" value="8">
+            </div>
+            <div class="grp">
+              <label for="zoomRange">Zoom <span id="zoomVal">100%</span></label>
+              <input type="range" id="zoomRange" min="25" max="400" step="5" value="100">
+              <button type="button" id="fitBtn">Fit</button>
+              <button type="button" id="actualBtn">100%</button>
+            </div>
+            <div class="grp">
+              <span class="lab">Edit</span>
+              <div class="chips">
+                <button type="button" id="undoBtn">Undo</button>
+                <button type="button" id="redoBtn">Redo</button>
+                <button type="button" id="deleteBtn">Delete selected</button>
+                <button type="button" id="clearBtn">Clear all</button>
+              </div>
+            </div>
+          </div>
+          <div class="stagebox" id="stage">
+            <canvas id="canvas" width="10" height="10" aria-label="Image preview with redactions"></canvas>
+          </div>
+          <p class="note" id="infoLine">Choose an image to start.</p>
+          <p class="warn" id="warnLine">Blur and pixelation can be partly reversed. Use a solid black box for secrets, zoom in and check before sharing.</p>
+          <div class="export">
+            <div class="grp">
+              <label for="formatSel">Download format</label>
+              <select id="formatSel">
+                <option value="png" selected>PNG (lossless)</option>
+                <option value="jpg">JPG</option>
+              </select>
+            </div>
+            <div class="grp" id="qualityGrp" hidden>
+              <label for="qualityRange">JPG quality <span id="qualityVal">90</span>%</label>
+              <input type="range" id="qualityRange" min="60" max="100" step="1" value="90">
+            </div>
+            <div class="actions">
+              <button type="button" class="btn-main" id="downloadBtn">Download redacted image</button>
+            </div>
+          </div>
+          <p class="note" id="hintLine">After saving, zoom in on the saved file, or load it back into this tool; try selecting or copying — there is no hidden layer.</p>
+        </section>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="image-redactor.html" download="helpercove-image-redactor.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/image-redactor.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <section class="prose" aria-label="About this tool">
+        <h2>How it works</h2>
+        <p>Open an image and drag a box over the part you want to hide, or paint with the brush. Pick Solid black for secrets, or Pixelate and Blur for softer marks. Zoom in to place a box precisely. Click a box to select it, drag to move it, use its corner handles to resize it, or press Delete to remove it. Undo and Redo keep up to 60 steps.</p>
+        <p>When you download, the page draws the original image on a new canvas, applies every redaction to those pixels and saves only that canvas. The hidden pixels are gone in the file, not covered by a layer.</p>
+        <h2>Good to know</h2>
+        <p>Blur and pixelation can be partly reversed with the right tools. Use a solid black box for passwords, ID numbers and anything sensitive, and zoom in to check the result before you share it. Images up to 6000 px on the longest side and 36 megapixels are supported. Nothing is uploaded, stored or logged.</p>
+        <h2>Questions</h2>
+        <details><summary>Is my image uploaded?</summary><p>No. The image is edited and exported in your browser; nothing is sent to a server.</p></details>
+        <details><summary>Is blur or pixelation safe for secrets?</summary><p>Not always. Blur and pixelation can sometimes be partly reversed. Use a solid black box for passwords, ID numbers and anything sensitive.</p></details>
+        <details><summary>Are the original pixels still under the box?</summary><p>No. The export draws the image onto a new canvas, applies each redaction to those pixels and saves only that canvas, so there is no hidden layer or second copy of the original.</p></details>
+      </section>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/image-redactor/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:umd]
+    /* Engine shared by the page and a headless self-check: window.HCRedact in a browser, module.exports in Node. */
+    (function (root, factory) {
+      if (typeof module === "object" && module.exports) { module.exports = factory(); }
+      else { root.HCRedact = factory(); }
+    })(typeof self !== "undefined" ? self : this, function () {
+      // [SEC:constants]
+      // [LIMIT] Image caps: 6000 px longest side, 36 megapixels; preview capped at 1400 px; undo capped at 60 steps.
+      var LIMITS = { MAX_DIM: 6000, MAX_PIXELS: 36000000, PREVIEW_MAX: 1400, UNDO_MAX: 60, BOX_MIN: 3,
+        PIXEL_MIN: 4, PIXEL_MAX: 48, PIXEL_DEFAULT: 16, BLUR_MIN: 4, BLUR_MAX: 64, BLUR_DEFAULT: 12, BLUR_FACTOR: 0.75,
+        BRUSH_MIN: 2, BRUSH_MAX: 60, BRUSH_DEFAULT: 8, ZOOM_MIN: 0.25, ZOOM_MAX: 4,
+        JPEG_Q_MIN: 60, JPEG_Q_MAX: 100, JPEG_Q_DEFAULT: 90 };
+
+      // [SEC:messages]
+      /* Every user-facing string lives here so reviewers can read them in one place. */
+      var MSG = {
+        badType: "Unsupported file type. Choose a PNG, JPG, or WebP image.",
+        badImage: "Could not read that image. The file may be damaged or not a supported format.",
+        emptyFile: "That file is empty. Choose an image.",
+        tooLarge: "This image is too large. Use an image up to 6000 px on the longest side and 36 megapixels.",
+        warn: "Blur and pixelation can be partly reversed. Use a solid black box for secrets, zoom in and check before sharing.",
+        exported: "Redacted image downloaded. The marked pixels are removed in the saved copy.",
+        exportFail: "Could not create the image file. Try a smaller image or another format."
+      };
+
+      /**
+       * Check an image size against the longest-side and megapixel limits.
+       * @param {number} w - image width in pixels.
+       * @param {number} h - image height in pixels.
+       * @returns {{ok:boolean, megapixels?:number, error?:string}} ok plus megapixels, or the error text.
+       * EDGE: non-finite or non-positive sizes are rejected as too large.
+       * WHY: 6000 px and 36 MP keep canvas memory bounded; exactly 36 MP is rejected (spec test 1).
+       */
+      function validateImageSize(w, h) {
+        if (typeof w !== "number" || typeof h !== "number" || !isFinite(w) || !isFinite(h) || w <= 0 || h <= 0) {
+          return { ok: false, error: MSG.tooLarge };
+        }
+        if (w > LIMITS.MAX_DIM || h > LIMITS.MAX_DIM || w * h >= LIMITS.MAX_PIXELS) {
+          return { ok: false, error: MSG.tooLarge };
+        }
+        return { ok: true, megapixels: Math.round((w * h) / 1e5) / 10 };
+      }
+
+      /**
+       * Keep a box inside the image and drop boxes smaller than 3 px.
+       * @param {object} box - {id, type:"box", mode, x, y, w, h, strength} in image pixels.
+       * @param {number} W - image width in pixels.
+       * @param {number} H - image height in pixels.
+       * @returns {{ok:boolean, box?:object, error?:string}} clamped copy, or ok:false when too small.
+       * EDGE: negative sizes, boxes past the edges, fractional values, non-numeric input.
+       * WHY: every draw and resize path uses this one clamp so no mark can sit outside the image.
+       */
+      function clampBox(box, W, H) {
+        if (!box || typeof box.x !== "number" || typeof box.y !== "number" || typeof box.w !== "number" || typeof box.h !== "number" ||
+            !isFinite(box.x) || !isFinite(box.y) || !isFinite(box.w) || !isFinite(box.h) || !isFinite(W) || !isFinite(H)) {
+          return { ok: false, error: "invalid box" };
+        }
+        var x0 = Math.max(0, Math.min(W, Math.min(box.x, box.x + box.w)));
+        var x1 = Math.max(0, Math.min(W, Math.max(box.x, box.x + box.w)));
+        var y0 = Math.max(0, Math.min(H, Math.min(box.y, box.y + box.h)));
+        var y1 = Math.max(0, Math.min(H, Math.max(box.y, box.y + box.h)));
+        x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+        if (x1 - x0 < LIMITS.BOX_MIN || y1 - y0 < LIMITS.BOX_MIN) { return { ok: false, error: "box too small" }; }
+        return { ok: true, box: { id: box.id, type: "box", mode: box.mode, x: x0, y: y0, w: x1 - x0, h: y1 - y0, strength: box.strength } };
+      }
+
+      /**
+       * Build the download file name from a local date and extension.
+       * @param {Date} date - local date.
+       * @param {string} ext - "png" or "jpg".
+       * @returns {string} helpercove-redacted-YYYYMMDD.ext.
+       * EDGE: any extension other than "jpg" is written as "png".
+       * WHY: a fixed neutral name keeps no personal data in the file name.
+       */
+      function makeFilename(date, ext) {
+        var d = date instanceof Date ? date : new Date();
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, "0");
+        var day = String(d.getDate()).padStart(2, "0");
+        var e = ext === "jpg" ? "jpg" : "png";
+        return "helpercove-redacted-" + y + m + day + "." + e;
+      }
+
+      /**
+       * Convert the displayed blur radius to the applied radius.
+       * @param {number} display - slider value in px (4 to 64).
+       * @returns {number} whole-pixel radius, at least 1 (display x 0.75).
+       * EDGE: tiny values give 1 so a blur always runs.
+       * WHY: the slider shows the visual size; the engine applies 0.75 of it (spec default 12 -> 9).
+       */
+      function blurRadius(display) {
+        var n = Number(display);
+        if (!isFinite(n) || n <= 0) { return 1; }
+        return Math.max(1, Math.round(n * LIMITS.BLUR_FACTOR));
+      }
+
+      /**
+       * Map a screen point to image pixels using the canvas rect and current scale.
+       * @param {number} clientX - pointer X in viewport pixels.
+       * @param {number} clientY - pointer Y in viewport pixels.
+       * @param {{left:number, top:number}} rect - canvas bounding rect (includes letterbox and pan offsets).
+       * @param {{scale:number}} view - CSS pixels per image pixel.
+       * @param {number} W - image width in pixels.
+       * @param {number} H - image height in pixels.
+       * @returns {{x:number, y:number}} point in image pixels (may sit outside 0..W / 0..H).
+       * EDGE: scale 0 or missing returns the origin; values are not clamped here.
+       * WHY: one mapping for draw, move and resize so zoom and pan always agree (spec test 9).
+       */
+      function toImagePoint(clientX, clientY, rect, view, W, H) {
+        var s = view && view.scale > 0 ? view.scale : 1;
+        var left = rect && typeof rect.left === "number" ? rect.left : 0;
+        var top = rect && typeof rect.top === "number" ? rect.top : 0;
+        return { x: (clientX - left) / s, y: (clientY - top) / s };
+      }
+
+      /**
+       * Map an image point back to the canvas display position.
+       * @param {number} x - image X in pixels.
+       * @param {number} y - image Y in pixels.
+       * @param {{scale:number}} view - CSS pixels per image pixel.
+       * @returns {{x:number, y:number}} position relative to the canvas top-left in CSS pixels.
+       * EDGE: missing view falls back to scale 1.
+       * WHY: the inverse of toImagePoint for selection handles and overlays.
+       */
+      function toScreenPoint(x, y, view) {
+        var s = view && view.scale > 0 ? view.scale : 1;
+        return { x: x * s, y: y * s };
+      }
+
+      /**
+       * Distance from a point to a line segment.
+       * @param {number} px - point X.
+       * @param {number} py - point Y.
+       * @param {number} ax - segment start X.
+       * @param {number} ay - segment start Y.
+       * @param {number} bx - segment end X.
+       * @param {number} by - segment end Y.
+       * @returns {number} shortest distance in pixels.
+       * EDGE: zero-length segment returns the point distance.
+       * WHY: brush hit tests need the stroke width around the sampled path.
+       */
+      function pointSegDist(px, py, ax, ay, bx, by) {
+        var dx = bx - ax, dy = by - ay;
+        var len2 = dx * dx + dy * dy;
+        var t = len2 > 0 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
+        t = Math.max(0, Math.min(1, t));
+        var cx = ax + t * dx, cy = ay + t * dy;
+        return Math.sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy));
+      }
+
+      /**
+       * Find the topmost mark under an image point.
+       * @param {Array<object>} marks - boxes and brush strokes in draw order.
+       * @param {number} x - image X in pixels.
+       * @param {number} y - image Y in pixels.
+       * @returns {string|null} mark id, or null when nothing is hit.
+       * EDGE: empty list returns null; a brush uses radius + 4 px tolerance.
+       * WHY: later marks paint over earlier ones, so the hit test walks the list backwards (spec test 8).
+       */
+      function hitTest(marks, x, y) {
+        if (!Array.isArray(marks)) { return null; }
+        for (var i = marks.length - 1; i >= 0; i--) {
+          var m = marks[i];
+          if (!m) { continue; }
+          if (m.type === "box") {
+            if (x >= m.x && x <= m.x + m.w && y >= m.y && y <= m.y + m.h) { return m.id; }
+          } else if (m.type === "brush" && Array.isArray(m.points) && m.points.length) {
+            var tol = m.radius + 4;
+            if (m.points.length === 1) {
+              if (Math.sqrt((x - m.points[0].x) * (x - m.points[0].x) + (y - m.points[0].y) * (y - m.points[0].y)) <= tol) { return m.id; }
+            } else {
+              for (var j = 1; j < m.points.length; j++) {
+                if (pointSegDist(x, y, m.points[j - 1].x, m.points[j - 1].y, m.points[j].x, m.points[j].y) <= tol) { return m.id; }
+              }
+            }
+          }
+        }
+        return null;
+      }
+
+      /**
+       * Pick which corner handle of a box is near a point.
+       * @param {object} box - box mark in image pixels.
+       * @param {number} x - image X in pixels.
+       * @param {number} y - image Y in pixels.
+       * @param {number} tol - tolerance in image pixels.
+       * @returns {string|null} "nw", "ne", "sw" or "se", or null.
+       * EDGE: tol <= 0 uses 8 px.
+       * WHY: corner drags resize a selected box from the fixed opposite corner.
+       */
+      function cornerHandle(box, x, y, tol) {
+        if (!box || box.type !== "box") { return null; }
+        var t = tol > 0 ? tol : 8;
+        var pts = [["nw", box.x, box.y], ["ne", box.x + box.w, box.y], ["sw", box.x, box.y + box.h], ["se", box.x + box.w, box.y + box.h]];
+        for (var i = 0; i < pts.length; i++) {
+          if (Math.abs(x - pts[i][1]) <= t && Math.abs(y - pts[i][2]) <= t) { return pts[i][0]; }
+        }
+        return null;
+      }
+
+      /**
+       * Fill the gaps in a brush path with evenly spaced points.
+       * @param {Array<{x:number,y:number}>} points - raw pointer points in image pixels.
+       * @param {number} step - maximum distance between samples in pixels.
+       * @returns {Array<{x:number,y:number}>} expanded point list.
+       * EDGE: non-array returns []; step <= 0 uses 1.
+       * WHY: a fast drag must leave a solid stroke with no gaps.
+       */
+      function sampleBrushPoints(points, step) {
+        if (!Array.isArray(points) || !points.length) { return []; }
+        var st = step > 0 ? step : 1;
+        var out = [{ x: points[0].x, y: points[0].y }];
+        for (var i = 1; i < points.length; i++) {
+          var a = points[i - 1], b = points[i];
+          var len = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
+          var n = Math.max(1, Math.ceil(len / st));
+          for (var k = 1; k <= n; k++) {
+            out.push({ x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n });
+          }
+        }
+        return out;
+      }
+
+      /**
+       * Average every block in a region and write the average back (destructive pixelate).
+       * @param {CanvasRenderingContext2D} ctx - context holding the pixels.
+       * @param {number} x0 - region left in canvas pixels (whole number).
+       * @param {number} y0 - region top in canvas pixels.
+       * @param {number} x1 - region right, exclusive.
+       * @param {number} y1 - region bottom, exclusive.
+       * @param {number} block - block size in canvas pixels, at least 1.
+       * @returns {void}
+       * EDGE: clipped to the canvas; tiny blocks use 1; alpha is averaged with colour.
+       * WHY: blocks are aligned to the region origin so results are repeatable (spec test 4).
+       */
+      function pixelateArea(ctx, x0, y0, x1, y1, block) {
+        var bx0 = Math.max(0, Math.floor(x0)), by0 = Math.max(0, Math.floor(y0));
+        var bx1 = Math.min(ctx.canvas.width, Math.ceil(x1)), by1 = Math.min(ctx.canvas.height, Math.ceil(y1));
+        var w = bx1 - bx0, h = by1 - by0;
+        if (w <= 0 || h <= 0) { return; }
+        var b = Math.max(1, Math.round(block));
+        var img = ctx.getImageData(bx0, by0, w, h);
+        var d = img.data;
+        for (var yy = 0; yy < h; yy += b) {
+          for (var xx = 0; xx < w; xx += b) {
+            var xe = Math.min(w, xx + b), ye = Math.min(h, yy + b);
+            var r = 0, g = 0, bl = 0, al = 0, cnt = 0;
+            for (var y = yy; y < ye; y++) {
+              for (var x = xx; x < xe; x++) {
+                var i = (y * w + x) * 4;
+                r += d[i]; g += d[i + 1]; bl += d[i + 2]; al += d[i + 3]; cnt++;
+              }
+            }
+            r = Math.round(r / cnt); g = Math.round(g / cnt); bl = Math.round(bl / cnt); al = Math.round(al / cnt);
+            for (var y2 = yy; y2 < ye; y2++) {
+              for (var x2 = xx; x2 < xe; x2++) {
+                var j = (y2 * w + x2) * 4;
+                d[j] = r; d[j + 1] = g; d[j + 2] = bl; d[j + 3] = al;
+              }
+            }
+          }
+        }
+        ctx.putImageData(img, bx0, by0);
+      }
+
+      /**
+       * Blur a region with two box-blur passes (horizontal then vertical) and write it back.
+       * @param {CanvasRenderingContext2D} ctx - context holding the pixels.
+       * @param {number} x0 - region left in canvas pixels.
+       * @param {number} y0 - region top in canvas pixels.
+       * @param {number} x1 - region right, exclusive.
+       * @param {number} y1 - region bottom, exclusive.
+       * @param {number} radius - blur radius in canvas pixels, at least 1.
+       * @returns {void}
+       * EDGE: reads a padded copy so edges do not darken; writes only inside the region.
+       * WHY: two 1-D box passes give a soft edge in plain JS with no library (spec test 5).
+       */
+      function blurArea(ctx, x0, y0, x1, y1, radius) {
+        var r = Math.max(1, Math.round(radius));
+        var W = ctx.canvas.width, H = ctx.canvas.height;
+        var ix0 = Math.max(0, Math.floor(x0)), iy0 = Math.max(0, Math.floor(y0));
+        var ix1 = Math.min(W, Math.ceil(x1)), iy1 = Math.min(H, Math.ceil(y1));
+        if (ix1 <= ix0 || iy1 <= iy0) { return; }
+        var px0 = Math.max(0, ix0 - r), py0 = Math.max(0, iy0 - r);
+        var px1 = Math.min(W, ix1 + r), py1 = Math.min(H, iy1 + r);
+        var w = px1 - px0, h = py1 - py0;
+        var src = ctx.getImageData(px0, py0, w, h).data;
+        var tmp = new Uint8ClampedArray(src.length);
+        var out = new Uint8ClampedArray(src.length);
+        var x, y, c, k, sum, cnt, i;
+        for (y = 0; y < h; y++) {
+          for (x = 0; x < w; x++) {
+            sum = [0, 0, 0, 0]; cnt = 0;
+            for (k = Math.max(0, x - r); k <= Math.min(w - 1, x + r); k++) {
+              i = (y * w + k) * 4;
+              sum[0] += src[i]; sum[1] += src[i + 1]; sum[2] += src[i + 2]; sum[3] += src[i + 3]; cnt++;
+            }
+            i = (y * w + x) * 4;
+            for (c = 0; c < 4; c++) { tmp[i + c] = Math.round(sum[c] / cnt); }
+          }
+        }
+        for (y = 0; y < h; y++) {
+          for (x = 0; x < w; x++) {
+            sum = [0, 0, 0, 0]; cnt = 0;
+            for (k = Math.max(0, y - r); k <= Math.min(h - 1, y + r); k++) {
+              i = (k * w + x) * 4;
+              sum[0] += tmp[i]; sum[1] += tmp[i + 1]; sum[2] += tmp[i + 2]; sum[3] += tmp[i + 3]; cnt++;
+            }
+            i = (y * w + x) * 4;
+            for (c = 0; c < 4; c++) { out[i + c] = Math.round(sum[c] / cnt); }
+          }
+        }
+        var rw = ix1 - ix0, rh = iy1 - iy0;
+        var dest = ctx.createImageData(rw, rh);
+        for (y = iy0; y < iy1; y++) {
+          for (x = ix0; x < ix1; x++) {
+            var si = ((y - py0) * w + (x - px0)) * 4;
+            var di = ((y - iy0) * rw + (x - ix0)) * 4;
+            dest.data[di] = out[si]; dest.data[di + 1] = out[si + 1];
+            dest.data[di + 2] = out[si + 2]; dest.data[di + 3] = out[si + 3];
+          }
+        }
+        ctx.putImageData(dest, ix0, iy0);
+      }
+
+      /**
+       * Draw a solid black brush stroke along a path.
+       * @param {CanvasRenderingContext2D} ctx - target context.
+       * @param {object} mark - brush mark with points and radius in image pixels.
+       * @param {number} scale - canvas pixels per image pixel.
+       * @returns {void}
+       * EDGE: a single point draws a filled circle; empty points draws nothing.
+       * WHY: black ink must be opaque so no source pixel survives (spec test 6).
+       */
+      function strokeBlack(ctx, mark, scale) {
+        var pts = sampleBrushPoints(mark.points, Math.max(1, mark.radius * 0.5));
+        if (!pts.length) { return; }
+        var lw = Math.max(1, mark.radius * 2 * scale);
+        ctx.save();
+        ctx.fillStyle = "#000000";
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = lw;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        if (pts.length === 1) {
+          ctx.beginPath();
+          ctx.arc(pts[0].x * scale, pts[0].y * scale, lw / 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x * scale, pts[0].y * scale);
+          for (var i = 1; i < pts.length; i++) { ctx.lineTo(pts[i].x * scale, pts[i].y * scale); }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      /**
+       * Apply one mark to a context at the given scale (destructive: pixels change in place).
+       * @param {CanvasRenderingContext2D} ctx - target context.
+       * @param {object} mark - box or brush mark in image pixels.
+       * @param {number} scale - canvas pixels per image pixel.
+       * @returns {void}
+       * EDGE: unknown mode or bad mark is skipped; regions are clipped to the canvas.
+       * WHY: preview and export share this one function with different scales, so the export always matches the preview.
+       */
+      function applyMark(ctx, mark, scale) {
+        if (!mark || !mark.mode) { return; }
+        var s = scale > 0 ? scale : 1;
+        var r, i, sp;
+        if (mark.type === "box") {
+          var x0 = mark.x * s, y0 = mark.y * s, x1 = (mark.x + mark.w) * s, y1 = (mark.y + mark.h) * s;
+          if (mark.mode === "black") {
+            ctx.save();
+            ctx.fillStyle = "#000000";
+            ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+            ctx.restore();
+          } else if (mark.mode === "pixelate") {
+            pixelateArea(ctx, x0, y0, x1, y1, Math.max(1, mark.strength * s));
+          } else if (mark.mode === "blur") {
+            blurArea(ctx, x0, y0, x1, y1, Math.max(1, blurRadius(mark.strength) * s));
+          }
+          return;
+        }
+        if (mark.type === "brush") {
+          if (mark.mode === "black") { strokeBlack(ctx, mark, s); return; }
+          // [DECISION] Pixelate or blur brush stamps a square the size of the brush at each sample point.
+          sp = sampleBrushPoints(mark.points, Math.max(1, mark.radius * 0.75));
+          for (i = 0; i < sp.length; i++) {
+            r = Math.max(1, mark.radius * s);
+            var cx = sp[i].x * s, cy = sp[i].y * s;
+            if (mark.mode === "pixelate") {
+              pixelateArea(ctx, cx - r, cy - r, cx + r, cy + r, Math.max(1, mark.strength * s));
+            } else if (mark.mode === "blur") {
+              blurArea(ctx, cx - r, cy - r, cx + r, cy + r, Math.max(1, blurRadius(mark.strength) * s));
+            }
+          }
+        }
+      }
+
+      /**
+       * Apply every mark in order to a context (later marks paint over earlier ones).
+       * @param {CanvasRenderingContext2D} ctx - target context.
+       * @param {number} W - context width in canvas pixels.
+       * @param {number} H - context height in canvas pixels.
+       * @param {Array<object>} marks - boxes and brush strokes in image pixels.
+       * @param {number} scale - canvas pixels per image pixel.
+       * @returns {void}
+       * EDGE: non-array marks is ignored; bad marks are skipped.
+       * WHY: one loop drives both the preview canvas and the full-resolution export canvas.
+       */
+      function applyRedactions(ctx, W, H, marks, scale) {
+        if (!ctx || !Array.isArray(marks)) { return; }
+        for (var i = 0; i < marks.length; i++) { applyMark(ctx, marks[i], scale); }
+      }
+
+      /**
+       * Build a fresh full-resolution canvas with the marks applied (only source for the saved file).
+       * @param {CanvasImageSource} source - original decoded image.
+       * @param {number} W - image width in pixels.
+       * @param {number} H - image height in pixels.
+       * @param {Array<object>} marks - boxes and brush strokes in image pixels.
+       * @param {{jpegBackground?:boolean}} [opts] - true fills white behind transparent pixels for JPG.
+       * @returns {HTMLCanvasElement} new canvas; the original pixels under a mark are overwritten.
+       * EDGE: no marks returns a clean copy; transparency stays for PNG.
+       * WHY: drawing on a new canvas and applying the marks there means no overlay or hidden original survives in the export (spec test 2).
+       */
+      function buildExportCanvas(source, W, H, marks, opts) {
+        var c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        var ctx = c.getContext("2d");
+        if (opts && opts.jpegBackground) {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, W, H);
+        }
+        ctx.drawImage(source, 0, 0, W, H);
+        applyRedactions(ctx, W, H, marks, 1);
+        return c;
+      }
+
+      return {
+        LIMITS: LIMITS, MSG: MSG, validateImageSize: validateImageSize, clampBox: clampBox,
+        makeFilename: makeFilename, blurRadius: blurRadius, toImagePoint: toImagePoint, toScreenPoint: toScreenPoint,
+        hitTest: hitTest, cornerHandle: cornerHandle, sampleBrushPoints: sampleBrushPoints,
+        pixelateArea: pixelateArea, blurArea: blurArea, applyMark: applyMark,
+        applyRedactions: applyRedactions, buildExportCanvas: buildExportCanvas, pointSegDist: pointSegDist
+      };
+    });
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:controller]
+    /* Owns the editor state, pointer input, preview render and export. Uses HCRedact for all pixel work. */
+    (function () {
+      var HR = window.HCRedact;
+      var L = HR.LIMITS, M = HR.MSG;
+      var $ = function (id) { return document.getElementById(id); };
+      var STAGE_MAX_H = 0.62;
+      var HANDLE_PX = 9;
+      var state = {
+        img: null, W: 0, H: 0, pW: 0, pH: 0, pScale: 1, scale: 1, panX: 0, panY: 0,
+        marks: [], nextId: 1, selected: null,
+        tool: "box", style: "black", strength: L.PIXEL_DEFAULT, brushRadius: L.BRUSH_DEFAULT,
+        format: "png", quality: L.JPEG_Q_DEFAULT,
+        undo: [], redo: [], drag: null, pan: null, space: false
+      };
+
+      /**
+       * Show a message in the tool status line.
+       * @param {string} text - message text.
+       * @param {string} [kind] - "ok", "err" or empty.
+       * @returns {void}
+       * EDGE: missing element is ignored.
+       * WHY: one place sets the status colour and text together.
+       */
+      function status(text, kind) {
+        var el = $("statusMsg");
+        if (!el) { return; }
+        el.textContent = text || "";
+        el.className = "status " + (kind || "");
+      }
+
+      /**
+       * Find a mark by id.
+       * @param {string|number} id - mark id.
+       * @returns {object|null} the mark or null.
+       * EDGE: missing id returns null.
+       * WHY: selection and drags refer to marks by id so list order never matters.
+       */
+      function findMark(id) {
+        for (var i = 0; i < state.marks.length; i++) { if (state.marks[i].id === id) { return state.marks[i]; } }
+        return null;
+      }
+
+      /**
+       * Return the selected mark, or null when the selection is gone.
+       * @returns {object|null} selected mark.
+       * EDGE: stale id clears the selection.
+       * WHY: undo and delete can remove the selected mark, so every reader re-checks it.
+       */
+      function getSelected() {
+        if (state.selected === null) { return null; }
+        var m = findMark(state.selected);
+        if (!m) { state.selected = null; }
+        return m || null;
+      }
+
+      /**
+       * Save the current marks on the undo stack (max 60) and clear the redo stack.
+       * @returns {void}
+       * EDGE: drops the oldest snapshot when the stack is full.
+       * WHY: snapshots are plain JSON, so undo restores an exact copy (spec test 10).
+       */
+      function pushUndo() {
+        state.undo.push(JSON.stringify(state.marks));
+        if (state.undo.length > L.UNDO_MAX) { state.undo.shift(); }
+        state.redo = [];
+      }
+
+      /**
+       * Step back one undo snapshot.
+       * @returns {void}
+       * EDGE: empty stack does nothing.
+       * WHY: undo never keeps the selected mark, because its id may not exist in the old list.
+       */
+      function undo() {
+        if (!state.undo.length) { return; }
+        state.redo.push(JSON.stringify(state.marks));
+        state.marks = JSON.parse(state.undo.pop());
+        state.selected = null;
+        syncControls(); render();
+      }
+
+      /**
+       * Step forward one redo snapshot.
+       * @returns {void}
+       * EDGE: empty stack does nothing.
+       * WHY: redo mirrors undo so the two stacks always agree.
+       */
+      function redo() {
+        if (!state.redo.length) { return; }
+        state.undo.push(JSON.stringify(state.marks));
+        state.marks = JSON.parse(state.redo.pop());
+        state.selected = null;
+        syncControls(); render();
+      }
+
+      /**
+       * Map a pointer event to image pixels.
+       * @param {PointerEvent} ev - pointer event.
+       * @returns {{x:number,y:number}} point in image pixels.
+       * EDGE: before an image loads returns the origin.
+       * WHY: the canvas rect already includes zoom, centring and pan, so one call handles all of them.
+       */
+      function imageCoords(ev) {
+        var cv = $("canvas");
+        var rect = cv.getBoundingClientRect();
+        return HR.toImagePoint(ev.clientX, ev.clientY, rect, { scale: state.scale }, state.W, state.H);
+      }
+
+      /**
+       * Clamp a number into a range.
+       * @param {number} v - value.
+       * @param {number} lo - lower bound.
+       * @param {number} hi - upper bound.
+       * @returns {number} clamped value.
+       * EDGE: lo > hi returns lo.
+       * WHY: keeps pan, size and zoom values in their allowed ranges.
+       */
+      function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+      /**
+       * Set the canvas display size from the image size and zoom scale, and apply pan.
+       * @returns {void}
+       * EDGE: minimum 1 CSS pixel so the element never collapses.
+       * WHY: the canvas backing store stays at preview size; only the CSS size changes on zoom.
+       */
+      function applyCanvasSize() {
+        var cv = $("canvas");
+        cv.style.width = Math.max(1, Math.round(state.W * state.scale)) + "px";
+        cv.style.height = Math.max(1, Math.round(state.H * state.scale)) + "px";
+        cv.style.transform = "translate(" + Math.round(state.panX) + "px," + Math.round(state.panY) + "px)";
+      }
+
+      /**
+       * Fit the image inside the stage and reset pan.
+       * @returns {void}
+       * EDGE: tiny stage widths fall back to 200 px.
+       * WHY: Fit is the starting view for every loaded image.
+       */
+      function fitView() {
+        if (!state.img) { return; }
+        var stage = $("stage");
+        var sw = Math.max(200, (stage ? stage.clientWidth : 600) - 12);
+        var sh = Math.max(180, Math.min(window.innerHeight * STAGE_MAX_H, 640));
+        state.scale = Math.min(sw / state.W, sh / state.H);
+        state.panX = 0; state.panY = 0;
+        applyCanvasSize();
+        syncControls();
+        render();
+      }
+
+      /**
+       * Set the zoom scale from a percentage.
+       * @param {number} pct - zoom percentage (25 to 400).
+       * @returns {void}
+       * EDGE: clamps to the allowed range; pan resets to 0.
+       * WHY: 100% means one CSS pixel per image pixel; Fit can be lower than 25% for very large images.
+       */
+      function setZoom(pct) {
+        if (!state.img) { return; }
+        state.scale = clamp(pct / 100, L.ZOOM_MIN, L.ZOOM_MAX);
+        state.panX = 0; state.panY = 0;
+        applyCanvasSize();
+        syncControls();
+        render();
+      }
+
+      /**
+       * Draw a selection rectangle with corner handles on the preview canvas.
+       * @param {CanvasRenderingContext2D} ctx - preview context.
+       * @param {object} mark - selected box or brush in image pixels.
+       * @returns {void}
+       * EDGE: brush marks get a bounding outline but no handles.
+       * WHY: handles are drawn in preview pixels so they stay visible at every zoom.
+       */
+      function drawSelection(ctx, mark) {
+        var ps = state.pScale;
+        var x, y, w, h;
+        if (mark.type === "box") {
+          x = mark.x * ps; y = mark.y * ps; w = mark.w * ps; h = mark.h * ps;
+        } else {
+          var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+          for (var i = 0; i < mark.points.length; i++) {
+            minX = Math.min(minX, mark.points[i].x); maxX = Math.max(maxX, mark.points[i].x);
+            minY = Math.min(minY, mark.points[i].y); maxY = Math.max(maxY, mark.points[i].y);
+          }
+          x = (minX - mark.radius) * ps; y = (minY - mark.radius) * ps;
+          w = (maxX - minX + mark.radius * 2) * ps; h = (maxY - minY + mark.radius * 2) * ps;
+        }
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ffffff";
+        ctx.strokeRect(x, y, w, h);
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x - 1, y - 1, w + 2, h + 2);
+        ctx.setLineDash([]);
+        if (mark.type === "box") {
+          var hs = Math.max(4, HANDLE_PX * (state.pScale / state.scale));
+          var pts = [[x, y], [x + w, y], [x, y + h], [x + w, y + h]];
+          for (var k = 0; k < pts.length; k++) {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(pts[k][0] - hs / 2, pts[k][1] - hs / 2, hs, hs);
+            ctx.strokeStyle = "#000000";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(pts[k][0] - hs / 2, pts[k][1] - hs / 2, hs, hs);
+          }
+        }
+        ctx.restore();
+      }
+
+      /**
+       * Draw a thin outline for a box being dragged out (before it is committed).
+       * @param {CanvasRenderingContext2D} ctx - preview context.
+       * @param {number} x0 - start image X.
+       * @param {number} y0 - start image Y.
+       * @param {number} x1 - current image X.
+       * @param {number} y1 - current image Y.
+       * @returns {void}
+       * EDGE: zero-size drags draw a 1 px line.
+       * WHY: the live box is shown as an outline so the preview does not run pixel work on every move.
+       */
+      function drawNewBox(ctx, x0, y0, x1, y1) {
+        var ps = state.pScale;
+        var x = Math.min(x0, x1) * ps, y = Math.min(y0, y1) * ps;
+        var w = Math.abs(x1 - x0) * ps, h = Math.abs(y1 - y0) * ps;
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ffffff";
+        ctx.strokeRect(x, y, w, h);
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x - 1, y - 1, w + 2, h + 2);
+        ctx.restore();
+      }
+
+      /**
+       * Redraw the preview canvas: image, every mark, then selection and drag overlays.
+       * @returns {void}
+       * EDGE: no image returns at once; a brush drag previews its live stroke.
+       * WHY: the preview uses the same applyRedactions as the export, scaled by pScale, so what you see is what is saved.
+       */
+      function render() {
+        if (!state.img) { return; }
+        var cv = $("canvas");
+        var ctx = cv.getContext("2d");
+        ctx.clearRect(0, 0, state.pW, state.pH);
+        ctx.drawImage(state.img, 0, 0, state.pW, state.pH);
+        var extra = [];
+        if (state.drag && state.drag.kind === "new" && state.drag.tool === "brush") { extra.push(state.drag.mark); }
+        HR.applyRedactions(ctx, state.pW, state.pH, state.marks.concat(extra), state.pScale);
+        var sel = getSelected();
+        if (sel) { drawSelection(ctx, sel); }
+        if (state.drag && state.drag.kind === "new" && state.drag.tool === "box") {
+          drawNewBox(ctx, state.drag.x0, state.drag.y0, state.drag.x1, state.drag.y1);
+        }
+      }
+      /**
+       * Sync every control with the current state (pressed tools, sliders, labels, disabled buttons).
+       * @returns {void}
+       * EDGE: before an image loads the info line keeps its starting text.
+       * WHY: one function updates all controls after any change so they never disagree.
+       */
+      function syncControls() {
+        $("toolBox").setAttribute("aria-pressed", state.tool === "box" ? "true" : "false");
+        $("toolBrush").setAttribute("aria-pressed", state.tool === "brush" ? "true" : "false");
+        $("toolPan").setAttribute("aria-pressed", state.tool === "pan" ? "true" : "false");
+        $("brushGrp").hidden = state.tool !== "brush";
+        var sel = getSelected();
+        var style = sel ? sel.mode : state.style;
+        $("styleSel").value = style;
+        var color = style !== "black";
+        $("strengthGrp").hidden = !color;
+        var lo = style === "blur" ? L.BLUR_MIN : L.PIXEL_MIN;
+        var hi = style === "blur" ? L.BLUR_MAX : L.PIXEL_MAX;
+        var sr = $("strengthRange");
+        sr.min = String(lo); sr.max = String(hi);
+        var val = clamp(Math.round(sel && typeof sel.strength === "number" ? sel.strength : state.strength), lo, hi);
+        sr.value = String(val);
+        $("strengthVal").textContent = String(val);
+        var br = clamp(Math.round(sel && sel.type === "brush" ? sel.radius : state.brushRadius), L.BRUSH_MIN, L.BRUSH_MAX);
+        $("brushRange").value = String(br);
+        $("brushVal").textContent = String(br);
+        var zp = Math.max(1, Math.round(state.scale * 100));
+        $("zoomVal").textContent = zp + "%";
+        $("zoomRange").value = String(clamp(zp, 25, 400));
+        $("undoBtn").disabled = !state.undo.length;
+        $("redoBtn").disabled = !state.redo.length;
+        $("deleteBtn").disabled = !sel;
+        $("clearBtn").disabled = !state.marks.length;
+        $("qualityGrp").hidden = state.format !== "jpg";
+        $("qualityVal").textContent = String(state.quality);
+        $("canvas").style.cursor = state.tool === "pan" ? "grab" : (state.tool === "brush" ? "cell" : "crosshair");
+        if (state.img) {
+          var info = state.W + " \u00d7 " + state.H + " px \u00b7 " + state.marks.length + (state.marks.length === 1 ? " mark" : " marks");
+          if (sel) { info += " \u00b7 selected: " + (sel.type === "box" ? "box" : "brush") + " (" + (sel.mode === "black" ? "solid black" : sel.mode) + ")"; }
+          $("infoLine").textContent = info;
+        }
+      }
+
+      /**
+       * Copy a mark to plain data (for drags that need the original values).
+       * @param {object} mark - box or brush mark.
+       * @returns {object} deep copy.
+       * EDGE: any JSON-safe mark is copied.
+       * WHY: move and resize compute from the drag start, so the original never changes mid-drag.
+       */
+      function snapshotMark(mark) { return JSON.parse(JSON.stringify(mark)); }
+
+      /**
+       * Choose the drawing tool.
+       * @param {string} name - "box", "brush" or "pan".
+       * @returns {void}
+       * EDGE: unknown names are ignored; leaving pan cancels a pan drag.
+       * WHY: tool buttons and keyboard both call this so the pressed state always matches.
+       */
+      function setTool(name) {
+        if (name !== "box" && name !== "brush" && name !== "pan") { return; }
+        state.tool = name;
+        if (name !== "pan") { state.pan = null; }
+        syncControls();
+      }
+
+      // [SECURITY]
+      /**
+       * Read an image file locally and prepare the editor.
+       * @param {File} file - chosen or dropped file.
+       * @returns {void}
+       * EDGE: wrong type, empty file, unreadable file and too-large image show the exact spec messages.
+       * WHY: the file is read with an object URL and revoked after load, so nothing stays in memory longer than needed.
+       */
+      function loadFile(file) {
+        if (!file) { return; }
+        var typeOk = /^image\/(png|jpeg|webp)$/.test(file.type || "") || /\.(png|jpe?g|webp)$/i.test(file.name || "");
+        if (!typeOk) { status(M.badType, "err"); return; }
+        if (file.size === 0) { status(M.emptyFile, "err"); return; }
+        status("Reading image\u2026", "");
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          URL.revokeObjectURL(url);
+          var chk = HR.validateImageSize(img.naturalWidth, img.naturalHeight);
+          if (!chk.ok) { status(chk.error, "err"); return; }
+          state.img = img;
+          state.W = img.naturalWidth; state.H = img.naturalHeight;
+          state.pScale = Math.min(1, L.PREVIEW_MAX / Math.max(state.W, state.H));
+          state.pW = Math.max(1, Math.round(state.W * state.pScale));
+          state.pH = Math.max(1, Math.round(state.H * state.pScale));
+          var cv = $("canvas");
+          cv.width = state.pW; cv.height = state.pH;
+          state.marks = []; state.selected = null; state.nextId = 1; state.undo = []; state.redo = [];
+          state.drag = null; state.pan = null; state.panX = 0; state.panY = 0;
+          $("editor").hidden = false;
+          $("chooseBtn").textContent = "Choose another image";
+          $("dropText").textContent = "Drop another PNG, JPG or WebP image here, or use the button. It never leaves your device.";
+          fitView();
+          status("Image loaded: " + state.W + " \u00d7 " + state.H + " px. Draw a box or brush over what you want to hide.", "ok");
+        };
+        img.onerror = function () {
+          URL.revokeObjectURL(url);
+          status(M.badImage, "err");
+        };
+        img.src = url;
+      }
+
+      // [SECURITY]
+      /**
+       * Build the full-resolution export and download it.
+       * @returns {void}
+       * EDGE: toBlob null shows the export error; JPG fills white behind transparency and uses the quality slider.
+       * WHY: only buildExportCanvas output is saved, so the saved file has the marked pixels removed (spec test 3).
+       */
+      function download() {
+        if (!state.img) { return; }
+        var ext = state.format === "jpg" ? "jpg" : "png";
+        var mime = ext === "jpg" ? "image/jpeg" : "image/png";
+        var q = ext === "jpg" ? state.quality / 100 : undefined;
+        var outCanvas;
+        try {
+          outCanvas = HR.buildExportCanvas(state.img, state.W, state.H, state.marks, { jpegBackground: ext === "jpg" });
+        } catch (e) {
+          status(M.exportFail, "err");
+          return;
+        }
+        outCanvas.toBlob(function (blob) {
+          if (!blob) {
+            status(M.exportFail, "err");
+            outCanvas.width = 0; outCanvas.height = 0;
+            return;
+          }
+          var name = HR.makeFilename(new Date(), ext);
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          outCanvas.width = 0; outCanvas.height = 0;
+          status(M.exported + " (" + name + ")", "ok");
+        }, mime, q);
+      }
+
+      /**
+       * Delete the selected mark.
+       * @returns {void}
+       * EDGE: nothing selected does nothing.
+       * WHY: the Delete key and the button share this path so undo works the same for both.
+       */
+      function deleteSelected() {
+        var m = getSelected();
+        if (!m) { return; }
+        pushUndo();
+        state.marks = state.marks.filter(function (x) { return x.id !== m.id; });
+        state.selected = null;
+        syncControls(); render();
+      }
+
+      /**
+       * Remove every mark (one undo step).
+       * @returns {void}
+       * EDGE: empty list does nothing.
+       * WHY: Clear all is a single undoable action, not one step per mark.
+       */
+      function clearAll() {
+        if (!state.marks.length) { return; }
+        pushUndo();
+        state.marks = [];
+        state.selected = null;
+        syncControls(); render();
+      }
+
+      // [SEC:events-style]
+      var sliderSnap = false;
+
+      /**
+       * Save one undo step per slider drag when a selected mark is edited.
+       * @returns {void}
+       * EDGE: later input events in the same drag add no more steps; the slider "change" event re-arms it.
+       * WHY: Undo then reverts the slider edit, and pushUndo clears Redo so it cannot overwrite a newer edit.
+       */
+      function sliderUndo() {
+        if (sliderSnap) { return; }
+        sliderSnap = true;
+        pushUndo();
+      }
+
+      /**
+       * Event handler: slider "change" -> the next slider drag gets its own undo step.
+       * @returns {void}
+       * WHY: one drag is one undoable edit.
+       */
+      function onSliderDone() { sliderSnap = false; }
+
+      /**
+       * Event handler: #styleSel change -> sets the style for new marks or the selected mark.
+       * @returns {void}
+       * WHY: changing a selected mark's style is one undoable edit; with no selection it only sets the next mark.
+       */
+      function onStyleChange() {
+        var val = $("styleSel").value;
+        if (val !== "black" && val !== "pixelate" && val !== "blur") { return; }
+        state.style = val;
+        var sel = getSelected();
+        if (val === "black") {
+          if (sel) { pushUndo(); sel.mode = "black"; }
+          syncControls(); render();
+          return;
+        }
+        var lo = val === "blur" ? L.BLUR_MIN : L.PIXEL_MIN;
+        var hi = val === "blur" ? L.BLUR_MAX : L.PIXEL_MAX;
+        var keep = sel && typeof sel.strength === "number" ? sel.strength : state.strengthBy[val];
+        var s = clamp(Math.round(keep >= lo && keep <= hi ? keep : state.strengthBy[val]), lo, hi);
+        state.strength = s;
+        state.strengthBy[val] = s;
+        if (sel) { pushUndo(); sel.mode = val; sel.strength = s; }
+        syncControls(); render();
+      }
+
+      /**
+       * Event handler: #strengthRange input -> sets pixelate block size or blur radius for the selection or the next mark.
+       * @returns {void}
+       * WHY: live preview on slider moves; the value is remembered per style.
+       */
+      function onStrengthInput() {
+        var val = Number($("strengthRange").value);
+        if (!isFinite(val)) { return; }
+        state.strength = val;
+        if (state.style !== "black") { state.strengthBy[state.style] = val; }
+        var sel = getSelected();
+        if (sel && sel.mode !== "black") { sliderUndo(); sel.strength = val; }
+        $("strengthVal").textContent = String(val);
+        render();
+      }
+
+      /**
+       * Event handler: #brushRange input -> sets the brush radius for the selection or the next stroke.
+       * @returns {void}
+       * WHY: live preview on slider moves.
+       */
+      function onBrushInput() {
+        var val = clamp(Number($("brushRange").value), L.BRUSH_MIN, L.BRUSH_MAX);
+        if (!isFinite(val)) { return; }
+        state.brushRadius = val;
+        var sel = getSelected();
+        if (sel && sel.type === "brush") { sliderUndo(); sel.radius = val; }
+        $("brushVal").textContent = String(val);
+        render();
+      }
+
+      // [SEC:events-pointer]
+      /**
+       * Event handler: canvas pointerdown -> starts a pan, selects/moves/resizes a mark, or starts a new box or brush stroke.
+       * @param {PointerEvent} ev - pointer event.
+       * @returns {void}
+       * EDGE: right and middle clicks are ignored; clicks outside the image are clamped into it.
+       * WHY: one pointer path covers draw, select, move and resize (spec tests 6 and 9).
+       */
+      function onPointerDown(ev) {
+        if (!state.img || ev.button > 0) { return; }
+        try { state.canvas.setPointerCapture(ev.pointerId); } catch (e) { /* capture is optional */ }
+        var p = imageCoords(ev);
+        if (state.tool === "pan" || state.space) {
+          state.pan = { sx: ev.clientX, sy: ev.clientY, px: state.panX, py: state.panY };
+          state.canvas.style.cursor = "grabbing";
+          return;
+        }
+        var hit = HR.hitTest(state.marks, p.x, p.y);
+        if (hit !== null) {
+          state.selected = hit;
+          var m = findMark(hit);
+          var h = m && m.type === "box" ? HR.cornerHandle(m, p.x, p.y, 8 / state.scale) : null;
+          if (h) {
+            state.drag = { kind: "resize", handle: h, id: m.id, orig: { x: m.x, y: m.y, w: m.w, h: m.h }, px: p.x, py: p.y, dirty: false };
+          } else {
+            state.drag = { kind: "move", id: m.id, orig: snapshotMark(m), px: p.x, py: p.y, dirty: false };
+          }
+          syncControls(); render();
+          return;
+        }
+        state.selected = null;
+        if (state.tool === "brush") {
+          var first = { x: clamp(p.x, 0, state.W), y: clamp(p.y, 0, state.H) };
+          state.drag = { kind: "new", tool: "brush", mark: { id: 0, type: "brush", mode: state.style, radius: state.brushRadius, strength: state.style === "black" ? 0 : state.strength, points: [first] } };
+        } else {
+          var sx = clamp(p.x, 0, state.W), sy = clamp(p.y, 0, state.H);
+          state.drag = { kind: "new", tool: "box", x0: sx, y0: sy, x1: sx, y1: sy };
+        }
+        syncControls(); render();
+      }
+
+      /**
+       * Event handler: canvas pointermove -> pans, extends a new box or brush stroke, or moves/resizes the drag target.
+       * @param {PointerEvent} ev - pointer event.
+       * @returns {void}
+       * EDGE: a move or resize takes its undo snapshot on the first real movement.
+       * WHY: the preview is redrawn from the mark list each move so it always shows the true pixel result.
+       */
+      function onPointerMove(ev) {
+        if (!state.img) { return; }
+        if (state.pan) {
+          state.panX = state.pan.px + (ev.clientX - state.pan.sx);
+          state.panY = state.pan.py + (ev.clientY - state.pan.sy);
+          applyCanvasSize();
+          return;
+        }
+        var d = state.drag;
+        if (!d) { return; }
+        var p = imageCoords(ev);
+        if (d.kind === "new") {
+          if (d.tool === "brush") {
+            var cp = { x: clamp(p.x, 0, state.W), y: clamp(p.y, 0, state.H) };
+            var last = d.mark.points[d.mark.points.length - 1];
+            var minStep = Math.max(0.75, 1 / state.scale);
+            if (Math.sqrt((cp.x - last.x) * (cp.x - last.x) + (cp.y - last.y) * (cp.y - last.y)) >= minStep) {
+              d.mark.points.push(cp);
+              render();
+            }
+          } else {
+            d.x1 = clamp(p.x, 0, state.W);
+            d.y1 = clamp(p.y, 0, state.H);
+            render();
+          }
+          return;
+        }
+        var m = findMark(d.id);
+        if (!m) { state.drag = null; return; }
+        var dx = p.x - d.px, dy = p.y - d.py;
+        if (!d.dirty) {
+          if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) { return; }
+          pushUndo();
+          d.dirty = true;
+        }
+        if (d.kind === "move") {
+          if (m.type === "box") {
+            m.x = Math.round(clamp(d.orig.x + dx, 0, state.W - d.orig.w));
+            m.y = Math.round(clamp(d.orig.y + dy, 0, state.H - d.orig.h));
+          } else {
+            m.points = d.orig.points.map(function (pt) { return { x: clamp(pt.x + dx, 0, state.W), y: clamp(pt.y + dy, 0, state.H) }; });
+          }
+        } else if (d.kind === "resize") {
+          var x0 = d.orig.x, y0 = d.orig.y, x1 = d.orig.x + d.orig.w, y1 = d.orig.y + d.orig.h;
+          if (d.handle.indexOf("w") >= 0) { x0 = clamp(x0 + dx, 0, state.W); } else { x1 = clamp(x1 + dx, 0, state.W); }
+          if (d.handle.indexOf("n") >= 0) { y0 = clamp(y0 + dy, 0, state.H); } else { y1 = clamp(y1 + dy, 0, state.H); }
+          var res = HR.clampBox({ id: m.id, type: "box", mode: m.mode, strength: m.strength, x: Math.min(x0, x1), y: Math.min(y0, y1), w: Math.abs(x1 - x0), h: Math.abs(y1 - y0) }, state.W, state.H);
+          if (res.ok) { m.x = res.box.x; m.y = res.box.y; m.w = res.box.w; m.h = res.box.h; }
+        }
+        render();
+      }
+
+      /**
+       * Event handler: canvas pointerup / pointercancel -> commits a new mark and ends any drag or pan.
+       * @param {PointerEvent} ev - pointer event.
+       * @returns {void}
+       * EDGE: boxes smaller than 3 px after clamping are discarded (spec rule).
+       * WHY: a mark is added to the list only on release, so a stray click leaves no mark behind.
+       */
+      function onPointerUp(ev) {
+        if (state.pan) {
+          state.pan = null;
+          state.canvas.style.cursor = state.tool === "pan" ? "grab" : "crosshair";
+          try { state.canvas.releasePointerCapture(ev.pointerId); } catch (e) { /* capture is optional */ }
+          return;
+        }
+        var d = state.drag;
+        if (!d) { return; }
+        state.drag = null;
+        if (d.kind === "new") {
+          if (d.tool === "brush") {
+            if (d.mark.points.length) {
+              pushUndo();
+              d.mark.id = "m" + state.nextId;
+              state.nextId++;
+              state.marks.push(d.mark);
+              state.selected = d.mark.id;
+            }
+          } else {
+            var res = HR.clampBox({ id: "m" + state.nextId, type: "box", mode: state.style, strength: state.style === "black" ? 0 : state.strength, x: Math.min(d.x0, d.x1), y: Math.min(d.y0, d.y1), w: Math.abs(d.x1 - d.x0), h: Math.abs(d.y1 - d.y0) }, state.W, state.H);
+            if (res.ok) {
+              pushUndo();
+              res.box.id = "m" + state.nextId;
+              state.nextId++;
+              state.marks.push(res.box);
+              state.selected = res.box.id;
+            }
+          }
+        }
+        try { state.canvas.releasePointerCapture(ev.pointerId); } catch (e) { /* capture is optional */ }
+        syncControls(); render();
+      }
+
+      /**
+       * Event handler: document keydown -> Escape deselects, Delete removes the selection, Ctrl+Z/Y undo and redo, Space pans.
+       * @param {KeyboardEvent} e - key event.
+       * @returns {void}
+       * EDGE: shortcuts are ignored while typing in a field; Escape always deselects.
+       * WHY: keyboard access for every edit without any storage of shortcuts.
+       */
+      function onKeyDown(e) {
+        var t = e.target || document.activeElement;
+        var tag = t && t.tagName ? t.tagName : "";
+        var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (t && t.isContentEditable);
+        if (e.key === "Escape") {
+          if (state.selected !== null) { state.selected = null; syncControls(); render(); }
+          return;
+        }
+        if (!state.img || typing) { return; }
+        if (e.key === " ") {
+          state.space = true;
+          e.preventDefault();
+          return;
+        }
+        if (e.key === "Delete" || e.key === "Backspace") {
+          if (state.selected !== null) { e.preventDefault(); deleteSelected(); }
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z")) {
+          e.preventDefault();
+          if (e.shiftKey) { redo(); } else { undo(); }
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && (e.key === "y" || e.key === "Y")) {
+          e.preventDefault();
+          redo();
+        }
+      }
+
+      /**
+       * Event handler: document keyup -> releases the temporary Space pan.
+       * @param {KeyboardEvent} e - key event.
+       * @returns {void}
+       * WHY: Space pan works only while the key is held.
+       */
+      function onKeyUp(e) { if (e.key === " ") { state.space = false; } }
+
+      // [SEC:wire]
+      state.canvas = $("canvas");
+      state.strengthBy = { pixelate: L.PIXEL_DEFAULT, blur: L.BLUR_DEFAULT };
+      state.canvas.addEventListener("pointerdown", onPointerDown);
+      state.canvas.addEventListener("pointermove", onPointerMove);
+      state.canvas.addEventListener("pointerup", onPointerUp);
+      state.canvas.addEventListener("pointercancel", onPointerUp);
+      document.addEventListener("keydown", onKeyDown);
+      document.addEventListener("keyup", onKeyUp);
+      $("chooseBtn").addEventListener("click", function () { $("fileInput").click(); });
+      $("fileInput").addEventListener("change", function () {
+        var f = this.files && this.files[0];
+        this.value = "";
+        if (f) { loadFile(f); }
+      });
+      $("toolBox").addEventListener("click", function () { setTool("box"); });
+      $("toolBrush").addEventListener("click", function () { setTool("brush"); });
+      $("toolPan").addEventListener("click", function () { setTool("pan"); });
+      $("styleSel").addEventListener("change", onStyleChange);
+      $("strengthRange").addEventListener("input", onStrengthInput);
+      $("brushRange").addEventListener("input", onBrushInput);
+      $("strengthRange").addEventListener("change", onSliderDone);
+      $("brushRange").addEventListener("change", onSliderDone);
+      $("zoomRange").addEventListener("input", function () { setZoom(Number(this.value)); });
+      $("fitBtn").addEventListener("click", function () { fitView(); });
+      $("actualBtn").addEventListener("click", function () { setZoom(100); });
+      $("undoBtn").addEventListener("click", function () { undo(); });
+      $("redoBtn").addEventListener("click", function () { redo(); });
+      $("deleteBtn").addEventListener("click", function () { deleteSelected(); });
+      $("clearBtn").addEventListener("click", function () { clearAll(); });
+      $("formatSel").addEventListener("change", function () { state.format = this.value === "jpg" ? "jpg" : "png"; syncControls(); });
+      $("qualityRange").addEventListener("input", function () {
+        var val = clamp(Number(this.value), L.JPEG_Q_MIN, L.JPEG_Q_MAX);
+        if (isFinite(val)) { state.quality = val; syncControls(); }
+      });
+      $("downloadBtn").addEventListener("click", function () { download(); });
+      $("drop").addEventListener("click", function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest("button, a, input")) { return; }
+        $("fileInput").click();
+      });
+      // [SEC:drop]
+      /* Drag and drop is handled on the window so a drop never makes the browser open the image file. */
+      window.addEventListener("dragover", function (ev) {
+        if (ev.dataTransfer && ev.dataTransfer.types && Array.prototype.indexOf.call(ev.dataTransfer.types, "Files") >= 0) {
+          ev.preventDefault();
+          $("drop").classList.add("over");
+        }
+      });
+      window.addEventListener("dragleave", function (ev) {
+        if (ev.relatedTarget === null) { $("drop").classList.remove("over"); }
+      });
+      window.addEventListener("drop", function (ev) {
+        ev.preventDefault();
+        $("drop").classList.remove("over");
+        var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+        if (f) { loadFile(f); }
+      });
+      window.addEventListener("resize", function () {
+        if (state.img && !state.drag && !state.pan) { applyCanvasSize(); }
+      });
+      syncControls();
+    })();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler: #themeBtn click -> flips between light and dark for this page view.
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

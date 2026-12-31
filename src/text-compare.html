@@ -1,0 +1,1480 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Text Compare
+Tool Slug:        text-compare
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Myers O(ND) diff (Eugene W. Myers, 1986) over Unicode word tokens; rules per _team/specs/build/text-compare.md
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:    from reports/text-compare.json (full review). Later re-sign-offs are listed there.
+  Builder+Annotator: Freebuff  2026-12-31  not recorded  reports/review/text-compare-build.md
+  Lead:              Claude Sonnet  2026-12-31  not recorded  reports/review/text-compare-lead.md
+  Security:          Codex  2026-12-31  not recorded  reports/review/text-compare-security.md
+  QA:                Antigravity (Gemini)  2026-12-31  not recorded  reports/review/text-compare-qa.md
+  Final sign-off:    Claude Opus  2026-12-31  PASS  audit/text-compare/AUDIT.md
+  Findings: 4 / fixed 1 / accepted 3    Fix rounds: 1    Big 5: PASS    Fallback: n/a
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Text Compare — Word-by-Word Redline Diff, Free and Private</title>
+  <meta name="description" content="Paste two versions of a contract or any text and see word-level changes: redline, side-by-side view, change list, copyable summary and an HTML report. Nothing is uploaded.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+@media(max-width:700px){.fields{grid-template-columns:minmax(0,1fr)}}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.note{color:var(--muted);font-size:.92rem}
+.status{margin-top:.75rem;min-height:1.4em}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none;cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .trust-line,.type-trust,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .opts{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:14px}
+    .opt{display:flex;align-items:center;gap:.5rem;font-weight:600;margin:0}
+    .opt select{width:auto}
+    .errbox{border:2px solid var(--err);border-radius:var(--r);padding:12px 14px;margin-top:14px}
+    .errbox ul{margin:.25rem 0 0;padding-left:1.3em}
+    .errbox li{color:var(--err);font-weight:700}
+    .cards{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:16px}
+    @media(max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .card{border:2px solid var(--line);border-radius:var(--r);padding:10px 12px;min-width:0}
+    .card .k{font-size:.85rem;color:var(--muted);font-weight:700}
+    .card .v{font-size:1.6rem;font-weight:900;font-family:var(--display);line-height:1.2}
+    .card .s{font-size:.85rem;color:var(--muted)}
+    .panel{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:20px;min-width:0}
+    .panel h2{font-size:1.25rem;margin-bottom:.4em}
+    .headline{font-weight:800;font-size:1.1rem;margin:.2rem 0}
+    .headline.ok{color:var(--ok)}
+    .headline.warn{color:var(--warn)}
+    .detail{margin:.2rem 0 0;font-size:.95rem}
+    .redline{white-space:pre-wrap;overflow-wrap:anywhere;font:1rem/1.7 var(--body);border:2px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-top:12px;max-height:520px;overflow:auto}
+    del{background:#ffd7d5;color:#6b0f0a;text-decoration:line-through}
+    ins{background:#c9f2d6;color:#0a4a22;text-decoration:underline}
+    :root[data-theme=dark] del{background:#5a1a16;color:#ffd7d5}
+    :root[data-theme=dark] ins{background:#14401f;color:#c9f2d6}
+    @media(prefers-color-scheme:dark){:root:not([data-theme=light]) del{background:#5a1a16;color:#ffd7d5}:root:not([data-theme=light]) ins{background:#14401f;color:#c9f2d6}}
+    sup.change-num{font-size:.72em;font-weight:800;border:1px solid var(--line);border-radius:6px;padding:0 .3em;margin:0 .15em;vertical-align:super;background:var(--bg);color:var(--ink)}
+    .sbs{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:12px;font-size:.95rem}
+    .sbs th,.sbs td{border:1px solid var(--line);padding:.45rem .55rem;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}
+    .sbs td.empty{color:var(--muted);font-style:italic}
+    .sbs td.same{color:var(--ink)}
+    .badge{display:inline-block;font-size:.75rem;font-weight:800;border:1px solid var(--line);border-radius:6px;padding:0 .35em;margin-bottom:.2rem}
+    .sumtable{width:100%;border-collapse:collapse;font-size:.95rem;margin-top:12px;table-layout:fixed}
+    .sumtable th,.sumtable td{border-bottom:1px solid var(--line);padding:.45rem .5rem;text-align:left;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}
+    .sumtable th:nth-child(1),.sumtable td:nth-child(1){width:3rem}
+    .sumtable th:nth-child(2),.sumtable td:nth-child(2){width:8.5rem}
+    .disclaimer{font-size:.9rem;border-top:2px solid var(--line);margin-top:18px;padding-top:10px}
+    .print-area{display:none}
+    @media print{
+      .head,.band,.keep,.foot,.actions,.opts,.save-row,.fun-fact,.support-note,.type-trust,.prose,noscript,.no-print{display:none!important}
+      body{background:#fff;color:#000}
+      .print-area{display:block}
+      .print-area h1{font-size:1.4rem}
+      .print-area table{width:100%;border-collapse:collapse;font-size:.9rem}
+      .print-area th,.print-area td{border:1px solid #000;padding:.3rem .4rem;text-align:left;vertical-align:top;white-space:pre-wrap}
+      .redline{max-height:none;overflow:visible;border-color:#000}
+    }
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="writing-tools.html" data-category>Writing and text</a></p>
+      <h1>Text Compare</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Compare two drafts word by word: redline, side-by-side view, change list, copyable summary and an HTML report.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="text-compare.html" download="helpercove-text-compare.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage" aria-label="Tool workspace">
+        <div class="controls">
+          <form id="compareForm" novalidate>
+            <div class="fields">
+              <div>
+                <label for="draftA">Draft A (original)</label>
+                <textarea id="draftA" rows="7" spellcheck="false" placeholder="Paste the original text here..."></textarea>
+              </div>
+              <div>
+                <label for="draftB">Draft B (revised)</label>
+                <textarea id="draftB" rows="7" spellcheck="false" placeholder="Paste the revised text here..."></textarea>
+              </div>
+            </div>
+            <div class="opts">
+              <label class="opt"><input type="checkbox" id="optWs" checked> Ignore extra spaces and blank lines</label>
+              <label class="opt"><input type="checkbox" id="optCase"> Ignore letter case</label>
+              <label class="opt"><span class="lab" style="margin:0">View</span>
+                <select id="viewMode" aria-label="View">
+                  <option value="inline" selected>Inline redline</option>
+                  <option value="side">Side-by-side</option>
+                </select>
+              </label>
+            </div>
+            <div class="actions">
+              <button id="compareBtn" type="submit" class="btn-main">Compare</button>
+              <button id="resetBtn" type="button">Reset to sample</button>
+            </div>
+            <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+          </form>
+          <div id="errorBox" class="errbox" role="alert" hidden>
+            <strong>Check your input:</strong>
+            <ul id="errorList"></ul>
+          </div>
+          <div id="copyStatus" class="status" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="resultCard" class="panel" aria-label="Result" hidden>
+        <h2>Result</h2>
+        <p id="headline" class="headline"></p>
+        <p id="detail" class="detail"></p>
+        <div class="cards">
+          <div class="card"><div class="k">Changes</div><div class="v" id="statChanges">0</div><div class="s" id="subChanges"></div></div>
+          <div class="card"><div class="k">Words added</div><div class="v" id="statAdded">0</div></div>
+          <div class="card"><div class="k">Words removed</div><div class="v" id="statRemoved">0</div></div>
+          <div class="card"><div class="k">Similarity</div><div class="v" id="statSim">0%</div><div class="s" id="subSim"></div></div>
+        </div>
+      </section>
+
+      <section id="outputPanel" class="panel" aria-label="Redline" hidden>
+        <h2>Redline</h2>
+        <div id="redlineOut" class="redline" aria-label="Inline redline"></div>
+        <div id="sideOut" hidden></div>
+        <div class="actions no-print">
+          <button id="copyRedlineBtn" type="button">Copy redline text</button>
+          <button id="copySummaryBtn" type="button">Copy summary</button>
+          <button id="downloadHtmlBtn" type="button">Download HTML report</button>
+          <button id="printBtn" type="button">Print / Save as PDF</button>
+        </div>
+      </section>
+
+      <section id="changePanel" class="panel" aria-label="Change list" hidden>
+        <h2>Change list</h2>
+        <div id="changeTableWrap"></div>
+        <p class="disclaimer">For general information only. Not professional advice. Verify important values before you rely on them.</p>
+      </section>
+
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="text-compare.html" download="helpercove-text-compare.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/text-compare.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+
+      <div class="prose">
+        <h2>How Text Compare works</h2>
+        <p>Text Compare splits both drafts into words, spaces, punctuation and line breaks, then finds the shortest set of edits that turns Draft A into Draft B. Changed words are shown as a redline with numbered markers; the side-by-side view puts the original and revised text in two columns; the change list summarises each edit. Everything runs in your browser.</p>
+        <p><strong>This is not legal advice.</strong> It is a plain word-level text comparison for general information. It does not review clause risk or enforceability, and it does not carry over formatting, tables, comments or tracked changes from a word processor. Ask a qualified professional for legal questions.</p>
+        <h2>Common questions</h2>
+        <details><summary>Is my text uploaded?</summary><p>No. The comparison runs in your browser; your text is never sent to a server or stored.</p></details>
+        <details><summary>Is this legal advice?</summary><p>No. It is a plain word-level text comparison for general information. It does not review clause risk or enforceability; ask a qualified professional for legal questions.</p></details>
+        <details><summary>Are formatting and tracked changes from Word compared?</summary><p>No. Only the pasted text is compared. Formatting, tables, comments, footnotes and existing tracked changes are not carried over.</p></details>
+      </div>
+    </div>
+  </main>
+  <div id="printArea" class="print-area" aria-hidden="true"></div>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/text-compare/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <noscript><p style="padding:16px">Text Compare needs JavaScript to run. It works offline; nothing is sent anywhere.</p></noscript>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+// [SEC:engine-shared]
+    const RULES_AS_OF = "2026-12-21";
+    // [LIMIT] Hard caps in UTF-16 code units / tokens per draft; input over the cap is rejected, never truncated.
+    const MAX_CHARS = 120000;
+    const MAX_TOKENS = 40000;
+    // [PERF] Myers diff runs on the main thread; MAX_TOKENS and COARSE_DIFF_LIMIT bound the work.
+    const COARSE_DIFF_LIMIT = 1000;
+    const DISCLAIMER = "For general information only. Not professional advice. Verify important values before you rely on them.";
+    const SAMPLE_A = "Service starts on 1 January 2027. The term is 12 months and ends early on request. Notice must be sent by post.";
+    const SAMPLE_B = "Service starts on 1 January 2027. The term is 24 months and ends early on request. Notice must be sent by post, or by hand.";
+    const REPORT_TITLE = "Contract redline summary";
+
+    // [SEC:messages]
+    const MSG = {
+      needA: "Paste text in Draft A (the original draft).",
+      needB: "Paste text in Draft B (the revised draft).",
+      longA: "Draft A is too long (limit 120,000 characters).",
+      longB: "Draft B is too long (limit 120,000 characters).",
+      manyA: "Draft A has too many words and symbols to compare (limit 40,000 tokens).",
+      manyB: "Draft B has too many words and symbols to compare (limit 40,000 tokens).",
+      noRedline: "No redline yet",
+      noDiff: "No differences found between Draft A and Draft B",
+      coarse: "The drafts differ in too many places for a precise diff (more than 1,000 edits), so the whole text is shown as one change.",
+      copiedRedline: "Redline copied.",
+      copiedSummary: "Summary copied.",
+      copyBlocked: "Copy blocked — select the text and copy manually.",
+      noCompare: "No comparison to print.",
+      privacy: "Compared locally in your browser; nothing was uploaded or stored."
+    };
+
+    // [SEC:tokenizer]
+    // Token kinds: word (letters/numbers, keeps inner apostrophes/hyphens), punct, space, newline.
+    const TOKEN_RE = /[\r\n]+|[ \t\f\v\u00A0]+|[\p{L}\p{N}]+(?:['\u2019\-][\p{L}\p{N}]+)*|[^\s\p{L}\p{N}]+/gu;
+    const WORD_RE = /^[\p{L}\p{N}]/u;
+    const SPACE_RE = /^[ \t\f\v\u00A0]+$/;
+    const NEWLINE_RE = /^[\r\n]+$/;
+
+    /**
+     * Split text into word, punctuation, space and newline tokens for the diff.
+     * @param {string} text - draft text (any Unicode).
+     * @param {{ignoreWhitespace?:boolean, ignoreCase?:boolean}} [opts] - whitespace and case options.
+     * @returns {Array<{text:string,key:string,kind:string,ws:boolean}>} tokens in order; key is what the diff compares.
+     * EDGE: non-string returns []; lone punctuation groups stay one token; runs collapse only when ignoreWhitespace is on.
+     * WHY: word-level redline needs stable tokens; keys normalise optional whitespace and letter case.
+     */
+    function tokenize(text, opts) {
+      const o = opts || {};
+      const ignoreWs = o.ignoreWhitespace !== false;
+      const ignoreCase = o.ignoreCase === true;
+      if (typeof text !== "string" || text === "") return [];
+      const out = [];
+      let m;
+      TOKEN_RE.lastIndex = 0;
+      while ((m = TOKEN_RE.exec(text)) !== null) {
+        const raw = m[0];
+        let kind, shown, key;
+        if (NEWLINE_RE.test(raw)) {
+          kind = "newline";
+          shown = ignoreWs ? "\n" : raw;
+        } else if (SPACE_RE.test(raw)) {
+          kind = "space";
+          shown = ignoreWs ? " " : raw;
+        } else if (WORD_RE.test(raw)) {
+          kind = "word";
+          shown = raw;
+        } else {
+          kind = "punct";
+          shown = raw;
+        }
+        key = ignoreCase && kind !== "space" && kind !== "newline" ? shown.toLowerCase() : shown;
+        out.push({ text: shown, key: key, kind: kind, ws: kind === "space" || kind === "newline" });
+      }
+      return out;
+    }
+
+    /**
+     * Find the shortest edit script between two key arrays with Myers' O(ND) algorithm.
+     * @param {string[]} a - keys of Draft A tokens.
+     * @param {string[]} b - keys of Draft B tokens.
+     * @param {number} limit - maximum edit distance before giving up.
+     * @returns {{ops:Array<{t:string,a?:number,b?:number}>,coarse:boolean}|null} ops in order, or null when distance exceeds limit.
+     * EDGE: both empty returns []; null means coarse fallback (all deletes then all inserts).
+     * WHY: Myers (1986) "An O(ND) Difference Algorithm and Its Variations" gives a minimal edit script.
+     */
+    function myersDiff(a, b, limit) {
+      const n = a.length, m = b.length, max = n + m;
+      if (max === 0) return { ops: [], coarse: false };
+      const off = max + 1;
+      let v = new Int32Array(2 * max + 3);
+      const trace = [];
+      for (let d = 0; d <= max; d++) {
+        if (d > limit) return null;
+        for (let k = -d; k <= d; k += 2) {
+          let x;
+          if (k === -d || (k !== d && v[off + k - 1] < v[off + k + 1])) x = v[off + k + 1];
+          else x = v[off + k - 1] + 1;
+          let y = x - k;
+          while (x < n && y < m && a[x] === b[y]) { x++; y++; }
+          v[off + k] = x;
+        }
+        trace.push(v.slice());
+        if (v[off + (n - m)] >= n && v[off + (n - m)] - (n - m) >= m) {
+          return { ops: backtrackMyers(trace, n, m, off), coarse: false };
+        }
+      }
+      return null;
+    }
+
+    /**
+     * Walk the saved Myers trace backwards to list equal, delete and insert operations.
+     * @param {Int32Array[]} trace - frontier copies after each edit distance d.
+     * @param {number} n - length of Draft A keys.
+     * @param {number} m - length of Draft B keys.
+     * @param {number} off - index offset in the frontier arrays.
+     * @returns {Array<{t:string,a?:number,b?:number}>} ops in forward order.
+     * EDGE: d = 0 consumes the equal diagonal only; no edit op is emitted for d = 0.
+     * WHY: the forward pass keeps only the frontier, so the path is rebuilt from the trace.
+     */
+    function backtrackMyers(trace, n, m, off) {
+      let x = n, y = m;
+      const ops = [];
+      for (let d = trace.length - 1; d >= 0; d--) {
+        const v = trace[d];
+        const k = x - y;
+        let prevK;
+        if (k === -d || (k !== d && v[off + k - 1] < v[off + k + 1])) prevK = k + 1;
+        else prevK = k - 1;
+        const prevX = v[off + prevK];
+        const prevY = prevX - prevK;
+        while (x > prevX && y > prevY) { ops.push({ t: "equal", a: x - 1, b: y - 1 }); x--; y--; }
+        if (d > 0) {
+          if (x === prevX) { ops.push({ t: "insert", b: y - 1 }); y--; }
+          else { ops.push({ t: "delete", a: x - 1 }); x--; }
+        }
+      }
+      ops.reverse();
+      return ops;
+    }
+
+    /**
+     * Group diff ops into equal blocks and change blocks; runs end at newline tokens.
+     * @param {Array<{t:string,a?:number,b?:number}>} ops - edit script.
+     * @param {Array<object>} ta - tokens of Draft A.
+     * @param {Array<object>} tb - tokens of Draft B.
+     * @returns {Array<object>} blocks with type equal|change|addition|removal, texts, pieces and word counts.
+     * EDGE: a change run with only deletes is a removal, only inserts an addition; both is a change.
+     * WHY: every block becomes one row in the side-by-side view and one entry in the change list.
+     */
+    function buildBlocks(ops, ta, tb) {
+      const blocks = [];
+      let run = [];
+      let runChange = false;
+      let started = false;
+
+      /**
+       * Close the current run and push its equal or change block.
+       * @returns {void}
+       * EDGE: empty runs are ignored.
+       * WHY: keeps the block fields in one place.
+       */
+      function flush() {
+        if (!run.length) return;
+        if (!runChange) {
+          let txt = "";
+          let words = 0;
+          for (let i = 0; i < run.length; i++) {
+            const tk = ta[run[i].a];
+            txt += tk.text;
+            if (tk.kind === "word") words++;
+          }
+          blocks.push({ type: "equal", aText: txt, bText: txt, aPieces: [{ type: "same", text: txt }], bPieces: [{ type: "same", text: txt }], removedWords: 0, addedWords: 0, words: words });
+        } else {
+          let aTxt = "", bTxt = "", rw = 0, aw = 0;
+          for (let i = 0; i < run.length; i++) {
+            const op = run[i];
+            if (op.t === "delete") {
+              const tk = ta[op.a];
+              aTxt += tk.text;
+              if (tk.kind === "word") rw++;
+            } else {
+              const tk = tb[op.b];
+              bTxt += tk.text;
+              if (tk.kind === "word") aw++;
+            }
+          }
+          const hasA = aTxt.length > 0, hasB = bTxt.length > 0;
+          const type = hasA && hasB ? "change" : (hasA ? "removal" : "addition");
+          blocks.push({
+            type: type,
+            aText: aTxt,
+            bText: bTxt,
+            aPieces: hasA ? [{ type: "del", text: aTxt }] : [],
+            bPieces: hasB ? [{ type: "ins", text: bTxt }] : [],
+            removedWords: rw,
+            addedWords: aw
+          });
+        }
+        run = [];
+      }
+
+      for (let i = 0; i < ops.length; i++) {
+        const op = ops[i];
+        const isChange = op.t !== "equal";
+        if (started && isChange !== runChange) flush();
+        started = true;
+        runChange = isChange;
+        run.push(op);
+        const tk = op.t === "insert" ? tb[op.b] : ta[op.a];
+        if (tk && tk.kind === "newline") flush();
+      }
+      flush();
+      return blocks;
+    }
+
+    /**
+     * Collapse whitespace runs to one space and trim for change-list display.
+     * @param {string} s - raw block text.
+     * @returns {string} single-line text.
+     * EDGE: empty or non-string returns "".
+     * WHY: change-list rows stay short and readable while the redline keeps exact spacing.
+     */
+    function collapseWs(s) {
+      if (typeof s !== "string") return "";
+      return s.replace(/\s+/g, " ").trim();
+    }
+
+    /**
+     * Escape text for the standalone HTML report.
+     * @param {string} s - plain text.
+     * @returns {string} HTML-safe text.
+     * EDGE: non-string becomes "".
+     * WHY: the report is a standalone document and draft text may contain markup characters.
+     */
+    function escapeHtml(s) {
+      return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    /**
+     * Format an integer with thousands separators (en-US).
+     * @param {number} n - value.
+     * @returns {string} formatted number.
+     * EDGE: non-finite becomes "0".
+     * WHY: token and word counts stay readable.
+     */
+    function fmtInt(n) {
+      const v = Number.isFinite(n) ? Math.round(n) : 0;
+      return v.toLocaleString("en-US");
+    }
+
+    /**
+     * Format a Date as YYYY-MM-DD in local time.
+     * @param {Date} d - date value.
+     * @returns {string} ISO-like date label.
+     * EDGE: invalid date returns "".
+     * WHY: entry headings and the report show one consistent date format.
+     */
+    function dateLabel(d) {
+      if (!(d instanceof Date) || isNaN(d.getTime())) return "";
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + day;
+    }
+
+    /**
+     * Today's date as YYYY-MM-DD.
+     * @returns {string} date label for now.
+     * EDGE: none.
+     * WHY: one helper for headings and report dates.
+     */
+    function todayStr() {
+      return dateLabel(new Date());
+    }
+
+    /**
+     * Plain label for a change type.
+     * @param {string} type - change|addition|removal.
+     * @returns {string} Modification, Addition or Removal.
+     * EDGE: unknown types return "Change".
+     * WHY: UI and report use the same words.
+     */
+    function changeLabel(type) {
+      if (type === "change") return "Modification";
+      if (type === "addition") return "Addition";
+      if (type === "removal") return "Removal";
+      return "Change";
+    }
+
+    // [SEC:compute]
+    /**
+     * Validate both drafts, tokenize, diff and collect stats and change entries.
+     * @param {{draftA:string, draftB:string, ignoreWhitespace?:boolean, ignoreCase?:boolean}} input - drafts and options.
+     * @returns {object} {ok:true,...result} or {ok:false, errors, error}.
+     * EDGE: checks run in a fixed order (empty A, empty B, length A, length B, tokens A, tokens B); over 1000 edits sets coarse.
+     * WHY: the page and the HTML report both read one result object.
+     */
+    function compute(input) {
+      const inp = input || {};
+      const draftA = typeof inp.draftA === "string" ? inp.draftA : "";
+      const draftB = typeof inp.draftB === "string" ? inp.draftB : "";
+      const ignoreWhitespace = inp.ignoreWhitespace !== false;
+      const ignoreCase = inp.ignoreCase === true;
+      const errors = [];
+      if (draftA.trim() === "") errors.push(MSG.needA);
+      if (draftB.trim() === "") errors.push(MSG.needB);
+      if (draftA.length > MAX_CHARS) errors.push(MSG.longA);
+      if (draftB.length > MAX_CHARS) errors.push(MSG.longB);
+      if (errors.length) return { ok: false, errors: errors, error: errors[0] };
+      const opts = { ignoreWhitespace: ignoreWhitespace, ignoreCase: ignoreCase };
+      const ta = tokenize(draftA, opts);
+      const tb = tokenize(draftB, opts);
+      if (ta.length > MAX_TOKENS) errors.push(MSG.manyA);
+      if (tb.length > MAX_TOKENS) errors.push(MSG.manyB);
+      if (errors.length) return { ok: false, errors: errors, error: errors[0] };
+
+      const keysA = ta.map(function (t) { return t.key; });
+      const keysB = tb.map(function (t) { return t.key; });
+      let diff = myersDiff(keysA, keysB, COARSE_DIFF_LIMIT);
+      let coarse = false;
+      // [DECISION] Over the edit limit the exact diff is abandoned; the whole text shows as one change so the page stays responsive.
+      if (!diff) {
+        coarse = true;
+        const ops = [];
+        for (let i = 0; i < ta.length; i++) ops.push({ t: "delete", a: i });
+        for (let j = 0; j < tb.length; j++) ops.push({ t: "insert", b: j });
+        diff = { ops: ops, coarse: true };
+      }
+
+      const blocks = buildBlocks(diff.ops, ta, tb);
+      const changes = [];
+      let modifications = 0, additions = 0, removals = 0;
+      let wordsAdded = 0, wordsRemoved = 0, unchangedWords = 0;
+      for (let i = 0; i < blocks.length; i++) {
+        const b = blocks[i];
+        if (b.type === "equal") { unchangedWords += b.words || 0; continue; }
+        const cls = b.type;
+        if (cls === "change") modifications++;
+        else if (cls === "addition") additions++;
+        else removals++;
+        wordsAdded += b.addedWords;
+        wordsRemoved += b.removedWords;
+        b.index = changes.length + 1;
+        changes.push({
+          index: changes.length + 1,
+          type: cls,
+          removedText: collapseWs(b.aText),
+          addedText: collapseWs(b.bText),
+          removedWords: b.removedWords,
+          addedWords: b.addedWords
+        });
+      }
+      const wordsA = keysA.length ? ta.filter(function (t) { return t.kind === "word"; }).length : 0;
+      const wordsB = tb.filter(function (t) { return t.kind === "word"; }).length;
+      const total = wordsA + wordsB;
+      const similarity = total === 0 ? 100 : Math.round(2000 * unchangedWords / total) / 10;
+      const stats = {
+        changes: changes.length,
+        additions: additions,
+        removals: removals,
+        modifications: modifications,
+        wordsAdded: wordsAdded,
+        wordsRemoved: wordsRemoved,
+        wordsA: wordsA,
+        wordsB: wordsB,
+        unchangedWords: unchangedWords,
+        similarity: similarity,
+        tokensA: ta.length,
+        tokensB: tb.length
+      };
+      const optionsText = (ignoreWhitespace ? "extra spaces and blank lines ignored" : "spaces and blank lines kept") + "; " + (ignoreCase ? "letter case ignored" : "letter case kept");
+      return {
+        ok: true,
+        draftA: draftA,
+        draftB: draftB,
+        ignoreWhitespace: ignoreWhitespace,
+        ignoreCase: ignoreCase,
+        stats: stats,
+        blocks: blocks,
+        changes: changes,
+        coarse: coarse,
+        tone: changes.length === 0 ? "ok" : "warn",
+        optionsText: optionsText
+      };
+    }
+
+    // [SEC:describe]
+    /**
+     * Build the headline and detail lines shown above the stats.
+     * @param {object|null} result - compute() result or null.
+     * @returns {{tone:string,headline:string,detail:string}} tone even|ok|warn with plain wording.
+     * EDGE: invalid result returns the "No redline yet" prompt; coarse diff adds a note to detail.
+     * WHY: the page, the report and the print sheet share one text.
+     */
+    function describeResult(result) {
+      if (!result || !result.ok) {
+        const err = result && result.error ? result.error : "Compare two drafts";
+        return { tone: "even", headline: MSG.noRedline, detail: err };
+      }
+      const s = result.stats;
+      let headline, detail;
+      if (s.changes === 0) {
+        headline = MSG.noDiff;
+      } else {
+        headline = s.changes + (s.changes === 1 ? " change: " : " changes: ") + fmtInt(s.wordsAdded) + " word" + (s.wordsAdded === 1 ? "" : "s") + " added, " + fmtInt(s.wordsRemoved) + " word" + (s.wordsRemoved === 1 ? "" : "s") + " removed";
+      }
+      detail = "Draft A: " + fmtInt(s.wordsA) + " word" + (s.wordsA === 1 ? "" : "s") + " (" + fmtInt(s.tokensA) + " tokens). Draft B: " + fmtInt(s.wordsB) + " word" + (s.wordsB === 1 ? "" : "s") + " (" + fmtInt(s.tokensB) + " tokens). " + fmtInt(s.unchangedWords) + " unchanged word" + (s.unchangedWords === 1 ? "" : "s") + "; similarity " + s.similarity.toFixed(1) + "%. Options: " + result.optionsText + ". " + MSG.privacy;
+      if (result.coarse) detail += " " + MSG.coarse;
+      return { tone: result.tone, headline: headline, detail: detail };
+    }
+
+    // [SEC:redline-text]
+    /**
+     * Build the copyable plain-text redline: [-removed-] and {+added+} markers.
+     * @param {object|null} result - compute() result.
+     * @returns {string} redline text; "" when the result is invalid.
+     * EDGE: equal blocks copy verbatim; invalid result returns "".
+     * WHY: the copy button and clipboard fallback need one plain string.
+     */
+    function plainRedline(result) {
+      if (!result || !result.ok) return "";
+      let out = "";
+      for (let i = 0; i < result.blocks.length; i++) {
+        const b = result.blocks[i];
+        if (b.type === "equal") out += b.aText;
+        else if (b.type === "removal") out += "[-" + b.aText + "-]";
+        else if (b.type === "addition") out += "{+" + b.bText + "+}";
+        else out += "[-" + b.aText + "-]{+" + b.bText + "+}";
+      }
+      return out;
+    }
+
+    /**
+     * Build the copyable plain-text summary: counts, similarity, numbered changes, disclaimer.
+     * @param {object|null} result - compute() result.
+     * @returns {string} summary text; "" when the result is invalid.
+     * EDGE: empty side in a change shows (nothing); invalid result returns "".
+     * WHY: pasting a short summary into email or a ticket needs plain text.
+     */
+    function summaryText(result) {
+      if (!result || !result.ok) return "";
+      const s = result.stats;
+      const lines = [];
+      lines.push(REPORT_TITLE);
+      lines.push("Rules as of: " + RULES_AS_OF);
+      lines.push("Draft A: " + fmtInt(s.wordsA) + " words; Draft B: " + fmtInt(s.wordsB) + " words");
+      lines.push("Changes: " + fmtInt(s.changes) + " (modifications " + fmtInt(s.modifications) + ", additions " + fmtInt(s.additions) + ", removals " + fmtInt(s.removals) + ")");
+      lines.push("Words added: " + fmtInt(s.wordsAdded) + "; words removed: " + fmtInt(s.wordsRemoved) + "; unchanged: " + fmtInt(s.unchangedWords));
+      lines.push("Similarity: " + s.similarity.toFixed(1) + "%");
+      lines.push("Options: " + result.optionsText);
+      if (result.coarse) lines.push(MSG.coarse);
+      lines.push("");
+      if (result.changes.length === 0) {
+        lines.push("No differences found.");
+      } else {
+        for (let i = 0; i < result.changes.length; i++) {
+          const c = result.changes[i];
+          lines.push(c.index + ". " + changeLabel(c.type) + ": \"" + (c.removedText || "(nothing)") + "\" -> \"" + (c.addedText || "(nothing)") + "\"");
+        }
+      }
+      lines.push("");
+      lines.push(DISCLAIMER);
+      return lines.join("\n");
+    }
+
+    // [SEC:report-html]
+    /**
+     * List the six dated notes about scope and limits.
+     * @returns {string[]} six plain sentences.
+     * EDGE: none.
+     * WHY: the report and the print sheet must state the same limits as the spec.
+     */
+    function assumptionLines() {
+      return [
+        "Rules as of " + RULES_AS_OF + ". This is a word-level text comparison for general information only. It is not legal advice.",
+        "Both drafts are processed locally in the browser. Nothing is uploaded, stored or sent over a network.",
+        "Only pasted plain text is compared. Formatting, tables, comments, tracked changes and footnotes are not carried over, and moved paragraphs are shown as a removal and an addition.",
+        "Options: 'Ignore extra spaces and blank lines' and 'Ignore letter case' change the comparison; the chosen options are stated in this report.",
+        "Limits: " + fmtInt(MAX_CHARS) + " characters and " + fmtInt(MAX_TOKENS) + " tokens per draft. Over " + fmtInt(COARSE_DIFF_LIMIT) + " edits, the whole text is shown as one change.",
+        "Confirm numbers and dates in context before you rely on this report. The report carries no site name, logo, URL or watermark."
+      ];
+    }
+
+    // [SEC:report-build]
+    /**
+     * Build a standalone HTML report (inline CSS, no scripts, escaped draft text).
+     * @param {object|null} result - compute() result.
+     * @param {Date} now - date for the "generated" line.
+     * @returns {string} complete HTML document; "" when the result is invalid.
+     * EDGE: invalid result returns ""; all draft text is escaped; no site name, URL, logo or watermark.
+     * WHY: the report downloads as one file that opens offline in any browser.
+     */
+    function buildReportHtml(result, now) {
+      if (!result || !result.ok) return "";
+      const s = result.stats;
+      const d = describeResult(result);
+      const gen = dateLabel(now instanceof Date ? now : new Date());
+      const css = "body{font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;color:#111;background:#fff;margin:24px;max-width:900px}h1{font-size:1.4rem;margin:0 0 .3rem}h2{font-size:1.1rem;margin:1.4rem 0 .4rem}table{width:100%;border-collapse:collapse;margin:.4rem 0}th,td{border:1px solid #111;padding:.35rem .45rem;text-align:left;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}th{background:#eee}.meta{color:#333;font-size:.9rem}.summary{border:2px solid #111;padding:.6rem .8rem;margin:.6rem 0}.redline{border:1px solid #111;padding:.6rem .8rem;white-space:pre-wrap;overflow-wrap:anywhere}del{background:#ffd7d5;color:#6b0f0a}ins{background:#c9f2d6;color:#0a4a22}sup{font-size:.72em;font-weight:700;border:1px solid #111;padding:0 .25em;border-radius:4px}.disc{border-top:2px solid #111;margin-top:1.2rem;padding-top:.5rem;font-size:.9rem}ol{padding-left:1.3rem}";
+      let h = "";
+      h += "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>" + escapeHtml(REPORT_TITLE) + "</title>\n<style>" + css + "</style>\n</head>\n<body>\n";
+      h += "<h1>" + escapeHtml(REPORT_TITLE) + "</h1>\n";
+      h += "<p class=\"meta\">Generated: " + escapeHtml(gen) + " &middot; Rules as of: " + escapeHtml(RULES_AS_OF) + "</p>\n";
+      h += "<div class=\"summary\"><strong>" + escapeHtml(d.headline) + "</strong><br>" + escapeHtml(d.detail) + "</div>\n";
+      h += "<h2>Key results</h2>\n<table>\n<tr><th>Measure</th><th>Value</th></tr>\n";
+      const rows = [
+        ["Draft A words", fmtInt(s.wordsA)],
+        ["Draft B words", fmtInt(s.wordsB)],
+        ["Changes", fmtInt(s.changes) + " (modifications " + fmtInt(s.modifications) + ", additions " + fmtInt(s.additions) + ", removals " + fmtInt(s.removals) + ")"],
+        ["Words added", fmtInt(s.wordsAdded)],
+        ["Words removed", fmtInt(s.wordsRemoved)],
+        ["Unchanged words", fmtInt(s.unchangedWords)],
+        ["Similarity", s.similarity.toFixed(1) + "%"],
+        ["Options", result.optionsText]
+      ];
+      for (let i = 0; i < rows.length; i++) h += "<tr><td>" + escapeHtml(rows[i][0]) + "</td><td>" + escapeHtml(rows[i][1]) + "</td></tr>\n";
+      h += "</table>\n";
+      h += "<h2>Inline redline</h2>\n<div class=\"redline\">";
+      for (let i = 0; i < result.blocks.length; i++) {
+        const b = result.blocks[i];
+        if (b.type === "equal") h += escapeHtml(b.aText);
+        else {
+          if (b.aText) h += "<del>" + escapeHtml(b.aText) + "</del>";
+          if (b.bText) h += "<ins>" + escapeHtml(b.bText) + "</ins>";
+          if (b.index) h += "<sup>" + b.index + "</sup>";
+        }
+      }
+      h += "</div>\n";
+      h += "<h2>Change summary</h2>\n<table>\n<tr><th>#</th><th>Type</th><th>Removed (Draft A)</th><th>Added (Draft B)</th></tr>\n";
+      if (result.changes.length === 0) h += "<tr><td>&mdash;</td><td colspan=\"3\">No differences found between Draft A and Draft B.</td></tr>\n";
+      for (let i = 0; i < result.changes.length; i++) {
+        const c = result.changes[i];
+        h += "<tr><td>" + c.index + "</td><td>" + escapeHtml(changeLabel(c.type)) + "</td><td>" + escapeHtml(c.removedText || "(nothing)") + "</td><td>" + escapeHtml(c.addedText || "(nothing)") + "</td></tr>\n";
+      }
+      h += "</table>\n<h2>Notes</h2>\n<ol>\n";
+      const notes = assumptionLines();
+      for (let i = 0; i < notes.length; i++) h += "<li>" + escapeHtml(notes[i]) + "</li>\n";
+      h += "</ol>\n<p class=\"disc\">" + escapeHtml(DISCLAIMER) + "</p>\n</body>\n</html>\n";
+      return h;
+    }
+
+    // [SEC:print-data]
+    /**
+     * Collect the print sheet content and validate the result first.
+     * @param {object|null} result - compute() result.
+     * @param {Date} now - date for the generated line.
+     * @returns {object} {ok:true, ...print fields} or {ok:false, errors, error}.
+     * EDGE: null result returns "No comparison to print."; invalid result passes its errors through.
+     * WHY: the print sheet uses the same numbers and notes as the HTML report.
+     */
+    function printData(result, now) {
+      if (result === null || result === undefined) return { ok: false, errors: [MSG.noCompare], error: MSG.noCompare };
+      if (!result.ok) return { ok: false, errors: result.errors || [result.error || MSG.noCompare], error: result.error || MSG.noCompare };
+      const s = result.stats;
+      const d = describeResult(result);
+      const gen = dateLabel(now instanceof Date ? now : new Date());
+      const infoLines = [
+        "Generated: " + gen, "Rules as of: " + RULES_AS_OF,
+        "Draft A: " + fmtInt(s.wordsA) + " words; Draft B: " + fmtInt(s.wordsB) + " words",
+        "Changes: " + fmtInt(s.changes) + " (modifications " + fmtInt(s.modifications) + ", additions " + fmtInt(s.additions) + ", removals " + fmtInt(s.removals) + ")",
+        "Words added: " + fmtInt(s.wordsAdded) + "; words removed: " + fmtInt(s.wordsRemoved) + "; unchanged: " + fmtInt(s.unchangedWords),
+        "Similarity: " + s.similarity.toFixed(1) + "%", "Options: " + result.optionsText
+      ];
+      const changeRows = [];
+      for (let i = 0; i < result.changes.length; i++) {
+        const c = result.changes[i];
+        changeRows.push({ index: c.index, type: changeLabel(c.type), removed: c.removedText || "(nothing)", added: c.addedText || "(nothing)" });
+      }
+      return {
+        ok: true, title: REPORT_TITLE, generated: gen, rulesAsOf: RULES_AS_OF, tone: d.tone,
+        headline: d.headline, detail: d.detail, blocks: result.blocks, infoLines: infoLines,
+        changeRows: changeRows, notes: assumptionLines(), disclaimer: DISCLAIMER
+      };
+    }
+
+    // Export for tests (Node) and the page controller (window).
+    const API = {
+      RULES_AS_OF: RULES_AS_OF, MAX_CHARS: MAX_CHARS, MAX_TOKENS: MAX_TOKENS, COARSE_DIFF_LIMIT: COARSE_DIFF_LIMIT,
+      DISCLAIMER: DISCLAIMER, SAMPLE_A: SAMPLE_A, SAMPLE_B: SAMPLE_B, MSG: MSG,
+      tokenize: tokenize, compute: compute, describeResult: describeResult, plainRedline: plainRedline,
+      summaryText: summaryText, buildReportHtml: buildReportHtml, printData: printData,
+      assumptionLines: assumptionLines, changeLabel: changeLabel, escapeHtml: escapeHtml,
+      fmtInt: fmtInt, dateLabel: dateLabel, todayStr: todayStr
+    };
+    if (typeof module !== "undefined" && module.exports) module.exports = API;
+    if (typeof window !== "undefined") window.ContractRedlineCalc = API;
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:controller]
+    /**
+     * Wire the Text Compare page: inputs, debounce, render, copy, report and print.
+     * @returns {void}
+     * EDGE: only runs in a browser; all DOM building uses createElement and textContent.
+     * WHY: the pure engine above stays free of the DOM so tests run without a page.
+     */
+    (function () {
+      const E = window.ContractRedlineCalc;
+      const $ = function (id) { return document.getElementById(id); };
+      const DEBOUNCE_MS = 200;
+      const REPORT_FILE = "contract-redline-summary.html";
+      let current = null;
+      let timer = null;
+
+      /**
+       * Show a status line in a live region.
+       * @param {string} msg - message text.
+       * @param {string} kind - ok|err|empty class suffix.
+       * @returns {void}
+       * EDGE: empty msg clears the line.
+       * WHY: one helper keeps the status classes consistent.
+       */
+      function setStatus(msg, kind) {
+        $("status-msg").textContent = msg || "";
+        $("status-msg").className = "status " + (kind || "");
+      }
+
+      /**
+       * Show or clear the inline error list.
+       * @param {string[]} errors - messages to list.
+       * @returns {void}
+       * EDGE: empty list hides the box.
+       * WHY: the spec shows every validation message at once.
+       */
+      function showErrors(errors) {
+        const box = $("errorBox");
+        const list = $("errorList");
+        list.textContent = "";
+        if (!errors || !errors.length) { box.hidden = true; return; }
+        for (let i = 0; i < errors.length; i++) {
+          const li = document.createElement("li");
+          li.textContent = errors[i];
+          list.appendChild(li);
+        }
+        box.hidden = false;
+      }
+
+      /**
+       * Enable or disable the result action buttons.
+       * @param {boolean} on - true when a valid result exists.
+       * @returns {void}
+       * EDGE: none.
+       * WHY: invalid input must not offer copy, report or print actions.
+       */
+      function setActions(on) {
+        $("copyRedlineBtn").disabled = !on;
+        $("copySummaryBtn").disabled = !on;
+        $("downloadHtmlBtn").disabled = !on;
+        $("printBtn").disabled = !on;
+      }
+
+      /**
+       * Clear result panels, output areas and copy status.
+       * @returns {void}
+       * EDGE: also clears the hidden print area.
+       * WHY: stale results must not stay visible after an invalid comparison.
+       */
+      function clearOutput() {
+        current = null;
+        $("resultCard").hidden = true;
+        $("outputPanel").hidden = true;
+        $("changePanel").hidden = true;
+        $("redlineOut").textContent = "";
+        $("sideOut").textContent = "";
+        $("changeTableWrap").textContent = "";
+        $("copyStatus").textContent = "";
+        setActions(false);
+      }
+
+      // [SEC:render-redline]
+      /**
+       * Fill the inline redline container with del, ins, sup and text nodes.
+       * @param {object} result - valid compute() result.
+       * @returns {void}
+       * EDGE: equal text is a plain text node; no raw HTML assignment is used.
+       * WHY: draft text is untrusted and must stay text.
+       */
+      function renderInline(result) {
+        const out = $("redlineOut");
+        out.textContent = "";
+        for (let i = 0; i < result.blocks.length; i++) {
+          const b = result.blocks[i];
+          if (b.type === "equal") {
+            out.appendChild(document.createTextNode(b.aText));
+            continue;
+          }
+          if (b.aText) {
+            const del = document.createElement("del");
+            del.textContent = b.aText;
+            out.appendChild(del);
+          }
+          if (b.bText) {
+            const ins = document.createElement("ins");
+            ins.textContent = b.bText;
+            out.appendChild(ins);
+          }
+          if (b.index) {
+            const sup = document.createElement("sup");
+            sup.className = "change-num";
+            sup.textContent = String(b.index);
+            out.appendChild(sup);
+          }
+        }
+      }
+
+      // [SEC:render-side]
+      /**
+       * Fill the side-by-side table with one row per block.
+       * @param {object} result - valid compute() result.
+       * @returns {void}
+       * EDGE: an empty side shows a muted note; equal blocks span both columns.
+       * WHY: reviewers compare the two drafts line by line next to each other.
+       */
+      function renderSide(result) {
+        const wrap = $("sideOut");
+        wrap.textContent = "";
+        const table = document.createElement("table");
+        table.className = "sbs";
+        const thead = document.createElement("thead");
+        const hrow = document.createElement("tr");
+        const thA = document.createElement("th");
+        thA.scope = "col";
+        thA.textContent = "Draft A (original)";
+        const thB = document.createElement("th");
+        thB.scope = "col";
+        thB.textContent = "Draft B (revised)";
+        hrow.appendChild(thA);
+        hrow.appendChild(thB);
+        thead.appendChild(hrow);
+        table.appendChild(thead);
+        const tbody = document.createElement("tbody");
+        for (let i = 0; i < result.blocks.length; i++) {
+          const b = result.blocks[i];
+          const tr = document.createElement("tr");
+          if (b.type === "equal") {
+            const td = document.createElement("td");
+            td.colSpan = 2;
+            td.className = "same";
+            td.textContent = b.aText;
+            tr.appendChild(td);
+          } else {
+            const left = document.createElement("td");
+            const right = document.createElement("td");
+            if (b.index) {
+              const badge = document.createElement("span");
+              badge.className = "badge";
+              badge.textContent = "Change " + b.index;
+              left.appendChild(badge);
+            }
+            if (b.aText) {
+              const del = document.createElement("del");
+              del.textContent = b.aText;
+              left.appendChild(del);
+            } else {
+              const note = document.createElement("span");
+              note.className = "note";
+              note.textContent = "Nothing in Draft A here.";
+              left.appendChild(note);
+            }
+            if (b.bText) {
+              const ins = document.createElement("ins");
+              ins.textContent = b.bText;
+              right.appendChild(ins);
+            } else {
+              const note = document.createElement("span");
+              note.className = "note";
+              note.textContent = "Nothing in Draft B here.";
+              right.appendChild(note);
+            }
+            tr.appendChild(left);
+            tr.appendChild(right);
+          }
+          tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+      }
+
+      // [SEC:render-changes]
+      /**
+       * Fill the change summary table.
+       * @param {object} result - valid compute() result.
+       * @returns {void}
+       * EDGE: no changes shows a single no-difference row.
+       * WHY: the change list is the copy-friendly view of each edit.
+       */
+      function renderChanges(result) {
+        const wrap = $("changeTableWrap");
+        wrap.textContent = "";
+        const table = document.createElement("table");
+        table.className = "sumtable";
+        const thead = document.createElement("thead");
+        const hr = document.createElement("tr");
+        const heads = ["#", "Type", "Removed (Draft A)", "Added (Draft B)"];
+        for (let h = 0; h < heads.length; h++) {
+          const th = document.createElement("th");
+          th.scope = "col";
+          th.textContent = heads[h];
+          hr.appendChild(th);
+        }
+        thead.appendChild(hr);
+        table.appendChild(thead);
+        const tbody = document.createElement("tbody");
+        if (result.changes.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 4;
+          td.textContent = "No differences found between Draft A and Draft B.";
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+        }
+        for (let i = 0; i < result.changes.length; i++) {
+          const c = result.changes[i];
+          const tr = document.createElement("tr");
+          const cells = [String(c.index), E.changeLabel(c.type), c.removedText || "(nothing)", c.addedText || "(nothing)"];
+          for (let k = 0; k < cells.length; k++) {
+            const td = document.createElement("td");
+            td.textContent = cells[k];
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+      }
+
+      // [SEC:render-result]
+      /**
+       * Render a valid result into the headline, stats, redline, side view and change list.
+       * @param {object} result - valid compute() result.
+       * @returns {void}
+       * EDGE: follows the view select (inline or side-by-side).
+       * WHY: one render path serves input, option changes and reset.
+       */
+      function renderResult(result) {
+        const d = E.describeResult(result);
+        const s = result.stats;
+        $("headline").textContent = d.headline;
+        $("headline").className = "headline " + d.tone;
+        $("detail").textContent = d.detail;
+        $("statChanges").textContent = E.fmtInt(s.changes);
+        $("subChanges").textContent = "mod " + E.fmtInt(s.modifications) + " \u00B7 add " + E.fmtInt(s.additions) + " \u00B7 rem " + E.fmtInt(s.removals);
+        $("statAdded").textContent = E.fmtInt(s.wordsAdded);
+        $("statRemoved").textContent = E.fmtInt(s.wordsRemoved);
+        $("statSim").textContent = s.similarity.toFixed(1) + "%";
+        $("subSim").textContent = E.fmtInt(s.unchangedWords) + " unchanged words";
+        const side = $("viewMode").value === "side";
+        $("redlineOut").hidden = side;
+        $("sideOut").hidden = !side;
+        if (side) {
+          renderSide(result);
+        } else {
+          renderInline(result);
+        }
+        renderChanges(result);
+        $("resultCard").hidden = false;
+        $("outputPanel").hidden = false;
+        $("changePanel").hidden = false;
+        setActions(true);
+      }
+
+      /**
+       * Read the form, run compute and update the page.
+       * @returns {object|null} the current result, or null when invalid.
+       * EDGE: invalid input shows all errors and hides results; valid input clears the errors.
+       * WHY: every input, option and reset path funnels through here.
+       */
+      function recompute() {
+        const result = E.compute({
+          draftA: $("draftA").value,
+          draftB: $("draftB").value,
+          ignoreWhitespace: $("optWs").checked,
+          ignoreCase: $("optCase").checked
+        });
+        if (!result.ok) {
+          showErrors(result.errors);
+          clearOutput();
+          setStatus("", "");
+          return null;
+        }
+        showErrors([]);
+        current = result;
+        renderResult(result);
+        setStatus(result.stats.changes === 0 ? "No differences found." : "Compared on your device.", "ok");
+        return result;
+      }
+
+      /**
+       * Recompute after the debounce delay.
+       * @returns {void}
+       * EDGE: repeated calls reset the timer so typing does not storm.
+       * WHY: the spec asks for a 200 ms debounce on input and change.
+       */
+      function scheduleRecompute() {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () { timer = null; recompute(); }, DEBOUNCE_MS);
+      }
+
+      // [SEC:copy]
+      /**
+       * Copy text with the async clipboard API and fall back to execCommand.
+       * @param {string} text - text to copy.
+       * @returns {Promise<boolean>} true when the copy succeeded.
+       * EDGE: blocked clipboard returns false so the page can show the blocked message.
+       * WHY: the saved single-file copy has no clipboard permission, so a fallback is needed.
+       */
+      function copyText(text) {
+        const fallback = function () {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+            return !!ok;
+          } catch (err) {
+            return false;
+          }
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallback(); });
+        }
+        return Promise.resolve(fallback());
+      }
+
+      /**
+       * Copy the redline or summary and show the matching status text.
+       * @param {string} what - "redline" or "summary".
+       * @returns {void}
+       * EDGE: no valid result does nothing; a blocked copy shows the blocked message.
+       * WHY: both copy buttons share the same status handling.
+       */
+      function handleCopy(what) {
+        if (!current || !current.ok) return;
+        const text = what === "summary" ? E.summaryText(current) : E.plainRedline(current);
+        copyText(text).then(function (ok) {
+          $("copyStatus").textContent = ok ? (what === "summary" ? E.MSG.copiedSummary : E.MSG.copiedRedline) : E.MSG.copyBlocked;
+          $("copyStatus").className = "status " + (ok ? "ok" : "err");
+        });
+      }
+
+      // [SEC:download]
+      /**
+       * Download the standalone HTML report as a Blob link.
+       * @returns {void}
+       * EDGE: invalid result does nothing; the object URL is released after the click.
+       * WHY: the report must open offline with no server.
+       */
+      function handleDownload() {
+        if (!current || !current.ok) return;
+        const html = E.buildReportHtml(current, new Date());
+        if (!html) return;
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = REPORT_FILE;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        setStatus("Report downloaded.", "ok");
+      }
+
+      // [SEC:print]
+      /**
+       * Build the print sheet in DOM nodes and open the browser print dialog.
+       * @returns {void}
+       * EDGE: invalid result shows an error; the print area clears on afterprint.
+       * WHY: the print sheet uses the same data as the HTML report without any network or iframe.
+       */
+      function handlePrint() {
+        const data = current ? E.printData(current, new Date()) : E.printData(null, new Date());
+        if (!data.ok) {
+          showErrors(data.errors);
+          setStatus(data.error, "err");
+          return;
+        }
+        const area = $("printArea");
+        area.textContent = "";
+        const h1 = document.createElement("h1");
+        h1.textContent = data.title;
+        area.appendChild(h1);
+        const meta = document.createElement("p");
+        meta.textContent = "Generated: " + data.generated + " \u00B7 Rules as of: " + data.rulesAsOf;
+        area.appendChild(meta);
+        const head = document.createElement("p");
+        const strong = document.createElement("strong");
+        strong.textContent = data.headline;
+        head.appendChild(strong);
+        area.appendChild(head);
+        const det = document.createElement("p");
+        det.textContent = data.detail;
+        area.appendChild(det);
+        const infoList = document.createElement("ul");
+        for (let i = 0; i < data.infoLines.length; i++) {
+          const li = document.createElement("li");
+          li.textContent = data.infoLines[i];
+          infoList.appendChild(li);
+        }
+        area.appendChild(infoList);
+        const rl = document.createElement("div");
+        rl.className = "redline";
+        for (let i = 0; i < data.blocks.length; i++) {
+          const b = data.blocks[i];
+          if (b.type === "equal") {
+            rl.appendChild(document.createTextNode(b.aText));
+            continue;
+          }
+          if (b.aText) {
+            const del = document.createElement("del");
+            del.textContent = b.aText;
+            rl.appendChild(del);
+          }
+          if (b.bText) {
+            const ins = document.createElement("ins");
+            ins.textContent = b.bText;
+            rl.appendChild(ins);
+          }
+          if (b.index) {
+            const sup = document.createElement("sup");
+            sup.textContent = String(b.index);
+            rl.appendChild(sup);
+          }
+        }
+        area.appendChild(rl);
+        const table = document.createElement("table");
+        const hr = document.createElement("tr");
+        const heads = ["#", "Type", "Removed (Draft A)", "Added (Draft B)"];
+        for (let h = 0; h < heads.length; h++) {
+          const th = document.createElement("th");
+          th.textContent = heads[h];
+          hr.appendChild(th);
+        }
+        table.appendChild(hr);
+        if (data.changeRows.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 4;
+          td.textContent = "No differences found between Draft A and Draft B.";
+          tr.appendChild(td);
+          table.appendChild(tr);
+        }
+        for (let i = 0; i < data.changeRows.length; i++) {
+          const c = data.changeRows[i];
+          const tr = document.createElement("tr");
+          const cells = [String(c.index), c.type, c.removed, c.added];
+          for (let k = 0; k < cells.length; k++) {
+            const td = document.createElement("td");
+            td.textContent = cells[k];
+            tr.appendChild(td);
+          }
+          table.appendChild(tr);
+        }
+        area.appendChild(table);
+        const notes = document.createElement("ol");
+        for (let i = 0; i < data.notes.length; i++) {
+          const li = document.createElement("li");
+          li.textContent = data.notes[i];
+          notes.appendChild(li);
+        }
+        area.appendChild(notes);
+        const disc = document.createElement("p");
+        disc.textContent = data.disclaimer;
+        area.appendChild(disc);
+        area.setAttribute("aria-hidden", "false");
+        window.print();
+      }
+
+      /**
+       * Clear the print area after the browser print dialog closes.
+       * @returns {void}
+       * EDGE: safe when the area is already empty.
+       * WHY: the hidden sheet must not stay in the page after printing.
+       */
+      function clearPrintArea() {
+        const area = $("printArea");
+        area.textContent = "";
+        area.setAttribute("aria-hidden", "true");
+      }
+
+      // [SEC:events]
+      /**
+       * Event handler for the form submit -> Compare button.
+       * @param {Event} ev - submit event.
+       * @returns {void}
+       * EDGE: prevents page reload; cancels a pending debounce so it runs now.
+       * WHY: pressing Compare or Enter compares immediately.
+       */
+      function onCompare(ev) {
+        ev.preventDefault();
+        if (timer) { clearTimeout(timer); timer = null; }
+        recompute();
+      }
+
+      /**
+       * Event handler for the Reset button -> load the sample drafts.
+       * @returns {void}
+       * EDGE: keeps the chosen options and view mode.
+       * WHY: the sample shows the tool working in one click.
+       */
+      function onReset() {
+        $("draftA").value = E.SAMPLE_A;
+        $("draftB").value = E.SAMPLE_B;
+        if (timer) { clearTimeout(timer); timer = null; }
+        recompute();
+        $("draftA").focus();
+      }
+
+      /**
+       * Event handler for the view select -> re-render the current result.
+       * @returns {void}
+       * EDGE: without a valid result nothing changes.
+       * WHY: switching view needs no new diff.
+       */
+      function onViewChange() {
+        if (current && current.ok) renderResult(current);
+      }
+
+      // [SEC:theme]
+      /**
+       * Apply a theme to the page and sync the toggle label.
+       * @param {"light"|"dark"} theme - theme to apply.
+       * @returns {void}
+       * EDGE: any value other than "dark" is treated as light for the label.
+       * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+       */
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+        document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+      }
+
+      /**
+       * Pick the first theme from the system setting and follow later system changes until the user toggles.
+       * @returns {void}
+       * EDGE: without matchMedia the page starts light; old browsers use addListener.
+       * WHY: the theme stays in memory only, so the page stores nothing on the device.
+       */
+      (function initTheme() {
+        var choice = null;
+        var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+        applyTheme(mq && mq.matches ? "dark" : "light");
+        if (mq) {
+          var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+          if (mq.addEventListener) mq.addEventListener("change", followSystem);
+          else if (mq.addListener) mq.addListener(followSystem);
+        }
+        document.getElementById("themeBtn").addEventListener("click", function () {
+          var currentTheme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+          choice = currentTheme === "dark" ? "light" : "dark";
+          applyTheme(choice);
+        });
+      })();
+
+      // [SEC:web-only]
+      /**
+       * Hide site-only links and controls when the page runs as a saved file from disk.
+       * @returns {void}
+       * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+       * WHY: a downloaded copy has no index.html page and nothing to download.
+       */
+      (function hideWebOnlyOnFile() {
+        if (location.protocol !== "file:") return;
+        document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+        document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+      })();
+
+      // [SEC:boot]
+      $("compareForm").addEventListener("submit", onCompare);
+      $("resetBtn").addEventListener("click", onReset);
+      $("draftA").addEventListener("input", scheduleRecompute);
+      $("draftB").addEventListener("input", scheduleRecompute);
+      $("draftA").addEventListener("change", scheduleRecompute);
+      $("draftB").addEventListener("change", scheduleRecompute);
+      $("optWs").addEventListener("change", scheduleRecompute);
+      $("optCase").addEventListener("change", scheduleRecompute);
+      $("viewMode").addEventListener("change", onViewChange);
+      $("copyRedlineBtn").addEventListener("click", function () { handleCopy("redline"); });
+      $("copySummaryBtn").addEventListener("click", function () { handleCopy("summary"); });
+      $("downloadHtmlBtn").addEventListener("click", handleDownload);
+      $("printBtn").addEventListener("click", handlePrint);
+      if ("onafterprint" in window) window.addEventListener("afterprint", clearPrintArea);
+      $("draftA").value = E.SAMPLE_A;
+      $("draftB").value = E.SAMPLE_B;
+      setActions(false);
+      recompute();
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

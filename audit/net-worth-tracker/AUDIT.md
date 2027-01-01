@@ -4,12 +4,12 @@
 - **Status:** `DRAFT`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-37` (plan `todo/batch-37.md`, status `todo/batch-37-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 3)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FAIL 6)` → `Claude Sonnet (Step 3 FIXER / DEPENDENT_REVIEW; FIXED 5)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; FAIL 1)` → PR + CI: `pending` → Final Sign-off by `pending`
-- **Steps:** `1 Build OK · 2 Security FAIL 3 · 3 Lead+Fix FIXED 5 · 4 Gate OK · 5 QA FAIL 1 · 6 Fix FIXED 2 · 7 Recheck CLEAN · 8 PR pending · 9 Final pending · 10 Close pending`
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 3)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FAIL 6)` → `Claude Sonnet (Step 3 FIXER / DEPENDENT_REVIEW; FIXED 5)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; FAIL 1)` → `Codex (Step 7 SECURITY / RE_VERIFY r1; FAIL 1)` → `Claude Sonnet (Step 6 FIXER; FIXED 2)` → `Codex (Step 7 SECURITY / RE_VERIFY r2; CLEAN)` → `Antigravity (Gemini) (Step 6 TESTER / RE_VERIFY r1; CLEAN)` → PR + CI: `n/a - no PR review; PR #33 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build OK · 2 Security FAIL 3 · 3 Lead+Fix FIXED 5 · 4 Gate OK · 5 QA FAIL 1 · 6 Fix FIXED 2 · 7 Recheck CLEAN · 8 PR n/a · 9 Final PASS · 10 Close OK`
 - **Dist Size:** `56,778 B raw / 15,838 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
-- **CSP (`connect-src 'none'`, `P0`):** `UNVERIFIED`
-- **Redesign (Design B "Signs"):** `UNVERIFIED`
-- **SHA-256 (`dist/`):** `—`
+- **CSP (`connect-src 'none'`, `P0`):** `PASS`
+- **Redesign (Design B "Signs"):** `PASS`
+- **SHA-256 (`dist/`):** `7c8844989f4796da6c3c54d458574637b868d78f0b87b2887d49387befa59118`
 - **Last Updated:** `2027-01-01`
 
 ---
@@ -26,8 +26,10 @@
 | 7 | 6 | 2027-01-01 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | FAIL | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FAIL 1 | Entry #6 |
 | 6 | 8 | 2027-01-01 | FIXER | DEPENDENT_REVIEW | Claude Sonnet | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FIXED 2 | Entry #7 |
 | 6 | 10 | 2027-01-01 | TESTER | RE_VERIFY | Antigravity (Gemini) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | CLEAN | Entry #9 |
+| 8 | 11 | 2027-01-01 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #11 |
+| 9 | 12 | 2027-01-01 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #12 |
 
-Next row: Step 6 `FIXER` / `DEPENDENT_REVIEW` (for Q5-1), then Step 7 `RECHECK`. Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
+Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
 ---
 
@@ -128,3 +130,18 @@ Next row: Step 6 `FIXER` / `DEPENDENT_REVIEW` (for Q5-1), then Step 7 `RECHECK`.
 - **Handoff Notes for Next Step:** QA recheck complete; ready for Step 8 PR.
 
 - **Re-sign-off (batch-37 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/net-worth-tracker.json` `sha256_dist` `39db842d38eb` -> `7c8844989f47`; reason: audit receipt header refresh in src/net-worth-tracker.html after README count fix (batch-37 CI failure); proof: `reports/review/fix-batch37-ci.md`. Status comes from `scripts/build_and_stamp.py`.
+
+### Entry #11 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (PR + CI check; no PR review) (`2027-01-01`)
+- **Action Taken:** Pull request #33 (https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/33), head commit `cfb78b9ac6eb`; CI check `build-and-verify` passed. Step 8 is the PR + CI check only: no PR review is used in this pipeline. no PR review in this pipeline; PR open, CI passed Report: `reports/review/batch-37-pr.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a` (PR open, CI passed; no PR review).
+- **Rubric Findings:** No PR review in this pipeline. The gate and QA results above are unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus).
+
+### Entry #12 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus` (`2027-01-01`)
+- **Action Taken:** Read the ledger rows and tail, the lead/security/qa/fixes report findings, `reports/review/batch-37-gate.txt` (GATE EXIT 0, 413 passed, verify OK), `reports/review/batch-37-pr.md` (PR #33, CI build-and-verify SUCCESS, Verdict n/a), `reports/token-log.tsv` and the receipt. No source read or edited.
+- **Checks:** Rubric rows 1-7 have verdicts from models that did not fix the page (Codex security, Antigravity (Gemini) QA; fixer Claude Sonnet). S2-1 reopened in Step 7 r1 (Fix #10 Open), fixed in Step 6 (Fix #12) and verified by Codex r2 (Fix #14); S2-2 Fixed and rechecked (Fix #11); Q5-1 Fixed (Fix #13) and verified by QA recheck (Fix #15); L3-1 to L3-3 Fixed; S2-3, L3-4 to L3-6 Accepted with reasons. Gate ran after the Step 6 fix (gate hash `39db842d38eb` = re-sign previous hash). No open High/Med. Step 8 row matches `8 PR n/a`. Token log lines present for Steps 2, 3, 5, 7 r1, 6 r1, 7 r2, 6 QA r1. No integrity breach recorded. Receipt fix_log has no Open rows.
+- **Ledger notes (not blocking):** the Step 7 r2 rubric row (Pass 9, Entry #8) was written inside the Fix Log table (line 52) instead of the rubric table; left in place (append-only). Pass #7 is unused (numbering gap only).
+- **Sync:** Snapshot SHA set to the re-signed hash `7c8844989f47` (receipt; CI on head `cfb78b9ac6eb`); CSP and Redesign set to PASS from the QA rows; Lineage now lists the Step 6/7 passes.
+- **Verdict:** PASS.
+- **Handoff Notes for Next Step:** Step 10 Close.

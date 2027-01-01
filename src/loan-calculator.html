@@ -1,0 +1,823 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Loan Calculator
+Tool Slug:        loan-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Standard fixed-rate amortization formula; month-by-month simulation (build spec: loan-calculator)
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:    from reports/loan-calculator.json (full review). Later re-sign-offs are listed there.
+  Builder+Annotator: Freebuff  2026-12-31  not recorded  reports/review/loan-calculator-build.md
+  Lead:              Claude Sonnet  2026-12-31  not recorded  reports/review/loan-calculator-lead.md
+  Security:          Codex  2026-12-31  not recorded  reports/review/loan-calculator-security.md
+  QA:                Antigravity (Gemini)  2026-12-31  CLEAN  reports/review/loan-calculator-qa.md
+  Final sign-off:    Claude Opus  2026-12-31  PASS  audit/loan-calculator/AUDIT.md
+  Findings: 2 / fixed 1 / accepted 1    Fix rounds: 1    Big 5: PASS    Fallback: n/a
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Loan Calculator — Monthly Payment and Amortization Schedule, Offline</title>
+  <meta name="description" content="Work out a fixed-rate loan payment, total interest and payoff schedule, and see how much an extra monthly payment saves. Free, private, nothing uploaded.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .field-err{color:var(--err);font-weight:700;font-size:.92rem;margin:.35rem 0 0}
+    .field-err:empty{display:none}
+    .hint{color:var(--muted);font-size:.9rem;margin:.35rem 0 0}
+    .results{margin-top:22px;border-top:var(--bw) solid var(--line);padding-top:18px}
+    .results h2{font-size:1.25rem;margin-bottom:12px}
+    .results h3{font-size:1.1rem;margin:20px 0 8px}
+    .cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:0 0 12px}
+    .card{border:var(--bw) solid var(--line);border-radius:var(--r);padding:12px;background:var(--bg);min-width:0}
+    .card .lab{font-size:.9rem;color:var(--muted);margin:0 0 .15rem}
+    .card .val{font:800 1.35rem/1.2 var(--display);margin:0}
+    .card .note{margin:.2rem 0 0}
+    .table-wrap{overflow-x:auto;max-width:100%}
+    table.sched{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+    table.sched caption{text-align:left;font-weight:700;padding:.25rem 0}
+    table.sched th,table.sched td{text-align:right;vertical-align:middle;padding:.4rem .45rem;border-bottom:1px solid var(--line);white-space:nowrap}
+    table.sched th:first-child,table.sched td:first-child{text-align:left}
+    .estimate{border-top:2px solid var(--line);padding-top:12px;margin-top:18px;max-width:68ch}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-money">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="money-tools.html" data-category>Money</a></p>
+      <h1>Loan Calculator</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Work out a fixed-rate loan payment, the total interest and the full payoff schedule, and see how much time and interest an extra monthly payment saves.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="loan-calculator.html" download="helpercove-loan-calculator.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage" aria-label="Loan calculator workspace">
+        <div class="controls">
+          <div class="fields">
+            <div>
+              <label for="amount">Loan amount ($)</label>
+              <input id="amount" type="text" inputmode="decimal" value="25000" autocomplete="off" aria-describedby="amount-err">
+              <p class="field-err" id="amount-err"></p>
+            </div>
+            <div>
+              <label for="rate">Annual interest rate (%)</label>
+              <input id="rate" type="text" inputmode="decimal" value="6.5" autocomplete="off" aria-describedby="rate-err">
+              <p class="field-err" id="rate-err"></p>
+            </div>
+            <div>
+              <label for="term">Loan term</label>
+              <input id="term" type="text" inputmode="decimal" value="5" autocomplete="off" aria-describedby="term-err">
+              <p class="field-err" id="term-err"></p>
+            </div>
+            <div>
+              <label for="unit">Term unit</label>
+              <select id="unit">
+                <option value="years" selected>Years</option>
+                <option value="months">Months</option>
+              </select>
+            </div>
+            <div class="full">
+              <label for="extra">Extra monthly payment ($, optional)</label>
+              <input id="extra" type="text" inputmode="decimal" value="100" autocomplete="off" placeholder="Leave blank for $0" aria-describedby="extra-err">
+              <p class="field-err" id="extra-err"></p>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="run-btn" type="button" class="btn-main">Calculate payment</button>
+            <button id="reset-btn" type="button">Reset to sample loan</button>
+          </div>
+          <p id="status-msg" class="status" role="status" aria-live="polite"></p>
+          <div id="results" class="results" hidden>
+            <h2>Results</h2>
+            <div class="cards">
+              <div class="card"><p class="lab">Monthly payment (base)</p><p class="val" id="out-payment">—</p><p class="note" id="out-payment-note"></p></div>
+              <div class="card"><p class="lab">Payoff time (with extra)</p><p class="val" id="out-payoff">—</p><p class="note" id="out-payoff-note"></p></div>
+              <div class="card"><p class="lab">Total interest (with extra)</p><p class="val" id="out-interest">—</p><p class="note" id="out-interest-note"></p></div>
+              <div class="card"><p class="lab">Interest saved</p><p class="val" id="out-interest-saved">—</p></div>
+              <div class="card"><p class="lab">Time saved</p><p class="val" id="out-time-saved">—</p></div>
+              <div class="card"><p class="lab">Total paid (with extra)</p><p class="val" id="out-total-paid">—</p><p class="note" id="out-total-paid-note"></p></div>
+            </div>
+            <p class="note" id="schedule-note"></p>
+            <div id="schedule-block">
+              <h3 id="schedule-heading">Payoff schedule with extra payments</h3>
+              <div class="table-wrap">
+                <table class="sched" aria-labelledby="schedule-heading">
+                  <caption class="sr">Month-by-month payoff schedule for the plan with extra payments</caption>
+                  <thead><tr><th scope="col">Month</th><th scope="col">Payment</th><th scope="col">Principal</th><th scope="col">Interest</th><th scope="col">Balance</th></tr></thead>
+                  <tbody id="schedule-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <p class="note estimate">Estimate only. It excludes fees, insurance, late charges and rate changes, and it is not financial advice.</p>
+          </div>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="loan-calculator.html" download="helpercove-loan-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/loan-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+      <section class="prose" aria-label="About this tool">
+        <h2>How the loan calculator works</h2>
+        <p>Enter the loan amount, the yearly interest rate and the term. The tool uses the standard fixed-rate amortization formula and a month-by-month simulation. It shows the base monthly payment, the plan with your extra monthly payment, the total interest and the full payoff schedule.</p>
+        <p>The monthly rate is the yearly rate divided by 100 and then by 12. For a rate above zero, the base payment is P × r ÷ (1 − (1 + r)<sup>−n</sup>), where P is the loan amount, r is the monthly rate and n is the number of months. At 0% the payment is P ÷ n.</p>
+        <p>An extra monthly payment is added to each planned payment. The base payment stays the same, so the tool shows both amounts. More of each payment goes to principal, so the balance falls faster, the loan ends sooner and you pay less interest.</p>
+        <p>Everything runs in this page. Your numbers are never sent anywhere and nothing is stored on your device.</p>
+        <h2>Loan questions</h2>
+        <details><summary>Is this loan calculator accurate?</summary>
+          <p>It uses the standard fixed-rate amortization formula and a month-by-month simulation. Real loans may add fees, insurance, late charges or rate changes, so treat the result as an estimate.</p>
+        </details>
+        <details><summary>Does an extra monthly payment always save interest?</summary>
+          <p>For a fixed-rate loan with no prepayment penalty, yes: more of each payment goes to principal, so the balance falls faster and the loan ends sooner. Check your loan terms for prepayment rules.</p>
+        </details>
+        <details><summary>Is my information sent anywhere?</summary>
+          <p>No. The calculation runs in your browser and nothing is uploaded or stored.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/loan-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    const MAX_PRINCIPAL = 100000000; // [LIMIT] Cap for the loan amount and the extra payment, in dollars.
+    const MAX_RATE_PCT = 50; // [LIMIT] Highest annual interest rate accepted, in percent.
+    const MAX_MONTHS = 600; // [LIMIT] Loan term cap: 50 years (600 months).
+    const SIM_MONTH_CAP = 1200; // [LIMIT] Safety cap on simulated months so the loop always ends.
+    const ZERO_BALANCE = 0.005; // [LIMIT] Balance at or below this counts as paid off, in dollars.
+    const MAX_INPUT_CHARS = 40; // [LIMIT] Longest number text read from a field; longer text is rejected before any pattern runs.
+    const MONTHS_PER_YEAR = 12; // Months in a year, used to convert a term in years.
+    // [DECISION] Defaults follow the build spec: 25000 at 6.5% for 5 years with 100 extra per month.
+    const DEFAULTS = { principal: "25000", rate: "6.5", term: "5", unit: "years", extra: "100" };
+
+    // [SEC:messages]
+    // One object holds every user-facing message so reviewers can read all wording in one place.
+    const MSG = {
+      errAmount: "Enter a loan amount.",
+      errAmountNegative: "Loan amount cannot be negative.",
+      errAmountMax: "Loan amount must be $100,000,000 or less.",
+      errRate: "Enter an annual interest rate.",
+      errRateNegative: "Interest rate cannot be negative.",
+      errRateMax: "Interest rate must be 50% or less.",
+      errTerm: "Enter a loan term.",
+      errTermMin: "Loan term must be greater than zero.",
+      errTermOneMonth: "Loan term must be at least one month.",
+      errTermMax: "Loan term must be 50 years (600 months) or less.",
+      errExtraBad: "Enter a valid extra monthly payment, or leave it blank for $0.",
+      errExtraNegative: "Extra monthly payment cannot be negative.",
+      errExtraMax: "Extra monthly payment must be $100,000,000 or less.",
+      statusOk: "Calculated on your device.",
+      statusFix: "Fix the marked fields, then calculate again.",
+      statusReset: "Reset to the sample loan.",
+      statusZero: "The loan amount is $0, so there is nothing to pay off.",
+      paymentNoteExtra: "With {extra} extra: {planned}/mo.",
+      paymentNoteNone: "No extra payment: {planned}/mo.",
+      baselineNote: "Baseline {value}.",
+      noSchedule: "No schedule to show: the loan amount is $0.",
+      scheduleNote: "{n} payments in the plan with extra payments. The final payment is smaller when the balance runs out."
+    };
+
+    // [SEC:format]
+    const USD_FMT = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+    /**
+     * Show a dollar amount as USD with two decimals.
+     * @param {number} value - amount in dollars, 0 or more.
+     * @returns {string} text such as "$489.15".
+     * EDGE: values are always finite and 0 or more; the formatter rounds for display only.
+     * WHY: one shared Intl formatter keeps every amount on the page in the same format.
+     */
+    function formatCurrency(value) { return USD_FMT.format(value); }
+    /**
+     * Show a count of months as a short label.
+     * @param {number} months - whole number of months, 0 or more.
+     * @returns {string} text such as "11 months" or "1 month".
+     * EDGE: 0 months reads "0 months"; 1 uses the singular.
+     * WHY: the "Time saved" card needs a compact whole-month label.
+     */
+    function formatShortMonths(months) { return months + (months === 1 ? " month" : " months"); }
+    /**
+     * Show a count of months as years and months.
+     * @param {number} months - whole number of months, 0 or more.
+     * @returns {string} text such as "4 years 1 month", "11 months" or "5 years".
+     * EDGE: 0 months reads "0 months"; a zero years or zero months part is left out.
+     * WHY: the spec gives these examples for payoff time and time saved.
+     */
+    function formatLongMonths(months) {
+      const years = Math.floor(months / 12);
+      const rest = months % 12;
+      const parts = [];
+      if (years > 0) parts.push(years + (years === 1 ? " year" : " years"));
+      if (rest > 0) parts.push(rest + (rest === 1 ? " month" : " months"));
+      return parts.length ? parts.join(" ") : "0 months";
+    }
+    /**
+     * Put one value into a message template.
+     * @param {string} template - message text with a {token} placeholder.
+     * @param {string} token - placeholder name without braces.
+     * @param {string} value - text to insert.
+     * @returns {string} message text.
+     * EDGE: every token appears once in MSG, so the single occurrence is replaced.
+     * WHY: keeps all wording in MSG while still allowing numbers in the sentence.
+     */
+    function fill(template, token, value) { return template.split("{" + token + "}").join(value); }
+
+    // [SEC:compute-rate]
+    /**
+     * Convert an annual interest rate in percent to a monthly decimal rate.
+     * @param {number} annualRatePct - yearly rate in percent, 0 to 50 (checked by calculate).
+     * @returns {number} monthly rate as a decimal (rate / 100 / 12).
+     * EDGE: 0 returns 0; no rounding here, so the caller keeps full precision.
+     * WHY: the standard amortization formula uses the monthly rate (spec: r = annualRate / 100 / 12).
+     */
+    function monthlyRate(annualRatePct) {
+      return annualRatePct / 100 / MONTHS_PER_YEAR;
+    }
+
+    // [SEC:compute-payment]
+    /**
+     * Work out the fixed monthly payment for a loan.
+     * @param {number} principal - loan amount in dollars, 0 or more.
+     * @param {number} annualRatePct - yearly rate in percent, 0 to 50.
+     * @param {number} months - term in whole months, 1 or more.
+     * @returns {number} monthly payment in dollars; 0 when there is nothing to repay.
+     * EDGE: zero rate uses principal / months; principal or months below 1 returns 0.
+     * WHY: payment = (P * r) / (1 - (1 + r)^-n), the stable form from the spec, so small rates keep precision.
+     */
+    function basePayment(principal, annualRatePct, months) {
+      if (!(principal > 0) || !(months >= 1)) return 0;
+      const r = monthlyRate(annualRatePct);
+      if (r === 0) return principal / months;
+      return (principal * r) / (1 - Math.pow(1 + r, -months));
+    }
+
+    // [SEC:compute-simulate]
+    /**
+     * Run a month-by-month payoff simulation for a loan.
+     * @param {number} principal - loan amount in dollars, 0 or more.
+     * @param {number} annualRatePct - yearly rate in percent, 0 to 50.
+     * @param {number} months - term in whole months used for the base payment, 1 to 600.
+     * @param {number} extra - extra payment added each month, in dollars, 0 or more.
+     * @returns {{basePayment:number, plannedPayment:number, months:number, totalInterest:number, totalPaid:number, rows:Array}} plan summary and one row per month.
+     * EDGE: principal 0 returns an empty plan; a small final payment is allowed; stops when balance <= 0.005; capped at 1200 months.
+     * WHY: the spec fixes this loop order so results match the worked test cases and the loop always ends.
+     */
+    function simulate(principal, annualRatePct, months, extra) {
+      const r = monthlyRate(annualRatePct);
+      const base = basePayment(principal, annualRatePct, months);
+      const planned = base + extra;
+      if (!(principal > 0)) {
+        return { basePayment: 0, plannedPayment: 0, months: 0, totalInterest: 0, totalPaid: 0, rows: [] };
+      }
+      let balance = principal;
+      let totalInterest = 0;
+      let count = 0;
+      const rows = [];
+      // [PERF] at most SIM_MONTH_CAP (1200) steps; the term cap is 600 months, so the extra half is a safety margin.
+      for (let m = 1; m <= SIM_MONTH_CAP; m++) {
+        if (balance <= ZERO_BALANCE) { balance = 0; break; }
+        const interest = balance * r;
+        const payment = Math.min(planned, balance + interest);
+        const principalPaid = Math.max(0, Math.min(balance, payment - interest));
+        balance = Math.max(0, balance - principalPaid);
+        totalInterest += interest;
+        count = m;
+        const row = { month: m, payment: payment, principal: principalPaid, interest: interest, balance: balance };
+        rows.push(row);
+        if (balance <= ZERO_BALANCE) { row.balance = 0; balance = 0; break; }
+      }
+      // [DECISION] Total paid is principal + total interest (spec), so the cents always add up with the cards.
+      return { basePayment: base, plannedPayment: planned, months: count, totalInterest: totalInterest, totalPaid: principal + totalInterest, rows: rows };
+    }
+
+    // [SEC:parse-number]
+    // [SECURITY] User text is only tested against fixed patterns and converted with Number(); nothing is evaluated.
+    /**
+     * Read one number field: digits with an optional sign and decimals; commas allowed as thousands separators.
+     * @param {string|number} raw - text or number from an input field.
+     * @returns {{ok:boolean, empty:boolean, value:(number|null)}} ok true with the number, empty true for a blank field, or ok false for malformed text.
+     * EDGE: blank text is reported as empty; "1,2,3", "1e3", "abc", text over MAX_INPUT_CHARS and non-finite numbers are rejected.
+     * WHY: commas are allowed ("25,000" -> 25000) and a strict pattern stops Number() from reading partial numbers.
+     */
+    function parseNumber(raw) {
+      if (typeof raw === "number") {
+        if (!Number.isFinite(raw)) return { ok: false, empty: false, value: null };
+        return { ok: true, empty: false, value: raw };
+      }
+      if (typeof raw !== "string") return { ok: false, empty: false, value: null };
+      const t = raw.trim();
+      if (!t) return { ok: false, empty: true, value: null };
+      if (t.length > MAX_INPUT_CHARS) return { ok: false, empty: false, value: null };
+      let s = t;
+      if (s.indexOf(",") !== -1) {
+        if (!/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) return { ok: false, empty: false, value: null };
+        s = s.replace(/,/g, "");
+      }
+      if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return { ok: false, empty: false, value: null };
+      const n = Number(s);
+      if (!Number.isFinite(n)) return { ok: false, empty: false, value: null };
+      return { ok: true, empty: false, value: n };
+    }
+
+    // [SEC:compute-validate]
+    // [ASSUME] An unknown term unit falls back to years; the page only offers "years" and "months".
+    /**
+     * Check the five inputs and work out the loan summary and schedule.
+     * @param {{principal:string, rate:string, term:string, unit:string, extra:string}} input - raw field values.
+     * @returns {{ok:boolean, errors:Object, values:(Object|null)}} ok false with one message per bad field, or ok true with the results.
+     * EDGE: blank extra means 0; a zero loan gives $0.00 and no schedule; every limit and message follows the spec.
+     * WHY: one pure function holds every rule, so Node tests and the page run the same code.
+     */
+    function calculate(input) {
+      const errors = {};
+      const src = input && typeof input === "object" ? input : {};
+      const unit = src.unit === "months" ? "months" : "years";
+
+      const pRes = parseNumber(src.principal);
+      let principal = 0;
+      if (!pRes.ok) errors.principal = MSG.errAmount;
+      else if (pRes.value < 0) errors.principal = MSG.errAmountNegative;
+      else if (pRes.value > MAX_PRINCIPAL) errors.principal = MSG.errAmountMax;
+      else principal = pRes.value;
+
+      const rRes = parseNumber(src.rate);
+      let rate = 0;
+      if (!rRes.ok) errors.rate = MSG.errRate;
+      else if (rRes.value < 0) errors.rate = MSG.errRateNegative;
+      else if (rRes.value > MAX_RATE_PCT) errors.rate = MSG.errRateMax;
+      else rate = rRes.value;
+
+      const tRes = parseNumber(src.term);
+      let months = 0;
+      if (!tRes.ok) errors.term = MSG.errTerm;
+      else if (tRes.value <= 0) errors.term = MSG.errTermMin;
+      else {
+        months = unit === "months" ? Math.round(tRes.value) : Math.round(tRes.value * MONTHS_PER_YEAR);
+        if (months < 1) errors.term = MSG.errTermOneMonth;
+        else if (months > MAX_MONTHS) errors.term = MSG.errTermMax;
+      }
+
+      const eRes = parseNumber(src.extra);
+      let extra = 0;
+      if (!eRes.ok) {
+        if (!eRes.empty) errors.extra = MSG.errExtraBad;
+      } else if (eRes.value < 0) errors.extra = MSG.errExtraNegative;
+      else if (eRes.value > MAX_PRINCIPAL) errors.extra = MSG.errExtraMax;
+      else extra = eRes.value;
+
+      if (Object.keys(errors).length) return { ok: false, errors: errors, values: null };
+
+      const baseline = simulate(principal, rate, months, 0);
+      const accelerated = simulate(principal, rate, months, extra);
+      const base = basePayment(principal, rate, months);
+      return {
+        ok: true,
+        errors: {},
+        values: {
+          principal: principal,
+          rate: rate,
+          months: months,
+          extra: extra,
+          unit: unit,
+          basePayment: base,
+          plannedPayment: principal > 0 ? base + extra : 0,
+          baseline: baseline,
+          accelerated: accelerated,
+          interestSaved: Math.max(0, baseline.totalInterest - accelerated.totalInterest),
+          timeSaved: Math.max(0, baseline.months - accelerated.months)
+        }
+      };
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:controller]
+    /**
+     * Shorthand for getElementById on a known id in this page.
+     * @param {string} id - element id from the markup.
+     * @returns {HTMLElement} the element with that id.
+     * EDGE: every id passed here exists in the markup.
+     * WHY: keeps the render functions short; no lookup is built from user input.
+     */
+    const $ = (id) => document.getElementById(id);
+    const FIELD_ERROR_IDS = { principal: "amount-err", rate: "rate-err", term: "term-err", extra: "extra-err" };
+    const FIELD_INPUT_IDS = { principal: "amount", rate: "rate", term: "term", extra: "extra" };
+
+    /**
+     * Show a short status line under the buttons.
+     * @param {string} text - message text from MSG.
+     * @param {string} kind - "", "ok" or "err" (CSS class).
+     * @returns {void}
+     * EDGE: the line is a polite live region, so screen readers announce the change.
+     * WHY: one place sets the text and class so they never drift apart.
+     */
+    function setStatus(text, kind) {
+      $("status-msg").textContent = text;
+      $("status-msg").className = "status " + (kind || "");
+    }
+
+    /**
+     * Read the five form fields as raw text.
+     * @returns {{principal:string, rate:string, term:string, unit:string, extra:string}} raw values for calculate.
+     * EDGE: values are not converted here; calculate owns all parsing and validation.
+     * WHY: keeps input reading separate from the rules.
+     */
+    function readInputs() {
+      return {
+        principal: $("amount").value,
+        rate: $("rate").value,
+        term: $("term").value,
+        unit: $("unit").value,
+        extra: $("extra").value
+      };
+    }
+
+    // [SEC:render-errors]
+    /**
+     * Remove all inline field messages and aria-invalid marks.
+     * @returns {void}
+     * EDGE: safe to call when there are no messages.
+     * WHY: each run starts clean, so an old message never stays under a fixed field.
+     */
+    function clearErrors() {
+      const keys = Object.keys(FIELD_ERROR_IDS);
+      for (let i = 0; i < keys.length; i++) {
+        $("" + FIELD_ERROR_IDS[keys[i]]).textContent = "";
+        $("" + FIELD_INPUT_IDS[keys[i]]).removeAttribute("aria-invalid");
+      }
+    }
+
+    /**
+     * Show one inline message under each invalid field.
+     * @param {Object} errors - map of field key to message text from calculate.
+     * @returns {void}
+     * EDGE: fields without a message stay clean; the message text comes from MSG only.
+     * WHY: the spec asks for the message under the field and no results when a field is invalid.
+     */
+    // [SECURITY] Error text comes from MSG constants and is written with textContent.
+    function showErrors(errors) {
+      clearErrors();
+      const keys = Object.keys(FIELD_ERROR_IDS);
+      for (let i = 0; i < keys.length; i++) {
+        const key = keys[i];
+        if (errors && errors[key]) {
+          $("" + FIELD_ERROR_IDS[key]).textContent = errors[key];
+          $("" + FIELD_INPUT_IDS[key]).setAttribute("aria-invalid", "true");
+        }
+      }
+    }
+
+    // [SEC:render-summary]
+    /**
+     * Fill the six result cards and the schedule note.
+     * @param {Object} values - results from calculate.
+     * @returns {void}
+     * EDGE: extra 0 shows "No extra payment"; a zero loan shows the no-schedule note.
+     * WHY: all card text is set in one place so the cards always match each other.
+     */
+    function renderSummary(values) {
+      const acc = values.accelerated;
+      const base = values.baseline;
+      $("out-payment").textContent = formatCurrency(values.basePayment);
+      $("out-payment-note").textContent = values.extra > 0
+        ? fill(fill(MSG.paymentNoteExtra, "extra", formatCurrency(values.extra)), "planned", formatCurrency(values.plannedPayment))
+        : fill(MSG.paymentNoteNone, "planned", formatCurrency(values.plannedPayment));
+      $("out-payoff").textContent = formatLongMonths(acc.months);
+      $("out-payoff-note").textContent = fill(MSG.baselineNote, "value", formatLongMonths(base.months));
+      $("out-interest").textContent = formatCurrency(acc.totalInterest);
+      $("out-interest-note").textContent = fill(MSG.baselineNote, "value", formatCurrency(base.totalInterest));
+      $("out-interest-saved").textContent = formatCurrency(values.interestSaved);
+      $("out-time-saved").textContent = formatShortMonths(values.timeSaved);
+      $("out-total-paid").textContent = formatCurrency(acc.totalPaid);
+      $("out-total-paid-note").textContent = fill(MSG.baselineNote, "value", formatCurrency(base.totalPaid));
+      $("schedule-note").textContent = acc.months === 0
+        ? MSG.noSchedule
+        : fill(MSG.scheduleNote, "n", String(acc.months));
+    }
+
+    // [SEC:render-table]
+    /**
+     * Fill the schedule table with one row per month.
+     * @param {Array} rows - month rows from simulate ({month, payment, principal, interest, balance}).
+     * @returns {void}
+     * EDGE: an empty list clears the table and hides the schedule block.
+     * WHY: textContent only, and one fragment keeps 600 rows fast.
+     */
+    // [SECURITY] Numbers are formatted with Intl and written with textContent; no markup is built from input.
+    // [PERF] at most 600 rows (the term cap).
+    function renderSchedule(rows) {
+      const body = $("schedule-body");
+      const frag = document.createDocumentFragment();
+      while (body.firstChild) body.removeChild(body.firstChild);
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const tr = document.createElement("tr");
+        const cells = [String(row.month), formatCurrency(row.payment), formatCurrency(row.principal), formatCurrency(row.interest), formatCurrency(row.balance)];
+        for (let c = 0; c < cells.length; c++) {
+          const td = document.createElement("td");
+          td.textContent = cells[c];
+          tr.appendChild(td);
+        }
+        frag.appendChild(tr);
+      }
+      body.appendChild(frag);
+      $("schedule-block").hidden = rows.length === 0;
+    }
+
+    // [SEC:state]
+    /**
+     * Calculate from the current fields and show either the errors or the results.
+     * @returns {void}
+     * EDGE: on any bad field the results are hidden, the table cleared and the errors shown inline.
+     * WHY: the button, the unit select, Enter and the first load all share this one path.
+     */
+    function run() {
+      const res = calculate(readInputs());
+      if (!res.ok) {
+        showErrors(res.errors);
+        $("results").hidden = true;
+        renderSchedule([]);
+        setStatus(MSG.statusFix, "err");
+        return;
+      }
+      showErrors({});
+      renderSummary(res.values);
+      renderSchedule(res.values.accelerated.rows);
+      $("results").hidden = false;
+      setStatus(res.values.principal === 0 ? MSG.statusZero : MSG.statusOk, "ok");
+    }
+
+    /**
+     * Put the sample loan back into the fields and recalculate.
+     * @returns {void}
+     * EDGE: old error messages disappear because run() starts clean.
+     * WHY: the sample loan matches the spec defaults so a visitor can start from a known case.
+     */
+    function resetForm() {
+      $("amount").value = DEFAULTS.principal;
+      $("rate").value = DEFAULTS.rate;
+      $("term").value = DEFAULTS.term;
+      $("unit").value = DEFAULTS.unit;
+      $("extra").value = DEFAULTS.extra;
+      run();
+    }
+
+    // [SEC:events-run]
+    /**
+     * Event handler for #run-btn click -> run(); on bad input the inline messages and status line show the failure.
+     * @returns {void}
+     * EDGE: a double click just recalculates the same values.
+     * WHY: the main action is a button, so keyboard and screen-reader users reach it the same way.
+     */
+    function onRunClick() { run(); }
+
+    // [SEC:events-reset]
+    /**
+     * Event handler for #reset-btn click -> resetForm(); shows the reset status message.
+     * @returns {void}
+     * EDGE: resetting from an error state clears the errors because the defaults are valid.
+     * WHY: one click returns to the sample loan for a fresh comparison.
+     */
+    function onResetClick() {
+      resetForm();
+      setStatus(MSG.statusReset, "");
+    }
+
+    /**
+     * Event handler for #unit change -> run(); errors show inline as usual.
+     * @returns {void}
+     * EDGE: the term number stays as typed; only its meaning changes.
+     * WHY: switching years to months should update the results without another click.
+     */
+    function onUnitChange() { run(); }
+
+    // [SEC:events-keys]
+    /**
+     * Event handler for Enter in an input -> run(); errors show inline as usual.
+     * @param {KeyboardEvent} ev - keydown event.
+     * @returns {void}
+     * EDGE: Enter on a button keeps its normal click behavior.
+     * WHY: typing a number and pressing Enter is the fastest keyboard path.
+     */
+    function onFieldKeydown(ev) {
+      if (ev.key !== "Enter") return;
+      ev.preventDefault();
+      run();
+    }
+
+    /**
+     * Event handler for Escape outside a field -> reset the form; nothing is shown on failure.
+     * @param {KeyboardEvent} ev - keydown event.
+     * @returns {void}
+     * EDGE: Escape inside an input or select keeps its normal meaning (same as the template).
+     * WHY: same keyboard shortcut as the other HelperCove tools.
+     */
+    function onEscapeKey(ev) {
+      if (ev.key !== "Escape") return;
+      const target = ev.target || document.activeElement;
+      const tag = target && target.tagName ? target.tagName : "";
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (target && target.isContentEditable)) return;
+      onResetClick();
+    }
+
+    $("run-btn").addEventListener("click", onRunClick);
+    $("reset-btn").addEventListener("click", onResetClick);
+    $("unit").addEventListener("change", onUnitChange);
+    $("amount").addEventListener("keydown", onFieldKeydown);
+    $("rate").addEventListener("keydown", onFieldKeydown);
+    $("term").addEventListener("keydown", onFieldKeydown);
+    $("extra").addEventListener("keydown", onFieldKeydown);
+    document.addEventListener("keydown", onEscapeKey);
+    run();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

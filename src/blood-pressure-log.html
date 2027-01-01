@@ -1,0 +1,851 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Blood Pressure & Symptom Log
+Tool Slug:        blood-pressure-log
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   2017 ACC/AHA High Blood Pressure Guideline (Hypertension 2018;71:e13-e115), Table 6 blood pressure categories; RFC 4180 CSV
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:    from reports/blood-pressure-log.json (full review). Later re-sign-offs are listed there.
+  Builder+Annotator: Freebuff  2027-01-01  DRAFT  reports/review/blood-pressure-log-build.md
+  Lead:              Claude Sonnet  2027-01-01  FIXED 1  reports/review/blood-pressure-log-lead.md
+  Security:          Codex  2027-01-01  FAIL 1  reports/review/blood-pressure-log-security.md
+  QA:                Antigravity (Gemini)  2027-01-01  CLEAN  reports/review/blood-pressure-log-qa.md
+  Final sign-off:    Claude Opus  2027-01-01  PASS  audit/blood-pressure-log/AUDIT.md
+  Findings: 4 / fixed 1 / accepted 3    Fix rounds: 1    Big 5: PASS    Fallback: n/a
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Blood Pressure &amp; Symptom Log — Track and Export</title>
+  <meta name="description" content="Log blood pressure readings with pulse and symptoms, see each reading's range, averages, and export CSV or print. Nothing is uploaded or saved.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .controls h2{font-size:1.25rem;margin:0 0 12px}
+    fieldset{border:0;padding:0;margin:0;min-width:0}
+    legend{font-weight:700;padding:0;margin-bottom:.25rem}
+    .checks{display:flex;flex-wrap:wrap;gap:4px 14px}
+    .check{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;font-weight:600;margin:0}
+    .log-section{margin-top:24px}
+    .summary{border:2px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 8px;font-weight:600}
+    .crisis{border:3px solid var(--err);border-radius:var(--r);padding:12px 14px;margin:12px 0;color:var(--err);font-weight:700}
+    .table-wrap{overflow-x:auto;border:2px solid var(--line);border-radius:var(--r);margin-top:12px}
+    .log{width:100%;min-width:760px;border-collapse:collapse}
+    .log th,.log td{padding:.5rem .6rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+    .log th{font-family:var(--display)}
+    .log td button{min-height:44px}
+    .print-only{display:none}
+    @media print{
+      .head,.band,.save-row,.type-trust,.controls,.keep,.prose,.foot,.fun-fact,.support-note,.no-print{display:none!important}
+      body{background:#ffffff;color:#000000}
+      .wrap{max-width:none;padding:0}
+      .print-only{display:block}
+      .log-section{margin-top:0}
+      .table-wrap{overflow:visible;border:0}
+      .log{min-width:0}
+      .col-delete,.delete-btn{display:none!important}
+      .crisis{color:#000000}
+    }
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-home">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="home-health-tools.html" data-category>Home and health</a></p>
+      <h1>Blood Pressure &amp; Symptom Log</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Log blood pressure readings with pulse and symptoms, see each reading's range and your averages, then export CSV or print.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="blood-pressure-log.html" download="helpercove-blood-pressure-log.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage" aria-label="Blood pressure log workspace">
+        <div class="controls">
+          <h2>Add a reading</h2>
+          <form id="reading-form" novalidate>
+            <div class="fields">
+              <div>
+                <label for="reading-date">Date</label>
+                <input id="reading-date" type="date">
+              </div>
+              <div>
+                <label for="reading-time">Time</label>
+                <input id="reading-time" type="time">
+              </div>
+              <div>
+                <label for="systolic">Systolic (mmHg)</label>
+                <input id="systolic" type="number" inputmode="numeric" min="50" max="300" step="1" placeholder="120" autocomplete="off">
+              </div>
+              <div>
+                <label for="diastolic">Diastolic (mmHg)</label>
+                <input id="diastolic" type="number" inputmode="numeric" min="30" max="200" step="1" placeholder="80" autocomplete="off">
+              </div>
+              <div>
+                <label for="pulse">Pulse (bpm, optional)</label>
+                <input id="pulse" type="number" inputmode="numeric" min="30" max="250" step="1" placeholder="72" autocomplete="off">
+              </div>
+              <div>
+                <label for="arm">Arm and position</label>
+                <select id="arm">
+                  <option value="Left arm seated" selected>Left arm seated</option>
+                  <option value="Right arm seated">Right arm seated</option>
+                  <option value="Left arm lying">Left arm lying</option>
+                  <option value="Right arm lying">Right arm lying</option>
+                </select>
+              </div>
+              <fieldset class="full" id="symptoms">
+                <legend>Symptoms (optional)</legend>
+                <div class="checks">
+                  <label class="check"><input type="checkbox" id="sym-headache" value="Headache"> Headache</label>
+                  <label class="check"><input type="checkbox" id="sym-dizziness" value="Dizziness"> Dizziness</label>
+                  <label class="check"><input type="checkbox" id="sym-chest-pain" value="Chest pain"> Chest pain</label>
+                  <label class="check"><input type="checkbox" id="sym-breath" value="Shortness of breath"> Shortness of breath</label>
+                  <label class="check"><input type="checkbox" id="sym-blurred" value="Blurred vision"> Blurred vision</label>
+                  <label class="check"><input type="checkbox" id="sym-nosebleed" value="Nosebleed"> Nosebleed</label>
+                  <label class="check"><input type="checkbox" id="sym-swelling" value="Swelling"> Swelling</label>
+                  <label class="check"><input type="checkbox" id="sym-none" value="None"> None of these</label>
+                </div>
+              </fieldset>
+              <div class="full">
+                <label for="notes">Notes (optional, max 200 characters)</label>
+                <textarea id="notes" rows="2" maxlength="200" placeholder="e.g. Take with coffee, seated"></textarea>
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" id="add-btn" class="btn-main">Add reading</button>
+              <button type="button" id="export-btn">Export CSV</button>
+              <button type="button" id="print-btn">Print</button>
+              <button type="button" id="clear-btn">Clear all</button>
+            </div>
+          </form>
+          <p id="status-msg" class="status" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+      <section class="log-section" aria-label="Reading log">
+        <h2 class="print-only">Blood Pressure Log</h2>
+        <p id="summary" class="summary" aria-live="polite">Readings: 0 · Average: — / — · Pulse: — · Range: —</p>
+        <p id="range-counts" class="note" aria-live="polite">Normal 0 · Elevated 0 · Stage 1 0 · Stage 2 0 · Hypertensive crisis 0</p>
+        <p id="crisis-alert" class="crisis" aria-live="polite" hidden></p>
+        <p id="disclaimer" class="note">Not medical advice. This page does not save your data. Export CSV or print before you close it.</p>
+        <p id="empty-note" class="note">No readings yet. Add a reading above to see it here.</p>
+        <div class="table-wrap" id="table-wrap" hidden>
+          <table id="log-table" class="log">
+            <thead>
+              <tr>
+                <th scope="col">Date and time</th>
+                <th scope="col">Reading</th>
+                <th scope="col">Pulse</th>
+                <th scope="col">Range</th>
+                <th scope="col">Symptoms</th>
+                <th scope="col">Notes</th>
+                <th scope="col" class="col-delete">Delete</th>
+              </tr>
+            </thead>
+            <tbody id="log-body"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="prose" aria-label="About this log">
+        <h2>How the reading ranges work</h2>
+        <p>The range label follows the 2017 ACC/AHA blood pressure categories, checked from the top down: <strong>Hypertensive crisis</strong> when systolic is above 180 or diastolic is above 120; <strong>Stage 2</strong> when systolic is 140 or more or diastolic is 90 or more; <strong>Stage 1</strong> when systolic is 130–139 or diastolic is 80–89; <strong>Elevated</strong> when systolic is 120–129 and diastolic is below 80; <strong>Normal</strong> when systolic is below 120 and diastolic is below 80.</p>
+        <p>The averages are the arithmetic mean of your readings, rounded half-up to whole numbers. A crisis reading shows an alert line with the emergency text. This page is a plain log and calculator, not medical advice.</p>
+        <h2>Questions</h2>
+        <details><summary>Does the page save my readings?</summary><p>No. Readings stay in this tab only. Use Export CSV or Print before you close the page.</p></details>
+        <details><summary>What do the reading ranges mean?</summary><p>The labels follow the 2017 ACC/AHA categories: normal, elevated, stage 1, stage 2 and crisis. A reading above 180/120 is marked crisis — get medical help at once.</p></details>
+        <details><summary>Is this medical advice?</summary><p>No. It is a plain log and calculator. Talk to a doctor about your numbers, and do not change medicine based on this page.</p></details>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="blood-pressure-log.html" download="helpercove-blood-pressure-log.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/blood-pressure-log.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/blood-pressure-log/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+// [SEC:constants]
+    // [LIMIT] input ranges from the spec: SBP 50-300, DBP 30-200, pulse 30-250; notes 200 chars; no row cap (page memory only).
+    var MIN_SBP = 50, MAX_SBP = 300, MIN_DBP = 30, MAX_DBP = 200, MIN_PULSE = 30, MAX_PULSE = 250; // mmHg and bpm limits from the spec
+    var MAX_NOTES = 200; // characters
+    var RANGES = ["Normal", "Elevated", "Stage 1", "Stage 2", "Hypertensive crisis"];
+    var SYMPTOM_NAMES = ["Headache", "Dizziness", "Chest pain", "Shortness of breath", "Blurred vision", "Nosebleed", "Swelling"];
+    var CRISIS_TEXT = "Not medical advice. Call your local emergency number now for chest pain, fainting, or a reading above 180/120.";
+    var CSV_HEADER = "date,time,systolic,diastolic,pulse,range,symptoms,arm,notes";
+    // [SEC:messages] one MSG object so every user-facing string is in one place
+    var MSG = {
+      sbpRequired: "Systolic: enter a whole number from 50 to 300.",
+      sbpRange: "Systolic: enter a whole number from 50 to 300.",
+      dbpRequired: "Diastolic: enter a whole number from 30 to 200.",
+      dbpRange: "Diastolic: enter a whole number from 30 to 200.",
+      sbpNotHigher: "Systolic must be higher than diastolic.",
+      pulseRange: "Pulse: enter a whole number from 30 to 250, or leave it empty.",
+      datetimeInvalid: "Date and time: enter a valid date and time.",
+      notesLong: "Notes: use 200 characters or fewer.",
+      added: "Reading added.",
+      addedWithRange: function (range) { return "Reading added. Range: " + range + "."; },
+      deleted: "Reading deleted.",
+      exported: "CSV exported.",
+      exportedEmpty: "No readings yet. CSV has the header row only.",
+      cleared: "All readings removed.",
+      emptyClear: "There are no readings to clear.",
+      clearConfirm: function (n) { return "Remove all " + n + " readings? This cannot be undone."; }
+    };
+
+    // [SEC:parse-whole]
+    /**
+     * Parse one whole-number field (strict digits only, no decimals, no signs).
+     * @param {string} raw - field text from an input element.
+     * @returns {{ok:boolean,empty:boolean,value:number|null}} ok=false when the text is not a whole number.
+     * EDGE: empty text sets empty=true; "1e2", "12.5", "-3" and spaces fail; huge digits stay finite-safe by length cap.
+     * WHY: the spec allows whole numbers only; Number() alone would accept "1e2" and "-0".
+     */
+    function parseWhole(raw) {
+      var s = String(raw == null ? "" : raw).trim();
+      if (s === "") return { ok: false, empty: true, value: null };
+      if (!/^\d{1,6}$/.test(s)) return { ok: false, empty: false, value: null };
+      var n = Number(s);
+      if (!Number.isFinite(n)) return { ok: false, empty: false, value: null };
+      return { ok: true, empty: false, value: n };
+    }
+
+    // [SEC:parse-datetime]
+    /**
+     * Validate a date "YYYY-MM-DD" and a 24-hour time "HH:MM" and return the local timestamp.
+     * @param {string} date - date input value, YYYY-MM-DD.
+     * @param {string} time - time input value, HH:MM.
+     * @returns {{ok:boolean,ts:number|null}} ok=false for missing, malformed or impossible dates (e.g. 2027-02-30).
+     * EDGE: rejects 24:00, month 13 and day 0; accepts leap days that exist in the calendar.
+     * WHY: one check names the field; Date() alone would roll 2027-02-30 over to March.
+     */
+    function parseDateTime(date, time) {
+      var d = String(date || ""), t = String(time || "");
+      var dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+      var tm = /^(\d{2}):(\d{2})$/.exec(t);
+      if (!dm || !tm) return { ok: false, ts: null };
+      var y = Number(dm[1]), mo = Number(dm[2]), da = Number(dm[3]), hh = Number(tm[1]), mi = Number(tm[2]);
+      if (mo < 1 || mo > 12 || da < 1 || da > 31 || hh > 23 || mi > 59) return { ok: false, ts: null };
+      var dt = new Date(y, mo - 1, da, hh, mi, 0, 0);
+      if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== da || dt.getHours() !== hh || dt.getMinutes() !== mi) {
+        return { ok: false, ts: null };
+      }
+      return { ok: true, ts: dt.getTime() };
+    }
+
+    // [SEC:validate-reading]
+    /**
+     * Validate the add-reading form fields before a reading joins the log.
+     * @param {object} f - raw fields: {date,time,systolic,diastolic,pulse,notes}.
+     * @returns {{ok:boolean,field?:string,error?:string,reading?:object}} {ok:false,field,error} names the first bad field.
+     * EDGE: pulse empty is allowed; notes over 200 chars rejected; systolic must be greater than diastolic.
+     * WHY: the spec fixes the check order (systolic, diastolic, sbp>dbp, pulse, date/time, notes) and the exact SBP<=DBP message.
+     */
+    function validateReading(f) {
+      var s = parseWhole(f.systolic);
+      if (s.empty) return { ok: false, field: "systolic", error: MSG.sbpRequired };
+      if (!s.ok || s.value < MIN_SBP || s.value > MAX_SBP) return { ok: false, field: "systolic", error: MSG.sbpRange };
+      var d = parseWhole(f.diastolic);
+      if (d.empty) return { ok: false, field: "diastolic", error: MSG.dbpRequired };
+      if (!d.ok || d.value < MIN_DBP || d.value > MAX_DBP) return { ok: false, field: "diastolic", error: MSG.dbpRange };
+      if (s.value <= d.value) return { ok: false, field: "systolic", error: MSG.sbpNotHigher };
+      var p = parseWhole(f.pulse);
+      if (!p.empty && (!p.ok || p.value < MIN_PULSE || p.value > MAX_PULSE)) return { ok: false, field: "pulse", error: MSG.pulseRange };
+      var dt = parseDateTime(f.date, f.time);
+      if (!dt.ok) return { ok: false, field: "reading-date", error: MSG.datetimeInvalid };
+      var notes = String(f.notes == null ? "" : f.notes);
+      if (notes.length > MAX_NOTES) return { ok: false, field: "notes", error: MSG.notesLong };
+      return {
+        ok: true,
+        reading: {
+          date: String(f.date).trim(),
+          time: String(f.time).trim(),
+          ts: dt.ts,
+          systolic: s.value,
+          diastolic: d.value,
+          pulse: p.empty ? null : p.value,
+          notes: notes
+        }
+      };
+    }
+
+    // [SEC:category]
+    /**
+     * Classify a blood pressure pair with the 2017 ACC/AHA categories (first match wins, top down).
+     * @param {number} sbp - systolic mmHg, whole number.
+     * @param {number} dbp - diastolic mmHg, whole number.
+     * @returns {string} one of the five range labels, or "—" for non-numeric input.
+     * EDGE: values outside the form limits still classify by threshold; NaN/Infinity return "—".
+     * WHY: 2017 ACC/AHA High Blood Pressure Guideline (Hypertension 2018;71:e13-e115) category table; order matters.
+     */
+    function categoryFor(sbp, dbp) {
+      if (!Number.isFinite(sbp) || !Number.isFinite(dbp)) return "—";
+      if (sbp > 180 || dbp > 120) return "Hypertensive crisis";
+      if (sbp >= 140 || dbp >= 90) return "Stage 2";
+      if ((sbp >= 130 && sbp <= 139) || (dbp >= 80 && dbp <= 89)) return "Stage 1";
+      if (sbp >= 120 && sbp <= 129 && dbp < 80) return "Elevated";
+      if (sbp < 120 && dbp < 80) return "Normal";
+      // [DECISION] an unclassifiable pair (non-numeric or a gap) shows "—" instead of guessing a category.
+      return "—";
+    }
+
+    // [SEC:average]
+    /**
+     * Average the readings and label the average pair.
+     * @param {Array<object>} rows - log rows with systolic, diastolic and pulse (number or null).
+     * @returns {{count:number,avgSbp:number|null,avgDbp:number|null,avgPulse:number|null,label:string}} nulls and "—" for an empty log.
+     * EDGE: pulse mean uses only rows that have a pulse; all means round half-up to whole numbers.
+     * WHY: spec formula: arithmetic mean, rounded half-up (Math.floor(x + 0.5) for non-negative values).
+     */
+    function averageReadings(rows) {
+      var n = rows.length;
+      if (!n) return { count: 0, avgSbp: null, avgDbp: null, avgPulse: null, label: "—" };
+      var sSum = 0, dSum = 0, pSum = 0, pN = 0;
+      for (var i = 0; i < n; i++) {
+        sSum += rows[i].systolic;
+        dSum += rows[i].diastolic;
+        if (rows[i].pulse != null) { pSum += rows[i].pulse; pN += 1; }
+      }
+      var avgSbp = Math.floor(sSum / n + 0.5);
+      var avgDbp = Math.floor(dSum / n + 0.5);
+      var avgPulse = pN ? Math.floor(pSum / pN + 0.5) : null;
+      return { count: n, avgSbp: avgSbp, avgDbp: avgDbp, avgPulse: avgPulse, label: categoryFor(avgSbp, avgDbp) };
+    }
+
+    // [SEC:counts]
+    /**
+     * Count log rows per range label.
+     * @param {Array<object>} rows - log rows that have a range label.
+     * @returns {Object<string,number>} map with all five range labels, zero filled.
+     * EDGE: empty rows gives zeros; unknown labels are ignored.
+     * WHY: the summary bar shows the count per range in fixed category order.
+     */
+    function countByRange(rows) {
+      var counts = {};
+      for (var r = 0; r < RANGES.length; r++) counts[RANGES[r]] = 0;
+      for (var i = 0; i < rows.length; i++) {
+        if (Object.prototype.hasOwnProperty.call(counts, rows[i].range)) counts[rows[i].range] += 1;
+      }
+      return counts;
+    }
+
+    // [SEC:csv-field]
+    /**
+     * Quote one CSV field per RFC 4180 when it holds a comma, quote, CR or LF.
+     * @param {*} value - field value (number or text).
+     * @returns {string} escaped field text; inner double quotes are doubled.
+     * EDGE: null/undefined become empty; quotes without commas are still quoted; text starting with = + - @ tab or CR gets a leading apostrophe.
+     * WHY: RFC 4180 rule: wrap in double quotes and double every inner quote. [SECURITY] the apostrophe stops spreadsheets reading notes as formulas (S2-1/L3-1).
+     */
+    function csvField(value) {
+      var s = value == null ? "" : String(value);
+      if (typeof value === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",\r\n]/.test(s)) return "\"" + s.replace(/"/g, "\"\"") + "\"";
+      return s;
+    }
+
+    // [SEC:csv]
+    /**
+     * Build the CSV text for the log, newest reading first (table order).
+     * @param {Array<object>} rows - log rows with all reading fields.
+     * @returns {string} header line plus one line per reading; the header only for an empty log.
+     * EDGE: empty log returns just the header; symptoms join with "; "; pulse is empty when null.
+     * WHY: the spec fixes the header line, field order, date/time formats and RFC 4180 quoting.
+     */
+    function toCsv(rows) {
+      var lines = [CSV_HEADER];
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        lines.push([
+          r.date, r.time, r.systolic, r.diastolic,
+          r.pulse == null ? "" : r.pulse,
+          r.range,
+          r.symptoms.join("; "),
+          r.arm, r.notes
+        ].map(csvField).join(","));
+      }
+      return lines.join("\r\n");
+    }
+
+    // [SEC:local-date]
+    /**
+     * Format a local Date as YYYY-MM-DD.
+     * @param {Date} d - local date.
+     * @returns {string} date text in YYYY-MM-DD.
+     * EDGE: pads month and day to two digits; uses local time (not UTC).
+     * WHY: CSV date and download filename use the local date format from the spec.
+     */
+    function localDateStr(d) {
+      function pad(n) { return n < 10 ? "0" + n : String(n); }
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+    }
+
+    // [SEC:local-time]
+    /**
+     * Format a local Date as 24-hour HH:MM.
+     * @param {Date} d - local date.
+     * @returns {string} time text in HH:MM.
+     * EDGE: pads hours and minutes; 24-hour clock, no AM/PM.
+     * WHY: the spec uses 24-hour HH:MM for the time field and CSV.
+     */
+    function localTimeStr(d) {
+      function pad(n) { return n < 10 ? "0" + n : String(n); }
+      return pad(d.getHours()) + ":" + pad(d.getMinutes());
+    }
+
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    var rows = []; // readings in page memory only; newest first after sort
+    var nextId = 1;
+    var SYMPTOM_ITEMS = [
+      ["sym-headache", "Headache"], ["sym-dizziness", "Dizziness"], ["sym-chest-pain", "Chest pain"],
+      ["sym-breath", "Shortness of breath"], ["sym-blurred", "Blurred vision"],
+      ["sym-nosebleed", "Nosebleed"], ["sym-swelling", "Swelling"]
+    ];
+
+    // [SEC:controller]
+    /**
+     * Wire the form, the table actions and the default date/time; run once at load.
+     * @returns {void}
+     * EDGE: missing element or empty fields never throw; the log starts empty.
+     * WHY: one small controller keeps all DOM mutation in this zone.
+     */
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      /**
+       * Show a status message under the form.
+       * @param {string} text - message text.
+       * @param {string} kind - "" , "ok" or "err".
+       * @returns {void}
+       * EDGE: text only via textContent; long text wraps.
+       * WHY: one live region announces results and errors.
+       */
+      function showStatus(text, kind) {
+        $("status-msg").textContent = text;
+        $("status-msg").className = "status " + (kind || "");
+      }
+      /**
+       * Format a reading's age-independent date and time for the table.
+       * @param {object} r - reading row.
+       * @returns {string} "YYYY-MM-DD HH:MM".
+       * EDGE: uses stored strings only; no Date parsing.
+       * WHY: table shows the same date and time text that CSV exports.
+       */
+      function dateTimeLabel(r) { return r.date + " " + r.time; }
+      /**
+       * Build one table row with textContent only (user data is untrusted).
+       * @param {object} r - reading row.
+       * @returns {HTMLTableRowElement} completed row with its Delete button.
+       * EDGE: missing pulse/notes/symptoms show "—"; the delete button keeps an aria-label.
+       * WHY: spec requires each row to show the seven columns and a Delete button.
+       */
+      // [SECURITY] user text reaches the DOM through textContent only; no innerHTML, eval or storage calls.
+      function buildRow(r) {
+        var tr = document.createElement("tr");
+        var cells = [
+          dateTimeLabel(r),
+          r.systolic + " / " + r.diastolic + " mmHg",
+          r.pulse == null ? "—" : r.pulse + " bpm",
+          r.range,
+          r.symptoms.length ? r.symptoms.join(", ") : "—",
+          r.notes ? r.notes : "—"
+        ];
+        for (var i = 0; i < cells.length; i++) {
+          var td = document.createElement("td");
+          td.textContent = cells[i];
+          tr.appendChild(td);
+        }
+        var tdBtn = document.createElement("td");
+        tdBtn.className = "no-print";
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "delete-btn";
+        btn.textContent = "Delete";
+        btn.setAttribute("aria-label", "Delete reading from " + dateTimeLabel(r));
+        /**
+         * Event handler for the row Delete button -> removes the reading from memory and re-renders.
+         * @param {MouseEvent} ev - click event.
+         * @returns {void}
+         * EDGE: a row already gone is ignored; no confirm for one row.
+         * WHY: spec gives a Delete button per row and no storage.
+         */
+        btn.addEventListener("click", function () {
+          var idx = rows.indexOf(r);
+          if (idx === -1) return;
+          rows.splice(idx, 1);
+          render();
+          showStatus(MSG.deleted, "ok");
+        });
+        tdBtn.appendChild(btn);
+        tr.appendChild(tdBtn);
+        return tr;
+      }
+      /**
+       * Draw the summary, range counts, crisis alert and table from the rows array.
+       * @returns {void}
+       * EDGE: empty log shows "—" averages, zero counts, no crisis alert and the empty note.
+       * WHY: one render path keeps the table and summary in sync after add, delete and clear.
+       */
+      function render() {
+        var a = averageReadings(rows);
+        var counts = countByRange(rows);
+        if (a.count === 0) {
+          $("summary").textContent = "Readings: 0 · Average: — / — · Pulse: — · Range: —";
+        } else {
+          $("summary").textContent = "Readings: " + a.count +
+            " · Average: " + a.avgSbp + " / " + a.avgDbp + " mmHg" +
+            " · Pulse: " + (a.avgPulse == null ? "—" : a.avgPulse + " bpm") +
+            " · Range: " + a.label;
+        }
+        var countParts = [];
+        for (var k = 0; k < RANGES.length; k++) countParts.push(RANGES[k] + " " + counts[RANGES[k]]);
+        $("range-counts").textContent = countParts.join(" · ");
+        // [DECISION] the crisis alert shows while any log row is in the crisis range, and hides when those rows are deleted.
+        var hasCrisis = false;
+        for (var c = 0; c < rows.length; c++) if (rows[c].range === "Hypertensive crisis") hasCrisis = true;
+        $("crisis-alert").hidden = !hasCrisis;
+        $("crisis-alert").textContent = hasCrisis ? CRISIS_TEXT : "";
+        var body = $("log-body");
+        while (body.firstChild) body.removeChild(body.firstChild);
+        for (var i = 0; i < rows.length; i++) body.appendChild(buildRow(rows[i]));
+        var empty = rows.length === 0;
+        $("empty-note").hidden = !empty;
+        $("table-wrap").hidden = empty;
+      }
+      /**
+       * Read the symptom checkboxes in fixed order; "None of these" wins as an empty list.
+       * @returns {string[]} checked symptom names (no duplicates).
+       * EDGE: no checkboxes checked returns [].
+       * WHY: CSV joins symptoms with "; " and the table shows them with commas.
+       */
+      function readSymptoms() {
+        var out = [];
+        if ($("sym-none").checked) return out;
+        for (var i = 0; i < SYMPTOM_ITEMS.length; i++) {
+          if ($(SYMPTOM_ITEMS[i][0]).checked) out.push(SYMPTOM_ITEMS[i][1]);
+        }
+        return out;
+      }
+      /**
+       * Clear the six numeric/notes fields after a successful add, keeping date, time and arm.
+       * @returns {void}
+       * EDGE: fields already empty are harmless.
+       * WHY: adding several readings in a row is faster when the reading fields reset.
+       */
+      function resetEntryFields() {
+        $("systolic").value = "";
+        $("diastolic").value = "";
+        $("pulse").value = "";
+        $("notes").value = "";
+        for (var i = 0; i < SYMPTOM_ITEMS.length; i++) $(SYMPTOM_ITEMS[i][0]).checked = false;
+        $("sym-none").checked = false;
+      }
+
+      // [SEC:events-form]
+      /**
+       * Event handler for #reading-form submit -> validates, adds the reading and re-renders.
+       * @param {SubmitEvent} ev - form submit event.
+       * @returns {void}
+       * EDGE: bad input shows the named field message, moves focus to that field and leaves the log unchanged.
+       * WHY: one submit path handles the button click and the Enter key.
+       */
+      $("reading-form").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var check = validateReading({
+          date: $("reading-date").value,
+          time: $("reading-time").value,
+          systolic: $("systolic").value,
+          diastolic: $("diastolic").value,
+          pulse: $("pulse").value,
+          notes: $("notes").value
+        });
+        if (!check.ok) {
+          showStatus(check.error, "err");
+          var el = $(check.field);
+          if (el && typeof el.focus === "function") el.focus();
+          return;
+        }
+        var r = check.reading;
+        r.id = nextId++;
+        r.range = categoryFor(r.systolic, r.diastolic);
+        r.symptoms = readSymptoms();
+        r.arm = $("arm").value;
+        rows.push(r);
+        rows.sort(function (x, y) { return y.ts - x.ts || y.id - x.id; });
+        resetEntryFields();
+        render();
+        showStatus(MSG.addedWithRange(r.range), "ok");
+      });
+
+      // [SEC:events-symptoms]
+      /**
+       * Event handler for the "None of these" checkbox -> clears every symptom checkbox.
+       * @returns {void}
+       * EDGE: ticking None with others ticked removes the others.
+       * WHY: the spec says None clears the others.
+       */
+      $("sym-none").addEventListener("change", function () {
+        if (!$("sym-none").checked) return;
+        for (var i = 0; i < SYMPTOM_ITEMS.length; i++) $(SYMPTOM_ITEMS[i][0]).checked = false;
+      });
+      /**
+       * Event handler for each symptom checkbox -> clears "None of these" when another box is ticked.
+       * @param {Event} ev - change event from the checkbox.
+       * @returns {void}
+       * EDGE: unticking a box does nothing to None.
+       * WHY: symptoms and "None of these" cannot both be selected.
+       */
+      function onSymptomChange(ev) {
+        if (ev.target && ev.target.checked) $("sym-none").checked = false;
+      }
+      for (var si = 0; si < SYMPTOM_ITEMS.length; si++) {
+        $(SYMPTOM_ITEMS[si][0]).addEventListener("change", onSymptomChange);
+      }
+
+      // [SEC:export]
+      /**
+       * Event handler for #export-btn click -> builds the CSV, downloads it and revokes the blob URL.
+       * @returns {void}
+       * EDGE: empty log downloads the header-only CSV; filename uses the local date.
+       * WHY: spec fixes the filename and RFC 4180 CSV; blob URL is local and revoked after the click.
+       */
+      // [SECURITY] local Blob + URL.createObjectURL only; the URL is revoked after the click; the page makes no request.
+      $("export-btn").addEventListener("click", function () {
+        var csv = toCsv(rows);
+        var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "blood-pressure-log-" + localDateStr(new Date()) + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+        showStatus(rows.length ? MSG.exported : MSG.exportedEmpty, "ok");
+      });
+
+      // [SEC:print]
+      /**
+       * Event handler for #print-btn click -> opens the browser print dialog.
+       * @returns {void}
+       * EDGE: the print stylesheet hides the form, header, prose and footer.
+       * WHY: spec says print view shows the table, averages and disclaimer only.
+       */
+      $("print-btn").addEventListener("click", function () { window.print(); });
+
+      // [SEC:clear]
+      /**
+       * Event handler for #clear-btn click -> confirms, then empties the log.
+       * @returns {void}
+       * EDGE: an empty log shows a message without a confirm dialog; cancel keeps every reading.
+       * WHY: spec requires the exact confirm text "Remove all N readings? This cannot be undone.".
+       */
+      $("clear-btn").addEventListener("click", function () {
+        if (!rows.length) { showStatus(MSG.emptyClear, ""); return; }
+        if (!window.confirm(MSG.clearConfirm(rows.length))) return;
+        rows = [];
+        render();
+        showStatus(MSG.cleared, "ok");
+        $("systolic").focus();
+      });
+
+      // [SEC:init]
+      var now = new Date();
+      $("reading-date").value = localDateStr(now);
+      $("reading-time").value = localTimeStr(now);
+      render();
+    })();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

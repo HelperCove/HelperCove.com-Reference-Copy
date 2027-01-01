@@ -1,0 +1,1162 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Cooking Converter
+Tool Slug:        cooking-converter
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Exact US customary, metric, Australian and UK volume factors; exact weight factors; approximate ingredient grams per US cup
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:    from reports/cooking-converter.json (full review). Later re-sign-offs are listed there.
+  Builder+Annotator: Freebuff  2027-01-01  DRAFT  reports/review/cooking-converter-build.md
+  Lead:              Claude Sonnet  2027-01-01  FIXED 3  reports/review/cooking-converter-lead.md
+  Security:          Codex  2027-01-01  FAIL 2  reports/review/cooking-converter-security.md
+  QA:                Antigravity (Gemini)  2027-01-01  CLEAN  reports/review/cooking-converter-qa.md
+  Final sign-off:    Claude Opus  2027-01-01  PASS  audit/cooking-converter/AUDIT.md
+  Findings: 4 / fixed 3 / accepted 1    Fix rounds: 1    Big 5: PASS    Fallback: n/a
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Cooking Converter — Cups to Grams, mL, Tbsp and Ounces, Offline</title>
+  <meta name="description" content="Convert cooking measures between US cups, tablespoons, teaspoons, fluid ounces, metric cups, milliliters, grams and ounces, with approximate ingredient weights. Runs in your browser; nothing is uploaded or stored.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .mode-row{margin-bottom:14px}
+    .mode-row .chips button{white-space:normal;text-align:left}
+    .swap-row{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .result-big{font:900 clamp(1.6rem,5vw,2.4rem)/1.2 var(--display);margin:.2rem 0}
+    .eq{font-weight:600;margin:.2rem 0}
+    .badge{display:inline-block;border:2px solid var(--warn);color:var(--warn);border-radius:28px;padding:.15rem .65rem;font-weight:700;font-size:.85rem}
+    .result-card h2{font-size:1.1rem;margin-bottom:.25rem}
+    .result-card p{min-width:0}
+    .glance{margin-top:28px}
+    .glance h2{font-size:1.3rem}
+    .glance-wrap{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+    @media(min-width:820px){.glance-wrap.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .glance table{width:100%;border-collapse:collapse;font-size:.95rem;table-layout:fixed}
+    .glance caption{text-align:left;font-weight:800;font-size:1.05rem;padding-bottom:.35rem}
+    .glance th,.glance td{overflow-wrap:anywhere;padding:.4rem .4rem .4rem 0}
+    .glance td.num{font-variant-numeric:tabular-nums}
+    .glance .col-sym{width:26%}
+    .glance .col-val{width:38%}
+    .prose h2{margin-top:1.6rem;font-size:1.25rem}
+    .prose .factors{font-variant-numeric:tabular-nums}
+    .safe-note{border-left:4px solid var(--warn);padding:.5rem .75rem;margin:14px 0;font-size:.95rem}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-home">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="home-health-tools.html" data-category>Home and health</a></p>
+      <h1>Cooking Converter</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Convert cooking volumes and weights between US customary, metric, Australian and UK/Imperial units, and convert volume to weight with approximate ingredient grams per US cup.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="cooking-converter.html" download="helpercove-cooking-converter.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage two" aria-label="Cooking converter workspace">
+        <div class="controls">
+          <div class="mode-row">
+            <span class="lab" id="mode-label">Conversion mode</span>
+            <div class="chips" role="group" aria-labelledby="mode-label">
+              <button type="button" id="mode-volume" aria-pressed="true">Volume ↔ Volume</button>
+              <button type="button" id="mode-weight" aria-pressed="false">Weight ↔ Weight</button>
+              <button type="button" id="mode-ingredient" aria-pressed="false">Volume ↔ Weight</button>
+            </div>
+          </div>
+          <div class="fields">
+            <div class="full">
+              <label for="amount">Amount</label>
+              <input id="amount" type="text" inputmode="decimal" value="1" autocomplete="off" spellcheck="false">
+            </div>
+            <div>
+              <label for="from-unit">From</label>
+              <select id="from-unit"></select>
+            </div>
+            <div>
+              <label for="to-unit">To</label>
+              <select id="to-unit"></select>
+            </div>
+            <div class="full" id="ingredient-row" hidden>
+              <label for="ingredient">Ingredient</label>
+              <select id="ingredient"></select>
+            </div>
+            <div class="full" id="density-row" hidden>
+              <label for="density">Grams per US cup</label>
+              <input id="density" type="text" inputmode="decimal" value="125" autocomplete="off" spellcheck="false">
+              <p class="note">Ingredient weights are approximate. Do not use for medical, dietary, allergen or sodium-restricted dosing; check the product label.</p>
+            </div>
+            <div class="full">
+              <label for="precision">Precision</label>
+              <select id="precision">
+                <option value="auto" selected>Auto (10 significant digits)</option>
+                <option value="0">0 decimal places</option>
+                <option value="1">1 decimal place</option>
+                <option value="2">2 decimal places</option>
+                <option value="3">3 decimal places</option>
+                <option value="4">4 decimal places</option>
+                <option value="5">5 decimal places</option>
+                <option value="6">6 decimal places</option>
+                <option value="7">7 decimal places</option>
+                <option value="8">8 decimal places</option>
+                <option value="9">9 decimal places</option>
+                <option value="10">10 decimal places</option>
+              </select>
+            </div>
+          </div>
+          <div class="swap-row">
+            <button type="button" id="swap-btn">Swap units</button>
+          </div>
+          <div class="actions">
+            <button id="convert-btn" type="button" class="btn-main">Convert</button>
+            <button id="reset-btn" type="button">Reset</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+        </div>
+        <div class="controls result-card" aria-labelledby="result-title">
+          <h2 id="result-title">Result</h2>
+          <p id="result-value" class="result-big">—</p>
+          <p><span id="approx-badge" class="badge" hidden>Approximate</span></p>
+          <p id="result-eq" class="eq">—</p>
+          <p id="ingredient-note" class="note" hidden></p>
+          <p id="unit-hint" class="note">US cup = 236.5882365 mL. A metric cup is 250 mL. UK/Imperial units differ from US units.</p>
+          <div class="actions">
+            <button type="button" id="copy-result">Copy result</button>
+            <button type="button" id="copy-all">Copy all units</button>
+          </div>
+          <div id="copy-status" class="status" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+      <section class="glance" aria-labelledby="glance-title">
+        <h2 id="glance-title">All units at a glance</h2>
+        <div id="tables-wrap" class="glance-wrap"></div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="cooking-converter.html" download="helpercove-cooking-converter.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/cooking-converter.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+      <section class="prose" aria-labelledby="about-title">
+        <h2 id="about-title">About this converter</h2>
+        <p>Volume-to-volume and weight-to-weight conversions use exact factors, so the result is not marked Approximate. Volume-to-weight conversions need a density: the converter multiplies by grams per US cup and divides by the 236.5882365 mL US cup, so the result is always marked Approximate. Cups measure volume and a scale measures weight; food density is not a fixed constant.</p>
+        <p class="safe-note">Ingredient-weight values are approximate. Do not use them for medical, dietary, allergen or sodium-restricted dosing; check the product label.</p>
+        <h2>Exact factors used</h2>
+        <table class="factors">
+          <caption>Volume units (exact mL)</caption>
+          <thead><tr><th scope="col">Unit</th><th scope="col">Symbol</th><th scope="col">mL</th></tr></thead>
+          <tbody>
+            <tr><td>US teaspoon</td><td>US tsp</td><td>4.92892159375</td></tr>
+            <tr><td>US tablespoon</td><td>US tbsp</td><td>14.78676478125</td></tr>
+            <tr><td>US fluid ounce</td><td>US fl oz</td><td>29.5735295625</td></tr>
+            <tr><td>US cup</td><td>US cup</td><td>236.5882365</td></tr>
+            <tr><td>US pint</td><td>US pt</td><td>473.176473</td></tr>
+            <tr><td>US quart</td><td>US qt</td><td>946.352946</td></tr>
+            <tr><td>US gallon</td><td>US gal</td><td>3785.411784</td></tr>
+            <tr><td>Metric teaspoon</td><td>metric tsp</td><td>5</td></tr>
+            <tr><td>Metric tablespoon</td><td>metric tbsp</td><td>15</td></tr>
+            <tr><td>Metric cup</td><td>metric cup</td><td>250</td></tr>
+            <tr><td>Milliliter</td><td>mL</td><td>1</td></tr>
+            <tr><td>Liter</td><td>L</td><td>1000</td></tr>
+            <tr><td>Australian tablespoon</td><td>AU tbsp</td><td>20</td></tr>
+            <tr><td>UK fluid ounce</td><td>UK fl oz</td><td>28.4130625</td></tr>
+            <tr><td>UK pint</td><td>UK pt</td><td>568.26125</td></tr>
+          </tbody>
+        </table>
+        <table class="factors">
+          <caption>Weight units (exact g)</caption>
+          <thead><tr><th scope="col">Unit</th><th scope="col">Symbol</th><th scope="col">g</th></tr></thead>
+          <tbody>
+            <tr><td>Gram</td><td>g</td><td>1</td></tr>
+            <tr><td>Kilogram</td><td>kg</td><td>1000</td></tr>
+            <tr><td>Ounce (weight)</td><td>oz</td><td>28.349523125</td></tr>
+            <tr><td>Pound</td><td>lb</td><td>453.59237</td></tr>
+          </tbody>
+        </table>
+        <h2>Questions</h2>
+        <details>
+          <summary>How many mL are in 1 US cup?</summary>
+          <p>One US cup is 236.5882365 mL exactly, which is 8 US fluid ounces, 16 US tablespoons or 48 US teaspoons. A metric cup is different: 250 mL.</p>
+        </details>
+        <details>
+          <summary>How many grams are in 1 cup of flour?</summary>
+          <p>About 125 g for all-purpose flour, spooned and leveled. That is Approximate: brand, packing, humidity and measuring method change the weight. You can edit grams per US cup.</p>
+        </details>
+        <details>
+          <summary>Why are ingredient weights marked Approximate?</summary>
+          <p>Cups measure volume and a scale measures weight; the bridge is density, and food density is not a fixed constant. Volume-to-volume and weight-to-weight conversions are exact.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/cooking-converter/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    /** Exact volume factors in millilitres. Source: NIST Handbook 44 / US customary definitions; metric and Australian values by definition. */
+    const US_TSP_ML = 4.92892159375;
+    const US_TBSP_ML = 14.78676478125;
+    const US_FL_OZ_ML = 29.5735295625;
+    const US_CUP_ML = 236.5882365;
+    const US_PT_ML = 473.176473;
+    const US_QT_ML = 946.352946;
+    const US_GAL_ML = 3785.411784;
+    const METRIC_TSP_ML = 5;
+    const METRIC_TBSP_ML = 15;
+    const METRIC_CUP_ML = 250;
+    const ML_ML = 1;
+    const L_ML = 1000;
+    const AU_TBSP_ML = 20;
+    const UK_FL_OZ_ML = 28.4130625;
+    const UK_PT_ML = 568.26125;
+    /** Exact weight factors in grams. Source: international avoirdupois ounce (28.349523125 g) and pound (453.59237 g). */
+    const G_G = 1;
+    const KG_G = 1000;
+    const OZ_G = 28.349523125;
+    const LB_G = 453.59237;
+    // [LIMIT] Max characters accepted in the amount box (the spec names 80 for the amount; the density box has no length limit).
+    const MAX_AMOUNT_CHARS = 80;
+    // [LIMIT] Auto precision shows 10 significant digits; fixed precision allows 0 to 10 decimal places.
+    const AUTO_SIG_DIGITS = 10;
+    const MIN_DECIMALS = 0;
+    const MAX_DECIMALS = 10;
+    // [LIMIT] Values at or beyond these limits switch to scientific notation.
+    const SCI_SMALL = 1e-6;
+    const SCI_LARGE = 1e12;
+    // [SEC:unit-tables]
+    /** Volume units in display order, grouped as US customary, metric, Australian and UK/Imperial. */
+    const VOLUME_UNITS = [
+      { id: "us-tsp", name: "US teaspoon", sym: "US tsp", group: "US customary (volume)", ml: US_TSP_ML },
+      { id: "us-tbsp", name: "US tablespoon", sym: "US tbsp", group: "US customary (volume)", ml: US_TBSP_ML },
+      { id: "us-fl-oz", name: "US fluid ounce", sym: "US fl oz", group: "US customary (volume)", ml: US_FL_OZ_ML },
+      { id: "us-cup", name: "US cup", sym: "US cup", group: "US customary (volume)", ml: US_CUP_ML },
+      { id: "us-pt", name: "US pint", sym: "US pt", group: "US customary (volume)", ml: US_PT_ML },
+      { id: "us-qt", name: "US quart", sym: "US qt", group: "US customary (volume)", ml: US_QT_ML },
+      { id: "us-gal", name: "US gallon", sym: "US gal", group: "US customary (volume)", ml: US_GAL_ML },
+      { id: "metric-tsp", name: "Metric teaspoon", sym: "metric tsp", group: "Metric (volume)", ml: METRIC_TSP_ML },
+      { id: "metric-tbsp", name: "Metric tablespoon", sym: "metric tbsp", group: "Metric (volume)", ml: METRIC_TBSP_ML },
+      { id: "metric-cup", name: "Metric cup", sym: "metric cup", group: "Metric (volume)", ml: METRIC_CUP_ML },
+      { id: "ml", name: "Milliliter", sym: "mL", group: "Metric (volume)", ml: ML_ML },
+      { id: "l", name: "Liter", sym: "L", group: "Metric (volume)", ml: L_ML },
+      { id: "au-tbsp", name: "Australian tablespoon", sym: "AU tbsp", group: "Australian (volume)", ml: AU_TBSP_ML },
+      { id: "uk-fl-oz", name: "UK fluid ounce", sym: "UK fl oz", group: "UK / Imperial (volume)", ml: UK_FL_OZ_ML },
+      { id: "uk-pt", name: "UK pint", sym: "UK pt", group: "UK / Imperial (volume)", ml: UK_PT_ML }
+    ];
+    /** Weight units in display order (ounces and pounds are weight, not volume). */
+    const WEIGHT_UNITS = [
+      { id: "g", name: "Gram", sym: "g", group: "Weight", g: G_G },
+      { id: "kg", name: "Kilogram", sym: "kg", group: "Weight", g: KG_G },
+      { id: "oz", name: "Ounce (weight)", sym: "oz", group: "Weight", g: OZ_G },
+      { id: "lb", name: "Pound", sym: "lb", group: "Weight", g: LB_G }
+    ];
+    // [DECISION] Ingredient measuring notes are short text data chosen by the builder; the gram values come from the spec.
+    /** Approximate ingredient densities in grams per US cup, with a measuring note. */
+    const INGREDIENTS = [
+      { id: "water", name: "Water", grams: 236.6, note: "Water is close to 1 g per mL." },
+      { id: "milk", name: "Milk", grams: 245, note: "Whole milk; skim and low-fat milk are slightly lighter." },
+      { id: "flour", name: "All-purpose flour", grams: 125, note: "Spooned and leveled." },
+      { id: "granulated-sugar", name: "Granulated sugar", grams: 200, note: "Spooned and leveled." },
+      { id: "brown-sugar", name: "Brown sugar (packed)", grams: 220, note: "Packed firmly into the cup." },
+      { id: "butter", name: "Butter", grams: 227, note: "1 US stick = 113.4 g = 1/2 cup (approximate)" },
+      { id: "honey", name: "Honey", grams: 340, note: "Honey is dense; a light spray helps it release." },
+      { id: "oats", name: "Rolled oats", grams: 90, note: "Flaked oats; packed oats weigh more." },
+      { id: "rice", name: "Uncooked white rice", grams: 185, note: "Long-grain, uncooked." },
+      { id: "cocoa", name: "Cocoa powder", grams: 85, note: "Spooned and leveled; cocoa settles easily." },
+      { id: "salt", name: "Table salt", grams: 288, note: "Do not use for precise sodium or medical dosing; check the product label." },
+      { id: "yogurt", name: "Yogurt", grams: 245, note: "Plain, whole-milk yogurt." }
+    ];
+    /** Mode ids and their default unit pairs. */
+    const DEFAULT_FROM = { volume: "us-cup", weight: "oz", ingredient: "us-cup" };
+    const DEFAULT_TO = { volume: "ml", weight: "g", ingredient: "g" };
+    const DEFAULT_INGREDIENT = "flour";
+    const CUSTOM_INGREDIENT = "custom";
+    /** User-facing message object: every visible error and status text lives here. */
+    const MSG = {
+      blank: "Enter an amount to convert.",
+      badNumber: "Enter a number or fraction, such as 0.5, 1/2, or 1 1/2.",
+      zeroDen: "Enter a fraction with a denominator greater than zero.",
+      negative: "Enter a value of zero or greater.",
+      outOfRange: "That value is out of range. Enter a finite number the converter can show.",
+      tiny: "That value is too small to show without rounding to zero.",
+      densityZero: "Enter grams per US cup greater than zero.",
+      densityNaN: "Enter a valid grams-per-US-cup number greater than zero.",
+      // [DECISION] Volume and weight mode mismatch texts are builder wording; the spec gives only the ingredient-mode text.
+      needTwoVolume: "In Volume ↔ Volume mode, choose two volume units.",
+      needTwoWeight: "In Weight ↔ Weight mode, choose two weight units.",
+      needVolumeAndWeight: "In Volume ↔ Weight mode, choose one volume unit and one weight unit.",
+      copyFailed: "Copy failed. Select the result and copy it manually.",
+      copied: "Copied to your clipboard.",
+      reset: "Reset to mode defaults.",
+      converted: "Converted on your device."
+    };
+    /** Flat lookup of every unit by id. */
+    const UNIT_BY_ID = (function () {
+      const map = {};
+      VOLUME_UNITS.forEach(function (u) { map[u.id] = { unit: u, kind: "volume" }; });
+      WEIGHT_UNITS.forEach(function (u) { map[u.id] = { unit: u, kind: "weight" }; });
+      return map;
+    })();
+    /** Flat lookup of ingredients by id. */
+    const INGREDIENT_BY_ID = (function () {
+      const map = {};
+      INGREDIENTS.forEach(function (it) { map[it.id] = it; });
+      return map;
+    })();
+
+    // [SEC:parse-amount]
+    // [SECURITY] User text is trimmed and matched with anchored regexes only; no eval and no dynamic RegExp.
+    /**
+     * Parse a user amount: decimal, scientific, simple fraction or mixed number.
+     * @param {string} raw - text from the amount box (up to MAX_AMOUNT_CHARS characters).
+     * @returns {{ok:boolean,value?:number,error?:string}} Returns {ok:false,error} on bad input (never throws, never NaN).
+     * EDGE: blank, non-numeric, 1/0, negative, 1e400, 1e-400 underflow, unicode spaces, leading + sign.
+     * WHY: one parser for plain numbers and kitchen fractions; all messages come from MSG.
+     */
+    function parseAmount(raw) {
+      if (typeof raw !== "string") return { ok: false, error: MSG.badNumber };
+      const text = raw.normalize("NFKC").trim().replace(/\s+/g, " ");
+      if (!text) return { ok: false, error: MSG.blank };
+      if (text.length > MAX_AMOUNT_CHARS) return { ok: false, error: MSG.badNumber };
+      let sign = 1;
+      let body = text;
+      if (body[0] === "+" || body[0] === "-") {
+        if (body[0] === "-") sign = -1;
+        body = body.slice(1).trim();
+      }
+      if (!body) return { ok: false, error: MSG.badNumber };
+      const mixed = /^([0-9]+)[ -]([0-9]+)\s*\/\s*([0-9]+)$/.exec(body);
+      const frac = /^([0-9]+)\s*\/\s*([0-9]+)$/.exec(body);
+      const plain = /^([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?$/.exec(body);
+      let n = NaN;
+      let fromPlain = false;
+      if (mixed) {
+        const den = Number(mixed[3]);
+        if (!(den > 0)) return { ok: false, error: MSG.zeroDen };
+        n = Number(mixed[1]) + Number(mixed[2]) / den;
+      } else if (frac) {
+        const den = Number(frac[2]);
+        if (!(den > 0)) return { ok: false, error: MSG.zeroDen };
+        n = Number(frac[1]) / den;
+      } else if (plain) {
+        n = Number(body);
+        fromPlain = true;
+      } else {
+        return { ok: false, error: MSG.badNumber };
+      }
+      if (!Number.isFinite(n)) return { ok: false, error: MSG.outOfRange };
+      if (sign < 0) {
+        if (n > 0) return { ok: false, error: MSG.negative };
+      }
+      n = sign * n;
+      if (!Number.isFinite(n)) return { ok: false, error: MSG.outOfRange };
+      // A plain number with non-zero digits that underflows to 0 (for example 1e-400) is too small to show.
+      if (fromPlain && n === 0 && /[1-9]/.test(body.split(/[eE]/)[0])) return { ok: false, error: MSG.tiny };
+      return { ok: true, value: n };
+    }
+
+    // [SEC:parse-density]
+    /**
+     * Parse the grams-per-US-cup density box.
+     * @param {string} raw - text from the density box (any length).
+     * @returns {{ok:boolean,value?:number,error?:string}} Returns {ok:false,error} on bad input (never throws, never NaN).
+     * EDGE: blank, zero, negative, non-numeric, non-finite.
+     * WHY: density must stay a positive finite number; the two density messages differ by cause.
+     */
+    function parseDensity(raw) {
+      if (typeof raw !== "string") return { ok: false, error: MSG.densityNaN };
+      const text = raw.trim();
+      if (!text) return { ok: false, error: MSG.densityZero };
+      const num = /^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?$/.exec(text);
+      if (!num) return { ok: false, error: MSG.densityNaN };
+      const n = Number(text);
+      if (!Number.isFinite(n)) return { ok: false, error: MSG.densityNaN };
+      if (!(n > 0)) return { ok: false, error: MSG.densityZero };
+      return { ok: true, value: n };
+    }
+
+    // [SEC:format-number]
+    /**
+     * Remove trailing zeros after a decimal point.
+     * @param {string} s - decimal string produced by toPrecision or toFixed.
+     * @returns {string} string without trailing zeros or a trailing dot.
+     * EDGE: integers without a dot are returned unchanged (so 160 stays 160).
+     * WHY: trimming only after a dot keeps integer digits intact.
+     */
+    function trimZeros(s) {
+      if (s.indexOf(".") === -1) return s;
+      return s.replace(/0+$/, "").replace(/\.$/, "");
+    }
+    /**
+     * Write a number in scientific notation with a trimmed mantissa and plain exponent.
+     * @param {number} n - finite non-zero number.
+     * @param {number} decimals - mantissa decimal places before trimming.
+     * @returns {string} text like 1e-7 or 2.5e12.
+     * EDGE: zero returns "0"; exponent has no plus sign and no leading zeros.
+     * WHY: the spec fixes scientific output shape (mantissa zeros trimmed, exponent without +).
+     */
+    function formatScientific(n, decimals) {
+      if (n === 0) return "0";
+      const parts = n.toExponential(Math.max(0, Math.min(MAX_DECIMALS, decimals))).split("e");
+      const mant = trimZeros(parts[0]);
+      const exp = String(parseInt(parts[1], 10));
+      return mant + "e" + exp;
+    }
+    /**
+     * Format a conversion value with the chosen precision.
+     * @param {number} n - finite result value.
+     * @param {"auto"|number} precision - "auto" for 10 significant digits, or 0-10 decimal places.
+     * @returns {string} display text (never NaN).
+     * EDGE: zero shows "0"; |n| < 1e-6 or >= 1e12 uses scientific; fixed rounding to zero for a non-zero falls back to scientific.
+     * WHY: spec formatting rules: auto = 10 significant digits with trailing zeros trimmed, fixed decimals trimmed.
+     */
+    function formatNumber(n, precision) {
+      if (!Number.isFinite(n)) return "";
+      if (n === 0) return "0";
+      const neg = n < 0;
+      const abs = Math.abs(n);
+      const auto = precision === "auto" || precision === null || precision === undefined;
+      const dec = auto ? AUTO_SIG_DIGITS - 1 : Math.max(MIN_DECIMALS, Math.min(MAX_DECIMALS, Number(precision) || 0));
+      if (abs < SCI_SMALL || abs >= SCI_LARGE) return formatScientific(n, auto ? AUTO_SIG_DIGITS - 1 : dec);
+      if (auto) {
+        const raw = n.toPrecision(AUTO_SIG_DIGITS);
+        // toPrecision switches to e-notation when rounding reaches the next power of ten; normalize it.
+        const s = /e/i.test(raw) ? formatScientific(n, AUTO_SIG_DIGITS - 1) : trimZeros(raw);
+        return s === "0" && !neg ? "0" : s;
+      }
+      const fixed = n.toFixed(dec);
+      if (Number(fixed) === 0) return formatScientific(n, dec);
+      return trimZeros(fixed);
+    }
+    // [SEC:convert]
+    /**
+     * Convert one value between two units in the chosen mode.
+     * @param {number} value - amount to convert, finite and >= 0.
+     * @param {"volume"|"weight"|"ingredient"} mode - conversion mode.
+     * @param {string} fromId - unit id for the source unit.
+     * @param {string} toId - unit id for the target unit.
+     * @param {number|null} density - grams per US cup for ingredient mode (ignored otherwise).
+     * @returns {{ok:boolean,value?:number,approx?:boolean,error?:string}} Returns {ok:false,error} on bad input (never throws, never NaN).
+     * EDGE: unit/mode mismatch, zero underflow, non-finite result, missing density.
+     * WHY: volume and weight use exact factors; ingredient mode bridges through grams per US cup / 236.5882365 mL.
+     */
+    function convert(value, mode, fromId, toId, density) {
+      if (!Number.isFinite(value) || value < 0) return { ok: false, error: MSG.outOfRange };
+      const from = UNIT_BY_ID[fromId];
+      const to = UNIT_BY_ID[toId];
+      if (!from || !to) return { ok: false, error: MSG.badNumber };
+      let result;
+      let approx = false;
+      if (mode === "volume") {
+        if (from.kind !== "volume" || to.kind !== "volume") return { ok: false, error: MSG.needTwoVolume };
+        result = value * from.unit.ml / to.unit.ml;
+      } else if (mode === "weight") {
+        if (from.kind !== "weight" || to.kind !== "weight") return { ok: false, error: MSG.needTwoWeight };
+        result = value * from.unit.g / to.unit.g;
+      } else if (mode === "ingredient") {
+        if (from.kind === to.kind) return { ok: false, error: MSG.needVolumeAndWeight };
+        if (!Number.isFinite(density) || !(density > 0)) return { ok: false, error: MSG.densityZero };
+        const ratio = density / US_CUP_ML;
+        if (from.kind === "volume") {
+          const ml = value * from.unit.ml;
+          result = (ml * ratio) / to.unit.g;
+        } else {
+          const grams = value * from.unit.g;
+          result = (grams / ratio) / to.unit.ml;
+        }
+        approx = true;
+      } else {
+        return { ok: false, error: MSG.badNumber };
+      }
+      if (!Number.isFinite(result)) return { ok: false, error: MSG.outOfRange };
+      if (value !== 0 && result === 0) return { ok: false, error: MSG.tiny };
+      return { ok: true, value: result, approx: approx };
+    }
+
+    // [SEC:tables]
+    /**
+     * Build the "All units at a glance" rows for the current mode and amount.
+     * @param {number} amount - valid source amount.
+     * @param {"volume"|"weight"|"ingredient"} mode - conversion mode.
+     * @param {string} fromId - source unit id.
+     * @param {number|null} density - grams per US cup (ingredient mode).
+     * @param {"auto"|number} precision - display precision.
+     * @returns {{ok:boolean,tables?:Array,error?:string}} Volume and/or weight tables with formatted values.
+     * EDGE: any unit conversion error is returned as {ok:false,error}; non-zero values that round to 0 use scientific.
+     * WHY: one table builder serves all three modes; ingredient rows carry the Approximate suffix.
+     */
+    function getTableData(amount, mode, fromId, density, precision) {
+      const approxSuffix = mode === "ingredient" ? " (Approximate)" : "";
+      const tables = [];
+      const kinds = mode === "volume" ? ["volume"] : mode === "weight" ? ["weight"] : ["volume", "weight"];
+      for (let k = 0; k < kinds.length; k++) {
+        const kind = kinds[k];
+        const units = kind === "volume" ? VOLUME_UNITS : WEIGHT_UNITS;
+        const rows = [];
+        for (let i = 0; i < units.length; i++) {
+          const u = units[i];
+          const from = UNIT_BY_ID[fromId];
+          const target = UNIT_BY_ID[u.id];
+          // Same-kind rows in ingredient mode use the exact volume or weight formula; only cross-kind rows use density.
+          const r = mode === "ingredient" && from && target && from.kind === target.kind
+            ? convert(amount, from.kind, fromId, u.id, null)
+            : convert(amount, mode, fromId, u.id, density);
+          if (!r.ok) return { ok: false, error: r.error };
+          rows.push({ name: u.name, sym: u.sym, value: formatNumber(r.value, precision) + approxSuffix });
+        }
+        tables.push({ title: kind === "volume" ? "Volume units" : "Weight units", rows: rows });
+      }
+      return { ok: true, tables: tables };
+    }
+
+    // [SEC:equation]
+    /**
+     * Build the equation line shown under the result.
+     * @param {number} amount - source amount.
+     * @param {string} fromId - source unit id.
+     * @param {string} toId - target unit id.
+     * @param {string} resultText - formatted result number.
+     * @param {boolean} approx - true in ingredient mode.
+     * @returns {string} text like "1 US cup = 236.5882365 mL" or "1 US cup ≈ 125 g (Approximate)".
+     * EDGE: unknown unit ids return an empty string.
+     * WHY: the spec fixes the = and ≈ equation forms.
+     */
+    function buildEquation(amount, fromId, toId, resultText, approx) {
+      const from = UNIT_BY_ID[fromId];
+      const to = UNIT_BY_ID[toId];
+      if (!from || !to) return "";
+      const left = formatNumber(amount, "auto") + " " + from.unit.name;
+      if (approx) return left + " ≈ " + resultText + " " + to.unit.sym + " (Approximate)";
+      return left + " = " + resultText + " " + to.unit.sym;
+    }
+
+    // [SEC:copy-text]
+    /**
+     * Build the ingredient density note.
+     * @param {number} density - grams per US cup.
+     * @param {string} ingredientId - ingredient id or "custom".
+     * @returns {string} text like "Approximate: 125 g per US cup. Spooned and leveled."
+     * EDGE: custom ingredient uses a plain measuring note; unknown ids fall back to that note.
+     * WHY: the spec fixes the note format and names the butter and salt notes.
+     */
+    function buildIngredientNote(density, ingredientId) {
+      const grams = formatNumber(density, "auto");
+      const item = INGREDIENT_BY_ID[ingredientId];
+      const note = item ? item.note : "Entered value; check the product label.";
+      return "Approximate: " + grams + " g per US cup. " + note + " Not for medical, dietary, allergen or sodium-restricted dosing.";
+    }
+    /**
+     * Build the text for the Copy result button.
+     * @param {string} valueText - result value with unit symbol, e.g. "236.5882365 mL".
+     * @param {string} equation - equation line.
+     * @param {string} ingredientNote - density note (ingredient mode only, else "").
+     * @returns {string} multi-line plain text.
+     * EDGE: empty parts are skipped.
+     * WHY: the copied text mirrors the result card.
+     */
+    function buildResultCopy(valueText, equation, ingredientNote) {
+      const lines = [valueText];
+      if (equation) lines.push(equation);
+      if (ingredientNote) lines.push(ingredientNote);
+      return lines.join("\n");
+    }
+    /**
+     * Build the text for the Copy all units button.
+     * @param {string} valueText - result value with unit symbol.
+     * @param {string} equation - equation line.
+     * @param {string} ingredientNote - density note or "".
+     * @param {Array} tables - tables from getTableData.
+     * @returns {string} multi-line plain text with the result and every table row.
+     * EDGE: empty tables produce only the header lines.
+     * WHY: users paste one plain-text block into notes or a recipe file.
+     */
+    function buildAllCopy(valueText, equation, ingredientNote, tables) {
+      const lines = [valueText];
+      if (equation) lines.push(equation);
+      if (ingredientNote) lines.push(ingredientNote);
+      for (let t = 0; t < tables.length; t++) {
+        lines.push("");
+        lines.push(tables[t].title + ":");
+        for (let r = 0; r < tables[t].rows.length; r++) {
+          const row = tables[t].rows[r];
+          lines.push(row.name + " (" + row.sym + "): " + row.value);
+        }
+      }
+      return lines.join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:controller]
+    /**
+     * Element lookup by id.
+     * @param {string} id - element id in this page.
+     * @returns {HTMLElement|null} the element, or null when missing.
+     * EDGE: missing id returns null (callers expect the id to exist).
+     * WHY: keeps the DOM lookups short and readable.
+     */
+    function $(id) { return document.getElementById(id); }
+    /** Current form values, held in memory only (no storage). */
+    const state = { mode: "volume", amount: "1", from: "us-cup", to: "ml", ingredient: DEFAULT_INGREDIENT, density: "125", precision: "auto" };
+    /** Last valid result, used by the copy buttons. */
+    let current = null;
+
+    // [SEC:options]
+    /**
+     * Fill a unit select with grouped options and select one value.
+     * @param {HTMLSelectElement} select - target select element.
+     * @param {Array} units - unit entries with id, group, name and sym.
+     * @param {string} selectedId - unit id to select when present.
+     * @returns {void}
+     * EDGE: an unknown selectedId falls back to the first option.
+     * WHY: optgroups keep US, metric, Australian, UK and weight units easy to scan.
+     */
+    function buildUnitSelect(select, units, selectedId) {
+      select.replaceChildren();
+      const groups = {};
+      for (let i = 0; i < units.length; i++) {
+        const u = units[i];
+        if (!groups[u.group]) {
+          groups[u.group] = document.createElement("optgroup");
+          groups[u.group].label = u.group;
+          select.appendChild(groups[u.group]);
+        }
+        const opt = document.createElement("option");
+        opt.value = u.id;
+        opt.textContent = u.name + " (" + u.sym + ")";
+        groups[u.group].appendChild(opt);
+      }
+      const ids = units.map(function (u) { return u.id; });
+      select.value = ids.indexOf(selectedId) !== -1 ? selectedId : ids[0];
+    }
+    /**
+     * Fill the ingredient select once with the named ingredients plus Custom.
+     * @returns {void}
+     * EDGE: custom option uses the current density box value.
+     * WHY: the option list is static; only the density value changes.
+     */
+    function fillIngredientSelect() {
+      const select = $("ingredient");
+      select.replaceChildren();
+      for (let i = 0; i < INGREDIENTS.length; i++) {
+        const opt = document.createElement("option");
+        opt.value = INGREDIENTS[i].id;
+        opt.textContent = INGREDIENTS[i].name + " (" + formatNumber(INGREDIENTS[i].grams, "auto") + " g per US cup)";
+        select.appendChild(opt);
+      }
+      const custom = document.createElement("option");
+      custom.value = CUSTOM_INGREDIENT;
+      custom.textContent = "Custom ingredient";
+      select.appendChild(custom);
+      select.value = state.ingredient;
+    }
+
+    // [SEC:render]
+    // [SECURITY] All output is written with textContent or DOM nodes; no user text reaches innerHTML.
+    /**
+     * Apply the mode to the buttons, rows and selects.
+     * @returns {void}
+     * EDGE: in ingredient mode both volume and weight units are offered in each select.
+     * WHY: one function keeps the pressed button, visible rows and unit lists in step.
+     */
+    function syncModeControls() {
+      const map = { volume: "mode-volume", weight: "mode-weight", ingredient: "mode-ingredient" };
+      Object.keys(map).forEach(function (m) {
+        $(map[m]).setAttribute("aria-pressed", m === state.mode ? "true" : "false");
+      });
+      const ingredientMode = state.mode === "ingredient";
+      $("ingredient-row").hidden = !ingredientMode;
+      $("density-row").hidden = !ingredientMode;
+      const units = state.mode === "weight" ? WEIGHT_UNITS
+        : state.mode === "volume" ? VOLUME_UNITS
+        : VOLUME_UNITS.concat(WEIGHT_UNITS);
+      buildUnitSelect($("from-unit"), units, state.from);
+      buildUnitSelect($("to-unit"), units, state.to);
+      if (ingredientMode) {
+        $("ingredient").value = state.ingredient;
+        if (state.ingredient !== CUSTOM_INGREDIENT && INGREDIENT_BY_ID[state.ingredient]) {
+          $("density").value = formatNumber(INGREDIENT_BY_ID[state.ingredient].grams, "auto");
+        }
+      }
+    }
+    /**
+     * Render the "All units at a glance" tables with textContent only.
+     * @param {Array} tables - tables from getTableData.
+     * @returns {void}
+     * EDGE: empty list clears the container; one table uses a single column.
+     * WHY: tables are built as DOM nodes so no user data is parsed as HTML.
+     */
+    function renderTables(tables) {
+      const wrap = $("tables-wrap");
+      wrap.replaceChildren();
+      wrap.className = "glance-wrap" + (tables.length > 1 ? " two" : "");
+      for (let t = 0; t < tables.length; t++) {
+        const table = document.createElement("table");
+        const cap = document.createElement("caption");
+        cap.textContent = tables[t].title;
+        table.appendChild(cap);
+        const thead = document.createElement("thead");
+        const hr = document.createElement("tr");
+        ["Unit", "Symbol", "Value"].forEach(function (h, i) {
+          const th = document.createElement("th");
+          th.scope = "col";
+          if (i === 1) th.className = "col-sym";
+          if (i === 2) th.className = "col-val";
+          th.textContent = h;
+          hr.appendChild(th);
+        });
+        thead.appendChild(hr);
+        table.appendChild(thead);
+        const tbody = document.createElement("tbody");
+        for (let r = 0; r < tables[t].rows.length; r++) {
+          const row = tables[t].rows[r];
+          const tr = document.createElement("tr");
+          const tdName = document.createElement("td");
+          tdName.textContent = row.name;
+          const tdSym = document.createElement("td");
+          tdSym.textContent = row.sym;
+          const tdVal = document.createElement("td");
+          tdVal.className = "num";
+          tdVal.textContent = row.value;
+          tr.appendChild(tdName);
+          tr.appendChild(tdSym);
+          tr.appendChild(tdVal);
+          tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+      }
+    }
+    /**
+     * Show an error state in the result card and status line.
+     * @param {string} message - text from MSG.
+     * @returns {void}
+     * EDGE: clears the result, note, badge and tables; disables copy buttons.
+     * WHY: bad input must never show a stale result or NaN.
+     */
+    function showError(message) {
+      current = null;
+      $("result-value").textContent = "—";
+      $("result-eq").textContent = "—";
+      $("approx-badge").hidden = true;
+      $("ingredient-note").hidden = true;
+      $("ingredient-note").textContent = "";
+      $("tables-wrap").replaceChildren();
+      $("copy-result").disabled = true;
+      $("copy-all").disabled = true;
+      $("status-msg").textContent = message;
+      $("status-msg").className = "status err";
+    }
+    /**
+     * Read the form controls into state.
+     * @returns {void}
+     * EDGE: precision "auto" stays a string; other values become numbers.
+     * WHY: one read point keeps handlers small.
+     */
+    function readState() {
+      state.amount = $("amount").value;
+      state.from = $("from-unit").value;
+      state.to = $("to-unit").value;
+      state.precision = $("precision").value === "auto" ? "auto" : Number($("precision").value);
+      if (state.mode === "ingredient") {
+        state.ingredient = $("ingredient").value;
+        state.density = $("density").value;
+      }
+    }
+    /**
+     * Validate the current form and render the result card, tables and status.
+     * @param {boolean} userAsked - true when called from the Convert button (shows a success status).
+     * @returns {void}
+     * EDGE: blank, bad text, zero denominator, negative, out of range, tiny, bad density.
+     * WHY: live typing and the Convert button share one render path.
+     */
+    function renderNow(userAsked) {
+      readState();
+      const parsed = parseAmount(state.amount);
+      if (!parsed.ok) { showError(parsed.error); return; }
+      let density = null;
+      if (state.mode === "ingredient") {
+        const d = parseDensity(state.density);
+        if (!d.ok) { showError(d.error); return; }
+        density = d.value;
+      }
+      const res = convert(parsed.value, state.mode, state.from, state.to, density);
+      if (!res.ok) { showError(res.error); return; }
+      const resultText = formatNumber(res.value, state.precision);
+      const to = UNIT_BY_ID[state.to];
+      if (!to) { showError(MSG.badNumber); return; }
+      const valueText = resultText + " " + to.unit.sym;
+      const equation = buildEquation(parsed.value, state.from, state.to, resultText, res.approx);
+      const tableRes = getTableData(parsed.value, state.mode, state.from, density, state.precision);
+      if (!tableRes.ok) { showError(tableRes.error); return; }
+      const noteText = res.approx ? buildIngredientNote(density, state.ingredient) : "";
+      current = { valueText: valueText, equation: equation, noteText: noteText, tables: tableRes.tables };
+      $("result-value").textContent = valueText;
+      $("result-eq").textContent = equation;
+      $("approx-badge").hidden = !res.approx;
+      $("ingredient-note").hidden = !res.approx;
+      $("ingredient-note").textContent = noteText;
+      renderTables(tableRes.tables);
+      $("copy-result").disabled = false;
+      $("copy-all").disabled = false;
+      $("status-msg").textContent = userAsked ? MSG.converted : "";
+      $("status-msg").className = "status ok";
+    }
+
+    // [SEC:copy]
+    // [SECURITY] Clipboard write with a temporary textarea fallback; the text is plain text only.
+    /**
+     * Copy plain text to the clipboard with a textarea fallback.
+     * @param {string} text - text to copy.
+     * @returns {Promise<boolean>} true when a copy method reported success.
+     * EDGE: no clipboard API, blocked permission, missing execCommand.
+     * WHY: the fallback keeps copy working in older browsers and on file://.
+     */
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallbackCopy(text); });
+      }
+      return Promise.resolve(fallbackCopy(text));
+    }
+    /**
+     * Copy text with a temporary selected textarea.
+     * @param {string} text - text to copy.
+     * @returns {boolean} true when execCommand reported success.
+     * EDGE: execCommand missing or throwing returns false.
+     * WHY: fallback path for blocked clipboard permissions.
+     */
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand && document.execCommand("copy");
+        document.body.removeChild(ta);
+        return !!ok;
+      } catch (err) {
+        return false;
+      }
+    }
+    /**
+     * Copy the result card text and show a status line.
+     * @returns {void}
+     * EDGE: no current result does nothing; failed copy shows MSG.copyFailed.
+     * WHY: the button copies exactly what the card shows.
+     */
+    function copyResult() {
+      if (!current) return;
+      const text = buildResultCopy(current.valueText, current.equation, current.noteText);
+      copyText(text).then(function (ok) {
+        $("copy-status").textContent = ok ? MSG.copied : MSG.copyFailed;
+        $("copy-status").className = "status " + (ok ? "ok" : "err");
+      });
+    }
+    /**
+     * Copy the result and every unit row and show a status line.
+     * @returns {void}
+     * EDGE: no current result does nothing; failed copy shows MSG.copyFailed.
+     * WHY: one paste gives the full glance table.
+     */
+    function copyAll() {
+      if (!current) return;
+      const text = buildAllCopy(current.valueText, current.equation, current.noteText, current.tables);
+      copyText(text).then(function (ok) {
+        $("copy-status").textContent = ok ? MSG.copied : MSG.copyFailed;
+        $("copy-status").className = "status " + (ok ? "ok" : "err");
+      });
+    }
+
+    // [SEC:events]
+    /* mode buttons click -> setMode(mode) -> resets that mode's unit defaults and redraws. */
+    /**
+     * Switch conversion mode and apply its default unit pair.
+     * @param {"volume"|"weight"|"ingredient"} mode - chosen mode.
+     * @returns {void}
+     * EDGE: entering ingredient mode resets the ingredient to all-purpose flour (125 g per US cup).
+     * WHY: mode-specific defaults follow the spec so a fresh mode starts from a valid pair.
+     */
+    function setMode(mode) {
+      state.mode = mode;
+      state.from = DEFAULT_FROM[mode];
+      state.to = DEFAULT_TO[mode];
+      if (mode === "ingredient") {
+        state.ingredient = DEFAULT_INGREDIENT;
+        state.density = formatNumber(INGREDIENT_BY_ID[DEFAULT_INGREDIENT].grams, "auto");
+        $("density").value = state.density;
+      }
+      syncModeControls();
+      renderNow(false);
+    }
+    /* mode-volume/mode-weight/mode-ingredient click -> setMode -> redraws the result and tables. */
+    $("mode-volume").addEventListener("click", function () { setMode("volume"); });
+    $("mode-weight").addEventListener("click", function () { setMode("weight"); });
+    $("mode-ingredient").addEventListener("click", function () { setMode("ingredient"); });
+    /* amount input -> renderNow(false) -> error text in #status-msg, result updates. */
+    $("amount").addEventListener("input", function () { renderNow(false); });
+    /* from-unit/to-unit/precision change -> renderNow(false) -> redraws result and tables. */
+    $("from-unit").addEventListener("change", function () { renderNow(false); });
+    $("to-unit").addEventListener("change", function () { renderNow(false); });
+    $("precision").addEventListener("change", function () { renderNow(false); });
+    /* ingredient change -> copies its grams into #density (named ingredients only) -> renderNow(false). */
+    $("ingredient").addEventListener("change", function () {
+      const id = $("ingredient").value;
+      if (id !== CUSTOM_INGREDIENT && INGREDIENT_BY_ID[id]) {
+        $("density").value = formatNumber(INGREDIENT_BY_ID[id].grams, "auto");
+      }
+      renderNow(false);
+    });
+    /* density input -> switches #ingredient to Custom when the value changes -> renderNow(false). */
+    $("density").addEventListener("input", function () {
+      const sel = $("ingredient");
+      const id = sel.value;
+      if (id !== CUSTOM_INGREDIENT && INGREDIENT_BY_ID[id]) {
+        const expected = formatNumber(INGREDIENT_BY_ID[id].grams, "auto");
+        if ($("density").value.trim() !== expected) sel.value = CUSTOM_INGREDIENT;
+      }
+      renderNow(false);
+    });
+    /* swap-btn click -> swaps the two unit selects -> renderNow(false). */
+    $("swap-btn").addEventListener("click", function () {
+      const f = $("from-unit").value;
+      const t = $("to-unit").value;
+      $("from-unit").value = t;
+      $("to-unit").value = f;
+      renderNow(false);
+    });
+    /* convert-btn click -> renderNow(true) -> shows MSG.converted or an error in #status-msg. */
+    $("convert-btn").addEventListener("click", function () { renderNow(true); });
+    /* reset-btn click -> restoreModeDefaults -> sets mode defaults and redraws. */
+    $("reset-btn").addEventListener("click", function () {
+      state.amount = "1";
+      state.precision = "auto";
+      state.from = DEFAULT_FROM[state.mode];
+      state.to = DEFAULT_TO[state.mode];
+      if (state.mode === "ingredient") {
+        state.ingredient = DEFAULT_INGREDIENT;
+        state.density = formatNumber(INGREDIENT_BY_ID[DEFAULT_INGREDIENT].grams, "auto");
+        $("density").value = state.density;
+      }
+      $("amount").value = "1";
+      $("precision").value = "auto";
+      $("ingredient").value = state.ingredient;
+      syncModeControls();
+      renderNow(false);
+      $("status-msg").textContent = MSG.reset;
+      $("status-msg").className = "status ok";
+      $("amount").focus();
+    });
+    /* copy-result click -> copyResult -> status in #copy-status. */
+    $("copy-result").addEventListener("click", copyResult);
+    /* copy-all click -> copyAll -> status in #copy-status. */
+    $("copy-all").addEventListener("click", copyAll);
+    /* Escape key (outside form fields) -> reset-btn click, per the shared escape guard. */
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      const escTarget = e.target || document.activeElement;
+      const escTag = escTarget && escTarget.tagName ? escTarget.tagName : "";
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(escTag) || (escTarget && escTarget.isContentEditable)) return;
+      $("reset-btn").click();
+    });
+
+    // [SEC:init]
+    /* Startup: fill the ingredient list, set mode controls from defaults, draw the first result. */
+    (function init() {
+      fillIngredientSelect();
+      syncModeControls();
+      renderNow(false);
+    })();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var currentTheme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = currentTheme === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

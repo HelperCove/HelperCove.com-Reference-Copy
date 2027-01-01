@@ -118,3 +118,5 @@ Next row: Step 8 PR, then Step 9 Final (per batch plan). Rows are appended in st
 **Rubric Findings:** CSP/0-Net PASS · Security PASS (S2-1 fixed, no new sinks) · Big 5 UNVERIFIED (Step 5 PASS) · A11y/Theme UNVERIFIED (Step 5 PASS) · Size 60,112 B raw / 17,741 B gzip · Sync UNVERIFIED (Step 5 PASS) · Redesign UNVERIFIED (Step 5 PASS).
 
 **Handoff Notes for Next Step:** Security recheck CLEAN. Ready for Step 8 PR and Step 9 Final Sign-off.
+
+- **Re-sign-off (batch-38 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/chart-maker.json` `sha256_dist` `17eecd97414a` -> `422e9e836239`; reason: audit receipt header refresh in src/chart-maker.html after README count fix (batch-38 CI failure); proof: `reports/review/fix-batch38-ci.md`. Status comes from `scripts/build_and_stamp.py`.

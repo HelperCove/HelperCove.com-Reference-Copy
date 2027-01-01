@@ -101,3 +101,5 @@ Next row: Step 8 PR (then Step 9 Final). Rows are appended in step order; Steps 
 - **Findings:** none remaining in the fixed security blocks; CLEAN.
 - **Rubric Findings:** Security PASS for targeted rechecks; other rubric areas UNVERIFIED in this pass. Size carried forward, not remeasured. No browser/full-suite rerun.
 - **Handoff Notes for Next Step:** Step 8 PR, then Step 9 Final; L3-1 hub confirmation remains assigned to Step 9. Receipt-only validation condition did not apply because source fixes were rechecked.
+
+- **Re-sign-off (batch-38 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/label-maker.json` `sha256_dist` `3e2990580a61` -> `13fbe6a012d0`; reason: audit receipt header refresh in src/label-maker.html after README count fix (batch-38 CI failure); proof: `reports/review/fix-batch38-ci.md`. Status comes from `scripts/build_and_stamp.py`.

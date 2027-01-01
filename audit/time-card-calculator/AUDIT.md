@@ -119,3 +119,5 @@ Next row: Step 8 `PR_REVIEWER`, then Step 9 `FINAL` sign-off. Rows are appended 
 **Rubric Findings:** Node executed the actual changed calculation block with supplied inputs and the previously reviewed cents helper formula: S2-1 $0.03, weekly OT $950, daily OT $980, threshold zero $60, no rate $0, synthetic clamp $1.50; all assertions passed. No browser, network, receipt or full-page audit rerun. Verdict: CLEAN.
 
 **Handoff Notes for Next Step:** Step 8 PR review, then Step 9 final sign-off. No open recheck blocker.
+
+- **Re-sign-off (batch-38 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/time-card-calculator.json` `sha256_dist` `98729dfbb0c2` -> `66cf9f19fc5f`; reason: audit receipt header refresh in src/time-card-calculator.html after README count fix (batch-38 CI failure); proof: `reports/review/fix-batch38-ci.md`. Status comes from `scripts/build_and_stamp.py`.

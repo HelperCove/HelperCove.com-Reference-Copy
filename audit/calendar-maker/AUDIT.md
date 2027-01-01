@@ -81,3 +81,5 @@ Next row: Step 8 `PR_REVIEWER` (or Step 9 `FINAL_SIGNOFF`). Rows are appended in
 - **Findings:** none.
 - **Rubric Findings:** CSP/0-Net PASS · Security PASS · Big 5 PASS · A11y/Theme PASS · Size PASS · Sync PASS · Redesign PASS.
 - **Handoff Notes for Next Step:** Ready for Step 8 PR review and Step 9 final sign-off; no open findings. Verdict: CLEAN.
+
+- **Re-sign-off (batch-38 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/calendar-maker.json` `sha256_dist` `8badbfa97fe0` -> `c2ad45c94091`; reason: audit receipt header refresh in src/calendar-maker.html after README count fix (batch-38 CI failure); proof: `reports/review/fix-batch38-ci.md`. Status comes from `scripts/build_and_stamp.py`.

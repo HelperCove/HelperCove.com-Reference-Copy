@@ -146,3 +146,5 @@ Next row: Step 8 PR + CI, then Step 9 Final Sign-off. Rows are appended in step 
 - Verdict: CLEAN
 
 **Handoff Notes for Next Step:** Step 8 PR + CI, then Step 9 Final Sign-off. Draft receipt `reports/quiz-maker.json` is ready with `final_signoff: PENDING`.
+
+- **Re-sign-off (batch-38 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/quiz-maker.json` `sha256_dist` `e61b1693d139` -> `f9158221a066`; reason: audit receipt header refresh in src/quiz-maker.html after README count fix (batch-38 CI failure); proof: `reports/review/fix-batch38-ci.md`. Status comes from `scripts/build_and_stamp.py`.

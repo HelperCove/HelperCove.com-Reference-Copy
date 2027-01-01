@@ -4,13 +4,13 @@
 - **Status:** `DRAFT`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-32` (plan `todo/batch-32.md`, status `todo/batch-32-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 6)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FAIL 4)` → `Claude Sonnet (Step 3 FIXER / DEPENDENT_REVIEW; FIXED 4)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; FAIL 2)` → `Codex (Step 7 SECURITY / RE_VERIFY round 2; FAIL 1)` → `Codex (Step 7 SECURITY / RE_VERIFY round 3; CLEAN)` → PR + CI: `pending` → Final Sign-off by `pending`
-- **Steps:** `1 Build OK · 2 Security FAIL 6 · 3 Lead+Fix FIXED 4 · 4 Gate OK · 5 QA CLEAN · 6 Fix FIXED 1 · 7 Recheck CLEAN · 8 PR pending · 9 Final pending · 10 Close pending`
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 6)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FAIL 4)` → `Claude Sonnet (Step 3 FIXER / DEPENDENT_REVIEW; FIXED 4)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; FAIL 2)` → `Codex (Step 7 SECURITY / RE_VERIFY round 2; FAIL 1)` → `Codex (Step 7 SECURITY / RE_VERIFY round 3; CLEAN)` → PR + CI: `n/a - no PR review; PR #28 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build OK · 2 Security FAIL 6 · 3 Lead+Fix FIXED 4 · 4 Gate OK · 5 QA CLEAN · 6 Fix FIXED 3 · 7 Recheck CLEAN · 8 PR n/a · 9 Final PASS · 10 Close OK`
 - **Dist Size:** `71,588 B raw / 18,402 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
 - **SHA-256 (`dist/`):** `bb589d21763bf66bc6dda6be02220ff18b128774323d7de2601b0b71901d7492`
-- **Last Updated:** `2026-12-31` (Step 7 SECURITY / RE_VERIFY round 3, Codex)
+- **Last Updated:** `2026-12-31` (Step 9 FINAL_SIGNOFF / SIGN_OFF, Claude Opus)
 
 ---
 
@@ -28,8 +28,10 @@
 | 7 | 8 | 2026-12-31 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | FAIL | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FAIL 1 | reports/review/citation-generator-security.md |
 | 6 | 9 | 2026-12-31 | FIXER | DEPENDENT_REVIEW | Claude Sonnet | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FIXED 1 | reports/review/citation-generator-fixes.md |
 | 7 | 10 | 2026-12-31 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | CLEAN | reports/review/citation-generator-security.md |
+| 8 | 11 | 2026-12-31 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #11 |
+| 9 | 12 | 2026-12-31 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #12 |
 
-Next row: Step 8 PR, then Step 9 Final. Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
+Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
 ---
 
@@ -131,3 +133,18 @@ Next row: Step 8 PR, then Step 9 Final. Rows are appended in step order; Steps 6
 - Findings: S2-1 verified Fixed; all six date/accessed-date inputs now use maxlength=500. No remaining Open security findings; prior Fixed/Accepted statuses retained. Verdict: CLEAN.
 - Rubric Findings: HTMLParser checked the actual six changed input elements: 18 assertions passed for maxlength=500, type=text and inputmode=numeric. Round 2 numeric/normalization checks remain applicable because the r2 diff changes only these six attributes. No browser warning/crash, full gate, network/storage, size/sync or receipt verification rerun; other rubric cells UNVERIFIED for this pass. Checks ran via stdin with no test files created; receipt-only condition did not apply.
 - Handoff Notes for Next Step: Proceed to Step 8 PR and Step 9 final verification under their own gates. No source edits or commit/push performed in this recheck; prior Accepted items remain as recorded.
+
+### Entry #11 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (PR + CI check; no PR review) (`2026-12-31`)
+- **Action Taken:** Pull request #28 (https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/28), head commit `07458aa04431`; CI check `build-and-verify` passed. Step 8 is the PR + CI check only: no PR review is used in this pipeline. no PR review in this pipeline; PR open, CI passed Report: `reports/review/batch-32-pr.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a` (PR open, CI passed; no PR review).
+- **Rubric Findings:** No PR review in this pipeline. The gate and QA results above are unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus).
+
+### Entry #12 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus` (`2026-12-31`)
+- **Action Taken:** Read the ledger tables and entries, report tails, `batch-32-gate.txt`, `batch-32-pr.md` (PR #28, CI SUCCESS, Verdict `n/a`) and the token log. No source read or edited. Updated `reports/citation-generator.json`: final_signoff PASS, signers.final and signers.pr_reviewer, steps 6_fix/7_recheck synced (they said `n/a`), fix_rounds 3. fix_log unchanged. Snapshot Steps `6 Fix FIXED 1` corrected to `FIXED 3` (Fix #15, #16 and #19 over rounds 2-3).
+- **Fixes:** none.
+- **Findings:** none blocking. S2-1 (last row #20), S2-3, S2-4 (#18) and S2-5 are Fixed and were rechecked by Codex. S2-2 and S2-6 are Accepted with reasons: they are spec gaps for the owner to decide. L3-1..L3-4 Accepted. No open High or Med.
+- **Rubric Findings:** Rubric verdicts come from Codex and Antigravity (Gemini), not from the fixer (Claude Sonnet). Latest gate: 363/363, EXIT 0. sha `bb589d21763b` matches the ledger and the receipt. `8 PR n/a` matches the PR report. No integrity breach. QA predates the round 2-3 fixes; the r3 recheck, the gate and CI cover the final source.
+- **Verdict:** PASS.
+- **Handoff Notes for Next Step:** Step 10 close. Owner: decide on S2-2 (sentence case) and S2-6 (the 50-contributor cap).

@@ -4,8 +4,8 @@
 - **Status:** `DRAFT`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-32` (plan `todo/batch-32.md`, status `todo/batch-32-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 3)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; CLEAN)` → `Claude Sonnet (Step 3 FIXER / DEPENDENT_REVIEW; FIXED 3)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; FAIL 1)` → `Codex (Step 7 SECURITY / RE_VERIFY round 2; CLEAN)` → PR + CI: `pending` → Final Sign-off by `pending`
-- **Steps:** `1 Build OK · 2 Security FAIL 3 · 3 Lead+Fix FIXED 3 · 4 Gate OK · 5 QA CLEAN · 6 Fix FIXED 1 · 7 Recheck CLEAN · 8 PR pending · 9 Final pending · 10 Close pending`
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 3)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; CLEAN)` → `Claude Sonnet (Step 3 FIXER / DEPENDENT_REVIEW; FIXED 3)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; FAIL 1)` → `Codex (Step 7 SECURITY / RE_VERIFY round 2; CLEAN)` → PR + CI: `n/a - no PR review; PR #28 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build OK · 2 Security FAIL 3 · 3 Lead+Fix FIXED 3 · 4 Gate OK · 5 QA CLEAN · 6 Fix FIXED 1 · 7 Recheck CLEAN · 8 PR n/a · 9 Final PASS · 10 Close OK`
 - **Dist Size:** `241,779 B raw / 79,426 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
@@ -26,8 +26,10 @@
 | 7 | #6 | 2026-12-31 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | FAIL | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FAIL 1 | reports/review/audio-noise-remover-security.md |
 | 6 | #7 | 2026-12-31 | FIXER | DEPENDENT_REVIEW | Claude Sonnet | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FIXED 1 | reports/review/audio-noise-remover-fixes.md |
 | 7 | #8 | 2026-12-31 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | CLEAN | reports/review/audio-noise-remover-security.md |
+| 8 | 8 | 2026-12-31 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #8 |
+| 9 | #9 | 2026-12-31 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #9 |
 
-Next row: Step 8 `PR` / `CI` then Step 9 `FINAL` (sign-off). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
+Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
 ---
 
@@ -114,3 +116,18 @@ Next row: Step 8 `PR` / `CI` then Step 9 `FINAL` (sign-off). Rows are appended i
 - **Findings:** none remaining in this recheck; verdict CLEAN.
 - **Rubric Findings:** Security PASS for the scoped recheck; other columns UNVERIFIED. Confirmed 300000 ms deadline, abort with MSG.tooLong and track release without data delivery at 301 s, stale callback suppression, deadline session guard, and timer cleanup on Stop, abort, recorder error, finalize and start failure. An initial mock incorrectly invoked a cancelled timer; corrected scheduler tests all passed with no timers remaining. Hardware microphone and real browser scheduling not exercised.
 - **Handoff Notes for Next Step:** Step 8 PR / CI then Step 9 final sign-off; gate should verify current source/build/receipt consistency. No receipt-only finding was presented, so receipt validation was outside this scoped recheck.
+
+### Entry #8 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (PR + CI check; no PR review) (`2026-12-31`)
+- **Action Taken:** Pull request #28 (https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/28), head commit `07458aa04431`; CI check `build-and-verify` passed. Step 8 is the PR + CI check only: no PR review is used in this pipeline. no PR review in this pipeline; PR open, CI passed Report: `reports/review/batch-32-pr.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a` (PR open, CI passed; no PR review).
+- **Rubric Findings:** No PR review in this pipeline. The gate and QA results above are unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus).
+
+### Entry #9 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus` (`2026-12-31`)
+- **Action Taken:** Read the ledger tables and entries, report tails, `batch-32-gate.txt`, `batch-32-pr.md` (PR #28, CI build-and-verify SUCCESS, Verdict `n/a`) and the token log (batch-32 lines present). Did not read or edit source. Updated `reports/audio-noise-remover.json`: final_signoff PASS, signers.final and signers.pr_reviewer added, steps 6_fix/7_recheck synced to the ledger (they said `n/a`), fix_rounds 2. fix_log left as Step 5 drafted it.
+- **Fixes:** none.
+- **Findings:** none blocking. S2-1, S2-2 and S2-3 Fixed; the last rows are Fix #7, #11 and #9, rechecked by Codex, who did not fix the page. L3-1..L3-3 Accepted with reasons. No open High or Med. Note: two entries carry the number #8 (Step 7 r2 and Step 8). Left as they are because the ledger is append-only.
+- **Rubric Findings:** Rubric verdicts come from Codex (security) and Antigravity (Gemini) QA, not from the fixer (Claude Sonnet). Gate log is the latest run: 363/363 passed and GATE EXIT 0. The dist sha `ccd7cd119456` matches the ledger and the receipt. The Step 8 `8 PR n/a` mark matches batch-32-pr.md. No integrity breach logged. QA ran before the round-2 deadline fix; the Codex r2 recheck, the gate and CI all cover the final source.
+- **Verdict:** PASS.
+- **Handoff Notes for Next Step:** Step 10 close.

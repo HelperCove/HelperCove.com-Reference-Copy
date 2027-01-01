@@ -4,8 +4,8 @@
 - **Status:** `DRAFT`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-32` (plan `todo/batch-32.md`, status `todo/batch-32-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 3)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FIXER / DEPENDENT_REVIEW; FIXED 3)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; FAIL 1)` → `Claude Sonnet (Step 6 FIXER / DEPENDENT_REVIEW; FIXED 1)` → `Codex (Step 7 SECURITY / RE_VERIFY round 2; CLEAN)` → PR + CI: `pending` → Final Sign-off by `pending`
-- **Steps:** `1 Build OK · 2 Security FAIL 3 · 3 Lead+Fix FIXED 3 · 4 Gate OK · 5 QA CLEAN · 6 Fix FIXED 1 · 7 Recheck CLEAN · 8 PR pending · 9 Final pending · 10 Close pending`
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 3)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FIXER / DEPENDENT_REVIEW; FIXED 3)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; FAIL 1)` → `Claude Sonnet (Step 6 FIXER / DEPENDENT_REVIEW; FIXED 1)` → `Codex (Step 7 SECURITY / RE_VERIFY round 2; CLEAN)` → PR + CI: `n/a - no PR review; PR #28 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build OK · 2 Security FAIL 3 · 3 Lead+Fix FIXED 3 · 4 Gate OK · 5 QA CLEAN · 6 Fix FIXED 1 · 7 Recheck CLEAN · 8 PR n/a · 9 Final PASS · 10 Close OK`
 - **Dist Size:** `564,566 B raw / 220,638 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
@@ -26,8 +26,10 @@
 | 7 | 6 | 2026-12-31 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | FAIL | UNVERIFIED | UNVERIFIED | UNVERIFIED | N/A | UNVERIFIED | FAIL 1 | reports/review/pdf-page-numbers-security.md |
 | 6 | 7 | 2026-12-31 | FIXER | DEPENDENT_REVIEW | Claude Sonnet | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | N/A | UNVERIFIED | FIXED 1 | reports/review/pdf-page-numbers-fixes.md |
 | 7 | 8 | 2026-12-31 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | N/A | UNVERIFIED | CLEAN | reports/review/pdf-page-numbers-security.md |
+| 8 | 9 | 2026-12-31 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #9 |
+| 9 | 10 | 2026-12-31 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #10 |
 
-Next row: Step 8 `PR_REVIEWER` (pending). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
+Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
 ---
 
@@ -111,3 +113,18 @@ Next row: Step 8 `PR_REVIEWER` (pending). Rows are appended in step order; Steps
 - **Findings:** none remaining in the scoped security recheck. Removed width/font floors and dimension expansion resolve S2-3.
 - **Rubric Findings:** Security PASS for the scoped recheck; verdict CLEAN. Browser rendering, PDF serialization, build/QA gates and unrelated rubric areas were not rerun. This is not final sign-off.
 - **Handoff Notes for Next Step:** Step 8 PR review; ensure required build/QA checks cover the latest source revision before final sign-off.
+
+### Entry #9 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (PR + CI check; no PR review) (`2026-12-31`)
+- **Action Taken:** Pull request #28 (https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/28), head commit `07458aa04431`; CI check `build-and-verify` passed. Step 8 is the PR + CI check only: no PR review is used in this pipeline. no PR review in this pipeline; PR open, CI passed Report: `reports/review/batch-32-pr.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a` (PR open, CI passed; no PR review).
+- **Rubric Findings:** No PR review in this pipeline. The gate and QA results above are unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus).
+
+### Entry #10 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus` (`2026-12-31`)
+- **Action Taken:** Read the ledger tables and entries, report tails, `batch-32-gate.txt`, `batch-32-pr.md` (PR #28, CI SUCCESS, Verdict `n/a`) and the token log. No source read or edited. Updated `reports/pdf-page-numbers.json`: final_signoff PASS, signers.final and signers.pr_reviewer, steps 6_fix/7_recheck synced (they said `n/a`), fix_rounds 2. fix_log unchanged.
+- **Fixes:** none.
+- **Findings:** none blocking. S2-1 (#4) and S2-2 (#5) are Fixed. S2-3 is Fixed: last row #8, Codex r2 ran 288 layout cases. No open High or Med.
+- **Rubric Findings:** Rubric verdicts come from Codex and Antigravity (Gemini), not from the fixer (Claude Sonnet). Latest gate: 363/363, EXIT 0, and the gate log lists the Step 2-7 integrity checks as OK. sha `16629d6346fa` matches the ledger and the receipt. `8 PR n/a` matches the PR report. QA predates the round-2 layout fix; the r2 recheck, the gate and CI cover the final source.
+- **Verdict:** PASS.
+- **Handoff Notes for Next Step:** Step 10 close.

@@ -4,8 +4,8 @@
 - **Status:** `DRAFT`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-32` (plan `todo/batch-32.md`, status `todo/batch-32-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 2)` → `Claude Sonnet (Step 3 REVIEWER + FIXER; FIXED 4)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; FAIL 1)` → `Claude Sonnet (Step 6 FIXER / DEPENDENT_REVIEW; FIXED 1)` → `Codex (Step 7 SECURITY / RE_VERIFY round 2; CLEAN)` → PR + CI: `pending` → Final Sign-off by `pending`
-- **Steps:** `1 Build OK · 2 Security FAIL 2 · 3 Lead+Fix FIXED 4 · 4 Gate OK · 5 QA CLEAN · 6 Fix FIXED 1 · 7 Recheck CLEAN · 8 PR pending · 9 Final pending · 10 Close pending`
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 2)` → `Claude Sonnet (Step 3 REVIEWER + FIXER; FIXED 4)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; FAIL 1)` → `Claude Sonnet (Step 6 FIXER / DEPENDENT_REVIEW; FIXED 1)` → `Codex (Step 7 SECURITY / RE_VERIFY round 2; CLEAN)` → PR + CI: `n/a - no PR review; PR #28 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build OK · 2 Security FAIL 2 · 3 Lead+Fix FIXED 4 · 4 Gate OK · 5 QA CLEAN · 6 Fix FIXED 1 · 7 Recheck CLEAN · 8 PR n/a · 9 Final PASS · 10 Close OK`
 - **Dist Size:** `309,809 B raw / 73,030 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
@@ -26,8 +26,10 @@
 | 7 | 6 | 2026-12-31 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | FAIL | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FAIL 1 | reports/review/qr-code-scanner-security.md |
 | 6 | 7 | 2026-12-31 | FIXER | DEPENDENT_REVIEW | Claude Sonnet | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FIXED 1 | reports/review/qr-code-scanner-fixes.md |
 | 7 | 8 | 2026-12-31 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | CLEAN | reports/review/qr-code-scanner-security.md |
+| 8 | 9 | 2026-12-31 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #9 |
+| 9 | 10 | 2026-12-31 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #10 |
 
-Next row: Step 8 PR (then Step 9 Final). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
+Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
 ---
 
@@ -106,3 +108,18 @@ Next row: Step 8 PR (then Step 9 Final). Rows are appended in step order; Steps 
 - Findings: S2-1 / L3-1 confirmed Fixed. Verdict: CLEAN.
 - Rubric Findings: 9/9 scoped tests passed: Stop, image-tab switch, hide-return and pagehide during pending getUserMedia and pending video.play (8 cases), plus normal start/stop. All cancelled starts stop one track, retain no stream/timer, create zero timers and never announce camera on. Normal start creates one timer; Stop releases track and clears timer. S2-2 unchanged and not re-read; round 1 Fixed status stands. Full browser/fixtures, receipt, CSP/0-Net and other rubric checks were not rerun.
 - Handoff Notes for Next Step: No remaining open security finding in this scoped recheck; proceed to Step 8 PR and Step 9 Final. This result does not refresh receipt/build synchronization after the source fix.
+
+### Entry #9 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (PR + CI check; no PR review) (`2026-12-31`)
+- **Action Taken:** Pull request #28 (https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/28), head commit `07458aa04431`; CI check `build-and-verify` passed. Step 8 is the PR + CI check only: no PR review is used in this pipeline. no PR review in this pipeline; PR open, CI passed Report: `reports/review/batch-32-pr.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a` (PR open, CI passed; no PR review).
+- **Rubric Findings:** No PR review in this pipeline. The gate and QA results above are unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus).
+
+### Entry #10 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus` (`2026-12-31`)
+- **Action Taken:** Read the ledger tables and entries, report tails, `batch-32-gate.txt`, `batch-32-pr.md` (PR #28, CI SUCCESS, Verdict `n/a`) and the token log. No source read or edited. Updated `reports/qr-code-scanner.json`: final_signoff PASS, signers.final and signers.pr_reviewer, steps 6_fix/7_recheck synced (they said `n/a`), fix_rounds 2. fix_log unchanged.
+- **Fixes:** none.
+- **Findings:** none blocking. S2-1/L3-1 (High) is Fixed: last row #10, Codex r2 ran 9/9 cases. S2-2 is Fixed (#8). L3-2 and L3-3 Accepted with reasons. No open High or Med.
+- **Rubric Findings:** Rubric verdicts come from Codex and Antigravity (Gemini), not from the fixer (Claude Sonnet). Latest gate: 363/363, EXIT 0. sha `f7dd1a383ec7` matches the ledger and the receipt. `8 PR n/a` matches the PR report. No integrity breach. QA predates the round-2 camera fix; the r2 recheck, the gate and CI cover the final source.
+- **Verdict:** PASS.
+- **Handoff Notes for Next Step:** Step 10 close.

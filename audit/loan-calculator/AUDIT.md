@@ -4,8 +4,8 @@
 - **Status:** `DRAFT`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-32` (plan `todo/batch-32.md`, status `todo/batch-32-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 1)` → `Claude Sonnet (Step 3 REVIEWER + FIXER; FIXED 1)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → PR + CI: `pending` → Final Sign-off by `pending`
-- **Steps:** `1 Build OK · 2 Security FAIL 1 · 3 Lead+Fix FIXED 1 · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck n/a · 8 PR pending · 9 Final pending · 10 Close pending`
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 1)` → `Claude Sonnet (Step 3 REVIEWER + FIXER; FIXED 1)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → PR + CI: `n/a - no PR review; PR #28 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build OK · 2 Security FAIL 1 · 3 Lead+Fix FIXED 1 · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck n/a · 8 PR n/a · 9 Final PASS · 10 Close OK`
 - **Dist Size:** `30,462 B raw / 9,702 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
@@ -23,8 +23,10 @@
 | 3 | 3 | 2026-12-31 | REVIEWER | BLIND_AUDIT | Claude Sonnet | UNVERIFIED | FAIL | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FAIL 1 | Entry #3 |
 | 3 | 4 | 2026-12-31 | FIXER | DEPENDENT_REVIEW | Claude Sonnet | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FIXED 1 | Entry #4 |
 | 5 | 5 | 2026-12-31 | TESTER | RE_VERIFY | Antigravity (Gemini) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | CLEAN | Entry #5 |
+| 8 | 6 | 2026-12-31 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #6 |
+| 9 | 7 | 2026-12-31 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #7 |
 
-Next row: Step 8 `PR_REVIEWER` (CI + PR review). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
+Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
 ---
 
@@ -79,3 +81,18 @@ Next row: Step 8 `PR_REVIEWER` (CI + PR review). Rows are appended in step order
 - **Findings:** none.
 - **Rubric Findings:** CSP/0-Net PASS (0 non-file requests, P0 gate 363/363), Security PASS (20k-digit input rejected in 0 ms Node / 85 ms browser), Big 5 PASS, A11y/Theme PASS (dark toggle, Enter/Escape), Size PASS (30,462 B raw / 9,702 B gzip), Sync PASS (`--verify` OK), Redesign PASS (Design B shell, 0 overflow at 320/768/1280 px).
 - **Handoff Notes for Next Step:** Step 8 PR review and Step 9 final sign-off: `reports/loan-calculator.json` is drafted with `final_signoff: PENDING`; no open findings.
+
+### Entry #6 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (PR + CI check; no PR review) (`2026-12-31`)
+- **Action Taken:** Pull request #28 (https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/28), head commit `07458aa04431`; CI check `build-and-verify` passed. Step 8 is the PR + CI check only: no PR review is used in this pipeline. no PR review in this pipeline; PR open, CI passed Report: `reports/review/batch-32-pr.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a` (PR open, CI passed; no PR review).
+- **Rubric Findings:** No PR review in this pipeline. The gate and QA results above are unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus).
+
+### Entry #7 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus` (`2026-12-31`)
+- **Action Taken:** Read the ledger, report tails, `batch-32-gate.txt`, `batch-32-pr.md` (PR #28, CI SUCCESS, Verdict `n/a`) and the token log. No source read or edited. Updated `reports/loan-calculator.json`: final_signoff PASS, signers.final and signers.pr_reviewer, 9_final PASS. fix_log unchanged.
+- **Fixes:** none.
+- **Findings:** none blocking. S2-1/L3-1 (Med) is Fixed: Antigravity (Gemini) re-verified it at Step 5 (20k digits rejected in 0 ms). L3-2 Accepted. No open High or Med. Steps 6-7 are `n/a` because QA found nothing to fix.
+- **Rubric Findings:** Rubric verdicts come from Codex and Antigravity (Gemini), not from the fixer (Claude Sonnet). Latest gate: 363/363, EXIT 0. sha `b06f12bba01d` matches the ledger and the receipt. `8 PR n/a` matches the PR report. No integrity breach.
+- **Verdict:** PASS.
+- **Handoff Notes for Next Step:** Step 10 close.

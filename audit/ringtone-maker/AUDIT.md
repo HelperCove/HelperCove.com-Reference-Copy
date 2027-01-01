@@ -95,3 +95,5 @@ Next row: Step 8 PR review, then Step 9 final sign-off. Rows are appended in ste
 - **Evidence:** N=11025: first 0, last fade-in 0.9999092817306519, next 1, first fade-out 1, last 0.00009070294618140906. Zero fades unchanged; input untouched; one-frame/overlap cases finite. Supported/unsupported option checks and forced-constructor-failure checks passed.
 - **Rubric Findings:** Security PASS for rechecked fixes; CSP/0-Net, Big 5, A11y/Theme, Size, Sync and Redesign UNVERIFIED in this limited recheck. Verdict: CLEAN.
 - **Handoff Notes for Next Step:** Step 8 PR review, then Step 9 final sign-off. No security blocker from this round.
+
+- **Re-sign-off (batch-35 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/ringtone-maker.json` `sha256_dist` `9a9c6854d7fb` -> `0f62165c22e0`; reason: T42 WCAG 2.5.3 Label in Name fix (removed aria-label on the drop zone) in src/ringtone-maker.html; proof: `reports/review/fix-batch35-a11y.md`. Status comes from `scripts/build_and_stamp.py`.

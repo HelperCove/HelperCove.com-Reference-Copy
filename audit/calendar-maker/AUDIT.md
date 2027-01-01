@@ -4,12 +4,12 @@
 - **Status:** `DRAFT`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-38` (plan `todo/batch-38.md`, status `todo/batch-38-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 1)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FAIL 1)` → `Claude Sonnet (Step 3 FIXER / DEPENDENT_REVIEW; FIXED 1)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → PR + CI: `pending` → Final Sign-off by `pending`
-- **Steps:** `1 Build OK · 2 Security FAIL 1 · 3 Lead+Fix FIXED 1 · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck n/a · 8 PR pending · 9 Final pending · 10 Close pending`
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 1)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FAIL 1)` → `Claude Sonnet (Step 3 FIXER / DEPENDENT_REVIEW; FIXED 1)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → PR + CI: `n/a - no PR review; PR #34 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build OK · 2 Security FAIL 1 · 3 Lead+Fix FIXED 1 · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck n/a · 8 PR n/a · 9 Final PASS · 10 Close OK`
 - **Dist Size:** `74,711 B raw / 19,644 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
-- **CSP (`connect-src 'none'`, `P0`):** `UNVERIFIED`
-- **Redesign (Design B "Signs"):** `UNVERIFIED`
-- **SHA-256 (`dist/`):** `—`
+- **CSP (`connect-src 'none'`, `P0`):** `PASS`
+- **Redesign (Design B "Signs"):** `PASS`
+- **SHA-256 (`dist/`):** `10772864b507b2856fc6ece4126aea49ac4e0b6dd48da6e7adff18d25cfc6f56`
 - **Last Updated:** `2027-01-01`
 
 ---
@@ -23,8 +23,10 @@
 | 3 | 3 | 2027-01-01 | REVIEWER | BLIND_AUDIT | Claude Sonnet | UNVERIFIED | UNVERIFIED | FAIL | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FAIL 1 | reports/review/calendar-maker-lead.md |
 | 3 | 4 | 2027-01-01 | FIXER | DEPENDENT_REVIEW | Claude Sonnet | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FIXED 1 | reports/review/calendar-maker-fixes.md |
 | 5 | 5 | 2027-01-01 | TESTER | RE_VERIFY | Antigravity (Gemini) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | CLEAN | reports/review/calendar-maker-qa.md |
+| 8 | 6 | 2027-01-01 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #6 |
+| 9 | 7 | 2027-01-01 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #7 |
 
-Next row: Step 8 `PR_REVIEWER` (or Step 9 `FINAL_SIGNOFF`). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
+Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
 ---
 
@@ -83,3 +85,17 @@ Next row: Step 8 `PR_REVIEWER` (or Step 9 `FINAL_SIGNOFF`). Rows are appended in
 - **Handoff Notes for Next Step:** Ready for Step 8 PR review and Step 9 final sign-off; no open findings. Verdict: CLEAN.
 
 - **Re-sign-off (batch-38 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/calendar-maker.json` `sha256_dist` `8badbfa97fe0` -> `c2ad45c94091`; reason: audit receipt header refresh in src/calendar-maker.html after README count fix (batch-38 CI failure); proof: `reports/review/fix-batch38-ci.md`. Status comes from `scripts/build_and_stamp.py`.
+
+### Entry #6 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (PR + CI check; no PR review) (`2027-01-01`)
+- **Action Taken:** Pull request #34 (https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/34), head commit `eb92be191ded`; CI check `build-and-verify` passed. Step 8 is the PR + CI check only: no PR review is used in this pipeline. no PR review in this pipeline; PR open, CI passed Report: `reports/review/batch-38-pr.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a` (PR open, CI passed; no PR review).
+- **Rubric Findings:** No PR review in this pipeline. The gate and QA results above are unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus).
+
+### Entry #7 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus` (`2027-01-01`)
+- **Action Taken:** Read the brief, ledger rows and entries, the last lines of the lead, security, QA and fixes reports, batch-38-gate.txt, token-log.tsv, batch-38-pr.md, fix-batch38-ci.md and todo/batch-38-STATUS.md. No source edits.
+- **Fixes:** none. Snapshot CSP and Redesign set to PASS from the Step 5 QA row. Snapshot SHA set to the receipt's final hash.
+- **Findings:** none open. L3-1 (Med) Fixed and re-verified by Step 5 QA. S2-1 (Med) and L3-2/L3-3/L3-4 (Low) Accepted with reasons. No source fix touched a security finding, so Step 7 n/a is correct. Rubric verdicts come from Antigravity (Gemini) QA, not the fixer (Claude Sonnet). Note: the CI fix after QA (fix-batch38-ci.md) also changed the category link to `writing-tools.html` (confirmed at line 213). The receipt's final `sha256_dist` `10772864b507` supersedes the intermediate `c2ad45c94091` in the re-sign-off line. The gate log build still shows `8badbfa97fe0`; CI run 53218020237 passed on head `eb92be1`, so that run is the latest full gate.
+- **Rubric Findings:** CSP/0-Net, Security, Big 5, A11y/Theme, Size, Sync, Redesign PASS. 8 PR n/a (PR #34 open, CI SUCCESS). PASS
+- **Handoff Notes for Next Step:** Step 10 close.

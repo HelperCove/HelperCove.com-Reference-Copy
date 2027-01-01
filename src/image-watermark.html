@@ -1,0 +1,1465 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Image Watermark
+Tool Slug:        image-watermark
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Canvas corner/tiled diagonal watermark geometry and an own stored ZIP writer with CRC-32 (build spec: image-watermark)
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Freebuff)  2027-01-01  reports/review/image-watermark-build.md
+  Lead:      not yet reviewed
+  Security:  not yet reviewed
+  QA:        not yet reviewed
+  Fix rounds: 0    Final sign-off: not yet signed
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Image Watermark — Add a Text Watermark to Photos Offline</title>
+  <meta name="description" content="Add a corner label or tiled diagonal text watermark to one image or a whole batch. Keeps full resolution, PNG, JPG or WebP, ZIP download. No upload, no storage.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .hint{color:var(--muted);font-size:.9rem;margin:.35rem 0 0}
+    .field-err{color:var(--err);font-weight:700;font-size:.92rem;margin:.35rem 0 0}
+    .file-errors{color:var(--err);font-weight:700;margin:14px 0 0;max-width:68ch}
+    .file-errors p{margin:0 0 4px}
+    .preview-wrap{margin-top:14px;border:var(--bw) dashed var(--line);border-radius:var(--r);padding:8px;min-width:0}
+    #preview{display:block;width:100%;height:auto;max-width:100%;border:var(--bw) solid var(--line);border-radius:var(--r);background:var(--bg)}
+    .batch-list{list-style:none;padding:0;margin:.5rem 0 0;display:flex;flex-direction:column;gap:8px}
+    .batch-list li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:8px;min-width:0}
+    .batch-list .pick{flex:1 1 160px;text-align:left;overflow-wrap:anywhere;min-width:0}
+    .batch-list .remove{flex:0 0 auto}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="image-tools.html" data-category>Images and design</a></p>
+      <h1>Image Watermark</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Stamp a text watermark (a corner label or a tiled diagonal) on one image or a batch of images at the original pixel size, and download one image or a ZIP. Files stay on your device.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="image-watermark.html" download="helpercove-image-watermark.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage" aria-label="Image watermark workspace">
+        <div class="controls" id="controls" aria-busy="false">
+          <div class="fields">
+            <div class="full">
+              <label for="wm-text">Watermark text</label>
+              <input id="wm-text" type="text" maxlength="120" value="DRAFT" autocomplete="off" aria-describedby="wm-text-hint">
+              <p class="hint" id="wm-text-hint">Up to 120 characters. Leave it empty for no watermark.</p>
+            </div>
+            <div>
+              <label for="placement">Placement</label>
+              <select id="placement">
+                <option value="bottom-right" selected>Bottom right</option>
+                <option value="bottom-left">Bottom left</option>
+                <option value="top-right">Top right</option>
+                <option value="top-left">Top left</option>
+                <option value="tiled">Tiled diagonal</option>
+              </select>
+            </div>
+            <div>
+              <label for="color">Colour</label>
+              <input id="color" type="text" maxlength="7" value="#ffffff" autocomplete="off" spellcheck="false" placeholder="#ffffff" aria-describedby="color-hint">
+              <p class="hint" id="color-hint"></p>
+            </div>
+            <div>
+              <label for="opacity">Opacity</label>
+              <input id="opacity" type="range" min="5" max="100" step="1" value="80">
+              <p class="hint"><output id="opacity-val" for="opacity">80%</output></p>
+            </div>
+            <div>
+              <label for="font-size">Font size</label>
+              <input id="font-size" type="range" min="2" max="18" step="1" value="6">
+              <p class="hint"><output id="font-val" for="font-size">6%</output> of the shorter image side.</p>
+            </div>
+            <div class="full">
+              <label for="file-input">Images (JPG, PNG, WebP, GIF, BMP, AVIF)</label>
+              <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif" multiple aria-describedby="file-hint">
+              <p class="hint" id="file-hint">Pick one or more images, or drop them on the preview area. Files stay on your device.</p>
+            </div>
+          </div>
+          <div id="file-errors" class="file-errors" aria-live="polite"></div>
+          <div id="drop-zone" class="preview-wrap">
+            <canvas id="preview" width="640" height="480" role="img" aria-label="Live preview of the watermarked image">Preview of the watermarked image.</canvas>
+          </div>
+          <p id="plan-note" class="note" aria-live="polite"></p>
+          <div id="batch-block" hidden>
+            <h2>Images in this batch (<span id="batch-count">0</span>)</h2>
+            <ul id="batch-list" class="batch-list" aria-label="Images in this batch"></ul>
+          </div>
+          <div class="actions">
+            <button id="download-image" type="button" class="btn-main" disabled>Download Image</button>
+            <button id="download-zip" type="button" disabled>Download ZIP</button>
+            <button id="reset-btn" type="button">Reset</button>
+          </div>
+          <p id="status-msg" class="status" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="image-watermark.html" download="helpercove-image-watermark.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/image-watermark.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+      <section class="prose" aria-label="About this tool">
+        <h2>How the image watermark tool works</h2>
+        <p>Add one or more images, type your watermark text, then pick a placement: a corner label or a tiled diagonal pattern. The preview updates at once, first on a sample scene and then on the image you select. Download Image saves the current image; Download ZIP saves every image in the batch.</p>
+        <p>The watermark font size is <code>(fontSizePercent ÷ 100) × min(width, height)</code>, where width and height are the image size in pixels. A corner label is never smaller than 8 px, and it shrinks until the text fits inside the image. A tiled pattern draws rows at −30°; the text width is capped to 78% of the image width and its projection is capped to 80% of the image height, so long labels never leave the canvas.</p>
+        <p>Every download is drawn again from the decoded original image at its full pixel size, so a repeated download never stacks marks. A JPG is flattened on white and saved as JPEG at quality 0.92. A WebP is saved as WebP at quality 0.92 with its transparency kept. PNG and all other inputs are saved as lossless PNG. The ZIP uses a plain stored format with CRC-32 checksums, and duplicate names get a number such as <code>-watermarked-2</code>.</p>
+        <p>Everything runs in this page. Your images are never uploaded and nothing is stored on your device. Original files are never changed.</p>
+        <h2>Image watermark questions</h2>
+        <details><summary>Are my images uploaded?</summary>
+          <p>No. Decoding, watermarking and ZIP creation run in your browser; the files never leave your device and nothing is stored.</p>
+        </details>
+        <details><summary>Does the watermark lower the image quality?</summary>
+          <p>The output keeps the original pixel size. PNG stays lossless; JPG and WebP are saved at quality 0.92, so there is a small normal re-save loss.</p>
+        </details>
+        <details><summary>Can I watermark many images at once?</summary>
+          <p>Yes. Add several images, choose one text and placement, then download the ZIP with all watermarked copies.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/image-watermark/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [LIMIT] Longest watermark text kept; longer text is truncated to this many characters.
+    const MAX_TEXT_LEN = 120;
+    // [LIMIT] Font size as a percent of the shorter image side; 2% to 18%, default 6% (spec).
+    const MIN_FONT_PERCENT = 2;
+    const MAX_FONT_PERCENT = 18;
+    const DEFAULT_FONT_PERCENT = 6;
+    // [LIMIT] Watermark opacity percent; 5% to 100% (spec).
+    const MIN_OPACITY = 5;
+    const MAX_OPACITY = 100;
+    // [DECISION] Default opacity by placement (spec): 80% for corners, 30% for the tiled diagonal.
+    const CORNER_DEFAULT_OPACITY = 80;
+    const TILED_DEFAULT_OPACITY = 30;
+    // [DECISION] Defaults from the spec: text DRAFT, bottom-right corner, white.
+    const DEFAULT_TEXT = "DRAFT";
+    const DEFAULT_COLOR = "#ffffff";
+    const DEFAULT_PLACEMENT = "bottom-right";
+    const PLACEMENTS = ["bottom-right", "bottom-left", "top-right", "top-left", "tiled"];
+    // [LIMIT] Corner labels never go below 8 px, even on tiny images (spec).
+    const MIN_CORNER_FONT_PX = 8;
+    // [ASSUME] The 8 px floor wins when a very long label is wider than a small image; the canvas clips the edge text.
+    const FONT_SHRINK_STEP_PX = 1;
+    // [DECISION] Each shrink step removes at least 1 px or 5% of the font, so 64 steps reach the 8 px floor from any size.
+    const FONT_SHRINK_RATIO = 0.95;
+    const MAX_FONT_SHRINK_STEPS = 64;
+    const CORNER_PADDING_FACTOR = 0.35;
+    const CORNER_LINE_HEIGHT_FACTOR = 1.2;
+    // [DECISION] Text width estimate for geometry: 0.68 x font px x characters (spec).
+    const TEXT_WIDTH_FACTOR = 0.68;
+    const TILED_ANGLE_DEG = -30;
+    const TILED_ANGLE_RAD = TILED_ANGLE_DEG * Math.PI / 180;
+    const TILED_MAX_WIDTH_RATIO = 0.78;
+    const TILED_MAX_HEIGHT_RATIO = 0.8;
+    const TILED_SPACING_FACTOR = 2.4;
+    // [ASSUME] Vertical row spacing uses the same formula as horizontal spacing ("similarly vertically" in the spec).
+    // [LIMIT] Safety cap on tiled placements and grid steps so a tiled plan always ends.
+    const MAX_TILES = 2000;
+    const MAX_GRID_STEPS = 64;
+    // [LIMIT] Cap on images in one batch; extra files are refused with a message (the spec is silent on a number).
+    const MAX_BATCH_FILES = 50;
+    // [DECISION] Re-encode quality for JPG and WebP output (spec).
+    const JPG_QUALITY = 0.92;
+    const WEBP_QUALITY = 0.92;
+    const JPEG_MIME = "image/jpeg";
+    const WEBP_MIME = "image/webp";
+    const PNG_MIME = "image/png";
+    const ZIP_MIME = "application/zip";
+    const ZIP_NAME = "watermarked-images.zip";
+    const FONT_STACK = "Arial, Helvetica, sans-serif";
+    // [DECISION] Fixed ZIP timestamp (2026-01-01 00:00) so the same images always give the same ZIP bytes.
+    const ZIP_DOS_TIME = 0;
+    const ZIP_DOS_DATE = 0x5C21;
+    const ZIP_FLAG_UTF8 = 0x0800;
+    const ZIP_MAX_ENTRIES = 65535;
+    const BYTES_PER_KB = 1024;
+    const BYTES_PER_MB = 1024 * 1024;
+    const SAMPLE_WIDTH = 640;
+    const SAMPLE_HEIGHT = 480;
+    const PREVIEW_MAX_WIDTH = 720;
+    const PREVIEW_MIN_WIDTH = 200;
+    const REVOKE_DELAY_MS = 1000;
+    const SUPPORTED_EXTS = ["jpg", "jpeg", "png", "webp", "gif", "bmp", "avif"];
+    const SUPPORTED_MIMES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/x-ms-bmp", "image/avif"];
+    const BASE_NAME_MAX = 80;
+    const DEFAULT_BASE_NAME = "image";
+
+    // [SEC:messages]
+    // One object holds every user-facing message so reviewers can read all wording in one place.
+    const MSG = {
+      errUnsupported: "That file is not a supported image. Choose a JPG, PNG, or WebP.",
+      errEmpty: "That image file is empty. Choose another file.",
+      errDamaged: "That image could not be read: {name}. It may be damaged or not a real image.",
+      errBatchFull: "This batch is full. Remove an image before you add another.",
+      errNoImage: "Add an image first.",
+      errExport: "Could not export {name}.",
+      errZipEmpty: "No images could be exported, so no ZIP was made.",
+      errZipBuild: "Could not build the ZIP file.",
+      errZipTooLarge: "Too many images for one ZIP file.",
+      colorFallback: "Not a valid #rgb or #rrggbb colour. Using #ffffff.",
+      statusLoaded: "Loaded {n} image(s). Files stay on your device.",
+      statusFileErrors: "Some files could not be added. See the errors above.",
+      statusExported: "Saved {name} on your device.",
+      statusZipDone: "Saved {name} with {n} watermarked images.",
+      statusZipPartial: "Saved {name} with {n} watermarked images. Some images failed; see the errors above.",
+      statusBatchEmpty: "All images removed. The preview shows the sample scene again.",
+      statusReset: "Reset to the sample scene and default options.",
+      busy: "Working…",
+      btnDownloadImage: "Download Image",
+      btnDownloadZip: "Download ZIP",
+      btnRemove: "Remove",
+      removeLabel: "Remove {name}",
+      planEmptyText: "Watermark text is empty, so no watermark is drawn.",
+      planCorner: "Corner label: {corner}, font {font} px, label at ({x}, {y}) px.",
+      planTiled: "Tiled diagonal: {count} tiles at -30°, font {font} px, spacing {stepX} × {stepY} px.",
+      placements: { "bottom-right": "Bottom right", "bottom-left": "Bottom left", "top-right": "Top right", "top-left": "Top left", "tiled": "Tiled diagonal" }
+    };
+
+    // [SEC:format]
+    /**
+     * Put one value into a message template.
+     * @param {string} template - message text with a {token} placeholder.
+     * @param {string} token - placeholder name without braces.
+     * @param {string} value - text to insert.
+     * @returns {string} message text with every match replaced.
+     * EDGE: replaces every occurrence of the token; non-strings are turned into text.
+     * WHY: keeps all wording in MSG while still allowing numbers in the sentence.
+     */
+    function fill(template, token, value) { return String(template).split("{" + token + "}").join(String(value)); }
+    /**
+     * Show a byte count as a short text.
+     * @param {number} bytes - size in bytes, 0 or more.
+     * @returns {string} text such as "512 B", "1.5 KB" or "2.0 MB".
+     * EDGE: negative or non-finite input returns "0 B"; values under 1 KB show whole bytes.
+     * WHY: the batch list shows each file size in one compact format.
+     */
+    function formatBytes(bytes) {
+      const n = Number(bytes);
+      if (!Number.isFinite(n) || n < 0) return "0 B";
+      if (n < BYTES_PER_KB) return Math.round(n) + " B";
+      if (n < BYTES_PER_MB) return (n / BYTES_PER_KB).toFixed(1) + " KB";
+      return (n / BYTES_PER_MB).toFixed(1) + " MB";
+    }
+    /**
+     * Show a pixel or percent value with at most one decimal.
+     * @param {number} value - finite number, 0 or more.
+     * @returns {string} text such as "28.8" or "8".
+     * EDGE: non-finite input returns "0"; whole values drop the ".0".
+     * WHY: plan notes and readouts stay short while keeping fractional font sizes.
+     */
+    function formatPx(value) {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return "0";
+      return String(Math.round(n * 10) / 10);
+    }
+
+    // [SEC:normalize]
+    /**
+     * Clean the watermark text: keep it a string, cut to 120 characters, then remove trailing spaces.
+     * @param {string} raw - text from the field, may be empty.
+     * @returns {string} text of 0 to 120 characters; an empty result means no watermark.
+     * EDGE: non-string input returns ""; trailing spaces left by truncation are trimmed.
+     * WHY: the spec caps the text at 120 characters and trims trailing spaces after truncation.
+     */
+    function normalizeText(raw) {
+      if (typeof raw !== "string") return "";
+      return raw.slice(0, MAX_TEXT_LEN).replace(/\s+$/u, "");
+    }
+    /**
+     * Return a supported placement or the default one.
+     * @param {string} raw - placement id from the select.
+     * @returns {string} one of "bottom-right", "bottom-left", "top-right", "top-left", "tiled".
+     * EDGE: unknown or missing values fall back to "bottom-right".
+     * WHY: the spec lists exactly these five placements with bottom-right as the default.
+     */
+    function normalizePlacement(raw) {
+      const value = String(raw === undefined || raw === null ? "" : raw);
+      return PLACEMENTS.indexOf(value) !== -1 ? value : DEFAULT_PLACEMENT;
+    }
+    /**
+     * Give the default opacity for a placement.
+     * @param {string} placement - placement id.
+     * @returns {number} 30 for "tiled", 80 for every corner placement.
+     * EDGE: an unknown placement gets the corner default, 80.
+     * WHY: the spec sets 80% for corners and 30% for tiled, and resets opacity when placement changes.
+     */
+    function defaultOpacityForPlacement(placement) {
+      return placement === "tiled" ? TILED_DEFAULT_OPACITY : CORNER_DEFAULT_OPACITY;
+    }
+    /**
+     * Clamp an opacity value to the allowed range.
+     * @param {number|string} raw - opacity percent, 5 to 100.
+     * @returns {number} whole percent between 5 and 100; 80 when the value is not a number.
+     * EDGE: 0 clamps to 5, 200 clamps to 100; text or NaN returns 80.
+     * WHY: opacity is 5% to 100% in the spec and the slider only offers whole steps.
+     */
+    function normalizeOpacity(raw) {
+      const n = Number(raw);
+      if (!Number.isFinite(n)) return CORNER_DEFAULT_OPACITY;
+      return Math.min(MAX_OPACITY, Math.max(MIN_OPACITY, Math.round(n)));
+    }
+    /**
+     * Clamp a font size percent to the allowed range.
+     * @param {number|string} raw - font size as a percent of the shorter image side, 2 to 18.
+     * @returns {number} percent between 2 and 18; 6 when the value is not a number.
+     * EDGE: 1 clamps to 2, 30 clamps to 18; text or NaN returns 6.
+     * WHY: the spec limits the font size to 2-18% with a default of 6%.
+     */
+    function normalizeFontSize(raw) {
+      const n = Number(raw);
+      if (!Number.isFinite(n)) return DEFAULT_FONT_PERCENT;
+      return Math.min(MAX_FONT_PERCENT, Math.max(MIN_FONT_PERCENT, n));
+    }
+    /**
+     * Test whether text is a valid #rgb or #rrggbb colour.
+     * @param {string} value - colour text, with or without surrounding spaces.
+     * @returns {boolean} true for a 3 or 6 digit hex colour.
+     * EDGE: only "#" colours pass; names such as "red" and 8-digit hex fail.
+     * WHY: the spec allows #rgb and #rrggbb only, and the pattern is linear so it is safe on any input.
+     */
+    function isHexColor(value) {
+      if (typeof value !== "string") return false;
+      return /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value.trim());
+    }
+    /**
+     * Return a valid lower-case hex colour or the default white.
+     * @param {string} raw - colour text from the field.
+     * @returns {string} "#fff" style 3-digit or "#ffffff" style 6-digit colour; "#ffffff" when invalid.
+     * EDGE: invalid text, wrong length or missing "#" falls back to "#ffffff".
+     * WHY: the spec says a bad colour falls back to #ffffff instead of blocking the preview.
+     */
+    function normalizeColor(raw) {
+      return isHexColor(raw) ? raw.trim().toLowerCase() : DEFAULT_COLOR;
+    }
+    /**
+     * Build a complete, clamped options object from partial input.
+     * @param {Object} raw - optional fields: text, placement, opacity, fontSizePercent, color.
+     * @returns {{text:string, placement:string, opacity:number, fontSizePercent:number, color:string}} clean options.
+     * EDGE: missing fields use the spec defaults; a missing opacity follows the placement default.
+     * WHY: one normalizer keeps the preview, the plan note and the export on the same values.
+     */
+    function normalizeOptions(raw) {
+      const src = raw && typeof raw === "object" ? raw : {};
+      const placement = normalizePlacement(src.placement);
+      const hasOpacity = src.opacity !== undefined && src.opacity !== null && src.opacity !== "";
+      const rawText = src.text === undefined || src.text === null ? DEFAULT_TEXT : src.text;
+      const rawFont = src.fontSizePercent === undefined || src.fontSizePercent === null || src.fontSizePercent === "" ? DEFAULT_FONT_PERCENT : src.fontSizePercent;
+      const rawColorValue = src.color === undefined || src.color === null ? DEFAULT_COLOR : src.color;
+      return {
+        text: normalizeText(rawText),
+        placement: placement,
+        opacity: hasOpacity ? normalizeOpacity(src.opacity) : defaultOpacityForPlacement(placement),
+        fontSizePercent: normalizeFontSize(rawFont),
+        color: normalizeColor(rawColorValue)
+      };
+    }
+
+    // [SEC:validate-file]
+    /**
+     * Split a file name into its base name and lower-case extension.
+     * @param {string} name - file name, maybe with a folder path.
+     * @returns {{base:string, ext:string}} base name without the last extension; ext has no dot.
+     * EDGE: a name with no dot or a leading dot has an empty extension; folder parts are dropped.
+     * WHY: output names and format choice both need the name parts without the path.
+     */
+    function splitName(name) {
+      const clean = String(name === undefined || name === null ? "" : name).replace(/^.*[\\/]/, "");
+      const dot = clean.lastIndexOf(".");
+      if (dot <= 0) return { base: clean, ext: "" };
+      return { base: clean.slice(0, dot), ext: clean.slice(dot + 1).toLowerCase() };
+    }
+    /**
+     * Check a picked file's name, MIME type and size before decoding.
+     * @param {{name:string, type:string, size:number}} meta - file metadata from the picker.
+     * @returns {{ok:boolean, code:string, error:string}} ok true when supported and not empty; else a code and message.
+     * EDGE: unknown type or extension gives "unsupported"; a size of 0 gives "empty"; names are matched on the last extension.
+     * WHY: the spec fixes these two messages and says a bad file must not stop the valid files in the same drop.
+     */
+    function validateImageMeta(meta) {
+      const src = meta && typeof meta === "object" ? meta : {};
+      const parts = splitName(src.name);
+      const mime = String(src.type || "").toLowerCase();
+      const byExt = SUPPORTED_EXTS.indexOf(parts.ext) !== -1;
+      const byMime = SUPPORTED_MIMES.indexOf(mime) !== -1;
+      if (!byExt && !byMime) return { ok: false, code: "unsupported", error: MSG.errUnsupported };
+      const size = Number(src.size);
+      if (!Number.isFinite(size) || size <= 0) return { ok: false, code: "empty", error: MSG.errEmpty };
+      return { ok: true, code: "ok", error: "" };
+    }
+    /**
+     * Pick the output format for an input file.
+     * @param {{name:string, type:string}} meta - file name and MIME type.
+     * @returns {{mime:string, ext:string, quality:(number|null), flatten:boolean}} canvas type, file extension, encode quality and white-fill flag.
+     * EDGE: JPG flattens on white; WebP keeps alpha; PNG, GIF, BMP and AVIF output lossless PNG.
+     * WHY: the spec sets JPG and WebP at quality 0.92 and everything else to lossless PNG.
+     */
+    function outputFormatFor(meta) {
+      const src = meta && typeof meta === "object" ? meta : {};
+      const parts = splitName(src.name);
+      const mime = String(src.type || "").toLowerCase();
+      const isJpeg = mime === JPEG_MIME || parts.ext === "jpg" || parts.ext === "jpeg";
+      if (isJpeg) return { mime: JPEG_MIME, ext: "jpg", quality: JPG_QUALITY, flatten: true };
+      const isWebp = mime === WEBP_MIME || parts.ext === "webp";
+      if (isWebp) return { mime: WEBP_MIME, ext: "webp", quality: WEBP_QUALITY, flatten: false };
+      return { mime: PNG_MIME, ext: "png", quality: null, flatten: false };
+    }
+    /**
+     * Make a safe base name from a file name for download and ZIP entries.
+     * @param {string} name - source file name, maybe with a path.
+     * @returns {string} 1 to 80 safe characters without an extension; "image" when nothing is left.
+     * EDGE: path parts, control characters and Windows-unsafe symbols are replaced; a long name is cut to 80 characters.
+     * WHY: the same name goes into a download and a ZIP entry on every platform, so it must be safe everywhere.
+     */
+    function safeBaseName(name) {
+      const parts = splitName(name);
+      let base = parts.base.replace(/[\u0000-\u001f\u007f\\/:*?"<>|]/g, "-").replace(/\s+/g, " ").trim().replace(/^\.+|\.+$/g, "");
+      if (base.length > BASE_NAME_MAX) base = base.slice(0, BASE_NAME_MAX).trim();
+      return base || DEFAULT_BASE_NAME;
+    }
+    /**
+     * Build the output file name for one watermarked image.
+     * @param {string} name - source file name.
+     * @param {string} ext - output extension without a dot, for example "png".
+     * @returns {string} "{source-name}-watermarked.{ext}".
+     * EDGE: an empty or unsafe source name uses "image"; the extension is lower-cased.
+     * WHY: the spec fixes the pattern {source-name}-watermarked.{ext}.
+     */
+    function outputName(name, ext) {
+      return safeBaseName(name) + "-watermarked." + String(ext || "png").toLowerCase();
+    }
+    /**
+     * Make every name in a list unique by adding -2, -3 before the extension.
+     * @param {Array<string>} names - candidate names in batch order.
+     * @returns {Array<string>} names in the same order, changed only where a duplicate was found.
+     * EDGE: comparison ignores case so Windows unzip never overwrites a file; a name without a dot gets the suffix at the end.
+     * WHY: the spec asks for duplicate-safe ZIP names such as photo-watermarked-2.png.
+     */
+    function uniqueNames(names) {
+      const list = Array.isArray(names) ? names : [];
+      const used = Object.create(null);
+      const out = [];
+      list.forEach(function (raw) {
+        const name = String(raw);
+        let candidate = name;
+        if (used[candidate.toLowerCase()]) {
+          const dot = name.lastIndexOf(".");
+          const base = dot > 0 ? name.slice(0, dot) : name;
+          const ext = dot > 0 ? name.slice(dot) : "";
+          let n = 2;
+          candidate = base + "-" + n + ext;
+          while (used[candidate.toLowerCase()]) { n += 1; candidate = base + "-" + n + ext; }
+        }
+        used[candidate.toLowerCase()] = true;
+        out.push(candidate);
+      });
+      return out;
+    }
+
+    // [SEC:stamp-plan]
+    /**
+     * Work out the corner padding for a font size.
+     * @param {number} fontPx - font size in pixels, 8 or more for corners.
+     * @returns {number} padding in whole pixels, 1 or more.
+     * EDGE: tiny fonts still get 1 px of padding.
+     * WHY: the spec says the corner padding scales with the font size (0.35 of the font size here).
+     */
+    function cornerPadding(fontPx) {
+      return Math.max(1, Math.round(fontPx * CORNER_PADDING_FACTOR));
+    }
+    /**
+     * Test whether a corner label fits inside an image at a font size.
+     * @param {string} text - watermark text, 1 or more characters.
+     * @param {number} w - image width in pixels, greater than 0.
+     * @param {number} h - image height in pixels, greater than 0.
+     * @returns {boolean} true when the estimated text box plus padding fits inside the image.
+     * EDGE: uses the same 0.68 width estimate and 1.2 line height as the geometry; works for any positive size.
+     * WHY: the spec says a corner label shrinks until the label with margin and padding fits the image.
+     */
+    function fitsCorner(text, w, h, fontPx) {
+      const padding = cornerPadding(fontPx);
+      const tw = TEXT_WIDTH_FACTOR * fontPx * text.length;
+      const th = fontPx * CORNER_LINE_HEIGHT_FACTOR;
+      return tw + 2 * padding <= w && th + 2 * padding <= h;
+    }
+    /**
+     * Compute the watermark geometry for an image size and options.
+     * @param {Object} rawOptions - partial or full options (text, placement, opacity, fontSizePercent, color).
+     * @param {number} width - image width in pixels, greater than 0.
+     * @param {number} height - image height in pixels, greater than 0.
+     * @returns {Object} plan with kind "none", "corner" or "tiled", geometry, options, opacity and a note text.
+     * EDGE: empty text or a zero size returns kind "none"; tiny images keep the 8 px corner minimum; tiled geometry is capped.
+     * WHY: the spec fixes fontPx = (fontPercent / 100) x min(width, height), the 8 px corner floor and the tiled caps.
+     */
+    function computeStampPlan(rawOptions, width, height) {
+      const options = normalizeOptions(rawOptions);
+      const w = Number(width);
+      const h = Number(height);
+      if (!options.text || !(w > 0) || !(h > 0)) {
+        return { kind: "none", options: options, opacity: options.opacity, note: MSG.planEmptyText };
+      }
+      const text = options.text;
+      const baseFontPx = (options.fontSizePercent / 100) * Math.min(w, h);
+      if (options.placement === "tiled") {
+        const sinA = Math.abs(Math.sin(TILED_ANGLE_RAD));
+        let fontPx = baseFontPx;
+        let textWidth = TEXT_WIDTH_FACTOR * baseFontPx * text.length;
+        const cap = Math.min(TILED_MAX_WIDTH_RATIO * w, (TILED_MAX_HEIGHT_RATIO * h) / sinA);
+        if (textWidth > cap) {
+          const k = cap / textWidth;
+          fontPx = baseFontPx * k;
+          textWidth = cap;
+        }
+        const stepX = textWidth + TILED_SPACING_FACTOR * fontPx;
+        const stepY = stepX;
+        const ux = Math.cos(TILED_ANGLE_RAD);
+        const uy = Math.sin(TILED_ANGLE_RAD);
+        const vx = -uy;
+        const vy = ux;
+        const cx = w / 2;
+        const cy = h / 2;
+        const radius = Math.hypot(w, h) / 2;
+        const cols = Math.min(MAX_GRID_STEPS, Math.ceil(radius / stepX) + 1);
+        const rows = Math.min(MAX_GRID_STEPS, Math.ceil(radius / stepY) + 1);
+        const reach = textWidth / 2 + fontPx;
+        const tiles = [];
+        let capped = false;
+        for (let j = -rows; j <= rows && !capped; j += 1) {
+          const stagger = Math.abs(j) % 2 === 1 ? stepX / 2 : 0;
+          for (let i = -cols; i <= cols; i += 1) {
+            const along = i * stepX + stagger;
+            const across = j * stepY;
+            const tx = cx + along * ux + across * vx;
+            const ty = cy + along * uy + across * vy;
+            if (tx < -reach || tx > w + reach || ty < -reach || ty > h + reach) continue;
+            tiles.push({ x: tx, y: ty });
+            if (tiles.length >= MAX_TILES) { capped = true; break; }
+          }
+        }
+        let note = fill(MSG.planTiled, "count", String(tiles.length));
+        note = fill(note, "font", formatPx(fontPx));
+        note = fill(note, "stepX", formatPx(stepX));
+        note = fill(note, "stepY", formatPx(stepY));
+        return { kind: "tiled", options: options, opacity: options.opacity, fontPx: fontPx, textWidth: textWidth, stepX: stepX, stepY: stepY, angleDeg: TILED_ANGLE_DEG, angleRad: TILED_ANGLE_RAD, tiles: tiles, note: note };
+      }
+      let fontPx = Math.max(MIN_CORNER_FONT_PX, baseFontPx);
+      let steps = 0;
+      while (steps < MAX_FONT_SHRINK_STEPS) {
+        if (fitsCorner(text, w, h, fontPx)) break;
+        if (fontPx <= MIN_CORNER_FONT_PX) break;
+        fontPx = Math.max(MIN_CORNER_FONT_PX, Math.min(fontPx - FONT_SHRINK_STEP_PX, fontPx * FONT_SHRINK_RATIO));
+        steps += 1;
+      }
+      const padding = cornerPadding(fontPx);
+      const left = options.placement === "bottom-left" || options.placement === "top-left";
+      const top = options.placement === "top-left" || options.placement === "top-right";
+      const x = left ? padding : Math.max(0, w - padding);
+      const y = top ? padding : Math.max(0, h - padding);
+      let note = fill(MSG.planCorner, "corner", MSG.placements[options.placement]);
+      note = fill(note, "font", formatPx(fontPx));
+      note = fill(note, "x", String(x));
+      note = fill(note, "y", String(y));
+      return { kind: "corner", options: options, opacity: options.opacity, fontPx: fontPx, padding: padding, x: x, y: y, textAlign: left ? "left" : "right", textBaseline: top ? "top" : "bottom", note: note };
+    }
+
+    // [SEC:zip-crc]
+    // CRC-32 table for the standard IEEE 802.3 polynomial (ZIP uses this CRC), built once at load.
+    const CRC_TABLE = (function () {
+      const table = new Uint32Array(256);
+      for (let n = 0; n < 256; n += 1) {
+        let c = n;
+        for (let k = 0; k < 8; k += 1) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        table[n] = c >>> 0;
+      }
+      return table;
+    })();
+    /**
+     * Compute the ZIP CRC-32 checksum of a byte array.
+     * @param {Uint8Array} bytes - file bytes.
+     * @returns {number} unsigned 32-bit CRC value.
+     * EDGE: empty input returns 0; the loop is linear in the input size.
+     * WHY: every stored ZIP entry needs the standard CRC-32 (IEEE 802.3, reflected polynomial 0xEDB88320).
+     */
+    function crc32(bytes) {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i += 1) c = (c >>> 8) ^ CRC_TABLE[(c ^ bytes[i]) & 0xFF];
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    // [SEC:zip-writer]
+    /**
+     * Build a stored (uncompressed) ZIP archive with CRC-32 and UTF-8 names.
+     * @param {Array<{name:string, bytes:Uint8Array|Array<number>}>} entries - files to add, in order.
+     * @returns {Uint8Array} complete ZIP file bytes readable by standard unzip tools.
+     * EDGE: empty input gives an empty archive; more than 65535 entries throws a RangeError; a missing byte list counts as 0 bytes.
+     * WHY: the spec asks for an own dependency-free stored ZIP writer with CRC-32 and UTF-8 names.
+     */
+    function buildZipBytes(entries) {
+      const list = Array.isArray(entries) ? entries : [];
+      if (list.length > ZIP_MAX_ENTRIES) throw new RangeError(MSG.errZipTooLarge);
+      const encoder = new TextEncoder();
+      const prepared = list.map(function (entry) {
+        const src = entry && typeof entry === "object" ? entry : {};
+        const nameBytes = encoder.encode(String(src.name === undefined ? "file" : src.name));
+        let bytes = src.bytes;
+        if (bytes instanceof Uint8Array) {
+          // already bytes
+        } else if (Array.isArray(bytes)) {
+          bytes = new Uint8Array(bytes);
+        } else if (bytes && bytes.buffer) {
+          bytes = new Uint8Array(bytes.buffer, bytes.byteOffset || 0, bytes.byteLength || 0);
+        } else {
+          bytes = new Uint8Array(0);
+        }
+        return { nameBytes: nameBytes, bytes: bytes, crc: crc32(bytes) };
+      });
+      let localTotal = 0;
+      let centralTotal = 0;
+      prepared.forEach(function (p) {
+        localTotal += 30 + p.nameBytes.length + p.bytes.length;
+        centralTotal += 46 + p.nameBytes.length;
+      });
+      const out = new Uint8Array(localTotal + centralTotal + 22);
+      const view = new DataView(out.buffer);
+      const localOffsets = [];
+      let offset = 0;
+      prepared.forEach(function (p) {
+        localOffsets.push(offset);
+        view.setUint32(offset, 0x04034b50, true); offset += 4;
+        view.setUint16(offset, 20, true); offset += 2;
+        view.setUint16(offset, ZIP_FLAG_UTF8, true); offset += 2;
+        view.setUint16(offset, 0, true); offset += 2;
+        view.setUint16(offset, ZIP_DOS_TIME, true); offset += 2;
+        view.setUint16(offset, ZIP_DOS_DATE, true); offset += 2;
+        view.setUint32(offset, p.crc, true); offset += 4;
+        view.setUint32(offset, p.bytes.length, true); offset += 4;
+        view.setUint32(offset, p.bytes.length, true); offset += 4;
+        view.setUint16(offset, p.nameBytes.length, true); offset += 2;
+        view.setUint16(offset, 0, true); offset += 2;
+        out.set(p.nameBytes, offset); offset += p.nameBytes.length;
+        out.set(p.bytes, offset); offset += p.bytes.length;
+      });
+      const centralStart = offset;
+      prepared.forEach(function (p, index) {
+        view.setUint32(offset, 0x02014b50, true); offset += 4;
+        view.setUint16(offset, 20, true); offset += 2;
+        view.setUint16(offset, 20, true); offset += 2;
+        view.setUint16(offset, ZIP_FLAG_UTF8, true); offset += 2;
+        view.setUint16(offset, 0, true); offset += 2;
+        view.setUint16(offset, ZIP_DOS_TIME, true); offset += 2;
+        view.setUint16(offset, ZIP_DOS_DATE, true); offset += 2;
+        view.setUint32(offset, p.crc, true); offset += 4;
+        view.setUint32(offset, p.bytes.length, true); offset += 4;
+        view.setUint32(offset, p.bytes.length, true); offset += 4;
+        view.setUint16(offset, p.nameBytes.length, true); offset += 2;
+        view.setUint16(offset, 0, true); offset += 2;
+        view.setUint16(offset, 0, true); offset += 2;
+        view.setUint16(offset, 0, true); offset += 2;
+        view.setUint16(offset, 0, true); offset += 2;
+        view.setUint32(offset, 0, true); offset += 4;
+        view.setUint32(offset, localOffsets[index], true); offset += 4;
+        out.set(p.nameBytes, offset); offset += p.nameBytes.length;
+      });
+      const centralSize = offset - centralStart;
+      view.setUint32(offset, 0x06054b50, true); offset += 4;
+      view.setUint16(offset, 0, true); offset += 2;
+      view.setUint16(offset, 0, true); offset += 2;
+      view.setUint16(offset, prepared.length, true); offset += 2;
+      view.setUint16(offset, prepared.length, true); offset += 2;
+      view.setUint32(offset, centralSize, true); offset += 4;
+      view.setUint32(offset, centralStart, true); offset += 4;
+      view.setUint16(offset, 0, true); offset += 2;
+      return out;
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    // Memory-only state: loaded images, current selection, current options and the busy flag. Nothing is stored.
+    const state = { files: [], selected: -1, options: normalizeOptions({}), busy: false };
+
+    // [SEC:dom-refs]
+    /**
+     * Find one element by id.
+     * @param {string} id - element id in the page.
+     * @returns {HTMLElement} the element.
+     * EDGE: returns null when the id is missing; every id here is in the static markup.
+     * WHY: one helper keeps the element table short and readable.
+     */
+    function $(id) { return document.getElementById(id); }
+    const els = {
+      controls: $("controls"),
+      text: $("wm-text"),
+      placement: $("placement"),
+      opacity: $("opacity"),
+      opacityVal: $("opacity-val"),
+      fontSize: $("font-size"),
+      fontVal: $("font-val"),
+      color: $("color"),
+      colorHint: $("color-hint"),
+      fileInput: $("file-input"),
+      dropZone: $("drop-zone"),
+      preview: $("preview"),
+      planNote: $("plan-note"),
+      fileErrors: $("file-errors"),
+      batchBlock: $("batch-block"),
+      batchCount: $("batch-count"),
+      batchList: $("batch-list"),
+      downloadImage: $("download-image"),
+      downloadZip: $("download-zip"),
+      resetBtn: $("reset-btn"),
+      statusMsg: $("status-msg")
+    };
+
+    // [SEC:sample-scene]
+    /**
+     * Draw the sample scene shown before any image is loaded.
+     * @param {CanvasRenderingContext2D} ctx - preview canvas context.
+     * @param {number} w - canvas width in pixels.
+     * @param {number} h - canvas height in pixels.
+     * @returns {void}
+     * EDGE: shapes scale with the canvas size, so any preview size draws cleanly.
+     * WHY: the spec asks for a generated sample scene with the live watermark before any image is loaded.
+     */
+    function drawSampleScene(ctx, w, h) {
+      ctx.save();
+      ctx.fillStyle = "#cfe3f7";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#f4c542";
+      ctx.beginPath();
+      ctx.arc(w * 0.78, h * 0.22, Math.min(w, h) * 0.09, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#8fbf7f";
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      ctx.lineTo(w * 0.38, h * 0.5);
+      ctx.lineTo(w * 0.72, h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#5f9e63";
+      ctx.beginPath();
+      ctx.moveTo(w * 0.3, h);
+      ctx.lineTo(w * 0.68, h * 0.58);
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#3f6f9e";
+      ctx.fillRect(0, h * 0.86, w, h * 0.14);
+      ctx.restore();
+    }
+
+    // [SEC:draw-watermark]
+    /**
+     * Draw a watermark plan on a canvas context.
+     * @param {CanvasRenderingContext2D} ctx - target canvas context.
+     * @param {Object} plan - plan from computeStampPlan.
+     * @returns {void}
+     * EDGE: a plan of kind "none" draws nothing; every tile uses its own save and restore.
+     * WHY: the preview and the export share one drawing routine so they always match.
+     */
+    function drawWatermark(ctx, plan) {
+      if (!plan || plan.kind === "none") return;
+      const options = plan.options;
+      ctx.save();
+      ctx.fillStyle = options.color;
+      ctx.globalAlpha = plan.opacity / 100;
+      ctx.font = "bold " + plan.fontPx + "px " + FONT_STACK;
+      if (plan.kind === "corner") {
+        ctx.textAlign = plan.textAlign;
+        ctx.textBaseline = plan.textBaseline;
+        ctx.fillText(options.text, plan.x, plan.y);
+      } else {
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (let i = 0; i < plan.tiles.length; i += 1) {
+          const tile = plan.tiles[i];
+          ctx.save();
+          ctx.translate(tile.x, tile.y);
+          ctx.rotate(plan.angleRad);
+          ctx.fillText(options.text, 0, 0);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+
+    // [SEC:render-preview]
+    /**
+     * Give the pixel size of the image the plan note describes.
+     * @returns {{w:number, h:number}} the selected image size, or the sample scene size (640 x 480).
+     * EDGE: a missing selection returns the sample size.
+     * WHY: the note must show the real output geometry, not the scaled preview geometry.
+     */
+    function noteDimensions() {
+      const item = state.selected >= 0 ? state.files[state.selected] : null;
+      if (item) return { w: item.width, h: item.height };
+      return { w: SAMPLE_WIDTH, h: SAMPLE_HEIGHT };
+    }
+    /**
+     * Draw the live preview: sample scene or selected image, plus the watermarked overlay.
+     * @returns {void}
+     * EDGE: preview width is clamped between 200 and 720 px; a missing 2D context stops quietly.
+     * WHY: the preview re-renders on resize and after every option change, so it must stay cheap.
+     */
+    function renderPreview() {
+      const item = state.selected >= 0 ? state.files[state.selected] : null;
+      const wrapWidth = els.dropZone.clientWidth || SAMPLE_WIDTH;
+      const pvW = Math.max(PREVIEW_MIN_WIDTH, Math.min(PREVIEW_MAX_WIDTH, Math.round(wrapWidth)));
+      const aspect = item ? item.height / item.width : SAMPLE_HEIGHT / SAMPLE_WIDTH;
+      const pvH = Math.max(1, Math.round(pvW * aspect));
+      const canvas = els.preview;
+      if (canvas.width !== pvW) canvas.width = pvW;
+      if (canvas.height !== pvH) canvas.height = pvH;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.clearRect(0, 0, pvW, pvH);
+      if (item) ctx.drawImage(item.image, 0, 0, pvW, pvH);
+      else drawSampleScene(ctx, pvW, pvH);
+      // The plan uses the real image size (8 px floor and fit rules), then the context is scaled to the preview.
+      const dims = noteDimensions();
+      const plan = computeStampPlan(state.options, dims.w, dims.h);
+      ctx.save();
+      ctx.scale(pvW / dims.w, pvH / dims.h);
+      drawWatermark(ctx, plan);
+      ctx.restore();
+    }
+    // [PERF] One queued animation frame at a time keeps window resize redraws cheap.
+    let resizeQueued = false;
+    /**
+     * Ask for one preview redraw on the next animation frame.
+     * @returns {void}
+     * EDGE: repeated calls in one frame are merged into one redraw.
+     * WHY: resize events fire many times a second, and one preview draw per frame is enough.
+     */
+    function schedulePreview() {
+      if (resizeQueued) return;
+      resizeQueued = true;
+      window.requestAnimationFrame(function () {
+        resizeQueued = false;
+        renderPreview();
+      });
+    }
+
+    // [SEC:render-options]
+    /**
+     * Read the option controls, clean the values, update the note and redraw the preview.
+     * @returns {void}
+     * EDGE: a bad colour shows the fallback hint and the preview uses #ffffff; empty text shows the empty note.
+     * WHY: all options are live, so one function runs after every option change.
+     */
+    function renderOptions() {
+      const rawColor = String(els.color.value || "").trim();
+      els.colorHint.textContent = rawColor && !isHexColor(rawColor) ? MSG.colorFallback : "";
+      const options = normalizeOptions({
+        text: els.text.value,
+        placement: els.placement.value,
+        opacity: els.opacity.value,
+        fontSizePercent: els.fontSize.value,
+        color: rawColor
+      });
+      state.options = options;
+      els.opacityVal.textContent = options.opacity + "%";
+      els.fontVal.textContent = formatPx(options.fontSizePercent) + "%";
+      const dims = noteDimensions();
+      els.planNote.textContent = computeStampPlan(options, dims.w, dims.h).note;
+      renderPreview();
+    }
+
+    // [SEC:render-errors]
+    /**
+     * Show a list of inline file errors, one line each.
+     * @param {Array<string>} messages - error messages to show; an empty list clears the area.
+     * @returns {void}
+     * EDGE: old lines are removed first; text is set with textContent only.
+     * WHY: the spec asks for inline errors that name each bad file without stopping valid files.
+     */
+    function showErrors(messages) {
+      els.fileErrors.textContent = "";
+      (messages || []).forEach(function (message) {
+        const line = document.createElement("p");
+        line.textContent = message;
+        els.fileErrors.appendChild(line);
+      });
+    }
+    // [SECURITY]
+    /**
+     * Show one status message under the actions.
+     * @param {string} message - text to show; "" clears it.
+     * @param {string} kind - "ok", "err", "warn" or "" for the style class.
+     * @returns {void}
+     * EDGE: the text is set with textContent only.
+     * WHY: the status line is a polite live region, so screen readers hear every result.
+     */
+    function showStatus(message, kind) {
+      els.statusMsg.textContent = message;
+      els.statusMsg.className = "status " + (kind || "");
+    }
+
+    // [SEC:file-load]
+    // [SECURITY]
+    /**
+     * Decode one picked image file into an image element.
+     * @param {File} file - image file from the picker or a drop.
+     * @returns {Promise<{image:HTMLImageElement, url:string, width:number, height:number}>} decoded image and its blob URL.
+     * EDGE: a decode error or a zero size revokes the blob URL and rejects the promise.
+     * WHY: decoding runs from a local blob URL only, so no network is used and the original file is never changed.
+     */
+    function decodeImageFile(file) {
+      return new Promise(function (resolve, reject) {
+        const url = URL.createObjectURL(file);
+        const image = new Image();
+        image.onload = function () {
+          if (!image.naturalWidth || !image.naturalHeight) {
+            URL.revokeObjectURL(url);
+            reject(new Error("empty image"));
+            return;
+          }
+          resolve({ image: image, url: url, width: image.naturalWidth, height: image.naturalHeight });
+        };
+        image.onerror = function () {
+          URL.revokeObjectURL(url);
+          reject(new Error("decode failed"));
+        };
+        image.src = url;
+      });
+    }
+    /**
+     * Validate, decode and add a list of files, then refresh the batch list and preview.
+     * @param {Array<File>} fileList - files from the picker or a drop, in order.
+     * @returns {Promise<number>} count of images that were added.
+     * EDGE: empty files, unsupported types and damaged images each add an inline error; valid files still load; the batch cap refuses extra files.
+     * WHY: the spec says a failure on one file is reported and does not stop the rest.
+     */
+    async function addFiles(fileList) {
+      if (state.busy) return 0;
+      const files = Array.prototype.slice.call(fileList || []);
+      if (!files.length) return 0;
+      const errors = [];
+      let added = 0;
+      // [SECURITY] Lock every control while files decode, so Reset, Remove and exports cannot change the batch mid-load.
+      setBusy(true);
+      try {
+        for (let i = 0; i < files.length; i += 1) {
+          if (state.files.length >= MAX_BATCH_FILES) { errors.push(MSG.errBatchFull); break; }
+          const file = files[i];
+          const meta = { name: file.name || "", type: file.type || "", size: file.size || 0 };
+          const check = validateImageMeta(meta);
+          if (!check.ok) { errors.push(check.error); continue; }
+          try {
+            const decoded = await decodeImageFile(file);
+            state.files.push({ name: meta.name, type: meta.type, size: meta.size, image: decoded.image, url: decoded.url, width: decoded.width, height: decoded.height });
+            if (state.selected < 0) state.selected = state.files.length - 1;
+            added += 1;
+          } catch (error) {
+            errors.push(fill(MSG.errDamaged, "name", meta.name));
+          }
+        }
+      } finally {
+        setBusy(false);
+      }
+      showErrors(errors);
+      renderBatchList();
+      renderOptions();
+      if (errors.length) showStatus(MSG.statusFileErrors, "err");
+      else if (added > 0) showStatus(fill(MSG.statusLoaded, "n", String(added)), "ok");
+      return added;
+    }
+
+    // [SEC:render-batch]
+    // [SECURITY]
+    /**
+     * Rebuild the batch list from state with a select button and a Remove button per image.
+     * @returns {void}
+     * EDGE: an empty batch hides the whole block (landing state); text is set with textContent only.
+     * WHY: the spec asks for file names, the current selection and Remove, in a list that stays in sync.
+     */
+    function renderBatchList() {
+      els.batchList.textContent = "";
+      els.batchBlock.hidden = state.files.length === 0;
+      els.batchCount.textContent = String(state.files.length);
+      state.files.forEach(function (item, index) {
+        const row = document.createElement("li");
+        const pick = document.createElement("button");
+        pick.type = "button";
+        pick.className = "pick";
+        pick.setAttribute("aria-pressed", index === state.selected ? "true" : "false");
+        pick.textContent = item.name + " (" + item.width + " × " + item.height + ", " + formatBytes(item.size) + ")";
+        pick.addEventListener("click", function () { selectImage(index); });
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "remove";
+        remove.setAttribute("aria-label", fill(MSG.removeLabel, "name", item.name));
+        remove.textContent = MSG.btnRemove;
+        remove.addEventListener("click", function () { removeImage(index); });
+        row.appendChild(pick);
+        row.appendChild(remove);
+        els.batchList.appendChild(row);
+      });
+      refreshButtons();
+    }
+    /**
+     * Select one image in the batch for preview and single download.
+     * @param {number} index - zero-based position in the batch.
+     * @returns {void}
+     * EDGE: ignored while busy or when the index is out of range.
+     * WHY: the spec previews one image at a time while the batch list keeps every image.
+     */
+    function selectImage(index) {
+      if (state.busy || index < 0 || index >= state.files.length) return;
+      state.selected = index;
+      renderBatchList();
+      renderOptions();
+    }
+    /**
+     * Remove one image from the batch and free its blob URL.
+     * @param {number} index - zero-based position in the batch.
+     * @returns {void}
+     * EDGE: removing the selected image selects a neighbour; removing the last image returns to the landing state.
+     * WHY: the spec says the batch returns to the landing state when it is empty.
+     */
+    function removeImage(index) {
+      if (state.busy || index < 0 || index >= state.files.length) return;
+      const item = state.files[index];
+      if (item.url) URL.revokeObjectURL(item.url);
+      state.files.splice(index, 1);
+      if (!state.files.length) {
+        state.selected = -1;
+        showStatus(MSG.statusBatchEmpty, "");
+      } else if (state.selected === index) {
+        state.selected = Math.min(index, state.files.length - 1);
+      } else if (state.selected > index) {
+        state.selected -= 1;
+      }
+      renderBatchList();
+      renderOptions();
+    }
+
+    // [SEC:export]
+    // [SECURITY]
+    /**
+     * Turn a canvas into a Blob with the chosen type and quality.
+     * @param {HTMLCanvasElement} canvas - rendered canvas.
+     * @param {string} mime - target image type, for example "image/png".
+     * @param {number|null} quality - encode quality for JPG and WebP, or null for the default.
+     * @returns {Promise<Blob>} the encoded image.
+     * EDGE: a null blob rejects the promise so the caller can show an export error.
+     * WHY: canvas.toBlob is asynchronous, and a failed encode must not look like success.
+     */
+    function canvasToBlob(canvas, mime, quality) {
+      return new Promise(function (resolve, reject) {
+        const q = quality === null || quality === undefined ? undefined : quality;
+        canvas.toBlob(function (blob) {
+          if (blob) resolve(blob);
+          else reject(new Error("encode failed"));
+        }, mime, q);
+      });
+    }
+    /**
+     * Render one image fresh at its natural pixel size with the watermark.
+     * @param {Object} item - batch item with image, width, height, name and type.
+     * @param {Object} options - normalized options.
+     * @returns {Promise<{blob:Blob, name:string}>} encoded image and output file name.
+     * EDGE: JPG fills white first to flatten alpha; no image is ever changed in place.
+     * WHY: the spec says each download is rendered fresh from the original at full size.
+     */
+    function renderItemBlob(item, options) {
+      const format = outputFormatFor({ name: item.name, type: item.type });
+      const canvas = document.createElement("canvas");
+      canvas.width = item.width;
+      canvas.height = item.height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return Promise.reject(new Error("no canvas"));
+      if (format.flatten) {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, item.width, item.height);
+      }
+      ctx.drawImage(item.image, 0, 0, item.width, item.height);
+      const plan = computeStampPlan(options, item.width, item.height);
+      drawWatermark(ctx, plan);
+      return canvasToBlob(canvas, format.mime, format.quality).then(function (blob) {
+        return { blob: blob, name: outputName(item.name, format.ext) };
+      });
+    }
+    // [SECURITY]
+    /**
+     * Save a Blob through a temporary download link.
+     * @param {Blob} blob - data to save.
+     * @param {string} name - suggested file name.
+     * @returns {void}
+     * EDGE: the blob URL is revoked after a short delay so the browser can start the save first.
+     * WHY: URL.createObjectURL on a Blob is the offline way to save a file without a server.
+     */
+    function downloadBlob(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(function () { URL.revokeObjectURL(url); }, REVOKE_DELAY_MS);
+    }
+    /**
+     * Export the selected image at its original size and save it.
+     * @returns {Promise<void>} resolves after the save starts or an error is shown.
+     * EDGE: no selected image shows an error; an encode failure names the file in the status line.
+     * WHY: the Download Image button works on the current single image (spec).
+     */
+    async function exportImage() {
+      if (state.busy) return;
+      const item = state.selected >= 0 ? state.files[state.selected] : null;
+      if (!item) { showStatus(MSG.errNoImage, "err"); return; }
+      setBusy(true);
+      try {
+        const result = await renderItemBlob(item, state.options);
+        downloadBlob(result.blob, result.name);
+        showStatus(fill(MSG.statusExported, "name", result.name), "ok");
+      } catch (error) {
+        showStatus(fill(MSG.errExport, "name", item.name), "err");
+      } finally {
+        setBusy(false);
+      }
+    }
+    /**
+     * Export every image in the batch, one by one, and save them as one ZIP.
+     * @returns {Promise<void>} resolves after the save starts or an error is shown.
+     * EDGE: a failed image is reported and the rest continue; duplicates get -2, -3 names; no results shows an error.
+     * WHY: the spec asks for a stored ZIP with duplicate-safe names and a stored ZIP writer of our own.
+     */
+    async function exportZip() {
+      if (state.busy) return;
+      if (!state.files.length) { showStatus(MSG.errNoImage, "err"); return; }
+      setBusy(true);
+      try {
+        const results = [];
+        const errors = [];
+        for (let i = 0; i < state.files.length; i += 1) {
+          const item = state.files[i];
+          try {
+            const result = await renderItemBlob(item, state.options);
+            const bytes = new Uint8Array(await result.blob.arrayBuffer());
+            results.push({ name: result.name, bytes: bytes });
+          } catch (error) {
+            errors.push(fill(MSG.errExport, "name", item.name));
+          }
+        }
+        if (errors.length) showErrors(errors);
+        if (!results.length) {
+          showStatus(MSG.errZipEmpty, "err");
+          return;
+        }
+        const names = uniqueNames(results.map(function (r) { return r.name; }));
+        const entries = results.map(function (r, i) { return { name: names[i], bytes: r.bytes }; });
+        const zip = buildZipBytes(entries);
+        const blob = new Blob([zip], { type: ZIP_MIME });
+        downloadBlob(blob, ZIP_NAME);
+        let message = fill(fill(MSG.statusZipDone, "name", ZIP_NAME), "n", String(results.length));
+        if (errors.length) message = fill(fill(MSG.statusZipPartial, "name", ZIP_NAME), "n", String(results.length));
+        showStatus(message, errors.length ? "warn" : "ok");
+      } catch (error) {
+        showStatus(MSG.errZipBuild, "err");
+      } finally {
+        setBusy(false);
+      }
+    }
+    // [SEC:busy-ui]
+    /**
+     * Lock or unlock the buttons and inputs for a background job.
+     * @param {boolean} flag - true while an export runs.
+     * @returns {void}
+     * EDGE: the download buttons stay disabled when there is no image to export.
+     * WHY: the spec asks to lock the buttons while a batch export is in flight.
+     */
+    function setBusy(flag) {
+      state.busy = !!flag;
+      refreshButtons();
+    }
+    /**
+     * Sync button disabled states, busy labels and aria-busy with the current state.
+     * @returns {void}
+     * EDGE: running this after a batch or selection change keeps the buttons correct.
+     * WHY: one place owns the lock state so the buttons can never disagree with each other.
+     */
+    function refreshButtons() {
+      const busy = state.busy;
+      els.downloadImage.disabled = busy || state.selected < 0;
+      els.downloadZip.disabled = busy || state.files.length === 0;
+      els.resetBtn.disabled = busy;
+      els.fileInput.disabled = busy;
+      els.controls.setAttribute("aria-busy", busy ? "true" : "false");
+      els.downloadImage.textContent = busy ? MSG.busy : MSG.btnDownloadImage;
+      els.downloadZip.textContent = busy ? MSG.busy : MSG.btnDownloadZip;
+    }
+
+    // [SEC:events-options]
+    // Every option control updates the preview at once; a placement change resets opacity to that placement's default.
+    els.text.addEventListener("input", function () { renderOptions(); });
+    els.placement.addEventListener("change", function () {
+      els.opacity.value = String(defaultOpacityForPlacement(normalizePlacement(els.placement.value)));
+      renderOptions();
+    });
+    els.opacity.addEventListener("input", function () { renderOptions(); });
+    els.fontSize.addEventListener("input", function () { renderOptions(); });
+    els.color.addEventListener("input", function () { renderOptions(); });
+
+    // [SEC:events-files]
+    // File picker and drag-drop both feed addFiles; a drop outside the zone is blocked so the browser never navigates away.
+    els.fileInput.addEventListener("change", function () {
+      const picked = Array.prototype.slice.call(els.fileInput.files || []);
+      els.fileInput.value = "";
+      if (picked.length) addFiles(picked);
+    });
+    els.dropZone.addEventListener("dragover", function (event) { event.preventDefault(); });
+    els.dropZone.addEventListener("drop", function (event) {
+      event.preventDefault();
+      const dropped = event.dataTransfer && event.dataTransfer.files ? Array.prototype.slice.call(event.dataTransfer.files) : [];
+      if (dropped.length) addFiles(dropped);
+    });
+    document.addEventListener("dragover", function (event) { event.preventDefault(); });
+    document.addEventListener("drop", function (event) { event.preventDefault(); });
+
+    // [SEC:events-download]
+    // Download buttons call the export routines; each routine locks the buttons while it runs.
+    els.downloadImage.addEventListener("click", function () { exportImage(); });
+    els.downloadZip.addEventListener("click", function () { exportZip(); });
+
+    // [SEC:events-reset]
+    /**
+     * Clear the batch, revoke blob URLs and put the options back to the spec defaults.
+     * @returns {void}
+     * EDGE: a press while busy is ignored (the button is disabled too).
+     * WHY: users need a clean landing state without a page reload.
+     */
+    function resetAll() {
+      if (state.busy) return;
+      state.files.forEach(function (item) { if (item.url) URL.revokeObjectURL(item.url); });
+      state.files = [];
+      state.selected = -1;
+      els.text.value = DEFAULT_TEXT;
+      els.placement.value = DEFAULT_PLACEMENT;
+      els.opacity.value = String(CORNER_DEFAULT_OPACITY);
+      els.fontSize.value = String(DEFAULT_FONT_PERCENT);
+      els.color.value = DEFAULT_COLOR;
+      showErrors([]);
+      renderBatchList();
+      renderOptions();
+      showStatus(MSG.statusReset, "");
+    }
+    els.resetBtn.addEventListener("click", resetAll);
+
+    // [SEC:events-resize]
+    // One queued frame per resize keeps the preview sharp without extra work.
+    window.addEventListener("resize", schedulePreview);
+
+    // [SEC:init]
+    /**
+     * First render: batch list (hidden), options note and the sample scene preview.
+     * @returns {void}
+     * EDGE: runs after all listeners are attached, so the first draw already has default options.
+     * WHY: the page opens in the landing state with the sample scene and live watermark.
+     */
+    function initTool() {
+      renderBatchList();
+      renderOptions();
+    }
+    initTool();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# Fixes — office-metadata-cleaner (batch-33, Step 3 FIXER / DEPENDENT_REVIEW, Claude Sonnet, 2027-01-01)
+
+Only `src/office-metadata-cleaner.html` was edited. Tests ran in Node (temp script outside the repo, deleted after). `runSelfTest()` still 10/10.
+
+- S2-1 (High) = L3-1 (duplicate): Fixed. `[SEC:constants]` gets `LIMITS.MAX_UNPACKED_BYTES` (200 MB) and `LIMITS.MAX_ENTRIES` (5,000); `zipEntries` throws in the unzip filter before any inflate when declared sizes or entry count pass them; `cleanPackage` maps it to new `MSG.TOO_EXPANDED`. Result: 215,239-byte ZIP declaring 210 MB -> ok:false, TOO_EXPANDED; ZIP with 5,003 entries -> ok:false, TOO_EXPANDED. NOTE for owner: these two numbers are not in the spec (spec only caps the 50 MB input); they are named constants and easy to change.
+- S2-2 (Med): Fixed. New `zipHasEncryption` reads the end record, central headers and local headers (bounds-checked) and rejects flag bit 0 or bit 6; `zipEntries` throws before unzip, so READ_ERR. Result: fixture with bit 0 set in 3 local + 3 central headers -> ok:false, READ_ERR; same ZIP unflagged -> ok:true.
+- S2-3 (Med): Fixed. New `xmlAttr` (quote-aware, entity-decoded); Relationship and Override tag regexes now skip quoted `>`. Results: `Target="a>b" Type="http://x/custom&#45;properties"` removed (changed:true), other relationship kept; Override `PartName='/docProps/custom&#46;xml' ContentType='a>b'` removed, `/x.xml` kept.
+- S2-4 (Med): Fixed. New `xmlTextParts`: CDATA kept literally, other text entity-decoded after tag strip. Results: `<![CDATA[Jane &amp; Doe]]>` -> Author "Jane &amp; Doe"; `R&amp;D &lt;x&gt;` -> "R&D <x>".
+- L3-2 (Low): Fixed. `handleFile` clears `#fileInput` after taking the File, so the same file can be chosen again. Not run in a browser (DOM); change is one line.
+- L3-3 (Low): Fixed (copy only). Rules list and prose now say the content of other parts is kept byte for byte and compressed parts may be compressed again.
+
+Build report tag table: line numbers moved by these edits; not edited (builder's file). Accepted as drift, Step 5 can cite anchors by name.
+
+## Step 6 FIXER / DEPENDENT_REVIEW, round 1 (reopened S2-1, S2-2, S2-4), Claude Sonnet, 2027-01-01
+Only src/office-metadata-cleaner.html edited. Tests ran in Node from a temp script in the system temp folder (outside the repo). runSelfTest() 10/10.
+
+- S2-1 (High): Fixed. New zipIsUnsafe preflight (before any unpack) rejects stored entries whose compressed and uncompressed sizes differ, missing local headers, local/central method mismatch, entry data ending past the file, and overlapping data ranges; the filter budget now counts max(size, originalSize) so stored bytes cannot hide behind originalSize=0. Results: 202 central entries sharing one stored payload with usize=0 (1,010,855-byte ZIP) -> ok:false READ_ERR, nothing allocated; same with honest sizes -> READ_ERR (overlap); real 210 MB-of-zeros deflate ZIP (215,239 B) -> TOO_EXPANDED; 5,003 entries -> TOO_EXPANDED; normal 3-entry package -> ok:true.
+- S2-2 (Med): Fixed. zipIsUnsafe requires EOCD counts at +8 (the one fflate uses) and +10 equal, walks exactly that many central headers ending at cdOffset+cdSize, and checks flags 0x41 in every central and local header. Results: flag 1 in local+central -> READ_ERR; flag 1 in both with EOCD +10=0 and +8=3 -> READ_ERR (was ok:true); flag 1 local-only -> READ_ERR; flag 64 central-only -> READ_ERR; unflagged with EOCD +10=0 -> READ_ERR; unflagged intact -> ok:true.
+- S2-4 (Med): Fixed. readElementText finds the open tag (quote-aware) and scans for the close tag while skipping whole CDATA sections; decodeEntities decodes in one pass, so each entity is decoded once. Results: CDATA "Jane </dc:creator> Doe" inside dc:creator -> "Jane </dc:creator> Doe" (end-to-end removed list shows Author with that value); "a &#38;lt; b" -> "a &lt; b"; CDATA "Jane &amp; Doe" -> "Jane &amp; Doe"; "R&amp;D &lt;x&gt;" -> "R&D <x>"; "&amp;amp;" -> "&amp;"; self-closing -> ""; attribute a="x>y" element -> "Bob".
+- S2-3: unchanged, Fixed per Step 7.
+Note: fflate itself also rejects deflate entries declaring over 1032x their compressed size (READ_ERR).
+
+## Step 6 FIXER / DEPENDENT_REVIEW, round 3 (reopened S2-2), Claude Sonnet, 2027-01-01
+Only src/office-metadata-cleaner.html edited ([SEC:zip-entries] zipIsUnsafe). Node ran from a temp script in the system temp folder (deleted). runSelfTest() 10/10.
+
+- S2-2 (Med): Fixed. zipIsUnsafe returns true when the ZIP64 locator signature 0x07064b50 sits 20 bytes before the ordinary end record, the only way fflate 0.8.4 switches to an alternate directory. General rule: anything fflate could read that the preflight does not check is rejected as READ_ERR. Results: fflate alone reads a.xml,b.xml,c.xml from a ZIP64 alternate-directory fixture (so the fixture reaches the alternate path); 898-byte ZIP64 alternate-directory package, ordinary end counts/size/offset zero, unflagged -> ok:false READ_ERR (zipIsUnsafe true); same with entry 1 flagged encrypted in local+central -> ok:false READ_ERR; ordinary flag-1 ZIP (822 B) -> ok:false READ_ERR; intact 822-byte package -> ok:true changed:true. The 458-byte case in the finding has the same shape (locator present).

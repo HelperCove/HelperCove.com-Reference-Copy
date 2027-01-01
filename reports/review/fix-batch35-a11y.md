@@ -28,6 +28,9 @@ CI `build-and-verify` on PR #31 failed in `scripts/test_T42_accessibility.py`
   category breadcrumb linked to missing anchor `index.html#text`; now points to
   `writing-tools.html` ("Writing and text"), same as the batch-31 fix.
   (`scripts/check_site_quality.py` had 4 problems before this change.)
+- `src/subtitle-editor.html`: the "Match case" checkbox label was about 22 px high
+  on a phone (Playwright `verify_fixes.spec.js`: controls at least 24 px high).
+  Added `.fld label[for="match-case"]{display:flex;align-items:center;min-height:1.75em}`.
 - Ran `scripts/build_and_stamp.py` to rebuild dist and refresh
   `manifests/tools.json` and `src/status.html`.
 - Re-signed `reports/{ringtone-maker,video-crop-resize}.json` (new

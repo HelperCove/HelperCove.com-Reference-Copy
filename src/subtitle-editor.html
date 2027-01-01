@@ -1,0 +1,1748 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Subtitle Editor (SRT / VTT)
+Tool Slug:        subtitle-editor
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   W3C WebVTT and SubRip (SRT) text formats; SubtitleEditor v1 logic (plain JS)
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Step 1 BUILDER)  2027-01-01  reports/review/subtitle-editor-build.md
+  Lead:      pending
+  Security:  pending
+  QA:        pending
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Subtitle Editor — SRT and VTT Editor Free, No Upload</title>
+  <meta name="description" content="Edit SRT and WebVTT subtitles in your browser: fix timings, split and merge cues, shift times, fix overlaps, replace text and export. No upload, no account.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .block h2{font-size:1.15rem;margin:0 0 .5rem}
+    .dropzone{border:2px dashed var(--line);border-radius:var(--r);padding:10px}
+    .dropzone.drag{outline:3px solid var(--focus);outline-offset:2px}
+    .pill.file-pill{position:relative;overflow:hidden}
+    .totals{display:flex;flex-wrap:wrap;gap:4px 14px;margin:14px 0 0;font-weight:600;font-size:.95rem}
+    .totals span{white-space:nowrap}
+    .report{margin-top:10px;font-size:.92rem}
+    .report div{padding:2px 0}
+    .report .err{color:var(--err);font-weight:700}
+    .report .warn{color:var(--warn)}
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-top:16px}
+    .tgroup{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;border:2px solid var(--line);border-radius:var(--r);padding:10px;min-width:0}
+    .fld{display:flex;flex-direction:column;gap:.2rem;min-width:0}
+    .fld label{margin:0;font-size:.88rem}
+    .toolbar .fld{min-width:7.5rem;max-width:12rem}
+    .cue-title{font-size:1.15rem;margin:20px 0 .25rem}
+    .cue-list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:12px}
+    .cue-card{border:2px solid var(--line);border-radius:var(--r);padding:12px;display:grid;gap:10px}
+    .cue-card.selected{outline:3px solid var(--focus);outline-offset:2px}
+    .cue-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+    .badges{display:flex;flex-wrap:wrap;gap:6px}
+    .badge{font-size:.82rem;font-weight:700;border:1px solid var(--line);border-radius:20px;padding:2px 8px}
+    .badge.warn{color:var(--warn)}
+    .badge.err{color:var(--err)}
+    .cue-times{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+    .cue-times>*{min-width:0}
+    .cue-actions{display:flex;flex-wrap:wrap;gap:8px}
+    .cue-actions button{padding:.35rem .7rem;min-height:40px;font-size:.92rem}
+    .export-bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:18px;padding-top:14px;border-top:2px solid var(--line)}
+    .export-bar .lab{margin:0}
+    .export-bar .btn-main{min-height:56px;font-size:1.1rem;padding-inline:1.4rem;background:var(--hue);color:var(--on-hue);border-color:var(--hue)}
+    .export-bar .note{margin:0}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#text" data-category>File and Text</a></p>
+      <h1>Subtitle Editor</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Edit SRT and WebVTT subtitles: fix timings, split or merge cues, shift times, fix overlaps and export. No upload.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="subtitle-editor.html" download="helpercove-subtitle-editor.html">Save offline copy</a></p>
+      <p class="note type-trust">Your edits stay in memory on this page. A reload discards them. Nothing is sent or saved in browser storage.</p>
+      <section class="stage" aria-label="Tool workspace">
+        <div class="controls">
+          <div class="block" role="group" aria-labelledby="import-title">
+            <h2 id="import-title">Open subtitles</h2>
+            <label for="source-input">Paste SRT or WebVTT text, or drop a .srt / .vtt file below</label>
+            <div id="drop-zone" class="dropzone">
+              <textarea id="source-input" rows="5" placeholder="1&#10;00:00:01,000 --&gt; 00:00:03,500&#10;Hello world"></textarea>
+            </div>
+            <div class="actions">
+              <button type="button" id="parse-btn">Load into editor</button>
+              <button type="button" id="sample-btn">Load sample</button>
+              <label class="pill file-pill" for="file-input">Open file<input type="file" id="file-input" class="sr" accept=".srt,.vtt,text/vtt,text/plain"></label>
+            </div>
+            <div id="import-report" class="report" role="status" aria-live="polite"></div>
+          </div>
+
+          <p id="totals" class="totals"></p>
+
+          <div class="toolbar" role="group" aria-label="Cue tools">
+            <div class="tgroup" role="group" aria-label="History and order">
+              <button type="button" id="undo-btn">Undo</button>
+              <button type="button" id="redo-btn">Redo</button>
+              <button type="button" id="sort-btn">Sort by start</button>
+              <button type="button" id="clear-btn">Clear</button>
+            </div>
+            <div class="tgroup" role="group" aria-label="Fix overlaps">
+              <div class="fld">
+                <label for="overlap-mode">Overlap fix</label>
+                <select id="overlap-mode">
+                  <option value="trim">Trim earlier cue</option>
+                  <option value="push">Push later cue</option>
+                </select>
+              </div>
+              <button type="button" id="fix-overlap-btn">Fix overlaps</button>
+            </div>
+            <div class="tgroup" role="group" aria-label="Shift times">
+              <div class="fld">
+                <label for="shift-seconds">Shift (seconds)</label>
+                <input id="shift-seconds" type="number" step="any" value="0" inputmode="decimal">
+              </div>
+              <button type="button" id="shift-all-btn">Shift all</button>
+              <button type="button" id="shift-selected-btn">Shift from selected</button>
+            </div>
+            <div class="tgroup" role="group" aria-label="Find and replace">
+              <div class="fld">
+                <label for="replace-find">Find</label>
+                <input id="replace-find" type="text" placeholder="teh" autocomplete="off">
+              </div>
+              <div class="fld">
+                <label for="replace-with">Replace with</label>
+                <input id="replace-with" type="text" placeholder="the" autocomplete="off">
+              </div>
+              <div class="fld">
+                <label for="match-case">Match case</label>
+                <input id="match-case" type="checkbox">
+              </div>
+              <button type="button" id="replace-btn">Replace all</button>
+            </div>
+          </div>
+
+          <h2 class="cue-title" id="cues-title">Cues</h2>
+          <p id="cue-empty" class="note">No cues yet. Paste subtitles or open a file, then click Load into editor.</p>
+          <ul id="cue-list" class="cue-list" aria-labelledby="cues-title"></ul>
+
+          <div class="export-bar" role="group" aria-label="Export">
+            <span class="lab" id="format-lab">Export format</span>
+            <button type="button" id="fmt-srt" aria-pressed="true">SRT</button>
+            <button type="button" id="fmt-vtt" aria-pressed="false">WebVTT</button>
+            <span class="note">File name: <span id="export-name">subtitles.srt</span></span>
+            <button type="button" id="export-btn" class="btn-main">Export</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="subtitle-editor.html" download="helpercove-subtitle-editor.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/subtitle-editor.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+      <div class="prose">
+        <h2>How this editor works</h2>
+        <p>Paste subtitle text or open a local .srt or .vtt file. The editor reads the cues and checks each timing. A badge shows when a cue is too fast (over 21 characters per second), shorter than 0.7 seconds, overlaps the previous cue, is empty or has bad times.</p>
+        <p>Edit text or timings in a cue card. Add, split, merge or delete cues, shift times, sort by start and fix overlaps by Trim or Push. Use Find and replace to change words in every cue at once. Undo keeps the last 60 steps in memory.</p>
+        <p>Choose SRT or WebVTT, then click Export. The editor builds the file text, reads it back and compares it with your edits before it downloads subtitles.srt or subtitles.vtt. Nothing is uploaded and nothing is saved in browser storage: a reload discards your edits.</p>
+        <h2>Limits</h2>
+        <p>File size cap: 5 MB. Times run from 00:00:00,000 to 999:59:59,999. Undo history: 60 steps. Cue text may contain tags such as &lt;b&gt;; they stay text and never run as HTML.</p>
+        <h2>Questions</h2>
+        <details><summary>Can I edit SRT and VTT files?</summary><p>Yes. Open or paste either format, edit the cues, and export as SRT or WebVTT.</p></details>
+        <details><summary>Does the editor check my timings?</summary><p>Yes. It flags cues that are too fast (over 21 characters per second), shorter than 0.7 seconds, overlap the previous cue, are empty or have bad times, and it can fix overlaps by trimming or pushing.</p></details>
+        <details><summary>Is my subtitle file uploaded?</summary><p>No. The file is read and edited in your browser; nothing is sent anywhere and nothing is saved in browser storage.</p></details>
+      </div>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/subtitle-editor/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    const MAX_MS = 3599999999; // [LIMIT] 999:59:59,999 in milliseconds
+    const CPS_LIMIT = 21; // reading speed limit, characters per second
+    const MIN_DISPLAY_MS = 700; // [LIMIT] shortest normal cue duration (ms)
+    const FILE_MAX_BYTES = 5 * 1024 * 1024; // [LIMIT] import cap: 5 MB of UTF-8 bytes
+    const HISTORY_LIMIT = 60; // [LIMIT] undo/redo steps kept in memory
+    const NEW_CUE_MS = 2000; // length of an inserted cue (ms)
+    const NEW_CUE_MIN_MS = 1000; // [LIMIT] shortest inserted cue (ms)
+    const FORMAT_SRT = "srt";
+    const FORMAT_VTT = "vtt";
+    let cueIdSeq = 0; // counter for unique cue ids (DOM keys)
+
+    // [SEC:messages]
+    // One place for all user-facing text (docs/01 rule 8).
+    const MSG = {
+      emptyInput: "Paste subtitle text or open a .srt or .vtt file first.",
+      noCues: "There are no cues.",
+      fileTooBig: "This file is over 5 MB.",
+      textTooBig: "This text is over 5 MB.",
+      fileReadError: "The file could not be read as text.",
+      badTimeInput: "Time is not valid. Use 00:01:23,450 or 00:01:23.450.",
+      shiftBad: "Enter a shift in seconds, for example 1.5 or -2.",
+      shiftNoSelection: "Select a cue first to shift from it.",
+      findEmpty: "Enter text to find.",
+      noMatches: "No matches found.",
+      noOverlaps: "No overlaps found.",
+      overlapFixed: function (mode, n) { return "Overlaps fixed (" + mode + "): " + n + " cue(s) changed."; },
+      replaced: function (n) { return "Replaced " + n + " match(es)."; },
+      loaded: function (c, e, w) { return "Loaded " + c + " cue(s)" + (e ? ", " + e + " error(s)" : "") + (w ? ", " + w + " warning(s)" : "") + "."; },
+      cleared: "Cleared.",
+      exportMismatch: "The exported text did not match the edits — nothing was downloaded.",
+      exportDone: function (name) { return "Downloaded " + name + "."; },
+      exportFailed: "The download could not start in this browser.",
+      exportErrors: function (n) { return "Fix " + n + " problem(s) before export: "; },
+      noteSkipped: function (n) { return "Line " + n + ": NOTE block skipped."; },
+      styleSkipped: function (n) { return "Line " + n + ": STYLE block skipped."; },
+      regionSkipped: function (n) { return "Line " + n + ": REGION block skipped."; },
+      noTimingLine: function (n) { return "Line " + n + ": no timing line with --> in this cue."; },
+      extraLinesBefore: function (n) { return "Line " + n + ": cue has extra lines before its timing line."; },
+      badCueTime: function (n) { return "Line " + n + ": start or end time is not valid."; },
+      negStart: function (n) { return "Cue " + n + ": start time is negative."; },
+      endAfterStart: function (n) { return "Cue " + n + ": end time must be after start time."; },
+      pastMax: function (n) { return "Cue " + n + ": end time is past 999:59:59,999."; },
+      emptyText: function (n) { return "Cue " + n + ": text is empty."; },
+      badgeOverlap: "overlap",
+      badgeBadTime: "bad time",
+      badgeEmpty: "empty",
+      badgeShort: "short",
+      badgeFast: "fast"
+    };
+
+    // [SEC:sample]
+    const SAMPLE_SRT = [
+      "1",
+      "00:00:01,000 --> 00:00:03,500",
+      "Hello world",
+      "",
+      "2",
+      "00:00:04,000 --> 00:00:07,000",
+      "This is a short sample.",
+      "Edit the cues and export them.",
+      "",
+      "3",
+      "00:00:07,500 --> 00:00:09,000",
+      "Third cue."
+    ].join("\n");
+
+    // [SEC:make-id]
+    /**
+     * Make a new unique cue id for DOM keys and undo copies.
+     * @returns {string} id such as "c12".
+     * EDGE: the counter only grows; ids are never reused in a page view.
+     * WHY: stable ids let two cue lists compare and key cards safely.
+     */
+    function makeId() {
+      cueIdSeq += 1;
+      return "c" + cueIdSeq;
+    }
+
+    // [SEC:parse-normalize]
+    /**
+     * Strip a leading BOM and convert CRLF/CR to LF.
+     * @param {string} raw - any input value.
+     * @returns {string} normalized text (empty string for non-strings).
+     * EDGE: non-string input returns ""; only one leading BOM is removed.
+     * WHY: all parsing works on LF text with known line numbers.
+     */
+    function normalizeInput(raw) {
+      if (typeof raw !== "string") return "";
+      return raw.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    }
+
+    // [SEC:detect-format]
+    /**
+     * Detect WebVTT or SRT from normalized text.
+     * @param {string} text - normalized subtitle text.
+     * @returns {"srt"|"vtt"} "vtt" when text starts with WEBVTT after leading spaces.
+     * EDGE: "WEBVTT" must be followed by space, tab, newline or end.
+     * WHY: the W3C WebVTT header identifies VTT files.
+     */
+    function detectFormat(text) {
+      const t = String(text).replace(/^[ \t\n]+/, "");
+      return /^WEBVTT(?:[ \t\n]|$)/.test(t) ? FORMAT_VTT : FORMAT_SRT;
+    }
+
+    // [SEC:parse-timecode]
+    // [ASSUME] Hours 1-3 digits (0-999); minutes and seconds 1-2 digits, value <= 59.
+    /**
+     * Parse an SRT/VTT timecode or plain seconds into milliseconds.
+     * @param {string} value - H:MM:SS,mmm, H:MM:SS.mmm, MM:SS.mmm or plain seconds.
+     * @returns {number|null} milliseconds in [0, MAX_MS], or null when invalid.
+     * EDGE: hours 1-3 digits (0-999), minutes/seconds <= 59, fraction 1-3 digits padded right.
+     * WHY: SRT and VTT share these forms; one parser keeps import and export in step.
+     */
+    function parseTimecode(value) {
+      if (typeof value !== "string") return null;
+      const t = value.trim();
+      if (!t) return null;
+      let m = /^(\d{1,3}):(\d{1,2}):(\d{1,2})([.,])(\d{1,3})$/.exec(t);
+      if (m) {
+        const h = parseInt(m[1], 10);
+        const mi = parseInt(m[2], 10);
+        const s = parseInt(m[3], 10);
+        if (h > 999 || mi > 59 || s > 59) return null;
+        const frac = parseInt((m[5] + "000").slice(0, 3), 10);
+        const total = ((h * 60 + mi) * 60 + s) * 1000 + frac;
+        return total >= 0 && total <= MAX_MS ? total : null;
+      }
+      m = /^(\d{1,3}):(\d{1,2})([.,])(\d{1,3})$/.exec(t);
+      if (m) {
+        const mi = parseInt(m[1], 10);
+        const s = parseInt(m[2], 10);
+        if (mi > 59 || s > 59) return null;
+        const frac = parseInt((m[4] + "000").slice(0, 3), 10);
+        const total = (mi * 60 + s) * 1000 + frac;
+        return total <= MAX_MS ? total : null;
+      }
+      m = /^(\d+)(?:\.(\d{1,3}))?$/.exec(t);
+      if (m) {
+        const s = parseInt(m[1], 10);
+        const frac = m[2] ? parseInt((m[2] + "000").slice(0, 3), 10) : 0;
+        const total = s * 1000 + frac;
+        return total <= MAX_MS ? total : null;
+      }
+      return null;
+    }
+
+    // [SEC:format-timecode]
+    /**
+     * Format milliseconds as an SRT or VTT timecode.
+     * @param {number} ms - milliseconds; clamped to [0, MAX_MS] and rounded.
+     * @param {"srt"|"vtt"} format - "srt" uses a comma, "vtt" uses a dot.
+     * @returns {string} HH:MM:SS,mmm or HH:MM:SS.mmm (hours pad to 2, up to 999).
+     * EDGE: NaN or non-finite values become 0; values over MAX_MS are clamped.
+     * WHY: export uses the separator of its target format.
+     */
+    function formatTimecode(ms, format) {
+      let v = Number(ms);
+      if (!isFinite(v)) v = 0;
+      v = Math.round(v);
+      if (v < 0) v = 0;
+      if (v > MAX_MS) v = MAX_MS;
+      const h = Math.floor(v / 3600000);
+      const mi = Math.floor((v % 3600000) / 60000);
+      const s = Math.floor((v % 60000) / 1000);
+      const frac = v % 1000;
+      const hh = h < 10 ? "0" + h : String(h);
+      const mm = mi < 10 ? "0" + mi : String(mi);
+      const ss = s < 10 ? "0" + s : String(s);
+      const fff = frac < 10 ? "00" + frac : (frac < 100 ? "0" + frac : String(frac));
+      return hh + ":" + mm + ":" + ss + (format === FORMAT_VTT ? "." : ",") + fff;
+    }
+    // [SEC:parse-subtitles]
+    // [SECURITY] Parses untrusted subtitle text; no DOM, no network.
+    // [PERF] One pass over the text; input capped at FILE_MAX_BYTES (5 MB).
+    // [ASSUME] Only the first block is treated as the WEBVTT header.
+    /**
+     * Parse SRT or WebVTT text into cues with line-numbered errors and warnings.
+     * @param {string} input - pasted or file subtitle text.
+     * @returns {{format:string,cues:Array,errors:Array<string>,warnings:Array<string>}} parse result.
+     * EDGE: malformed blocks are skipped; blank lines split blocks; BOM/CRLF normalized first.
+     * WHY: the spec parser keeps good cues and reports each bad block by line number.
+     */
+    function parseSubtitles(input) {
+      const text = normalizeInput(input);
+      const format = detectFormat(text);
+      const errors = [];
+      const warnings = [];
+      const cues = [];
+      const lines = text.split("\n");
+      const blocks = [];
+      let cur = null;
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i].trim() === "") {
+          if (cur) { blocks.push(cur); cur = null; }
+          continue;
+        }
+        if (!cur) cur = { lineNo: i + 1, items: [] };
+        cur.items.push({ n: i + 1, s: lines[i] });
+      }
+      if (cur) blocks.push(cur);
+      for (let bi = 0; bi < blocks.length; bi++) {
+        const block = blocks[bi];
+        const first = block.items[0];
+        const firstTrim = first.s.trim();
+        if (format === FORMAT_VTT && bi === 0 && /^WEBVTT(?:[ \t]|$)/.test(firstTrim)) continue;
+        if (format === FORMAT_VTT && /^NOTE(?:[ \t]|$)/.test(firstTrim)) { warnings.push(MSG.noteSkipped(first.n)); continue; }
+        if (format === FORMAT_VTT && /^STYLE(?:[ \t]|$)/.test(firstTrim)) { warnings.push(MSG.styleSkipped(first.n)); continue; }
+        if (format === FORMAT_VTT && /^REGION(?:[ \t]|$)/.test(firstTrim)) { warnings.push(MSG.regionSkipped(first.n)); continue; }
+        let tIdx = -1;
+        for (let k = 0; k < block.items.length; k++) {
+          if (block.items[k].s.indexOf("-->") !== -1) { tIdx = k; break; }
+        }
+        if (tIdx === -1) { errors.push(MSG.noTimingLine(first.n)); continue; }
+        if (tIdx > 1) { errors.push(MSG.extraLinesBefore(block.items[tIdx].n)); continue; }
+        const timing = block.items[tIdx].s;
+        const arrow = timing.indexOf("-->");
+        const startStr = timing.slice(0, arrow).trim();
+        const right = timing.slice(arrow + 3).trim();
+        const mEnd = /^(\S+)(?:\s+([\s\S]*))?$/.exec(right);
+        const endStr = mEnd ? mEnd[1] : "";
+        const settings = format === FORMAT_VTT && mEnd && mEnd[2] ? mEnd[2].trim() : "";
+        const startMs = parseTimecode(startStr);
+        const endMs = parseTimecode(endStr);
+        if (startMs === null || endMs === null) { errors.push(MSG.badCueTime(block.items[tIdx].n)); continue; }
+        const textLines = [];
+        for (let k = tIdx + 1; k < block.items.length; k++) textLines.push(block.items[k].s);
+        cues.push({ id: makeId(), startMs: startMs, endMs: endMs, text: textLines.join("\n"), settings: settings });
+      }
+      return { format: format, cues: cues, errors: errors, warnings: warnings };
+    }
+
+    // [SEC:validate-cues]
+    /**
+     * Check cues for export: no cues, negative start, bad end, end past MAX_MS, empty text.
+     * @param {Array} cues - cue list.
+     * @returns {Array<string>} error messages; empty when all cues are valid.
+     * EDGE: empty list returns one error; every bad cue adds its own message.
+     * WHY: export must never write a file with impossible timings or empty cues.
+     */
+    function validateCues(cues) {
+      const errors = [];
+      if (!cues || cues.length === 0) { errors.push(MSG.noCues); return errors; }
+      for (let i = 0; i < cues.length; i++) {
+        const c = cues[i];
+        const n = i + 1;
+        if (c.startMs < 0) errors.push(MSG.negStart(n));
+        if (c.endMs <= c.startMs) errors.push(MSG.endAfterStart(n));
+        if (c.endMs > MAX_MS) errors.push(MSG.pastMax(n));
+        if (String(c.text).trim() === "") errors.push(MSG.emptyText(n));
+      }
+      return errors;
+    }
+
+    // [SEC:count-chars]
+    /**
+     * Count subtitle characters without line breaks and without <...> tags.
+     * @param {string} text - cue text.
+     * @returns {number} character count.
+     * EDGE: tags are removed with a simple pattern; plain < is kept.
+     * WHY: the 21 cps reading-speed rule counts spoken characters only.
+     */
+    function countChars(text) {
+      return String(text).replace(/<[^<>]*>/g, "").replace(/[\r\n]/g, "").length;
+    }
+
+    // [SEC:cue-stats]
+    /**
+     * Compute duration, characters, cps and warning flags for one cue.
+     * @param {Object} cue - cue {startMs, endMs, text}.
+     * @param {number|null} prevEnd - end ms of the previous cue, or null.
+     * @returns {{durationMs:number,chars:number,cps:number,flags:Object}} stats and flags.
+     * EDGE: duration <= 0 gives cps 0 and no fast flag; overlap needs a previous cue.
+     * WHY: flags follow the spec: fast cps > 21, short < 700 ms, overlap start < prev end.
+     */
+    function cueStats(cue, prevEnd) {
+      const durationMs = cue.endMs - cue.startMs;
+      const chars = countChars(cue.text);
+      const cps = durationMs > 0 ? chars / (durationMs / 1000) : 0;
+      const hasPrev = prevEnd !== null && prevEnd !== undefined;
+      return {
+        durationMs: durationMs,
+        chars: chars,
+        cps: cps,
+        flags: {
+          empty: String(cue.text).trim() === "",
+          badTime: durationMs <= 0,
+          short: durationMs > 0 && durationMs < MIN_DISPLAY_MS,
+          fast: durationMs > 0 && cps > CPS_LIMIT,
+          overlap: hasPrev && cue.startMs < prevEnd
+        }
+      };
+    }
+
+    // [SEC:analyze-cues]
+    /**
+     * Analyze every cue and count the warning flags for the totals line.
+     * @param {Array} cues - cue list.
+     * @returns {{rows:Array,cueCount:number,totalMs:number,counts:Object}} analysis result.
+     * EDGE: empty list gives zero counts; negative durations add 0 to totalMs.
+     * WHY: one pass gives both the per-cue badges and the totals.
+     */
+    function analyzeCues(cues) {
+      const rows = [];
+      const counts = { fast: 0, short: 0, overlap: 0, empty: 0, badTime: 0 };
+      let totalMs = 0;
+      for (let i = 0; i < cues.length; i++) {
+        const prevEnd = i > 0 ? cues[i - 1].endMs : null;
+        const st = cueStats(cues[i], prevEnd);
+        rows.push(st);
+        if (st.flags.fast) counts.fast++;
+        if (st.flags.short) counts.short++;
+        if (st.flags.overlap) counts.overlap++;
+        if (st.flags.empty) counts.empty++;
+        if (st.flags.badTime) counts.badTime++;
+        if (st.durationMs > 0) totalMs += st.durationMs;
+      }
+      return { rows: rows, cueCount: cues.length, totalMs: totalMs, counts: counts };
+    }
+
+    // [SEC:format-subtitles]
+    // [DECISION] SRT export drops cue settings; VTT keeps them after the end time.
+    /**
+     * Build SRT or WebVTT text from the cue list, renumbered from 1.
+     * @param {Array} cues - cue list in export order.
+     * @param {"srt"|"vtt"} format - output format.
+     * @returns {string} file text.
+     * EDGE: VTT with no cues returns just the header; SRT with no cues returns "".
+     * WHY: the exporter re-parses this text to prove the round trip matches.
+     */
+    function formatSubtitles(cues, format) {
+      const fmt = format === FORMAT_VTT ? FORMAT_VTT : FORMAT_SRT;
+      const parts = [];
+      for (let i = 0; i < cues.length; i++) {
+        const c = cues[i];
+        let head = formatTimecode(c.startMs, fmt) + " --> " + formatTimecode(c.endMs, fmt);
+        if (fmt === FORMAT_VTT && c.settings) head += " " + c.settings;
+        parts.push((i + 1) + "\n" + head + "\n" + c.text);
+      }
+      if (fmt === FORMAT_VTT) return "WEBVTT\n\n" + (parts.length ? parts.join("\n\n") + "\n" : "");
+      return parts.length ? parts.join("\n\n") + "\n" : "";
+    }
+
+    // [SEC:cues-equal]
+    // [DECISION] SRT round-trip ignores settings; VTT compares them.
+    /**
+     * Compare two cue lists for the export round-trip check.
+     * @param {Array} a - edited cues.
+     * @param {Array} b - cues parsed from the exported text.
+     * @param {"srt"|"vtt"} format - VTT compares settings; SRT ignores them.
+     * @returns {boolean} true when count, times, text and (for VTT) settings match.
+     * EDGE: non-arrays return false; ids are not compared.
+     * WHY: spec says SRT export drops settings while VTT keeps them.
+     */
+    function cuesEqual(a, b, format) {
+      if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+      const checkSettings = format === FORMAT_VTT;
+      for (let i = 0; i < a.length; i++) {
+        if (a[i].startMs !== b[i].startMs || a[i].endMs !== b[i].endMs) return false;
+        if (a[i].text !== b[i].text) return false;
+        if (checkSettings && String(a[i].settings || "") !== String(b[i].settings || "")) return false;
+      }
+      return true;
+    }
+    // [SEC:clone-cues]
+    /**
+     * Deep-copy a cue list so undo snapshots never share cue objects.
+     * @param {Array} cues - cue list (may be empty).
+     * @returns {Array} new list with copied cue objects.
+     * EDGE: non-array input returns an empty list.
+     * WHY: every edit works on copies, so undo stays exact.
+     */
+    function cloneCues(cues) {
+      const out = [];
+      if (!Array.isArray(cues)) return out;
+      for (let i = 0; i < cues.length; i++) {
+        const c = cues[i];
+        out.push({ id: c.id, startMs: c.startMs, endMs: c.endMs, text: c.text, settings: c.settings || "" });
+      }
+      return out;
+    }
+
+    // [SEC:add-cue]
+    // [DECISION] Inserted cue is 2000 ms; near MAX_MS it shrinks to the 1000 ms minimum.
+    /**
+     * Insert a 2000 ms cue before or after a cue, clamped to [0, MAX_MS] with 1000 ms minimum.
+     * @param {Array} cues - cue list.
+     * @param {number|null} index - base cue index, or null to append after the last cue.
+     * @param {"before"|"after"} where - side of the base cue.
+     * @returns {{cues:Array,index:number}} new list and the new cue index.
+     * EDGE: no base appends after the last cue's end (0 for an empty list); times clamp at MAX_MS.
+     * WHY: spec: new cue is 2000 ms and always stays at least 1000 ms long.
+     */
+    function addCue(cues, index, where) {
+      const list = cloneCues(cues);
+      const hasBase = index !== null && index !== undefined && index >= 0 && index < list.length;
+      let start;
+      if (hasBase) start = where === "before" ? list[index].startMs : list[index].endMs;
+      else start = list.length ? list[list.length - 1].endMs : 0;
+      let s = Math.max(0, Math.min(MAX_MS, start));
+      let e = s + NEW_CUE_MS;
+      if (e > MAX_MS) e = MAX_MS;
+      if (e - s < NEW_CUE_MIN_MS) s = Math.max(0, e - NEW_CUE_MIN_MS);
+      const cue = { id: makeId(), startMs: s, endMs: e, text: "", settings: "" };
+      let at;
+      if (hasBase && where === "before") at = index;
+      else if (hasBase) at = index + 1;
+      else at = list.length;
+      list.splice(at, 0, cue);
+      return { cues: list, index: at };
+    }
+
+    // [SEC:split-text]
+    /**
+     * Split cue text near the middle, at the nearest space when both halves stay non-empty.
+     * @param {string} text - cue text.
+     * @returns {Array<string>} two trimmed text halves.
+     * EDGE: empty text returns two empty strings; no usable space splits at the middle character.
+     * WHY: word-aware splits keep each half readable.
+     */
+    function splitTextAtMiddle(text) {
+      const t = String(text);
+      if (t.length === 0) return ["", ""];
+      const mid = Math.floor(t.length / 2);
+      let best = -1;
+      let bestDist = Infinity;
+      for (let i = 0; i < t.length; i++) {
+        if (t.charAt(i) !== " ") continue;
+        if (t.slice(0, i).trim() === "" || t.slice(i + 1).trim() === "") continue;
+        const d = Math.abs(i - mid);
+        if (d < bestDist) { bestDist = d; best = i; }
+      }
+      if (best !== -1) return [t.slice(0, best).trim(), t.slice(best + 1).trim()];
+      const cut = Math.max(1, mid);
+      return [t.slice(0, cut).trim(), t.slice(cut).trim()];
+    }
+
+    // [SEC:split-cue]
+    /**
+     * Split one cue at the middle of its duration into two cues.
+     * @param {Array} cues - cue list.
+     * @param {number} index - cue index.
+     * @returns {{cues:Array,index:number}} new list; index is the original index.
+     * EDGE: bad index returns a copy unchanged with index -1; empty text gives empty halves.
+     * WHY: the duration midpoint keeps both cues the same length.
+     */
+    function splitCue(cues, index) {
+      const list = cloneCues(cues);
+      if (index < 0 || index >= list.length) return { cues: list, index: -1 };
+      const c = list[index];
+      const mid = c.startMs + Math.floor((c.endMs - c.startMs) / 2);
+      const parts = splitTextAtMiddle(c.text);
+      const first = { id: c.id, startMs: c.startMs, endMs: mid, text: parts[0], settings: c.settings };
+      const second = { id: makeId(), startMs: mid, endMs: c.endMs, text: parts[1], settings: c.settings };
+      list.splice(index, 1, first, second);
+      return { cues: list, index: index };
+    }
+
+    // [SEC:merge-next]
+    // [DECISION] Empty cue text is left out of the join so no blank line is added.
+    /**
+     * Merge a cue with the next cue: join texts with a newline, keep start of first, end of second.
+     * @param {Array} cues - cue list.
+     * @param {number} index - cue index.
+     * @returns {{cues:Array,index:number}} new list; index is the original index.
+     * EDGE: last cue or bad index returns a copy unchanged; empty texts add no blank line.
+     * WHY: spec join keeps the first cue's settings and the merged time range.
+     */
+    function mergeNext(cues, index) {
+      const list = cloneCues(cues);
+      if (index < 0 || index + 1 >= list.length) return { cues: list, index: index };
+      const a = list[index];
+      const b = list[index + 1];
+      const parts = [];
+      if (a.text !== "") parts.push(a.text);
+      if (b.text !== "") parts.push(b.text);
+      list.splice(index, 2, { id: a.id, startMs: a.startMs, endMs: b.endMs, text: parts.join("\n"), settings: a.settings });
+      return { cues: list, index: index };
+    }
+
+    // [SEC:delete-cue]
+    /**
+     * Remove one cue from the list.
+     * @param {Array} cues - cue list.
+     * @param {number} index - cue index.
+     * @returns {Array} new list without the cue.
+     * EDGE: bad index returns a copy unchanged.
+     * WHY: delete is a plain copy so undo can restore the removed cue.
+     */
+    function deleteCue(cues, index) {
+      const list = cloneCues(cues);
+      if (index >= 0 && index < list.length) list.splice(index, 1);
+      return list;
+    }
+
+    // [SEC:shift-cues]
+    /**
+     * Shift times by delta ms for every cue or from one index on, clamped to [0, MAX_MS].
+     * @param {Array} cues - cue list.
+     * @param {number} deltaMs - shift in ms (negative goes earlier).
+     * @param {number|null} fromIndex - first cue to shift, or 0 for all.
+     * @returns {Array} new list with shifted times.
+     * EDGE: an end past MAX_MS clamps to MAX_MS and moves the start back by the overflow; starts stop at 0.
+     * WHY: spec shift rule keeps cue length when the end hits the upper limit.
+     */
+    function shiftCues(cues, deltaMs, fromIndex) {
+      const list = cloneCues(cues);
+      const delta = Math.round(Number(deltaMs));
+      if (!isFinite(delta) || delta === 0) return list;
+      const startAt = fromIndex === null || fromIndex === undefined ? 0 : Math.max(0, fromIndex);
+      for (let i = startAt; i < list.length; i++) {
+        const c = list[i];
+        let s = c.startMs + delta;
+        let e = c.endMs + delta;
+        if (e > MAX_MS) {
+          const overflow = e - MAX_MS;
+          e = MAX_MS;
+          s -= overflow;
+        }
+        if (s < 0) s = 0;
+        if (e < 0) e = 0;
+        if (e < s) e = s;
+        c.startMs = s;
+        c.endMs = e;
+      }
+      return list;
+    }
+
+    // [SEC:fix-overlaps]
+    /**
+     * Fix overlaps in list order: "trim" cuts the earlier cue, "push" moves the later cue.
+     * @param {Array} cues - cue list.
+     * @param {"trim"|"push"} mode - fix mode.
+     * @returns {Array} new list with overlaps removed.
+     * EDGE: trim drops a cue whose end becomes <= its start; push clamps ends at MAX_MS.
+     * WHY: spec: Trim = earlier end moves to next start; Push = later cue starts at earlier end.
+     */
+    function fixOverlaps(cues, mode) {
+      const list = cloneCues(cues);
+      const out = [];
+      for (let i = 0; i < list.length; i++) {
+        const c = list[i];
+        while (out.length > 0 && c.startMs < out[out.length - 1].endMs) {
+          const prev = out[out.length - 1];
+          if (mode === "push") {
+            const dur = Math.max(0, c.endMs - c.startMs);
+            c.startMs = prev.endMs;
+            c.endMs = Math.min(MAX_MS, prev.endMs + dur);
+            break;
+          }
+          prev.endMs = c.startMs;
+          if (prev.endMs - prev.startMs <= 0) { out.pop(); continue; }
+          break;
+        }
+        out.push(c);
+      }
+      return out;
+    }
+
+    // [SEC:sort-cues]
+    /**
+     * Sort cues by start time, then end time (stable sort keeps equal cues in order).
+     * @param {Array} cues - cue list.
+     * @returns {Array} new sorted list.
+     * EDGE: equal start and end keep their old order (stable sort in modern engines).
+     * WHY: export order must follow the timeline.
+     */
+    function sortCues(cues) {
+      const list = cloneCues(cues);
+      list.sort(function (a, b) { return (a.startMs - b.startMs) || (a.endMs - b.endMs); });
+      return list;
+    }
+
+    // [SEC:escape-regexp]
+    /**
+     * Escape regex special characters so literal text can be searched.
+     * @param {string} s - literal text.
+     * @returns {string} text safe for the RegExp constructor.
+     * EDGE: empty input returns "".
+     * WHY: find and replace must match literal characters only.
+     */
+    function escapeRegExp(s) {
+      return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    // [SEC:replace-text]
+    // [DECISION] Case-insensitive replace keeps the first letter's case (spec test 10: Teh -> The).
+    /**
+     * Literal find and replace on every cue text; case-insensitive keeps the first letter's case.
+     * @param {Array} cues - cue list.
+     * @param {string} find - literal text to find (empty does nothing).
+     * @param {string} replacement - literal replacement text.
+     * @param {boolean} matchCase - true for case-sensitive matching.
+     * @returns {{cues:Array,count:number}} new list and total matches replaced.
+     * EDGE: empty find returns a copy with count 0; "$&" in replacement stays literal.
+     * WHY: spec test: teh->the on "Teh cat and teh dog" gives "The cat and the dog".
+     */
+    function replaceText(cues, find, replacement, matchCase) {
+      const list = cloneCues(cues);
+      const needle = String(find);
+      const rep = String(replacement);
+      if (needle === "") return { cues: list, count: 0 };
+      let total = 0;
+      const re = new RegExp(escapeRegExp(needle), "gi");
+      for (let i = 0; i < list.length; i++) {
+        const t = list[i].text;
+        if (matchCase) {
+          const parts = t.split(needle);
+          const n = parts.length - 1;
+          if (n > 0) { list[i].text = parts.join(rep); total += n; }
+        } else {
+          let n = 0;
+          const next = t.replace(re, function (m) {
+            n += 1;
+            if (rep && m.charAt(0) === m.charAt(0).toUpperCase() && m.charAt(0) !== m.charAt(0).toLowerCase()) {
+              return rep.charAt(0).toUpperCase() + rep.slice(1);
+            }
+            return rep;
+          });
+          if (n > 0) { list[i].text = next; total += n; }
+        }
+      }
+      return { cues: list, count: total };
+    }
+
+    // [SEC:byte-length]
+    /**
+     * Measure UTF-8 byte length for the 5 MB pasted-text cap.
+     * @param {string} text - input text.
+     * @returns {number} byte count; falls back to string length without TextEncoder.
+     * EDGE: measured once per load to keep large pastes fast.
+     * WHY: the cap counts bytes, like file.size does.
+     */
+    function byteLength(text) {
+      if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(text).length;
+      return String(text).length;
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    // In-memory state only: a reload discards everything (no browser storage).
+    const state = {
+      cues: [],
+      selected: null, // index of the selected cue, or null
+      format: FORMAT_SRT,
+      undo: [], // saved cue lists before each edit, max HISTORY_LIMIT
+      redo: [] // cue lists for redo, cleared by a new edit
+    };
+
+    // [SEC:dom-refs]
+    /**
+     * Get an element by id.
+     * @param {string} id - element id.
+     * @returns {HTMLElement|null} the element, or null.
+     * EDGE: missing ids return null; callers own the elements they use.
+     * WHY: short alias keeps the controller code small.
+     */
+    function $(id) { return document.getElementById(id); }
+
+    // [SEC:status]
+    /**
+     * Show a message in the status line under the cue list.
+     * @param {string} text - message to show (plain text only).
+     * @param {string} [kind] - "", "ok" or "err".
+     * @returns {void}
+     * EDGE: text is set with textContent, so tags show as text.
+     * WHY: one status line for results and errors (aria-live).
+     */
+    function setStatus(text, kind) {
+      const el = $("status-msg");
+      el.textContent = text || "";
+      el.className = "status " + (kind || "");
+    }
+
+    // [SEC:report]
+    /**
+     * Show the import report (errors and warnings with line numbers).
+     * @param {Array<{text:string,kind:string}>} items - lines to show.
+     * @returns {void}
+     * EDGE: an empty list clears the report.
+     * WHY: import problems stay visible next to the loaded cues.
+     */
+    function setReport(items) {
+      const box = $("import-report");
+      while (box.firstChild) box.removeChild(box.firstChild);
+      for (let i = 0; i < items.length; i++) {
+        const d = document.createElement("div");
+        d.className = items[i].kind === "err" ? "err" : "warn";
+        d.textContent = items[i].text;
+        box.appendChild(d);
+      }
+    }
+
+    // [SEC:history]
+    /**
+     * Save the current cue list before a change and clear the redo stack.
+     * @returns {void}
+     * EDGE: keeps only the last HISTORY_LIMIT (60) snapshots.
+     * WHY: undo/redo uses deep copies in memory; no storage is used.
+     */
+    function snapshot() {
+      state.undo.push(cloneCues(state.cues));
+      if (state.undo.length > HISTORY_LIMIT) state.undo.shift();
+      state.redo = [];
+      $("undo-btn").disabled = false;
+      $("redo-btn").disabled = true;
+    }
+
+    /**
+     * Restore the previous cue list.
+     * @returns {void}
+     * EDGE: does nothing when the undo stack is empty.
+     * WHY: the redo stack keeps the current list to allow redo.
+     */
+    function doUndo() {
+      if (!state.undo.length) return;
+      state.redo.push(cloneCues(state.cues));
+      if (state.redo.length > HISTORY_LIMIT) state.redo.shift();
+      state.cues = state.undo.pop();
+      state.selected = null;
+      renderAll();
+      setStatus("", "");
+    }
+
+    /**
+     * Reapply the next cue list after an undo.
+     * @returns {void}
+     * EDGE: does nothing when the redo stack is empty.
+     * WHY: a new edit clears redo, so redo only replays undone edits.
+     */
+    function doRedo() {
+      if (!state.redo.length) return;
+      state.undo.push(cloneCues(state.cues));
+      if (state.undo.length > HISTORY_LIMIT) state.undo.shift();
+      state.cues = state.redo.pop();
+      state.selected = null;
+      renderAll();
+      setStatus("", "");
+    }
+
+    // [SEC:edit-commit]
+    /**
+     * Apply a new cue list as one undoable edit.
+     * @param {Array} newCues - cue list after the edit.
+     * @param {number|null} newSelected - selected index after the edit, or null.
+     * @returns {void}
+     * EDGE: selection is cleared when it falls outside the new list.
+     * WHY: every edit goes through one path, so undo is never missed.
+     */
+    function commitEdit(newCues, newSelected) {
+      snapshot();
+      state.cues = newCues;
+      state.selected = newSelected;
+      if (state.selected !== null && (state.selected < 0 || state.selected >= state.cues.length)) state.selected = null;
+      renderAll();
+    }
+    // [SEC:render-badges]
+    /**
+     * Build the warning badges for one cue from its stats.
+     * @param {Object} stats - result of cueStats for the cue.
+     * @returns {DocumentFragment} spans with badge text.
+     * EDGE: no flags returns an empty fragment.
+     * WHY: badges are plain text nodes built with createElement.
+     */
+    function buildBadges(stats) {
+      const frag = document.createDocumentFragment();
+      const defs = [
+        ["overlap", MSG.badgeOverlap, "err"],
+        ["badTime", MSG.badgeBadTime, "err"],
+        ["empty", MSG.badgeEmpty, "err"],
+        ["short", MSG.badgeShort, "warn"],
+        ["fast", MSG.badgeFast, "warn"]
+      ];
+      for (let i = 0; i < defs.length; i++) {
+        if (!stats.flags[defs[i][0]]) continue;
+        const s = document.createElement("span");
+        s.className = "badge " + defs[i][2];
+        s.textContent = defs[i][1];
+        frag.appendChild(s);
+      }
+      return frag;
+    }
+
+    // [SEC:render-analysis]
+    /**
+     * Recompute totals and badge lists from the cue list without rebuilding cards.
+     * @returns {Object} the analysis result.
+     * EDGE: works when the list is empty (all counts 0).
+     * WHY: live typing updates totals without losing input focus.
+     */
+    function refreshAnalysis() {
+      const analysis = analyzeCues(state.cues);
+      const t = $("totals");
+      while (t.firstChild) t.removeChild(t.firstChild);
+      const items = [
+        "Cues: " + analysis.cueCount,
+        "Total cue time: " + (analysis.totalMs / 1000).toFixed(2) + " s",
+        "Fast: " + analysis.counts.fast,
+        "Short: " + analysis.counts.short,
+        "Overlap: " + analysis.counts.overlap,
+        "Empty: " + analysis.counts.empty,
+        "Bad time: " + analysis.counts.badTime
+      ];
+      for (let i = 0; i < items.length; i++) {
+        const s = document.createElement("span");
+        s.textContent = items[i];
+        t.appendChild(s);
+      }
+      const boxes = document.querySelectorAll("[data-badge-index]");
+      for (let i = 0; i < boxes.length; i++) {
+        const box = boxes[i];
+        const idx = parseInt(box.getAttribute("data-badge-index"), 10);
+        while (box.firstChild) box.removeChild(box.firstChild);
+        if (analysis.rows[idx]) box.appendChild(buildBadges(analysis.rows[idx]));
+      }
+      return analysis;
+    }
+
+    // [SEC:render-field]
+    /**
+     * Wrap a label and control in one field block.
+     * @param {string} text - label text.
+     * @param {HTMLElement} control - input, select or textarea with an id.
+     * @returns {HTMLDivElement} wrapper with the label linked by id.
+     * EDGE: a control without an id gets a label with no link.
+     * WHY: keeps labels next to inputs in the grid layout.
+     */
+    function makeField(text, control) {
+      const wrap = document.createElement("div");
+      wrap.className = "fld";
+      const lab = document.createElement("label");
+      lab.setAttribute("for", control.id || "");
+      lab.textContent = text;
+      wrap.appendChild(lab);
+      wrap.appendChild(control);
+      return wrap;
+    }
+
+    // [SEC:render-cue-card]
+    // [SECURITY] Cue text and times go into .value/textContent only, never parsed as HTML.
+    /**
+     * Build one cue card (times, text, badges, per-cue buttons).
+     * @param {Object} cue - cue {id, startMs, endMs, text, settings}.
+     * @param {number} idx - zero-based cue index.
+     * @param {Object} stats - cueStats result for this cue.
+     * @returns {HTMLLIElement} the card element.
+     * EDGE: text and times use .value and textContent only; tags show as text.
+     * WHY: one card per cue gives direct editing and a clear tab order.
+     */
+    function buildCueCard(cue, idx, stats) {
+      const li = document.createElement("li");
+      li.className = "cue-card" + (state.selected === idx ? " selected" : "");
+      li.setAttribute("data-index", String(idx));
+
+      const head = document.createElement("div");
+      head.className = "cue-head";
+      const title = document.createElement("strong");
+      title.textContent = "Cue " + (idx + 1);
+      head.appendChild(title);
+      const badges = document.createElement("span");
+      badges.className = "badges";
+      badges.setAttribute("data-badge-index", String(idx));
+      badges.appendChild(buildBadges(stats));
+      head.appendChild(badges);
+      li.appendChild(head);
+
+      const times = document.createElement("div");
+      times.className = "cue-times";
+      const startIn = document.createElement("input");
+      startIn.type = "text";
+      startIn.id = "cue-start-" + idx;
+      startIn.value = formatTimecode(cue.startMs, state.format);
+      startIn.setAttribute("autocomplete", "off");
+      startIn.setAttribute("inputmode", "decimal");
+      /* #cue-start-<idx> change -> parseTimecode; bad input shows MSG.badTimeInput in #status-msg and restores the old value. */
+      startIn.addEventListener("change", function () {
+        const ms = parseTimecode(startIn.value);
+        if (ms === null) {
+          startIn.value = formatTimecode(state.cues[idx].startMs, state.format);
+          setStatus(MSG.badTimeInput, "err");
+          return;
+        }
+        startIn.value = formatTimecode(ms, state.format);
+        if (ms === state.cues[idx].startMs) return;
+        snapshot();
+        state.cues[idx].startMs = ms;
+        refreshAnalysis();
+        setStatus("", "");
+      });
+      times.appendChild(makeField("Start", startIn));
+      const endIn = document.createElement("input");
+      endIn.type = "text";
+      endIn.id = "cue-end-" + idx;
+      endIn.value = formatTimecode(cue.endMs, state.format);
+      endIn.setAttribute("autocomplete", "off");
+      endIn.setAttribute("inputmode", "decimal");
+      /* #cue-end-<idx> change -> parseTimecode; bad input shows MSG.badTimeInput in #status-msg and restores the old value. */
+      endIn.addEventListener("change", function () {
+        const ms = parseTimecode(endIn.value);
+        if (ms === null) {
+          endIn.value = formatTimecode(state.cues[idx].endMs, state.format);
+          setStatus(MSG.badTimeInput, "err");
+          return;
+        }
+        endIn.value = formatTimecode(ms, state.format);
+        if (ms === state.cues[idx].endMs) return;
+        snapshot();
+        state.cues[idx].endMs = ms;
+        refreshAnalysis();
+        setStatus("", "");
+      });
+      times.appendChild(makeField("End", endIn));
+      li.appendChild(times);
+
+      const ta = document.createElement("textarea");
+      ta.id = "cue-text-" + idx;
+      ta.rows = 2;
+      ta.value = cue.text;
+      /* #cue-text-<idx> input -> saves one undo snapshot per focus session, updates cue text and totals; blur ends the session. */
+      ta.addEventListener("input", function () {
+        if (ta.getAttribute("data-dirty") !== "1") {
+          snapshot();
+          ta.setAttribute("data-dirty", "1");
+        }
+        state.cues[idx].text = ta.value;
+        refreshAnalysis();
+      });
+      ta.addEventListener("blur", function () {
+        ta.removeAttribute("data-dirty");
+      });
+      li.appendChild(makeField("Text", ta));
+
+      const actions = document.createElement("div");
+      actions.className = "cue-actions";
+      const btns = [
+        ["Select", "select", false],
+        ["Add before", "before", false],
+        ["Add after", "after", false],
+        ["Split", "split", false],
+        ["Merge next", "merge", idx + 1 >= state.cues.length],
+        ["Delete", "delete", false]
+      ];
+      for (let b = 0; b < btns.length; b++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = btns[b][0];
+        btn.setAttribute("data-action", btns[b][1]);
+        if (btns[b][1] === "select") btn.setAttribute("aria-pressed", state.selected === idx ? "true" : "false");
+        if (btns[b][2]) btn.disabled = true;
+        actions.appendChild(btn);
+      }
+      li.appendChild(actions);
+      return li;
+    }
+
+    // [SEC:render-cues]
+    // [PERF] One card per cue; the 5 MB import cap bounds the list.
+    /**
+     * Rebuild the cue list DOM from state.
+     * @param {Object} analysis - analyzeCues result.
+     * @returns {void}
+     * EDGE: shows a hint when there are no cues; builds into a fragment for speed.
+     * WHY: one render path keeps the DOM in sync with the cue list.
+     */
+    function renderCues(analysis) {
+      const list = $("cue-list");
+      while (list.firstChild) list.removeChild(list.firstChild);
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < state.cues.length; i++) {
+        const prevEnd = i > 0 ? state.cues[i - 1].endMs : null;
+        const st = analysis.rows[i] || cueStats(state.cues[i], prevEnd);
+        frag.appendChild(buildCueCard(state.cues[i], i, st));
+      }
+      list.appendChild(frag);
+      $("cue-empty").hidden = state.cues.length > 0;
+      $("shift-selected-btn").disabled = state.selected === null;
+    }
+
+    // [SEC:render-all]
+    /**
+     * Redraw totals, cue list, export name and button states from state.
+     * @returns {void}
+     * EDGE: disabled undo/redo and shift buttons follow the stacks and selection.
+     * WHY: every edit and import ends here so the page never shows stale data.
+     */
+    function renderAll() {
+      const analysis = refreshAnalysis();
+      renderCues(analysis);
+      $("undo-btn").disabled = state.undo.length === 0;
+      $("redo-btn").disabled = state.redo.length === 0;
+      const isVtt = state.format === FORMAT_VTT;
+      $("fmt-srt").setAttribute("aria-pressed", isVtt ? "false" : "true");
+      $("fmt-vtt").setAttribute("aria-pressed", isVtt ? "true" : "false");
+      $("export-name").textContent = isVtt ? "subtitles.vtt" : "subtitles.srt";
+    }
+    // [SEC:parse-input]
+    // [DECISION] Loading new text clears undo/redo history.
+    /**
+     * Parse subtitle text and replace the editor state.
+     * @param {string} text - SRT or VTT text.
+     * @returns {void}
+     * EDGE: malformed blocks are skipped and listed in the report; undo history resets.
+     * WHY: loaded text replaces the whole draft, so undo history starts fresh.
+     */
+    function adoptText(text) {
+      const res = parseSubtitles(text);
+      state.cues = res.cues;
+      state.format = res.format === FORMAT_VTT ? FORMAT_VTT : FORMAT_SRT;
+      state.selected = null;
+      state.undo = [];
+      state.redo = [];
+      const items = [];
+      for (let i = 0; i < res.errors.length; i++) items.push({ text: res.errors[i], kind: "err" });
+      for (let i = 0; i < res.warnings.length; i++) items.push({ text: res.warnings[i], kind: "warn" });
+      setReport(items);
+      renderAll();
+      setStatus(MSG.loaded(res.cues.length, res.errors.length, res.warnings.length), res.errors.length ? "err" : "ok");
+    }
+
+    // [SEC:file-load]
+    // [SECURITY] File text is read locally as UTF-8 and treated as data only.
+    /**
+     * Read one local subtitle file as text and load it.
+     * @param {File} file - chosen or dropped file.
+     * @returns {void}
+     * EDGE: over FILE_MAX_BYTES or read failure shows an error and keeps the current cues.
+     * WHY: FileReader reads text on this device only; file text is treated as data.
+     */
+    function loadFile(file) {
+      if (!file) return;
+      if (file.size > FILE_MAX_BYTES) {
+        setReport([{ text: MSG.fileTooBig, kind: "err" }]);
+        setStatus(MSG.fileTooBig, "err");
+        return;
+      }
+      const reader = new FileReader();
+      /* reader.onerror -> shows MSG.fileReadError in #import-report and #status-msg. */
+      reader.onerror = function () {
+        setReport([{ text: MSG.fileReadError, kind: "err" }]);
+        setStatus(MSG.fileReadError, "err");
+      };
+      /* reader.onload -> takes the text result and calls adoptText; non-string results become "". */
+      reader.onload = function () {
+        adoptText(typeof reader.result === "string" ? reader.result : "");
+      };
+      reader.readAsText(file);
+    }
+
+    // [SEC:events-import]
+    // [DECISION] Paste cap counts UTF-8 bytes (5 * 1024 * 1024), same as file.size.
+    /**
+     * Event handler for #parse-btn click -> reads #source-input, checks the 5 MB cap, parses into the editor.
+     * @returns {void}
+     * EDGE: empty or over-cap text shows an error in #status-msg and changes nothing.
+     * WHY: pasted text goes through the same parser as files.
+     */
+    function onParseClick() {
+      const raw = $("source-input").value;
+      if (!raw || raw.trim() === "") {
+        setStatus(MSG.emptyInput, "err");
+        $("source-input").focus();
+        return;
+      }
+      if (byteLength(raw) > FILE_MAX_BYTES) {
+        setReport([{ text: MSG.textTooBig, kind: "err" }]);
+        setStatus(MSG.textTooBig, "err");
+        return;
+      }
+      adoptText(raw);
+    }
+
+    /**
+     * Event handler for #sample-btn click -> loads SAMPLE_SRT into the source box and the editor.
+     * @returns {void}
+     * WHY: a one-click example shows the format and the timing checks.
+     */
+    function onSampleClick() {
+      $("source-input").value = SAMPLE_SRT;
+      adoptText(SAMPLE_SRT);
+    }
+
+    /**
+     * Event handler for #file-input change -> loads the chosen file and resets the input.
+     * @returns {void}
+     * EDGE: cancelling the picker does nothing; over-cap shows MSG.fileTooBig.
+     * WHY: resetting .value lets the user pick the same file again.
+     */
+    function onFileChange() {
+      const input = $("file-input");
+      const file = input.files && input.files[0];
+      if (file) loadFile(file);
+      input.value = "";
+    }
+
+    /**
+     * Event handler for #drop-zone dragover -> allows a drop and marks the zone.
+     * @param {DragEvent} ev - dragover event.
+     * @returns {void}
+     * WHY: browsers require preventDefault on dragover to allow a drop.
+     */
+    function onDragOver(ev) {
+      ev.preventDefault();
+      $("drop-zone").classList.add("drag");
+    }
+
+    /**
+     * Event handler for #drop-zone dragleave -> clears the drop marker.
+     * @returns {void}
+     * WHY: the outline should follow the drag state.
+     */
+    function onDragLeave() {
+      $("drop-zone").classList.remove("drag");
+    }
+
+    /**
+     * Event handler for #drop-zone drop -> loads the first dropped file.
+     * @param {DragEvent} ev - drop event.
+     * @returns {void}
+     * EDGE: drops without files do nothing; cap and read errors show in #import-report.
+     * WHY: drag-drop is a quick path to the same loadFile function.
+     */
+    function onDrop(ev) {
+      ev.preventDefault();
+      $("drop-zone").classList.remove("drag");
+      const dt = ev.dataTransfer;
+      if (!dt || !dt.files || !dt.files.length) return;
+      loadFile(dt.files[0]);
+    }
+
+    // [SEC:export-download]
+    /**
+     * Download text as a local file through a Blob URL.
+     * @param {string} name - file name (subtitles.srt or subtitles.vtt).
+     * @param {string} text - file text.
+     * @returns {boolean} true when the download started.
+     * EDGE: returns false when Blob or createObjectURL is missing.
+     * WHY: a Blob URL keeps the export offline; the URL is created and revoked locally.
+     */
+    function downloadText(name, text) {
+      if (typeof Blob !== "function" || typeof URL === "undefined" || !URL.createObjectURL) return false;
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      /* timeout -> revokes the Blob URL after the download starts. */
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      return true;
+    }
+
+    // [SEC:events-export]
+    // [SECURITY] Exported text is built from cues and saved through a local Blob URL.
+    /**
+     * Event handler for #export-btn click -> validates cues, builds text, re-parses it and downloads the file only when equal.
+     * @returns {void}
+     * EDGE: validation errors, parse mismatch or a missing download API show an error in #status-msg and download nothing.
+     * WHY: the round-trip check proves the exported text matches the edited cues.
+     */
+    function onExportClick() {
+      const errors = validateCues(state.cues);
+      if (errors.length) {
+        setStatus(MSG.exportErrors(errors.length) + errors.join(" "), "err");
+        return;
+      }
+      const text = formatSubtitles(state.cues, state.format);
+      const back = parseSubtitles(text);
+      const same = back.errors.length === 0 && cuesEqual(state.cues, back.cues, state.format);
+      if (!same) {
+        setStatus(MSG.exportMismatch, "err");
+        return;
+      }
+      const name = state.format === FORMAT_VTT ? "subtitles.vtt" : "subtitles.srt";
+      if (!downloadText(name, text)) {
+        setStatus(MSG.exportFailed, "err");
+        return;
+      }
+      setStatus(MSG.exportDone(name), "ok");
+    }
+    // [SEC:actions-cue]
+    /**
+     * Event handler for #cue-list click -> runs the cue button action named by data-action.
+     * @param {MouseEvent} ev - click event inside the cue list.
+     * @returns {void}
+     * EDGE: clicks off a button or with a bad index are ignored; Merge next on the last cue does nothing.
+     * WHY: one delegated handler survives cue list re-renders.
+     */
+    function onCueListClick(ev) {
+      const target = ev.target;
+      if (!target || !target.getAttribute) return;
+      const action = target.getAttribute("data-action");
+      if (!action) return;
+      const card = target.closest ? target.closest(".cue-card") : null;
+      if (!card) return;
+      const idx = parseInt(card.getAttribute("data-index"), 10);
+      if (!isFinite(idx) || idx < 0 || idx >= state.cues.length) return;
+      if (action === "select") {
+        state.selected = state.selected === idx ? null : idx;
+        renderAll();
+        return;
+      }
+      if (action === "before") {
+        const r = addCue(state.cues, idx, "before");
+        commitEdit(r.cues, r.index);
+      } else if (action === "after") {
+        const r = addCue(state.cues, idx, "after");
+        commitEdit(r.cues, r.index);
+      } else if (action === "split") {
+        const r = splitCue(state.cues, idx);
+        commitEdit(r.cues, r.index);
+      } else if (action === "merge") {
+        if (idx + 1 >= state.cues.length) return;
+        const r = mergeNext(state.cues, idx);
+        commitEdit(r.cues, r.index);
+      } else if (action === "delete") {
+        const list = deleteCue(state.cues, idx);
+        let sel = state.selected;
+        if (sel === idx) sel = null;
+        else if (sel !== null && sel > idx) sel = sel - 1;
+        commitEdit(list, sel);
+      }
+      setStatus("", "");
+    }
+
+    // [SEC:actions-toolbar]
+    /**
+     * Event handler for #sort-btn click -> sorts cues by start then end (stable).
+     * @returns {void}
+     * EDGE: empty list shows MSG.noCues; selection is cleared because indexes move.
+     * WHY: sorted order matches the time line and export order.
+     */
+    function onSortClick() {
+      if (!state.cues.length) { setStatus(MSG.noCues, "err"); return; }
+      commitEdit(sortCues(state.cues), null);
+      setStatus("", "");
+    }
+
+    /**
+     * Event handler for #fix-overlap-btn click -> trims or pushes overlapping cues.
+     * @returns {void}
+     * EDGE: no cues shows MSG.noCues; no overlaps shows MSG.noOverlaps and changes nothing.
+     * WHY: Trim shortens the earlier cue; Push moves the later cue after it.
+     */
+    function onFixOverlapClick() {
+      if (!state.cues.length) { setStatus(MSG.noCues, "err"); return; }
+      const before = analyzeCues(state.cues).counts.overlap;
+      if (before === 0) { setStatus(MSG.noOverlaps, "ok"); return; }
+      const mode = $("overlap-mode").value === "push" ? "push" : "trim";
+      const fixed = fixOverlaps(state.cues, mode);
+      const after = analyzeCues(fixed).counts.overlap;
+      commitEdit(fixed, null);
+      setStatus(MSG.overlapFixed(mode === "push" ? "Push" : "Trim", Math.max(0, before - after)), "ok");
+    }
+
+    /**
+     * Read #shift-seconds and convert it to whole milliseconds.
+     * @returns {number|null} delta in ms, or null after showing an error.
+     * EDGE: empty, NaN or zero shows MSG.shiftBad in #status-msg.
+     * WHY: seconds input is friendlier than milliseconds; rounding keeps times whole.
+     */
+    function parseShiftInput() {
+      const rawShift = $("shift-seconds").value.trim();
+      const sec = rawShift === "" ? NaN : Number(rawShift);
+      if (!isFinite(sec) || sec === 0) {
+        setStatus(MSG.shiftBad, "err");
+        return null;
+      }
+      // Convert first, then bound: a finite 1e308 s would become Infinity ms.
+      const ms = Math.round(sec * 1000);
+      if (!isFinite(ms)) return sec > 0 ? MAX_MS : -MAX_MS;
+      return Math.max(-MAX_MS, Math.min(MAX_MS, ms));
+    }
+
+    /**
+     * Event handler for #shift-all-btn click -> shifts every cue by #shift-seconds.
+     * @returns {void}
+     * EDGE: bad input shows MSG.shiftBad; empty list shows MSG.noCues; times clamp to [0, MAX_MS].
+     * WHY: one shift value in seconds covers retiming a whole file.
+     */
+    function onShiftAllClick() {
+      const delta = parseShiftInput();
+      if (delta === null) return;
+      if (!state.cues.length) { setStatus(MSG.noCues, "err"); return; }
+      commitEdit(shiftCues(state.cues, delta, 0), state.selected);
+      setStatus("", "");
+    }
+
+    /**
+     * Event handler for #shift-selected-btn click -> shifts from the selected cue to the end.
+     * @returns {void}
+     * EDGE: no selected cue shows MSG.shiftNoSelection; bad input shows MSG.shiftBad.
+     * WHY: lets editors retime only the second half of a subtitle file.
+     */
+    function onShiftSelectedClick() {
+      if (state.selected === null) { setStatus(MSG.shiftNoSelection, "err"); return; }
+      const delta = parseShiftInput();
+      if (delta === null) return;
+      commitEdit(shiftCues(state.cues, delta, state.selected), state.selected);
+      setStatus("", "");
+    }
+
+    /**
+     * Event handler for #replace-btn click -> literal find and replace on all cue texts.
+     * @returns {void}
+     * EDGE: empty find shows MSG.findEmpty; no match leaves history unchanged.
+     * WHY: Replace all edits every cue as one undoable step.
+     */
+    function onReplaceClick() {
+      const find = $("replace-find").value;
+      const rep = $("replace-with").value;
+      const matchCase = $("match-case").checked;
+      if (find === "") { setStatus(MSG.findEmpty, "err"); return; }
+      const res = replaceText(state.cues, find, rep, matchCase);
+      if (res.count === 0) { setStatus(MSG.noMatches, ""); return; }
+      commitEdit(res.cues, state.selected);
+      setStatus(MSG.replaced(res.count), "ok");
+    }
+
+    /**
+     * Event handler for #clear-btn click -> clears cues, selection, history, source text and report.
+     * @returns {void}
+     * WHY: Clear gives a fresh draft without reloading the page.
+     */
+    function onClearClick() {
+      state.cues = [];
+      state.selected = null;
+      state.undo = [];
+      state.redo = [];
+      $("source-input").value = "";
+      setReport([]);
+      renderAll();
+      setStatus(MSG.cleared, "");
+      $("source-input").focus();
+    }
+
+    /**
+     * Switch the export format.
+     * @param {"srt"|"vtt"} fmt - format to use.
+     * @returns {void}
+     * EDGE: values other than "vtt" become "srt".
+     * WHY: one function keeps the buttons, file name and time inputs in sync.
+     */
+    function setFormat(fmt) {
+      state.format = fmt === FORMAT_VTT ? FORMAT_VTT : FORMAT_SRT;
+      renderAll();
+    }
+
+    /**
+     * Event handler for #fmt-srt click -> set export format to SRT and redraw times.
+     * @returns {void}
+     * WHY: time inputs show the separator of the chosen export format.
+     */
+    function onFmtSrtClick() { setFormat(FORMAT_SRT); }
+
+    /**
+     * Event handler for #fmt-vtt click -> set export format to WebVTT and redraw times.
+     * @returns {void}
+     * WHY: time inputs show the separator of the chosen export format.
+     */
+    function onFmtVttClick() { setFormat(FORMAT_VTT); }
+
+    // [SEC:bind-events]
+    /**
+     * Connect all buttons, inputs and drop zone events to their handlers.
+     * @returns {void}
+     * EDGE: every element id in Zone 2 markup is bound once at startup.
+     * WHY: one place lists every listener for review.
+     */
+    function bindEvents() {
+      $("parse-btn").addEventListener("click", onParseClick);
+      $("sample-btn").addEventListener("click", onSampleClick);
+      $("file-input").addEventListener("change", onFileChange);
+      $("undo-btn").addEventListener("click", doUndo);
+      $("redo-btn").addEventListener("click", doRedo);
+      $("sort-btn").addEventListener("click", onSortClick);
+      $("clear-btn").addEventListener("click", onClearClick);
+      $("fix-overlap-btn").addEventListener("click", onFixOverlapClick);
+      $("shift-all-btn").addEventListener("click", onShiftAllClick);
+      $("shift-selected-btn").addEventListener("click", onShiftSelectedClick);
+      $("replace-btn").addEventListener("click", onReplaceClick);
+      $("fmt-srt").addEventListener("click", onFmtSrtClick);
+      $("fmt-vtt").addEventListener("click", onFmtVttClick);
+      $("export-btn").addEventListener("click", onExportClick);
+      $("cue-list").addEventListener("click", onCueListClick);
+      const dz = $("drop-zone");
+      dz.addEventListener("dragover", onDragOver);
+      dz.addEventListener("dragleave", onDragLeave);
+      dz.addEventListener("drop", onDrop);
+    }
+
+    /* init -> connects every listener once, then draws the empty editor. */
+    bindEvents();
+    renderAll();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

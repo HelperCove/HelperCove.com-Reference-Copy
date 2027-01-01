@@ -78,3 +78,5 @@ Next row: Step 8 `PR_REVIEWER` (or Step 9 `FINAL`). Rows are appended in step or
 - **Findings:** none.
 - **Rubric Findings:** CSP/0-Net PASS; Security PASS; Big 5 PASS; A11y/Theme PASS; Size PASS (31,025 B raw / 10,168 B gzip); Sync PASS (`db81c052905a5c24956e689fc8117be193291778b86069ebdcf64931a6e0d965`); Redesign PASS. Verdict: CLEAN.
 - **Handoff Notes for Next Step:** Ready for Step 8 PR review and Step 9 final sign-off; no open findings.
+
+- **Re-sign-off (batch-36 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/blood-pressure-log.json` `sha256_dist` `db81c052905a` -> `efb67604c5c5`; reason: audit receipt header refresh in src/blood-pressure-log.html after README count fix (batch-36 CI failure); proof: `reports/review/fix-batch36-ci.md`. Status comes from `scripts/build_and_stamp.py`.

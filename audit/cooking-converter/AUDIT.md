@@ -118,3 +118,5 @@ Next row: Step 8 PR review.
 - **Rubric Findings:** Security PASS for scoped recheck; other cells UNVERIFIED this pass. Verdict: CLEAN. Receipt-only condition does not apply; receipt validator not run.
 - **Handoff Notes for Next Step:** Security blocker cleared; continue Step 8 PR review. Last Updated remains 2027-01-01 (current date).
 
+
+- **Re-sign-off (batch-36 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/cooking-converter.json` `sha256_dist` `e9812e187021` -> `0ca0f9d51eb0`; reason: audit receipt header refresh in src/cooking-converter.html after README count fix (batch-36 CI failure); proof: `reports/review/fix-batch36-ci.md`. Status comes from `scripts/build_and_stamp.py`.

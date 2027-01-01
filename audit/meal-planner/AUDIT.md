@@ -102,3 +102,5 @@ Next row: Step 8 PR (Step 6 n/a; Step 7 recheck CLEAN). Rows are appended in ste
 - **Results:** Dictionary/section checks passed; malformed JSON field types sanitize without throwing; multiplier defaults/clamps passed; pack, decimal-scaling, per-slot and summed overflow return null; ordinary quantities remain correct. 24/24 assertions passed.
 - **Rubric Findings:** Security PASS for the scoped recheck; CSP/0-Net, Big 5, A11y/Theme, Size, Sync and Redesign UNVERIFIED in this step (prior Step 5 results retained). Verdict: CLEAN.
 - **Handoff Notes for Next Step:** Step 8 PR. No open security findings from this round; broader browser and gate checks were not repeated.
+
+- **Re-sign-off (batch-36 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/meal-planner.json` `sha256_dist` `e543d47d154f` -> `db467f9660d0`; reason: audit receipt header refresh in src/meal-planner.html after README count fix (batch-36 CI failure); proof: `reports/review/fix-batch36-ci.md`. Status comes from `scripts/build_and_stamp.py`.

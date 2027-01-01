@@ -131,3 +131,5 @@ Next row: Step 7 QA recheck for Q5-2 and Q5-3, then Step 8 PR when rechecks are 
 - **Verification:** Node checks on `src/home-affordability-calculator.html`: `fillMsg(MSG.pmiNote, { downPct: "13.4%" })` substitutes `{downPct}` with no literal token; `</head>` followed by `<body class="hue-money">` verified; all 4 FAQ `<h3>` headings (`Does PMI change the result?`, `Is this a pre-approval?`, `Which debts count in the back-end limit?`, `Do my numbers leave this device?`) verified.
 - **Rubric Findings:** CSP/0-Net PASS; Security PASS; Big 5 PASS; A11y/Theme PASS; Size PASS; Sync PASS; Redesign PASS. Verdict: CLEAN.
 - **Handoff Notes for Next Step:** All Security and QA findings are closed. Ready for Step 8 PR.
+
+- **Re-sign-off (batch-36 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/home-affordability-calculator.json` `sha256_dist` `5822ac82b124` -> `6eb5f803379a`; reason: audit receipt header refresh in src/home-affordability-calculator.html after README count fix (batch-36 CI failure); proof: `reports/review/fix-batch36-ci.md`. Status comes from `scripts/build_and_stamp.py`.

@@ -93,3 +93,5 @@ Next row: Step 8 `PR_REVIEWER` / `PR_REVIEW` (when PR is opened). Rows are appen
 - **Findings:** none open in this recheck scope. Verdict: CLEAN.
 - **Rubric Findings:** Security PASS for the two rechecked findings; other columns UNVERIFIED in this pass. Source unchanged; Last Updated remains 2027-01-01.
 - **Handoff Notes for Next Step:** Step 8 PR_REVIEWER / PR_REVIEW. Both security findings remain Fixed after round 1 re-verification.
+
+- **Re-sign-off (batch-36 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/pace-calculator.json` `sha256_dist` `be62c0b12889` -> `fa75d9906932`; reason: audit receipt header refresh in src/pace-calculator.html after README count fix (batch-36 CI failure); proof: `reports/review/fix-batch36-ci.md`. Status comes from `scripts/build_and_stamp.py`.

@@ -122,4 +122,4 @@ Next row: Step 8 PR review (after Step 7 SECURITY / RE_VERIFY round 2 CLEAN). Ro
 - **Rubric Findings:** Security PASS for the scoped recheck; other columns UNVERIFIED in this round. Verdict: CLEAN. Last Updated remains 2027-01-01.
 - **Handoff Notes for Next Step:** Proceed to Step 8 PR review. No browser/full-page rerun or network requests; receipt-only condition did not apply.
 
-- **Re-sign-off (batch-35 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/subtitle-editor.json` `sha256_dist` `8d3dc3091efb` -> `dd784ac56080`; reason: audit receipt header refresh in src/subtitle-editor.html (batch-35 review); proof: `reports/review/fix-batch35-a11y.md`. Status comes from `scripts/build_and_stamp.py`.
+- **Re-sign-off (batch-35 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/subtitle-editor.json` `sha256_dist` `8d3dc3091efb` -> `9150a3505e36`; reason: audit receipt header refresh, category breadcrumb fix and T42/WCAG 2.5.3 label height fix (Match case) in src/subtitle-editor.html (batch-35 CI); proof: `reports/review/fix-batch35-a11y.md`. Status comes from `scripts/build_and_stamp.py`.

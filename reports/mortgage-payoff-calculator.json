@@ -1,0 +1,146 @@
+{
+  "slug": "mortgage-payoff-calculator",
+  "name": "Mortgage Payoff Calculator",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "batch": "batch-37",
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2027-01-01",
+      "report": "reports/review/mortgage-payoff-calculator-build.md",
+      "verdict": "DRAFT"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2027-01-01",
+      "report": "reports/review/mortgage-payoff-calculator-lead.md",
+      "verdict": "FIXED 2"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2027-01-01",
+      "report": "reports/review/mortgage-payoff-calculator-security.md",
+      "verdict": "FAIL 4"
+    },
+    "qa": {
+      "model": "Antigravity (Gemini)",
+      "date": "2027-01-01",
+      "report": "reports/review/mortgage-payoff-calculator-qa.md",
+      "verdict": "CLEAN"
+    }
+  },
+  "findings": {
+    "total": 4,
+    "fixed": 2,
+    "accepted": 2,
+    "fix_rounds": 1
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "5dab6425aca7f8f31195d43cc14cac06c6abe9448430b78af3cd3ad74c6c0553",
+  "final_signoff": "PENDING",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 4",
+    "3_lead_fix": "OK FIXED 2",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "n/a",
+    "7_recheck": "n/a",
+    "8_pr": "pending",
+    "9_final": "pending",
+    "10_close": "pending"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "L3-1 / S2-1",
+      "severity": "Med",
+      "where": "[SEC:compute-payment] 456",
+      "change": "Payment denominator now -Math.expm1(-n*Math.log1p(r)); tiny rates no longer give a false paymentLow.",
+      "verified_by": "Node: rate 1e-13 % gives $555.56 / 360 months; spec cases 1-8 unchanged.",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "L3-2 / S2-2",
+      "severity": "Med",
+      "where": "[SEC:validate] 555, 567",
+      "change": "Added MIN_TERM_MONTHS = 12; terms under 1 year give MSG.termInvalid.",
+      "verified_by": "Node: 0y6m rejected; 1y0m path via 50y0m ok (600 months), 50y1m rejected.",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "L3-3 / S2-3",
+      "severity": "Med",
+      "where": "[SEC:constants] 375-385, 576",
+      "change": "Kept balance <= 1e12, rate <= 100% and start-year 1900-2200 as safety guards; start-year bounds now named MIN_START_YEAR / MAX_START_YEAR with a [LIMIT] note.",
+      "verified_by": "Static read; Date.UTC maps years 0-99 to 1900+, so a start-year floor is needed. No spec numbers changed.",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-4 / S2-4",
+      "severity": "Low",
+      "where": "build report Tags table",
+      "change": "Not a source defect; the builder report is not edited by this step. The 20 [SEC:] anchors were checked by Grep.",
+      "verified_by": "Grep of [SEC:: 20 anchors present in the page.",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 5,
+      "finding_id": "L3-1 / S2-1",
+      "severity": "Med",
+      "where": "[SEC:compute-payment] 456",
+      "change": "Confirmed closed in Playwright UI.",
+      "verified_by": "Playwright: 200,000 at 1e-13% for 30y gives $555.56 / 360 months, no error.",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "6",
+      "step": 5,
+      "finding_id": "L3-2 / S2-2",
+      "severity": "Med",
+      "where": "[SEC:validate] 555, 567",
+      "change": "Confirmed closed in Playwright UI.",
+      "verified_by": "Playwright: 0y6m and 50y1m rejected; 1y0m (12 mo) and 50y0m (600 mo) accepted.",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "7",
+      "step": 5,
+      "finding_id": "L3-3 / S2-3",
+      "severity": "Med",
+      "where": "[SEC:constants] 375-385, 576",
+      "change": "Agreed with Accepted rationale: safety guards prevent Date.UTC 0-99 mapping and float overflow without altering spec cases.",
+      "verified_by": "QA review + Playwright spec cases 1-8.",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "8",
+      "step": 5,
+      "finding_id": "L3-4 / S2-4",
+      "severity": "Low",
+      "where": "build report Tags table",
+      "change": "Agreed with Accepted rationale: not a source defect; build report is read-only.",
+      "verified_by": "QA review.",
+      "round": 1,
+      "status": "Accepted"
+    }
+  ]
+}

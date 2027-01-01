@@ -1,0 +1,931 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Break-Even Calculator
+Tool Slug:        break-even-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   break-even units = fixed costs / (price - variable cost); revenue = price x units
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:    from reports/break-even-calculator.json (full review). Later re-sign-offs are listed there.
+  Builder+Annotator: Freebuff  2027-01-01  DRAFT  reports/review/break-even-calculator-build.md
+  Lead:      pending
+  Security:  pending
+  QA:        pending
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Break-Even Calculator — Units, Revenue &amp; Target Profit</title>
+  <meta name="description" content="Find your break-even point in units and sales revenue from fixed costs, price and variable cost, plus the units needed for a target profit. Free and private.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .card{border:3px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+    .card h2{font-size:1.2rem;margin:1.2rem 0 .5em}
+    .card h2:first-of-type{margin-top:.2rem}
+    .formula{font-weight:600;margin:0 0 12px;overflow-wrap:anywhere}
+    .stats{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+    .stats>div{min-width:0;border:2px solid var(--line);border-radius:var(--r);padding:10px 12px}
+    .stats dt{font-weight:700;font-size:.95rem}
+    .stats dd{margin:.2rem 0 0;font-weight:800;font-size:1.1rem;overflow-wrap:anywhere}
+    .stats .wide{grid-column:1/-1}
+    .fld input[aria-invalid=true]{border-color:var(--err);border-width:3px}
+    .target-title{margin-top:22px}
+    .disclaimer{margin-top:14px}
+    .faq{margin-top:10px}
+    @media(max-width:420px){.fields{grid-template-columns:minmax(0,1fr)}}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-money">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="money-tools.html" data-category>Money</a></p>
+      <h1>Break-Even Calculator</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Work out the units and sales revenue you need to cover your costs, and how many more to reach a target profit.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="break-even-calculator.html" download="helpercove-break-even-calculator.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage two" aria-label="Break-even calculator">
+        <div class="controls">
+          <div class="fields">
+            <div class="fld">
+              <label for="fixed-costs">Fixed costs</label>
+              <input id="fixed-costs" type="text" inputmode="decimal" value="10000" autocomplete="off" spellcheck="false" aria-describedby="status-msg">
+            </div>
+            <div class="fld">
+              <label for="price">Price per unit</label>
+              <input id="price" type="text" inputmode="decimal" value="20" autocomplete="off" spellcheck="false" aria-describedby="status-msg">
+            </div>
+            <div class="fld">
+              <label for="var-cost">Variable cost per unit</label>
+              <input id="var-cost" type="text" inputmode="decimal" value="12" autocomplete="off" spellcheck="false" aria-describedby="status-msg">
+            </div>
+            <div class="fld">
+              <label for="target-profit">Target profit (optional)</label>
+              <input id="target-profit" type="text" inputmode="decimal" value="0" autocomplete="off" spellcheck="false" aria-describedby="status-msg">
+            </div>
+            <div class="fld full">
+              <label for="currency">Currency symbol</label>
+              <select id="currency">
+                <option value="$" selected>$ (US dollar)</option>
+                <option value="£">£ (pound)</option>
+                <option value="€">€ (euro)</option>
+                <option value="¥">¥ (yen)</option>
+                <option value="none">None (plain numbers)</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" id="copy-btn" class="btn-main">Copy summary</button>
+            <button type="button" id="reset-btn">Reset</button>
+          </div>
+          <p id="status-msg" class="status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="card" id="results" role="region" aria-label="Results">
+          <p id="result-empty" class="note" hidden>Fix the input to see the break-even point.</p>
+          <div id="result-body">
+            <h2>Break-even point</h2>
+            <p class="formula" id="formula-cm"></p>
+            <p class="formula" id="formula-ratio"></p>
+            <p class="formula" id="formula-units"></p>
+            <p class="formula" id="formula-revenue"></p>
+            <dl class="stats">
+              <div><dt>Contribution margin per unit</dt><dd id="out-cm">—</dd></div>
+              <div><dt>Contribution margin ratio</dt><dd id="out-ratio">—</dd></div>
+              <div><dt>Break-even units (exact)</dt><dd id="out-units">—</dd></div>
+              <div><dt>Whole units needed</dt><dd id="out-whole">—</dd></div>
+              <div><dt>Break-even revenue (exact units)</dt><dd id="out-revenue">—</dd></div>
+              <div><dt>Revenue at whole units</dt><dd id="out-whole-revenue">—</dd></div>
+            </dl>
+            <h2 class="target-title">Target profit</h2>
+            <p class="formula" id="formula-target"></p>
+            <p class="formula" id="formula-target-revenue"></p>
+            <dl class="stats">
+              <div><dt>Units for target profit (exact)</dt><dd id="out-target-units">—</dd></div>
+              <div><dt>Whole units for target profit</dt><dd id="out-target-whole">—</dd></div>
+              <div><dt>Revenue at target (exact units)</dt><dd id="out-target-revenue">—</dd></div>
+              <div><dt>Revenue at whole target units</dt><dd id="out-target-whole-revenue">—</dd></div>
+            </dl>
+            <p class="note disclaimer" id="disclaimer">This is a simple business estimate, not financial or tax advice. It does not include tax, financing or depreciation.</p>
+          </div>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="break-even-calculator.html" download="helpercove-break-even-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/break-even-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+      <section class="prose" aria-label="How break-even works">
+        <h2>How the break-even point works</h2>
+        <p>The break-even point is the number of units you must sell so your total revenue equals your total costs. Each sale first covers its own variable cost. The money left over is the contribution margin, and that margin pays off the fixed costs. Once the fixed costs are covered, every extra sale adds profit.</p>
+        <p>The calculator uses four numbers: fixed costs, price per unit, variable cost per unit and an optional target profit. It shows the contribution margin per unit, the margin ratio, the exact break-even units, the whole units you must sell, and the revenue at both points. It does the same for your target profit.</p>
+        <table>
+          <thead><tr><th scope="col">Result</th><th scope="col">Formula</th></tr></thead>
+          <tbody>
+            <tr><td>Contribution margin per unit</td><td>price − variable cost</td></tr>
+            <tr><td>Contribution margin ratio</td><td>(price − variable cost) ÷ price</td></tr>
+            <tr><td>Break-even units</td><td>fixed costs ÷ contribution margin</td></tr>
+            <tr><td>Break-even revenue</td><td>break-even units × price</td></tr>
+            <tr><td>Units for target profit</td><td>(fixed costs + target profit) ÷ contribution margin</td></tr>
+          </tbody>
+        </table>
+        <p>All calculations run on your device. The page makes no network requests, stores nothing and sends nothing anywhere.</p>
+      </section>
+      <section class="prose" aria-label="Frequently asked questions">
+        <h2>Frequently asked questions</h2>
+        <details class="faq"><summary>What is a break-even point?</summary>
+          <p>The number of units you must sell so total revenue equals total costs (fixed plus variable). Below it you make a loss; above it you make a profit.</p>
+        </details>
+        <details class="faq"><summary>How is it calculated?</summary>
+          <p>Break-even units = fixed costs ÷ (price per unit − variable cost per unit). Break-even revenue = break-even units × price.</p>
+        </details>
+        <details class="faq"><summary>Does this include tax or financing?</summary>
+          <p>No. It is a simple cost-volume estimate, not financial or tax advice; add those costs to fixed costs if you want a rougher picture.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/break-even-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [LIMIT] Each field takes at most 12 digits and 32 characters; target profit is optional (blank = 0).
+    const MAX_FIELD_CHARS = 32;
+    const MAX_DIGITS = 12;
+    const EPS = 1e-9; // float-noise guard for half-up rounding and ceil
+    const DEBOUNCE_MS = 200;
+    const DEFAULTS = { fixed: "10000", price: "20", variable: "12", target: "0", currency: "$" };
+    // [DECISION] Currency symbols are display only; no exchange rates or locale formats are applied.
+    const CURRENCY_SYMBOLS = { "$": "$", "£": "£", "€": "€", "¥": "¥", "none": "" };
+    const DISCLAIMER = "This is a simple business estimate, not financial or tax advice. It does not include tax, financing or depreciation.";
+
+    // [SEC:messages]
+    // [DECISION] All user-facing dynamic text lives here, including the exact spec error wording.
+    const MSG = {
+      enterNumber: "Enter a number",
+      tooLong: "Too many characters. Use at most " + MAX_FIELD_CHARS + " characters.",
+      tooManyDigits: "Use at most " + MAX_DIGITS + " digits.",
+      negative: function (field) { return field + " cannot be negative."; },
+      priceTooLow: "Price must be greater than variable cost: each sale would not cover its own cost.",
+      fieldFixed: "Fixed costs",
+      fieldPrice: "Price per unit",
+      fieldVariable: "Variable cost per unit",
+      fieldTarget: "Target profit",
+      fixInput: "Fix the input to see the break-even point.",
+      copied: "Summary copied to your clipboard.",
+      copyFailed: "Could not copy. Select the result text and copy it yourself.",
+      nothingToCopy: "Nothing to copy yet. Fix the input first.",
+      resetDone: "Reset to the default values.",
+      summaryTitle: "Break-even summary",
+      lineCm: function (cm) { return "Contribution margin per unit: " + cm; },
+      lineRatio: function (r) { return "Contribution margin ratio: " + r; },
+      lineUnits: function (u) { return "Break-even units (exact): " + u; },
+      lineWhole: function (w) { return "Whole units needed: " + w; },
+      lineRevenue: function (r) { return "Break-even revenue (exact units): " + r; },
+      lineWholeRevenue: function (r) { return "Revenue at whole units: " + r; },
+      lineTargetUnits: function (u) { return "Units for target profit (exact): " + u; },
+      lineTargetWhole: function (w) { return "Whole units for target profit: " + w; },
+      lineTargetRevenue: function (r) { return "Revenue at target (exact units): " + r; },
+      lineTargetWholeRevenue: function (r) { return "Revenue at whole target units: " + r; },
+      formulaCm: function (p, v, cm) { return "Contribution margin = price − variable cost = " + p + " − " + v + " = " + cm; },
+      formulaRatio: function (cm, p, r) { return "Margin ratio = contribution margin ÷ price = " + cm + " ÷ " + p + " × 100 = " + r; },
+      formulaUnits: function (f, cm, u) { return "Break-even units = fixed costs ÷ contribution margin = " + f + " ÷ " + cm + " = " + u + " units"; },
+      formulaRevenue: function (u, p, r) { return "Break-even revenue = break-even units × price = " + u + " × " + p + " = " + r; },
+      formulaTarget: function (f, t, cm, u) { return "Units for target profit = (fixed costs + target profit) ÷ contribution margin = (" + f + " + " + t + ") ÷ " + cm + " = " + u + " units"; },
+      formulaTargetRevenue: function (u, p, r) { return "Revenue at target = units for target profit × price = " + u + " × " + p + " = " + r; }
+    };
+
+    // [SEC:parse]
+    /**
+     * Parse one money or unit field.
+     * @param {string} raw - field text from the form.
+     * @param {string} label - field name used in negative-number errors.
+     * @param {boolean} optional - true when a blank field means zero (target profit).
+     * @returns {{ok:boolean,value?:number,error?:string}} Non-negative number or the first error message.
+     * EDGE: blank, non-string, leading minus, non-numeric, 32+ chars, over 12 digits are all rejected.
+     * WHY: one parser gives every field the same limits and messages from the spec.
+     */
+    function parseAmount(raw, label, optional) {
+      if (typeof raw !== "string") return { ok: false, error: MSG.enterNumber };
+      const text = raw.trim();
+      if (text === "") {
+        if (optional) return { ok: true, value: 0 };
+        return { ok: false, error: MSG.enterNumber };
+      }
+      if (text.length > MAX_FIELD_CHARS) return { ok: false, error: MSG.tooLong };
+      if (text.charAt(0) === "-") return { ok: false, error: MSG.negative(label) };
+      // [SECURITY] Linear, anchored pattern accepts only plain unsigned decimals; no exponent, no commas, no signs.
+      if (!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(text)) return { ok: false, error: MSG.enterNumber };
+      const digits = text.replace(".", "").replace(/^0+/, "");
+      if (digits.length > MAX_DIGITS) return { ok: false, error: MSG.tooManyDigits };
+      const value = Number(text);
+      if (!Number.isFinite(value) || value < 0) return { ok: false, error: MSG.enterNumber };
+      return { ok: true, value: value };
+    }
+
+    // [SEC:currency]
+    /**
+     * Map a currency code from the select to its display symbol.
+     * @param {string} code - one of the CURRENCY_SYMBOLS keys.
+     * @returns {string} symbol text, or "" for "none" and unknown codes.
+     * EDGE: unknown keys (including inherited names) show plain numbers.
+     * WHY: own-property check stops prototype names from matching a symbol.
+     */
+    function currencySymbol(code) {
+      if (typeof code !== "string" || !Object.prototype.hasOwnProperty.call(CURRENCY_SYMBOLS, code)) return "";
+      return CURRENCY_SYMBOLS[code];
+    }
+
+    // [SEC:validate]
+    /**
+     * Validate the whole form and return the numbers to compute with.
+     * @param {{fixed:string,price:string,variable:string,target:string,currency:string}} st - raw form state.
+     * @returns {{ok:boolean,error?:string,field?:string,fixed?:number,price?:number,variable?:number,target?:number,currency?:string}} Valid numbers or the first error and field id.
+     * EDGE: target profit may be blank (= 0); price must be greater than variable cost; all others must be non-negative.
+     * WHY: one place owns the spec validation order and messages.
+     */
+    function validateInputs(st) {
+      const state = st && typeof st === "object" ? st : {};
+      const f = parseAmount(state.fixed, MSG.fieldFixed, false);
+      if (!f.ok) return { ok: false, error: f.error, field: "fixed" };
+      const p = parseAmount(state.price, MSG.fieldPrice, false);
+      if (!p.ok) return { ok: false, error: p.error, field: "price" };
+      const v = parseAmount(state.variable, MSG.fieldVariable, false);
+      if (!v.ok) return { ok: false, error: v.error, field: "variable" };
+      const t = parseAmount(state.target, MSG.fieldTarget, true);
+      if (!t.ok) return { ok: false, error: t.error, field: "target" };
+      if (p.value <= v.value) return { ok: false, error: MSG.priceTooLow, field: "price" };
+      const code = typeof state.currency === "string" && Object.prototype.hasOwnProperty.call(CURRENCY_SYMBOLS, state.currency) ? state.currency : "$";
+      return { ok: true, fixed: f.value, price: p.value, variable: v.value, target: t.value, currency: code };
+    }
+
+    // [SEC:compute]
+    /**
+     * Break-even units: fixed costs divided by the contribution margin.
+     * @param {number} fixed - fixed costs, 0 or more.
+     * @param {number} price - price per unit, greater than variable cost.
+     * @param {number} variable - variable cost per unit, 0 or more.
+     * @returns {number|null} exact units (may have decimals), or null when p <= v.
+     * EDGE: fixed = 0 returns 0; invalid divisor or overflow returns null (never NaN or Infinity).
+     * WHY: spec formula break-even units = F / (p - v).
+     */
+    function bepUnits(fixed, price, variable) {
+      if (!(fixed >= 0) || !(variable >= 0) || !(price > variable)) return null;
+      const u = fixed / (price - variable);
+      return Number.isFinite(u) ? u : null;
+    }
+    /**
+     * Break-even revenue: price times the exact break-even units.
+     * @param {number} fixed - fixed costs, 0 or more.
+     * @param {number} price - price per unit, greater than variable cost.
+     * @param {number} variable - variable cost per unit, 0 or more.
+     * @returns {number|null} revenue using the exact units (not the whole units), or null when p <= v.
+     * EDGE: fixed = 0 gives 0; invalid input returns null.
+     * WHY: spec formula break-even revenue = p x F / (p - v).
+     */
+    function bepRevenue(fixed, price, variable) {
+      const u = bepUnits(fixed, price, variable);
+      if (u === null) return null;
+      const r = price * u;
+      return Number.isFinite(r) ? r : null;
+    }
+    /**
+     * Units needed to reach a target profit.
+     * @param {number} fixed - fixed costs, 0 or more.
+     * @param {number} target - target profit, 0 or more.
+     * @param {number} price - price per unit, greater than variable cost.
+     * @param {number} variable - variable cost per unit, 0 or more.
+     * @returns {number|null} exact units, or null on invalid input.
+     * EDGE: target = 0 matches break-even units; invalid divisor returns null.
+     * WHY: spec formula units for target profit = (F + T) / (p - v).
+     */
+    function targetUnits(fixed, target, price, variable) {
+      if (!(fixed >= 0) || !(target >= 0) || !(variable >= 0) || !(price > variable)) return null;
+      const u = (fixed + target) / (price - variable);
+      return Number.isFinite(u) ? u : null;
+    }
+    /**
+     * Contribution margin ratio as a percentage.
+     * @param {number} price - price per unit, greater than 0.
+     * @param {number} variable - variable cost per unit, 0 or more.
+     * @returns {number|null} percentage (0-100), or null when p <= v or p <= 0.
+     * EDGE: price 0 is rejected before this call; invalid values return null.
+     * WHY: spec formula margin ratio = (p - v) / p x 100, shown 2 dp.
+     */
+    function marginRatio(price, variable) {
+      if (!(price > 0) || !(variable >= 0) || !(price > variable)) return null;
+      const r = ((price - variable) / price) * 100;
+      return Number.isFinite(r) ? r : null;
+    }
+
+    // [SEC:round]
+    /**
+     * Round a non-negative number half up to 2 decimal places.
+     * @param {number} x - value to round.
+     * @returns {number} value with at most 2 decimals, or NaN for bad input.
+     * EDGE: 1.005 -> 1.01, 2.675 -> 2.68; non-finite input returns NaN.
+     * WHY: spec fixes half-up rounding; EPS guards float noise like 2.675 x 100.
+     */
+    function round2(x) {
+      if (typeof x !== "number" || !Number.isFinite(x)) return NaN;
+      return Math.round((x + EPS) * 100) / 100;
+    }
+
+    // [SEC:format]
+    /**
+     * Add thousands separators to a short digit string.
+     * @param {string} intText - digits only (no sign or decimal point).
+     * @returns {string} digits with commas every three places.
+     * EDGE: fewer than 4 digits are returned unchanged.
+     * WHY: manual grouping gives the same output in every browser locale.
+     */
+    function groupThousands(intText) {
+      return intText.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+    /**
+     * Write a non-negative whole number as plain digits, never in exponent form.
+     * @param {number} n - finite whole number, 0 or more.
+     * @returns {string} digits only (for example 1e21 -> "1000000000000000000000").
+     * EDGE: values below 1e21 use String(); larger ones use toLocaleString without grouping.
+     * WHY: the spec has no result cap, so huge results must still read as plain numbers.
+     */
+    function digitsOf(n) {
+      return n < 1e21 ? String(n) : n.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 0 });
+    }
+    /**
+     * Format a non-negative number with 2 decimals, half up, and thousands separators.
+     * @param {number} x - value to format.
+     * @returns {string} text like 1,250.00, or an em dash for bad input.
+     * EDGE: carries 99.999 up to 100.00; rejects non-finite and negative values.
+     * WHY: spec wants 2 dp half-up output with thousands separators.
+     */
+    function format2(x) {
+      if (typeof x !== "number" || !Number.isFinite(x) || x < 0) return "—";
+      const r = round2(x);
+      let whole = Math.floor(r);
+      let frac = Math.round((r - whole) * 100);
+      if (frac >= 100) { whole += 1; frac = 0; }
+      return groupThousands(digitsOf(whole)) + "." + (frac < 10 ? "0" : "") + String(frac);
+    }
+    /**
+     * Format a non-negative whole number with thousands separators.
+     * @param {number} x - whole units value.
+     * @returns {string} text like 1,112, or an em dash for bad input.
+     * EDGE: non-finite or negative input returns an em dash.
+     * WHY: whole-unit rows must show integers without decimals.
+     */
+    function formatWhole(x) {
+      if (typeof x !== "number" || !Number.isFinite(x) || x < 0) return "—";
+      return groupThousands(digitsOf(Math.round(x)));
+    }
+    /**
+     * Format an amount with the chosen currency symbol.
+     * @param {number} x - amount, 0 or more.
+     * @param {string} symbol - display symbol, or "" for plain numbers.
+     * @returns {string} symbol plus format2(x).
+     * EDGE: an empty symbol gives a plain grouped number.
+     * WHY: spec says currency symbol is a display prefix only.
+     */
+    function formatMoney(x, symbol) {
+      return (symbol || "") + format2(x);
+    }
+    /**
+     * Format a percentage value with a trailing percent sign.
+     * @param {number} r - percentage number (e.g. 40 for 40%).
+     * @returns {string} text like 40.00%.
+     * EDGE: bad input still returns an em dash with a percent sign; callers pass valid numbers.
+     * WHY: spec shows the margin ratio at 2 dp with a percent sign.
+     */
+    function formatPercent(r) {
+      return format2(r) + "%";
+    }
+
+    // [SEC:compute-all]
+    /**
+     * Validate the form state and compute every break-even and target-profit result.
+     * @param {{fixed:string,price:string,variable:string,target:string,currency:string}} st - raw form state.
+     * @returns {object} {ok:false,error,field} on bad input, or {ok:true,...} with all results.
+     * EDGE: F = 0 gives 0 units and 0 revenue; p <= v is an error; huge results are refused.
+     * WHY: one pure entry point feeds both the page and the self-test block.
+     */
+    function computeAll(st) {
+      const v = validateInputs(st);
+      if (!v.ok) return v;
+      const cm = v.price - v.variable;
+      const units = bepUnits(v.fixed, v.price, v.variable);
+      const revenue = bepRevenue(v.fixed, v.price, v.variable);
+      const ratio = marginRatio(v.price, v.variable);
+      const tUnits = targetUnits(v.fixed, v.target, v.price, v.variable);
+      if (units === null || revenue === null || ratio === null || tUnits === null) {
+        return { ok: false, error: MSG.priceTooLow, field: "price" };
+      }
+      const wholeUnits = Math.ceil(units - EPS);
+      const tWhole = Math.ceil(tUnits - EPS);
+      const wholeRevenue = wholeUnits * v.price;
+      const targetRevenue = v.price * tUnits;
+      const targetWholeRevenue = tWhole * v.price;
+      const all = [cm, ratio, units, wholeUnits, revenue, wholeRevenue, tUnits, tWhole, targetRevenue, targetWholeRevenue];
+      for (let i = 0; i < all.length; i++) {
+        if (!Number.isFinite(all[i])) return { ok: false, error: MSG.priceTooLow, field: "price" };
+      }
+      return {
+        ok: true,
+        input: v,
+        currencyCode: v.currency,
+        symbol: currencySymbol(v.currency),
+        cm: cm,
+        ratio: ratio,
+        units: units,
+        wholeUnits: wholeUnits,
+        revenue: revenue,
+        wholeRevenue: wholeRevenue,
+        targetUnits: tUnits,
+        targetWhole: tWhole,
+        targetRevenue: targetRevenue,
+        targetWholeRevenue: targetWholeRevenue
+      };
+    }
+
+    // [SEC:summary]
+    /**
+     * Build the plain-text summary that the Copy summary button copies.
+     * @param {object} r - successful result of computeAll().
+     * @returns {string} multi-line plain text summary, or "" for bad input.
+     * EDGE: no markup, no device data; includes the not-advice line.
+     * WHY: one short text summary is handy for pasting into a plan.
+     */
+    function summaryText(r) {
+      if (!r || !r.ok) return "";
+      const m = function (x) { return formatMoney(x, r.symbol); };
+      const lines = [
+        MSG.summaryTitle,
+        MSG.lineCm(m(r.cm)),
+        MSG.lineRatio(formatPercent(r.ratio)),
+        MSG.lineUnits(format2(r.units) + " units"),
+        MSG.lineWhole(formatWhole(r.wholeUnits) + " units"),
+        MSG.lineRevenue(m(r.revenue)),
+        MSG.lineWholeRevenue(m(r.wholeRevenue)),
+        MSG.lineTargetUnits(format2(r.targetUnits) + " units"),
+        MSG.lineTargetWhole(formatWhole(r.targetWhole) + " units"),
+        MSG.lineTargetRevenue(m(r.targetRevenue)),
+        MSG.lineTargetWholeRevenue(m(r.targetWholeRevenue)),
+        DISCLAIMER
+      ];
+      return lines.join("\n");
+    }
+
+    // [SEC:self-test]
+    /**
+     * Run the spec worked examples through computeAll() and the pure functions.
+     * @returns {{passed:number,failed:number,results:Array<{name:string,pass:boolean}>}} Self-test counts and per-case pass flags.
+     * EDGE: pure only (no DOM, no storage); case 9 checks three separate error messages.
+     * WHY: the spec asks for worked test cases the gate can check through the page's self-test block.
+     */
+    function runSelfTests() {
+      const results = [];
+      const check = function (name, cond) { results.push({ name: name, pass: !!cond }); };
+      let r = computeAll({ fixed: "10000", price: "20", variable: "12", target: "0", currency: "$" });
+      check("case-1", r.ok && r.cm === 8 && format2(r.cm) === "8.00" && formatPercent(r.ratio) === "40.00%" && format2(r.units) === "1,250.00" && formatWhole(r.wholeUnits) === "1,250" && formatMoney(r.revenue, r.symbol) === "$25,000.00");
+      r = computeAll({ fixed: "10000", price: "20", variable: "12", target: "4000", currency: "$" });
+      check("case-2", r.ok && format2(r.targetUnits) === "1,750.00" && formatMoney(r.targetRevenue, r.symbol) === "$35,000.00");
+      r = computeAll({ fixed: "5000", price: "10", variable: "10", target: "0", currency: "$" });
+      check("case-3", !r.ok && r.error === MSG.priceTooLow);
+      r = computeAll({ fixed: "2500", price: "70", variable: "45", target: "0", currency: "$" });
+      check("case-4", r.ok && format2(r.cm) === "25.00" && formatPercent(r.ratio) === "35.71%" && format2(r.units) === "100.00" && formatMoney(r.revenue, r.symbol) === "$7,000.00");
+      r = computeAll({ fixed: "0", price: "15", variable: "5", target: "0", currency: "$" });
+      check("case-5", r.ok && r.units === 0 && r.wholeUnits === 0 && formatWhole(r.wholeUnits) === "0" && formatMoney(r.revenue, r.symbol) === "$0.00");
+      r = computeAll({ fixed: "10000", price: "21", variable: "12", target: "0", currency: "$" });
+      check("case-6", r.ok && format2(r.cm) === "9.00" && format2(r.units) === "1,111.11" && formatWhole(r.wholeUnits) === "1,112" && formatMoney(r.wholeRevenue, r.symbol) === "$23,352.00" && formatMoney(r.revenue, r.symbol) === "$23,333.33");
+      r = computeAll({ fixed: "8000", price: "15", variable: "5", target: "5000", currency: "$" });
+      check("case-7", r.ok && format2(r.targetUnits) === "1,300.00" && formatMoney(r.targetRevenue, r.symbol) === "$19,500.00");
+      r = computeAll({ fixed: "1200", price: "5", variable: "4.4", target: "0", currency: "$" });
+      check("case-8", r.ok && format2(r.cm) === "0.60" && formatPercent(r.ratio) === "12.00%" && format2(r.units) === "2,000.00" && formatWhole(r.wholeUnits) === "2,000" && formatMoney(r.revenue, r.symbol) === "$10,000.00");
+      const e1 = computeAll({ fixed: "-100", price: "20", variable: "12", target: "0", currency: "$" });
+      const e2 = computeAll({ fixed: "100", price: "20", variable: "-1", target: "0", currency: "$" });
+      const e3 = computeAll({ fixed: "abc", price: "20", variable: "12", target: "0", currency: "$" });
+      check("case-9", !e1.ok && e1.error === MSG.negative(MSG.fieldFixed) && !e2.ok && e2.error === MSG.negative(MSG.fieldVariable) && !e3.ok && e3.error === MSG.enterNumber);
+      r = computeAll({ fixed: "1000", price: "9.99", variable: "4.99", target: "0", currency: "$" });
+      check("case-10", r.ok && format2(r.cm) === "5.00" && formatPercent(r.ratio) === "50.05%" && format2(r.units) === "200.00" && formatWhole(r.wholeUnits) === "200" && formatMoney(r.revenue, r.symbol) === "$1,998.00");
+      let passed = 0;
+      for (let i = 0; i < results.length; i++) if (results[i].pass) passed += 1;
+      return { passed: passed, failed: results.length - passed, results: results };
+    }
+
+    // [SEC:engine-api]
+    /* Read-only handle for self-tests (all constants and pure functions); the controller uses the same functions. */
+    const BreakEvenCalc = {
+      DEFAULTS: DEFAULTS, CURRENCY_SYMBOLS: CURRENCY_SYMBOLS, MSG: MSG, DISCLAIMER: DISCLAIMER,
+      MAX_FIELD_CHARS: MAX_FIELD_CHARS, MAX_DIGITS: MAX_DIGITS,
+      parseAmount: parseAmount, currencySymbol: currencySymbol, validateInputs: validateInputs,
+      bepUnits: bepUnits, bepRevenue: bepRevenue, targetUnits: targetUnits, marginRatio: marginRatio,
+      round2: round2, format2: format2, formatWhole: formatWhole, formatMoney: formatMoney, formatPercent: formatPercent,
+      computeAll: computeAll, summaryText: summaryText, runSelfTests: runSelfTests
+    };
+    if (typeof window !== "undefined") window.BreakEvenCalc = BreakEvenCalc;
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    // Live form state lives in the DOM fields only; the debounce timer and the last summary are memory-only.
+    // [SEC:controller]
+    // [SECURITY] Rendering writes textContent only; DOM is never built from markup strings.
+    /* Handler map: inputs #fixed-costs, #price, #var-cost, #target-profit -> scheduleRender (200 ms debounce);
+       #currency change -> render; #copy-btn -> copySummary; #reset-btn / Escape outside fields -> applyReset;
+       #themeBtn -> theme toggle. Errors show in #status-msg and invalid fields get aria-invalid. */
+    (function () {
+      const $ = function (id) { return document.getElementById(id); };
+      const els = {
+        fixed: $("fixed-costs"), price: $("price"), variable: $("var-cost"), target: $("target-profit"), currency: $("currency"),
+        status: $("status-msg"), resultBody: $("result-body"), resultEmpty: $("result-empty"),
+        copyBtn: $("copy-btn"), resetBtn: $("reset-btn"),
+        fields: [$("fixed-costs"), $("price"), $("var-cost"), $("target-profit")],
+        out: {
+          cm: $("out-cm"), ratio: $("out-ratio"), units: $("out-units"), whole: $("out-whole"),
+          revenue: $("out-revenue"), wholeRevenue: $("out-whole-revenue"),
+          targetUnits: $("out-target-units"), targetWhole: $("out-target-whole"),
+          targetRevenue: $("out-target-revenue"), targetWholeRevenue: $("out-target-whole-revenue")
+        },
+        formula: {
+          cm: $("formula-cm"), ratio: $("formula-ratio"), units: $("formula-units"), revenue: $("formula-revenue"),
+          target: $("formula-target"), targetRevenue: $("formula-target-revenue")
+        }
+      };
+      const fieldEls = { fixed: els.fixed, price: els.price, variable: els.variable, target: els.target };
+      let timer = 0;
+      let lastSummary = "";
+
+      /**
+       * Show one message in the status line under the controls.
+       * @param {string} msg - message text (from MSG).
+       * @param {string} kind - "err", "ok" or empty.
+       * @returns {void}
+       * EDGE: empty msg clears the line and its class.
+       * WHY: errors and confirmations share one polite live region.
+       */
+      function setStatus(msg, kind) {
+        els.status.textContent = msg;
+        els.status.className = "status " + (kind || "");
+      }
+
+      /**
+       * Read the raw form values into one plain state object.
+       * @returns {{fixed:string,price:string,variable:string,target:string,currency:string}} Current field text.
+       * EDGE: never converts numbers here; computeAll validates the text.
+       * WHY: keeps validation and computing in the pure engine.
+       */
+      function readState() {
+        return {
+          fixed: els.fixed.value, price: els.price.value, variable: els.variable.value,
+          target: els.target.value, currency: els.currency.value
+        };
+      }
+
+      /**
+       * Clear the invalid marker from all four number fields.
+       * @returns {void}
+       * EDGE: fields without the attribute are unchanged.
+       * WHY: each render sets a fresh invalid state.
+       */
+      function clearInvalid() {
+        els.fields.forEach(function (inp) { inp.removeAttribute("aria-invalid"); });
+      }
+
+      /**
+       * Queue one render after the debounce delay.
+       * @returns {void}
+       * EDGE: rapid typing replaces the pending timer, so only the last input renders.
+       * WHY: avoids a full result re-render on every keystroke.
+       */
+      function scheduleRender() {
+        clearTimeout(timer);
+        timer = setTimeout(render, DEBOUNCE_MS);
+      }
+
+      // [SEC:render]
+      /**
+       * Validate the form and show either the error or all computed results.
+       * @returns {void}
+       * EDGE: invalid input hides the result rows and marks the bad field with aria-invalid.
+       * WHY: one render path keeps formula lines and result rows in sync.
+       */
+      function render() {
+        clearTimeout(timer);
+        timer = 0;
+        const r = computeAll(readState());
+        clearInvalid();
+        if (!r.ok) {
+          lastSummary = "";
+          els.resultBody.hidden = true;
+          els.resultEmpty.hidden = false;
+          els.resultEmpty.textContent = MSG.fixInput;
+          setStatus(r.error, "err");
+          if (r.field && fieldEls[r.field]) fieldEls[r.field].setAttribute("aria-invalid", "true");
+          return;
+        }
+        setStatus("", "");
+        els.resultEmpty.hidden = true;
+        els.resultBody.hidden = false;
+        const v = r.input;
+        const m = function (x) { return formatMoney(x, r.symbol); };
+        els.formula.cm.textContent = MSG.formulaCm(m(v.price), m(v.variable), m(r.cm));
+        els.formula.ratio.textContent = MSG.formulaRatio(m(r.cm), m(v.price), formatPercent(r.ratio));
+        els.formula.units.textContent = MSG.formulaUnits(m(v.fixed), m(r.cm), format2(r.units));
+        els.formula.revenue.textContent = MSG.formulaRevenue(format2(r.units), m(v.price), m(r.revenue));
+        els.formula.target.textContent = MSG.formulaTarget(m(v.fixed), m(v.target), m(r.cm), format2(r.targetUnits));
+        els.formula.targetRevenue.textContent = MSG.formulaTargetRevenue(format2(r.targetUnits), m(v.price), m(r.targetRevenue));
+        els.out.cm.textContent = m(r.cm);
+        els.out.ratio.textContent = formatPercent(r.ratio);
+        els.out.units.textContent = format2(r.units) + " units";
+        els.out.whole.textContent = formatWhole(r.wholeUnits) + " units";
+        els.out.revenue.textContent = m(r.revenue);
+        els.out.wholeRevenue.textContent = m(r.wholeRevenue);
+        els.out.targetUnits.textContent = format2(r.targetUnits) + " units";
+        els.out.targetWhole.textContent = formatWhole(r.targetWhole) + " units";
+        els.out.targetRevenue.textContent = m(r.targetRevenue);
+        els.out.targetWholeRevenue.textContent = m(r.targetWholeRevenue);
+        lastSummary = summaryText(r);
+      }
+
+      // [SEC:copy]
+      /**
+       * Copy text with a hidden textarea when the async clipboard API is missing.
+       * @param {string} text - plain summary text.
+       * @returns {boolean} true when the copy command reported success.
+       * EDGE: failures (blocked command, old browser) return false instead of throwing.
+       * WHY: saved copies and some browsers block navigator.clipboard.
+       */
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      /**
+       * Event handler for #copy-btn click -> copy the summary text and show a status message.
+       * @returns {void}
+       * EDGE: no summary (invalid form) shows nothingToCopy; clipboard failure tries fallbackCopy.
+       * WHY: the spec asks for a Copy summary action.
+       */
+      function copySummary() {
+        if (!lastSummary) { setStatus(MSG.nothingToCopy, "err"); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastSummary).then(function () {
+            setStatus(MSG.copied, "ok");
+          }, function () {
+            const ok = fallbackCopy(lastSummary);
+            setStatus(ok ? MSG.copied : MSG.copyFailed, ok ? "ok" : "err");
+          });
+        } else {
+          const ok = fallbackCopy(lastSummary);
+          setStatus(ok ? MSG.copied : MSG.copyFailed, ok ? "ok" : "err");
+        }
+      }
+
+      // [SEC:reset]
+      /**
+       * Event handler for #reset-btn click / Escape outside fields -> restore the default values and render.
+       * @returns {void}
+       * EDGE: resets fixed costs, price, variable cost, target profit and currency, then clears the status line first.
+       * WHY: spec says Reset restores the defaults and focus goes back to the first field.
+       */
+      function applyReset() {
+        els.fixed.value = DEFAULTS.fixed;
+        els.price.value = DEFAULTS.price;
+        els.variable.value = DEFAULTS.variable;
+        els.target.value = DEFAULTS.target;
+        els.currency.value = DEFAULTS.currency;
+        render();
+        setStatus(MSG.resetDone, "ok");
+        els.fixed.focus();
+      }
+
+      // [SEC:events-keyboard]
+      /**
+       * Event handler for page keydown Escape -> reset only when focus is not in a form field.
+       * @param {KeyboardEvent} e - keydown event.
+       * @returns {void}
+       * EDGE: Escape inside INPUT, TEXTAREA or SELECT is ignored so typing is safe.
+       * WHY: site-wide accessibility rule T53-L1.
+       */
+      function onKeydown(e) {
+        if (e.key !== "Escape") return;
+        const t = e.target || document.activeElement;
+        const tag = t && t.tagName ? t.tagName : "";
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (t && t.isContentEditable)) return;
+        applyReset();
+      }
+
+      els.fields.forEach(function (inp) {
+        inp.addEventListener("input", scheduleRender);
+      });
+      els.currency.addEventListener("change", render);
+      els.copyBtn.addEventListener("click", copySummary);
+      els.resetBtn.addEventListener("click", applyReset);
+      document.addEventListener("keydown", onKeydown);
+
+      const selfTest = runSelfTests();
+      document.documentElement.dataset.selftest = selfTest.failed === 0 ? "pass" : "fail";
+      render();
+    })();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

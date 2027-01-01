@@ -1,0 +1,1212 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Mortgage Payoff Calculator
+Tool Slug:        mortgage-payoff-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Fixed-rate mortgage amortization; monthly payment P = B*r/(1-(1+r)^-n), r = annual rate % / 1200
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Freebuff)  2027-01-01  reports/review/mortgage-payoff-calculator-build.md
+  Lead:      pending
+  Security:  pending
+  QA:        pending
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Mortgage Payoff Calculator — With Extra Payments</title>
+  <meta name="description" content="See your remaining mortgage interest and payoff date, add extra monthly or one-time payments, and find how many months and dollars you save. Free and private.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    /* Mortgage payoff calculator */
+    .controls h2,.results h2,.schedule h2{font-size:1.3rem}
+    .results{min-width:0}
+    .fields input{min-width:0}
+    .field .hint{color:var(--muted);font-size:.86rem;margin:.25rem 0 0}
+    @media(max-width:520px){.fields{grid-template-columns:minmax(0,1fr)}}
+    .res-box{border:var(--bw) solid var(--line);border-radius:var(--r);padding:14px;margin-top:14px;background:var(--bg)}
+    .res-box h3{margin:0 0 .5rem;font-size:1.05rem}
+    .grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.35rem .8rem;margin:0}
+    .grid dt{color:var(--muted);font-weight:600}
+    .grid dd{margin:0;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+    .summary-box{margin-top:14px}
+    .summary-box label{margin-top:8px}
+    .summary-box textarea{min-height:120px;font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:.86rem;line-height:1.45}
+    .schedule{margin-top:32px}
+    .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 6px}
+    .bar .note{margin:0}
+    .table-wrap{overflow-x:auto;border:var(--bw) solid var(--line);border-radius:var(--r);margin:8px 0 18px;background:var(--bg)}
+    .table-wrap table{border-collapse:collapse;width:100%;min-width:620px;font-size:.9rem}
+    .table-wrap caption{text-align:left;padding:.55rem .7rem;font-weight:700;color:var(--muted)}
+    .table-wrap th,.table-wrap td{padding:.45rem .6rem;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .table-wrap th:first-child,.table-wrap td:first-child{text-align:left}
+    .table-wrap thead th{font-weight:800}
+    .table-wrap tbody tr:last-child td{border-bottom:0}
+    .chart-card{border:var(--bw) solid var(--line);border-radius:var(--r);padding:14px;margin-top:28px;background:var(--bg)}
+    .chart-card h2{font-size:1.3rem}
+    .chart-card canvas{display:block;width:100%;height:260px}
+    .legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:.9rem}
+    .legend span{display:inline-flex;align-items:center;gap:6px}
+    .key{display:inline-block;width:22px;height:0;border-top:3px solid var(--ink);vertical-align:middle}
+    .key.base{border-top-style:dashed;border-top-color:var(--muted)}
+    .prose h2{margin-top:1.4em}
+    .prose h2:first-child{margin-top:0}
+    .prose code{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:.93em}
+    .prose ol,.prose ul{padding-left:1.25rem}
+    .prose li{margin-bottom:.35rem}
+    .prose .example th,.prose .example td{text-align:right}
+    .prose .example th:first-child,.prose .example td:first-child{text-align:left}
+    .prose details{margin-top:10px}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-money">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#money" data-category>Money</a></p>
+      <h1>Mortgage Payoff Calculator</h1>
+      <p class="trust">Runs right in your browser—your numbers stay private, with zero tracking.</p>
+      <p>See when your mortgage ends, how much interest remains, and how much extra payments save you.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="mortgage-payoff-calculator.html" download="helpercove-mortgage-payoff-calculator.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage two" aria-label="Tool workspace">
+        <div class="controls">
+          <h2>Mortgage details</h2>
+          <div class="fields">
+            <div class="field full">
+              <label for="balance">Current balance ($)</label>
+              <input id="balance" type="number" inputmode="decimal" min="0" step="0.01" value="200000" aria-describedby="balanceHint">
+              <p class="hint" id="balanceHint">What you still owe on the mortgage, before interest.</p>
+            </div>
+            <div class="field">
+              <label for="rate">Annual interest rate (%)</label>
+              <input id="rate" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="6">
+            </div>
+            <div class="field">
+              <label for="payment">Monthly payment ($, optional)</label>
+              <input id="payment" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Calculated from your term" aria-describedby="paymentHint">
+              <p class="hint" id="paymentHint">Leave blank to use the payment for this balance, rate and term.</p>
+            </div>
+            <div class="field">
+              <label for="years">Years remaining</label>
+              <input id="years" type="number" inputmode="numeric" min="0" max="50" step="1" value="30">
+            </div>
+            <div class="field">
+              <label for="months">Months remaining</label>
+              <input id="months" type="number" inputmode="numeric" min="0" max="11" step="1" value="0">
+            </div>
+            <div class="field">
+              <label for="extraMonthly">Extra monthly payment ($)</label>
+              <input id="extraMonthly" type="number" inputmode="decimal" min="0" step="0.01" value="0">
+            </div>
+            <div class="field">
+              <label for="oneTime">One-time extra payment ($)</label>
+              <input id="oneTime" type="number" inputmode="decimal" min="0" step="0.01" value="0">
+            </div>
+            <div class="field">
+              <label for="extraMonth">One-time payment month</label>
+              <input id="extraMonth" type="number" inputmode="numeric" min="1" step="1" value="1" aria-describedby="extraMonthHint">
+              <p class="hint" id="extraMonthHint">1 = the first payment you will make.</p>
+            </div>
+            <div class="field">
+              <label for="startMonth">First payment month</label>
+              <input id="startMonth" type="month" aria-describedby="startMonthHint">
+              <p class="hint" id="startMonthHint">Month 1 is the next payment month.</p>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="run-btn" type="button" class="btn-main">Calculate payoff</button>
+            <button id="reset-btn" type="button">Reset</button>
+            <button id="copyBtn" type="button">Copy summary</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+        </div>
+        <div class="results" aria-label="Results">
+          <h2>Results</h2>
+          <div class="res-box">
+            <h3>Without extra payments</h3>
+            <dl class="grid">
+              <dt>Monthly payment</dt><dd id="basePayment">—</dd>
+              <dt>Months left</dt><dd id="baseMonths">—</dd>
+              <dt>Payoff date</dt><dd id="baseDate">—</dd>
+              <dt>Total interest remaining</dt><dd id="baseInterest">—</dd>
+            </dl>
+          </div>
+          <div class="res-box">
+            <h3>With extra payments</h3>
+            <dl class="grid">
+              <dt>Monthly outlay</dt><dd id="extraPayment">—</dd>
+              <dt>Months left</dt><dd id="extraMonths">—</dd>
+              <dt>Payoff date</dt><dd id="extraDate">—</dd>
+              <dt>Total interest</dt><dd id="extraInterest">—</dd>
+              <dt>Interest saved</dt><dd id="interestSaved">—</dd>
+              <dt>Time saved</dt><dd id="timeSaved">—</dd>
+              <dt>Total paid</dt><dd id="totalPaid">—</dd>
+            </dl>
+            <p class="hint" id="extraNote" hidden>No extra payments entered. These values equal the baseline.</p>
+          </div>
+          <div class="summary-box">
+            <label for="summaryBox">Plain-text summary</label>
+            <textarea id="summaryBox" rows="6" readonly placeholder="Your summary appears here after you calculate."></textarea>
+          </div>
+        </div>
+      </section>
+      <section class="chart-card" aria-labelledby="chartTitle">
+        <h2 id="chartTitle">Balance over time</h2>
+        <canvas id="chart" width="640" height="260" role="img" aria-label="Line chart of the mortgage balance falling to zero, without extra payments and with extra payments"></canvas>
+        <div class="legend">
+          <span><span class="key base" aria-hidden="true"></span>Without extra payments</span>
+          <span><span class="key" aria-hidden="true"></span>With extra payments</span>
+        </div>
+        <p class="note" id="chartNote">Enter your details and press Calculate payoff to see the chart.</p>
+      </section>
+      <section class="schedule" aria-labelledby="scheduleTitle">
+        <h2 id="scheduleTitle">Amortization schedule</h2>
+        <div class="bar">
+          <p class="note" id="scheduleNote">The schedule appears here after you calculate.</p>
+          <button type="button" id="toggleAll" aria-pressed="false" hidden>Show all months</button>
+        </div>
+        <h3>By month</h3>
+        <div class="table-wrap">
+          <table id="amortTable">
+            <caption>Payment schedule with any extra payments applied</caption>
+            <thead>
+              <tr><th scope="col">Month</th><th scope="col">Date</th><th scope="col">Total paid</th><th scope="col">Interest</th><th scope="col">Principal</th><th scope="col">Extra</th><th scope="col">Balance</th></tr>
+            </thead>
+            <tbody id="amortBody"></tbody>
+          </table>
+        </div>
+        <h3>Year summary</h3>
+        <div class="table-wrap">
+          <table id="yearTable">
+            <caption>Interest, principal and extra payments by calendar year</caption>
+            <thead>
+              <tr><th scope="col">Year</th><th scope="col">Interest</th><th scope="col">Principal</th><th scope="col">Extra</th><th scope="col">Total paid</th><th scope="col">Ending balance</th></tr>
+            </thead>
+            <tbody id="yearBody"></tbody>
+          </table>
+        </div>
+      </section>
+      <div class="prose">
+        <h2>How it works</h2>
+        <p>This calculator starts from your current balance and the payments you will make from now on. It runs two month-by-month schedules on your device: one with your regular payment only, and one with your extra monthly and one-time payments added. It shows the payoff date, the interest left, and the time and interest your extra payments save.</p>
+        <ol>
+          <li>Enter your current balance, your annual interest rate, and the years and months left on the loan.</li>
+          <li>Leave the monthly payment blank to use the payment for that balance, rate and term. Or type the payment you really make.</li>
+          <li>Add an extra monthly amount, a one-time extra payment, or both.</li>
+          <li>Press <strong>Calculate payoff</strong> to see your results, schedule and chart.</li>
+        </ol>
+        <h2>Formula and limits</h2>
+        <p>The monthly payment is <code>P = B × r ÷ (1 − (1 + r)<sup>−n</sup>)</code>, where <code>B</code> is the balance, <code>r</code> is the annual rate divided by 1200, and <code>n</code> is the months remaining. At 0% interest the payment is simple: balance divided by months.</p>
+        <ul>
+          <li>Each month the interest is the balance times <code>r</code>. The rest of the payment, plus any extra, goes to principal.</li>
+          <li>Taxes, insurance, fees and closing costs are not included. It works on principal and interest only.</li>
+          <li>The payoff date is the month of your last payment. Month 1 is the first payment month you enter.</li>
+          <li>Term must be 1 to 50 years. Loans that would need more than 1,200 months (100 years) stop with an error.</li>
+          <li>Totals are shown to the nearest cent. A final payment is capped at the balance that is left.</li>
+        </ul>
+        <h2>Worked example</h2>
+        <table class="example">
+          <thead><tr><th scope="col">Scenario</th><th scope="col">Payment</th><th scope="col">Months</th><th scope="col">Total interest</th></tr></thead>
+          <tbody>
+            <tr><td>$200,000 at 6% for 30 years, no extra</td><td>$1,199.10</td><td>360</td><td>$231,676.38</td></tr>
+            <tr><td>Same loan with $200 extra each month</td><td>$1,399.10</td><td>252</td><td>$151,875.87</td></tr>
+          </tbody>
+        </table>
+        <p>The $200 monthly extra saves about $79,800.51 in interest and ends the loan 108 months (9 years) sooner.</p>
+        <h2>Frequently asked questions</h2>
+        <details>
+          <summary>How do extra payments help?</summary>
+          <p>Every extra dollar goes straight to principal, so less interest accrues and the loan ends sooner.</p>
+        </details>
+        <details>
+          <summary>What if I already know my monthly payment?</summary>
+          <p>Enter it in the payment box; leave it blank to use the payment calculated from your balance, rate and remaining term.</p>
+        </details>
+        <details>
+          <summary>Does this include taxes or insurance?</summary>
+          <p>No; it works on principal and interest only.</p>
+        </details>
+        <h2>Your privacy</h2>
+        <p>Every number you type stays in this browser tab. The page has no accounts, no ads, no analytics and no network access. You can save a copy of this page and use it offline.</p>
+      </div>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="mortgage-payoff-calculator.html" download="helpercove-mortgage-payoff-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/mortgage-payoff-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/mortgage-payoff-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [LIMIT] Term must be 1 to 50 years (12 to 600 months).
+    const MIN_TERM_MONTHS = 12;
+    const MAX_TERM_MONTHS = 600;
+    // [LIMIT] Start-year guard (not a spec rule): Date.UTC maps years 0-99 to 1900+, so keep 4-digit years in a safe range.
+    const MIN_START_YEAR = 1900;
+    const MAX_START_YEAR = 2200;
+    const MAX_YEARS = 50;
+    const MAX_RATE_PCT = 100;
+    // [LIMIT] Balance cap keeps money values inside safe display range.
+    const MAX_BALANCE = 1000000000000;
+    // [LIMIT] A loan that needs more than 1,200 months (100 years) stops with an error.
+    const MAX_MONTHS = 1200;
+    // [LIMIT] The table shows 12 months first; "Show all months" shows the rest.
+    const FIRST_TABLE_ROWS = 12;
+    const DEFAULT_BALANCE = 200000;
+    const DEFAULT_RATE = 6;
+    const DEFAULT_YEARS = 30;
+    const DEFAULT_MONTHS = 0;
+    const DEFAULT_EXTRA_MONTHLY = 0;
+    const DEFAULT_ONE_TIME = 0;
+    const DEFAULT_ONE_TIME_MONTH = 1;
+    // [DECISION] Balances below half a cent count as paid off; display rounds to cents at the end.
+    // [ASSUME] Float dollars are accurate enough here; the spec allows +-$1.00 on totals.
+    const STOP_BALANCE = 0.005;
+    // [DECISION] Extra fields may be left blank and count as zero; the month field counts as 1.
+    const MSG = {
+      balanceInvalid: "Enter a balance greater than $0.",
+      balanceTooBig: "Enter a balance of $1,000,000,000,000 or less.",
+      rateInvalid: "Enter an interest rate of 0% or more.",
+      rateTooHigh: "Enter an interest rate of 100% or less.",
+      yearsInvalid: "Enter whole years from 0 to 50.",
+      monthsInvalid: "Enter whole months from 0 to 11.",
+      termInvalid: "Remaining term must be 1 to 50 years.",
+      paymentInvalid: "Enter a monthly payment of $0 or more, or leave it blank.",
+      paymentLow: "Payment does not cover monthly interest",
+      extraNegative: "Extra monthly payment cannot be negative.",
+      oneTimeNegative: "One-time extra payment cannot be negative.",
+      oneTimeMonthInvalid: "One-time payment month must be a whole number from 1 to the months remaining.",
+      startMonthInvalid: "Pick a valid first payment month.",
+      cap: "With this payment, the loan would not end within 100 years (1,200 months).",
+      noExtra: "No extra payments entered. These values equal the baseline.",
+      done: "Calculated on your device. Nothing was sent anywhere.",
+      reset: "Reset to the default values.",
+      copied: "Summary copied.",
+      copyFail: "Copy failed. The summary text is selected — press Ctrl+C to copy it.",
+      copyEmpty: "Nothing to copy yet. Press Calculate payoff first."
+    };
+    const MONEY_FMT = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const DATE_FMT = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+    const SHORT_DATE_FMT = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+
+    // [SEC:parse-input]
+    // [SECURITY] Reads numbers typed by the user with a strict regex; no eval, no innerHTML.
+    /**
+     * Parse one number field from the form.
+     * @param {string} raw - text typed by the user; commas and spaces are ignored.
+     * @returns {number|null} finite number, null for a blank field, or NaN for bad text.
+     * EDGE: blank -> null; leading +/-, decimals, commas; huge digit strings -> NaN.
+     * WHY: one strict parser keeps every field check and error message the same.
+     */
+    function parseAmount(raw) {
+      if (typeof raw !== "string") return NaN;
+      const t = raw.replace(/[,\s]/g, "");
+      if (t === "") return null;
+      if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(t)) return NaN;
+      const n = Number(t);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    // [SEC:compute-payment]
+    /**
+     * Standard fixed-rate monthly payment for a loan.
+     * @param {number} balance - amount owed, greater than 0.
+     * @param {number} monthlyRate - annual rate percent divided by 1200, 0 or more.
+     * @param {number} months - payments remaining, 1 or more.
+     * @returns {number} unrounded monthly payment, or NaN for bad arguments.
+     * EDGE: 0% rate uses balance / months; avoids 0/0 when the rate is zero.
+     * WHY: standard amortization formula P = B*r / (1 - (1+r)^-n).
+     */
+    function computeMonthlyPayment(balance, monthlyRate, months) {
+      if (!Number.isFinite(balance) || !Number.isFinite(monthlyRate) || !Number.isFinite(months) || balance <= 0 || monthlyRate < 0 || months < 1) return NaN;
+      if (monthlyRate === 0) return balance / months;
+      // expm1/log1p keep the denominator exact for tiny rates, where 1 - (1+r)^-n would cancel to 0.
+      return (balance * monthlyRate) / -Math.expm1(-months * Math.log1p(monthlyRate));
+    }
+
+    // [SEC:simulate]
+    /**
+     * Run a month-by-month payoff schedule.
+     * @param {object} params - {balance, monthlyRate, payment, extraMonthly, oneTime, oneTimeMonth}.
+     * @returns {object} {ok:true, months, totalInterest, totalPaid, schedule} or {ok:false, reason:"low"|"cap"}.
+     * EDGE: payment below interest -> "low"; over 1,200 months -> "cap"; final payment capped at balance.
+     * WHY: the spec's simulation rule: interest = balance*r, rest of payment plus extra cuts principal.
+     */
+    function simulatePayoff(params) {
+      let balance = params.balance;
+      let totalInterest = 0;
+      let totalPaid = 0;
+      const schedule = [];
+      for (let month = 1; month <= MAX_MONTHS; month++) {
+        const interest = balance * params.monthlyRate;
+        const extra = params.extraMonthly + (month === params.oneTimeMonth ? params.oneTime : 0);
+        const due = params.payment + extra - interest;
+        if (due <= 0) return { ok: false, reason: "low" };
+        const paid = Math.min(due, balance);
+        const regularDue = Math.max(0, params.payment - interest);
+        const regularPaid = Math.min(regularDue, paid);
+        const extraPaid = paid - regularPaid;
+        balance -= paid;
+        if (balance <= STOP_BALANCE) balance = 0;
+        totalInterest += interest;
+        totalPaid += interest + paid;
+        schedule.push({ month: month, interest: interest, principal: regularPaid, extra: extraPaid, paid: interest + paid, balance: balance });
+        if (balance === 0) return { ok: true, months: month, totalInterest: totalInterest, totalPaid: totalPaid, schedule: schedule };
+      }
+      return { ok: false, reason: "cap" };
+    }
+
+    // [SEC:dates]
+    /**
+     * Add whole months to a UTC year and month pair.
+     * @param {number} year - 4-digit year.
+     * @param {number} month - 1 to 12.
+     * @param {number} add - whole months to add, 0 or more.
+     * @returns {Date} the first day of the result month in UTC.
+     * EDGE: years roll over; UTC avoids daylight-saving day shifts.
+     * WHY: the spec asks for UTC date math so payoff dates stay stable in every time zone.
+     */
+    function addMonthsUTC(year, month, add) {
+      return new Date(Date.UTC(year, month - 1 + add, 1));
+    }
+    /**
+     * Payoff date for a plan after a number of payments.
+     * @param {object} plan - result of planPayoff.
+     * @param {number} months - payments made, 1 or more.
+     * @returns {Date} month of the last payment in UTC.
+     * EDGE: month 1 is the first payment month, so the date is start + months - 1.
+     * WHY: the spec's example (March 2026 + 360 payments) ends in February 2056.
+     */
+    function payoffDate(plan, months) {
+      return addMonthsUTC(plan.startYear, plan.startMonth, months - 1);
+    }
+    /**
+     * Calendar date of one payment month.
+     * @param {object} plan - result of planPayoff.
+     * @param {number} monthNumber - 1-based payment number.
+     * @returns {Date} first day of that month in UTC.
+     * EDGE: month 1 is the start month.
+     * WHY: table rows and year totals need one date rule.
+     */
+    function paymentDate(plan, monthNumber) {
+      return addMonthsUTC(plan.startYear, plan.startMonth, monthNumber - 1);
+    }
+
+    // [SEC:validate]
+    // [SECURITY] All user fields are validated here before any math; errors are plain text in MSG.
+    /**
+     * Validate every form field and return clean values or a list of field errors.
+     * @param {object} raw - strings read from the form fields.
+     * @returns {object} {ok:true, values} or {ok:false, errors:[{field, message}]}.
+     * EDGE: blank optional fields; negative numbers; non-whole months; bad month input.
+     * WHY: one place decides what is valid, so the page and the tests agree.
+     */
+    function validateFields(raw) {
+      const errors = [];
+      const push = (field, message) => errors.push({ field: field, message: message });
+      const balance = parseAmount(raw.balance);
+      if (balance === null || Number.isNaN(balance) || balance <= 0) push("balance", MSG.balanceInvalid);
+      else if (balance > MAX_BALANCE) push("balance", MSG.balanceTooBig);
+      const rate = parseAmount(raw.rate);
+      if (rate === null || Number.isNaN(rate) || rate < 0) push("rate", MSG.rateInvalid);
+      else if (rate > MAX_RATE_PCT) push("rate", MSG.rateTooHigh);
+      const years = parseAmount(raw.years);
+      const yearsOk = years !== null && !Number.isNaN(years) && Number.isInteger(years) && years >= 0 && years <= MAX_YEARS;
+      if (!yearsOk) push("years", MSG.yearsInvalid);
+      let months = parseAmount(raw.months);
+      if (months === null) months = 0;
+      const monthsOk = !Number.isNaN(months) && Number.isInteger(months) && months >= 0 && months <= 11;
+      if (!monthsOk) push("months", MSG.monthsInvalid);
+      let term = NaN;
+      if (yearsOk && monthsOk) {
+        term = years * 12 + months;
+        if (term < MIN_TERM_MONTHS || term > MAX_TERM_MONTHS) push("years", MSG.termInvalid);
+      }
+      const payment = parseAmount(raw.payment);
+      if (payment !== null && (Number.isNaN(payment) || payment < 0)) push("payment", MSG.paymentInvalid);
+      let extraMonthly = parseAmount(raw.extraMonthly);
+      if (extraMonthly === null) extraMonthly = 0;
+      if (Number.isNaN(extraMonthly) || extraMonthly < 0) push("extraMonthly", MSG.extraNegative);
+      let oneTime = parseAmount(raw.oneTime);
+      if (oneTime === null) oneTime = 0;
+      if (Number.isNaN(oneTime) || oneTime < 0) push("oneTime", MSG.oneTimeNegative);
+      let oneTimeMonth = parseAmount(raw.extraMonth);
+      if (oneTimeMonth === null) oneTimeMonth = 1;
+      const termForMonth = Number.isFinite(term) && term >= MIN_TERM_MONTHS && term <= MAX_TERM_MONTHS ? term : MAX_TERM_MONTHS;
+      if (Number.isNaN(oneTimeMonth) || !Number.isInteger(oneTimeMonth) || oneTimeMonth < 1 || oneTimeMonth > termForMonth) push("extraMonth", MSG.oneTimeMonthInvalid);
+      const sm = /^(\d{4})-(\d{2})$/.exec(typeof raw.startMonth === "string" ? raw.startMonth.trim() : "");
+      let startYear = 0;
+      let startMonth = 0;
+      if (!sm) push("startMonth", MSG.startMonthInvalid);
+      else {
+        startYear = Number(sm[1]);
+        startMonth = Number(sm[2]);
+        if (startYear < MIN_START_YEAR || startYear > MAX_START_YEAR || startMonth < 1 || startMonth > 12) push("startMonth", MSG.startMonthInvalid);
+      }
+      if (errors.length) return { ok: false, errors: errors };
+      return { ok: true, values: { balance: balance, rate: rate, term: term, paymentOverride: payment, extraMonthly: extraMonthly, oneTime: oneTime, oneTimeMonth: oneTimeMonth, startYear: startYear, startMonth: startMonth } };
+    }
+
+    // [SEC:plan]
+    /**
+     * Turn validated values into baseline and with-extra payoff plans.
+     * @param {object} values - clean values from validateFields.
+     * @returns {object} {ok:true, plan} or {ok:false, error:{field, message}}.
+     * EDGE: payment not above first-month interest -> paymentLow; over 1,200 months -> cap.
+     * WHY: both schedules share one payment so the savings comparison is fair.
+     */
+    function planPayoff(values) {
+      const monthlyRate = values.rate / 1200;
+      const computedPayment = computeMonthlyPayment(values.balance, monthlyRate, values.term);
+      const payment = values.paymentOverride === null ? computedPayment : values.paymentOverride;
+      // [DECISION] An override above monthly interest is allowed even if below the calculated payment; it just pays slower.
+      if (!Number.isFinite(payment) || payment <= values.balance * monthlyRate) return { ok: false, error: { field: "payment", message: MSG.paymentLow } };
+      const baseParams = { balance: values.balance, monthlyRate: monthlyRate, payment: payment, extraMonthly: 0, oneTime: 0, oneTimeMonth: 1 };
+      const baseline = simulatePayoff(baseParams);
+      if (!baseline.ok) {
+        if (baseline.reason === "low") return { ok: false, error: { field: "payment", message: MSG.paymentLow } };
+        return { ok: false, error: { field: "payment", message: MSG.cap } };
+      }
+      const extraParams = { balance: values.balance, monthlyRate: monthlyRate, payment: payment, extraMonthly: values.extraMonthly, oneTime: values.oneTime, oneTimeMonth: values.oneTimeMonth };
+      const withExtra = simulatePayoff(extraParams);
+      if (!withExtra.ok) return { ok: false, error: { field: "payment", message: MSG.cap } };
+      const hasExtra = values.extraMonthly > 0 || values.oneTime > 0;
+      const interestSaved = Math.max(0, baseline.totalInterest - withExtra.totalInterest);
+      const monthsSaved = Math.max(0, baseline.months - withExtra.months);
+      return {
+        ok: true,
+        plan: {
+          balance: values.balance, rate: values.rate, term: values.term, monthlyRate: monthlyRate,
+          computedPayment: computedPayment, usedOverride: values.paymentOverride !== null, payment: payment,
+          extraMonthly: values.extraMonthly, oneTime: values.oneTime, oneTimeMonth: values.oneTimeMonth,
+          startYear: values.startYear, startMonth: values.startMonth, hasExtra: hasExtra,
+          baseline: baseline, withExtra: withExtra, interestSaved: interestSaved, monthsSaved: monthsSaved
+        }
+      };
+    }
+
+    // [SEC:format]
+    /**
+     * Format dollars for display, rounded to cents.
+     * @param {number} value - dollar amount.
+     * @returns {string} text such as "$1,199.10", or "—" for a bad number.
+     * EDGE: NaN or Infinity shows a dash, never "NaN".
+     * WHY: all money text goes through one formatter so totals round the same way.
+     */
+    function formatMoney(value) {
+      if (!Number.isFinite(value)) return "—";
+      return MONEY_FMT.format(Math.round(value * 100) / 100);
+    }
+    /**
+     * Format a count of months as a plain label.
+     * @param {number} months - whole months, 0 or more.
+     * @returns {string} text such as "252 months".
+     * EDGE: 1 month is singular.
+     * WHY: result cards and the summary use the same wording.
+     */
+    function formatMonths(months) {
+      return months + (months === 1 ? " month" : " months");
+    }
+    /**
+     * Format a saved time as years and months.
+     * @param {number} months - whole months saved, 0 or more.
+     * @returns {string} text such as "9 years", "1 year 3 months" or "0 months".
+     * EDGE: 0 -> "0 months"; exact years omit months.
+     * WHY: the spec asks for time saved in years and months.
+     */
+    function formatDuration(months) {
+      if (!Number.isFinite(months) || months <= 0) return "0 months";
+      const y = Math.floor(months / 12);
+      const m = months % 12;
+      const parts = [];
+      if (y > 0) parts.push(y + (y === 1 ? " year" : " years"));
+      if (m > 0) parts.push(m + (m === 1 ? " month" : " months"));
+      return parts.join(" ");
+    }
+
+    // [SEC:summary]
+    /**
+     * Group the with-extra schedule into calendar-year totals.
+     * @param {object} plan - result of planPayoff.
+     * @returns {Array<object>} rows {year, interest, principal, extra, paid, endingBalance}.
+     * EDGE: partial first and last years are included; the last balance of the year is kept.
+     * WHY: the year summary shows annual interest and principal at a glance.
+     */
+    function buildYearSummary(plan) {
+      const rows = [];
+      let current = null;
+      const schedule = plan.withExtra.schedule;
+      for (let i = 0; i < schedule.length; i++) {
+        const row = schedule[i];
+        const year = paymentDate(plan, row.month).getUTCFullYear();
+        if (!current || current.year !== year) {
+          current = { year: year, interest: 0, principal: 0, extra: 0, paid: 0, endingBalance: 0 };
+          rows.push(current);
+        }
+        current.interest += row.interest;
+        current.principal += row.principal;
+        current.extra += row.extra;
+        current.paid += row.paid;
+        current.endingBalance = row.balance;
+      }
+      return rows;
+    }
+    /**
+     * Build the plain-text summary for copying.
+     * @param {object} plan - result of planPayoff.
+     * @returns {string} multi-line summary text.
+     * EDGE: no extra payments prints the baseline values and a note.
+     * WHY: the Copy summary button and the summary box show the same text.
+     */
+    function buildSummaryText(plan) {
+      const lines = [];
+      lines.push("Mortgage payoff summary (computed on your device)");
+      lines.push("Loan: " + formatMoney(plan.balance) + " at " + plan.rate + "% for " + formatMonths(plan.term) + " (" + formatDuration(plan.term) + ")");
+      lines.push("First payment month: " + DATE_FMT.format(addMonthsUTC(plan.startYear, plan.startMonth, 0)));
+      lines.push("Without extra payments: payment " + formatMoney(plan.payment) + ", " + formatMonths(plan.baseline.months) + ", payoff " + DATE_FMT.format(payoffDate(plan, plan.baseline.months)) + ", total interest " + formatMoney(plan.baseline.totalInterest));
+      if (plan.hasExtra) {
+        const parts = [];
+        if (plan.extraMonthly > 0) parts.push(formatMoney(plan.extraMonthly) + " each month");
+        if (plan.oneTime > 0) parts.push("one-time " + formatMoney(plan.oneTime) + " in month " + plan.oneTimeMonth);
+        lines.push("Extra payments: " + parts.join("; "));
+        lines.push("With extra payments: payment " + formatMoney(plan.payment + plan.extraMonthly) + ", " + formatMonths(plan.withExtra.months) + ", payoff " + DATE_FMT.format(payoffDate(plan, plan.withExtra.months)) + ", total interest " + formatMoney(plan.withExtra.totalInterest) + ", total paid " + formatMoney(plan.withExtra.totalPaid));
+        lines.push("Interest saved: " + formatMoney(plan.interestSaved) + "; time saved: " + formatDuration(plan.monthsSaved));
+      } else {
+        lines.push(MSG.noExtra);
+      }
+      return lines.join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:dom-refs]
+    const FIELD_IDS = ["balance", "rate", "years", "months", "payment", "extraMonthly", "oneTime", "extraMonth", "startMonth"];
+    const RESULT_IDS = ["basePayment", "baseMonths", "baseDate", "baseInterest", "extraPayment", "extraMonths", "extraDate", "extraInterest", "interestSaved", "timeSaved", "totalPaid"];
+    let currentPlan = null;
+    let showAllMonths = false;
+    let resizeTimer = 0;
+    /**
+     * Short lookup for an element by id.
+     * @param {string} id - element id in the page.
+     * @returns {HTMLElement|null} the element, or null when it is missing.
+     * EDGE: missing ids are checked by callers before use.
+     * WHY: one helper keeps every DOM lookup short and searchable.
+     */
+    function $(id) {
+      return document.getElementById(id);
+    }
+    /**
+     * Read all form fields as strings for validation.
+     * @returns {object} field values keyed by field id.
+     * EDGE: a missing element gives an empty string.
+     * WHY: validateFields takes plain strings, not DOM nodes.
+     */
+    function readForm() {
+      const raw = {};
+      for (let i = 0; i < FIELD_IDS.length; i++) {
+        const el = $(FIELD_IDS[i]);
+        raw[FIELD_IDS[i]] = el ? el.value : "";
+      }
+      return raw;
+    }
+    /**
+     * Current local month as a month-input value.
+     * @returns {string} text such as "2027-01".
+     * EDGE: months below 10 are zero-padded.
+     * WHY: the spec sets the first payment month to the current month by default.
+     */
+    function currentMonthValue() {
+      const now = new Date();
+      return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    }
+    /**
+     * Show one plain-text message in the status line.
+     * @param {string} message - plain text to show.
+     * @param {string} kind - "ok", "err" or "".
+     * @returns {void}
+     * EDGE: any other kind adds no class.
+     * WHY: one writer keeps the status text and class in step.
+     */
+    function setStatus(message, kind) {
+      const el = $("status-msg");
+      el.textContent = message;
+      el.className = "status" + (kind ? " " + kind : "");
+    }
+    /**
+     * Remove aria-invalid from every form field.
+     * @returns {void}
+     * EDGE: missing elements are skipped.
+     * WHY: errors must clear before each new check.
+     */
+    function clearInvalid() {
+      for (let i = 0; i < FIELD_IDS.length; i++) {
+        const el = $(FIELD_IDS[i]);
+        if (el) el.removeAttribute("aria-invalid");
+      }
+    }
+    /**
+     * Mark the fields named by validation errors.
+     * @param {Array<object>} errors - [{field, message}] from validateFields or planPayoff.
+     * @returns {void}
+     * EDGE: unknown field names are ignored.
+     * WHY: screen readers announce aria-invalid on the exact input.
+     */
+    function markInvalid(errors) {
+      for (let i = 0; i < errors.length; i++) {
+        const el = $(errors[i].field);
+        if (el && FIELD_IDS.indexOf(errors[i].field) !== -1) el.setAttribute("aria-invalid", "true");
+      }
+    }
+    // [SEC:render-results]
+    // [SECURITY] Result text is written with textContent only; no innerHTML.
+    /**
+     * Clear every result card, table, chart note and summary box.
+     * @returns {void}
+     * EDGE: clears the canvas too; safe when no plan was shown yet.
+     * WHY: bad input must not leave old numbers on screen.
+     */
+    function clearResults() {
+      for (let i = 0; i < RESULT_IDS.length; i++) {
+        const el = $(RESULT_IDS[i]);
+        if (el) el.textContent = "—";
+      }
+      $("extraNote").hidden = true;
+      $("summaryBox").value = "";
+      $("amortBody").replaceChildren();
+      $("yearBody").replaceChildren();
+      $("scheduleNote").textContent = "The schedule appears here after you calculate.";
+      $("toggleAll").hidden = true;
+      $("chartNote").textContent = "Enter your details and press Calculate payoff to see the chart.";
+      const canvas = $("chart");
+      const ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    /**
+     * Write the result cards, the summary box and the chart note.
+     * @param {object} plan - result of planPayoff.
+     * @returns {void}
+     * EDGE: no extra payments shows the baseline values and the no-extra note.
+     * WHY: every number on screen comes from the same plan object.
+     */
+    function renderResults(plan) {
+      $("basePayment").textContent = formatMoney(plan.payment);
+      $("baseMonths").textContent = formatMonths(plan.baseline.months);
+      $("baseDate").textContent = DATE_FMT.format(payoffDate(plan, plan.baseline.months));
+      $("baseInterest").textContent = formatMoney(plan.baseline.totalInterest);
+      $("extraPayment").textContent = formatMoney(plan.payment + plan.extraMonthly);
+      $("extraMonths").textContent = formatMonths(plan.withExtra.months);
+      $("extraDate").textContent = DATE_FMT.format(payoffDate(plan, plan.withExtra.months));
+      $("extraInterest").textContent = formatMoney(plan.withExtra.totalInterest);
+      $("interestSaved").textContent = formatMoney(plan.interestSaved);
+      $("timeSaved").textContent = formatDuration(plan.monthsSaved);
+      $("totalPaid").textContent = formatMoney(plan.withExtra.totalPaid);
+      $("extraNote").hidden = plan.hasExtra;
+      $("summaryBox").value = buildSummaryText(plan);
+      $("chartNote").textContent = plan.hasExtra
+        ? "Dashed line: payments without extra. Solid line: with extra payments. Ends in " + formatMonths(plan.withExtra.months) + " instead of " + formatMonths(plan.baseline.months) + "."
+        : "Solid line: your mortgage balance each month. No extra payments entered.";
+    }
+    // [SEC:render-amortization]
+    // [SECURITY] Table cells are created and filled with textContent only, never innerHTML.
+    /**
+     * Fill the month table and the year summary, and update the toggle label.
+     * @param {object} plan - result of planPayoff (currentPlan).
+     * @param {boolean} all - true shows every month, false shows the first 12.
+     * @returns {void}
+     * EDGE: short loans show all rows and hide the toggle; at most 1,200 rows.
+     * WHY: one renderer keeps the rows, the note and the toggle in step.
+     */
+    function renderAmortization(plan, all) {
+      const body = $("amortBody");
+      const frag = document.createDocumentFragment();
+      const schedule = plan.withExtra.schedule;
+      const limit = all ? schedule.length : Math.min(FIRST_TABLE_ROWS, schedule.length);
+      for (let i = 0; i < limit; i++) {
+        const row = schedule[i];
+        const tr = document.createElement("tr");
+        const cells = [
+          String(row.month),
+          SHORT_DATE_FMT.format(paymentDate(plan, row.month)),
+          formatMoney(row.paid),
+          formatMoney(row.interest),
+          formatMoney(row.principal),
+          formatMoney(row.extra),
+          formatMoney(row.balance)
+        ];
+        for (let c = 0; c < cells.length; c++) {
+          const cell = document.createElement(c === 0 ? "th" : "td");
+          if (c === 0) cell.scope = "row";
+          cell.textContent = cells[c];
+          tr.appendChild(cell);
+        }
+        frag.appendChild(tr);
+      }
+      body.replaceChildren(frag);
+      const years = buildYearSummary(plan);
+      const yBody = $("yearBody");
+      const yFrag = document.createDocumentFragment();
+      for (let i = 0; i < years.length; i++) {
+        const yr = years[i];
+        const tr = document.createElement("tr");
+        const cells = [String(yr.year), formatMoney(yr.interest), formatMoney(yr.principal), formatMoney(yr.extra), formatMoney(yr.paid), formatMoney(yr.endingBalance)];
+        for (let c = 0; c < cells.length; c++) {
+          const cell = document.createElement(c === 0 ? "th" : "td");
+          if (c === 0) cell.scope = "row";
+          cell.textContent = cells[c];
+          tr.appendChild(cell);
+        }
+        yFrag.appendChild(tr);
+      }
+      yBody.replaceChildren(yFrag);
+      const note = $("scheduleNote");
+      const toggle = $("toggleAll");
+      if (schedule.length > FIRST_TABLE_ROWS) {
+        note.textContent = all ? "Showing all " + formatMonths(schedule.length) + "." : "Showing the first " + FIRST_TABLE_ROWS + " of " + formatMonths(schedule.length) + ".";
+        toggle.hidden = false;
+        toggle.textContent = all ? "Show first 12 months" : "Show all months";
+        toggle.setAttribute("aria-pressed", all ? "true" : "false");
+      } else {
+        note.textContent = "Showing all " + formatMonths(schedule.length) + ".";
+        toggle.hidden = true;
+      }
+    }
+    // [SEC:render-chart]
+    /**
+     * Short label for chart axis ticks.
+     * @param {number} value - dollar amount, 0 or more.
+     * @returns {string} text such as "$200k" or "$1.2M".
+     * EDGE: below $1,000 shows whole dollars.
+     * WHY: full dollar amounts do not fit on a narrow axis.
+     */
+    function formatCompactMoney(value) {
+      if (!Number.isFinite(value)) return "";
+      if (value >= 1000000) return "$" + (value / 1000000).toFixed(value % 1000000 === 0 ? 0 : 1) + "M";
+      if (value >= 1000) return "$" + Math.round(value / 1000) + "k";
+      return "$" + Math.round(value);
+    }
+    /**
+     * Draw the baseline and with-extra balance lines on the canvas.
+     * @param {object} plan - result of planPayoff.
+     * @returns {void}
+     * EDGE: no canvas support or a hidden canvas returns quietly; colours are read at draw time for dark mode.
+     * WHY: a simple two-line chart shows the payoff gap and needs no library or network.
+     */
+    function drawChart(plan) {
+      const canvas = $("chart");
+      if (!canvas || !canvas.getContext) return;
+      const cssW = Math.round(canvas.clientWidth || 0);
+      if (cssW < 40) return;
+      const cssH = 260;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+      const styles = getComputedStyle(document.body);
+      const ink = styles.getPropertyValue("--ink").trim() || "#111111";
+      const muted = styles.getPropertyValue("--muted").trim() || "#404040";
+      const padL = 62;
+      const padR = 14;
+      const padT = 14;
+      const padB = 30;
+      const plotW = Math.max(10, cssW - padL - padR);
+      const plotH = Math.max(10, cssH - padT - padB);
+      const maxMonths = Math.max(1, plan.baseline.schedule.length);
+      const maxBalance = plan.balance;
+      /**
+       * Map a month number to an x pixel on the chart.
+       * @param {number} m - months from 0 to maxMonths.
+       * @returns {number} pixel position.
+       * EDGE: m=0 is the left edge.
+       * WHY: both lines share one time scale.
+       */
+      const xAt = (m) => padL + (m / maxMonths) * plotW;
+      /**
+       * Map a balance to a y pixel on the chart.
+       * @param {number} b - balance from 0 to maxBalance.
+       * @returns {number} pixel position.
+       * EDGE: b=0 is the bottom edge.
+       * WHY: both lines share one money scale.
+       */
+      const yAt = (b) => padT + (1 - b / maxBalance) * plotH;
+      ctx.font = "12px sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.lineWidth = 1;
+      const ticks = [0, 0.5, 1];
+      for (let i = 0; i < ticks.length; i++) {
+        const value = maxBalance * ticks[i];
+        const y = yAt(value);
+        ctx.strokeStyle = muted;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+        ctx.fillStyle = muted;
+        ctx.fillText(formatCompactMoney(value), padL - 6, y);
+      }
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = muted;
+      ctx.fillText("First payment", padL, cssH - 8);
+      ctx.textAlign = "right";
+      ctx.fillText("Month " + maxMonths, padL + plotW, cssH - 8);
+      /**
+       * Draw one balance schedule as a line from the starting balance.
+       * @param {Array<object>} schedule - month rows with a balance field.
+       * @param {string} color - CSS colour value.
+       * @param {number} width - line width in pixels.
+       * @param {Array<number>} dash - dash pattern, or [] for a solid line.
+       * @returns {void}
+       * EDGE: 1,200 points maximum; empty schedule draws nothing.
+       * WHY: baseline and with-extra use the same drawing routine.
+       */
+      const drawLine = (schedule, color, width, dash) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineJoin = "round";
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        ctx.moveTo(xAt(0), yAt(plan.balance));
+        for (let i = 0; i < schedule.length; i++) ctx.lineTo(xAt(schedule[i].month), yAt(schedule[i].balance));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      };
+      drawLine(plan.baseline.schedule, muted, 2, [5, 4]);
+      drawLine(plan.withExtra.schedule, ink, 2.5, []);
+    }
+    // [SEC:events-calculate]
+    /**
+     * Event handler for #run-btn click, Enter in a field, and first load.
+     * Calls validateFields -> planPayoff -> renderResults -> renderAmortization -> drawChart.
+     * Shows the error text in #status-msg and marks fields on failure.
+     * @returns {void}
+     * EDGE: invalid form clears old results so stale numbers are not shown.
+     * WHY: one flow keeps every output in step with the inputs.
+     */
+    function handleCalculate() {
+      clearInvalid();
+      const checked = validateFields(readForm());
+      let planResult = checked;
+      if (checked.ok) planResult = planPayoff(checked.values);
+      if (!planResult.ok) {
+        const errors = checked.ok ? [planResult.error] : checked.errors;
+        currentPlan = null;
+        showAllMonths = false;
+        clearResults();
+        markInvalid(errors);
+        setStatus(errors.map((item) => item.message).join(" "), "err");
+        return;
+      }
+      currentPlan = planResult.plan;
+      showAllMonths = false;
+      renderResults(currentPlan);
+      renderAmortization(currentPlan, false);
+      drawChart(currentPlan);
+      setStatus(MSG.done, "ok");
+    }
+    // [SEC:events-reset]
+    /**
+     * Event handler for #reset-btn click and the Escape key.
+     * Restores the default values, clears results, shows the reset note and focuses #balance.
+     * @returns {void}
+     * EDGE: the first payment month returns to the current local month.
+     * WHY: the spec asks for reset; defaults match the first-load field values.
+     */
+    function resetForm() {
+      clearInvalid();
+      $("balance").value = String(DEFAULT_BALANCE);
+      $("rate").value = String(DEFAULT_RATE);
+      $("years").value = String(DEFAULT_YEARS);
+      $("months").value = String(DEFAULT_MONTHS);
+      $("payment").value = "";
+      $("extraMonthly").value = String(DEFAULT_EXTRA_MONTHLY);
+      $("oneTime").value = String(DEFAULT_ONE_TIME);
+      $("extraMonth").value = String(DEFAULT_ONE_TIME_MONTH);
+      $("startMonth").value = currentMonthValue();
+      currentPlan = null;
+      showAllMonths = false;
+      clearResults();
+      setStatus(MSG.reset, "");
+      $("balance").focus();
+    }
+    // [SEC:events-copy]
+    // [SECURITY] Copies only the page's own summary text; falls back to selecting the textarea.
+    /**
+     * Event handler for #copyBtn click.
+     * Calls navigator.clipboard.writeText with the summary box text; on failure selects the box text.
+     * Shows copied / copyFail / copyEmpty in #status-msg.
+     * @returns {void}
+     * EDGE: no plan -> copyEmpty; clipboard missing or blocked -> selects the text and shows copyFail.
+     * WHY: copying works offline; the textarea is the fallback when the clipboard API is blocked.
+     */
+    function handleCopy() {
+      if (!currentPlan) {
+        setStatus(MSG.copyEmpty, "err");
+        return;
+      }
+      const box = $("summaryBox");
+      const text = box.value;
+      /**
+       * Select the summary text when the clipboard call is not available.
+       * @returns {void}
+       * EDGE: shows copyFail so the user knows to press Ctrl+C.
+       * WHY: the textarea is always on the page as a no-clipboard fallback.
+       */
+      const selectFallback = () => {
+        box.focus();
+        box.select();
+        setStatus(MSG.copyFail, "err");
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => setStatus(MSG.copied, "ok"), selectFallback);
+      } else {
+        selectFallback();
+      }
+    }
+    // [SEC:events-toggle]
+    /**
+     * Event handler for #toggleAll click.
+     * Flips the show-all flag and calls renderAmortization.
+     * @returns {void}
+     * EDGE: ignored when no plan is shown.
+     * WHY: the spec asks for a first 12 / all months toggle.
+     */
+    function handleToggle() {
+      if (!currentPlan) return;
+      showAllMonths = !showAllMonths;
+      renderAmortization(currentPlan, showAllMonths);
+    }
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+      if (currentPlan) drawChart(currentPlan);
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      let choice = null;
+      const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        const followSystem = (ev) => { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", () => {
+        const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach((el) => { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach((a) => { a.removeAttribute("href"); });
+    })();
+    // [SEC:init]
+    /**
+     * Start the page: set the default month, wire every control and show the first result.
+     * @returns {void}
+     * EDGE: resize redraws the chart after a short delay; Enter in a field runs the calculation.
+     * WHY: every event listener on the page is added in one place for reviewers.
+     */
+    (function init() {
+      if (!$("startMonth").value) $("startMonth").value = currentMonthValue();
+      $("run-btn").addEventListener("click", handleCalculate);
+      $("reset-btn").addEventListener("click", resetForm);
+      $("copyBtn").addEventListener("click", handleCopy);
+      $("toggleAll").addEventListener("click", handleToggle);
+      const controls = document.querySelector(".controls");
+      if (controls) {
+        controls.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter") return;
+          const tag = event.target && event.target.tagName ? event.target.tagName : "";
+          if (tag === "INPUT") { event.preventDefault(); handleCalculate(); }
+        });
+      }
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        const t = event.target || document.activeElement;
+        const tag = t && t.tagName ? t.tagName : "";
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (t && t.isContentEditable)) return;
+        resetForm();
+      });
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => { if (currentPlan) drawChart(currentPlan); }, 120);
+      });
+      handleCalculate();
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

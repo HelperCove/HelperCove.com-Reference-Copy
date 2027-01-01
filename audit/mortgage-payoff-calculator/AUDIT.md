@@ -90,3 +90,5 @@ Next row: Step 8 PR, then Step 9 Final (Step 6 n/a; Step 7 recheck CLEAN). Rows 
 - **Scope:** Unchanged parser reused as a harness dependency; payoff months checked with a reference simulator. No full-page read or browser/network/receipt rerun. Receipt-only condition did not apply. Unrelated rubric columns UNVERIFIED for this focused recheck.
 - **Findings:** none new; rechecked fixes verified. Verdict CLEAN.
 - **Handoff Notes for Next Step:** Step 8 PR, then Step 9 Final. This recheck does not authorize commit, push or deployment.
+
+- **Re-sign-off (batch-37 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/mortgage-payoff-calculator.json` `sha256_dist` `5dab6425aca7` -> `7785a383b56f`; reason: audit receipt header refresh in src/mortgage-payoff-calculator.html after README count fix (batch-37 CI failure); proof: `reports/review/fix-batch37-ci.md`. Status comes from `scripts/build_and_stamp.py`.

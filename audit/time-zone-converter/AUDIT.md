@@ -80,3 +80,5 @@ Next row: Step 8 PR review, then Step 9 Final sign-off. Rows are appended in ste
 - **Findings:** none.
 - **Rubric Findings:** CSP/0-Net PASS; Security PASS; Big 5 PASS; A11y/Theme PASS; Size 62,119 B raw / 17,720 B gzip; Sync PASS; Redesign PASS. Verdict CLEAN.
 - **Handoff Notes for Next Step:** Ready for Step 8 PR review and Step 9 Final sign-off (Steps 6 and 7 n/a).
+
+- **Re-sign-off (batch-37 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/time-zone-converter.json` `sha256_dist` `a2d3aba8324c` -> `c8558e39c92c`; reason: audit receipt header refresh in src/time-zone-converter.html after README count fix (batch-37 CI failure); proof: `reports/review/fix-batch37-ci.md`. Status comes from `scripts/build_and_stamp.py`.

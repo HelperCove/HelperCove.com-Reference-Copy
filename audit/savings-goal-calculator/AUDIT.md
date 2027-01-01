@@ -89,3 +89,5 @@ Next row: Step 8 PR + CI then Step 9 Final Sign-off. Rows are appended in step o
 - **Findings:** none
 - **Rubric Findings:** CSP/0-Net PASS · Security PASS · Big 5 PASS · A11y/Theme PASS · Size PASS · Sync PASS · Redesign PASS
 - **Handoff Notes for Next Step:** Ready for Step 8 PR + CI and Step 9 Final Sign-off.
+
+- **Re-sign-off (batch-37 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/savings-goal-calculator.json` `sha256_dist` `7fcd4507e486` -> `68b07a7889c8`; reason: audit receipt header refresh in src/savings-goal-calculator.html after README count fix (batch-37 CI failure); proof: `reports/review/fix-batch37-ci.md`. Status comes from `scripts/build_and_stamp.py`.

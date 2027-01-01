@@ -92,3 +92,5 @@ Next row: Step 8 `PR_REVIEWER` / `DEPENDENT_REVIEW`. Rows are appended in step o
 - **Findings:** none reopened; S2-1 Fixed, S2-2 Accepted. Verdict: CLEAN.
 - **Rubric Findings:** Security PASS for this scoped recheck; all other columns UNVERIFIED (not rerun).
 - **Handoff Notes for Next Step:** Step 8 PR review; retain S2-2 acceptance and report-owner follow-up. Source unchanged in Step 7.
+
+- **Re-sign-off (batch-37 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/break-even-calculator.json` `sha256_dist` `e2bf6c7f7935` -> `6b0bfc0567af`; reason: audit receipt header refresh in src/break-even-calculator.html after README count fix (batch-37 CI failure); proof: `reports/review/fix-batch37-ci.md`. Status comes from `scripts/build_and_stamp.py`.

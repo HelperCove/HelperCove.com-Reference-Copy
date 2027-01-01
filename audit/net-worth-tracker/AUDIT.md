@@ -126,3 +126,5 @@ Next row: Step 6 `FIXER` / `DEPENDENT_REVIEW` (for Q5-1), then Step 7 `RECHECK`.
 - **Verification:** Confirmed Zone 2 `.prose` (lines 316–322) now includes `<h2>Questions</h2>` and all 3 spec FAQs: upload/storage (memory-only, export JSON backup), bank links/live prices (none, manual entry), and negative liabilities (enter positive; negative allowed only in Other).
 - **Findings:** none open. Verdict: CLEAN.
 - **Handoff Notes for Next Step:** QA recheck complete; ready for Step 8 PR.
+
+- **Re-sign-off (batch-37 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/net-worth-tracker.json` `sha256_dist` `39db842d38eb` -> `7c8844989f47`; reason: audit receipt header refresh in src/net-worth-tracker.html after README count fix (batch-37 CI failure); proof: `reports/review/fix-batch37-ci.md`. Status comes from `scripts/build_and_stamp.py`.

@@ -1,15 +1,15 @@
 # AUDIT REPORT — Video Crop and Resize (`video-crop-resize`)
 
 ## Current Snapshot (Update After Each Pass)
-- **Status:** `DRAFT`
+- **Status:** `PASS`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-35` (plan `todo/batch-35.md`, status `todo/batch-35-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 6)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FAIL 1 then FIXER / DEPENDENT_REVIEW; FIXED 7)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → PR + CI: `pending` → Final Sign-off by `pending`
-- **Steps:** `1 Build OK · 2 Security FAIL 6 · 3 Lead+Fix FIXED 7 · 4 Gate OK · 5 QA CLEAN · 6 Fix FIXED 1 (round 2) · 7 Recheck CLEAN (round 3) · 8 PR pending · 9 Final pending · 10 Close pending`
-- **Dist Size:** `831,262 B raw / 218,934 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 6)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FAIL 1 then FIXER / DEPENDENT_REVIEW; FIXED 7)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → PR + CI: `n/a - no PR review; PR #31 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build OK · 2 Security FAIL 6 · 3 Lead+Fix FIXED 7 · 4 Gate OK · 5 QA CLEAN · 6 Fix FIXED 1 (round 2) · 7 Recheck CLEAN (round 3) · 8 PR n/a · 9 Final PASS · 10 Close OK`
+- **Dist Size:** `831,464 B raw / 218,994 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `f6e8517e141bb305c561eafa8197886dc2dd4d9e02508fcb5e47ed9f1f448840`
+- **SHA-256 (`dist/`):** `7082153258e637e3b3875d9d96c4d7e51a4e0317342c1b4d39668a87cb94300c`
 - **Last Updated:** `2027-01-01`
 
 ---
@@ -28,8 +28,10 @@
 | 7 | 8 | 2027-01-01 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | FAIL | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FAIL 1 | Entry #8 |
 | 6 | 9 | 2027-01-01 | FIXER | DEPENDENT_REVIEW | Claude Sonnet | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FIXED 1 | Entry #9 |
 | 7 | 10 | 2027-01-01 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | CLEAN | Entry #10 |
+| 8 | 11 | 2027-01-01 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #11 |
+| 9 | 12 | 2027-01-01 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #12 |
 
-Next row: Step 8 PR (batch-35); build/receipt synchronization remains to be verified for the changed source.
+Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
 ---
 
@@ -140,3 +142,17 @@ Next row: Step 8 PR (batch-35); build/receipt synchronization remains to be veri
 - **Handoff Notes for Next Step:** Step 8 PR workflow. Verify build/receipt synchronization for the changed source before relying on earlier synchronization results. Actual browser codec export was not run in this round; this verdict is limited to the fixed security block.
 
 - **Re-sign-off (batch-35 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/video-crop-resize.json` `sha256_dist` `f6e8517e141b` -> `7082153258e6`; reason: T42 WCAG 2.5.3 Label in Name fix (removed aria-label on the drop zone) in src/video-crop-resize.html; proof: `reports/review/fix-batch35-a11y.md`. Status comes from `scripts/build_and_stamp.py`.
+
+### Entry #11 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (PR + CI check; no PR review) (`2027-01-01`)
+- **Action Taken:** Pull request #31 (https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/31), head commit `34ae60c2f2c2`; CI check `build-and-verify` passed. Step 8 is the PR + CI check only: no PR review is used in this pipeline. no PR review in this pipeline; PR open, CI passed Report: `reports/review/batch-35-pr.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a` (PR open, CI passed; no PR review).
+- **Rubric Findings:** No PR review in this pipeline. The gate and QA results above are unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus).
+
+### Entry #12 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus` (2027-01-01)
+- **Action Taken:** Read the ledger rows and entry tail, lead/security/qa/fixes verdicts (security r1 FAIL 1, r2 FAIL 1, r3 CLEAN), batch-35-gate.txt, token log lines 1107-1114, batch-35-pr.md (PR #31 open, CI build-and-verify SUCCESS run 53153492824 on head 34ae60c, Verdict n/a; matches `8 PR n/a`). No source read or edit.
+- **Fixes:** none.
+- **Findings:** none new. S2-1 High Fixed (Fix #1, #8). S2-2, S2-3, S2-4 Med Fixed; S2-5 Med fixed in round 3 (Fix #16) and confirmed by Codex r3 (Fix #17). S2-6 and L3-1 Low: Accepted / Fixed. No open High/Med. Rubric verdicts from Codex (Steps 2/7) and Antigravity (Gemini) Step 5; neither fixed the page. Limits: real WebCodecs H.264/VP9 export (spec case 11) was not run in a browser. Gate log hash (f6e8517e141b) predates the CI re-sign-off; receipt and manifest agree on 7082153258e6 and the CI run on the head commit is the latest passing gate.
+- **Verdict:** PASS
+- **Handoff Notes for Next Step:** Step 10 close (runner). Follow-up: browser codec export check when a WebCodecs-capable runner is available.

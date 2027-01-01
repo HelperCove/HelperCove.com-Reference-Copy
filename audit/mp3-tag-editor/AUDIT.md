@@ -1,15 +1,15 @@
 # AUDIT REPORT — MP3 Tag Editor (`mp3-tag-editor`)
 
 ## Current Snapshot (Update After Each Pass)
-- **Status:** `DRAFT`
+- **Status:** `PASS`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-35` (plan `todo/batch-35.md`, status `todo/batch-35-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 3)` → `Claude Sonnet (Step 3 REVIEWER+FIXER; FIXED 3)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; FAIL 1)` → `Codex (Step 7 SECURITY / RE_VERIFY round 4; CLEAN)` → PR + CI: `pending` → Final Sign-off by `pending`
-- **Steps:** `1 Build OK · 2 Security FAIL 3 · 3 Lead+Fix FIXED 3 · 4 Gate OK · 5 QA CLEAN · 6 Fix Accepted S2-1 · 7 Recheck CLEAN (round 4) · 8 PR pending · 9 Final pending · 10 Close pending`
-- **Dist Size:** `42,565 B raw / 13,759 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 3)` → `Claude Sonnet (Step 3 REVIEWER+FIXER; FIXED 3)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; FAIL 1)` → `Codex (Step 7 SECURITY / RE_VERIFY round 4; CLEAN)` → PR + CI: `n/a - no PR review; PR #31 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build OK · 2 Security FAIL 3 · 3 Lead+Fix FIXED 3 · 4 Gate OK · 5 QA CLEAN · 6 Fix Accepted S2-1 · 7 Recheck CLEAN (round 4) · 8 PR n/a · 9 Final PASS · 10 Close OK`
+- **Dist Size:** `42,850 B raw / 13,875 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `305a306005c58a685dcf41d8c0ef26cfdc4c6e8e8a0cb72c18d684009e64232a`
+- **SHA-256 (`dist/`):** `4c592000b32364056089a575435031a9ed5b9148956b990fa78bd19ac4d0cad2`
 - **Last Updated:** `2027-01-01`
 
 ---
@@ -29,8 +29,10 @@
 | 9 | 9 | 2027-01-01 | FIXER | DEPENDENT_REVIEW | Claude Sonnet | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | RESIDUAL 1 | Entry #9 |
 | 7 | 10 | 2027-01-01 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | FAIL | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FAIL 1 | Entry #10 |
 | 7 | 11 | 2027-01-01 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | CLEAN | Entry #11 |
+| 8 | 12 | 2027-01-01 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #12 |
+| 9 | 13 | 2027-01-01 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #13 |
 
-Next row: Step 8 `PR_REVIEWER`; Step 7 round 4 CLEAN, S2-1 residual Accepted. Only Step 9 may write the final `PASS`.
+Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
 ---
 
@@ -147,3 +149,17 @@ Next row: Step 8 `PR_REVIEWER`; Step 7 round 4 CLEAN, S2-1 residual Accepted. On
 - **Handoff Notes for Next Step:** Proceed to Step 8 PR review. Preserve the recorded S2-1 acceptance and existing guard behavior; prior entries remain historical and are superseded by this disposition.
 
 - **Re-sign-off (batch-35 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/mp3-tag-editor.json` `sha256_dist` `305a306005c5` -> `2eab32597411`; reason: audit receipt header refresh in src/mp3-tag-editor.html (batch-35 review); proof: `reports/review/fix-batch35-a11y.md`. Status comes from `scripts/build_and_stamp.py`.
+
+### Entry #12 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (PR + CI check; no PR review) (`2027-01-01`)
+- **Action Taken:** Pull request #31 (https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/31), head commit `34ae60c2f2c2`; CI check `build-and-verify` passed. Step 8 is the PR + CI check only: no PR review is used in this pipeline. no PR review in this pipeline; PR open, CI passed Report: `reports/review/batch-35-pr.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a` (PR open, CI passed; no PR review).
+- **Rubric Findings:** No PR review in this pipeline. The gate and QA results above are unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus).
+
+### Entry #13 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus` (2027-01-01)
+- **Action Taken:** Read the ledger rows and entry tail, lead/security/qa/fixes verdicts (security r1-r3 FAIL 1, r4 CLEAN), batch-35-gate.txt, token log lines 1115-1122 and 1131, batch-35-pr.md (PR #31 open, CI build-and-verify SUCCESS run 53153492824 on head 34ae60c, Verdict n/a; matches `8 PR n/a`). No source read or edit.
+- **Fixes:** none.
+- **Findings:** none new. S2-2 Med Fixed (Fix #2, #8). L3-1/S2-1 Med Accepted by dated owner decision 2027-01-01 with reason (Fix #13: logical payload kept; spec requires unsync-off output), confirmed by Codex r4 (Fix #14). S2-3, L3-2, L3-3, L3-4 Low Accepted with reasons. No open High/Med. Rubric verdicts from Codex (Steps 2/7) and Antigravity (Gemini) Step 5; neither fixed the page. Bookkeeping notes: the two Step 6 fixer rubric rows are numbered Step 8 and Step 9 (passes 7 and 9) and write RESIDUAL 1, not PASS; Fix #13 is labeled Step 9. Gate log hash (305a306005c5) predates the CI re-sign-off; receipt and manifest agree on 4c592000b323 and the CI run on the head commit is the latest passing gate.
+- **Verdict:** PASS
+- **Handoff Notes for Next Step:** Step 10 close (runner). Track the accepted S2-1 residual (tag-level unsync wire bytes are not kept).

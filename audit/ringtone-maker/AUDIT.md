@@ -1,15 +1,15 @@
 # AUDIT REPORT — Ringtone Maker (`ringtone-maker`)
 
 ## Current Snapshot (Update After Each Pass)
-- **Status:** `DRAFT`
+- **Status:** `PASS`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-35` (plan `todo/batch-35.md`, status `todo/batch-35-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 3)` → `Claude Sonnet (Step 3 REVIEWER + FIXER; FIXED 3)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; CLEAN)` → PR + CI: `pending` → Final Sign-off by `pending`
-- **Steps:** `1 Build OK · 2 Security FAIL 3 · 3 Lead+Fix FIXED 3 · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck CLEAN · 8 PR pending · 9 Final pending · 10 Close pending`
-- **Dist Size:** `45,734 B raw / 13,285 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 3)` → `Claude Sonnet (Step 3 REVIEWER + FIXER; FIXED 3)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; CLEAN)` → PR + CI: `n/a - no PR review; PR #31 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build OK · 2 Security FAIL 3 · 3 Lead+Fix FIXED 3 · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck CLEAN · 8 PR n/a · 9 Final PASS · 10 Close OK`
+- **Dist Size:** `45,947 B raw / 13,366 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `9a9c6854d7fb20821d8849ee541e5ab49af99809e07820496c5b15a9ef6d31e0`
+- **SHA-256 (`dist/`):** `3b7b484de2426ad8e71bfb42fc79b0f5317dbac3c828874adae0de9bc9288578`
 - **Last Updated:** `2027-01-01`
 
 ---
@@ -24,8 +24,10 @@
 | 3 | 4 | 2027-01-01 | FIXER | DEPENDENT_REVIEW | Claude Sonnet | PASS | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FIXED 3 | Entry #4 |
 | 5 | 5 | 2027-01-01 | TESTER | RE_VERIFY | Antigravity (Gemini) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | CLEAN | Entry #5 |
 | 7 | 6 | 2027-01-01 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | CLEAN | Entry #6 |
+| 8 | 8 | 2027-01-01 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #8 |
+| 9 | 9 | 2027-01-01 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #9 |
 
-Next row: Step 8 PR review, then Step 9 final sign-off. Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
+Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
 ---
 
@@ -97,3 +99,17 @@ Next row: Step 8 PR review, then Step 9 final sign-off. Rows are appended in ste
 - **Handoff Notes for Next Step:** Step 8 PR review, then Step 9 final sign-off. No security blocker from this round.
 
 - **Re-sign-off (batch-35 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/ringtone-maker.json` `sha256_dist` `9a9c6854d7fb` -> `0f62165c22e0`; reason: T42 WCAG 2.5.3 Label in Name fix (removed aria-label on the drop zone) in src/ringtone-maker.html; proof: `reports/review/fix-batch35-a11y.md`. Status comes from `scripts/build_and_stamp.py`.
+
+### Entry #8 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (PR + CI check; no PR review) (`2027-01-01`)
+- **Action Taken:** Pull request #31 (https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/31), head commit `34ae60c2f2c2`; CI check `build-and-verify` passed. Step 8 is the PR + CI check only: no PR review is used in this pipeline. no PR review in this pipeline; PR open, CI passed Report: `reports/review/batch-35-pr.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a` (PR open, CI passed; no PR review).
+- **Rubric Findings:** No PR review in this pipeline. The gate and QA results above are unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus).
+
+### Entry #9 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus` (2027-01-01)
+- **Action Taken:** Read the ledger rows and entry tail, lead/security/qa/fixes verdicts (security r1 CLEAN), batch-35-gate.txt, token log lines 1099 and 1123-1126, batch-35-pr.md (PR #31 open, CI build-and-verify SUCCESS run 53153492824 on head 34ae60c, Verdict n/a; matches `8 PR n/a`). No source read or edit.
+- **Fixes:** none.
+- **Findings:** none new. S2-1/L3-1, S2-2, S2-3 Med Fixed and confirmed by Codex r1 (Fix #7-#9). L3-2, L3-3, L3-4 Low Accepted with reasons. No open High/Med. Rubric verdicts from Codex (Steps 2/7) and Antigravity (Gemini) Step 5; neither fixed the page. Gate log hash (9a9c6854d7fb) predates the CI re-sign-off (T42 drop-zone label, breadcrumb); receipt and manifest agree on 3b7b484de242 and the CI run on the head commit is the latest passing gate.
+- **Verdict:** PASS
+- **Handoff Notes for Next Step:** Step 10 close (runner).

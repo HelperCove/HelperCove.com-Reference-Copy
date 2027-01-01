@@ -1,0 +1,2229 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Screenshot Annotator
+Tool Slug:        screenshot-annotator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Canvas 2D API; destructive block-average mosaic redaction (block size clamp >= 1)
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:    from reports/screenshot-annotator.json (full review). Later re-sign-offs are listed there.
+  Builder+Annotator: Freebuff  2027-01-01  not recorded  reports/review/screenshot-annotator-build.md
+  Lead:              Claude Sonnet  2027-01-01  not recorded  reports/review/screenshot-annotator-lead.md
+  Security:          Codex  2027-01-01  not recorded  reports/review/screenshot-annotator-security.md
+  QA:                Antigravity (Gemini)  2027-01-01  CLEAN  reports/review/screenshot-annotator-qa.md
+  Final sign-off:    Claude Opus 5.5  2027-01-01  PASS  audit/screenshot-annotator/AUDIT.md
+  Findings: 3 / fixed 3 / accepted 0    Fix rounds: 1    Big 5: PASS    Fallback: n/a
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Screenshot Annotator — Arrows, Text and Redaction Offline</title>
+  <meta name="description" content="Mark up screenshots with arrows, shapes, text, numbered badges and a mosaic redaction, then export PNG, JPG or WebP. Free, private, no upload, no watermark.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .panel-title{font-size:1.15rem;margin:0 0 10px}
+    .open-row{margin-top:14px}
+    .open-row input[type=file]{padding:.35rem;min-height:44px}
+    .viewport{width:100%;max-width:100%;overflow:auto;margin-top:14px;border:2px solid var(--line);border-radius:var(--r);padding:6px;min-height:120px}
+    .canvas-wrap{position:relative;display:inline-block;min-width:1px}
+    #editor-canvas{display:block;max-width:none;touch-action:none;cursor:crosshair}
+    .empty-note{margin:.5rem;max-width:40ch}
+    .text-editor{position:absolute;z-index:2;margin:0;padding:2px 4px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);line-height:1.3;resize:none;overflow:hidden;min-height:0;height:auto}
+    .swatch{width:44px;height:44px;min-width:44px;padding:0;border:2px solid var(--line);border-radius:10px}
+    .swatch[aria-pressed=true]{outline:3px solid var(--focus);outline-offset:2px;border-color:var(--line)}
+    .style-group{min-width:0}
+    .style-group output{display:inline-block;font-weight:700}
+    .check-line{display:flex;align-items:center;gap:8px;font-weight:700;min-height:44px}
+    .check-line input{width:auto;min-height:0}
+    .export-bar{border-top:2px solid var(--line);margin-top:16px;padding-top:14px}
+    .export-bar .actions{margin-top:12px}
+    .export-bar .actions .btn-main{min-height:48px;font-size:1rem;flex:1 1 160px}
+    @media(max-width:420px){.viewport{padding:4px}}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-img">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="image-tools.html" data-category>Images and design</a></p>
+      <h1>Screenshot Annotator</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Mark up screenshots with arrows, shapes, text, numbered badges and a mosaic redaction, then export PNG, JPG or WebP.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="screenshot-annotator.html" download="helpercove-screenshot-annotator.html">Save offline copy</a></p>
+      <p class="note type-trust">Draw on your own screen—the image, your marks and your exports never leave this device.</p>
+      <section class="stage two" aria-label="Tool workspace">
+        <div class="controls">
+          <p class="lab" id="tools-lab">Tool</p>
+          <div class="chips" id="toolbar" role="group" aria-labelledby="tools-lab">
+            <button type="button" data-tool="select" aria-pressed="false">Select</button>
+            <button type="button" data-tool="arrow" aria-pressed="true">Arrow</button>
+            <button type="button" data-tool="line" aria-pressed="false">Line</button>
+            <button type="button" data-tool="rect" aria-pressed="false">Rectangle</button>
+            <button type="button" data-tool="ellipse" aria-pressed="false">Ellipse</button>
+            <button type="button" data-tool="pen" aria-pressed="false">Pen</button>
+            <button type="button" data-tool="highlighter" aria-pressed="false">Highlighter</button>
+            <button type="button" data-tool="text" aria-pressed="false">Text</button>
+            <button type="button" data-tool="badge" aria-pressed="false">Badge</button>
+            <button type="button" data-tool="redact" aria-pressed="false">Redact</button>
+          </div>
+          <div class="open-row">
+            <label for="file-input">Open a screenshot (PNG, JPG, WebP or GIF; up to 40 MB and 40 megapixels)</label>
+            <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+            <p class="note drop-trust">You can also drop a file on the canvas or paste an image. One image at a time.</p>
+          </div>
+          <div id="viewport" class="viewport">
+            <div id="canvas-wrap" class="canvas-wrap">
+              <canvas id="editor-canvas" width="640" height="360" aria-label="Annotation canvas. Choose a tool, then draw or select on the image."></canvas>
+              <textarea id="text-editor" class="text-editor" rows="2" aria-label="Annotation text" hidden></textarea>
+              <p id="empty-note" class="note empty-note">No image yet. Open, drop or paste a screenshot to start.</p>
+            </div>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+          <div class="actions">
+            <button type="button" id="undo-btn">Undo</button>
+            <button type="button" id="redo-btn">Redo</button>
+            <button type="button" id="delete-btn">Delete selected</button>
+            <button type="button" id="zoom-btn">Zoom in</button>
+            <button type="button" id="fit-btn">Fit</button>
+            <button type="button" id="number-reset-btn">Reset numbering</button>
+          </div>
+        </div>
+        <div class="controls">
+          <h2 class="panel-title">Style</h2>
+          <div class="fields">
+            <div class="style-group" data-tools="arrow line rect ellipse pen highlighter">
+              <label for="thickness">Thickness (2–30 px)</label>
+              <input id="thickness" type="range" min="2" max="30" step="1" value="4">
+              <output id="thickness-out" for="thickness">4 px</output>
+            </div>
+            <div class="style-group" data-tools="highlighter">
+              <label for="hl-opacity">Highlighter opacity (30–50%)</label>
+              <input id="hl-opacity" type="range" min="30" max="50" step="1" value="40">
+              <output id="hl-opacity-out" for="hl-opacity">40%</output>
+            </div>
+            <div class="style-group" data-tools="redact">
+              <label for="block-size">Block size (8–40 px)</label>
+              <input id="block-size" type="range" min="8" max="40" step="1" value="14">
+              <output id="block-size-out" for="block-size">14 px</output>
+            </div>
+            <div class="style-group" data-tools="rect">
+              <label for="radius">Corner radius (0–40 px)</label>
+              <input id="radius" type="range" min="0" max="40" step="1" value="0">
+              <output id="radius-out" for="radius">0 px</output>
+            </div>
+            <div class="style-group" data-tools="text">
+              <label for="font-family">Font</label>
+              <select id="font-family">
+                <option value="sans" selected>Sans</option>
+                <option value="serif">Serif</option>
+                <option value="mono">Mono</option>
+              </select>
+            </div>
+            <div class="style-group" data-tools="text">
+              <label for="font-size">Font size (10–120 px)</label>
+              <input id="font-size" type="range" min="10" max="120" step="1" value="24">
+              <output id="font-size-out" for="font-size">24 px</output>
+            </div>
+            <div class="style-group" data-tools="rect">
+              <label class="check-line" for="fill"><input id="fill" type="checkbox"> Fill 25%</label>
+            </div>
+            <div class="full style-group" data-tools="arrow line rect ellipse pen highlighter text badge">
+              <p class="lab" id="colour-lab">Colour</p>
+              <div class="chips" id="palette" role="group" aria-labelledby="colour-lab"></div>
+            </div>
+          </div>
+          <div class="export-bar">
+            <h2 class="panel-title">Export</h2>
+            <div class="fields">
+              <div>
+                <label for="export-format">Format</label>
+                <select id="export-format">
+                  <option value="png" selected>PNG</option>
+                  <option value="jpg">JPG</option>
+                  <option value="webp">WebP</option>
+                </select>
+              </div>
+              <div>
+                <label for="quality">Quality (70–100, JPG and WebP)</label>
+                <input id="quality" type="range" min="70" max="100" step="1" value="90">
+                <output id="quality-out" for="quality">90</output>
+              </div>
+            </div>
+            <div class="actions">
+              <button type="button" id="export-btn" class="btn-main">Export image</button>
+              <button type="button" id="copy-btn">Copy image</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="screenshot-annotator.html" download="helpercove-screenshot-annotator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/screenshot-annotator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+      <section class="prose" aria-label="About this tool">
+        <h2>How it works</h2>
+        <p>Open a screenshot, then pick a tool and draw directly on the image. Select lets you move, resize with the handles, delete and reorder annotations. Redact covers a region with a mosaic that is applied to the final combined picture, so the hidden pixels are replaced, not just covered. Export saves the annotated image at its natural size.</p>
+        <table>
+          <caption class="sr">Limits and defaults</caption>
+          <tr><th scope="col">Setting</th><th scope="col">Value</th></tr>
+          <tr><td>Image size limit</td><td>40 megapixels</td></tr>
+          <tr><td>File size limit</td><td>40 MB</td></tr>
+          <tr><td>Undo / redo</td><td>40 steps</td></tr>
+          <tr><td>Thickness</td><td>2–30 px (default 4 px)</td></tr>
+          <tr><td>Highlighter opacity</td><td>30–50% (default 40%)</td></tr>
+          <tr><td>Block size</td><td>8–40 px (default 14 px)</td></tr>
+          <tr><td>Corner radius</td><td>0–40 px (default 0 px)</td></tr>
+          <tr><td>Font size</td><td>10–120 px (default 24 px)</td></tr>
+          <tr><td>Export quality</td><td>70–100 (default 90)</td></tr>
+        </table>
+        <p>Keys: Ctrl+Z undo, Ctrl+Shift+Z or Ctrl+Y redo, Delete removes the selected annotation, [ and ] change its order, Enter applies text and Shift+Enter adds a text line.</p>
+        <details><summary>Is my screenshot uploaded?</summary>
+          <p>No. The image is loaded, edited and exported in your browser; nothing is sent anywhere and nothing is stored.</p>
+        </details>
+        <details><summary>Does the mosaic redaction really hide the text?</summary>
+          <p>Yes. The box is drawn over the final combined picture and the pixels are replaced with block averages, so the hidden text cannot be recovered from the exported file. Do not use it for anything that must stay readable.</p>
+        </details>
+        <details><summary>Is there a size limit?</summary>
+          <p>One image at a time, up to 40 megapixels and 40 MB. Very large images can be slow on a phone.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/screenshot-annotator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    const MAX_PIXELS = 40000000; // [LIMIT] 40 megapixels per image.
+    const MAX_FILE_BYTES = 40 * 1024 * 1024; // [LIMIT] 40 MB per file.
+    const UNDO_LIMIT = 40; // [LIMIT] 40-step undo and redo stacks.
+    const MOBILE_WARN_PIXELS = 12000000; // [LIMIT] warn on small screens above 12 MP.
+    const THICKNESS_MIN = 2; // [LIMIT] smallest stroke width (px).
+    const THICKNESS_MAX = 30; // [LIMIT] largest stroke width (px).
+    const THICKNESS_DEFAULT = 4; // [DECISION] default stroke width (px).
+    const HL_OPACITY_MIN = 30; // [LIMIT] highlighter opacity range start (percent).
+    const HL_OPACITY_MAX = 50; // [LIMIT] highlighter opacity range end (percent).
+    const HL_OPACITY_DEFAULT = 40; // [DECISION] default highlighter opacity (percent).
+    const BLOCK_MIN = 8; // [LIMIT] redaction block size range start (px).
+    const BLOCK_MAX = 40; // [LIMIT] redaction block size range end (px).
+    const BLOCK_DEFAULT = 14; // [DECISION] default redaction block size (px).
+    const RADIUS_MIN = 0; // [LIMIT] corner radius range start (px).
+    const RADIUS_MAX = 40; // [LIMIT] corner radius range end (px).
+    const RADIUS_DEFAULT = 0; // [DECISION] default corner radius (px).
+    const FONT_MIN = 10; // [LIMIT] smallest font size (px).
+    const FONT_MAX = 120; // [LIMIT] largest font size (px).
+    const FONT_DEFAULT = 24; // [DECISION] default font size (px).
+    const QUALITY_MIN = 70; // [LIMIT] export quality range start.
+    const QUALITY_MAX = 100; // [LIMIT] export quality range end.
+    const QUALITY_DEFAULT = 90; // [DECISION] default export quality.
+    const ZOOM_MIN = 0.05; // [LIMIT] smallest display scale.
+    const ZOOM_MAX = 8; // [LIMIT] largest display scale.
+    const ZOOM_STEP = 1.25; // [DECISION] zoom-in multiplier per click.
+    const BADGE_RADIUS_DEFAULT = 18; // [DECISION] default badge radius (px).
+    const BADGE_RADIUS_MIN = 6; // [LIMIT] smallest badge radius (px).
+    const MIN_OBJECT_SIZE = 2; // [LIMIT] smallest box width or height (px).
+    const DRAG_MIN = 2; // [LIMIT] drags smaller than this are dropped (px).
+    const FILL_ALPHA = 0.25; // [DECISION] optional shape fill opacity (25 percent).
+    const TEXT_PAD = 6; // [DECISION] text box padding (px).
+    const LINE_HEIGHT_RATIO = 1.3; // [DECISION] multi-line text spacing factor.
+    const ARROW_HEAD_MIN = 8; // [DECISION] shortest arrow head (px).
+    const ARROW_SPREAD = Math.PI / 7; // [DECISION] arrow head half angle (rad).
+    const HIT_TOLERANCE = 6; // [DECISION] click tolerance on screen (px).
+    const HANDLE_SIZE = 8; // [DECISION] resize handle size on screen (px).
+    const DEFAULT_COLOUR = "#111111"; // [DECISION] starting annotation colour.
+    const INK_DARK = "#111111"; // [DECISION] dark badge text choice.
+    const INK_LIGHT = "#ffffff"; // [DECISION] light badge text choice.
+    const EXPORT_PREFIX = "helpercove-annotated"; // [DECISION] export file name prefix.
+    const ALLOWED_TYPES = Object.freeze(["image/png", "image/jpeg", "image/webp", "image/gif"]); // [LIMIT] accepted input types.
+    const MIME_TYPES = Object.freeze({ png: "image/png", jpg: "image/jpeg", webp: "image/webp" }); // [DECISION] export formats.
+    const FONT_STACKS = Object.freeze({ sans: '"Segoe UI", system-ui, -apple-system, Roboto, sans-serif', serif: 'Georgia, "Times New Roman", serif', mono: 'ui-monospace, "Cascadia Mono", Consolas, monospace' }); // [DECISION] system font stacks only.
+    const PALETTE = Object.freeze([["Black", "#111111"], ["White", "#ffffff"], ["Red", "#c62828"], ["Blue", "#0b57d0"], ["Green", "#1b7f3b"], ["Orange", "#b34700"], ["Yellow", "#f2c200"]]); // [DECISION] fixed annotation colours.
+    const TOOL_TYPES = Object.freeze({ arrow: "arrow", line: "line", rect: "rect", ellipse: "ellipse", pen: "pen", highlighter: "highlighter", text: "text", badge: "badge", redact: "redaction" }); // [DECISION] UI tool to object type.
+
+    // [SEC:messages]
+    const MSG = Object.freeze({
+      loaded: "Image loaded. Add annotations or export it as it is.",
+      noImage: "Open a screenshot first. Choose a file, drop it on the canvas or paste an image.",
+      emptyExport: "Open a screenshot first. There is nothing to export or copy.",
+      unsupportedType: "Unsupported file type. Use PNG, JPG, WebP or GIF. The current image is kept.",
+      fileTooBig: "That file is larger than 40 MB. The current image is kept.",
+      imageTooLarge: "That image is larger than 40 megapixels. The current image is kept.",
+      fileCorrupt: "That file could not be read as an image. The current image is kept.",
+      pasteHint: "No image found in the paste. Copy an image, then paste again here.",
+      replaceConfirm: "Replace the current image? Your annotations on it will be lost.",
+      mobileWarning: "Large image loaded. Editing may be slow on a phone.",
+      exportDone: "Exported {name}.",
+      exportFailed: "The browser could not create that export format. Try PNG instead.",
+      copied: "A plain PNG copy is on the clipboard.",
+      copyFailed: "Copy failed. The browser may block clipboard images. Use Export instead.",
+      deleted: "Selected annotation deleted.",
+      numberingReset: "Badge numbering restarts at 1.",
+      orderChanged: "Order changed.",
+      noSelection: "Select an annotation first."
+    });
+
+    // [SEC:math-helpers]
+    /**
+     * Clamp a number into a closed range.
+     * @param {number} value - number to clamp.
+     * @param {number} min - lowest allowed value.
+     * @param {number} max - highest allowed value.
+     * @returns {number} value inside [min, max].
+     * EDGE: NaN becomes min.
+     * WHY: every limit is enforced through one helper.
+     */
+    function clamp(value, min, max) {
+      const n = Number(value);
+      if (!isFinite(n)) return min;
+      return Math.min(max, Math.max(min, n));
+    }
+
+    /**
+     * Use a number value only when it is finite, else a default.
+     * @param {*} value - value to check.
+     * @param {number} fallback - value used when the input is not a finite number.
+     * @returns {number} the checked number or the fallback.
+     * EDGE: strings and null are not converted here.
+     * WHY: keeps object creation free of NaN coordinates.
+     */
+    function numOr(value, fallback) {
+      return typeof value === "number" && isFinite(value) ? value : fallback;
+    }
+
+    let objectSeq = 0; // counter for generated object ids.
+
+    // [SEC:object-model]
+    /**
+     * Create one annotation object with defaults for its type.
+     * @param {string} type - arrow, line, rect, ellipse, pen, highlighter, text, badge or redaction.
+     * @param {object} [props] - initial fields; missing fields take named defaults.
+     * @returns {object} new annotation object.
+     * EDGE: unknown types return an empty box; bad numbers use defaults.
+     * WHY: one factory keeps every object free of NaN and inside spec limits.
+     */
+    function createObject(type, props) {
+      const p = props || {};
+      objectSeq += 1;
+      const base = {
+        id: typeof p.id === "string" && p.id ? p.id : "obj-" + objectSeq,
+        type: type,
+        z: Math.round(numOr(p.z, 0)),
+        colour: typeof p.colour === "string" && p.colour ? p.colour : DEFAULT_COLOUR,
+        thickness: clamp(numOr(p.thickness, THICKNESS_DEFAULT), THICKNESS_MIN, THICKNESS_MAX),
+        opacity: clamp(numOr(p.opacity, 1), 0, 1)
+      };
+      if (type === "arrow" || type === "line") {
+        base.x1 = numOr(p.x1, 0); base.y1 = numOr(p.y1, 0);
+        base.x2 = numOr(p.x2, 0); base.y2 = numOr(p.y2, 0);
+        return base;
+      }
+      if (type === "rect" || type === "ellipse") {
+        base.x = numOr(p.x, 0); base.y = numOr(p.y, 0);
+        base.w = Math.max(0, numOr(p.w, 0)); base.h = Math.max(0, numOr(p.h, 0));
+        base.fill = p.fill === true;
+        if (type === "rect") base.radius = clamp(numOr(p.radius, RADIUS_DEFAULT), RADIUS_MIN, RADIUS_MAX);
+        return base;
+      }
+      if (type === "redaction") {
+        base.x = numOr(p.x, 0); base.y = numOr(p.y, 0);
+        base.w = Math.max(0, numOr(p.w, 0)); base.h = Math.max(0, numOr(p.h, 0));
+        base.blockSize = clamp(numOr(p.blockSize, BLOCK_DEFAULT), 1, BLOCK_MAX);
+        return base;
+      }
+      if (type === "pen" || type === "highlighter") {
+        base.points = Array.isArray(p.points) ? p.points.map(function (pt) { return { x: numOr(pt && pt.x, 0), y: numOr(pt && pt.y, 0) }; }) : [];
+        return base;
+      }
+      if (type === "text") {
+        base.x = numOr(p.x, 0); base.y = numOr(p.y, 0);
+        base.w = Math.max(MIN_OBJECT_SIZE, numOr(p.w, MIN_OBJECT_SIZE));
+        base.h = Math.max(MIN_OBJECT_SIZE, numOr(p.h, MIN_OBJECT_SIZE));
+        base.text = typeof p.text === "string" ? p.text : "";
+        base.fontSize = clamp(numOr(p.fontSize, FONT_DEFAULT), FONT_MIN, FONT_MAX);
+        base.fontFamily = FONT_STACKS[p.fontFamily] ? p.fontFamily : "sans";
+        base.bold = p.bold === true; base.italic = p.italic === true; base.background = p.background === true;
+        return base;
+      }
+      if (type === "badge") {
+        base.x = numOr(p.x, 0); base.y = numOr(p.y, 0);
+        base.r = Math.max(BADGE_RADIUS_MIN, numOr(p.r, BADGE_RADIUS_DEFAULT));
+        base.number = Math.max(1, Math.round(numOr(p.number, 1)));
+        return base;
+      }
+      base.x = numOr(p.x, 0); base.y = numOr(p.y, 0); base.w = 0; base.h = 0;
+      return base;
+    }
+
+    /**
+     * Copy an object deeply, including point arrays.
+     * @param {object} obj - object to copy.
+     * @returns {object} independent copy.
+     * EDGE: only plain objects, arrays and numbers/strings/booleans are expected.
+     * WHY: undo snapshots must not share arrays with live objects.
+     */
+    function cloneValue(value) {
+      if (Array.isArray(value)) return value.map(cloneValue);
+      if (value && typeof value === "object") {
+        const out = {};
+        const keys = Object.keys(value);
+        for (let i = 0; i < keys.length; i++) out[keys[i]] = cloneValue(value[keys[i]]);
+        return out;
+      }
+      return value;
+    }
+
+    /**
+     * Clone a list of annotation objects for undo or export snapshots.
+     * @param {object[]} objects - objects to copy.
+     * @returns {object[]} independent copy of the list.
+     * EDGE: non-array input returns an empty list.
+     * WHY: one clone call protects the 40-step undo stacks from shared references.
+     */
+    function cloneObjects(objects) {
+      return Array.isArray(objects) ? objects.map(cloneValue) : [];
+    }
+
+    /**
+     * Keep the z field equal to the array position.
+     * @param {object[]} objects - list in drawing order, first is bottom.
+     * @returns {object[]} the same list.
+     * EDGE: empty list is returned unchanged.
+     * WHY: array order is the single source of z-order.
+     */
+    function syncZOrder(objects) {
+      for (let i = 0; i < objects.length; i++) objects[i].z = i;
+      return objects;
+    }
+
+    /**
+     * Compute the axis-aligned bounding box of an object.
+     * @param {object} obj - annotation object.
+     * @returns {{x:number,y:number,w:number,h:number}} box in image pixels.
+     * EDGE: empty point lists return a zero box.
+     * WHY: selection boxes and hit tests share one geometry rule.
+     */
+    function objectBounds(obj) {
+      if (!obj) return { x: 0, y: 0, w: 0, h: 0 };
+      if (obj.type === "arrow" || obj.type === "line") return { x: Math.min(obj.x1, obj.x2), y: Math.min(obj.y1, obj.y2), w: Math.abs(obj.x2 - obj.x1), h: Math.abs(obj.y2 - obj.y1) };
+      if (obj.type === "pen" || obj.type === "highlighter") {
+        const pts = obj.points || [];
+        if (pts.length === 0) return { x: 0, y: 0, w: 0, h: 0 };
+        let minX = pts[0].x, maxX = pts[0].x, minY = pts[0].y, maxY = pts[0].y;
+        for (let i = 1; i < pts.length; i++) {
+          minX = Math.min(minX, pts[i].x); maxX = Math.max(maxX, pts[i].x);
+          minY = Math.min(minY, pts[i].y); maxY = Math.max(maxY, pts[i].y);
+        }
+        return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+      }
+      if (obj.type === "badge") return { x: obj.x - obj.r, y: obj.y - obj.r, w: obj.r * 2, h: obj.r * 2 };
+      return { x: obj.x, y: obj.y, w: obj.w, h: obj.h };
+    }
+
+    /**
+     * Move an object by a delta in image pixels.
+     * @param {object} obj - annotation object to move.
+     * @param {number} dx - horizontal delta.
+     * @param {number} dy - vertical delta.
+     * @returns {object} the same object after moving.
+     * EDGE: pen points move one by one; unknown types move x and y.
+     * WHY: drag handlers call one function for every object type.
+     */
+    function moveObject(obj, dx, dy) {
+      const mx = numOr(dx, 0), my = numOr(dy, 0);
+      if (obj.type === "arrow" || obj.type === "line") { obj.x1 += mx; obj.y1 += my; obj.x2 += mx; obj.y2 += my; return obj; }
+      if (obj.type === "pen" || obj.type === "highlighter") {
+        for (let i = 0; i < (obj.points || []).length; i++) { obj.points[i].x += mx; obj.points[i].y += my; }
+        return obj;
+      }
+      obj.x += mx; obj.y += my;
+      return obj;
+    }
+
+    // [SEC:geometry]
+    /**
+     * Return the four corners of a box in handle order: top-left, top-right, bottom-right, bottom-left.
+     * @param {{x:number,y:number,w:number,h:number}} box - box in image pixels.
+     * @returns {{x:number,y:number}[]} four corners.
+     * EDGE: negative widths are not expected; callers pass normalized boxes.
+     * WHY: handles and resizing share one corner order.
+     */
+    function boxCorners(box) {
+      return [
+        { x: box.x, y: box.y },
+        { x: box.x + box.w, y: box.y },
+        { x: box.x + box.w, y: box.y + box.h },
+        { x: box.x, y: box.y + box.h }
+      ];
+    }
+
+    /**
+     * List the resize handles for an object in image pixels.
+     * @param {object} obj - annotation object.
+     * @returns {{x:number,y:number}[]} handle positions.
+     * EDGE: arrows and lines have two end handles; pen and highlighter have one handle per point.
+     * WHY: the drag code resizes every type through the same handle list.
+     */
+    function getHandles(obj) {
+      if (!obj) return [];
+      if (obj.type === "arrow" || obj.type === "line") return [{ x: obj.x1, y: obj.y1 }, { x: obj.x2, y: obj.y2 }];
+      if (obj.type === "pen" || obj.type === "highlighter") return (obj.points || []).map(function (pt) { return { x: pt.x, y: pt.y }; });
+      return boxCorners(objectBounds(obj));
+    }
+
+    /**
+     * Resize an object by moving one handle to a pointer position.
+     * @param {object} obj - object to change in place.
+     * @param {number} handleIndex - index from getHandles.
+     * @param {number} x - pointer x in image pixels.
+     * @param {number} y - pointer y in image pixels.
+     * @param {object} [base] - object copy from drag start; keeps scaling stable.
+     * @returns {object} the same changed object.
+     * EDGE: text scales its font size by the corner diagonal and stays at FONT_MIN or more.
+     * WHY: every tool resizes through one entry point with no negative sizes.
+     */
+    function resizeObject(obj, handleIndex, x, y, base) {
+      const b = base || obj;
+      const px = numOr(x, 0), py = numOr(y, 0);
+      if (obj.type === "arrow" || obj.type === "line") {
+        if (handleIndex === 0) { obj.x1 = px; obj.y1 = py; } else { obj.x2 = px; obj.y2 = py; }
+        return obj;
+      }
+      if (obj.type === "pen" || obj.type === "highlighter") {
+        if (obj.points && handleIndex >= 0 && handleIndex < obj.points.length) obj.points[handleIndex] = { x: px, y: py };
+        return obj;
+      }
+      if (obj.type === "text") {
+        const corners = boxCorners(b);
+        const opp = corners[(handleIndex + 2) % 4];
+        const baseDiag = Math.hypot(b.w, b.h) || 1;
+        const scale = Math.hypot(px - opp.x, py - opp.y) / baseDiag;
+        const font = clamp(b.fontSize * scale, FONT_MIN, FONT_MAX);
+        const applied = font / b.fontSize;
+        obj.fontSize = Math.round(font * 100) / 100;
+        obj.w = Math.max(MIN_OBJECT_SIZE, b.w * applied);
+        obj.h = Math.max(MIN_OBJECT_SIZE, b.h * applied);
+        obj.x = px >= opp.x ? opp.x : opp.x - obj.w;
+        obj.y = py >= opp.y ? opp.y : opp.y - obj.h;
+        return obj;
+      }
+      if (obj.type === "badge") {
+        obj.r = Math.max(BADGE_RADIUS_MIN, Math.hypot(px - b.x, py - b.y) / Math.SQRT2);
+        return obj;
+      }
+      const corners = boxCorners(b);
+      const opp = corners[(handleIndex + 2) % 4];
+      obj.x = Math.min(px, opp.x);
+      obj.y = Math.min(py, opp.y);
+      obj.w = Math.max(MIN_OBJECT_SIZE, Math.abs(px - opp.x));
+      obj.h = Math.max(MIN_OBJECT_SIZE, Math.abs(py - opp.y));
+      if (obj.type === "rect") obj.radius = Math.min(numOr(obj.radius, 0), Math.min(obj.w, obj.h) / 2);
+      return obj;
+    }
+
+    /**
+     * Shortest distance from a point to a line segment.
+     * @param {number} px - point x.
+     * @param {number} py - point y.
+     * @param {number} x1 - segment start x.
+     * @param {number} y1 - segment start y.
+     * @param {number} x2 - segment end x.
+     * @param {number} y2 - segment end y.
+     * @returns {number} distance in pixels.
+     * EDGE: a zero-length segment returns the distance to that point.
+     * WHY: lines, arrows and pen strokes use one exact hit test.
+     */
+    function distanceToSegment(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len2 = dx * dx + dy * dy;
+      if (len2 === 0) return Math.hypot(px - x1, py - y1);
+      let t = ((px - x1) * dx + (py - y1) * dy) / len2;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    /**
+     * Test whether a point touches one object.
+     * @param {object} obj - annotation object.
+     * @param {number} x - point x in image pixels.
+     * @param {number} y - point y in image pixels.
+     * @param {number} tolerance - extra reach in image pixels.
+     * @returns {boolean} true when the point hits.
+     * EDGE: stroke width widens lines and pen strokes; badge hits use its radius.
+     * WHY: one shape test per type keeps hitTest short and correct.
+     */
+    function pointHitsObject(obj, x, y, tolerance) {
+      const tol = Math.max(0, numOr(tolerance, 0));
+      const reach = obj.thickness / 2 + tol;
+      if (obj.type === "arrow" || obj.type === "line") return distanceToSegment(x, y, obj.x1, obj.y1, obj.x2, obj.y2) <= reach;
+      if (obj.type === "pen" || obj.type === "highlighter") {
+        const pts = obj.points || [];
+        if (pts.length === 0) return false;
+        if (pts.length === 1) return Math.hypot(x - pts[0].x, y - pts[0].y) <= reach;
+        for (let i = 0; i < pts.length - 1; i++) {
+          if (distanceToSegment(x, y, pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y) <= reach) return true;
+        }
+        return false;
+      }
+      if (obj.type === "ellipse") {
+        const rx = obj.w / 2 + tol, ry = obj.h / 2 + tol;
+        if (rx <= 0 || ry <= 0) return false;
+        const ex = (x - (obj.x + obj.w / 2)) / rx, ey = (y - (obj.y + obj.h / 2)) / ry;
+        return ex * ex + ey * ey <= 1;
+      }
+      if (obj.type === "badge") return Math.hypot(x - obj.x, y - obj.y) <= obj.r + tol;
+      return x >= obj.x - tol && x <= obj.x + obj.w + tol && y >= obj.y - tol && y <= obj.y + obj.h + tol;
+    }
+
+    /**
+     * Find the topmost object or handle under a point.
+     * @param {object[]} objects - objects in z order, last is topmost.
+     * @param {number} x - point x in image pixels.
+     * @param {number} y - point y in image pixels.
+     * @param {number} tolerance - object reach in image pixels.
+     * @param {string|null} [selectedId] - selected object whose handles get priority.
+     * @param {number} [handleTolerance] - handle reach in image pixels.
+     * @returns {{kind:string,object:object,handleIndex?:number}|null} hit result or null.
+     * EDGE: handles win over objects; objects are tested from top to bottom.
+     * WHY: one call decides select, move, resize or empty-click pan.
+     */
+    function hitTest(objects, x, y, tolerance, selectedId, handleTolerance) {
+      const list = Array.isArray(objects) ? objects : [];
+      const htol = Math.max(0, numOr(handleTolerance, tolerance));
+      if (selectedId) {
+        for (let s = 0; s < list.length; s++) {
+          if (list[s].id !== selectedId) continue;
+          const handles = getHandles(list[s]);
+          for (let h = 0; h < handles.length; h++) {
+            if (Math.hypot(x - handles[h].x, y - handles[h].y) <= htol) return { kind: "handle", object: list[s], handleIndex: h };
+          }
+          break;
+        }
+      }
+      for (let i = list.length - 1; i >= 0; i--) {
+        if (pointHitsObject(list[i], x, y, tolerance)) return { kind: "object", object: list[i] };
+      }
+      return null;
+    }
+
+    /**
+     * Move an object one step up in z order.
+     * @param {object[]} objects - list in z order, last is topmost.
+     * @param {object} obj - object to move.
+     * @returns {boolean} true when the order changed.
+     * EDGE: topmost object returns false.
+     * WHY: z order is array order, so one swap is enough.
+     */
+    function bringForward(objects, obj) {
+      const idx = objects.indexOf(obj);
+      if (idx < 0 || idx >= objects.length - 1) return false;
+      objects[idx] = objects[idx + 1];
+      objects[idx + 1] = obj;
+      syncZOrder(objects);
+      return true;
+    }
+
+    /**
+     * Move an object one step down in z order.
+     * @param {object[]} objects - list in z order, first is bottom.
+     * @param {object} obj - object to move.
+     * @returns {boolean} true when the order changed.
+     * EDGE: bottom object returns false.
+     * WHY: z order is array order, so one swap is enough.
+     */
+    function sendBackward(objects, obj) {
+      const idx = objects.indexOf(obj);
+      if (idx <= 0) return false;
+      objects[idx] = objects[idx - 1];
+      objects[idx - 1] = obj;
+      syncZOrder(objects);
+      return true;
+    }
+
+    /**
+     * Return the next free badge number.
+     * @param {object[]} objects - current objects.
+     * @param {boolean} [reset] - when true, restart at 1.
+     * @returns {number} next badge number.
+     * EDGE: no badges returns 1; a reset ignores existing numbers.
+     * WHY: badges follow the maximum number plus one unless the user resets.
+     */
+    function nextBadgeNumber(objects, reset) {
+      if (reset === true) return 1;
+      let max = 0;
+      const list = Array.isArray(objects) ? objects : [];
+      for (let i = 0; i < list.length; i++) {
+        if (list[i].type === "badge" && list[i].number > max) max = list[i].number;
+      }
+      return max + 1;
+    }
+
+    /**
+     * Clamp a display scale into the allowed zoom range.
+     * @param {number} zoom - scale factor.
+     * @returns {number} scale inside [ZOOM_MIN, ZOOM_MAX].
+     * EDGE: NaN or infinite input becomes 1.
+     * WHY: no zoom action can make the canvas unusable.
+     */
+    function clampZoom(zoom) {
+      const n = Number(zoom);
+      if (!isFinite(n)) return 1;
+      return clamp(n, ZOOM_MIN, ZOOM_MAX);
+    }
+
+    // [SEC:redaction]
+    /**
+     * Replace a rectangle of pixels with block averages (destructive mosaic).
+     * @param {{width:number,height:number,data:Uint8ClampedArray}} imageData - pixels to change in place.
+     * @param {number} x - region left in pixels.
+     * @param {number} y - region top in pixels.
+     * @param {number} w - region width in pixels.
+     * @param {number} h - region height in pixels.
+     * @param {number} blockSize - block side in pixels; clamped to at least 1 and to the region.
+     * @returns {object} the same imageData object.
+     * EDGE: blocks align to the region origin; an edge block averages only the pixels it covers.
+     * WHY: replacing pixels, not covering them, makes the hidden text unrecoverable.
+     */
+    // [PERF] pixel loops touch only the region under the box; image size is capped at 40 MP.
+    function mosaicRegion(imageData, x, y, w, h, blockSize) {
+      if (!imageData || !imageData.data || imageData.width <= 0 || imageData.height <= 0) return imageData;
+      const width = imageData.width, height = imageData.height, data = imageData.data;
+      const rx = clamp(Math.floor(numOr(x, 0)), 0, width);
+      const ry = clamp(Math.floor(numOr(y, 0)), 0, height);
+      const rx2 = clamp(Math.floor(numOr(x, 0) + numOr(w, 0)), 0, width);
+      const ry2 = clamp(Math.floor(numOr(y, 0) + numOr(h, 0)), 0, height);
+      const rw = rx2 - rx, rh = ry2 - ry;
+      if (rw <= 0 || rh <= 0) return imageData;
+      const side = Math.min(Math.max(1, Math.floor(numOr(blockSize, 1))), Math.max(rw, rh));
+      for (let by = ry; by < ry2; by += side) {
+        for (let bx = rx; bx < rx2; bx += side) {
+          const ex = Math.min(bx + side, rx2), ey = Math.min(by + side, ry2);
+          let r = 0, g = 0, b = 0, a = 0, count = 0;
+          for (let py = by; py < ey; py++) {
+            for (let px = bx; px < ex; px++) {
+              const i = (py * width + px) * 4;
+              r += data[i]; g += data[i + 1]; b += data[i + 2]; a += data[i + 3];
+              count += 1;
+            }
+          }
+          if (count === 0) continue;
+          const mr = Math.round(r / count), mg = Math.round(g / count), mb = Math.round(b / count), ma = Math.round(a / count);
+          for (let py = by; py < ey; py++) {
+            for (let px = bx; px < ex; px++) {
+              const i = (py * width + px) * 4;
+              data[i] = mr; data[i + 1] = mg; data[i + 2] = mb; data[i + 3] = ma;
+            }
+          }
+        }
+      }
+      return imageData;
+    }
+
+    /**
+     * Mosaic the pixels under one redaction box on a 2D context.
+     * @param {CanvasRenderingContext2D} ctx - context holding the rendered composite.
+     * @param {object} obj - redaction object with x, y, w, h, blockSize.
+     * @param {number} scale - pixels per image pixel (1 for export).
+     * @returns {void}
+     * EDGE: regions outside the canvas are clipped; block size scales with the preview.
+     * WHY: reads and writes the rendered composite so shapes and text under the box are mosaicked too.
+     */
+    function applyRedaction(ctx, obj, scale) {
+      const s = numOr(scale, 1);
+      const cw = ctx.canvas && ctx.canvas.width ? ctx.canvas.width : 0;
+      const ch = ctx.canvas && ctx.canvas.height ? ctx.canvas.height : 0;
+      if (cw <= 0 || ch <= 0) return;
+      const sx = clamp(Math.floor(obj.x * s), 0, cw);
+      const sy = clamp(Math.floor(obj.y * s), 0, ch);
+      const ex = clamp(Math.ceil((obj.x + obj.w) * s), 0, cw);
+      const ey = clamp(Math.ceil((obj.y + obj.h) * s), 0, ch);
+      const sw = ex - sx, sh = ey - sy;
+      if (sw <= 0 || sh <= 0) return;
+      const img = ctx.getImageData(sx, sy, sw, sh);
+      mosaicRegion(img, 0, 0, sw, sh, obj.blockSize * s);
+      ctx.putImageData(img, sx, sy);
+    }
+
+    // [SEC:rendering]
+    /**
+     * Draw the base image, then every annotation in z order into a 2D context.
+     * @param {CanvasRenderingContext2D} ctx - target context at image origin.
+     * @param {object[]} objects - annotations in drawing order.
+     * @param {HTMLImageElement|ImageBitmap|object} image - decoded image with width and height (or naturalWidth and naturalHeight).
+     * @param {number} scale - target pixels per image pixel.
+     * @returns {void}
+     * EDGE: redaction boxes mosaic the pixels already drawn under them at their z position.
+     * WHY: preview and export call this same function, so they always match.
+     */
+    function renderComposite(ctx, objects, image, scale) {
+      const s = numOr(scale, 1);
+      const iw = image && (image.naturalWidth || image.width) ? (image.naturalWidth || image.width) : 0;
+      const ih = image && (image.naturalHeight || image.height) ? (image.naturalHeight || image.height) : 0;
+      if (!ctx || !image || iw <= 0 || ih <= 0) return;
+      ctx.drawImage(image, 0, 0, iw * s, ih * s);
+      const list = (Array.isArray(objects) ? objects : []).slice().sort(function (a, b) { return (a.z || 0) - (b.z || 0); });
+      for (let i = 0; i < list.length; i++) {
+        const obj = list[i];
+        if (obj.type === "redaction") applyRedaction(ctx, obj, s);
+        else if (obj.type === "arrow") drawArrow(ctx, obj, s);
+        else if (obj.type === "line") drawLine(ctx, obj, s);
+        else if (obj.type === "rect") drawRect(ctx, obj, s);
+        else if (obj.type === "ellipse") drawEllipse(ctx, obj, s);
+        else if (obj.type === "pen" || obj.type === "highlighter") drawPen(ctx, obj, s);
+        else if (obj.type === "text") drawText(ctx, obj, s);
+        else if (obj.type === "badge") drawBadge(ctx, obj, s);
+      }
+    }
+
+    // [SEC:draw]
+    /**
+     * Build a CSS font string from size, family key and style flags.
+     * @param {number} sizePx - font size in target pixels.
+     * @param {string} familyKey - sans, serif or mono.
+     * @param {boolean} bold - use weight 700.
+     * @param {boolean} italic - use italic style.
+     * @returns {string} CSS font shorthand.
+     * EDGE: unknown family keys fall back to sans.
+     * WHY: text measuring and drawing must use the same font.
+     */
+    function fontCss(sizePx, familyKey, bold, italic) {
+      const stack = FONT_STACKS[familyKey] || FONT_STACKS.sans;
+      return (italic ? "italic " : "") + (bold ? "700 " : "400 ") + Math.max(1, numOr(sizePx, 1)) + "px " + stack;
+    }
+
+    /**
+     * Draw an arrow: a line with a filled head at the second point.
+     * @param {CanvasRenderingContext2D} ctx - target context.
+     * @param {object} obj - arrow object with x1, y1, x2, y2, colour, thickness.
+     * @param {number} scale - target pixels per image pixel.
+     * @returns {void}
+     * EDGE: the head length grows with thickness and has a minimum size.
+     * WHY: pure draw call keeps arrows in the same render path as export.
+     */
+    function drawArrow(ctx, obj, scale) {
+      const x1 = obj.x1 * scale, y1 = obj.y1 * scale, x2 = obj.x2 * scale, y2 = obj.y2 * scale;
+      const lw = Math.max(1, obj.thickness * scale);
+      const head = Math.max(ARROW_HEAD_MIN * scale, lw * 3);
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = obj.colour; ctx.fillStyle = obj.colour;
+      ctx.lineWidth = lw; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      const a1 = angle + Math.PI - ARROW_SPREAD, a2 = angle + Math.PI + ARROW_SPREAD;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 + Math.cos(a1) * head, y2 + Math.sin(a1) * head);
+      ctx.lineTo(x2 + Math.cos(a2) * head, y2 + Math.sin(a2) * head);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    /**
+     * Draw a straight line.
+     * @param {CanvasRenderingContext2D} ctx - target context.
+     * @param {object} obj - line object with x1, y1, x2, y2, colour, thickness.
+     * @param {number} scale - target pixels per image pixel.
+     * @returns {void}
+     * EDGE: round caps keep short lines visible.
+     * WHY: pure draw call for the line tool and export.
+     */
+    function drawLine(ctx, obj, scale) {
+      ctx.save();
+      ctx.strokeStyle = obj.colour;
+      ctx.lineWidth = Math.max(1, obj.thickness * scale);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(obj.x1 * scale, obj.y1 * scale);
+      ctx.lineTo(obj.x2 * scale, obj.y2 * scale);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /**
+     * Draw a rectangle with an optional corner radius and optional 25% fill.
+     * @param {CanvasRenderingContext2D} ctx - target context.
+     * @param {object} obj - rect object with x, y, w, h, radius, fill, colour, thickness.
+     * @param {number} scale - target pixels per image pixel.
+     * @returns {void}
+     * EDGE: the radius is limited to half the shorter side.
+     * WHY: one rounded-box path serves the rectangle tool.
+     */
+    function drawRect(ctx, obj, scale) {
+      const x = obj.x * scale, y = obj.y * scale, w = obj.w * scale, h = obj.h * scale;
+      const r = Math.min((obj.radius || 0) * scale, w / 2, h / 2);
+      ctx.save();
+      ctx.strokeStyle = obj.colour; ctx.lineWidth = Math.max(1, obj.thickness * scale); ctx.lineJoin = "round";
+      ctx.beginPath();
+      if (r > 0) {
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      } else {
+        ctx.rect(x, y, w, h);
+      }
+      if (obj.fill) { ctx.globalAlpha = FILL_ALPHA; ctx.fillStyle = obj.colour; ctx.fill(); ctx.globalAlpha = 1; }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /**
+     * Draw an ellipse with optional 25% fill.
+     * @param {CanvasRenderingContext2D} ctx - target context.
+     * @param {object} obj - ellipse object with x, y, w, h, fill, colour, thickness.
+     * @param {number} scale - target pixels per image pixel.
+     * @returns {void}
+     * EDGE: zero width or height draws nothing useful but does not throw.
+     * WHY: pure draw call for the ellipse tool and export.
+     */
+    function drawEllipse(ctx, obj, scale) {
+      const cx = (obj.x + obj.w / 2) * scale, cy = (obj.y + obj.h / 2) * scale;
+      const rx = Math.max(0.5, (obj.w / 2) * scale), ry = Math.max(0.5, (obj.h / 2) * scale);
+      ctx.save();
+      ctx.strokeStyle = obj.colour; ctx.lineWidth = Math.max(1, obj.thickness * scale);
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      if (obj.fill) { ctx.globalAlpha = FILL_ALPHA; ctx.fillStyle = obj.colour; ctx.fill(); ctx.globalAlpha = 1; }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /**
+     * Draw a pen or highlighter stroke from its points.
+     * @param {CanvasRenderingContext2D} ctx - target context.
+     * @param {object} obj - pen or highlighter object with points, colour, thickness, opacity.
+     * @param {number} scale - target pixels per image pixel.
+     * @returns {void}
+     * EDGE: a single point draws a dot; the highlighter uses multiply blending.
+     * WHY: multiply makes the highlighter keep text readable under the colour.
+     */
+    function drawPen(ctx, obj, scale) {
+      const pts = obj.points || [];
+      if (pts.length === 0) return;
+      const lw = Math.max(1, obj.thickness * scale);
+      ctx.save();
+      ctx.strokeStyle = obj.colour; ctx.fillStyle = obj.colour;
+      ctx.lineWidth = lw; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      if (obj.type === "highlighter") { ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = clamp(obj.opacity, 0, 1); }
+      if (pts.length === 1) {
+        ctx.beginPath(); ctx.arc(pts[0].x * scale, pts[0].y * scale, lw / 2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        return;
+      }
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x * scale, pts[0].y * scale);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x * scale, pts[i].y * scale);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /**
+     * Draw a multi-line text annotation with an optional background pill.
+     * @param {CanvasRenderingContext2D} ctx - target context.
+     * @param {object} obj - text object with x, y, text, fontSize, fontFamily, colour, background.
+     * @param {number} scale - target pixels per image pixel.
+     * @returns {void}
+     * EDGE: empty text draws nothing; the pill uses the contrasting ink of the text colour.
+     * WHY: measuring and drawing use the same font string and padding.
+     */
+    function drawText(ctx, obj, scale) {
+      const text = String(obj.text || "");
+      if (!text) return;
+      const px = obj.fontSize * scale;
+      const lines = text.split("\n");
+      const lh = px * LINE_HEIGHT_RATIO;
+      const pad = TEXT_PAD * scale;
+      const bx = obj.x * scale, by = obj.y * scale;
+      ctx.save();
+      ctx.font = fontCss(px, obj.fontFamily, obj.bold, obj.italic);
+      ctx.textBaseline = "top"; ctx.textAlign = "left";
+      if (obj.background) {
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = contrastInk(obj.colour);
+        for (let i = 0; i < lines.length; i++) {
+          const lw = ctx.measureText(lines[i]).width;
+          ctx.fillRect(bx, by + i * lh, lw + pad * 2, lh + pad);
+        }
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = obj.colour;
+      for (let i = 0; i < lines.length; i++) ctx.fillText(lines[i], bx + pad, by + pad + i * lh);
+      ctx.restore();
+    }
+
+    /**
+     * Draw a numbered circle badge.
+     * @param {CanvasRenderingContext2D} ctx - target context.
+     * @param {object} obj - badge object with x, y (centre), r, number, colour.
+     * @param {number} scale - target pixels per image pixel.
+     * @returns {void}
+     * EDGE: the number is centred; text colour is picked for contrast.
+     * WHY: step badges must stay readable on any circle colour.
+     */
+    function drawBadge(ctx, obj, scale) {
+      const cx = obj.x * scale, cy = obj.y * scale, r = Math.max(1, obj.r * scale);
+      ctx.save();
+      ctx.fillStyle = obj.colour;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = contrastInk(obj.colour);
+      ctx.font = fontCss(r * 1.15, "sans", true, false);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(String(obj.number), cx, cy + r * 0.05);
+      ctx.restore();
+    }
+
+    // [SEC:contrast]
+    /**
+     * Parse a short or long hex colour into red, green and blue bytes.
+     * @param {string} hex - colour like #abc or #aabbcc.
+     * @returns {number[]} three bytes from 0 to 255.
+     * EDGE: bad input becomes black.
+     * WHY: contrast choice works without the DOM.
+     */
+    function parseHexColour(hex) {
+      const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(hex || "").trim());
+      if (!m) return [0, 0, 0];
+      let h = m[1];
+      if (h.length === 3) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
+      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    }
+
+    /**
+     * WCAG relative luminance of a hex colour.
+     * @param {string} hex - colour like #aabbcc.
+     * @returns {number} luminance from 0 (black) to 1 (white).
+     * EDGE: bad hex is treated as black.
+     * WHY: WCAG 2.x contrast formula picks readable badge text.
+     */
+    function relativeLuminance(hex) {
+      const rgb = parseHexColour(hex);
+      const lin = function (v) { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+      return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+    }
+
+    /**
+     * Pick dark or light ink with the higher WCAG contrast on a colour.
+     * @param {string} colour - background hex colour.
+     * @returns {string} INK_DARK or INK_LIGHT.
+     * EDGE: ties pick dark ink.
+     * WHY: badge numbers stay readable on every palette colour.
+     */
+    function contrastInk(colour) {
+      const l = relativeLuminance(colour);
+      const onWhite = 1.05 / (l + 0.05);
+      const onBlack = (l + 0.05) / 0.05;
+      return onWhite >= onBlack ? INK_LIGHT : INK_DARK;
+    }
+
+    // [SEC:export-pure]
+    /**
+     * Build the export file name helpercove-annotated-YYYYMMDD-HHMM.ext.
+     * @param {Date} date - time for the name.
+     * @param {string} ext - png, jpg or webp.
+     * @returns {string} file name.
+     * EDGE: a bad date uses the current time; other extensions become png.
+     * WHY: one name pattern for every export and the status message.
+     */
+    function formatExportName(date, ext) {
+      const d = date instanceof Date && !isNaN(date.getTime()) ? date : new Date();
+      const y = d.getFullYear();
+      const mo = ("0" + (d.getMonth() + 1)).slice(-2);
+      const da = ("0" + d.getDate()).slice(-2);
+      const hh = ("0" + d.getHours()).slice(-2);
+      const mi = ("0" + d.getMinutes()).slice(-2);
+      const e = String(ext || "").toLowerCase();
+      const safeExt = e === "jpg" || e === "webp" ? e : "png";
+      return EXPORT_PREFIX + "-" + y + mo + da + "-" + hh + mi + "." + safeExt;
+    }
+
+    /**
+     * Fill {placeholders} in a message template.
+     * @param {string} template - text with {key} placeholders.
+     * @param {object} values - replacement values by key.
+     * @returns {string} message text.
+     * EDGE: missing keys stay as written.
+     * WHY: messages live in one MSG object but may need a file name.
+     */
+    function formatMessage(template, values) {
+      const vals = values || {};
+      return String(template || "").replace(/\{([a-z0-9_]+)\}/gi, function (all, key) { return Object.prototype.hasOwnProperty.call(vals, key) ? String(vals[key]) : all; });
+    }
+
+    /**
+     * Encode a canvas to a Blob and check the browser honoured the format.
+     * @param {HTMLCanvasElement} canvas - canvas to encode.
+     * @param {string} mime - image/png, image/jpeg or image/webp.
+     * @param {number} quality - 70 to 100 for JPG and WebP.
+     * @returns {Promise<Blob>} encoded image blob.
+     * EDGE: a missing toBlob or a different returned type rejects with exportFailed.
+     * WHY: some browsers silently fall back to PNG, so the type is checked.
+     */
+    function encodeCanvas(canvas, mime, quality) {
+      return new Promise(function (resolve, reject) {
+        if (!canvas || typeof canvas.toBlob !== "function") { reject(new Error(MSG.exportFailed)); return; }
+        const q = clamp(numOr(quality, QUALITY_DEFAULT), QUALITY_MIN, QUALITY_MAX) / 100;
+        try {
+          canvas.toBlob(function (blob) {
+            if (!blob || blob.type !== mime) { reject(new Error(MSG.exportFailed)); return; }
+            resolve(blob);
+          }, mime, q);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:controller]
+    const $ = (id) => document.getElementById(id);
+
+    // [SEC:state]
+    const state = {
+      image: null, imageW: 0, imageH: 0,
+      objects: [], selectedId: null,
+      tool: "arrow", colour: DEFAULT_COLOUR,
+      thickness: THICKNESS_DEFAULT, hlOpacity: HL_OPACITY_DEFAULT,
+      blockSize: BLOCK_DEFAULT, radius: RADIUS_DEFAULT,
+      fontFamily: "sans", fontSize: FONT_DEFAULT, fill: false,
+      format: "png", quality: QUALITY_DEFAULT,
+      zoom: 1, fitScale: 1, displayScale: 1,
+      undoStack: [], redoStack: [], nextBadge: 1,
+      drag: null, editing: null, rafId: 0
+    };
+
+    /**
+     * Show one status message under the canvas.
+     * @param {string} text - message to show.
+     * @param {string} [kind] - ok, err, warn or empty.
+     * @returns {void}
+     * EDGE: empty text clears the line.
+     * WHY: one live region owns all user feedback.
+     */
+    function setStatus(text, kind) {
+      const el = $("status-msg");
+      el.textContent = text || "";
+      el.className = "status " + (kind || "");
+    }
+
+    /**
+     * Find an object by id in the current list.
+     * @param {string} id - object id.
+     * @returns {object|null} matching object or null.
+     * EDGE: unknown id returns null.
+     * WHY: drag and edit state hold ids, not object references.
+     */
+    function findObject(id) {
+      for (let i = 0; i < state.objects.length; i++) {
+        if (state.objects[i].id === id) return state.objects[i];
+      }
+      return null;
+    }
+
+    /**
+     * Return the selected object or null.
+     * @returns {object|null} selected annotation.
+     * EDGE: a stale id returns null.
+     * WHY: one lookup keeps selection code short.
+     */
+    function getSelected() {
+      return state.selectedId ? findObject(state.selectedId) : null;
+    }
+
+    // [SEC:ui-refresh]
+    /**
+     * Enable or disable the action buttons from the current state.
+     * @returns {void}
+     * EDGE: export, copy and zoom stay off until an image is loaded.
+     * WHY: buttons always match what the tool can do now.
+     */
+    function refreshButtons() {
+      const hasImage = !!state.image;
+      $("undo-btn").disabled = state.undoStack.length === 0;
+      $("redo-btn").disabled = state.redoStack.length === 0;
+      $("delete-btn").disabled = !getSelected();
+      $("number-reset-btn").disabled = !hasImage;
+      $("zoom-btn").disabled = !hasImage;
+      $("fit-btn").disabled = !hasImage;
+      $("export-btn").disabled = !hasImage;
+      $("copy-btn").disabled = !hasImage;
+    }
+
+    /**
+     * Show only the style groups that belong to the active tool.
+     * @returns {void}
+     * EDGE: groups without data-tools stay visible.
+     * WHY: each style group lists its tools in data-tools, so one loop hides the rest.
+     */
+    function refreshStyleGroups() {
+      document.querySelectorAll(".style-group").forEach(function (g) {
+        const list = (g.dataset.tools || "").split(" ");
+        g.hidden = list.indexOf(state.tool) === -1;
+      });
+    }
+
+    /**
+     * Switch the active tool and refresh buttons and style groups.
+     * @param {string} tool - tool name from the toolbar or "select".
+     * @returns {void}
+     * EDGE: an unknown name falls back to arrow; an open text editor commits first.
+     * WHY: aria-pressed and visible style controls must match the tool at all times.
+     */
+    function selectTool(tool) {
+      if (state.editing) commitTextEditor();
+      if (!TOOL_TYPES[tool] && tool !== "select") tool = "arrow";
+      state.tool = tool;
+      document.querySelectorAll("#toolbar button[data-tool]").forEach(function (b) {
+        b.setAttribute("aria-pressed", b.dataset.tool === tool ? "true" : "false");
+      });
+      refreshStyleGroups();
+      requestRender();
+    }
+
+    /**
+     * Build the colour palette buttons from the PALETTE constant.
+     * @returns {void}
+     * EDGE: called once at start; colours are set through style properties, not markup.
+     * WHY: keeps palette colours in one named constant beside the rest of the engine settings.
+     */
+    function buildPalette() {
+      const wrap = $("palette");
+      PALETTE.forEach(function (entry) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "swatch";
+        btn.dataset.colour = entry[1];
+        btn.setAttribute("aria-label", entry[0]);
+        btn.title = entry[0];
+        btn.setAttribute("aria-pressed", entry[1] === state.colour ? "true" : "false");
+        btn.style.backgroundColor = entry[1];
+        btn.addEventListener("click", function () { applyColour(entry[1]); });
+        wrap.appendChild(btn);
+      });
+    }
+
+    /**
+     * Select an annotation colour and update palette button states.
+     * @param {string} colour - hex colour from the palette.
+     * @returns {void}
+     * EDGE: any string is accepted; the palette only offers valid hex values.
+     * WHY: new annotations use the chosen colour and the pressed swatch matches it.
+     */
+    function applyColour(colour) {
+      state.colour = colour;
+      document.querySelectorAll("#palette .swatch").forEach(function (b) {
+        b.setAttribute("aria-pressed", b.dataset.colour === colour ? "true" : "false");
+      });
+    }
+
+    // [SEC:render]
+    /**
+     * Queue one preview redraw for the next animation frame.
+     * @returns {void}
+     * EDGE: repeated calls in one frame draw once.
+     * WHY: pointer moves fire faster than the screen refreshes.
+     */
+    function requestRender() {
+      if (state.rafId) return;
+      state.rafId = requestAnimationFrame(render);
+    }
+
+    /**
+     * Draw the base image, annotations and selection overlay on the preview canvas.
+     * @returns {void}
+     * EDGE: no image hides the canvas and shows the empty note; huge images scroll inside the viewport.
+     * WHY: the preview calls the same renderComposite as export, with a display scale.
+     */
+    function render() {
+      state.rafId = 0;
+      const canvas = $("editor-canvas");
+      const emptyNote = $("empty-note");
+      if (!state.image) {
+        canvas.hidden = true;
+        emptyNote.hidden = false;
+        refreshButtons();
+        return;
+      }
+      canvas.hidden = false;
+      emptyNote.hidden = true;
+      const avail = Math.max(120, $("viewport").clientWidth - 20);
+      state.fitScale = Math.min(1, avail / state.imageW);
+      const scale = clampZoom(state.fitScale * state.zoom);
+      state.displayScale = scale;
+      const cw = Math.max(1, Math.round(state.imageW * scale));
+      const ch = Math.max(1, Math.round(state.imageH * scale));
+      if (canvas.width !== cw) canvas.width = cw;
+      if (canvas.height !== ch) canvas.height = ch;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cw, ch);
+      renderComposite(ctx, state.objects, state.image, cw / state.imageW);
+      drawSelectionOverlay(ctx, cw / state.imageW);
+      if (state.editing) positionTextEditor();
+      refreshButtons();
+    }
+
+    // [SEC:render-selection]
+    /**
+     * Draw the selection box and resize handles over the preview image.
+     * @param {CanvasRenderingContext2D} ctx - preview context already holding the composite.
+     * @param {number} scale - preview pixels per image pixel.
+     * @returns {void}
+     * EDGE: no selection draws nothing; handles are screen-sized squares.
+     * WHY: handles are preview-only and never appear in the export.
+     */
+    function drawSelectionOverlay(ctx, scale) {
+      const obj = getSelected();
+      if (!obj) return;
+      const b = objectBounds(obj);
+      ctx.save();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = INK_DARK;
+      if (typeof ctx.setLineDash === "function") ctx.setLineDash([4, 4]);
+      ctx.strokeRect(b.x * scale, b.y * scale, b.w * scale, b.h * scale);
+      if (typeof ctx.setLineDash === "function") ctx.setLineDash([]);
+      const handles = getHandles(obj);
+      for (let i = 0; i < handles.length; i++) {
+        const hx = handles[i].x * scale - HANDLE_SIZE / 2, hy = handles[i].y * scale - HANDLE_SIZE / 2;
+        ctx.fillStyle = INK_LIGHT;
+        ctx.fillRect(hx, hy, HANDLE_SIZE, HANDLE_SIZE);
+        ctx.strokeRect(hx, hy, HANDLE_SIZE, HANDLE_SIZE);
+      }
+      ctx.restore();
+    }
+
+    // [SEC:file-load]
+    /**
+     * Check whether a file is one of the accepted image types.
+     * @param {File} file - chosen, dropped or pasted file.
+     * @returns {boolean} true for PNG, JPG, WebP or GIF.
+     * EDGE: an empty MIME type falls back to the file extension.
+     * WHY: other files are rejected before they are read into memory.
+     */
+    function isAllowedType(file) {
+      const type = String(file.type || "").toLowerCase();
+      if (ALLOWED_TYPES.indexOf(type) !== -1) return true;
+      return /\.(png|jpe?g|webp|gif)$/i.test(String(file.name || ""));
+    }
+
+    /**
+     * Make a decoded image the current one and reset the editing session.
+     * @param {HTMLImageElement} img - loaded image with naturalWidth and naturalHeight.
+     * @returns {void}
+     * EDGE: the new image clears objects, undo and redo stacks and badge numbering.
+     * WHY: one image at a time keeps memory use and the undo model simple.
+     */
+    function acceptImage(img) {
+      state.image = img;
+      state.imageW = img.naturalWidth;
+      state.imageH = img.naturalHeight;
+      state.objects = [];
+      state.selectedId = null;
+      state.undoStack = [];
+      state.redoStack = [];
+      state.nextBadge = 1;
+      state.zoom = 1;
+      state.drag = null;
+      if (state.editing) cancelTextEditor();
+      const small = !!(window.matchMedia && window.matchMedia("(max-width: 600px)").matches);
+      if (state.imageW * state.imageH > MOBILE_WARN_PIXELS && small) setStatus(MSG.mobileWarning, "warn");
+      else setStatus(MSG.loaded, "ok");
+      render();
+    }
+
+    /**
+     * Validate and load one image file, keeping the current image on any error.
+     * @param {File} file - file from the picker, drop or paste.
+     * @returns {void}
+     * EDGE: asks for confirmation when the current image has annotations; shows a message on every failure.
+     * WHY: type and byte size are checked before reading; the pixel count is checked right after decode, before the image is accepted.
+     */
+    // [SECURITY] file type and byte size are checked before reading; the pixel count is checked after decode and before acceptImage.
+    // [ASSUME] the browser decodes a GIF through HTMLImageElement as its first frame.
+    function handleFile(file) {
+      if (!file) return;
+      if (!isAllowedType(file)) { setStatus(MSG.unsupportedType, "err"); return; }
+      if (file.size > MAX_FILE_BYTES) { setStatus(MSG.fileTooBig, "err"); return; }
+      if (state.image && state.objects.length > 0 && !window.confirm(MSG.replaceConfirm)) return;
+      const reader = new FileReader();
+      reader.onerror = function () { setStatus(MSG.fileCorrupt, "err"); };
+      reader.onload = function () {
+        const img = new Image();
+        img.onerror = function () { setStatus(MSG.fileCorrupt, "err"); };
+        img.onload = function () {
+          if (img.naturalWidth * img.naturalHeight > MAX_PIXELS) { setStatus(MSG.imageTooLarge, "err"); return; }
+          acceptImage(img);
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // [SEC:pointer-coords]
+    /**
+     * Convert a pointer position on screen to image pixels.
+     * @param {number} clientX - pointer x on screen.
+     * @param {number} clientY - pointer y on screen.
+     * @returns {{x:number,y:number}} point in image pixels, clamped to the image.
+     * EDGE: a hidden or zero-size canvas returns the origin.
+     * WHY: drawing and hit tests work in natural image pixels at every zoom level.
+     */
+    function screenToImage(clientX, clientY) {
+      const r = $("editor-canvas").getBoundingClientRect();
+      const x = r.width > 0 ? (clientX - r.left) * (state.imageW / r.width) : 0;
+      const y = r.height > 0 ? (clientY - r.top) * (state.imageH / r.height) : 0;
+      return { x: clamp(x, 0, state.imageW), y: clamp(y, 0, state.imageH) };
+    }
+
+    // [SEC:create]
+    /**
+     * Start a drag-created annotation from the current tool settings.
+     * @param {string} tool - arrow, line, rect, ellipse, pen, highlighter or redact.
+     * @param {{x:number,y:number}} p - start point in image pixels.
+     * @returns {void}
+     * EDGE: unknown tools do nothing; the object is added at once and updated on pointer moves.
+     * WHY: one creation path pushes undo and selects the new object.
+     */
+    function startDrawing(tool, p) {
+      const type = TOOL_TYPES[tool];
+      if (!type) return;
+      let obj;
+      if (type === "arrow" || type === "line") {
+        obj = createObject(type, { x1: p.x, y1: p.y, x2: p.x, y2: p.y, colour: state.colour, thickness: state.thickness });
+      } else if (type === "pen" || type === "highlighter") {
+        obj = createObject(type, { points: [{ x: p.x, y: p.y }], colour: state.colour, thickness: state.thickness, opacity: type === "highlighter" ? state.hlOpacity / 100 : 1 });
+      } else if (type === "redaction") {
+        obj = createObject(type, { x: p.x, y: p.y, w: 0, h: 0, blockSize: state.blockSize });
+      } else if (type === "rect") {
+        obj = createObject(type, { x: p.x, y: p.y, w: 0, h: 0, colour: state.colour, thickness: state.thickness, radius: state.radius, fill: state.fill });
+      } else {
+        obj = createObject(type, { x: p.x, y: p.y, w: 0, h: 0, colour: state.colour, thickness: state.thickness, fill: state.fill });
+      }
+      pushUndo();
+      state.objects.push(obj);
+      syncZOrder(state.objects);
+      state.selectedId = obj.id;
+      state.drag = { mode: "draw", tool: tool, id: obj.id, startX: p.x, startY: p.y, moved: false };
+      requestRender();
+    }
+
+    /**
+     * Place the next numbered badge at a point.
+     * @param {{x:number,y:number}} p - centre point in image pixels.
+     * @returns {void}
+     * EDGE: the number comes from state.nextBadge, then moves to max plus one.
+     * WHY: badges follow the nextBadgeNumber helper and the reset button.
+     */
+    function addBadgeAt(p) {
+      pushUndo();
+      const obj = createObject("badge", { x: p.x, y: p.y, r: BADGE_RADIUS_DEFAULT, number: state.nextBadge, colour: state.colour });
+      state.objects.push(obj);
+      syncZOrder(state.objects);
+      state.selectedId = obj.id;
+      state.nextBadge = nextBadgeNumber(state.objects);
+      requestRender();
+    }
+
+    /**
+     * Add an empty text object at a point and open the inline editor.
+     * @param {{x:number,y:number}} p - top-left point in image pixels.
+     * @returns {void}
+     * EDGE: an editor left empty is removed with its undo snapshot.
+     * WHY: the editor writes text and bounds only when the user confirms.
+     */
+    function startTextAt(p) {
+      pushUndo();
+      const obj = createObject("text", { x: p.x, y: p.y, w: MIN_OBJECT_SIZE, h: MIN_OBJECT_SIZE, text: "", fontSize: state.fontSize, fontFamily: state.fontFamily, colour: state.colour });
+      state.objects.push(obj);
+      syncZOrder(state.objects);
+      state.selectedId = obj.id;
+      openTextEditor(obj, true);
+    }
+
+    // [SEC:text-editor]
+    /**
+     * Show the inline text editor over a text object.
+     * @param {object} obj - text object to edit.
+     * @param {boolean} isNew - true when the object was just created.
+     * @returns {void}
+     * EDGE: the editor takes focus and selects old text.
+     * WHY: one editor handles new text and double-click edits.
+     */
+    function openTextEditor(obj, isNew) {
+      const ed = $("text-editor");
+      state.editing = { id: obj.id, isNew: isNew, original: obj.text };
+      ed.value = obj.text;
+      ed.hidden = false;
+      positionTextEditor();
+      ed.focus();
+      ed.select();
+      requestRender();
+    }
+
+    /**
+     * Place the inline text editor over the canvas at the text object position.
+     * @returns {void}
+     * EDGE: does nothing when no edit is active; width stays between 140 and 320 screen pixels.
+     * WHY: the editor follows the preview scale as the user zooms.
+     */
+    function positionTextEditor() {
+      if (!state.editing) return;
+      const obj = findObject(state.editing.id);
+      if (!obj) return;
+      const ed = $("text-editor");
+      const s = state.displayScale;
+      ed.style.left = Math.round(obj.x * s) + "px";
+      ed.style.top = Math.round(obj.y * s) + "px";
+      ed.style.fontSize = Math.max(12, Math.round(obj.fontSize * s)) + "px";
+      ed.style.width = Math.round(Math.min(320, Math.max(140, obj.w * s + 40))) + "px";
+    }
+
+    /**
+     * Measure a text object and set its box width and height.
+     * @param {object} obj - text object with text, fontSize, fontFamily, bold and italic.
+     * @returns {void}
+     * EDGE: empty lines still take one line of height; padding is added on both sides.
+     * WHY: the preview canvas text metrics keep bounds equal to what drawText draws.
+     */
+    function measureTextObject(obj) {
+      const ctx = $("editor-canvas").getContext("2d");
+      const lines = String(obj.text || "").split("\n");
+      ctx.save();
+      ctx.font = fontCss(obj.fontSize, obj.fontFamily, obj.bold, obj.italic);
+      let maxW = 0;
+      for (let i = 0; i < lines.length; i++) maxW = Math.max(maxW, ctx.measureText(lines[i]).width);
+      ctx.restore();
+      obj.w = Math.max(MIN_OBJECT_SIZE, Math.ceil(maxW) + TEXT_PAD * 2);
+      obj.h = Math.max(MIN_OBJECT_SIZE, Math.ceil(lines.length * obj.fontSize * LINE_HEIGHT_RATIO) + TEXT_PAD * 2);
+    }
+
+    /**
+     * Apply the inline text editor content and close it.
+     * @returns {void}
+     * EDGE: new text left empty is removed and its undo snapshot dropped; unchanged edits drop their snapshot too.
+     * WHY: closing the editor always leaves the object list and undo stack consistent.
+     */
+    function commitTextEditor() {
+      if (!state.editing) return;
+      const edit = state.editing;
+      const ed = $("text-editor");
+      const text = ed.value.trimEnd(); // linear trim, same whitespace set as \s
+      state.editing = null;
+      ed.hidden = true;
+      const obj = findObject(edit.id);
+      if (edit.isNew) {
+        if (!obj || !text.trim()) {
+          state.objects = state.objects.filter(function (o) { return o.id !== edit.id; });
+          if (state.selectedId === edit.id) state.selectedId = null;
+          if (state.undoStack.length) state.undoStack.pop();
+          requestRender();
+          return;
+        }
+        obj.text = text;
+        measureTextObject(obj);
+        requestRender();
+        return;
+      }
+      if (!obj) return;
+      if (text === edit.original) {
+        if (state.undoStack.length) state.undoStack.pop();
+      } else {
+        obj.text = text;
+        measureTextObject(obj);
+      }
+      requestRender();
+    }
+
+    /**
+     * Close the inline text editor without applying changes.
+     * @returns {void}
+     * EDGE: new text is removed; edited text goes back to its old value; the extra undo snapshot is dropped.
+     * WHY: Escape must leave everything as it was before the edit opened.
+     */
+    function cancelTextEditor() {
+      if (!state.editing) return;
+      const edit = state.editing;
+      state.editing = null;
+      $("text-editor").hidden = true;
+      const obj = findObject(edit.id);
+      if (obj) {
+        if (edit.isNew) {
+          state.objects = state.objects.filter(function (o) { return o.id !== edit.id; });
+          if (state.selectedId === edit.id) state.selectedId = null;
+        } else {
+          obj.text = edit.original;
+        }
+      }
+      if (state.undoStack.length) state.undoStack.pop();
+      requestRender();
+    }
+
+    // [SEC:undo-redo]
+    /**
+     * Save the current objects as one undo step and clear redo.
+     * @returns {void}
+     * EDGE: the stack keeps only the newest UNDO_LIMIT snapshots.
+     * WHY: 40-step undo and redo come from two snapshot stacks.
+     */
+    function pushUndo() {
+      state.undoStack.push(cloneObjects(state.objects));
+      while (state.undoStack.length > UNDO_LIMIT) state.undoStack.shift();
+      state.redoStack = [];
+    }
+
+    /**
+     * Undo the last edit by restoring the newest undo snapshot.
+     * @returns {void}
+     * EDGE: an open text editor is cancelled first; an empty stack does nothing.
+     * WHY: snapshots are full object lists, so any edit type undoes the same way.
+     */
+    function undo() {
+      if (state.editing) cancelTextEditor();
+      if (state.undoStack.length === 0) return;
+      state.redoStack.push(cloneObjects(state.objects));
+      while (state.redoStack.length > UNDO_LIMIT) state.redoStack.shift();
+      state.objects = state.undoStack.pop();
+      state.selectedId = null;
+      state.nextBadge = nextBadgeNumber(state.objects);
+      requestRender();
+    }
+
+    /**
+     * Redo the last undone edit.
+     * @returns {void}
+     * EDGE: an empty redo stack does nothing; selection is cleared.
+     * WHY: mirrors undo with the second snapshot stack.
+     */
+    function redo() {
+      if (state.editing) cancelTextEditor();
+      if (state.redoStack.length === 0) return;
+      state.undoStack.push(cloneObjects(state.objects));
+      while (state.undoStack.length > UNDO_LIMIT) state.undoStack.shift();
+      state.objects = state.redoStack.pop();
+      state.selectedId = null;
+      state.nextBadge = nextBadgeNumber(state.objects);
+      requestRender();
+    }
+
+    /**
+     * Delete the selected annotation.
+     * @returns {void}
+     * EDGE: with no selection a status hint is shown and nothing changes.
+     * WHY: deletion always goes through the undo stack.
+     */
+    function deleteSelected() {
+      if (state.editing) commitTextEditor();
+      const obj = getSelected();
+      if (!obj) { setStatus(MSG.noSelection, ""); return; }
+      pushUndo();
+      state.objects = state.objects.filter(function (o) { return o.id !== obj.id; });
+      state.selectedId = null;
+      syncZOrder(state.objects);
+      setStatus(MSG.deleted, "ok");
+      requestRender();
+    }
+
+    /**
+     * Move the selected annotation one step forward or backward in z order.
+     * @param {boolean} isForward - true to bring forward, false to send backward.
+     * @returns {void}
+     * EDGE: at the top or bottom edge nothing changes and no undo snapshot is kept.
+     * WHY: the [ and ] keys reorder the selected object without extra buttons.
+     */
+    function orderSelected(isForward) {
+      const obj = getSelected();
+      if (!obj) { setStatus(MSG.noSelection, ""); return; }
+      const idx = state.objects.indexOf(obj);
+      const can = isForward ? idx >= 0 && idx < state.objects.length - 1 : idx > 0;
+      if (!can) return;
+      pushUndo();
+      if (isForward) bringForward(state.objects, obj);
+      else sendBackward(state.objects, obj);
+      setStatus(MSG.orderChanged, "ok");
+      requestRender();
+    }
+
+    // [SEC:pointer]
+    /**
+     * Handle pointer down on the canvas: select, move, resize, pan or start a new annotation.
+     * @param {PointerEvent} e - pointer event on #editor-canvas.
+     * @returns {void}
+     * EDGE: no image shows the noImage hint; a right mouse button is ignored.
+     * WHY: one handler decides the drag mode from the tool and the hit test.
+     */
+    function onPointerDown(e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (!state.image) { setStatus(MSG.noImage, ""); return; }
+      if (state.editing) commitTextEditor();
+      const canvas = $("editor-canvas");
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* pointer capture is optional */ }
+      const p = screenToImage(e.clientX, e.clientY);
+      const tool = state.tool;
+      if (tool === "select") {
+        const tol = HIT_TOLERANCE / state.displayScale;
+        const handleTol = HANDLE_SIZE / state.displayScale;
+        const hit = hitTest(state.objects, p.x, p.y, tol, state.selectedId, handleTol);
+        if (hit && hit.kind === "handle") {
+          state.selectedId = hit.object.id;
+          state.drag = { mode: "resize", id: hit.object.id, index: hit.handleIndex, base: cloneObjects([hit.object])[0], moved: false };
+          requestRender();
+          return;
+        }
+        if (hit && hit.kind === "object") {
+          state.selectedId = hit.object.id;
+          state.drag = { mode: "move", id: hit.object.id, lastX: p.x, lastY: p.y, moved: false };
+          requestRender();
+          return;
+        }
+        state.selectedId = null;
+        const vp = $("viewport");
+        state.drag = { mode: "pan", startX: e.clientX, startY: e.clientY, scrollLeft: vp.scrollLeft, scrollTop: vp.scrollTop };
+        requestRender();
+        return;
+      }
+      if (tool === "badge") { addBadgeAt(p); return; }
+      if (tool === "text") { startTextAt(p); return; }
+      startDrawing(tool, p);
+    }
+
+    /**
+     * Handle pointer move for pan, drawing, moving and resizing.
+     * @param {PointerEvent} e - pointer event on #editor-canvas.
+     * @returns {void}
+     * EDGE: move and resize push one undo snapshot on the first real movement only.
+     * WHY: all drag modes update the live object and request one redraw.
+     */
+    function onPointerMove(e) {
+      const d = state.drag;
+      if (!d || !state.image) return;
+      if (d.mode === "pan") {
+        const vp = $("viewport");
+        vp.scrollLeft = d.scrollLeft - (e.clientX - d.startX);
+        vp.scrollTop = d.scrollTop - (e.clientY - d.startY);
+        return;
+      }
+      const p = screenToImage(e.clientX, e.clientY);
+      if (d.mode === "draw") {
+        const obj = findObject(d.id);
+        if (!obj) return;
+        if (obj.type === "arrow" || obj.type === "line") {
+          obj.x2 = p.x; obj.y2 = p.y;
+        } else if (obj.type === "pen" || obj.type === "highlighter") {
+          const pts = obj.points;
+          const last = pts[pts.length - 1];
+          if (!last || Math.hypot(p.x - last.x, p.y - last.y) >= 1) pts.push({ x: p.x, y: p.y });
+        } else {
+          obj.x = Math.min(d.startX, p.x);
+          obj.y = Math.min(d.startY, p.y);
+          obj.w = Math.abs(p.x - d.startX);
+          obj.h = Math.abs(p.y - d.startY);
+        }
+        d.moved = true;
+        requestRender();
+        return;
+      }
+      if (d.mode === "move") {
+        const obj = findObject(d.id);
+        if (!obj) return;
+        const dx = p.x - d.lastX, dy = p.y - d.lastY;
+        if (dx === 0 && dy === 0) return;
+        if (!d.moved) { pushUndo(); d.moved = true; }
+        moveObject(obj, dx, dy);
+        d.lastX = p.x; d.lastY = p.y;
+        requestRender();
+        return;
+      }
+      if (d.mode === "resize") {
+        const obj = findObject(d.id);
+        if (!obj) return;
+        if (!d.moved) { pushUndo(); d.moved = true; }
+        resizeObject(obj, d.index, p.x, p.y, d.base);
+        requestRender();
+      }
+    }
+
+    /**
+     * Handle pointer up: finish a drag and drop tiny accidental shapes.
+     * @param {PointerEvent} e - pointer event on #editor-canvas.
+     * @returns {void}
+     * EDGE: shapes smaller than DRAG_MIN are removed with their undo snapshot.
+     * WHY: a plain click with a draw tool must not leave an invisible object.
+     */
+    function onPointerUp(e) {
+      const d = state.drag;
+      if (!d) return;
+      state.drag = null;
+      if (d.mode === "draw") {
+        const obj = findObject(d.id);
+        if (!obj) { requestRender(); return; }
+        let tiny = false;
+        if (obj.type === "arrow" || obj.type === "line") tiny = Math.hypot(obj.x2 - obj.x1, obj.y2 - obj.y1) < DRAG_MIN;
+        else if (obj.type !== "pen" && obj.type !== "highlighter") tiny = obj.w < DRAG_MIN || obj.h < DRAG_MIN;
+        if (tiny) {
+          state.objects = state.objects.filter(function (o) { return o.id !== d.id; });
+          if (state.selectedId === d.id) state.selectedId = null;
+          if (state.undoStack.length) state.undoStack.pop();
+          syncZOrder(state.objects);
+        }
+      }
+      requestRender();
+    }
+
+    /**
+     * Open the text editor when the Select tool double-clicks a text object.
+     * @param {MouseEvent} e - double-click event on #editor-canvas.
+     * @returns {void}
+     * EDGE: only text objects open the editor; other hits are ignored.
+     * WHY: double-click is the edit gesture for existing text.
+     */
+    function onDoubleClick(e) {
+      if (!state.image || state.tool !== "select") return;
+      const p = screenToImage(e.clientX, e.clientY);
+      const hit = hitTest(state.objects, p.x, p.y, HIT_TOLERANCE / state.displayScale, null, 0);
+      if (!hit || hit.kind !== "object" || hit.object.type !== "text") return;
+      if (state.editing) commitTextEditor();
+      pushUndo();
+      state.selectedId = hit.object.id;
+      openTextEditor(hit.object, false);
+    }
+
+    // [SEC:export]
+    /**
+     * Render at natural image size and download the chosen export format.
+     * @returns {Promise<void>} resolves after the download starts or an error message shows.
+     * EDGE: JPG fills the canvas white first; PNG and WebP keep transparency.
+     * WHY: export uses renderComposite with scale 1 so it matches the preview exactly.
+     */
+    async function exportImage() {
+      if (!state.image) { setStatus(MSG.emptyExport, "err"); return; }
+      const fmt = state.format === "jpg" || state.format === "webp" ? state.format : "png";
+      const name = formatExportName(new Date(), fmt);
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = state.imageW;
+        canvas.height = state.imageH;
+        const ctx = canvas.getContext("2d");
+        if (fmt === "jpg") { ctx.fillStyle = INK_LIGHT; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+        renderComposite(ctx, state.objects, state.image, 1);
+        const blob = await encodeCanvas(canvas, MIME_TYPES[fmt], state.quality);
+        downloadBlob(blob, name);
+        setStatus(formatMessage(MSG.exportDone, { name: name }), "ok");
+      } catch (err) {
+        setStatus(MSG.exportFailed, "err");
+      }
+    }
+
+    /**
+     * Render a plain PNG with transparency and write it to the clipboard.
+     * @returns {Promise<void>} resolves after the copy succeeds or an error message shows.
+     * EDGE: always PNG without white fill, whatever export format is selected.
+     * WHY: copied images must keep transparent areas even when JPG is chosen for export.
+     */
+    async function copyImage() {
+      if (!state.image) { setStatus(MSG.emptyExport, "err"); return; }
+      if (!navigator.clipboard || typeof ClipboardItem === "undefined") { setStatus(MSG.copyFailed, "err"); return; }
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = state.imageW;
+        canvas.height = state.imageH;
+        renderComposite(canvas.getContext("2d"), state.objects, state.image, 1);
+        const blob = await encodeCanvas(canvas, MIME_TYPES.png, state.quality);
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        setStatus(MSG.copied, "ok");
+      } catch (err) {
+        setStatus(MSG.copyFailed, "err");
+      }
+    }
+
+    /**
+     * Trigger a browser download for a blob with a fixed file name.
+     * @param {Blob} blob - file data.
+     * @param {string} name - download file name.
+     * @returns {void}
+     * EDGE: the object URL is released after one second.
+     * WHY: a temporary anchor is the only offline download path without a server.
+     */
+    function downloadBlob(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.hidden = true;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    // [SEC:events]
+    /**
+     * Handle keyboard shortcuts: undo, redo, delete, reorder and Escape.
+     * @param {KeyboardEvent} e - keydown event on the document.
+     * @returns {void}
+     * EDGE: keys typed in inputs, selects and textareas are ignored.
+     * WHY: shortcuts make every edit action reachable without a mouse.
+     */
+    function onKeyDown(e) {
+      const t = e.target || document.activeElement;
+      const tag = t && t.tagName ? t.tagName : "";
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (t && t.isContentEditable)) return;
+      const key = String(e.key || "").toLowerCase();
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && key === "z") {
+        e.preventDefault();
+        if (e.shiftKey) redo(); else undo();
+        return;
+      }
+      if (mod && key === "y") { e.preventDefault(); redo(); return; }
+      if (e.key === "Delete" || e.key === "Backspace") {
+        if (state.selectedId) { e.preventDefault(); deleteSelected(); }
+        return;
+      }
+      if (e.key === "[") { orderSelected(false); return; }
+      if (e.key === "]") { orderSelected(true); return; }
+      if (e.key === "Escape") {
+        state.drag = null;
+        state.selectedId = null;
+        requestRender();
+      }
+    }
+
+    /**
+     * Handle image paste from the clipboard.
+     * @param {ClipboardEvent} e - paste event on the document.
+     * @returns {void}
+     * EDGE: pastes inside text fields are left alone; no image shows a hint.
+     * WHY: paste is a fast way to annotate a screenshot without saving it first.
+     */
+    function onPaste(e) {
+      const t = e.target || document.activeElement;
+      const tag = t && t.tagName ? t.tagName : "";
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (t && t.isContentEditable)) return;
+      const items = e.clipboardData && e.clipboardData.items ? e.clipboardData.items : [];
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.indexOf("image/") === 0) {
+          const file = items[i].getAsFile();
+          if (file) { e.preventDefault(); handleFile(file); return; }
+        }
+      }
+      setStatus(MSG.pasteHint, "");
+    }
+
+    /**
+     * Warn before leaving the page while the image has annotations.
+     * @param {BeforeUnloadEvent} e - beforeunload event on the window.
+     * @returns {string|undefined} empty string to ask the browser for confirmation.
+     * EDGE: no image or no annotations lets the page close silently.
+     * WHY: annotations live in memory only, so a reload loses them.
+     */
+    function onBeforeUnload(e) {
+      if (!state.image || state.objects.length === 0) return undefined;
+      e.preventDefault();
+      e.returnValue = "";
+      return "";
+    }
+
+    /**
+     * Attach every listener for the editor controls and canvas.
+     * @returns {void}
+     * EDGE: style sliders clamp to their named limits; the file input is cleared after each pick.
+     * WHY: all event wiring sits in one function so the setup is easy to check.
+     */
+    function wireEvents() {
+      const canvas = $("editor-canvas");
+      canvas.addEventListener("pointerdown", onPointerDown);
+      canvas.addEventListener("pointermove", onPointerMove);
+      canvas.addEventListener("pointerup", onPointerUp);
+      canvas.addEventListener("pointercancel", onPointerUp);
+      canvas.addEventListener("dblclick", onDoubleClick);
+      document.querySelectorAll("#toolbar button[data-tool]").forEach(function (btn) {
+        btn.addEventListener("click", function () { selectTool(btn.dataset.tool); });
+      });
+      $("file-input").addEventListener("change", function () {
+        const input = $("file-input");
+        if (input.files && input.files.length > 0) handleFile(input.files[0]);
+        input.value = "";
+      });
+      const vp = $("viewport");
+      vp.addEventListener("dragover", function (e) { e.preventDefault(); });
+      vp.addEventListener("drop", function (e) {
+        e.preventDefault();
+        const files = e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files : [];
+        if (files.length > 0) handleFile(files[0]);
+      });
+      $("undo-btn").addEventListener("click", function () { undo(); });
+      $("redo-btn").addEventListener("click", function () { redo(); });
+      $("delete-btn").addEventListener("click", function () { deleteSelected(); });
+      $("zoom-btn").addEventListener("click", function () {
+        if (!state.image) return;
+        state.zoom = clampZoom(state.zoom * ZOOM_STEP);
+        requestRender();
+      });
+      $("fit-btn").addEventListener("click", function () { state.zoom = 1; requestRender(); });
+      $("number-reset-btn").addEventListener("click", function () {
+        state.nextBadge = nextBadgeNumber(state.objects, true);
+        setStatus(MSG.numberingReset, "ok");
+      });
+      $("export-btn").addEventListener("click", function () { exportImage(); });
+      $("copy-btn").addEventListener("click", function () { copyImage(); });
+      $("thickness").addEventListener("input", function () {
+        state.thickness = clamp(Number($("thickness").value), THICKNESS_MIN, THICKNESS_MAX);
+        $("thickness-out").textContent = state.thickness + " px";
+      });
+      $("hl-opacity").addEventListener("input", function () {
+        state.hlOpacity = clamp(Number($("hl-opacity").value), HL_OPACITY_MIN, HL_OPACITY_MAX);
+        $("hl-opacity-out").textContent = state.hlOpacity + "%";
+      });
+      $("block-size").addEventListener("input", function () {
+        state.blockSize = clamp(Number($("block-size").value), BLOCK_MIN, BLOCK_MAX);
+        $("block-size-out").textContent = state.blockSize + " px";
+      });
+      $("radius").addEventListener("input", function () {
+        state.radius = clamp(Number($("radius").value), RADIUS_MIN, RADIUS_MAX);
+        $("radius-out").textContent = state.radius + " px";
+      });
+      $("font-family").addEventListener("change", function () {
+        const v = $("font-family").value;
+        state.fontFamily = FONT_STACKS[v] ? v : "sans";
+      });
+      $("font-size").addEventListener("input", function () {
+        state.fontSize = clamp(Number($("font-size").value), FONT_MIN, FONT_MAX);
+        $("font-size-out").textContent = state.fontSize + " px";
+      });
+      $("fill").addEventListener("change", function () { state.fill = $("fill").checked; });
+      $("export-format").addEventListener("change", function () {
+        const v = $("export-format").value;
+        state.format = v === "jpg" || v === "webp" ? v : "png";
+      });
+      $("quality").addEventListener("input", function () {
+        state.quality = clamp(Number($("quality").value), QUALITY_MIN, QUALITY_MAX);
+        $("quality-out").textContent = String(state.quality);
+      });
+      const ed = $("text-editor");
+      ed.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); commitTextEditor(); }
+        else if (e.key === "Escape") { e.preventDefault(); cancelTextEditor(); }
+      });
+      ed.addEventListener("blur", function () { if (state.editing) commitTextEditor(); });
+      document.addEventListener("keydown", onKeyDown);
+      document.addEventListener("paste", onPaste);
+      window.addEventListener("beforeunload", onBeforeUnload);
+      window.addEventListener("resize", requestRender);
+    }
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Apply the system colour-scheme change unless the user toggled the theme.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Flip between light and dark for this page view when #themeBtn is clicked.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+
+    /**
+     * Start the page: build the palette, wire events and show the empty editor.
+     * @returns {void}
+     * EDGE: called once after the script loads at the end of the body.
+     * WHY: all setup steps stay visible in one short function.
+     */
+    function initApp() {
+      buildPalette();
+      $("thickness-out").textContent = state.thickness + " px";
+      $("hl-opacity-out").textContent = state.hlOpacity + "%";
+      $("block-size-out").textContent = state.blockSize + " px";
+      $("radius-out").textContent = state.radius + " px";
+      $("font-size-out").textContent = state.fontSize + " px";
+      $("quality-out").textContent = String(state.quality);
+      wireEvents();
+      refreshStyleGroups();
+      selectTool("arrow");
+      refreshButtons();
+      render();
+    }
+    initApp();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

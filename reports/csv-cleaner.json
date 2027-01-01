@@ -1,0 +1,137 @@
+{
+  "slug": "csv-cleaner",
+  "name": "CSV Cleaner and Merger",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "batch": "batch-34",
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2027-01-01",
+      "report": "reports/review/csv-cleaner-build.md",
+      "verdict": "DRAFT"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2027-01-01",
+      "report": "reports/review/csv-cleaner-security.md",
+      "verdict": "FAIL 3"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2027-01-01",
+      "report": "reports/review/csv-cleaner-lead.md",
+      "verdict": "FIXED 3"
+    },
+    "qa": {
+      "model": "Antigravity (Gemini)",
+      "date": "2027-01-01",
+      "report": "reports/review/csv-cleaner-qa.md",
+      "verdict": "CLEAN"
+    },
+    "pr_reviewer": {
+      "model": "none (PR + CI check; no PR review)",
+      "date": "2027-01-01",
+      "report": "reports/review/batch-34-pr.md",
+      "verdict": "n/a"
+    },
+    "final": {
+      "model": "Claude Opus",
+      "date": "2027-01-01",
+      "report": "audit/csv-cleaner/AUDIT.md",
+      "verdict": "PASS"
+    }
+  },
+  "findings": {
+    "total": 4,
+    "fixed": 3,
+    "accepted": 1,
+    "reopened": 0,
+    "fix_rounds": 1
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "bae5bb2626ee1c67ec788aa465d24ce2c0672c71e2b8756f120e46c23e4eea9b",
+  "final_signoff": "PASS",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 3",
+    "3_lead_fix": "OK FIXED 3",
+    "4_gate": "OK",
+    "5_qa": "FAIL 1",
+    "6_fix": "OK FIXED 1 (QA CLEAN)",
+    "7_recheck": "CLEAN",
+    "8_pr": "n/a (no PR review; PR #30 open, CI passed)",
+    "9_final": "PASS (pass 10, Claude Opus)",
+    "10_close": "OK"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "L3-1",
+      "severity": "Med",
+      "where": "[SEC:file-load] 791",
+      "change": "addFiles no longer increments state.loadToken (only Clear and Sample do)",
+      "verified_by": "Code read; File reads not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:compute-clean] 609",
+      "change": "Dedupe key is JSON.stringify of the normalized parts; KEY_SEPARATOR removed",
+      "verified_by": "Node: NUL-cell rows kept (rowsAfter 2); spec cases 5, 6, 7 unchanged",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "Med",
+      "where": "[SEC:render-dedupe] 978, [SEC:compute-ui] 1000",
+      "change": "Column select values use col: prefix (DEDUPE_COL_PREFIX); readOptions maps the pick to a column index",
+      "verified_by": "Node: __all__ header, key index 0 gives rowsAfter 2, dups 1; browser not run",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "S2-3 / L3-2",
+      "severity": "Low",
+      "where": "[SEC:table-build] 433",
+      "change": "Spec case 2 conflicts with header-excluded cases 4, 8, 10; page keeps 2 / 1 / 1",
+      "verified_by": "Node (Step 2 and build run)",
+      "round": 1,
+      "status": "Accepted"
+    },
+    {
+      "fix_id": "5",
+      "step": 5,
+      "finding_id": "S2-2 / Q5-1",
+      "severity": "Med",
+      "where": "[SEC:compute-ui] 1005",
+      "change": "readOptions passes stripped '__all__' to resolveKeyIndex which returns -1; selecting col:__all__ in browser still yields dupRem 0 instead of 1",
+      "verified_by": "Playwright on src/csv-cleaner.html",
+      "round": 1,
+      "status": "Reopened"
+    },
+    {
+      "fix_id": "12",
+      "step": 6,
+      "finding_id": "S2-2 / Q5-1",
+      "severity": "Med",
+      "where": "[SEC:compute-ui] 1004",
+      "change": "Rechecked direct unionHeaders(...).indexOf(...) lookup in browser: col:__all__ dedupes to 4 / 1 / 3; bare __all__ and col:n give 4 / 0 / 4",
+      "verified_by": "Playwright Chromium on src/csv-cleaner.html (0 errors, 0 net requests)",
+      "round": 1,
+      "status": "Fixed"
+    }
+  ]
+}

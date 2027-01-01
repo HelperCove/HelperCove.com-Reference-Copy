@@ -1,0 +1,930 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Hash Generator
+Tool Slug:        hash-generator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   RFC 1321 (MD5) own pure-JS implementation; WebCrypto subtle.digest (SHA-1/SHA-256/SHA-384/SHA-512)
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:    from reports/hash-generator.json (full review). Later re-sign-offs are listed there.
+  Builder+Annotator: Freebuff  2027-01-01  not recorded  reports/review/hash-generator-build.md
+  Lead:              Claude Sonnet  2027-01-01  not recorded  reports/review/hash-generator-lead.md
+  Security:          Codex  2027-01-01  not recorded  reports/review/hash-generator-security.md
+  QA:                Antigravity (Gemini)  2027-01-01  CLEAN  reports/review/hash-generator-qa.md
+  Final sign-off:    Claude Opus  2027-01-01  PASS  audit/hash-generator/AUDIT.md
+  Findings: 3 / fixed 1 / accepted 2    Fix rounds: 1    Big 5: PASS    Fallback: n/a
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Hash Generator — SHA-256, SHA-512, SHA-1 &amp; MD5 Online</title>
+  <meta name="description" content="Hash text or a file locally with SHA-256, SHA-512, SHA-384, SHA-1 or MD5. Copy hex digests and compare against an expected hash. Nothing is uploaded.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    .tab{border:var(--bw) solid var(--line);border-radius:28px;padding:.5rem 1rem;font-weight:700;background:var(--bg);min-height:44px}
+    .tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+    .drop{border:3px dashed var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px;min-width:0}
+    .drop.dragover{border-style:solid;background:var(--bg);outline:3px solid var(--focus);outline-offset:2px}
+    fieldset{border:3px solid var(--line);border-radius:var(--r);padding:12px 16px;margin:0 0 14px;min-width:0}
+    legend{font-weight:700;padding-inline:6px}
+    .algo-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+    .algo-grid label{display:flex;gap:8px;align-items:center;font-weight:600;margin:0}
+    .algo-grid .legacy{color:var(--muted);font-weight:600;font-size:.88rem}
+    .opt-row{display:flex;gap:8px;align-items:center;min-height:44px}
+    .opt-row label{margin:0;font-weight:600}
+    .results{display:grid;gap:14px;margin-top:14px}
+    .card{border:3px solid var(--line);border-radius:var(--r);padding:14px;min-width:0}
+    .card h3{margin:0 0 8px;font-size:1.05rem}
+    .digest{display:block;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.95rem;overflow-wrap:anywhere;word-break:break-all;padding:.5rem;border:var(--bw) solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);white-space:normal}
+    .card .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+    .mini{padding:.35rem .9rem;font-size:.92rem;min-height:44px}
+    .badge{display:inline-block;font-weight:700;padding:.2rem .7rem;border-radius:999px;border:var(--bw) solid var(--line)}
+    .badge.ok{color:var(--ok);border-color:var(--ok)}
+    .badge.err{color:var(--err);border-color:var(--err)}
+    .b64{display:block;margin-top:8px;padding:.5rem;border:var(--bw) solid var(--line);border-radius:10px;overflow-wrap:anywhere;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.9rem;white-space:normal}
+    .compare-label{margin-top:4px}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="writing-tools.html" data-category>Writing and text</a></p>
+      <h1>Hash Generator</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Hash text or a local file with SHA-256, SHA-512, SHA-384, SHA-1 or MD5—nothing is uploaded.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="hash-generator.html" download="helpercove-hash-generator.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage" aria-label="Tool workspace">
+        <div class="controls">
+          <div class="tabs" role="tablist" aria-label="Input mode">
+            <button type="button" id="tab-text" class="tab" role="tab" aria-selected="true" aria-controls="panel-text">Text</button>
+            <button type="button" id="tab-file" class="tab" role="tab" aria-selected="false" aria-controls="panel-file" tabindex="-1">File</button>
+          </div>
+          <div id="panel-text" role="tabpanel" aria-labelledby="tab-text">
+            <label for="textInput">Text to hash</label>
+            <textarea id="textInput" rows="4" spellcheck="false" autocomplete="off" placeholder="Type or paste text to hash...">abc</textarea>
+            <p class="note">Empty text is valid and hashes the empty string.</p>
+          </div>
+          <div id="panel-file" role="tabpanel" aria-labelledby="tab-file" hidden>
+            <div class="drop" id="dropZone">
+              <label for="fileInput">Local file (max 100 MB)</label>
+              <input type="file" id="fileInput">
+              <p class="note" id="fileInfo" role="status">No file chosen. Drop a file here or pick one; any file type is hashed as raw bytes.</p>
+            </div>
+          </div>
+          <fieldset>
+            <legend>Algorithms</legend>
+            <div class="algo-grid">
+              <label for="alg-sha256"><input type="checkbox" id="alg-sha256" checked> SHA-256</label>
+              <label for="alg-sha512"><input type="checkbox" id="alg-sha512" checked> SHA-512</label>
+              <label for="alg-sha384"><input type="checkbox" id="alg-sha384"> SHA-384</label>
+              <label for="alg-sha1"><input type="checkbox" id="alg-sha1" checked> SHA-1 <span class="legacy">(legacy — not for security)</span></label>
+              <label for="alg-md5"><input type="checkbox" id="alg-md5" checked> MD5 <span class="legacy">(legacy)</span></label>
+            </div>
+          </fieldset>
+          <div class="fields">
+            <div class="full opt-row">
+              <input type="checkbox" id="upperToggle">
+              <label for="upperToggle">Uppercase hex output</label>
+            </div>
+            <div class="full">
+              <label class="compare-label" for="compareInput">Compare with a hash (optional)</label>
+              <input id="compareInput" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste an expected hash">
+              <p class="note">Surrounding spaces and letter case are ignored. A badge shows only when the length matches.</p>
+            </div>
+          </div>
+          <p class="note" id="contextNote" hidden>SHA hashes need a secure page (https or localhost). MD5 still works here.</p>
+          <div class="actions">
+            <button id="hashBtn" type="button" class="btn-main">Hash now</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+      <section class="prose" aria-label="Results">
+        <h2>Digests</h2>
+        <p class="note">Hashes run locally in this page; nothing is uploaded.</p>
+        <div id="results" class="results" aria-live="polite"></div>
+        <p class="note">Hashes are one-way; MD5 and SHA-1 are legacy and should not be used for passwords or signatures.</p>
+        <p class="note">Limits: files up to 100 MB; text and file bytes are hashed exactly as given (UTF-8 for typed text).</p>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="hash-generator.html" download="helpercove-hash-generator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/hash-generator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/hash-generator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [LIMIT] Hard caps: 100 MB per file, 4 MB MD5 chunks, 200 ms text debounce.
+    const MAX_FILE_BYTES = 100 * 1024 * 1024;
+    const CHUNK_BYTES = 4 * 1024 * 1024;
+    const TEXT_DEBOUNCE_MS = 200;
+    const SAMPLE_TEXT = "abc";
+    // Algorithm table: id, display name, WebCrypto name (null = own MD5), legacy flag, default checked.
+    const ALGORITHMS = [
+      { id: "sha256", name: "SHA-256", webName: "SHA-256", legacy: false, defaultOn: true },
+      { id: "sha512", name: "SHA-512", webName: "SHA-512", legacy: false, defaultOn: true },
+      { id: "sha384", name: "SHA-384", webName: "SHA-384", legacy: false, defaultOn: false },
+      { id: "sha1", name: "SHA-1 (legacy — not for security)", webName: "SHA-1", legacy: true, defaultOn: true },
+      { id: "md5", name: "MD5 (legacy — not for security)", webName: null, legacy: true, defaultOn: true }
+    ];
+    // One object holds every user-facing message so wording stays consistent and easy to review.
+    // [SEC:messages]
+    const MSG = {
+      hashed: "Hashed locally in this page; nothing is uploaded.",
+      chooseFile: "Choose a file first.",
+      noAlgo: "Select at least one algorithm.",
+      fileTooBig: "File is over 100 MB — use a command-line tool",
+      fileReadError: "Could not read this file.",
+      shaUnavailable: "Unavailable here — needs a secure page (https or localhost).",
+      hashFailed: "Hash failed for this algorithm.",
+      match: "Match",
+      noMatch: "No match",
+      copied: "Copied to clipboard.",
+      copyFail: "Copy failed. Select the digest and copy it by hand.",
+      insecureNote: "SHA hashes need a secure page (https or localhost). MD5 still works here.",
+      fileReady: "File selected. Bytes are hashed locally; nothing is uploaded.",
+      sampleName: "No file chosen. Drop a file here or pick one; any file type is hashed as raw bytes."
+    };
+
+    // [SEC:encode]
+    // [SECURITY] User text becomes bytes only; no HTML, no eval, no network.
+    /**
+     * Encode text as UTF-8 bytes.
+     * @param {string} text - any text, including empty or non-Latin characters.
+     * @returns {Uint8Array} UTF-8 bytes (empty array for empty text).
+     * EDGE: lone surrogates become the replacement character, matching the browser TextEncoder.
+     * WHY: hashing text must use one fixed byte encoding; UTF-8 matches WebCrypto examples.
+     */
+    function utf8Bytes(text) {
+      return new TextEncoder().encode(String(text == null ? "" : text));
+    }
+
+    // [SEC:hex-base64]
+    /**
+     * Convert bytes to lowercase or uppercase hex text.
+     * @param {Uint8Array} bytes - any byte array.
+     * @param {boolean} upper - true for uppercase letters A-F.
+     * @returns {string} hex string, two characters per byte.
+     * EDGE: empty input returns "".
+     * WHY: hex is the common digest display; uppercase is a user option.
+     */
+    function bytesToHex(bytes, upper) {
+      const digits = upper ? "0123456789ABCDEF" : "0123456789abcdef";
+      let out = "";
+      for (let i = 0; i < bytes.length; i++) {
+        const b = bytes[i];
+        out += digits.charAt(b >> 4) + digits.charAt(b & 15);
+      }
+      return out;
+    }
+
+    /**
+     * Encode bytes as standard base64 text.
+     * @param {Uint8Array} bytes - digest bytes (16 to 64 bytes).
+     * @returns {string} base64 text with padding.
+     * EDGE: empty input returns ""; large inputs are chunked to avoid call-stack limits.
+     * WHY: base64 digests are used by some APIs and checksum lists.
+     */
+    function bytesToBase64(bytes) {
+      let bin = "";
+      const step = 0x8000;
+      for (let i = 0; i < bytes.length; i += step) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(bytes.length, i + step)));
+      }
+      return btoa(bin);
+    }
+
+    // [SEC:compare]
+    // [SECURITY] Compare field is plain text; normalized and compared as strings only.
+    // [ASSUME] The expected hash is hex text for the same algorithm, not base64.
+    /**
+     * Normalize a user-supplied hash for comparison.
+     * @param {string} value - expected hash text from the compare field.
+     * @returns {string} trimmed lowercase text.
+     * EDGE: null or undefined becomes "".
+     * WHY: the spec ignores surrounding whitespace and letter case.
+     */
+    function normalizeCompare(value) {
+      return String(value == null ? "" : value).trim().toLowerCase();
+    }
+
+    /**
+     * Compare a hex digest against the compare field.
+     * @param {string} hex - computed hex digest.
+     * @param {string} compareRaw - text typed in the compare field.
+     * @returns {"match"|"nomatch"|"skip"} skip when the field is empty or lengths differ.
+     * EDGE: only compares when lengths match; surrounding spaces are trimmed.
+     * WHY: the spec shows Match / No match only for an equal-length entry.
+     */
+    function compareHex(hex, compareRaw) {
+      const cmp = normalizeCompare(compareRaw);
+      if (!cmp) return "skip";
+      if (cmp.length !== hex.length) return "skip";
+      return cmp === hex.toLowerCase() ? "match" : "nomatch";
+    }
+
+    // [SEC:format]
+    /**
+     * Format a byte count for display.
+     * @param {number} n - byte count, 0 or more.
+     * @returns {string} text such as "512 B", "1.5 KB" or "12.0 MB".
+     * EDGE: negative or non-number input shows "0 B".
+     * WHY: file sizes are easier to read in KB and MB.
+     */
+    function formatBytes(n) {
+      const v = Number(n);
+      if (!isFinite(v) || v < 0) return "0 B";
+      if (v < 1024) return Math.round(v) + " B";
+      if (v < 1024 * 1024) return (v / 1024).toFixed(1) + " KB";
+      return (v / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    // [SEC:md5]
+    // [SECURITY] Pure arithmetic on byte arrays; input length is bounded by the 100 MB file cap.
+    // [DECISION] Own RFC 1321 MD5 instead of a vendored js-md5 file: one self-contained page, no extra asset, verified with Node crypto vectors.
+    // RFC 1321 MD5 constants: T[i] = floor(2^32 * abs(sin(i + 1))) and per-round shift amounts.
+    const MD5_K = new Int32Array([
+      0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee,
+      0xf57c0faf, 0x4787c62a, 0xa8304613, 0xfd469501,
+      0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be,
+      0x6b901122, 0xfd987193, 0xa679438e, 0x49b40821,
+      0xf61e2562, 0xc040b340, 0x265e5a51, 0xe9b6c7aa,
+      0xd62f105d, 0x02441453, 0xd8a1e681, 0xe7d3fbc8,
+      0x21e1cde6, 0xc33707d6, 0xf4d50d87, 0x455a14ed,
+      0xa9e3e905, 0xfcefa3f8, 0x676f02d9, 0x8d2a4c8a,
+      0xfffa3942, 0x8771f681, 0x6d9d6122, 0xfde5380c,
+      0xa4beea44, 0x4bdecfa9, 0xf6bb4b60, 0xbebfbc70,
+      0x289b7ec6, 0xeaa127fa, 0xd4ef3085, 0x04881d05,
+      0xd9d4d039, 0xe6db99e5, 0x1fa27cf8, 0xc4ac5665,
+      0xf4292244, 0x432aff97, 0xab9423a7, 0xfc93a039,
+      0x655b59c3, 0x8f0ccc92, 0xffeff47d, 0x85845dd1,
+      0x6fa87e4f, 0xfe2ce6e0, 0xa3014314, 0x4e0811a1,
+      0xf7537e82, 0xbd3af235, 0x2ad7d2bb, 0xeb86d391
+    ]);
+    const MD5_S = [
+      7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+      5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+      4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+      6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21
+    ];
+
+    /**
+     * Rotate a 32-bit word left by c bits.
+     * @param {number} x - 32-bit word.
+     * @param {number} c - shift count 1 to 31.
+     * @returns {number} rotated 32-bit word.
+     * EDGE: c is always from MD5_S (1 to 23), never 0 or 32.
+     * WHY: RFC 1321 round function uses left rotation.
+     */
+    function md5Rotl(x, c) {
+      return (x << c) | (x >>> (32 - c));
+    }
+
+    /**
+     * Mix one 64-byte block into the MD5 state (h0..h3).
+     * @param {{h0:number,h1:number,h2:number,h3:number}} state - running MD5 state.
+     * @param {Uint8Array} bytes - source buffer.
+     * @param {number} offset - start index of the 64-byte block in bytes.
+     * @returns {void} updates state in place.
+     * EDGE: bytes must hold at least offset + 64 bytes; caller guarantees this.
+     * WHY: RFC 1321 section 3.4, little-endian 32-bit words and 64 rounds.
+     */
+    function md5Block(state, bytes, offset) {
+      const m = new Int32Array(16);
+      for (let i = 0; i < 16; i++) {
+        const j = offset + i * 4;
+        m[i] = bytes[j] | (bytes[j + 1] << 8) | (bytes[j + 2] << 16) | (bytes[j + 3] << 24);
+      }
+      let a = state.h0, b = state.h1, c = state.h2, d = state.h3;
+      for (let i = 0; i < 64; i++) {
+        let f, g;
+        if (i < 16) { f = (b & c) | (~b & d); g = i; }
+        else if (i < 32) { f = (d & b) | (~d & c); g = (5 * i + 1) % 16; }
+        else if (i < 48) { f = b ^ c ^ d; g = (3 * i + 5) % 16; }
+        else { f = c ^ (b | ~d); g = (7 * i) % 16; }
+        const tmp = d;
+        d = c;
+        c = b;
+        b = (b + md5Rotl((a + f + MD5_K[i] + m[g]) | 0, MD5_S[i])) | 0;
+        a = tmp;
+      }
+      state.h0 = (state.h0 + a) | 0;
+      state.h1 = (state.h1 + b) | 0;
+      state.h2 = (state.h2 + c) | 0;
+      state.h3 = (state.h3 + d) | 0;
+    }
+
+    /**
+     * Create an incremental MD5 hasher for byte chunks.
+     * @returns {{update:function(Uint8Array):void,digest:function():Uint8Array}} hasher; call update zero or more times, then digest once.
+     * EDGE: empty input (no update or empty chunks) gives the empty-string digest d41d8cd9...; digest must not be called twice.
+     * WHY: RFC 1321 implementation so MD5 works without any library; incremental update handles files in 4 MB chunks.
+     */
+    function createMd5() {
+      const state = { h0: 0x67452301, h1: 0xefcdab89, h2: 0x98badcfe, h3: 0x10325476, buf: new Uint8Array(64), bufLen: 0, total: 0 };
+      /**
+       * Feed the next byte chunk into the MD5 state.
+       * @param {Uint8Array} chunk - any length, including 0.
+       * @returns {void}
+       * EDGE: partial blocks are buffered until 64 bytes are ready.
+       * WHY: keeps memory flat for large files.
+       */
+      function update(chunk) {
+        let pos = 0;
+        const len = chunk.length;
+        if (state.bufLen > 0) {
+          const take = Math.min(64 - state.bufLen, len);
+          state.buf.set(chunk.subarray(0, take), state.bufLen);
+          state.bufLen += take;
+          pos += take;
+          if (state.bufLen === 64) { md5Block(state, state.buf, 0); state.bufLen = 0; }
+        }
+        while (pos + 64 <= len) { md5Block(state, chunk, pos); pos += 64; }
+        if (pos < len) { state.buf.set(chunk.subarray(pos), 0); state.bufLen = len - pos; }
+        state.total += len;
+      }
+      /**
+       * Finish the MD5 hash: append 0x80, zero padding and the 64-bit little-endian bit length.
+       * @returns {Uint8Array} 16 digest bytes in RFC 1321 order.
+       * EDGE: total length is a safe integer for files up to 100 MB; padding may need two extra blocks.
+       * WHY: RFC 1321 padding rule (bit count appended as a 64-bit little-endian integer).
+       */
+      function digest() {
+        const totalBits = state.total * 8;
+        const lo = totalBits % 4294967296;
+        const hi = Math.floor(totalBits / 4294967296);
+        state.buf[state.bufLen++] = 0x80;
+        if (state.bufLen > 56) {
+          for (let i = state.bufLen; i < 64; i++) state.buf[i] = 0;
+          md5Block(state, state.buf, 0);
+          state.bufLen = 0;
+        }
+        for (let i = state.bufLen; i < 56; i++) state.buf[i] = 0;
+        state.buf[56] = lo & 255;
+        state.buf[57] = (lo >>> 8) & 255;
+        state.buf[58] = (lo >>> 16) & 255;
+        state.buf[59] = (lo >>> 24) & 255;
+        state.buf[60] = hi & 255;
+        state.buf[61] = (hi >>> 8) & 255;
+        state.buf[62] = (hi >>> 16) & 255;
+        state.buf[63] = (hi >>> 24) & 255;
+        md5Block(state, state.buf, 0);
+        const out = new Uint8Array(16);
+        const words = [state.h0, state.h1, state.h2, state.h3];
+        for (let w = 0; w < 4; w++) {
+          out[w * 4] = words[w] & 255;
+          out[w * 4 + 1] = (words[w] >>> 8) & 255;
+          out[w * 4 + 2] = (words[w] >>> 16) & 255;
+          out[w * 4 + 3] = (words[w] >>> 24) & 255;
+        }
+        return out;
+      }
+      return { update: update, digest: digest };
+    }
+
+    /**
+     * Hash bytes with MD5 in 4 MB chunks (no WebCrypto needed).
+     * @param {Uint8Array} bytes - input bytes, any length.
+     * @returns {Uint8Array} 16 digest bytes.
+     * EDGE: empty input returns the empty-string digest.
+     * WHY: MD5 is not in WebCrypto; the spec keeps MD5 as a fallback when crypto.subtle is missing.
+     */
+    function md5OfBytes(bytes) {
+      const m = createMd5();
+      for (let off = 0; off < bytes.length; off += CHUNK_BYTES) {
+        m.update(bytes.subarray(off, Math.min(bytes.length, off + CHUNK_BYTES)));
+      }
+      return m.digest();
+    }
+
+    // [SEC:webcrypto]
+    // [SECURITY] Only the local crypto.subtle.digest call is used; no key access, no export, no network.
+    // [DECISION] Files are read once with file.arrayBuffer() (100 MB cap) and MD5 is fed in 4 MB slices; WebCrypto needs the full buffer anyway.
+    /**
+     * Hash bytes with a WebCrypto algorithm name.
+     * @param {string} webName - "SHA-1", "SHA-256", "SHA-384" or "SHA-512".
+     * @param {Uint8Array} bytes - input bytes.
+     * @returns {Promise<Uint8Array>} digest bytes.
+     * EDGE: rejects on unsupported names or missing subtle; caller catches and shows a plain message.
+     * WHY: the browser's tested native digest for SHA hashes; no library is shipped.
+     */
+    function webDigest(webName, bytes) {
+      return crypto.subtle.digest(webName, bytes).then(function (buf) {
+        return new Uint8Array(buf);
+      });
+    }
+
+    /**
+     * Report whether WebCrypto digest is available in this page context.
+     * @returns {boolean} true when window.crypto.subtle.digest exists.
+     * EDGE: plain http and some old browsers return false.
+     * WHY: SHA hashes need a secure context; MD5 stays available when it is missing.
+     */
+    function hasSubtleCrypto() {
+      return !!(typeof crypto !== "undefined" && crypto && crypto.subtle && typeof crypto.subtle.digest === "function");
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:controller]
+    // [SECURITY] All output is written with textContent; only local file bytes are read, after the 100 MB size check.
+    (function () {
+      // [SEC:state] In-memory page state only: no storage, no cookies, nothing saved.
+      const state = { mode: "text", file: null, seq: 0, timer: 0 };
+      const $ = function (id) { return document.getElementById(id); };
+
+      /**
+       * Show a status message under the controls.
+       * @param {string} text - plain message text.
+       * @param {string} kind - "" | "ok" | "err".
+       * @returns {void}
+       * EDGE: empty kind clears the class.
+       * WHY: one place sets text and colour class for the live region.
+       */
+      function setStatus(text, kind) {
+        const el = $("status-msg");
+        el.textContent = text;
+        el.className = "status " + (kind || "");
+      }
+
+      /**
+       * Read the selected algorithms and options from the form.
+       * @returns {{algos:Array,upper:boolean}} selected algorithm rows (in table order) and uppercase flag.
+       * EDGE: returns an empty algos list when every box is off.
+       * WHY: keeps DOM reads in one place before hashing.
+       */
+      function readOptions() {
+        const algos = [];
+        for (let i = 0; i < ALGORITHMS.length; i++) {
+          const box = $("alg-" + ALGORITHMS[i].id);
+          if (box && box.checked) algos.push(ALGORITHMS[i]);
+        }
+        return { algos: algos, upper: $("upperToggle").checked };
+      }
+
+      /**
+       * Clear the digest list.
+       * @returns {void}
+       * EDGE: safe when already empty.
+       * WHY: error states must not leave an old digest on screen.
+       */
+      function clearResults() {
+        const box = $("results");
+        while (box.firstChild) box.removeChild(box.firstChild);
+      }
+
+      /**
+       * Copy text to the clipboard with a selection fallback.
+       * @param {string} text - digest hex to copy.
+       * @returns {Promise<void>} resolves after status is set.
+       * EDGE: uses execCommand when navigator.clipboard is missing or rejects.
+       * WHY: offline saved copies and http pages may not have the async clipboard.
+       */
+      function copyText(text) {
+        function fallback() {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          let ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          setStatus(ok ? MSG.copied : MSG.copyFail, ok ? "ok" : "err");
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          return navigator.clipboard.writeText(text).then(function () {
+            setStatus(MSG.copied, "ok");
+          }, fallback);
+        }
+        fallback();
+        return Promise.resolve();
+      }
+
+      /**
+       * Render one result card for each computed digest.
+       * @param {Array} rows - items {algo, hex, bytes, error}.
+       * @returns {void}
+       * EDGE: error rows show a muted note and no copy button.
+       * WHY: all output uses textContent so digest text can never become HTML.
+       */
+      function renderResults(rows) {
+        const box = $("results");
+        clearResults();
+        const cmp = $("compareInput").value;
+        for (let i = 0; i < rows.length; i++) {
+          const r = rows[i];
+          const card = document.createElement("div");
+          card.className = "card";
+          const h = document.createElement("h3");
+          h.textContent = r.algo.name;
+          card.appendChild(h);
+          if (r.error) {
+            const p = document.createElement("p");
+            p.className = "note status err";
+            p.textContent = r.error;
+            card.appendChild(p);
+          } else {
+            const code = document.createElement("code");
+            code.className = "digest";
+            code.id = "digest-" + r.algo.id;
+            code.textContent = r.hex;
+            card.appendChild(code);
+            const row = document.createElement("div");
+            row.className = "row";
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "mini";
+            copyBtn.textContent = "Copy hex";
+            copyBtn.setAttribute("aria-label", "Copy " + r.algo.name + " hex digest");
+            copyBtn.addEventListener("click", function () { copyText(r.hex); });
+            row.appendChild(copyBtn);
+            let b64 = null;
+            if (state.mode === "text") {
+              const b64Btn = document.createElement("button");
+              b64Btn.type = "button";
+              b64Btn.className = "mini";
+              b64Btn.textContent = "Show base64";
+              b64Btn.setAttribute("aria-expanded", "false");
+              b64 = document.createElement("code");
+              b64.className = "b64";
+              b64.hidden = true;
+              b64.textContent = bytesToBase64(r.bytes);
+              b64Btn.addEventListener("click", function () {
+                b64.hidden = !b64.hidden;
+                b64Btn.textContent = b64.hidden ? "Show base64" : "Hide base64";
+                b64Btn.setAttribute("aria-expanded", String(!b64.hidden));
+              });
+              row.appendChild(b64Btn);
+            }
+            const cmpState = compareHex(r.hex, cmp);
+            if (cmpState !== "skip") {
+              const badge = document.createElement("span");
+              badge.className = "badge " + (cmpState === "match" ? "ok" : "err");
+              badge.textContent = cmpState === "match" ? MSG.match : MSG.noMatch;
+              row.appendChild(badge);
+            }
+            card.appendChild(row);
+            if (b64) card.appendChild(b64);
+          }
+          box.appendChild(card);
+        }
+      }
+
+      /**
+       * Run the hash for the current mode and options, then render the result cards.
+       * @returns {Promise<void>} resolves when the render is done or an error is shown.
+       * EDGE: a newer call (seq changed) discards stale async results; file mode without a file shows a prompt.
+       * WHY: one async path for text and file keeps status and results in sync.
+       */
+      function runHash() {
+        const seq = ++state.seq;
+        const opts = readOptions();
+        if (!opts.algos.length) {
+          clearResults();
+          setStatus(MSG.noAlgo, "err");
+          return Promise.resolve();
+        }
+        if (state.mode === "file" && !state.file) {
+          clearResults();
+          setStatus(MSG.chooseFile, "err");
+          return Promise.resolve();
+        }
+        let bytesPromise;
+        if (state.mode === "text") {
+          bytesPromise = Promise.resolve(utf8Bytes($("textInput").value));
+        } else {
+          bytesPromise = state.file.arrayBuffer().then(function (buf) {
+            return new Uint8Array(buf);
+          });
+        }
+        return bytesPromise.then(function (bytes) {
+          if (seq !== state.seq) return null;
+          const subtle = hasSubtleCrypto();
+          const jobs = opts.algos.map(function (a) {
+            if (a.id === "md5") {
+              try {
+                const d = md5OfBytes(bytes);
+                return Promise.resolve({ algo: a, hex: bytesToHex(d, opts.upper), bytes: d, error: "" });
+              } catch (e) {
+                return Promise.resolve({ algo: a, hex: "", bytes: null, error: MSG.hashFailed });
+              }
+            }
+            if (!subtle) {
+              return Promise.resolve({ algo: a, hex: "", bytes: null, error: MSG.shaUnavailable });
+            }
+            return webDigest(a.webName, bytes).then(function (d) {
+              return { algo: a, hex: bytesToHex(d, opts.upper), bytes: d, error: "" };
+            }, function () {
+              return { algo: a, hex: "", bytes: null, error: MSG.hashFailed };
+            });
+          });
+          return Promise.all(jobs).then(function (rows) {
+            if (seq !== state.seq) return;
+            renderResults(rows);
+            setStatus(MSG.hashed, "ok");
+          });
+        }, function () {
+          if (seq !== state.seq) return;
+          clearResults();
+          setStatus(MSG.fileReadError, "err");
+        });
+      }
+
+      /**
+       * Queue a hash run after a short pause (used while typing text).
+       * @returns {void}
+       * EDGE: repeated calls reset the timer so only the last run happens.
+       * WHY: avoids hashing on every keystroke for long text.
+       */
+      function runDebounced() {
+        clearTimeout(state.timer);
+        state.timer = setTimeout(function () { runHash(); }, TEXT_DEBOUNCE_MS);
+      }
+
+      /**
+       * Switch between Text and File mode tabs.
+       * @param {string} mode - "text" or "file".
+       * @returns {void}
+       * EDGE: unknown values are ignored.
+       * WHY: tab buttons, panel visibility and aria-selected must always agree.
+       */
+      function setMode(mode) {
+        if (mode !== "text" && mode !== "file") return;
+        state.mode = mode;
+        const isText = mode === "text";
+        const tt = $("tab-text"), tf = $("tab-file");
+        tt.setAttribute("aria-selected", String(isText));
+        tf.setAttribute("aria-selected", String(!isText));
+        tt.tabIndex = isText ? 0 : -1;
+        tf.tabIndex = isText ? -1 : 0;
+        $("panel-text").hidden = !isText;
+        $("panel-file").hidden = isText;
+        clearTimeout(state.timer);
+        runHash();
+      }
+
+      /**
+       * Store a chosen file after the size check and refresh the file note.
+       * @param {File} file - file from the input or drop event.
+       * @returns {void}
+       * EDGE: missing file is ignored; files over 100 MB are rejected with a plain message.
+       * WHY: enforces the 100 MB cap before any read starts.
+       */
+      function chooseFile(file) {
+        if (!file) return;
+        if (file.size > MAX_FILE_BYTES) {
+          state.seq++;
+          state.file = null;
+          $("fileInput").value = "";
+          $("fileInfo").textContent = MSG.sampleName;
+          clearResults();
+          setStatus(MSG.fileTooBig, "err");
+          return;
+        }
+        state.file = file;
+        $("fileInfo").textContent = file.name + " (" + formatBytes(file.size) + ")";
+        setStatus(MSG.fileReady, "ok");
+        runHash();
+      }
+
+      // [SEC:events-input]
+      $("textInput").addEventListener("input", runDebounced);
+      $("hashBtn").addEventListener("click", function () { clearTimeout(state.timer); runHash(); });
+      $("compareInput").addEventListener("input", function () { runHash(); });
+      $("upperToggle").addEventListener("change", function () { runHash(); });
+      for (let i = 0; i < ALGORITHMS.length; i++) {
+        const box = $("alg-" + ALGORITHMS[i].id);
+        if (box) box.addEventListener("change", function () { runHash(); });
+      }
+      $("tab-text").addEventListener("click", function () { setMode("text"); });
+      $("tab-file").addEventListener("click", function () { setMode("file"); });
+      $("tab-text").addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); setMode("file"); $("tab-file").focus(); }
+      });
+      $("tab-file").addEventListener("keydown", function (e) {
+        if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); setMode("text"); $("tab-text").focus(); }
+      });
+      $("fileInput").addEventListener("change", function () { chooseFile($("fileInput").files && $("fileInput").files[0]); });
+      const dz = $("dropZone");
+      dz.addEventListener("dragover", function (e) { e.preventDefault(); dz.classList.add("dragover"); });
+      dz.addEventListener("dragleave", function () { dz.classList.remove("dragover"); });
+      dz.addEventListener("drop", function (e) {
+        e.preventDefault();
+        dz.classList.remove("dragover");
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length) chooseFile(files[0]);
+      });
+
+      // [SEC:boot]
+      // Apply defaults from ALGORITHMS, show the context note when WebCrypto is missing, then hash the sample text.
+      for (let i = 0; i < ALGORITHMS.length; i++) {
+        const box = $("alg-" + ALGORITHMS[i].id);
+        if (box) box.checked = ALGORITHMS[i].defaultOn;
+      }
+      if (!$("textInput").value) $("textInput").value = SAMPLE_TEXT;
+      if (!hasSubtleCrypto()) $("contextNote").hidden = false;
+      runHash();
+    })();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

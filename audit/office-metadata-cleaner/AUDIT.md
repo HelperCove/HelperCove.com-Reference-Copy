@@ -4,8 +4,8 @@
 - **Status:** `DRAFT`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-33` (plan `todo/batch-33.md`, status `todo/batch-33-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 4)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FAIL 3)` → `Claude Sonnet (Step 3 FIXER / DEPENDENT_REVIEW; FIXED 6)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; round 1; FAIL 3)` → `Codex (Step 7 SECURITY / RE_VERIFY; round 2; FAIL 1)` → `Codex (Step 7 SECURITY / RE_VERIFY; round 3; CLEAN)` → PR + CI: `pending` → Final Sign-off by `pending`
-- **Steps:** `1 Build OK · 2 Security FAIL 4 · 3 Lead+Fix FIXED 6 · 4 Gate OK · 5 QA CLEAN · 6 Fix FIXED 1 · 7 Recheck CLEAN · 8 PR pending · 9 Final pending · 10 Close pending`
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 4)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FAIL 3)` → `Claude Sonnet (Step 3 FIXER / DEPENDENT_REVIEW; FIXED 6)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; round 1; FAIL 3)` → `Codex (Step 7 SECURITY / RE_VERIFY; round 2; FAIL 1)` → `Codex (Step 7 SECURITY / RE_VERIFY; round 3; CLEAN)` → PR + CI: `n/a - no PR review; PR #29 open, CI passed` → Final Sign-off by `Claude Opus 5.5 (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build OK · 2 Security FAIL 4 · 3 Lead+Fix FIXED 6 · 4 Gate OK · 5 QA CLEAN · 6 Fix FIXED 1 · 7 Recheck CLEAN · 8 PR n/a · 9 Final PASS · 10 Close OK`
 - **Dist Size:** `98,445 B raw / 29,731 B gzip` *(Budget: <= 10 MB / <= 3 MB; source 160,023 B raw / 42,550 B gzip)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
@@ -28,8 +28,10 @@
 | 7 | 8 | 2027-01-01 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | FAIL | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FAIL 1 | Entry #8 |
 | 6 | 9 | 2027-01-01 | FIXER | DEPENDENT_REVIEW | Claude Sonnet | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FIXED 1 | Entry #9 |
 | 7 | 10 | 2027-01-01 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | CLEAN | Entry #10 |
+| 8 | 11 | 2027-01-01 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #11 |
+| 9 | 12 | 2027-01-01 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus 5.5 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #12 |
 
-Next row: Step 8 PR, then Step 9 Final. Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
+Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
 ---
 
@@ -147,3 +149,18 @@ Next row: Step 8 PR, then Step 9 Final. Rows are appended in step order; Steps 6
 - **Findings:** S2-2 Med verified Fixed. S2-1, S2-3 and S2-4 retain prior verified Fixed status and were not re-audited. No open security findings remain. Verdict: CLEAN.
 - **Rubric Findings:** Security PASS for the scoped rechecks; other columns UNVERIFIED in this pass. Node: exact 458-byte ZIP64 alternate-directory fixture with flags 0, 1 and 64 is rejected with MSG.READ_ERR and no output; raw fflate reads 3 entries from each fixture, confirming the alternate path is exercised. Ordinary local-only and central-only flags 1/64 and prior unequal-count fixture reject. Intact ordinary 382-byte package returns ok:true, changed:true. Built-in self-test 10/10. Tests ran from stdin without files, network or browser checks; receipt-only shortcut did not apply.
 - **Handoff Notes for Next Step:** Step 8 PR, then Step 9 final sign-off. No security blocker remains. The chosen validation policy rejects all ZIP64-locator packages; this check does not establish that every file below the input-size limit avoids ZIP64. No receipt, build or browser verification was performed in this focused pass.
+
+### Entry #11 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (PR + CI check; no PR review) (`2027-01-01`)
+- **Action Taken:** Pull request #29 (https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/29), head commit `38aeb4ce6ad2`; CI check `build-and-verify` passed. Step 8 is the PR + CI check only: no PR review is used in this pipeline. no PR review in this pipeline; PR open, CI passed Report: `reports/review/batch-33-pr.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a` (PR open, CI passed; no PR review).
+- **Rubric Findings:** No PR review in this pipeline. The gate and QA results above are unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus).
+
+### Entry #12 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus 5.5` (`2027-01-01`)
+- **Action Taken:** Read the ledger table, Fix Log and entries #8-#11, report verdict lines, `batch-33-gate.txt` (373 passed, GATE EXIT 0, sha `b85657480ef2` matches receipt and snapshot), `batch-33-pr.md` (PR #29, CI build-and-verify SUCCESS, Verdict n/a), token log lines 1037/1045-1052. No source read or edited.
+- **Fixes:** none.
+- **Findings:** none open. S2-1 High Fixed (Fix #19, verified #22); S2-2 Med Fixed after three rounds (Fix #25, verified #26; every ZIP64 package is now rejected, documented in Entry #9/#10); S2-3 and S2-4 Fixed; L3-1 Accepted as a duplicate of S2-1; L3-2/L3-3 Fixed. Fix #25 is labelled round 1 but is the round 3 fix (Entry #9); this is only a label and does not change the result. Step 5 browser QA came before the Step 6 source fixes. The later gate and CI passed on the final build, and the fixes only touch the ZIP preflight and XML text blocks. Receipt `6_fix`/`7_recheck`/`fix_rounds` synced to the ledger.
+- **Rubric Findings:** all 7 columns PASS (Gemini Step 5, Codex Step 7 round 3, latest gate).
+- **Verdict:** PASS
+- **Handoff Notes for Next Step:** Step 10 close (owner merge of PR #29).

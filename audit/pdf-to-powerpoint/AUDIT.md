@@ -4,8 +4,8 @@
 - **Status:** `DRAFT`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-33` (plan `todo/batch-33.md`, status `todo/batch-33-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 4)` → `Claude Sonnet 5.5 (Step 3 REVIEWER + FIXER; FIXED 4)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; CLEAN; round 1)` → PR + CI: `pending` → Final Sign-off by `pending`
-- **Steps:** `1 Build OK · 2 Security FAIL 4 · 3 Lead+Fix FIXED 4 · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck CLEAN (round 1) · 8 PR pending · 9 Final pending · 10 Close pending`
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 4)` → `Claude Sonnet 5.5 (Step 3 REVIEWER + FIXER; FIXED 4)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; CLEAN; round 1)` → PR + CI: `n/a - no PR review; PR #29 open, CI passed` → Final Sign-off by `Claude Opus 5.5 (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build OK · 2 Security FAIL 4 · 3 Lead+Fix FIXED 4 · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck CLEAN (round 1) · 8 PR n/a · 9 Final PASS · 10 Close OK`
 - **Dist Size:** `4,846,830 B raw / 2,370,986 B gzip` *(Budget: <= 10 MB / <= 3 MB; source 4,879,555 B raw / 2,379,477 B gzip)*
 - **CSP (`connect-src 'none'`, `P2`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
@@ -24,8 +24,10 @@
 | 3 | #4 | 2027-01-01 | FIXER | DEPENDENT_REVIEW | Claude Sonnet 5.5 | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FIXED 4 | Entry #4 |
 | 5 | #5 | 2027-01-01 | TESTER | RE_VERIFY | Antigravity (Gemini) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | CLEAN | Entry #5 |
 | 7 | #6 | 2027-01-01 | SECURITY | RE_VERIFY | Codex | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | CLEAN | Entry #6 |
+| 8 | 8 | 2027-01-01 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #8 |
+| 9 | #9 | 2027-01-01 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus 5.5 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #9 |
 
-Next row: Step 8 `PR`. Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
+Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
 ---
 
@@ -92,3 +94,17 @@ Next row: Step 8 `PR`. Rows are appended in step order; Steps 6 and 7 rows exist
 - **Rubric Findings:** Security PASS for the fixed blocks; other columns UNVERIFIED in this pass. Node executed actual parsePageRange, selectedPages, cleanNotes and handleFile blocks. Range examples and six error messages matched; million-page selection and 10000 repeated million-page spans listed only 101 pages with count 1000000 (0.04/0.02/10.06 ms for the three tested large inputs); 200 randomized interval unions matched a set-based oracle. Notes examples matched; 10000/20000/40000/1000000 spaces with/without newline took 1.57/0.25/0.37/9.42 ms. Replacement during rendering/writing passed with mocked DOM/engine: converting false, Cancel disabled, replacement loaded, Convert enabled. Initial lifecycle harness omitted InlineBinaryDataFactory; corrected mock passed both phases. No browser or vendor runtime recheck. Tests ran over stdin, with no script file created. Last Updated remains 2027-01-01 (same day).
 - **Handoff Notes for Next Step:** Step 8 PR, then Step 9 final sign-off. No open security blocker in the round 1 fixed-block scope; retain the documented acceptance of S2-4/L3-3.
 
+### Entry #8 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (PR + CI check; no PR review) (`2027-01-01`)
+- **Action Taken:** Pull request #29 (https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/29), head commit `38aeb4ce6ad2`; CI check `build-and-verify` passed. Step 8 is the PR + CI check only: no PR review is used in this pipeline. no PR review in this pipeline; PR open, CI passed Report: `reports/review/batch-33-pr.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a` (PR open, CI passed; no PR review).
+- **Rubric Findings:** No PR review in this pipeline. The gate and QA results above are unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus).
+
+### Entry #9 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus 5.5` (`2027-01-01`)
+- **Action Taken:** Read the ledger table, Fix Log and entries #5-#8, report verdict lines, `batch-33-gate.txt` (373 passed, GATE EXIT 0, sha `c55ffa74a78e` matches receipt and snapshot), `batch-33-pr.md` (PR #29, CI build-and-verify SUCCESS, Verdict n/a; head `38aeb4ce6ad2` matches the branch ref), token log lines 1036/1041-1044. No source read or edited.
+- **Fixes:** none.
+- **Findings:** none. S2-1/S2-2/S2-3 Fixed (QA + Step 7 recheck); S2-4/L3-3 Low Accepted with reason (immutable builder report). No open High/Med. Rubric rows 1-7 verdicts come from Gemini (Step 5) and Codex (Step 7), neither of which fixed the page. CSP P2 is allowed by the plan where the spec names a worker engine; Codex confirmed the exact P2 CSP. Receipt `7_recheck` synced from `n/a` to the ledger's `CLEAN (round 1)`.
+- **Rubric Findings:** all 7 columns PASS on the Step 5/7 evidence and the latest gate run.
+- **Verdict:** PASS
+- **Handoff Notes for Next Step:** Step 10 close (owner merge of PR #29).

@@ -1,0 +1,1549 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Ringtone Maker
+Tool Slug:        ringtone-maker
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Web Audio API decodeAudioData; linear PCM RIFF/WAVE header (Microsoft RIFF spec); linear amplitude fades; MediaRecorder audio/mp4 (AAC) for M4R
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:    from reports/ringtone-maker.json (full review). Later re-sign-offs are listed there.
+  Builder+Annotator: Freebuff  2027-01-01  DRAFT  reports/review/ringtone-maker-build.md
+  Lead:              Claude Sonnet  2027-01-01  FIXED 3  reports/review/ringtone-maker-lead.md
+  Security:          Codex  2027-01-01  FAIL 3  reports/review/ringtone-maker-security.md
+  QA:                Antigravity (Gemini)  2027-01-01  CLEAN  reports/review/ringtone-maker-qa.md
+  Final sign-off:    Claude Opus  2027-01-01  PASS  audit/ringtone-maker/AUDIT.md
+  Findings: 6 / fixed 3 / accepted 3    Fix rounds: 1    Big 5: PASS    Fallback: n/a
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Ringtone Maker — Cut MP3 &amp; Audio Into a Ringtone (M4R)</title>
+  <meta name="description" content="Pick a 30-second clip from your audio, add fades and download a ringtone. WAV for any phone, M4R for iPhone when your browser supports it. No uploads.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .drop-zone{border:2px dashed var(--line);border-radius:var(--r);padding:14px;margin-top:12px;text-align:center;font-weight:600;cursor:pointer}
+    .drop-zone.over{border-style:solid;background:var(--bg);text-decoration:underline}
+    .wave-wrap{border:var(--bw) solid var(--line);border-radius:var(--r);padding:6px;margin:16px 0 10px;background:var(--bg)}
+    #wave-canvas{display:block;width:100%;height:160px;touch-action:none;cursor:pointer;border-radius:8px;color:var(--ink)}
+    .fields{margin-top:8px}
+    .result-card{border:3px solid var(--line);border-radius:var(--r);padding:14px;margin-top:16px}
+    .result-line{margin:0 0 10px;font-weight:700;overflow-wrap:anywhere}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="writing-tools.html" data-category>Writing and text</a></p>
+      <h1>Ringtone Maker</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Cut a short clip from your audio, add fades and download a ringtone as WAV or M4R. Nothing is uploaded.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="ringtone-maker.html" download="helpercove-ringtone-maker.html">Save offline copy</a></p>
+      <p class="note type-trust">Choose a file—it stays on your device and is never uploaded or tracked.</p>
+      <section class="stage" aria-label="Ringtone workspace">
+        <div class="controls">
+          <label for="audio-file">Choose audio file</label>
+          <input id="audio-file" type="file" accept=".mp3,.wav,.m4a,.ogg,.flac,audio/*">
+          <div id="drop-zone" class="drop-zone" tabindex="0" role="button">Drop an audio file here, or use Choose audio file above.</div>
+          <p class="note drop-trust">MP3, WAV, M4A, OGG or FLAC. Up to 50 MB and 10 minutes. Decoded in your browser, never uploaded.</p>
+
+          <div class="wave-wrap">
+            <canvas id="wave-canvas" role="img" aria-label="Audio waveform. Drag the two handles to set the start and end. For exact times, use the Start and End fields."></canvas>
+          </div>
+          <p id="length-line" class="note" aria-live="polite">Length: —</p>
+
+          <div class="fields">
+            <div>
+              <label for="start-time">Start (mm:ss.ss)</label>
+              <input id="start-time" type="text" inputmode="decimal" value="00:00.00" autocomplete="off" spellcheck="false">
+            </div>
+            <div>
+              <label for="end-time">End (mm:ss.ss)</label>
+              <input id="end-time" type="text" inputmode="decimal" value="00:30.00" autocomplete="off" spellcheck="false">
+            </div>
+            <div>
+              <label for="fade-in">Fade in (0-2 s)</label>
+              <input id="fade-in" type="number" min="0" max="2" step="0.05" value="0.25" inputmode="decimal">
+            </div>
+            <div>
+              <label for="fade-out">Fade out (0-2 s)</label>
+              <input id="fade-out" type="number" min="0" max="2" step="0.05" value="0.25" inputmode="decimal">
+            </div>
+            <div class="full">
+              <label for="format">Format</label>
+              <select id="format">
+                <option value="wav" selected>WAV (any phone)</option>
+              </select>
+              <p id="aac-note" class="note" hidden></p>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="preview-btn" type="button">Preview selection</button>
+            <button id="stop-preview-btn" type="button">Stop preview</button>
+            <button id="make-btn" type="button" class="btn-main">Make ringtone</button>
+            <button id="reset-btn" type="button">Reset</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+          <div id="result-box" class="result-card" hidden>
+            <p id="result-line" class="result-line"></p>
+            <a id="download-link" class="pill" download="ringtone.wav">Download ringtone</a>
+          </div>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="ringtone-maker.html" download="helpercove-ringtone-maker.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/ringtone-maker.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+
+      <section class="prose" aria-label="About Ringtone Maker">
+        <h2>How it works</h2>
+        <p>Load an audio file. The page decodes it in your browser and shows a waveform. Drag the two handles, or type exact times in <code>mm:ss.ss</code> form, to pick a clip longer than 0.5 seconds and up to 40 seconds. Add a short fade in and fade out, preview the selection, then download the ringtone.</p>
+        <p>WAV works on any phone. The M4R option for iPhone appears when this browser can encode AAC audio; it is recorded on your device with the browser MediaRecorder. Your audio is decoded, trimmed and encoded on your device and is never uploaded.</p>
+        <h2>Questions</h2>
+        <details>
+          <summary>How do I make a ringtone?</summary>
+          <p>Load an audio file, drag the handles (or type times) to pick up to 40 seconds, add fades, preview it, then download WAV or M4R.</p>
+        </details>
+        <details>
+          <summary>How do I put the ringtone on my iPhone?</summary>
+          <p>Download the .m4r file (Safari or Chrome on a computer is the surest way), then move it to your iPhone with Finder (Mac) or Apple Devices (Windows) and pick it under Settings &gt; Sounds &amp; Haptics &gt; Ringtone.</p>
+        </details>
+        <details>
+          <summary>Is my audio uploaded?</summary>
+          <p>No. The file is decoded and trimmed in your browser; nothing leaves your device.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/ringtone-maker/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [LIMIT] Hard caps and fixed numbers from the spec; sizes in bytes, times in seconds.
+    const LIMITS = {
+      MAX_FILE_BYTES: 50 * 1024 * 1024,
+      MAX_AUDIO_SEC: 600,
+      MAX_CLIP_SEC: 40,
+      MIN_CLIP_SEC: 0.5,
+      WARN_CLIP_SEC: 30,
+      DEFAULT_CLIP_SEC: 30,
+      MAX_FADE_SEC: 2,
+      DEFAULT_FADE_SEC: 0.25,
+      WAV_HEADER_BYTES: 44,
+      BYTES_PER_SAMPLE: 2,
+      PCM_SCALE: 32767
+    };
+
+    // [SEC:messages]
+    // One object holds every user-facing message so reviewers see them together.
+    // [DECISION] Messages marked (extra) are not worded in the spec; the words are simple and fixed here.
+    const MSG = {
+      noAudio: "Load an audio file first.",
+      fileTooLarge: "File too large (50 MB limit)",
+      audioTooLong: "Audio is longer than 10 minutes",
+      decodeFailed: "Could not decode this audio file",
+      badTime: "Use mm:ss.ss",
+      endBeforeStart: "End must be after start",
+      outsideAudio: "Selection is outside the audio file",
+      clipTooLong: "Ringtone must be 40 s or shorter",
+      clipTooShort: "Ringtone must be longer than 0.5 s",
+      fadesTooLong: "Fade times are longer than the selected clip",
+      badFade: "Fade must be between 0 and 2 seconds",
+      longWarning: "Longer than the typical 30-second ringtone",
+      m4rFailed: "M4R export failed in this browser — use WAV",
+      aacNote: "This browser cannot encode AAC — use WAV, or use Safari/Chrome on a computer for M4R",
+      ready: "Audio loaded. Choose the clip and make your ringtone.",
+      reading: "Reading audio…",
+      decoding: "Decoding audio…",
+      making: "Making ringtone…",
+      encoding: "Encoding M4R…",
+      playing: "Playing the selection…",
+      resultOk: "Ringtone ready. Download it below.",
+      resetDone: "Reset. The audio is still loaded; selection and fades are back to defaults.",
+      invalidBuffer: "The audio data is not valid.",
+      emptyResult: "No audio was produced. Try again."
+    };
+
+    // [SEC:parse-time]
+    // [SECURITY] Parses untrusted field text with a strict regex; no eval, never throws.
+    /**
+     * Parse a time field in m:ss.ss or mm:ss.ss form into seconds.
+     * @param {string} raw - field text, e.g. "1:05.50".
+     * @returns {{ok:boolean,seconds?:number,error?:string}} seconds >= 0 on success; MSG.badTime on bad text.
+     * EDGE: trims spaces; rejects empty text, seconds 60 or more, negative values, extra text and minutes over 3 digits; up to 3 fraction digits.
+     * WHY: spec format m:ss.ss or mm:ss.ss; strict regex keeps "abc" and malformed values out.
+     */
+    function parseTime(raw) {
+      if (typeof raw !== "string") return { ok: false, error: MSG.badTime };
+      const m = /^(\d{1,3}):([0-5]\d)(?:\.(\d{1,3}))?$/.exec(raw.trim());
+      if (!m) return { ok: false, error: MSG.badTime };
+      const minutes = parseInt(m[1], 10);
+      const seconds = parseInt(m[2], 10);
+      const frac = m[3] ? parseFloat("0." + m[3]) : 0;
+      const value = minutes * 60 + seconds + frac;
+      if (!Number.isFinite(value) || value < 0) return { ok: false, error: MSG.badTime };
+      return { ok: true, seconds: value };
+    }
+
+    // [SEC:format-time]
+    /**
+     * Format seconds as mm:ss.ss with zero padding.
+     * @param {number} sec - seconds; values below 0 or not finite become 0.
+     * @returns {string} text like "01:05.50".
+     * EDGE: 59.999 rounds up to "01:00.00"; minutes above 99 are not cut.
+     * WHY: the Start and End fields use mm:ss.ss; two fraction digits keep the value stable on round trip.
+     */
+    function formatTime(sec) {
+      const safe = Number.isFinite(sec) && sec > 0 ? sec : 0;
+      const totalCs = Math.round(safe * 100);
+      const mins = Math.floor(totalCs / 6000);
+      const rem = totalCs % 6000;
+      const secs = Math.floor(rem / 100);
+      const cs = rem % 100;
+      return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0") + "." + String(cs).padStart(2, "0");
+    }
+
+    // [SEC:parse-fade]
+    /**
+     * Parse a fade seconds field.
+     * @param {string} raw - text from a fade input; 0 to 2 seconds expected.
+     * @returns {{ok:boolean,seconds?:number,error?:string}} seconds >= 0 on success; MSG.badFade on bad text.
+     * EDGE: rejects empty text, negative values, exponents, "Infinity" and non-numeric text; the 2 s range is checked later so the fade-vs-clip rule reports first.
+     * WHY: spec test 7 (25 s + 25 s on a 30 s clip) must report the clip rule, so this parser only rejects non-numbers.
+     */
+    function parseFade(raw) {
+      if (typeof raw !== "string") return { ok: false, error: MSG.badFade };
+      const t = raw.trim();
+      if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(t)) return { ok: false, error: MSG.badFade };
+      const v = Number(t);
+      if (!Number.isFinite(v) || v < 0) return { ok: false, error: MSG.badFade };
+      return { ok: true, seconds: v };
+    }
+
+    // [SEC:format-size]
+    /**
+     * Format a byte count as a short file size.
+     * @param {number} bytes - size in bytes, 0 or more.
+     * @returns {string} "N B", "N.N KB" or "N.NN MB".
+     * EDGE: negative or non-finite values show "0 B"; switches to MB at 1048576 bytes.
+     * WHY: the result line shows the exported file size; 1024-based units are easy to read.
+     */
+    function formatBytes(bytes) {
+      const n = Number.isFinite(bytes) && bytes > 0 ? bytes : 0;
+      if (n < 1024) return Math.round(n) + " B";
+      if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
+      return (n / 1048576).toFixed(2) + " MB";
+    }
+
+    // [SEC:validate]
+    /**
+     * Check the selected clip and fade times against the spec limits.
+     * @param {{startSec:number,endSec:number,fadeInSec:number,fadeOutSec:number,duration:number}} sel - parsed times in seconds.
+     * @returns {{ok:boolean,error?:string,warning?:string}} error blocks export; warning does not.
+     * EDGE: start equal to or after end gives "End must be after start"; out-of-file times give the outside message; the fade sum is compared with the clip before the 2 s range check so 25+25 s on 30 s reports the clip rule.
+     * WHY: spec rules: end after start, clip longer than 0.5 s and at most 40 s, fadeIn + fadeOut <= clip length; longer than 30 s only warns.
+     */
+    function validateSelection(sel) {
+      if (!sel || typeof sel !== "object") return { ok: false, error: MSG.endBeforeStart };
+      const startSec = sel.startSec;
+      const endSec = sel.endSec;
+      const fadeInSec = sel.fadeInSec;
+      const fadeOutSec = sel.fadeOutSec;
+      const duration = sel.duration;
+      if (![startSec, endSec, fadeInSec, fadeOutSec, duration].every(Number.isFinite)) return { ok: false, error: MSG.badTime };
+      if (endSec <= startSec) return { ok: false, error: MSG.endBeforeStart };
+      if (startSec < 0 || endSec > duration + 1e-9) return { ok: false, error: MSG.outsideAudio };
+      const clipLen = endSec - startSec;
+      if (clipLen > LIMITS.MAX_CLIP_SEC + 1e-9) return { ok: false, error: MSG.clipTooLong };
+      if (clipLen <= LIMITS.MIN_CLIP_SEC) return { ok: false, error: MSG.clipTooShort };
+      if (fadeInSec < 0 || fadeOutSec < 0) return { ok: false, error: MSG.badFade };
+      if (fadeInSec + fadeOutSec > clipLen + 1e-9) return { ok: false, error: MSG.fadesTooLong };
+      if (fadeInSec > LIMITS.MAX_FADE_SEC + 1e-9 || fadeOutSec > LIMITS.MAX_FADE_SEC + 1e-9) return { ok: false, error: MSG.badFade };
+      return { ok: true, warning: clipLen > LIMITS.WARN_CLIP_SEC ? MSG.longWarning : "" };
+    }
+
+    // [SEC:slice]
+    /**
+     * Cut a sample range from a decoded plain buffer.
+     * @param {{sampleRate:number,channels:Float32Array[]}} buffer - decoded plain buffer.
+     * @param {number} startSec - clip start in seconds, 0 or more.
+     * @param {number} endSec - clip end in seconds, within the audio.
+     * @returns {{ok:boolean,buffer?:object,error?:string}} new buffer with copied samples; error on bad input.
+     * EDGE: times are clamped to [0, duration]; frame bounds use Math.round(sec * sampleRate); an empty range returns an error, never throws.
+     * WHY: spec frameStart = round(startSec * sampleRate), frameEnd = round(endSec * sampleRate), frames = frameEnd - frameStart.
+     */
+    function sliceBuffer(buffer, startSec, endSec) {
+      if (!buffer || !Array.isArray(buffer.channels) || buffer.channels.length === 0 || !(buffer.sampleRate > 0)) return { ok: false, error: MSG.invalidBuffer };
+      const sr = buffer.sampleRate;
+      const length = buffer.channels[0].length;
+      if (![startSec, endSec].every(Number.isFinite)) return { ok: false, error: MSG.badTime };
+      const dur = length / sr;
+      const s = Math.min(Math.max(startSec, 0), dur);
+      const e = Math.min(Math.max(endSec, 0), dur);
+      const frameStart = Math.min(Math.max(Math.round(s * sr), 0), length);
+      const frameEnd = Math.min(Math.max(Math.round(e * sr), 0), length);
+      if (frameEnd <= frameStart) return { ok: false, error: MSG.emptyResult };
+      const frames = frameEnd - frameStart;
+      const channels = [];
+      for (let c = 0; c < buffer.channels.length; c++) {
+        const out = new Float32Array(frames);
+        out.set(buffer.channels[c].subarray(frameStart, frameEnd));
+        channels.push(out);
+      }
+      return { ok: true, buffer: { sampleRate: sr, channels: channels } };
+    }
+
+    // [SEC:fades]
+    /**
+     * Apply linear fade-in and fade-out ramps to a plain buffer.
+     * @param {{sampleRate:number,channels:Float32Array[]}} buffer - trimmed clip.
+     * @param {number} fadeInSec - fade-in length in seconds, 0 to 2.
+     * @param {number} fadeOutSec - fade-out length in seconds, 0 to 2.
+     * @returns {{ok:boolean,buffer?:object,error?:string}} new buffer; the input is never changed.
+     * EDGE: zero fades copy the samples unchanged; ramp frames N = round(sec * sampleRate); a 1-frame fade-in gives factor 0; when N1 + N2 is larger than the clip, the fade-out is shortened so the ramps never overlap.
+     * WHY: spec formula: fade-in frame i (0 to N-1) is multiplied by i/N, fade-out frame i by (N-i)/N; the first fade-in sample is 0 and full level is reached on the next sample (spec test 6).
+     */
+    function applyFades(buffer, fadeInSec, fadeOutSec) {
+      if (!buffer || !Array.isArray(buffer.channels) || buffer.channels.length === 0 || !(buffer.sampleRate > 0)) return { ok: false, error: MSG.invalidBuffer };
+      const fi = Number.isFinite(fadeInSec) && fadeInSec > 0 ? fadeInSec : 0;
+      const fo = Number.isFinite(fadeOutSec) && fadeOutSec > 0 ? fadeOutSec : 0;
+      const sr = buffer.sampleRate;
+      const length = buffer.channels[0].length;
+      let n1 = Math.min(length, Math.round(fi * sr));
+      let n2 = Math.min(length, Math.round(fo * sr));
+      if (n1 + n2 > length) n2 = Math.max(0, length - n1);
+      const channels = [];
+      for (let c = 0; c < buffer.channels.length; c++) {
+        const out = new Float32Array(buffer.channels[c]);
+        for (let i = 0; i < n1; i++) {
+          out[i] *= i / n1;
+        }
+        for (let j = 0; j < n2; j++) {
+          out[length - n2 + j] *= (n2 - j) / n2;
+        }
+        channels.push(out);
+      }
+      return { ok: true, buffer: { sampleRate: sr, channels: channels } };
+    }
+
+    // [SEC:wav-encode]
+    // [SECURITY] Builds bytes only; never touches the DOM or any network API.
+    /**
+     * Write 4 fixed ASCII characters into a byte array.
+     * @param {Uint8Array} bytes - target array.
+     * @param {number} offset - start index.
+     * @param {string} text - fixed 4-character label ("RIFF", "WAVE", "fmt ", "data").
+     * @returns {void}
+     * EDGE: only called with the fixed header labels; masks each char to 7 bits.
+     * WHY: keeps the chunk ids readable without a text encoder.
+     */
+    function writeAscii(bytes, offset, text) {
+      for (let i = 0; i < text.length; i++) bytes[offset + i] = text.charCodeAt(i) & 0x7f;
+    }
+
+    /**
+     * Encode a plain buffer as a 16-bit PCM RIFF/WAVE file.
+     * @param {{sampleRate:number,channels:Float32Array[]}} buffer - audio to write (frames above 0).
+     * @returns {{ok:boolean,bytes?:Uint8Array,error?:string}} complete WAV bytes; error on bad input.
+     * EDGE: samples are clamped to [-1, 1], scaled by 32767 and rounded to the nearest integer; channels are interleaved; rejects empty or mismatched channel lengths.
+     * WHY: RIFF/WAVE PCM layout: 44-byte header, fmt chunk 16 bytes (audioFormat 1), one data chunk, RIFF size = 36 + data bytes.
+     */
+    function encodeWav(buffer) {
+      if (!buffer || !Array.isArray(buffer.channels) || buffer.channels.length === 0 || !(buffer.sampleRate > 0)) return { ok: false, error: MSG.invalidBuffer };
+      const chCount = buffer.channels.length;
+      const frames = buffer.channels[0].length;
+      if (frames <= 0) return { ok: false, error: MSG.emptyResult };
+      for (let c = 1; c < chCount; c++) {
+        if (buffer.channels[c].length !== frames) return { ok: false, error: MSG.invalidBuffer };
+      }
+      const sampleRate = Math.round(buffer.sampleRate);
+      if (!(sampleRate > 0)) return { ok: false, error: MSG.invalidBuffer };
+      const blockAlign = chCount * LIMITS.BYTES_PER_SAMPLE;
+      const dataBytes = frames * blockAlign;
+      const total = LIMITS.WAV_HEADER_BYTES + dataBytes;
+      const bytes = new Uint8Array(total);
+      const view = new DataView(bytes.buffer);
+      writeAscii(bytes, 0, "RIFF");
+      view.setUint32(4, 36 + dataBytes, true);
+      writeAscii(bytes, 8, "WAVE");
+      writeAscii(bytes, 12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, chCount, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * blockAlign, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, 16, true);
+      writeAscii(bytes, 36, "data");
+      view.setUint32(40, dataBytes, true);
+      let offset = LIMITS.WAV_HEADER_BYTES;
+      for (let f = 0; f < frames; f++) {
+        for (let c = 0; c < chCount; c++) {
+          let v = buffer.channels[c][f];
+          if (!Number.isFinite(v)) v = 0;
+          if (v > 1) v = 1;
+          if (v < -1) v = -1;
+          view.setInt16(offset, Math.round(v * LIMITS.PCM_SCALE), true);
+          offset += 2;
+        }
+      }
+      return { ok: true, bytes: bytes };
+    }
+
+    // [SEC:wave-peaks]
+    /**
+     * Reduce channel samples to one peak amplitude per waveform column.
+     * @param {Float32Array[]} channels - channel samples, all the same length (frames above 0).
+     * @param {number} columns - number of output columns, 1 or more.
+     * @returns {{ok:boolean,peaks?:Float32Array,error?:string}} peak amplitudes in [0, 1]; error on bad input.
+     * EDGE: non-finite samples count as 0; peaks above 1 are clamped to 1.
+     * WHY: [PERF] one pass over the samples keeps a 10-minute file (limit) fast; the canvas then needs one putImageData pass.
+     */
+    function computePeaks(channels, columns) {
+      if (!Array.isArray(channels) || channels.length === 0 || !(channels[0].length > 0)) return { ok: false, error: MSG.invalidBuffer };
+      const frames = channels[0].length;
+      const cols = Math.floor(columns);
+      if (!(cols >= 1)) return { ok: false, error: MSG.invalidBuffer };
+      const peaks = new Float32Array(cols);
+      for (let x = 0; x < cols; x++) {
+        const from = Math.floor((x * frames) / cols);
+        const to = Math.min(frames, Math.max(from + 1, Math.floor(((x + 1) * frames) / cols)));
+        let max = 0;
+        for (let c = 0; c < channels.length; c++) {
+          const data = channels[c];
+          for (let i = from; i < to; i++) {
+            const v = data[i];
+            const a = Number.isFinite(v) ? Math.abs(v) : 0;
+            if (a > max) max = a;
+          }
+        }
+        peaks[x] = max > 1 ? 1 : max;
+      }
+      return { ok: true, peaks: peaks };
+    }
+
+    // [SEC:plain-buffer]
+    /**
+     * Copy a Web Audio AudioBuffer into the plain buffer shape used by Zone 3.
+     * @param {AudioBuffer} audioBuffer - decoded Web Audio buffer.
+     * @returns {{ok:boolean,buffer?:object,error?:string}} plain buffer with copied channel data.
+     * EDGE: rejects a missing getChannelData, zero channels, zero frames or a bad sample rate.
+     * WHY: Zone 3 helpers stay testable in Node without Web Audio; copying decouples the result from the context.
+     */
+    function plainFromAudioBuffer(audioBuffer) {
+      if (!audioBuffer || typeof audioBuffer.getChannelData !== "function" || !(audioBuffer.numberOfChannels >= 1) || !(audioBuffer.length >= 1) || !(audioBuffer.sampleRate > 0)) return { ok: false, error: MSG.invalidBuffer };
+      const channels = [];
+      for (let c = 0; c < audioBuffer.numberOfChannels; c++) {
+        const copy = new Float32Array(audioBuffer.length);
+        copy.set(audioBuffer.getChannelData(c));
+        channels.push(copy);
+      }
+      return { ok: true, buffer: { sampleRate: audioBuffer.sampleRate, channels: channels } };
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:constants-ui]
+    const WAVE_CSS_HEIGHT = 160;
+    // [SEC:state]
+    // Page state lives in memory only; nothing is written to storage.
+    const state = {
+      buffer: null,
+      duration: 0,
+      startSec: 0,
+      endSec: 0,
+      dragHandle: "",
+      previewSource: null,
+      previewTimer: 0,
+      resultUrl: "",
+      resultName: "",
+      busy: false
+    };
+    let audioCtx = null;
+    let resizeTimer = 0;
+
+    /**
+     * Find an element by id.
+     * @param {string} id - element id from the markup.
+     * @returns {HTMLElement} the element.
+     * EDGE: ids are fixed in the markup; a missing id means a build error.
+     * WHY: a short alias keeps the controller readable.
+     */
+    function $(id) { return document.getElementById(id); }
+
+    /**
+     * Ignore a rejected promise where nothing is left to do.
+     * @returns {void}
+     * EDGE: any rejection is dropped on purpose.
+     * WHY: closing an already closed AudioContext rejects; there is nothing to report.
+     */
+    function ignoreError() {}
+
+    // [SEC:format-support]
+    /**
+     * Report whether this browser can record AAC audio in an MP4 container.
+     * @returns {boolean} true when MediaRecorder reports audio/mp4 support.
+     * EDGE: missing MediaRecorder or isTypeSupported returns false.
+     * WHY: spec shows the M4R option only when MediaRecorder.isTypeSupported("audio/mp4") is true.
+     */
+    function canEncodeM4r() {
+      return !!(window.MediaRecorder && typeof MediaRecorder.isTypeSupported === "function" && MediaRecorder.isTypeSupported("audio/mp4"));
+    }
+
+    /**
+     * Create the AudioContext on first use, after a user gesture.
+     * @returns {AudioContext} shared context.
+     * EDGE: webkitAudioContext fallback for older Safari.
+     * WHY: spec: create the AudioContext only after a user gesture; Reset closes it.
+     */
+    function getAudioContext() {
+      if (!audioCtx) {
+        const Ctor = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctor();
+      }
+      return audioCtx;
+    }
+
+    /**
+     * Stop the preview and close the AudioContext on Reset.
+     * @returns {void}
+     * EDGE: close() may reject when already closed; the rejection is ignored.
+     * WHY: releases audio hardware on Reset as the spec asks.
+     */
+    function closeAudioContext() {
+      stopPreview();
+      if (audioCtx) {
+        const ctx = audioCtx;
+        audioCtx = null;
+        if (typeof ctx.close === "function") {
+          try { ctx.close().catch(ignoreError); } catch (err) { /* close is optional */ }
+        }
+      }
+    }
+
+    // [SEC:render-status]
+    /**
+     * Event helper: write one line into #status-msg.
+     * @param {string} text - message text from MSG or a done line.
+     * @param {string} kind - "", "ok", "err" or "warn" for colour.
+     * @returns {void}
+     * EDGE: replaces old text; uses textContent only, never HTML.
+     * WHY: one place sets the status colour and text so they never disagree.
+     */
+    function setStatus(text, kind) {
+      const el = $("status-msg");
+      el.textContent = text;
+      el.className = "status" + (kind ? " " + kind : "");
+    }
+
+    // [SEC:busy-ui]
+    /**
+     * Event helper: disable the export and preview buttons while work runs.
+     * @param {boolean} busy - true while decoding or encoding.
+     * @returns {void}
+     * EDGE: the file input stays enabled so the user can pick another file.
+     * WHY: prevents two exports at once and makes the wait visible.
+     */
+    function setBusy(busy) {
+      state.busy = busy;
+      $("make-btn").disabled = busy;
+      $("preview-btn").disabled = busy;
+      $("stop-preview-btn").disabled = busy;
+    }
+
+    // [SEC:render-length]
+    /**
+     * Event helper: show the live clip length from the current fields.
+     * @returns {void}
+     * EDGE: invalid or reversed times show "Length: —".
+     * WHY: spec asks for the length shown live.
+     */
+    function updateLength() {
+      const s = parseTime($("start-time").value);
+      const e = parseTime($("end-time").value);
+      if (s.ok && e.ok && e.seconds > s.seconds) {
+        $("length-line").textContent = "Length: " + (e.seconds - s.seconds).toFixed(1) + " s";
+      } else {
+        $("length-line").textContent = "Length: —";
+      }
+    }
+
+    // [SEC:render-result]
+    /**
+     * Event helper: hide the result card and drop the old download URL.
+     * @returns {void}
+     * EDGE: safe when no result exists; the object URL is revoked to free memory.
+     * WHY: an old download must not stay visible after the clip or format changes.
+     */
+    function hideResult() {
+      if (state.resultUrl) {
+        try { URL.revokeObjectURL(state.resultUrl); } catch (err) { /* revoke failed */ }
+        state.resultUrl = "";
+      }
+      state.resultName = "";
+      const link = $("download-link");
+      link.removeAttribute("href");
+      link.setAttribute("download", "ringtone.wav");
+      $("result-box").hidden = true;
+      $("result-line").textContent = "";
+    }
+
+    /**
+     * Event helper: show the result line and the download link for a new blob.
+     * @param {Blob} blob - exported ringtone audio.
+     * @param {string} name - file name, "ringtone.wav" or "ringtone.m4r".
+     * @param {number} clipSec - clip length in seconds for the result line.
+     * @param {number} sampleRate - sample rate in Hz.
+     * @param {number} channelCount - number of channels.
+     * @param {string} warning - warning text, or "".
+     * @returns {void}
+     * EDGE: revokes the previous URL; uses textContent only.
+     * WHY: spec result line: file name, duration, sample rate, channels, file size.
+     */
+    function showResult(blob, name, clipSec, sampleRate, channelCount, warning) {
+      hideResult();
+      const url = URL.createObjectURL(blob);
+      state.resultUrl = url;
+      state.resultName = name;
+      const link = $("download-link");
+      link.setAttribute("href", url);
+      link.setAttribute("download", name);
+      $("result-line").textContent = name + " · " + clipSec.toFixed(2) + " s · " + sampleRate + " Hz · " + channelCount + (channelCount === 1 ? " channel" : " channels") + " · " + formatBytes(blob.size);
+      $("result-box").hidden = false;
+      if (warning) setStatus(warning, "warn");
+      else setStatus(MSG.resultOk, "ok");
+    }
+
+    // [SEC:file-read]
+    // [SECURITY] Reads only the chosen local file; no network, no storage. Size is checked by the caller.
+    /**
+     * Read a local file into an ArrayBuffer.
+     * @param {File} file - chosen or dropped file.
+     * @returns {Promise<ArrayBuffer>} file bytes.
+     * EDGE: uses FileReader when Blob.arrayBuffer is missing (older Safari); rejects on read error.
+     * WHY: decodeAudioData needs the bytes; the file never leaves the browser.
+     */
+    function readFileBytes(file) {
+      if (typeof file.arrayBuffer === "function") return file.arrayBuffer();
+      return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function () { resolve(reader.result); };
+        reader.onerror = function () { reject(new Error("read failed")); };
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    // [SEC:decode]
+    /**
+     * Decode audio bytes into a plain buffer with the Web Audio API.
+     * @param {ArrayBuffer} bytes - encoded audio file bytes.
+     * @returns {Promise<{ok:boolean,buffer?:object,error?:string}>} plain buffer, or a clean decode error.
+     * EDGE: supports both the promise and callback forms of decodeAudioData; any failure becomes a clean error, never a crash.
+     * WHY: spec: decode with AudioContext.decodeAudioData; random bytes must report "Could not decode this audio file".
+     */
+    function decodeAudio(bytes) {
+      const ctx = getAudioContext();
+      return new Promise(function (resolve) {
+        let settled = false;
+        /**
+         * Finish once with a plain buffer or an error.
+         * @param {object|null} plain - result from plainFromAudioBuffer, or null on failure.
+         * @returns {void}
+         * EDGE: later calls are ignored; a callback and a promise may both fire.
+         * WHY: browsers may call either form of decodeAudioData.
+         */
+        const done = function (plain) {
+          if (settled) return;
+          settled = true;
+          if (plain && plain.ok) resolve({ ok: true, buffer: plain.buffer });
+          else resolve({ ok: false, error: MSG.decodeFailed });
+        };
+        try {
+          const p = ctx.decodeAudioData(bytes,
+            function (audioBuffer) { done(plainFromAudioBuffer(audioBuffer)); },
+            function () { done(null); });
+          if (p && typeof p.then === "function") {
+            p.then(function (audioBuffer) { done(plainFromAudioBuffer(audioBuffer)); }, function () { done(null); });
+          }
+        } catch (err) {
+          done(null);
+        }
+      });
+    }
+
+    // [SEC:player-buffer]
+    /**
+     * Build a Web Audio AudioBuffer from a plain buffer.
+     * @param {AudioContext} ctx - audio context that owns the buffer.
+     * @param {{sampleRate:number,channels:Float32Array[]}} plain - plain buffer with at least 1 frame.
+     * @returns {AudioBuffer} new AudioBuffer with copied samples.
+     * EDGE: caller guarantees a valid plain buffer; sample rate comes from the decoded audio.
+     * WHY: buffer sources need an AudioBuffer from the same context.
+     */
+    function plainToAudioBuffer(ctx, plain) {
+      const frames = plain.channels[0].length;
+      const ab = ctx.createBuffer(plain.channels.length, frames, plain.sampleRate);
+      for (let c = 0; c < plain.channels.length; c++) ab.getChannelData(c).set(plain.channels[c]);
+      return ab;
+    }
+
+    // [SEC:render-wave]
+    /**
+     * Parse a CSS colour string into three 0-255 channel values.
+     * @param {string} text - "#rgb", "#rrggbb" or "rgb(r, g, b)".
+     * @returns {number[]} [r, g, b]; black on unknown input.
+     * EDGE: unknown formats fall back to black so drawing never fails.
+     * WHY: canvas ImageData needs numeric RGB while the colour comes from the theme CSS.
+     */
+    function parseColor(text) {
+      const s = String(text || "").trim();
+      let m = /^#([0-9a-f]{6})$/i.exec(s);
+      if (m) {
+        const n = parseInt(m[1], 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+      m = /^#([0-9a-f]{3})$/i.exec(s);
+      if (m) {
+        return [parseInt(m[1].charAt(0) + m[1].charAt(0), 16), parseInt(m[1].charAt(1) + m[1].charAt(1), 16), parseInt(m[1].charAt(2) + m[1].charAt(2), 16)];
+      }
+      m = /^rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)/i.exec(s);
+      if (m) return [Math.round(Number(m[1])), Math.round(Number(m[2])), Math.round(Number(m[3]))];
+      return [0, 0, 0];
+    }
+
+    /**
+     * Event helper: draw the waveform and the selected clip on #wave-canvas.
+     * @returns {void}
+     * EDGE: clears the canvas when no audio is loaded; one putImageData pass for the waveform, then a vector overlay for the selection and handles.
+     * WHY: spec: waveform canvas with two drag handles; cap drawing to one putImageData pass.
+     */
+    function drawWaveform() {
+      const canvas = $("wave-canvas");
+      const ctx2d = canvas.getContext("2d");
+      if (!ctx2d) return;
+      const cssW = Math.max(200, Math.round(canvas.clientWidth || (canvas.parentElement && canvas.parentElement.clientWidth) || 280));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.round(cssW * dpr);
+      const h = Math.round(WAVE_CSS_HEIGHT * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      ctx2d.clearRect(0, 0, w, h);
+      if (!state.buffer) return;
+      const ink = parseColor(getComputedStyle(canvas).color);
+      const peaks = computePeaks(state.buffer.channels, w);
+      if (peaks.ok) {
+        const img = ctx2d.createImageData(w, h);
+        const data = img.data;
+        const mid = Math.floor(h / 2);
+        const maxHalf = Math.max(1, mid - Math.round(2 * dpr));
+        for (let x = 0; x < w; x++) {
+          const half = Math.max(Math.max(1, Math.round(dpr)), Math.round(peaks.peaks[x] * maxHalf));
+          const top = Math.max(0, mid - half);
+          const bottom = Math.min(h - 1, mid + half);
+          for (let y = top; y <= bottom; y++) {
+            const idx = (y * w + x) * 4;
+            data[idx] = ink[0];
+            data[idx + 1] = ink[1];
+            data[idx + 2] = ink[2];
+            data[idx + 3] = 255;
+          }
+        }
+        ctx2d.putImageData(img, 0, 0);
+      }
+      const dur = state.duration;
+      if (!(dur > 0)) return;
+      const x0 = Math.round((state.startSec / dur) * w);
+      const x1 = Math.round((state.endSec / dur) * w);
+      const accent = parseColor(getComputedStyle(document.body).getPropertyValue("--hue"));
+      const left = Math.min(x0, x1);
+      const width = Math.max(1, Math.abs(x1 - x0));
+      ctx2d.fillStyle = "rgba(" + accent[0] + "," + accent[1] + "," + accent[2] + ",0.16)";
+      ctx2d.fillRect(left, 0, width, h);
+      ctx2d.strokeStyle = "rgb(" + accent[0] + "," + accent[1] + "," + accent[2] + ")";
+      ctx2d.lineWidth = Math.max(2, Math.round(3 * dpr));
+      ctx2d.strokeRect(left + ctx2d.lineWidth / 2, ctx2d.lineWidth / 2, Math.max(1, width - ctx2d.lineWidth), h - ctx2d.lineWidth);
+      const handleW = Math.max(4, Math.round(6 * dpr));
+      const tabW = handleW * 2;
+      const tabH = Math.round(8 * dpr);
+      ctx2d.fillRect(x0 - handleW / 2, 0, handleW, h);
+      ctx2d.fillRect(x1 - handleW / 2, 0, handleW, h);
+      ctx2d.fillRect(x0 - handleW, 0, tabW, tabH);
+      ctx2d.fillRect(x1 - handleW, 0, tabW, tabH);
+    }
+
+    // [SEC:events-wave]
+    /**
+     * Round a time to the display precision (0.01 s) and clamp it to the audio.
+     * @param {number} t - time in seconds.
+     * @param {number} duration - audio length in seconds.
+     * @returns {number} rounded time in [0, duration]; non-finite input becomes 0.
+     * EDGE: negative values become 0; values past the audio become the audio length.
+     * WHY: formatTime shows centiseconds; snapping keeps the stored value and the shown field equal.
+     */
+    function snapTime(t, duration) {
+      if (!Number.isFinite(t)) return 0;
+      return Math.min(duration, Math.max(0, Math.round(t * 100) / 100));
+    }
+
+    /**
+     * Event handler for #wave-canvas pointerdown -> starts dragging the nearer handle.
+     * @param {PointerEvent} ev - pointer event on the canvas.
+     * @returns {void}
+     * EDGE: ignored without audio; picks the nearer handle, so a press anywhere moves the closer edge.
+     * WHY: two drag handles with pointer capture work with mouse, touch and pen.
+     */
+    function onWavePointerDown(ev) {
+      if (!state.buffer || state.busy) return;
+      const canvas = $("wave-canvas");
+      const rect = canvas.getBoundingClientRect();
+      const dur = state.duration;
+      if (!(rect.width > 0) || !(dur > 0)) return;
+      const x = ev.clientX - rect.left;
+      const startX = (state.startSec / dur) * rect.width;
+      const endX = (state.endSec / dur) * rect.width;
+      state.dragHandle = Math.abs(x - startX) <= Math.abs(x - endX) ? "start" : "end";
+      if (typeof canvas.setPointerCapture === "function" && ev.pointerId !== undefined) {
+        try { canvas.setPointerCapture(ev.pointerId); } catch (err) { /* capture not available */ }
+      }
+      ev.preventDefault();
+      onWavePointerMove(ev);
+    }
+
+    /**
+     * Event handler for #wave-canvas pointermove -> moves the dragged handle and updates the fields.
+     * @param {PointerEvent} ev - pointer event.
+     * @returns {void}
+     * EDGE: clamps start to [0, end] and end to [start, duration]; hides an old result.
+     * WHY: handles always keep end after start, so the fields and the waveform never disagree.
+     */
+    function onWavePointerMove(ev) {
+      if (!state.dragHandle || !state.buffer) return;
+      const rect = $("wave-canvas").getBoundingClientRect();
+      if (!(rect.width > 0)) return;
+      const frac = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
+      let t = snapTime(frac * state.duration, state.duration);
+      if (state.dragHandle === "start") {
+        if (t > state.endSec) t = state.endSec;
+        state.startSec = Math.max(0, t);
+      } else {
+        if (t < state.startSec) t = state.startSec;
+        state.endSec = Math.min(state.duration, t);
+      }
+      $("start-time").value = formatTime(state.startSec);
+      $("end-time").value = formatTime(state.endSec);
+      hideResult();
+      updateLength();
+      drawWaveform();
+    }
+
+    /**
+     * Event handler for #wave-canvas pointerup and pointercancel -> ends the drag.
+     * @param {PointerEvent} ev - pointer event.
+     * @returns {void}
+     * EDGE: releases pointer capture when it was set.
+     * WHY: stops handle movement when the pointer is released outside the canvas.
+     */
+    function onWavePointerUp(ev) {
+      state.dragHandle = "";
+      const canvas = $("wave-canvas");
+      if (ev && typeof canvas.releasePointerCapture === "function" && ev.pointerId !== undefined) {
+        try { canvas.releasePointerCapture(ev.pointerId); } catch (err) { /* capture already gone */ }
+      }
+    }
+
+    // [SEC:events-fields]
+    /**
+     * Event handler for #start-time and #end-time input and change -> parses typed times into state and redraws.
+     * @returns {void}
+     * EDGE: invalid text leaves the stored times unchanged and sets the length to "—"; times past the audio are clamped only for the drawing.
+     * WHY: typed times and dragged handles share the same state; Make ringtone still reads the raw field text for errors.
+     */
+    function onTimeFieldChange() {
+      updateLength();
+      hideResult();
+      if (!state.buffer) return;
+      const s = parseTime($("start-time").value);
+      const e = parseTime($("end-time").value);
+      if (!s.ok || !e.ok) return;
+      state.startSec = Math.min(Math.max(s.seconds, 0), state.duration);
+      state.endSec = Math.min(Math.max(e.seconds, 0), state.duration);
+      drawWaveform();
+    }
+
+    // [SEC:events-options]
+    /**
+     * Event handler for #fade-in, #fade-out input and #format change -> hides a stale result.
+     * @returns {void}
+     * EDGE: leaves the status line unchanged.
+     * WHY: the download must match the current settings.
+     */
+    function onOptionChange() {
+      hideResult();
+    }
+
+    /**
+     * Event handler for window resize -> redraws the waveform at the new width after a short wait.
+     * @returns {void}
+     * EDGE: ignored without audio; debounced by a 120 ms timer.
+     * WHY: the canvas width follows its container, so the picture must be redrawn after resize.
+     */
+    function onWindowResize() {
+      if (resizeTimer) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(function () {
+        resizeTimer = 0;
+        if (state.buffer) drawWaveform();
+      }, 120);
+    }
+
+    // [SEC:events-load]
+    /**
+     * Event helper: stop preview and remove the loaded audio from state, fields and canvas.
+     * @returns {void}
+     * EDGE: resets the fields to 00:00.00 / 00:30.00 and hides the result.
+     * WHY: a failed load must not leave stale audio on screen.
+     */
+    function clearAudio() {
+      stopPreview();
+      state.buffer = null;
+      state.duration = 0;
+      state.startSec = 0;
+      state.endSec = 0;
+      state.dragHandle = "";
+      hideResult();
+      drawWaveform();
+      $("start-time").value = formatTime(0);
+      $("end-time").value = formatTime(LIMITS.DEFAULT_CLIP_SEC);
+      $("length-line").textContent = "Length: —";
+    }
+
+    /**
+     * Event handler for #audio-file change and #drop-zone drop -> loads the chosen file.
+     * @param {File|null} file - selected or dropped file.
+     * @returns {Promise<void>} resolves when loading finishes.
+     * EDGE: ignores empty selection; checks the 50 MB cap before reading; decode failure and the 10-minute check show the spec message and clear the workspace.
+     * WHY: one load path for the file picker and the drop zone, so the limits are enforced in one place.
+     */
+    async function loadFile(file) {
+      if (!file || state.busy) return;
+      hideResult();
+      if (file.size > LIMITS.MAX_FILE_BYTES) {
+        clearAudio();
+        setStatus(MSG.fileTooLarge, "err");
+        return;
+      }
+      setBusy(true);
+      setStatus(MSG.reading, "");
+      try {
+        const bytes = await readFileBytes(file);
+        setStatus(MSG.decoding, "");
+        const decoded = await decodeAudio(bytes);
+        if (!decoded.ok) {
+          clearAudio();
+          setStatus(MSG.decodeFailed, "err");
+          return;
+        }
+        const plain = decoded.buffer;
+        const dur = plain.channels[0].length / plain.sampleRate;
+        if (!(dur > 0)) {
+          clearAudio();
+          setStatus(MSG.decodeFailed, "err");
+          return;
+        }
+        if (dur > LIMITS.MAX_AUDIO_SEC + 1e-9) {
+          clearAudio();
+          setStatus(MSG.audioTooLong, "err");
+          return;
+        }
+        // [ASSUME] decodeAudioData resamples to the context rate; the decoded rate is used for the exported WAV.
+        state.buffer = plain;
+        state.duration = dur;
+        state.startSec = 0;
+        state.endSec = Math.min(LIMITS.DEFAULT_CLIP_SEC, dur);
+        $("start-time").value = formatTime(state.startSec);
+        $("end-time").value = formatTime(state.endSec);
+        $("fade-in").value = String(LIMITS.DEFAULT_FADE_SEC);
+        $("fade-out").value = String(LIMITS.DEFAULT_FADE_SEC);
+        updateLength();
+        drawWaveform();
+        setStatus(MSG.ready, "ok");
+      } catch (err) {
+        clearAudio();
+        setStatus(MSG.decodeFailed, "err");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    // [SEC:controller]
+    /**
+     * Read and check the form fields and audio state for preview or export.
+     * @returns {{ok:boolean,error?:string,warning?:string,startSec?:number,endSec?:number,fadeInSec?:number,fadeOutSec?:number,clipSec?:number}} parsed selection or the first error.
+     * EDGE: shows "Load an audio file first." without audio; bad time text gives "Use mm:ss.ss"; bad fade text gives the fade message.
+     * WHY: preview and Make ringtone share the same checks so they never disagree.
+     */
+    function readSelection() {
+      if (!state.buffer) return { ok: false, error: MSG.noAudio };
+      const s = parseTime($("start-time").value);
+      if (!s.ok) return { ok: false, error: s.error };
+      const e = parseTime($("end-time").value);
+      if (!e.ok) return { ok: false, error: e.error };
+      const fi = parseFade($("fade-in").value);
+      if (!fi.ok) return { ok: false, error: fi.error };
+      const fo = parseFade($("fade-out").value);
+      if (!fo.ok) return { ok: false, error: fo.error };
+      const checked = validateSelection({ startSec: s.seconds, endSec: e.seconds, fadeInSec: fi.seconds, fadeOutSec: fo.seconds, duration: state.duration });
+      if (!checked.ok) return { ok: false, error: checked.error };
+      return { ok: true, warning: checked.warning || "", startSec: s.seconds, endSec: e.seconds, fadeInSec: fi.seconds, fadeOutSec: fo.seconds, clipSec: e.seconds - s.seconds };
+    }
+
+    // [SEC:preview]
+    /**
+     * Event helper: stop the preview source and clear its timer.
+     * @returns {void}
+     * EDGE: safe when nothing is playing.
+     * WHY: Stop preview, Reset and a new preview must stop the old sound.
+     */
+    function stopPreview() {
+      if (state.previewTimer) {
+        window.clearTimeout(state.previewTimer);
+        state.previewTimer = 0;
+      }
+      if (state.previewSource) {
+        const src = state.previewSource;
+        state.previewSource = null;
+        src.onended = null;
+        try { src.stop(); } catch (err) { /* already stopped */ }
+        try { src.disconnect(); } catch (err) { /* already disconnected */ }
+      }
+    }
+
+    /**
+     * Event handler for the preview BufferSource ended event -> clears the preview state.
+     * @returns {void}
+     * EDGE: leaves a newer preview alone because its source has a different onended handler.
+     * WHY: clears the timer so Stop preview and natural end do not double-run.
+     */
+    function onPreviewEnded() {
+      if (state.previewTimer) {
+        window.clearTimeout(state.previewTimer);
+        state.previewTimer = 0;
+      }
+      state.previewSource = null;
+    }
+
+    /**
+     * Event handler for #preview-btn click -> plays the selected clip with fades.
+     * @returns {void}
+     * EDGE: shows the same errors as export; this click is the user gesture that allows audio output.
+     * WHY: spec: preview selection plays only start to end, with the fades.
+     */
+    function onPreviewClick() {
+      if (state.busy) return;
+      const sel = readSelection();
+      if (!sel.ok) {
+        hideResult();
+        setStatus(sel.error, "err");
+        return;
+      }
+      const sliced = sliceBuffer(state.buffer, sel.startSec, sel.endSec);
+      if (!sliced.ok) {
+        setStatus(sliced.error, "err");
+        return;
+      }
+      const faded = applyFades(sliced.buffer, sel.fadeInSec, sel.fadeOutSec);
+      if (!faded.ok) {
+        setStatus(faded.error, "err");
+        return;
+      }
+      stopPreview();
+      try {
+        const ctx = getAudioContext();
+        if (ctx.state === "suspended" && typeof ctx.resume === "function") ctx.resume().catch(ignoreError);
+        const src = ctx.createBufferSource();
+        src.buffer = plainToAudioBuffer(ctx, faded.buffer);
+        src.connect(ctx.destination);
+        state.previewSource = src;
+        src.onended = onPreviewEnded;
+        src.start();
+        state.previewTimer = window.setTimeout(stopPreview, Math.max(10, Math.round(sel.clipSec * 1000)));
+        if (sel.warning) setStatus(sel.warning, "warn");
+        else setStatus(MSG.playing, "");
+      } catch (err) {
+        stopPreview();
+        setStatus(MSG.decodeFailed, "err");
+      }
+    }
+
+    /**
+     * Event handler for #stop-preview-btn click -> stops the preview sound.
+     * @returns {void}
+     * EDGE: safe when nothing plays; leaves the status line unchanged.
+     * WHY: spec: Stop preview button.
+     */
+    function onStopPreviewClick() {
+      stopPreview();
+    }
+
+    // [SEC:encode-m4r]
+    /**
+     * Record a plain buffer as AAC in an MP4 container with MediaRecorder.
+     * @param {{sampleRate:number,channels:Float32Array[]}} plain - trimmed and faded clip.
+     * @param {number} clipSec - clip length in seconds; recording stops after this time.
+     * @returns {Promise<Blob>} recorded audio blob (type audio/mp4); rejects on recorder error, timeout or empty output.
+     * EDGE: rejects when MediaRecorder or audio/mp4 is unsupported, when the recorder throws, on an error event, when no stop arrives within clipSec + 5 s, or when the blob has 0 bytes.
+     * WHY: spec: encode the trimmed buffer with MediaRecorder (audio/mp4, AAC) from a MediaStreamAudioDestinationNode; stop when the clip duration ends.
+     */
+    function recordM4r(plain, clipSec) {
+      return new Promise(function (resolve, reject) {
+        if (!canEncodeM4r()) {
+          reject(new Error("unsupported"));
+          return;
+        }
+        let dest = null;
+        let source = null;
+        let recorder = null;
+        let stopTimer = 0;
+        let guardTimer = 0;
+        let settled = false;
+        const chunks = [];
+        /**
+         * Release timers, the recorder, the source node and the stream tracks.
+         * @returns {void}
+         * EDGE: safe to call more than once.
+         * WHY: a failed or finished recording must not keep the audio graph or timers alive.
+         */
+        const cleanup = function () {
+          if (stopTimer) {
+            window.clearTimeout(stopTimer);
+            stopTimer = 0;
+          }
+          if (guardTimer) {
+            window.clearTimeout(guardTimer);
+            guardTimer = 0;
+          }
+          if (recorder && recorder.state && recorder.state !== "inactive") {
+            try { recorder.stop(); } catch (err) { /* already stopped */ }
+          }
+          if (source) {
+            try { source.stop(); } catch (err) { /* not started */ }
+            try { source.disconnect(); } catch (err) { /* not connected */ }
+            source = null;
+          }
+          if (dest && dest.stream && typeof dest.stream.getTracks === "function") {
+            dest.stream.getTracks().forEach(function (track) {
+              try { track.stop(); } catch (err) { /* already stopped */ }
+            });
+          }
+          dest = null;
+        };
+        /**
+         * Finish once with a blob or an error.
+         * @param {Error|null} err - error to reject with, or null for success.
+         * @returns {void}
+         * EDGE: later calls are ignored; a zero-byte blob is an error.
+         * WHY: error, stop and timeout events can race; only the first result counts.
+         */
+        const finish = function (err) {
+          if (settled) return;
+          settled = true;
+          if (err) {
+            cleanup();
+            reject(err);
+            return;
+          }
+          let blob = null;
+          try {
+            blob = new Blob(chunks, { type: "audio/mp4" });
+          } catch (e) {
+            cleanup();
+            reject(new Error("blob"));
+            return;
+          }
+          cleanup();
+          if (!blob || blob.size === 0) {
+            reject(new Error("empty"));
+            return;
+          }
+          resolve(blob);
+        };
+        try {
+          const ctx = getAudioContext();
+          if (ctx.state === "suspended" && typeof ctx.resume === "function") ctx.resume().catch(ignoreError);
+          dest = ctx.createMediaStreamDestination();
+          source = ctx.createBufferSource();
+          source.buffer = plainToAudioBuffer(ctx, plain);
+          source.connect(dest);
+          recorder = new MediaRecorder(dest.stream, { mimeType: "audio/mp4" });
+          recorder.ondataavailable = function (ev) {
+            if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+          };
+          recorder.onerror = function () { finish(new Error("recorder")); };
+          recorder.onstop = function () { finish(null); };
+          source.start();
+          recorder.start();
+          // [DECISION] stop the recorder after the exact clip duration; browsers may add a few ms of padding.
+          const ms = Math.max(1, Math.round(clipSec * 1000));
+          stopTimer = window.setTimeout(function () {
+            try { recorder.stop(); } catch (err) { finish(new Error("stop")); }
+          }, ms);
+          guardTimer = window.setTimeout(function () { finish(new Error("timeout")); }, ms + 5000);
+        } catch (err) {
+          finish(new Error("setup"));
+        }
+      });
+    }
+
+    // [SEC:events-export]
+    /**
+     * Event handler for #make-btn click -> validates, exports WAV or M4R and shows the result.
+     * @returns {Promise<void>} resolves when the export finishes.
+     * EDGE: errors hide the result and show the exact spec message; M4R needs async recording with a timeout guard.
+     * WHY: one export path enforces all limits and never leaves the page busy.
+     */
+    async function onMakeClick() {
+      if (state.busy) return;
+      const sel = readSelection();
+      if (!sel.ok) {
+        hideResult();
+        setStatus(sel.error, "err");
+        return;
+      }
+      const sliced = sliceBuffer(state.buffer, sel.startSec, sel.endSec);
+      if (!sliced.ok) {
+        hideResult();
+        setStatus(sliced.error, "err");
+        return;
+      }
+      const faded = applyFades(sliced.buffer, sel.fadeInSec, sel.fadeOutSec);
+      if (!faded.ok) {
+        hideResult();
+        setStatus(faded.error, "err");
+        return;
+      }
+      const format = $("format").value;
+      hideResult();
+      setBusy(true);
+      try {
+        if (format === "m4r") {
+          if (!canEncodeM4r()) {
+            setStatus(MSG.m4rFailed, "err");
+            return;
+          }
+          setStatus(MSG.encoding, "");
+          let blob = null;
+          try {
+            blob = await recordM4r(faded.buffer, sel.clipSec);
+          } catch (err) {
+            setStatus(MSG.m4rFailed, "err");
+            return;
+          }
+          if (!blob || blob.size === 0) {
+            setStatus(MSG.m4rFailed, "err");
+            return;
+          }
+          showResult(blob, "ringtone.m4r", sel.clipSec, faded.buffer.sampleRate, faded.buffer.channels.length, sel.warning || "");
+        } else {
+          setStatus(MSG.making, "");
+          const wav = encodeWav(faded.buffer);
+          if (!wav.ok) {
+            setStatus(wav.error, "err");
+            return;
+          }
+          const blob = new Blob([wav.bytes], { type: "audio/wav" });
+          showResult(blob, "ringtone.wav", sel.clipSec, faded.buffer.sampleRate, faded.buffer.channels.length, sel.warning || "");
+        }
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    // [SEC:events-reset]
+    /**
+     * Event handler for #reset-btn click -> closes the AudioContext, resets selection and fades, and keeps the loaded audio.
+     * @returns {void}
+     * EDGE: without audio the fields return to 00:00.00 / 00:30.00; an old result is removed.
+     * WHY: spec: Reset returns to start 0 / end min(30 s, duration) / fades 0.25 s; close the AudioContext on Reset.
+     */
+    function onResetClick() {
+      if (state.busy) return;
+      closeAudioContext();
+      hideResult();
+      $("fade-in").value = String(LIMITS.DEFAULT_FADE_SEC);
+      $("fade-out").value = String(LIMITS.DEFAULT_FADE_SEC);
+      $("format").value = "wav";
+      if (state.buffer) {
+        state.startSec = 0;
+        state.endSec = Math.min(LIMITS.DEFAULT_CLIP_SEC, state.duration);
+        state.dragHandle = "";
+        $("start-time").value = formatTime(state.startSec);
+        $("end-time").value = formatTime(state.endSec);
+        updateLength();
+        drawWaveform();
+        setStatus(MSG.resetDone, "ok");
+      } else {
+        clearAudio();
+        setStatus("Reset.", "");
+      }
+    }
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+
+    /**
+     * Pick the first theme from the system setting and follow later changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+        if (state.buffer) drawWaveform();
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+
+    // [SEC:events-wire]
+    /**
+     * Connect every control and the initial state when the page loads.
+     * @returns {void}
+     * EDGE: hides the M4R option and shows the AAC note when audio/mp4 is unsupported; initial fields are 00:00.00 / 00:30.00.
+     * WHY: all listeners live in one place so the controller is easy to review.
+     */
+    (function initRingtoneMaker() {
+      if (canEncodeM4r()) {
+        const m4rOption = document.createElement("option");
+        m4rOption.value = "m4r";
+        m4rOption.textContent = "M4R (iPhone)";
+        $("format").appendChild(m4rOption);
+      } else {
+        $("aac-note").hidden = false;
+        $("aac-note").textContent = MSG.aacNote;
+      }
+      $("audio-file").addEventListener("change", function () {
+        const files = $("audio-file").files;
+        loadFile(files && files.length > 0 ? files[0] : null);
+      });
+      $("drop-zone").addEventListener("click", function () { $("audio-file").click(); });
+      $("drop-zone").addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          $("audio-file").click();
+        }
+      });
+      $("drop-zone").addEventListener("dragover", function (ev) {
+        ev.preventDefault();
+        $("drop-zone").classList.add("over");
+      });
+      $("drop-zone").addEventListener("dragleave", function () { $("drop-zone").classList.remove("over"); });
+      $("drop-zone").addEventListener("drop", function (ev) {
+        ev.preventDefault();
+        $("drop-zone").classList.remove("over");
+        const files = ev.dataTransfer && ev.dataTransfer.files;
+        if (files && files.length > 0) loadFile(files[0]);
+      });
+      const canvas = $("wave-canvas");
+      canvas.addEventListener("pointerdown", onWavePointerDown);
+      canvas.addEventListener("pointermove", onWavePointerMove);
+      canvas.addEventListener("pointerup", onWavePointerUp);
+      canvas.addEventListener("pointercancel", onWavePointerUp);
+      $("start-time").addEventListener("input", onTimeFieldChange);
+      $("start-time").addEventListener("change", onTimeFieldChange);
+      $("end-time").addEventListener("input", onTimeFieldChange);
+      $("end-time").addEventListener("change", onTimeFieldChange);
+      $("fade-in").addEventListener("input", onOptionChange);
+      $("fade-out").addEventListener("input", onOptionChange);
+      $("format").addEventListener("change", onOptionChange);
+      $("preview-btn").addEventListener("click", onPreviewClick);
+      $("stop-preview-btn").addEventListener("click", onStopPreviewClick);
+      $("make-btn").addEventListener("click", onMakeClick);
+      $("reset-btn").addEventListener("click", onResetClick);
+      window.addEventListener("resize", onWindowResize);
+      $("start-time").value = formatTime(0);
+      $("end-time").value = formatTime(LIMITS.DEFAULT_CLIP_SEC);
+      $("length-line").textContent = "Length: —";
+      hideResult();
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

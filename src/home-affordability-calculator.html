@@ -1,0 +1,991 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Home Affordability Calculator
+Tool Slug:        home-affordability-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Standard amortization formula (fixed-rate annuity), binary search over loan principal; editable 28/36 guideline presets modelled on common US underwriting rules of thumb, not a lending standard.
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Step 1 BUILDER / SELF_SMOKE) 2027-01-01 reports/review/home-affordability-calculator-build.md
+  Lead:      pending  pending  pending  findings 0 / fixed 0 / accepted 0
+  Security:  pending  pending  pending  rounds 0
+  QA:        pending  pending  pending  Big5 pending  Fallback n/a
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Home Affordability Calculator — How Much House Can I Afford?</title>
+  <meta name="description" content="Estimate a home price from your income, debts, down payment, rate, taxes, insurance and PMI. See the monthly breakdown and which guideline binds. Free and private.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+@media(max-width:520px){.fields{grid-template-columns:minmax(0,1fr)}}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .calc-grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+    @media(min-width:900px){.calc-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}
+    .group-title{font-size:1.05rem;margin:18px 0 10px;padding-top:12px;border-top:2px solid var(--line)}
+    .group-title:first-of-type{margin-top:0;padding-top:0;border-top:0}
+    .field-hint{margin:.2rem 0 0;font-size:.85rem;color:var(--muted)}
+    .panel{border:3px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+    .panel h2{margin:0 0 .2rem;font-size:1.2rem}
+    .headline{font:900 clamp(1.9rem,6vw,2.6rem)/1.1 var(--display);margin:.1rem 0 .4rem;font-variant-numeric:tabular-nums}
+    .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem .8rem;margin:10px 0 0;padding:0}
+    .kv dt{margin:0;padding:.35rem 0;border-bottom:1px solid var(--line);min-width:0}
+    .kv dd{margin:0;padding:.35rem 0;border-bottom:1px solid var(--line);font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+    .kv .total dt,.kv .total dd{border-bottom:2px solid var(--line);font-weight:800}
+    .bind-row{margin:10px 0 0}
+    .bind{display:inline-block;font-weight:700;border:2px solid var(--line);border-radius:999px;padding:.15rem .65rem}
+    .bar{display:flex;height:24px;border:2px solid var(--line);border-radius:999px;overflow:hidden;min-width:0;margin-top:6px}
+    .bar span{display:block;height:100%;min-width:0}
+    .seg-pi{background:var(--hue)}
+    .seg-tax{background:var(--ink)}
+    .seg-ins{background:var(--muted)}
+    .seg-pmi{background:var(--link)}
+    .seg-hoa{background:var(--warn)}
+    .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem;margin:8px 0 0;padding:0;list-style:none}
+    .legend li{display:inline-flex;align-items:center;gap:.35rem;min-width:0}
+    .sw{display:inline-block;width:12px;height:12px;border:1px solid var(--line);border-radius:3px;flex:none}
+    .subhead{font-size:1.05rem;margin:18px 0 .25rem}
+    .copy-row{margin-top:14px}
+    .disclaimer{margin-top:14px}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="hue-money">
+<!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="money-tools.html" data-category>Money</a></p>
+      <h1>Home Affordability Calculator</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Estimate how much house you can afford from your income, debts, down payment, rate and ownership costs.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="home-affordability-calculator.html" download="helpercove-home-affordability-calculator.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="calc-grid" aria-label="Home affordability calculator">
+        <form id="calc-form" class="controls" novalidate>
+          <h2 class="group-title">Income and debts</h2>
+          <div class="fields">
+            <div>
+              <label for="income">Annual gross income ($)</label>
+              <input id="income" name="income" type="text" inputmode="decimal" value="120000" autocomplete="off" spellcheck="false">
+            </div>
+            <div>
+              <label for="debts">Monthly debt payments ($)</label>
+              <input id="debts" name="debts" type="text" inputmode="decimal" value="0" autocomplete="off" spellcheck="false">
+            </div>
+          </div>
+          <h2 class="group-title">Down payment and loan</h2>
+          <div class="fields">
+            <div>
+              <label for="down">Down payment ($)</label>
+              <input id="down" name="down" type="text" inputmode="decimal" value="30000" autocomplete="off" spellcheck="false">
+              <p class="field-hint" id="down-pct">— of the price</p>
+            </div>
+            <div>
+              <label for="rate">Interest rate (% per year)</label>
+              <input id="rate" name="rate" type="text" inputmode="decimal" value="6.0" autocomplete="off" spellcheck="false">
+            </div>
+            <div>
+              <label for="term">Loan term</label>
+              <select id="term" name="term">
+                <option value="30" selected>30 years</option>
+                <option value="20">20 years</option>
+                <option value="15">15 years</option>
+                <option value="10">10 years</option>
+                <option value="custom">Custom…</option>
+              </select>
+            </div>
+            <div id="term-custom-wrap" hidden>
+              <label for="term-custom">Custom term (years, 1–40)</label>
+              <input id="term-custom" name="term-custom" type="number" min="1" max="40" step="1" value="30" inputmode="numeric">
+            </div>
+          </div>
+          <h2 class="group-title">Ownership costs</h2>
+          <div class="fields">
+            <div>
+              <label for="tax">Property tax (% of price per year)</label>
+              <input id="tax" name="tax" type="text" inputmode="decimal" value="1.2" autocomplete="off" spellcheck="false">
+            </div>
+            <div>
+              <label for="insurance">Home insurance ($ per year)</label>
+              <input id="insurance" name="insurance" type="text" inputmode="decimal" value="1500" autocomplete="off" spellcheck="false">
+            </div>
+            <div>
+              <label for="hoa">HOA fee ($ per month)</label>
+              <input id="hoa" name="hoa" type="text" inputmode="decimal" value="0" autocomplete="off" spellcheck="false">
+            </div>
+            <div>
+              <label for="pmi">PMI (% of loan per year)</label>
+              <input id="pmi" name="pmi" type="text" inputmode="decimal" value="0.5" autocomplete="off" spellcheck="false">
+              <p class="field-hint">Used when the down payment is under 20% of the price.</p>
+            </div>
+          </div>
+          <h2 class="group-title">Guideline limits</h2>
+          <div class="fields">
+            <div>
+              <label for="front">Front-end housing limit (% of income)</label>
+              <input id="front" name="front" type="text" inputmode="decimal" value="28" autocomplete="off" spellcheck="false">
+            </div>
+            <div>
+              <label for="back">Back-end total debt limit (% of income)</label>
+              <input id="back" name="back" type="text" inputmode="decimal" value="36" autocomplete="off" spellcheck="false">
+            </div>
+          </div>
+          <div class="actions">
+            <button id="calc-btn" type="submit" class="btn-main">Estimate my home price</button>
+            <button id="reset-btn" type="button">Reset</button>
+          </div>
+          <p id="form-msg" class="status" role="alert" aria-live="assertive"></p>
+        </form>
+        <div class="panel" id="result-panel" aria-live="polite">
+          <h2>Estimated home price</h2>
+          <p class="headline" id="out-price">—</p>
+          <p class="note" id="out-down-pct"></p>
+          <dl class="kv">
+            <dt>Loan amount</dt><dd id="out-loan">—</dd>
+            <dt>Down payment</dt><dd id="out-down">—</dd>
+            <dt>Front-end ceiling</dt><dd id="out-front">—</dd>
+            <dt>Back-end ceiling</dt><dd id="out-back">—</dd>
+          </dl>
+          <p class="bind-row"><span class="bind" id="out-binds">—</span></p>
+          <p class="note" id="out-pmi-note"></p>
+          <h3 class="subhead">Monthly payment</h3>
+          <dl class="kv">
+            <dt>Principal and interest</dt><dd id="out-pi">—</dd>
+            <dt>Property tax</dt><dd id="out-tax">—</dd>
+            <dt>Home insurance</dt><dd id="out-ins">—</dd>
+            <dt id="out-pmi-row" hidden>PMI</dt><dd id="out-pmi" hidden>—</dd>
+            <dt>HOA</dt><dd id="out-hoa">—</dd>
+            <dt class="total">Total monthly</dt><dd class="total" id="out-total">—</dd>
+          </dl>
+          <div class="bar" id="pay-bar" role="img" aria-label="Monthly payment mix">
+            <span class="seg-pi" id="bar-pi"></span>
+            <span class="seg-tax" id="bar-tax"></span>
+            <span class="seg-ins" id="bar-ins"></span>
+            <span class="seg-pmi" id="bar-pmi"></span>
+            <span class="seg-hoa" id="bar-hoa"></span>
+          </div>
+          <ul class="legend" aria-label="Payment mix legend">
+            <li><span class="sw seg-pi" aria-hidden="true"></span>Principal and interest <span id="leg-pi">—</span></li>
+            <li><span class="sw seg-tax" aria-hidden="true"></span>Tax <span id="leg-tax">—</span></li>
+            <li><span class="sw seg-ins" aria-hidden="true"></span>Insurance <span id="leg-ins">—</span></li>
+            <li id="leg-pmi-item"><span class="sw seg-pmi" aria-hidden="true"></span>PMI <span id="leg-pmi">—</span></li>
+            <li><span class="sw seg-hoa" aria-hidden="true"></span>HOA <span id="leg-hoa">—</span></li>
+          </ul>
+          <div class="copy-row">
+            <button id="copy-btn" type="button">Copy summary</button>
+          </div>
+          <p id="copy-msg" class="status" role="status" aria-live="polite"></p>
+          <p class="note disclaimer">Estimate only; not a loan offer or tax advice. Confirm rates, taxes, insurance and fees with a lender.</p>
+          <p class="note">Check the schedule with the <a href="loan-calculator.html">Loan Calculator</a>.</p>
+        </div>
+      </section>
+      <section class="prose" aria-label="About this calculator">
+        <h2>How the estimate works</h2>
+        <p>The calculator finds the highest home price whose monthly payment stays under both your front-end housing limit and your back-end total debt limit. Principal and interest use the standard fixed-rate amortization formula. Property tax, home insurance, HOA and PMI are added to the same budget, and a binary search finds the price that fits exactly.</p>
+        <p>The 28/36 limits are common US underwriting rules of thumb, not a lending standard. Every limit and cost is editable.</p>
+        <h3>Does PMI change the result?</h3>
+        <p>Yes. With less than 20% down, PMI is added to the monthly cost, which lowers the price that fits your limits. Putting more down can remove it.</p>
+        <h3>Is this a pre-approval?</h3>
+        <p>No. It is an estimate for planning only. A lender sets your real limits from your credit, documents and the loan program.</p>
+        <h3>Which debts count in the back-end limit?</h3>
+        <p>Enter recurring monthly debt payments such as car loans, student loans and card minimums. Living costs like food and utilities are not debts.</p>
+        <h3>Do my numbers leave this device?</h3>
+        <p>No. Everything is calculated in your browser and nothing is sent or stored.</p>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="home-affordability-calculator.html" download="helpercove-home-affordability-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/home-affordability-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/home-affordability-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [LIMIT] Highest loan principal the binary search checks, in dollars.
+    const MAX_LOAN = 1e9;
+    // [LIMIT] Binary search iterations; 2^100 narrows the range far below one cent.
+    const SEARCH_STEPS = 100;
+    // [LIMIT] Numeric tolerance for the payment comparison, in dollars.
+    const TOL = 1e-9;
+    const MONTHS_PER_YEAR = 12;
+    const PERCENT = 100;
+    // [ASSUME] PMI applies when loan / price is above 0.8 (down payment under 20% of price).
+    // WHY: the spec text says PMI applies when down < 20% of price and test case 6 expects PMI at a 7.8% down payment;
+    // the formula line in the spec shows "< 0.8", which gives the opposite result of its own worked example.
+    const PMI_LTV_CUTOFF = 0.8;
+    // [LIMIT] Editable ranges from the spec.
+    const TERM_MIN = 1, TERM_MAX = 40;
+    const FRONT_MIN = 10, FRONT_MAX = 60;
+    const BACK_MIN = 10, BACK_MAX = 60;
+    const TAX_MIN = 0, TAX_MAX = 5;
+    const PMI_MIN = 0, PMI_MAX = 2;
+    // [DECISION] Defaults from the spec, kept as text so Reset restores exactly what the visitor sees.
+    const DEFAULTS = {
+      income: "120000", debts: "0", down: "30000", rate: "6.0",
+      term: "30", termCustom: "30", tax: "1.2", insurance: "1500",
+      hoa: "0", pmi: "0.5", front: "28", back: "36"
+    };
+    // [SEC:messages] Every user-facing string lives here so reviewers see all words together.
+    const MSG = {
+      badIncome: "Enter an annual gross income above $0.",
+      badDebts: "Enter monthly debt payments of $0 or more.",
+      badDown: "Enter a down payment of $0 or more.",
+      badRate: "Enter an interest rate of 0% or more.",
+      badTerm: "Enter a loan term of 1 to 40 years.",
+      badTax: "Enter a property tax rate between 0% and 5%.",
+      badInsurance: "Enter a yearly home insurance cost of $0 or more.",
+      badHoa: "Enter an HOA fee of $0 or more.",
+      badPmi: "Enter a PMI rate between 0% and 2%.",
+      badFront: "Enter a front-end limit between 10% and 60%.",
+      badBack: "Enter a back-end limit between 10% and 60%.",
+      noPayment: "No affordable payment at these inputs.",
+      downPct: "Down payment is {pct} of the price.",
+      bindsFront: "Front-end limit binds",
+      bindsBack: "Back-end limit binds",
+      pmiNote: "PMI applies until about 20% equity: the loan is {ltv} of the price and the down payment is {downPct} of the price.",
+      noPmi: "No PMI assumed at this down payment.",
+      copied: "Summary copied.",
+      copyFail: "Copy failed. Select the numbers and copy them by hand.",
+      barLabel: "Monthly payment mix: {text}",
+      dash: "—"
+    };
+
+    // [SEC:helpers]
+    /**
+     * Fill {name} placeholders in one MSG string.
+     * @param {string} template - text with {name} tokens.
+     * @param {Object<string,string>} map - token name to text.
+     * @returns {string} Text with every token replaced.
+     * EDGE: unknown tokens stay as written so a missing map entry is visible.
+     * WHY: keeps all wording in MSG without a template library.
+     */
+    function fillMsg(template, map) {
+      return String(template).replace(/\{([a-zA-Z]+)\}/g, function (m, k) {
+        return Object.prototype.hasOwnProperty.call(map, k) ? String(map[k]) : m;
+      });
+    }
+
+    // [SEC:parse-number]
+    /**
+     * Parse a money or percent field that may contain $, commas and spaces.
+     * @param {string} text - raw field text, e.g. "1,500" or "$6.0".
+     * @returns {number} Finite number, or NaN when the text is not a plain decimal number.
+     * EDGE: empty, sign-only, letters, "12abc", Infinity and commas in odd places return NaN.
+     * WHY: thousands separators and a currency symbol are accepted per the spec; nothing is evaluated.
+     */
+    function parseNumber(text) {
+      if (typeof text !== "string") return NaN;
+      var t = text.trim().replace(/[$,]/g, "").replace(/\s+/g, "");
+      if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(t)) return NaN;
+      var n = Number(t);
+      return isFinite(n) ? n : NaN;
+    }
+
+    // [SEC:compute-pi]
+    /**
+     * Fixed-rate monthly principal and interest payment for a loan.
+     * @param {number} loan - loan principal in dollars (>= 0).
+     * @param {number} ratePct - annual interest rate in percent (>= 0).
+     * @param {number} years - loan term in years (> 0).
+     * @returns {number} Monthly payment in dollars, or NaN for bad inputs.
+     * EDGE: rate 0 uses loan / n; loan 0 gives 0; n <= 0 or bad values give NaN.
+     * WHY: standard annuity formula P&I = L*r / (1 - (1+r)^-n) with r = rate/1200 and n = years*12.
+     */
+    function monthlyPayment(loan, ratePct, years) {
+      if (!isFinite(loan) || !isFinite(ratePct) || !isFinite(years)) return NaN;
+      var n = years * MONTHS_PER_YEAR;
+      if (loan < 0 || ratePct < 0 || n <= 0) return NaN;
+      var r = ratePct / (PERCENT * MONTHS_PER_YEAR);
+      if (r === 0) return loan / n;
+      // expm1/log1p keep the divisor exact when r is tiny (1 + r would round to 1 and give 0).
+      var pay = (loan * r) / -Math.expm1(-n * Math.log1p(r));
+      return isFinite(pay) ? pay : (r < 1 ? loan / n : NaN);
+    }
+
+    // [SEC:compute-loan]
+    /**
+     * Loan principal supported by a given monthly principal and interest payment.
+     * @param {number} payment - monthly principal and interest in dollars (>= 0).
+     * @param {number} ratePct - annual interest rate in percent (>= 0).
+     * @param {number} years - loan term in years (> 0).
+     * @returns {number} Loan principal in dollars, or NaN for bad inputs.
+     * EDGE: rate 0 gives payment * n; negative values give NaN.
+     * WHY: inverse of the annuity formula: L = P*(1-(1+r)^-n)/r. Used by the tests as a cross-check.
+     */
+    function loanFromPayment(payment, ratePct, years) {
+      if (!isFinite(payment) || !isFinite(ratePct) || !isFinite(years)) return NaN;
+      var n = years * MONTHS_PER_YEAR;
+      if (payment < 0 || ratePct < 0 || n <= 0) return NaN;
+      var r = ratePct / (PERCENT * MONTHS_PER_YEAR);
+      if (r === 0) return payment * n;
+      return (payment * (1 - Math.pow(1 + r, -n))) / r;
+    }
+
+    // [SEC:compute-ceiling]
+    /**
+     * Monthly housing budget from the front-end and back-end guideline limits.
+     * @param {number} income - annual gross income in dollars (>= 0).
+     * @param {number} debts - other monthly debt payments in dollars (>= 0).
+     * @param {number} frontPct - front-end housing limit in percent.
+     * @param {number} backPct - back-end total debt limit in percent.
+     * @returns {{front:number, back:number, ceiling:number, binds:string}} Front and back ceilings in dollars; binds is "front" or "back" (front on a tie).
+     * EDGE: back ceiling can be negative when debts exceed the back-end limit; ceiling then takes that value.
+     * WHY: spec formula: M = income/12; front = M*front/100; back = M*back/100 - debts; ceiling = min(front, back).
+     */
+    function housingCeiling(income, debts, frontPct, backPct) {
+      var m = income / MONTHS_PER_YEAR;
+      var front = (m * frontPct) / PERCENT;
+      var back = (m * backPct) / PERCENT - debts;
+      // [DECISION] On an exact tie the front-end label is shown; the amount is the same.
+      var binds = front <= back ? "front" : "back";
+      return { front: front, back: back, ceiling: Math.min(front, back), binds: binds };
+    }
+
+    // [SEC:compute-cost]
+    /**
+     * Monthly ownership cost breakdown for a loan and down payment.
+     * @param {number} loan - loan principal in dollars (>= 0).
+     * @param {number} down - down payment in dollars (>= 0).
+     * @param {{rate:number, years:number, tax:number, insurance:number, hoa:number, pmi:number}} cfg - validated inputs.
+     * @returns {{pi:number, tax:number, ins:number, pmi:number, hoa:number, total:number, ltv:number}} Monthly costs in dollars.
+     * EDGE: price 0 gives ltv 0 and PMI 0; PMI is 0 when ltv <= 0.8.
+     * WHY: spec: tax = price*taxRate/1200; insurance = annual/12; PMI = ltv > 0.8 ? loan*pmiRate/1200 : 0; HOA as entered.
+     */
+    function monthlyCost(loan, down, cfg) {
+      var price = loan + down;
+      var pi = monthlyPayment(loan, cfg.rate, cfg.years);
+      var tax = (price * cfg.tax) / (PERCENT * MONTHS_PER_YEAR);
+      var ins = cfg.insurance / MONTHS_PER_YEAR;
+      var hoa = cfg.hoa;
+      var ltv = price > 0 ? loan / price : 0;
+      var pmi = ltv > PMI_LTV_CUTOFF ? (loan * cfg.pmi) / (PERCENT * MONTHS_PER_YEAR) : 0;
+      return { pi: pi, tax: tax, ins: ins, pmi: pmi, hoa: hoa, total: pi + tax + ins + pmi + hoa, ltv: ltv };
+    }
+
+    // [SEC:binary-search]
+    /**
+     * Largest loan whose total monthly cost fits the housing ceiling.
+     * @param {number} ceiling - monthly housing budget in dollars (> 0).
+     * @param {number} down - down payment in dollars (>= 0).
+     * @param {Object} cfg - validated inputs.
+     * @returns {number|null} Loan principal in dollars, or null when even a zero loan costs more than the ceiling.
+     * EDGE: cost is monotonic in loan (PMI only adds once ltv passes 0.8), so a bisection is exact to the cent.
+     * WHY: spec asks for binary search on [0, 1e9] with 100 iterations and a 1e-9 tolerance.
+     */
+    function maxLoanForPayment(ceiling, down, cfg) {
+      if (!(ceiling > 0)) return null;
+      // [DECISION] When even a zero loan costs more than the ceiling, show the same "no affordable payment" message.
+      if (monthlyCost(0, down, cfg).total > ceiling + TOL) return null;
+      var lo = 0, hi = MAX_LOAN;
+      for (var i = 0; i < SEARCH_STEPS; i += 1) {
+        var mid = (lo + hi) / 2;
+        if (monthlyCost(mid, down, cfg).total <= ceiling + TOL) lo = mid; else hi = mid;
+      }
+      return lo;
+    }
+
+    // [SEC:round]
+    /**
+     * Round a money amount half-up to whole cents.
+     * @param {number} value - amount in dollars.
+     * @returns {number} Amount rounded to 2 decimals, or NaN for bad input.
+     * EDGE: tiny floating excess is absorbed by a 1e-9 nudge so 2.005 rounds up as expected.
+     * WHY: spec asks for half-up display rounding to cents.
+     */
+    function roundCents(value) {
+      if (!isFinite(value)) return NaN;
+      var sign = value < 0 ? -1 : 1;
+      // At or above 2^52 dollars-and-cents a double has no cent digits left, so it is already whole cents.
+      if (Math.abs(value) >= 1e13) return value;
+      return sign * (Math.floor(Math.abs(value) * 100 + 0.5 + 1e-9) / 100);
+    }
+
+    // [SEC:format]
+    /**
+     * Format dollars with a $ sign, thousands separators and two decimals.
+     * @param {number} value - amount in dollars.
+     * @returns {string} e.g. "$386,845.47".
+     * EDGE: non-finite values give the dash from MSG; negative values keep a leading minus.
+     * WHY: display only; all arithmetic uses unrounded numbers.
+     */
+    function formatMoney(value) {
+      if (!isFinite(value)) return MSG.dash;
+      var r = roundCents(value);
+      var neg = r < 0;
+      var a = Math.abs(r);
+      // toFixed switches to exponent text from 1e21, so large whole values go through BigInt.
+      var parts = a >= 1e21 ? [BigInt(a).toString(), "00"] : a.toFixed(2).split(".");
+      var whole = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      return (neg ? "-" : "") + "$" + whole + "." + parts[1];
+    }
+
+    // [SEC:format-pct]
+    /**
+     * Format a percentage with one decimal place, rounded half-up.
+     * @param {number} value - fraction or percent value already scaled to percent.
+     * @returns {string} e.g. "7.8%".
+     * EDGE: non-finite values give the dash from MSG.
+     * WHY: down payment and LTV readouts share one format.
+     */
+    function formatPct(value) {
+      if (!isFinite(value)) return MSG.dash;
+      var r = Math.floor(value * 10 + 0.5 + 1e-9) / 10;
+      return r.toFixed(1) + "%";
+    }
+
+    // [SEC:validate]
+    /**
+     * Validate the raw form text and return typed inputs.
+     * @param {Object<string,string>} raw - field text keyed by input name.
+     * @returns {{ok:boolean, values?:Object, error?:string}} Parsed inputs, or the first error message.
+     * EDGE: blank fields, negative numbers, rates out of range, term outside 1-40 and non-integer custom terms.
+     * WHY: one gate before any arithmetic so the solver never sees NaN.
+     */
+    function validateInputs(raw) {
+      var income = parseNumber(raw.income);
+      if (!(income > 0)) return { ok: false, error: MSG.badIncome };
+      var debts = parseNumber(raw.debts);
+      if (!(debts >= 0)) return { ok: false, error: MSG.badDebts };
+      var down = parseNumber(raw.down);
+      if (!(down >= 0)) return { ok: false, error: MSG.badDown };
+      var rate = parseNumber(raw.rate);
+      if (!(rate >= 0)) return { ok: false, error: MSG.badRate };
+      var years;
+      if (raw.term === "custom") {
+        years = parseNumber(raw.termCustom);
+        // [DECISION] A custom term must be a whole number of years in 1-40; the select values are whole years.
+        if (!(years >= TERM_MIN && years <= TERM_MAX) || Math.floor(years) !== years) {
+          return { ok: false, error: MSG.badTerm };
+        }
+      } else {
+        years = parseNumber(raw.term);
+        if (!(years >= TERM_MIN && years <= TERM_MAX)) return { ok: false, error: MSG.badTerm };
+      }
+      var tax = parseNumber(raw.tax);
+      if (!(tax >= TAX_MIN && tax <= TAX_MAX)) return { ok: false, error: MSG.badTax };
+      var insurance = parseNumber(raw.insurance);
+      if (!(insurance >= 0)) return { ok: false, error: MSG.badInsurance };
+      var hoa = parseNumber(raw.hoa);
+      if (!(hoa >= 0)) return { ok: false, error: MSG.badHoa };
+      var pmi = parseNumber(raw.pmi);
+      if (!(pmi >= PMI_MIN && pmi <= PMI_MAX)) return { ok: false, error: MSG.badPmi };
+      var front = parseNumber(raw.front);
+      if (!(front >= FRONT_MIN && front <= FRONT_MAX)) return { ok: false, error: MSG.badFront };
+      var back = parseNumber(raw.back);
+      if (!(back >= BACK_MIN && back <= BACK_MAX)) return { ok: false, error: MSG.badBack };
+      return {
+        ok: true,
+        values: { income: income, debts: debts, down: down, rate: rate, years: years, tax: tax, insurance: insurance, hoa: hoa, pmi: pmi, front: front, back: back }
+      };
+    }
+
+    // [SEC:solve]
+    /**
+     * Solve the highest affordable home price for validated inputs.
+     * @param {Object} cfg - validated inputs from validateInputs.
+     * @returns {Object} {ok:true, price, loan, down, downPct, ltv, frontCeil, backCeil, binds, breakdown, pmiApplies} or {ok:false, error}.
+     * EDGE: ceiling <= 0 or a zero loan already over budget returns {ok:false, error: MSG.noPayment}.
+     * WHY: the spec defines the answer as the largest loan L with total monthly cost <= C, then price = L + down.
+     */
+    function solveAffordability(cfg) {
+      var ceil = housingCeiling(cfg.income, cfg.debts, cfg.front, cfg.back);
+      if (!(ceil.ceiling > 0)) return { ok: false, error: MSG.noPayment };
+      var loan = maxLoanForPayment(ceil.ceiling, cfg.down, cfg);
+      if (loan === null) return { ok: false, error: MSG.noPayment };
+      var price = loan + cfg.down;
+      var bd = monthlyCost(loan, cfg.down, cfg);
+      // A non-finite figure (for example an absurd rate) is never shown as a result.
+      if (![price, bd.pi, bd.tax, bd.ins, bd.pmi, bd.hoa, bd.total].every(isFinite)) return { ok: false, error: MSG.noPayment };
+      return {
+        ok: true,
+        price: price,
+        loan: loan,
+        down: cfg.down,
+        downPct: price > 0 ? (cfg.down / price) * PERCENT : 0,
+        ltv: price > 0 ? (loan / price) * PERCENT : 0,
+        frontCeil: ceil.front,
+        backCeil: ceil.back,
+        binds: ceil.binds,
+        breakdown: bd,
+        pmiApplies: bd.pmi > 0
+      };
+    }
+
+    // [SEC:format-summary]
+    /**
+     * Plain-text summary of a solved result for the copy button.
+     * @param {Object} res - result from solveAffordability.
+     * @returns {string} Multi-line summary text.
+     * EDGE: PMI line is included only when PMI applies.
+     * WHY: the spec asks for a copy summary; plain text works in any target.
+     */
+    function formatSummary(res) {
+      var b = res.breakdown;
+      var lines = [
+        "Estimated home price: " + formatMoney(res.price),
+        "Loan amount: " + formatMoney(res.loan),
+        "Down payment: " + formatMoney(res.down) + " (" + formatPct(res.downPct) + " of price)",
+        "Front-end ceiling: " + formatMoney(res.frontCeil),
+        "Back-end ceiling: " + formatMoney(res.backCeil),
+        "Binding limit: " + (res.binds === "front" ? MSG.bindsFront : MSG.bindsBack),
+        "Monthly payment:",
+        "  Principal and interest: " + formatMoney(b.pi),
+        "  Property tax: " + formatMoney(b.tax),
+        "  Home insurance: " + formatMoney(b.ins)
+      ];
+      if (res.pmiApplies) lines.push("  PMI: " + formatMoney(b.pmi));
+      lines.push("  HOA: " + formatMoney(b.hoa));
+      lines.push("  Total: " + formatMoney(b.total));
+      lines.push(res.pmiApplies
+        ? fillMsg(MSG.pmiNote, { ltv: formatPct(res.ltv), downPct: formatPct(res.downPct) })
+        : MSG.noPmi);
+      lines.push("Estimate only; not a loan offer or tax advice.");
+      return lines.join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:controller]
+    (function () {
+      /**
+       * Short alias for document.getElementById.
+       * @param {string} id - element id in the page.
+       * @returns {Element|null} The element, or null when the id is missing.
+       * EDGE: returns null instead of throwing for an unknown id.
+       * WHY: keeps the controller code short.
+       */
+      var $ = function (id) { return document.getElementById(id); };
+      var lastSummary = "";
+
+      /**
+       * Write a value into one element with textContent only.
+       * @param {string} id - element id in the page.
+       * @param {string} text - text to show.
+       * @returns {void}
+       * EDGE: a missing element is ignored so a partial DOM never throws.
+       * WHY: textContent keeps user input out of HTML sinks.
+       */
+      function setText(id, text) {
+        var el = $(id);
+        if (el) el.textContent = text;
+      }
+
+      /**
+       * Show or hide the custom term field to match the select value.
+       * @returns {void}
+       * EDGE: any select value other than "custom" hides the field.
+       * WHY: the custom input is only valid when Custom is chosen.
+       */
+      function syncTermCustom() {
+        var custom = $("term").value === "custom";
+        $("term-custom-wrap").hidden = !custom;
+      }
+
+      /**
+       * Read the raw text of every field into one object.
+       * @returns {Object<string,string>} Field text keyed by input name.
+       * EDGE: missing elements read as empty strings, which fail validation with a message.
+       * WHY: validateInputs takes plain text so it can be tested without the DOM.
+       */
+      function readForm() {
+        return {
+          income: $("income").value,
+          debts: $("debts").value,
+          down: $("down").value,
+          rate: $("rate").value,
+          term: $("term").value,
+          termCustom: $("term-custom").value,
+          tax: $("tax").value,
+          insurance: $("insurance").value,
+          hoa: $("hoa").value,
+          pmi: $("pmi").value,
+          front: $("front").value,
+          back: $("back").value
+        };
+      }
+
+      /**
+       * Clear the result panel and the copy output back to dashes.
+       * @returns {void}
+       * EDGE: leaves the form inputs untouched.
+       * WHY: stale numbers must not stay on screen when the inputs are invalid.
+       */
+      function clearResult() {
+        lastSummary = "";
+        ["out-price", "out-loan", "out-down", "out-front", "out-back", "out-binds", "out-pi", "out-tax", "out-ins", "out-pmi", "out-hoa", "out-total", "leg-pi", "leg-tax", "leg-ins", "leg-pmi", "leg-hoa"].forEach(function (id) { setText(id, MSG.dash); });
+        setText("out-down-pct", "");
+        setText("out-pmi-note", "");
+        setText("down-pct", "— of the price");
+        setText("copy-msg", "");
+        $("out-pmi-row").hidden = true;
+        $("out-pmi").hidden = true;
+        $("leg-pmi-item").hidden = true;
+        ["bar-pi", "bar-tax", "bar-ins", "bar-pmi", "bar-hoa"].forEach(function (id) { $(id).style.width = "0%"; });
+        $("copy-btn").disabled = true;
+      }
+
+      /**
+       * Show one solved result in the panel, bar and legend.
+       * @param {Object} res - result from solveAffordability.
+       * @returns {void}
+       * EDGE: PMI row and legend item are hidden when PMI is 0; bar segment widths sum to 100%.
+       * WHY: renders with textContent and CSS widths only; no HTML strings.
+       */
+      function renderResult(res) {
+        var b = res.breakdown;
+        setText("out-price", formatMoney(res.price));
+        setText("out-down-pct", fillMsg(MSG.downPct, { pct: formatPct(res.downPct) }));
+        setText("down-pct", formatPct(res.downPct) + " of the price");
+        setText("out-loan", formatMoney(res.loan));
+        setText("out-down", formatMoney(res.down));
+        setText("out-front", formatMoney(res.frontCeil));
+        setText("out-back", formatMoney(res.backCeil));
+        setText("out-binds", res.binds === "front" ? MSG.bindsFront : MSG.bindsBack);
+        setText("out-pmi-note", res.pmiApplies
+          ? fillMsg(MSG.pmiNote, { ltv: formatPct(res.ltv), downPct: formatPct(res.downPct) })
+          : MSG.noPmi);
+        setText("out-pi", formatMoney(b.pi));
+        setText("out-tax", formatMoney(b.tax));
+        setText("out-ins", formatMoney(b.ins));
+        setText("out-pmi", formatMoney(b.pmi));
+        setText("out-hoa", formatMoney(b.hoa));
+        setText("out-total", formatMoney(b.total));
+        $("out-pmi-row").hidden = !res.pmiApplies;
+        $("out-pmi").hidden = !res.pmiApplies;
+        $("leg-pmi-item").hidden = !res.pmiApplies;
+        var total = b.total > 0 ? b.total : 1;
+        var segs = [
+          ["bar-pi", b.pi], ["bar-tax", b.tax], ["bar-ins", b.ins], ["bar-pmi", res.pmiApplies ? b.pmi : 0], ["bar-hoa", b.hoa]
+        ];
+        segs.forEach(function (pair) {
+          var pct = pair[1] > 0 ? (pair[1] / total) * 100 : 0;
+          $(pair[0]).style.width = pct.toFixed(2) + "%";
+        });
+        setText("leg-pi", formatMoney(b.pi));
+        setText("leg-tax", formatMoney(b.tax));
+        setText("leg-ins", formatMoney(b.ins));
+        setText("leg-pmi", formatMoney(b.pmi));
+        setText("leg-hoa", formatMoney(b.hoa));
+        var mix = "Principal and interest " + formatPct(b.pi / total * 100)
+          + ", property tax " + formatPct(b.tax / total * 100)
+          + ", insurance " + formatPct(b.ins / total * 100)
+          + (res.pmiApplies ? ", PMI " + formatPct(b.pmi / total * 100) : "")
+          + ", HOA " + formatPct(b.hoa / total * 100) + ".";
+        $("pay-bar").setAttribute("aria-label", fillMsg(MSG.barLabel, { text: mix }));
+        lastSummary = formatSummary(res);
+        $("copy-btn").disabled = false;
+      }
+
+      /**
+       * Run validation and the solver for the current form, then update the page.
+       * @returns {void}
+       * EDGE: invalid inputs show the message in #form-msg and clear the result panel.
+       * WHY: one path for submit, live edits and Reset so the page never disagrees with itself.
+       */
+      function calculate() {
+        syncTermCustom();
+        var v = validateInputs(readForm());
+        if (!v.ok) {
+          clearResult();
+          setText("form-msg", v.error);
+          $("form-msg").className = "status err";
+          return;
+        }
+        var res = solveAffordability(v.values);
+        if (!res.ok) {
+          clearResult();
+          setText("form-msg", res.error);
+          $("form-msg").className = "status err";
+          return;
+        }
+        setText("form-msg", "");
+        $("form-msg").className = "status";
+        renderResult(res);
+      }
+
+      /**
+       * Copy text to the clipboard with a selection fallback.
+       * @param {string} text - plain text to copy.
+       * @returns {void}
+       * EDGE: a blocked or missing clipboard API uses a hidden textarea and execCommand; failure shows MSG.copyFail.
+       * WHY: the copy summary button must work offline and under the P0 policy.
+       */
+      function copyText(text) {
+        /**
+         * Show the copy result message.
+         * @param {string} m - message text.
+         * @param {string} kind - "ok" or "err".
+         * @returns {void}
+         * EDGE: none; writes text and class only.
+         * WHY: one helper keeps the status line consistent.
+         */
+        var done = function (m, kind) { setText("copy-msg", m); $("copy-msg").className = "status " + kind; };
+        /**
+         * Selection fallback for copy.
+         * @returns {boolean} True when the browser accepted the copy command.
+         * EDGE: some browsers reject execCommand; returns false then.
+         * WHY: keeps the button useful without the async clipboard API.
+         */
+        var fallback = function () {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          return ok;
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(MSG.copied, "ok"); }, function () {
+            var ok2 = fallback();
+            done(ok2 ? MSG.copied : MSG.copyFail, ok2 ? "ok" : "err");
+          });
+          return;
+        }
+        var ok = fallback();
+        done(ok ? MSG.copied : MSG.copyFail, ok ? "ok" : "err");
+      }
+
+      /**
+       * Restore the default field values and recalculate.
+       * @returns {void}
+       * EDGE: the custom term field is hidden again because the term select returns to 30 years.
+       * WHY: Reset must bring back the documented defaults.
+       */
+      function resetAll() {
+        $("income").value = DEFAULTS.income;
+        $("debts").value = DEFAULTS.debts;
+        $("down").value = DEFAULTS.down;
+        $("rate").value = DEFAULTS.rate;
+        $("term").value = DEFAULTS.term;
+        $("term-custom").value = DEFAULTS.termCustom;
+        $("tax").value = DEFAULTS.tax;
+        $("insurance").value = DEFAULTS.insurance;
+        $("hoa").value = DEFAULTS.hoa;
+        $("pmi").value = DEFAULTS.pmi;
+        $("front").value = DEFAULTS.front;
+        $("back").value = DEFAULTS.back;
+        calculate();
+      }
+
+      // [SEC:events-form]
+      /* form submit -> calculate; input/change -> calculate; reset-btn click -> resetAll; term change -> syncTermCustom. */
+      $("calc-form").addEventListener("submit", function (ev) { ev.preventDefault(); calculate(); });
+      $("calc-form").addEventListener("input", function () { calculate(); });
+      $("calc-form").addEventListener("change", function () { calculate(); });
+      $("reset-btn").addEventListener("click", function () { resetAll(); $("income").focus(); });
+      // [SEC:events-copy]
+      /* copy-btn click -> copyText(lastSummary); shows MSG.copied or MSG.copyFail in #copy-msg. */
+      $("copy-btn").addEventListener("click", function () {
+        if (!lastSummary) { setText("copy-msg", MSG.noPayment); $("copy-msg").className = "status err"; return; }
+        copyText(lastSummary);
+      });
+      // [SEC:events-key]
+      /* Escape (outside an input, textarea, select or editable element) -> resetAll (T53 guard). */
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape") return;
+        var t = e.target || document.activeElement;
+        var tag = t && t.tagName ? t.tagName : "";
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (t && t.isContentEditable)) return;
+        $("reset-btn").click();
+      });
+
+      // [SEC:theme]
+      /**
+       * Apply a theme to the page and sync the toggle label.
+       * @param {"light"|"dark"} theme - theme to apply.
+       * @returns {void}
+       * EDGE: any value other than "dark" is treated as light for the label.
+       * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+       */
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+        document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+      }
+      /**
+       * Pick the first theme from the system setting and follow later system changes until the user toggles.
+       * @returns {void}
+       * EDGE: without matchMedia the page starts light; old browsers use addListener.
+       * WHY: the theme stays in memory only, so the page stores nothing on the device.
+       */
+      (function initTheme() {
+        var choice = null;
+        var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+        applyTheme(mq && mq.matches ? "dark" : "light");
+        if (mq) {
+          /**
+           * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+           * @param {MediaQueryListEvent} ev - media query change event.
+           * @returns {void}
+           * EDGE: ignored after a manual toggle (choice is set).
+           * WHY: follows the system until the user picks a theme for this visit.
+           */
+          var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+          if (mq.addEventListener) mq.addEventListener("change", followSystem);
+          else if (mq.addListener) mq.addListener(followSystem);
+        }
+        /**
+         * Event handler for #themeBtn click -> flips between light and dark for this page view.
+         * @param {MouseEvent} event - click event (unused).
+         * @returns {void}
+         * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+         * WHY: users can override the system theme without any storage.
+         */
+        document.getElementById("themeBtn").addEventListener("click", function () {
+          var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+          choice = current === "dark" ? "light" : "dark";
+          applyTheme(choice);
+        });
+      })();
+
+      // [SEC:web-only]
+      /**
+       * Hide site-only links and controls when the page runs as a saved file from disk.
+       * @returns {void}
+       * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+       * WHY: a downloaded copy has no index.html page and nothing to download.
+       */
+      (function hideWebOnlyOnFile() {
+        if (location.protocol !== "file:") return;
+        document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+        document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+      })();
+
+      /* First render with the default values. */
+      calculate();
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

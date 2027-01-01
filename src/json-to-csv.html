@@ -1,0 +1,796 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        JSON to CSV
+Tool Slug:        json-to-csv
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   RFC 4180 CSV quoting; JSON (ECMA-404)
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Step 1 BUILDER / SELF_SMOKE)  2027-01-01  reports/review/json-to-csv-build.md
+  Lead:      pending
+  Security:  pending
+  QA:        pending
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>JSON to CSV — Flatten, Quote, Download</title>
+  <meta name="description" content="Convert a JSON array to CSV in your browser. Unions columns, flattens nested objects, escapes commas, quotes and newlines correctly. Free and private.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    #jsonIn,#csvOut{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.92rem}
+    .dropzone{border:2px dashed var(--line);border-radius:var(--r);padding:12px 14px;margin-top:14px}
+    .dropzone.drag{outline:3px solid var(--focus);outline-offset:2px}
+    .dropzone p{margin:0 0 8px}
+    .dropzone label{display:inline;margin:0}
+    .drop-trust{margin:8px 0 0}
+    .check{display:flex;align-items:center;gap:.5rem;font-weight:600;margin-bottom:.35rem}
+    .check input{flex:0 0 auto}
+    .fieldset{border:2px solid var(--line);border-radius:var(--r);padding:10px 12px;margin:0;min-width:0}
+    .fieldset legend{font-weight:700;padding-inline:4px}
+    .errlist{margin:12px 0 0;padding-left:1.2em;color:var(--err);font-weight:700}
+    .tone{border:3px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px;font-weight:600}
+    .cards{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}
+    .card{border:2px solid var(--line);border-radius:var(--r);padding:10px;min-width:0}
+    .card-k{display:block;font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+    .card-v{display:block;font-size:1.2rem;font-weight:800;overflow-wrap:anywhere}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="code-tools.html" data-category>Code and data</a></p>
+      <h1>JSON to CSV</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Turn a JSON array into CSV text with proper quoting, a union of columns and optional flattening of nested objects.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="json-to-csv.html" download="helpercove-json-to-csv.html">Save offline copy</a></p>
+      <p class="note type-trust">Paste freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage two" aria-label="Tool workspace">
+        <div class="controls">
+          <form id="toolForm" novalidate>
+            <label for="jsonIn">JSON input</label>
+            <textarea id="jsonIn" rows="9" spellcheck="false" placeholder="Paste a JSON array of objects or arrays"></textarea>
+            <div class="actions">
+              <button id="convertBtn" type="submit" class="btn-main">Convert to CSV</button>
+              <button id="resetBtn" type="button">Reset to sample</button>
+            </div>
+            <div id="dropZone" class="dropzone">
+              <p><label for="fileInput">Choose a file</label> or drop a .json or .txt file here (max 5 MB).</p>
+              <input id="fileInput" type="file" accept=".json,.txt,application/json,text/plain">
+              <p class="note drop-trust">The file is read on this page and is never uploaded.</p>
+            </div>
+            <div class="fields" style="margin-top:14px">
+              <div>
+                <label for="delimSel">Delimiter</label>
+                <select id="delimSel">
+                  <option value="comma" selected>Comma</option>
+                  <option value="semicolon">Semicolon</option>
+                  <option value="tab">Tab</option>
+                  <option value="pipe">Pipe</option>
+                </select>
+              </div>
+              <fieldset class="fieldset">
+                <legend>Options</legend>
+                <label class="check" for="flattenChk"><input id="flattenChk" type="checkbox" checked> Flatten nested objects (a.b)</label>
+                <label class="check" for="headerChk"><input id="headerChk" type="checkbox" checked> Include header row</label>
+              </fieldset>
+            </div>
+            <ul id="errList" class="errlist" role="alert" hidden></ul>
+            <label for="csvOut" style="margin-top:1rem">CSV output</label>
+            <textarea id="csvOut" rows="9" readonly spellcheck="false" placeholder="CSV appears here"></textarea>
+            <div class="actions">
+              <button id="copyBtn" type="button" disabled>Copy CSV</button>
+              <button id="downloadBtn" type="button" disabled>Download data.csv</button>
+            </div>
+            <div id="statusMsg" class="status" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+        <aside aria-label="Result summary">
+          <div class="cards">
+            <div class="card"><span class="card-k">Rows</span><span class="card-v" id="statRows">—</span></div>
+            <div class="card"><span class="card-k">Columns</span><span class="card-v" id="statCols">—</span></div>
+            <div class="card"><span class="card-k">Delimiter</span><span class="card-v" id="statDelim">—</span></div>
+          </div>
+          <div class="tone" id="toneCard" role="status" aria-live="polite">Ready. Paste JSON or open a file to convert it.</div>
+          <p class="note">Limits: input 5 MB, output 20 MB, flatten depth 5 key levels. A literal dotted key can collide with a flattened path; the later value wins. Converted locally in this page; nothing is uploaded.</p>
+        </aside>
+      </section>
+      <section class="prose" aria-label="About JSON to CSV">
+        <h2>About JSON to CSV</h2>
+        <p>Paste a JSON array of objects or arrays and get CSV text. Columns are the union of all keys in first-seen order, missing values become empty cells, and fields are quoted per RFC 4180 when they contain the delimiter, a quote or a line break. A single JSON object becomes one row, and an array of plain values becomes one column named <code>value</code>.</p>
+        <h2>Limits</h2>
+        <p>Input is capped at 5 MB, output at 20 MB, and flattening stops after 5 key levels; deeper objects stay as JSON text in a cell. When flattening is on, a literal dotted key can collide with a flattened path and the later value wins. Everything runs in your browser; no data is uploaded or stored.</p>
+        <h2>Questions</h2>
+        <h3>How are different keys in different objects handled?</h3>
+        <p>The header is the union of all keys, and missing values become empty cells.</p>
+        <h3>What happens to nested objects?</h3>
+        <p>They are flattened to dotted columns such as <code>user.name</code> by default. Turn flattening off to keep them as JSON text.</p>
+        <h3>Is my data sent anywhere?</h3>
+        <p>No. Parsing and CSV building run entirely in this page.</p>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="json-to-csv.html" download="helpercove-json-to-csv.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/json-to-csv.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/json-to-csv/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:limits]
+    // [LIMIT] Input cap 5 MB, output cap 20 MB, flatten depth 5 key levels (spec json-to-csv).
+    var MAX_INPUT = 5 * 1024 * 1024;      // bytes of UTF-8 input text
+    var MAX_OUTPUT = 20 * 1024 * 1024;    // bytes of UTF-8 CSV output
+    var MAX_DEPTH = 5;                    // maximum key levels kept while flattening
+    var DEBOUNCE_MS = 250;                // ms delay for live convert while typing
+    // [LIMIT] The four allowed delimiter choices and their labels.
+    var DELIMITERS = {
+      comma: { char: ",", label: "Comma" },
+      semicolon: { char: ";", label: "Semicolon" },
+      tab: { char: "\t", label: "Tab" },
+      pipe: { char: "|", label: "Pipe" }
+    };
+    // [DECISION] Sample data shown on boot; matches the mapping of name and role columns.
+    var SAMPLE = '[{"name":"Ada","role":"Engineer"},{"name":"Grace","role":"Admiral"}]';
+
+    // [SEC:messages]
+    // All user-facing text lives here so reviewers can check every message in one place.
+    var MSG = {
+      empty: "Paste JSON text first.",
+      tooBig: "JSON text is over 5 MB.",
+      badDelim: "Delimiter must be comma, semicolon, tab, or pipe.",
+      invalidJson: "Invalid JSON: ",
+      badTop: "Expected a JSON array of objects or arrays",
+      noRows: "No rows to convert.",
+      noColumns: "No columns to convert.",
+      outTooBig: "Output is over 20 MB.",
+      badFile: "Choose a .json or .txt file.",
+      readErr: "Could not read this file.",
+      copyOk: "CSV copied.",
+      copyFail: "Copy failed. Select the CSV text and copy it yourself.",
+      downloaded: "CSV file downloaded.",
+      sampleLoaded: "Sample restored.",
+      toneOk: " rows × ",
+      toneMid: " columns as CSV · ",
+      toneLocal: ". Converted locally in this page; nothing is uploaded.",
+      headerOn: "header row included",
+      headerOff: "no header row",
+      toneIdle: "Ready. Paste JSON or open a file to convert it."
+    };
+
+    // [SEC:byte-size]
+    /**
+     * Counts the UTF-8 bytes of a string without sending it anywhere.
+     * @param {string} text - text to measure.
+     * @returns {number} byte length in UTF-8.
+     * EDGE: falls back to character count if TextEncoder is missing.
+     * WHY: size limits are defined in bytes, not characters, so emoji and accents count correctly.
+     */
+    function utf8Bytes(text) {
+      if (typeof TextEncoder === "function") return new TextEncoder().encode(text).length;
+      return String(text).length;
+    }
+
+    // [SEC:value-kind]
+    /**
+     * Tells whether a value is a plain object (not null and not an array).
+     * @param {*} value - any parsed JSON value.
+     * @returns {boolean} true for plain objects.
+     * EDGE: null, arrays, strings, numbers and booleans return false.
+     * WHY: flattening and column detection only recurse into plain objects.
+     */
+    function isPlainObject(value) {
+      return value !== null && typeof value === "object" && !Array.isArray(value);
+    }
+
+    // [SEC:flatten]
+    /**
+     * Turns one object row into a flat key/value map, optionally joining nested keys with dots.
+     * @param {*} obj - one row value (plain object, array or primitive).
+     * @param {boolean} flatten - true to expand nested plain objects up to MAX_DEPTH key levels.
+     * @returns {Object} flat map of column key to cell value.
+     * EDGE: non-object rows become one "value" key; deeper objects and arrays stay as leaf values.
+     * WHY: spec flattenRow rule; nested keys use a.b so headers stay one plain CSV column each.
+     */
+    function flattenRow(obj, flatten) {
+      if (!isPlainObject(obj)) { var wrap = Object.create(null); wrap.value = obj; return wrap; }
+      var out = Object.create(null); // null prototype so a "__proto__" key stays an ordinary column
+      if (!flatten) {
+        Object.keys(obj).forEach(function (k) { out[k] = obj[k]; });
+        return out;
+      }
+      /**
+       * Recursively copies keys of one nested object into the flat output.
+       * @param {Object} source - object at the current level.
+       * @param {string} prefix - dotted key prefix from parent levels.
+       * @param {number} level - 1-based key level of the keys in source.
+       * @returns {void}
+       * EDGE: stops expanding at MAX_DEPTH so very deep data cannot grow the column count.
+       * WHY: the spec allows at most five key levels; deeper objects stay as JSON text.
+       */
+      function walk(source, prefix, level) {
+        Object.keys(source).forEach(function (k) {
+          var key = prefix ? prefix + "." + k : k;
+          var v = source[k];
+          if (isPlainObject(v) && level < MAX_DEPTH) {
+            walk(v, key, level + 1);
+          } else {
+            out[key] = v;
+          }
+        });
+      }
+      walk(obj, "", 1);
+      return out;
+    }
+
+    // [SEC:cell-text]
+    /**
+     * Converts one JSON cell value to the plain text placed in a CSV field.
+     * @param {*} value - cell value from a flat row or array row.
+     * @returns {string} empty for null/undefined, plain text for scalars, JSON text for objects/arrays.
+     * EDGE: objects and arrays are JSON.stringify'd; undefined stringify falls back to empty text.
+     * WHY: spec cell rule; no locale formatting so numbers stay exactly as in the JSON.
+     */
+    function cellText(value) {
+      if (value === null || value === undefined) return "";
+      if (typeof value === "string") return value;
+      if (typeof value === "number" || typeof value === "boolean") return String(value);
+      var json = JSON.stringify(value);
+      return typeof json === "string" ? json : "";
+    }
+
+    // [SEC:csv-escape]
+    // [SECURITY] User cells pass through this quoting rule; output only ever goes to .value or textContent.
+    /**
+     * Quotes one CSV field per RFC 4180 when it contains the delimiter, a quote or a line break.
+     * @param {string} text - cell or header text.
+     * @param {string} delim - the chosen delimiter character.
+     * @returns {string} CSV-safe field text.
+     * EDGE: embedded quotes are doubled; plain text is returned unchanged.
+     * WHY: RFC 4180 section 2.6 and 2.7 quoting rule used by spreadsheet programs.
+     */
+    function escapeField(text, delim) {
+      if (text.indexOf(delim) !== -1 || /["\r\n]/.test(text)) {
+        return '"' + text.replace(/"/g, '""') + '"';
+      }
+      return text;
+    }
+
+    // [SEC:convert]
+    /**
+     * Converts JSON text to CSV text with the chosen delimiter, flattening and header options.
+     * @param {string} text - raw JSON text from the textarea or a file.
+     * @param {{delimiter:string, flatten:boolean, header:boolean}} opts - conversion options.
+     * @returns {{ok:boolean, csv?:string, rowCount?:number, columnCount?:number, delimiterLabel?:string, headerIncluded?:boolean, errors?:string[]}} result, never throws.
+     * EDGE: empty, over 5 MB, bad JSON, wrong top-level type, empty arrays, zero columns, over 20 MB output.
+     * WHY: spec convert contract; pure function so the worked test cases run without the DOM.
+     */
+    function convert(text, opts) {
+      var options = opts || {};
+      var delim = DELIMITERS[options.delimiter || "comma"];
+      if (!delim) return { ok: false, errors: [MSG.badDelim] };
+      if (typeof text !== "string") return { ok: false, errors: [MSG.empty] };
+      if (utf8Bytes(text) > MAX_INPUT) return { ok: false, errors: [MSG.tooBig] };
+      if (text.trim() === "") return { ok: false, errors: [MSG.empty] };
+      var data;
+      try { data = JSON.parse(text); }
+      catch (e) { return { ok: false, errors: [MSG.invalidJson + String((e && e.message) || "syntax error")] }; }
+      var headerWanted = options.header !== false;
+      var flatten = options.flatten !== false;
+      var rawRows;
+      if (Array.isArray(data)) {
+        if (data.length === 0) return { ok: false, errors: [MSG.noRows] };
+        rawRows = data;
+      } else if (isPlainObject(data)) {
+        rawRows = [data];
+      } else {
+        return { ok: false, errors: [MSG.badTop] };
+      }
+      var allArrays = rawRows.every(function (r) { return Array.isArray(r); });
+      var lines = [];
+      var outBytes = 0;   // running UTF-8 size of the CSV (lines plus CRLF joins)
+      var overflow = false;
+      /**
+       * Adds one record and tracks the output size so the 20 MB cap stops work early.
+       * @param {string} line - one finished CSV record.
+       * @returns {boolean} false once the output cap is passed.
+       * EDGE: counts 2 bytes per CRLF join.
+       * WHY: the cap must bound memory, not be checked after everything is built.
+       */
+      function addLine(line) {
+        outBytes += utf8Bytes(line) + (lines.length ? 2 : 0);
+        if (outBytes > MAX_OUTPUT) { overflow = true; return false; }
+        lines.push(line);
+        return true;
+      }
+      var columnCount = 0;
+      var headerIncluded = false;
+      if (allArrays) {
+        rawRows.forEach(function (r) { if (r.length > columnCount) columnCount = r.length; });
+        if (columnCount === 0) return { ok: false, errors: [MSG.noColumns] };
+        for (var ri = 0; ri < rawRows.length && !overflow; ri += 1) {
+          var cells = [];
+          for (var i = 0; i < columnCount; i += 1) cells.push(escapeField(cellText(rawRows[ri][i]), delim.char));
+          addLine(cells.join(delim.char));
+        }
+      } else {
+        var columns = [];
+        var seen = Object.create(null);
+        var flatRows = rawRows.map(function (r) {
+          var flat = flattenRow(r, flatten);
+          Object.keys(flat).forEach(function (k) { if (!seen[k]) { seen[k] = true; columns.push(k); } });
+          return flat;
+        });
+        if (columns.length === 0) return { ok: false, errors: [MSG.noColumns] };
+        columnCount = columns.length;
+        headerIncluded = headerWanted;
+        if (headerWanted) {
+          addLine(columns.map(function (k) { return escapeField(k, delim.char); }).join(delim.char));
+        }
+        for (var fi = 0; fi < flatRows.length && !overflow; fi += 1) {
+          var flat = flatRows[fi];
+          addLine(columns.map(function (k) { return escapeField(cellText(flat[k]), delim.char); }).join(delim.char));
+        }
+      }
+      if (overflow) return { ok: false, errors: [MSG.outTooBig] };
+      var csv = lines.join("\r\n");
+      return { ok: true, csv: csv, rowCount: rawRows.length, columnCount: columnCount, delimiterLabel: delim.label, headerIncluded: headerIncluded };
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    // Memory-only state: the converted CSV text and the pending debounce timer. Nothing is stored.
+    var state = { csv: "", timer: 0 };
+
+    // [SEC:dom-helpers]
+    /**
+     * Shortcut for document.getElementById.
+     * @param {string} id - element id in this page.
+     * @returns {HTMLElement} the element.
+     * EDGE: returns null when the id is missing; callers only use ids present in the markup.
+     * WHY: keeps the controller terse and avoids repeated document lookups.
+     */
+    function $(id) { return document.getElementById(id); }
+    /**
+     * Shows one line of status text under the output buttons.
+     * @param {string} text - message to show.
+     * @param {string} kind - "ok", "err" or "" for neutral styling.
+     * @returns {void}
+     * EDGE: empty text clears the line.
+     * WHY: one place sets textContent and class so status never uses HTML.
+     */
+    function setStatus(text, kind) {
+      var el = $("statusMsg");
+      el.textContent = text || "";
+      el.className = "status " + (kind || "");
+    }
+
+    // [SEC:render-errors]
+    /**
+     * Shows or clears the inline error list with textContent only.
+     * @param {string[]} errors - error messages to list; empty hides the list.
+     * @returns {void}
+     * EDGE: hidden when the list is empty; each error is one list item.
+     * WHY: errors are built as text nodes only, so page text cannot inject markup.
+     */
+    function showErrors(errors) {
+      var list = $("errList");
+      while (list.firstChild) list.removeChild(list.firstChild);
+      if (!errors || !errors.length) { list.hidden = true; return; }
+      errors.forEach(function (message) {
+        var li = document.createElement("li");
+        li.textContent = message;
+        list.appendChild(li);
+      });
+      list.hidden = false;
+    }
+
+    // [SEC:render]
+    /**
+     * Paints an invalid conversion: clears the output, disables export buttons and shows errors.
+     * @param {string[]} errors - error messages from convert().
+     * @returns {void}
+     * EDGE: any previous CSV text is removed so stale output is never copied or downloaded.
+     * WHY: spec says Copy and Download are disabled while input is invalid.
+     */
+    function renderInvalid(errors) {
+      state.csv = "";
+      $("csvOut").value = "";
+      $("copyBtn").disabled = true;
+      $("downloadBtn").disabled = true;
+      showErrors(errors);
+      $("statRows").textContent = "—";
+      $("statCols").textContent = "—";
+      $("statDelim").textContent = "—";
+      $("toneCard").textContent = MSG.toneIdle;
+    }
+    /**
+     * Paints a valid conversion: fills the output, enables export buttons and updates cards.
+     * @param {{csv:string, rowCount:number, columnCount:number, delimiterLabel:string, headerIncluded:boolean}} res - convert result.
+     * @returns {void}
+     * EDGE: headerIncluded false is shown as "no header row".
+     * WHY: one render path keeps tone card, stat cards and output text in agreement.
+     */
+    function renderValid(res) {
+      state.csv = res.csv;
+      $("csvOut").value = res.csv;
+      $("copyBtn").disabled = false;
+      $("downloadBtn").disabled = false;
+      showErrors([]);
+      $("statRows").textContent = String(res.rowCount);
+      $("statCols").textContent = String(res.columnCount);
+      $("statDelim").textContent = res.delimiterLabel;
+      $("toneCard").textContent = res.rowCount + MSG.toneOk + res.columnCount + MSG.toneMid +
+        res.delimiterLabel + " · " + (res.headerIncluded ? MSG.headerOn : MSG.headerOff) + MSG.toneLocal;
+    }
+    /**
+     * Reads the form controls, calls convert() and paints the result.
+     * @returns {void}
+     * EDGE: invalid input clears the existing CSV and shows the error list.
+     * WHY: the single entry point used by boot, typing, option changes and file loads.
+     */
+    function runConvert() {
+      var res = convert($("jsonIn").value, {
+        delimiter: $("delimSel").value,
+        flatten: $("flattenChk").checked,
+        header: $("headerChk").checked
+      });
+      if (!res.ok) { renderInvalid(res.errors); return; }
+      renderValid(res);
+    }
+
+    // [SEC:copy]
+    /**
+     * Copies the current CSV text to the clipboard, with a select-and-copy fallback.
+     * @returns {void}
+     * EDGE: without the async clipboard API, or when it rejects, uses execCommand on the output box.
+     * WHY: spec copy rule; the fallback still works on file:// pages.
+     */
+    function copyCsv() {
+      if (!state.csv) return;
+      /**
+       * Fallback copy path: selects the output textarea and asks the browser to copy it.
+       * @returns {void}
+       * EDGE: shows an error message when execCommand returns false or throws.
+       * WHY: navigator.clipboard is unavailable on some file:// contexts.
+       */
+      function fallbackCopy() {
+        try {
+          $("csvOut").focus();
+          $("csvOut").select();
+          var ok = document.execCommand("copy");
+          setStatus(ok ? MSG.copyOk : MSG.copyFail, ok ? "ok" : "err");
+        } catch (e) {
+          setStatus(MSG.copyFail, "err");
+        }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(state.csv).then(function () { setStatus(MSG.copyOk, "ok"); }, fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    // [SEC:download]
+    // [SECURITY] Local Blob URL only; the object URL is revoked after the click and no request is made.
+    /**
+     * Downloads the current CSV text as a local data.csv Blob and revokes the object URL.
+     * @returns {void}
+     * EDGE: does nothing when there is no CSV; the temporary link is removed after the click.
+     * WHY: spec download rule; Blob URLs keep the export entirely on the device.
+     */
+    function downloadCsv() {
+      if (!state.csv) return;
+      var blob = new Blob([state.csv], { type: "text/csv;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      link.href = url;
+      link.download = "data.csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      setStatus(MSG.downloaded, "ok");
+    }
+
+    // [SEC:file-read]
+    // [SECURITY] Local FileReader only, 5 MB cap, extension/type check; nothing is uploaded.
+    /**
+     * Reads a chosen or dropped .json/.txt file locally and converts it.
+     * @param {File} file - file from the input or drop event.
+     * @returns {void}
+     * EDGE: wrong type or over 5 MB shows an inline error; read errors show an inline error.
+     * WHY: files are read with FileReader only; nothing is sent to a server.
+     */
+    function loadFile(file) {
+      if (!file) return;
+      var okType = /\.(json|txt)$/i.test(file.name) || file.type === "application/json" || file.type === "text/plain";
+      if (!okType) { renderInvalid([MSG.badFile]); setStatus("", ""); return; }
+      if (file.size > MAX_INPUT) { renderInvalid([MSG.tooBig]); setStatus("", ""); return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        $("jsonIn").value = String(reader.result || "");
+        setStatus("Loaded " + file.name + ".", "ok");
+        runConvert();
+      };
+      reader.onerror = function () { renderInvalid([MSG.readErr]); };
+      reader.onabort = function () { renderInvalid([MSG.readErr]); };
+      reader.readAsText(file, "utf-8");
+    }
+
+    // [SEC:events-input]
+    /**
+     * Schedules a conversion 250 ms after the last keystroke (live convert).
+     * @returns {void}
+     * EDGE: repeated input replaces the pending timer, so only the last edit converts.
+     * WHY: spec live 250 ms debounce; keeps large JSON responsive while typing.
+     */
+    function scheduleConvert() {
+      if (state.timer) clearTimeout(state.timer);
+      // Exports stay off until the current text converts, so stale CSV cannot be copied or downloaded.
+      state.csv = "";
+      $("copyBtn").disabled = true;
+      $("downloadBtn").disabled = true;
+      state.timer = setTimeout(function () { state.timer = 0; runConvert(); }, DEBOUNCE_MS);
+    }
+    /**
+     * Restores the sample JSON and default options, then converts.
+     * @returns {void}
+     * EDGE: clears any pending debounce timer and status line first.
+     * WHY: the Reset to sample button must always return to a known valid state.
+     */
+    function resetToSample() {
+      if (state.timer) { clearTimeout(state.timer); state.timer = 0; }
+      $("jsonIn").value = SAMPLE;
+      $("delimSel").value = "comma";
+      $("flattenChk").checked = true;
+      $("headerChk").checked = true;
+      setStatus(MSG.sampleLoaded, "ok");
+      runConvert();
+    }
+
+    // [SEC:bind-events]
+    /* Event wiring: which element, which function, what it shows on failure. */
+    (function bindEvents() {
+      var form = $("toolForm");
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (state.timer) { clearTimeout(state.timer); state.timer = 0; }
+        setStatus("", "");
+        runConvert();
+      });
+      $("jsonIn").addEventListener("input", scheduleConvert);
+      $("delimSel").addEventListener("change", function () { setStatus("", ""); runConvert(); });
+      $("flattenChk").addEventListener("change", function () { setStatus("", ""); runConvert(); });
+      $("headerChk").addEventListener("change", function () { setStatus("", ""); runConvert(); });
+      $("resetBtn").addEventListener("click", resetToSample);
+      $("copyBtn").addEventListener("click", copyCsv);
+      $("downloadBtn").addEventListener("click", downloadCsv);
+      $("fileInput").addEventListener("change", function () {
+        var input = $("fileInput");
+        if (input.files && input.files.length) loadFile(input.files[0]);
+        input.value = "";
+      });
+      var zone = $("dropZone");
+      zone.addEventListener("dragover", function (ev) { ev.preventDefault(); zone.classList.add("drag"); });
+      zone.addEventListener("dragleave", function () { zone.classList.remove("drag"); });
+      zone.addEventListener("drop", function (ev) {
+        ev.preventDefault();
+        zone.classList.remove("drag");
+        var files = ev.dataTransfer && ev.dataTransfer.files;
+        if (files && files.length) loadFile(files[0]);
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key !== "Escape") return;
+        var target = ev.target || document.activeElement;
+        var tag = target && target.tagName ? target.tagName : "";
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (target && target.isContentEditable)) return;
+        resetToSample();
+      });
+    })();
+
+    // [SEC:boot]
+    /* Boot: load the sample JSON once, then convert it so the page starts with output. */
+    (function boot() {
+      $("jsonIn").value = SAMPLE;
+      runConvert();
+    })();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

@@ -1,0 +1,1307 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        CSV Cleaner and Merger
+Tool Slug:        csv-cleaner
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   RFC 4180 (CSV), spec docs/build/csv-cleaner.md, pure JavaScript state machine
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Subagent  2027-01-01  DRAFT  reports/review/csv-cleaner-build.md
+  Lead:      <model>  <date>  <verdict>  findings n / fixed n / accepted n
+  Security:  <model>  <date>  <verdict>  rounds n
+  QA:        <model>  <date>  <verdict>  Big5 PASS  Fallback n/a
+  Fix rounds: n    Final sign-off: <model> <date>
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>CSV Cleaner and Merger — Trim, Dedupe, Merge CSV Free</title>
+  <meta name="description" content="Merge several CSV files, remove blank and duplicate rows, trim spaces, hide columns and download a clean CSV. Everything runs in your browser; no upload.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    fieldset{border:var(--bw) solid var(--line);border-radius:var(--r);padding:12px 14px 14px;margin:0 0 16px;min-width:0}
+    legend{font-weight:800;padding-inline:.3rem}
+    .dropzone{border:3px dashed var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+    .dropzone.over{outline:3px solid var(--focus);outline-offset:2px}
+    .dropzone p{margin:0 0 10px}
+    .dropzone .lab{margin-top:4px}
+    .check{display:flex;align-items:flex-start;gap:.55rem;font-weight:600;min-height:44px;margin:0}
+    .check input{margin-top:.3rem;flex:0 0 auto}
+    .opts{display:grid;gap:2px 18px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+    .filelist{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+    .filechip{display:inline-flex;align-items:center;gap:.5rem;border:var(--bw) solid var(--line);border-radius:28px;padding:.25rem .35rem .25rem .85rem;max-width:100%}
+    .filechip span{overflow-wrap:anywhere}
+    .filechip button{min-height:34px;padding:.25rem .7rem;font-size:.9rem}
+    .cols{display:flex;flex-wrap:wrap;gap:2px 18px}
+    .cols .check{min-width:120px}
+    .badge{display:inline-block;border:var(--bw) solid var(--line);border-radius:28px;padding:.3rem .8rem;font-weight:700}
+    .stats{list-style:none;padding:0;margin:0 0 8px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+    .stat{border:var(--bw) solid var(--line);border-radius:var(--r);padding:.55rem .75rem;min-width:0}
+    .stat span{display:block;font-size:.86rem;color:var(--muted)}
+    .stat b{display:block;font-size:1.25rem;overflow-wrap:anywhere}
+    .tablewrap{max-width:100%;overflow-x:auto;border:var(--bw) solid var(--line);border-radius:var(--r)}
+    .preview{border-collapse:collapse;width:100%;font-size:.92rem}
+    .preview th,.preview td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:.4rem .55rem;text-align:left;vertical-align:top;overflow-wrap:anywhere;min-width:7ch}
+    .preview th{font-weight:800}
+    .preview tr:last-child td{border-bottom:0}
+    .preview th:last-child,.preview td:last-child{border-right:0}
+    .controls h2{font-size:1.15rem;margin:22px 0 .4rem}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="code-tools.html" data-category>Code and data</a></p>
+      <h1>CSV Cleaner and Merger</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Merge CSV files, trim cells, remove blank and duplicate rows, hide columns and download a clean CSV.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="csv-cleaner.html" download="helpercove-csv-cleaner.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage" aria-label="Tool workspace">
+        <div class="controls">
+          <fieldset>
+            <legend>CSV files</legend>
+            <div class="dropzone" id="drop-zone">
+              <p><strong>Drop CSV files here</strong>, or pick them with the chooser. Files are read on your device and never uploaded.</p>
+              <label class="lab" for="file-input">Choose one or more CSV files (up to 50 MB each)</label>
+              <input type="file" id="file-input" accept=".csv,text/csv" multiple>
+              <div class="actions">
+                <button type="button" id="sample-btn">Load sample set</button>
+                <button type="button" id="clear-btn">Clear</button>
+              </div>
+            </div>
+            <ul id="files-list" class="filelist" aria-label="Loaded files"></ul>
+          </fieldset>
+
+          <fieldset>
+            <legend>Clean-up options</legend>
+            <div class="fields">
+              <div class="full opts">
+                <label class="check" for="opt-trim"><input type="checkbox" id="opt-trim" checked> Trim spaces from cells</label>
+                <label class="check" for="opt-blank"><input type="checkbox" id="opt-blank" checked> Remove blank rows</label>
+                <label class="check" for="opt-dedupe"><input type="checkbox" id="opt-dedupe" checked> Remove duplicate rows</label>
+                <label class="check" for="opt-ignore-case"><input type="checkbox" id="opt-ignore-case"> Ignore letter case when comparing</label>
+                <label class="check" for="opt-merge"><input type="checkbox" id="opt-merge" checked> Merge files</label>
+              </div>
+              <div>
+                <label for="dedupe-key">Duplicate key</label>
+                <select id="dedupe-key"><option value="__all__">All columns</option></select>
+              </div>
+            </div>
+            <p class="note">Merge off uses only the first file. A duplicate key that is unknown or hidden falls back to all columns.</p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Columns</legend>
+            <p class="note" id="cols-empty">Load files to choose columns.</p>
+            <div class="cols" id="cols-list"></div>
+            <p class="note">Uncheck a column to leave it out of the preview, stats and download.</p>
+          </fieldset>
+
+          <div class="actions">
+            <button type="button" id="download-btn" class="btn-main" disabled>Download cleaned CSV</button>
+            <span id="busy-badge" class="badge" hidden>Processing large input…</span>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+          <div id="warning-msg" class="status err" role="alert" hidden></div>
+
+          <h2>Stats</h2>
+          <ul class="stats" id="stats-list" aria-label="Cleaning stats">
+            <li class="stat"><span>Rows before</span><b id="stat-rows-before">0</b></li>
+            <li class="stat"><span>Blank rows removed</span><b id="stat-blank-removed">0</b></li>
+            <li class="stat"><span>Duplicates removed</span><b id="stat-duplicates-removed">0</b></li>
+            <li class="stat"><span>Rows after</span><b id="stat-rows-after">0</b></li>
+            <li class="stat"><span>Files used</span><b id="stat-files-used">0</b></li>
+            <li class="stat"><span>Files ignored</span><b id="stat-files-ignored">0</b></li>
+            <li class="stat"><span>Columns before</span><b id="stat-columns-before">0</b></li>
+            <li class="stat"><span>Columns after</span><b id="stat-columns-after">0</b></li>
+          </ul>
+          <p class="note" id="merge-note"></p>
+
+          <h2>Preview</h2>
+          <p class="note" id="preview-note">Load CSV files to see the preview.</p>
+          <div class="tablewrap">
+            <table class="preview" id="preview-table" aria-label="Preview of cleaned rows">
+              <thead id="preview-head"></thead>
+              <tbody id="preview-body"></tbody>
+            </table>
+          </div>
+          <p class="note">The preview shows the first 25 processed rows; the download has every row. The download is UTF-8 with a BOM and CRLF line ends, so spreadsheet apps open it with correct accents.</p>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="csv-cleaner.html" download="helpercove-csv-cleaner.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/csv-cleaner.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+      <section class="prose" aria-labelledby="aboutHeading">
+        <h2 id="aboutHeading">How this tool works</h2>
+        <ol>
+          <li><strong>Add CSV files.</strong> Drop one or more <code>.csv</code> files on the box, or pick them with the chooser. Each file is read on your device and shows as a chip with a Remove button.</li>
+          <li><strong>Or load the sample set.</strong> The sample button loads two small contact files so you can try the tool at once.</li>
+          <li><strong>Pick the options.</strong> Trim spaces, remove blank rows, remove duplicate rows, ignore letter case, and merge files are on or off with one click. Choose the duplicate key: all columns, or one column.</li>
+          <li><strong>Check the columns.</strong> Uncheck a column to leave it out of the preview, the stats and the download.</li>
+          <li><strong>Review and download.</strong> The stats show what changed, and the preview shows the first 25 rows. Download the result as <code>cleaned.csv</code>.</li>
+        </ol>
+        <h3>How merging and cleaning work</h3>
+        <p>Files are processed in this fixed order:</p>
+        <ol>
+          <li>Parse each file with RFC 4180 rules: quoted commas, doubled quotes and line breaks inside quotes stay in the cell. A leading byte order mark is dropped.</li>
+          <li>Merge on: headers are matched without regard to letter case or surrounding spaces, and the output has every column from every file in first-seen order. Missing cells stay empty. Merge off: only the first file is used.</li>
+          <li>Trim spaces from cells (when on).</li>
+          <li>Remove blank rows: a row is blank when every cell is empty.</li>
+          <li>Remove duplicate rows: the first row with a key is kept. The key is all columns, or the chosen column; key cells are trimmed and lowercased when "Ignore letter case" is on.</li>
+          <li>Hide the unchecked columns, then show the preview and build the download.</li>
+        </ol>
+        <h3>Limits and safety</h3>
+        <ul>
+          <li>Each file can be up to 50 MB. Bigger files are not read and show a plain message.</li>
+          <li>The preview shows the first 25 rows. With 50,000 rows or more, a change waits 200 ms and shows a short processing badge before the result updates.</li>
+          <li>Headers with an empty name become <code>Column N</code>; repeated names get <code> (2)</code>, <code> (3)</code> and so on. Short rows are padded with empty cells; extra cells get their own <code>Column N</code> header.</li>
+          <li>An unclosed quoted field shows a warning, and the rest of the file is read as one cell.</li>
+          <li>Cell text is shown as plain text, never as HTML. Nothing is uploaded or saved, and the page makes no network requests (<code>connect-src 'none'</code>).</li>
+        </ul>
+        <table>
+          <thead><tr><th scope="col">Output</th><th scope="col">Format</th></tr></thead>
+          <tbody>
+            <tr><td>Character set</td><td>UTF-8 with a byte order mark (<code>\uFEFF</code>) at the start.</td></tr>
+            <tr><td>Line ends</td><td>CRLF (<code>\r\n</code>) after every record.</td></tr>
+            <tr><td>Quoting</td><td>RFC 4180: a cell is quoted when it holds a comma, a double quote or a line break; embedded quotes are doubled.</td></tr>
+            <tr><td>Columns</td><td>Visible columns only, in the merged column order.</td></tr>
+          </tbody>
+        </table>
+        <h3>Questions and answers</h3>
+        <details>
+          <summary>Are my CSV files uploaded?</summary>
+          <p>No. Each file is read in your browser, merged and cleaned on the page; nothing leaves your device.</p>
+        </details>
+        <details>
+          <summary>How does merging handle different column names?</summary>
+          <p>Column names are matched without regard to letter case and spaces, and the result has every column from every file. Missing cells stay empty.</p>
+        </details>
+        <details>
+          <summary>Which duplicate row is kept?</summary>
+          <p>The first one. Later rows with the same key (all columns, or the chosen key column) are removed.</p>
+        </details>
+        <p class="boundary note">Limits: 50 MB per file, 25-row preview, 50,000-row debounce. The download is plain CSV, not an Excel workbook.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/csv-cleaner/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    /* All limits and user-facing text in one place; no storage and no network. */
+    const PREVIEW_LIMIT = 25;                         // [LIMIT] rows shown in the preview table
+    const MAX_FILE_BYTES = 50 * 1024 * 1024;           // [LIMIT] bytes per input file (50 MB)
+    const LARGE_ROW_THRESHOLD = 50000;                 // [LIMIT] rows that switch recompute to debounced mode
+    const DEBOUNCE_MS = 200;                           // [PERF] wait before recomputing a large data set (spec)
+    const ALL_COLUMNS = "__all__";                     // [DECISION] select value meaning "dedupe on every column"
+    const DEDUPE_COL_PREFIX = "col:";                  // [DECISION] select values for one column start with this, so a header named __all__ never equals ALL_COLUMNS
+    const CSV_BOM = "\uFEFF";                          // UTF-8 byte order mark written at the start of the download
+    const DOWNLOAD_NAME = "cleaned.csv";               // [DECISION] export file name from the spec
+    const MSG = {
+      columnName: function (n) { return "Column " + n; },
+      allColumns: "All columns",
+      unclosedQuote: "Unclosed quoted field. The rest of the file was read as one cell.",
+      unsupportedFile: function (name) { return name + " is not a CSV file and was not added."; },
+      fileTooBig: function (name) { return name + " is over 50 MB and was not added."; },
+      readFailed: function (name) { return "Could not read " + name + ". Try again."; },
+      loaded: function (n) { return n === 1 ? "1 file loaded and processed on your device." : n + " files loaded and processed on your device."; },
+      removed: function (name) { return name + " removed."; },
+      sample: "Sample set loaded: 2 files processed on your device.",
+      cleared: "Cleared. Choose CSV files to start again.",
+      merged: function (n, cols) { return "Merged " + n + " files into " + cols + " columns with a union header."; },
+      singleFile: function (name) { return "Using 1 file: " + name + "."; },
+      mergeOff: function (name, n) {
+        if (n === 0) return "Merge is off: only the first file (" + name + ") is used.";
+        return "Merge is off: only the first file (" + name + ") is used. " + n + (n === 1 ? " other file is ignored." : " other files are ignored.");
+      },
+      previewNote: function (shown, total) { return "Showing the first " + shown + " of " + total + " rows."; },
+      previewNone: "No rows to preview.",
+      noFiles: "Load CSV files to see the preview.",
+      noColumns: "All columns are hidden. Show at least one column to preview or download.",
+      downloadReady: "Download saved as cleaned.csv.",
+      nothingToDownload: "No visible columns to download."
+    };
+
+    // [SEC:parse-csv]
+    /**
+     * Parse CSV text with an RFC 4180-style state machine.
+     * @param {string} text - raw CSV text of any size (the caller enforces the 50 MB file cap).
+     * @returns {{rows: string[][], warnings: string[]}} Rows of raw cell strings, plus warnings.
+     * EDGE: leading BOM stripped; empty text gives no rows; a trailing newline adds no row; an empty line gives [""].
+     * WHY: RFC 4180 says quotes, doubled quotes and newlines inside quotes are cell data, not separators.
+     */
+    function parseCSV(text) {
+      const warnings = [];
+      if (typeof text !== "string" || text.length === 0) return { rows: [], warnings: warnings };
+      const s = text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text;
+      if (s.length === 0) return { rows: [], warnings: warnings };
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+      let recordStarted = false;
+      let i = 0;
+      const n = s.length;
+      while (i < n) {
+        const ch = s[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (s[i + 1] === '"') { field += '"'; i += 2; continue; }
+            inQuotes = false; i += 1; continue;
+          }
+          if (ch === "\r") { if (s[i + 1] === "\n") i += 1; field += "\n"; i += 1; continue; }
+          field += ch; i += 1; continue;
+        }
+        if (ch === '"' && field === "") { inQuotes = true; recordStarted = true; i += 1; continue; }
+        if (ch === ",") { row.push(field); field = ""; recordStarted = true; i += 1; continue; }
+        if (ch === "\r" || ch === "\n") {
+          if (ch === "\r" && s[i + 1] === "\n") i += 2; else i += 1;
+          row.push(field); field = ""; rows.push(row); row = []; recordStarted = false; continue;
+        }
+        field += ch; recordStarted = true; i += 1;
+      }
+      if (inQuotes) {
+        warnings.push(MSG.unclosedQuote);
+        row.push(field); rows.push(row);
+      } else if (recordStarted || row.length > 0 || field !== "") {
+        row.push(field); rows.push(row);
+      }
+      return { rows: rows, warnings: warnings };
+    }
+
+    // [SEC:table-build]
+    /**
+     * Build a header row and fixed-width data rows from one CSV text.
+     * @param {string} name - file name shown on the chip and in notes.
+     * @param {string} text - file text.
+     * @returns {{name:string, headers:string[], rows:string[][], warnings:string[]}} Parsed table.
+     * EDGE: empty file gives no headers or rows; blank header cells become "Column N"; repeated names become "name (2)".
+     * WHY: the spec fixes the first header spelling, padded short rows and generated extra headers.
+     */
+    function tableFromText(name, text) {
+      const parsed = parseCSV(text);
+      const raw = parsed.rows;
+      if (!raw.length) return { name: String(name || ""), headers: [], rows: [], warnings: parsed.warnings };
+      let width = 0;
+      raw.forEach(function (r) { if (r.length > width) width = r.length; });
+      const headRaw = raw[0];
+      const headers = [];
+      const seen = Object.create(null);
+      for (let i = 0; i < width; i++) {
+        let base = i < headRaw.length ? String(headRaw[i]).trim() : "";
+        if (base === "") base = MSG.columnName(i + 1);
+        let cand = base;
+        let suffix = 2;
+        while (seen[cand.toLowerCase()]) { cand = base + " (" + suffix + ")"; suffix += 1; }
+        seen[cand.toLowerCase()] = true;
+        headers.push(cand);
+      }
+      const rows = [];
+      for (let r = 1; r < raw.length; r++) {
+        const out = [];
+        for (let c = 0; c < width; c++) out.push(c < raw[r].length ? raw[r][c] : "");
+        rows.push(out);
+      }
+      return { name: String(name || ""), headers: headers, rows: rows, warnings: parsed.warnings };
+    }
+
+    // [SEC:headers-union]
+    /**
+     * List merged column names in first-seen order.
+     * @param {{headers:string[]}[]} tables - parsed tables in file order.
+     * @param {boolean} merge - true for a union header, false for the first table only.
+     * @returns {string[]} Header names.
+     * EDGE: no tables gives []; names match case-insensitively after trimming and keep the first spelling.
+     * WHY: the columns panel, dedupe list and processTables must all use the same union.
+     */
+    function unionHeaders(tables, merge) {
+      if (!tables || !tables.length) return [];
+      if (!merge) return tables[0].headers.slice();
+      const out = [];
+      const seen = Object.create(null);
+      tables.forEach(function (t) {
+        (t.headers || []).forEach(function (h) {
+          const label = String(h === null || h === undefined ? "" : h).trim();
+          const k = label.toLowerCase();
+          if (seen[k]) return;
+          seen[k] = true;
+          out.push(label);
+        });
+      });
+      return out;
+    }
+    /**
+     * Find the column index for a dedupe key.
+     * @param {string|number} key - ALL_COLUMNS, a header name, or an index.
+     * @param {string[]} headers - union headers.
+     * @returns {number} Column index, or -1 for all columns or an unknown key.
+     * EDGE: unknown names, out-of-range numbers, empty text and ALL_COLUMNS return -1 (all columns).
+     * WHY: the spec says an invalid key falls back to all columns instead of dropping rows wrongly.
+     */
+    function resolveKeyIndex(key, headers) {
+      if (key === null || key === undefined) return -1;
+      if (typeof key === "number") return (key >= 0 && key < headers.length) ? key : -1;
+      const k = String(key).trim();
+      if (k === "" || k === ALL_COLUMNS) return -1;
+      const lower = k.toLowerCase();
+      for (let i = 0; i < headers.length; i++) {
+        if (String(headers[i]).trim().toLowerCase() === lower) return i;
+      }
+      return -1;
+    }
+
+    // [SEC:compute-options]
+    /**
+     * Fill every option with its spec default.
+     * @param {object} options - partial options from the page.
+     * @returns {object} Full options: trim, removeBlank, removeDuplicates, ignoreCase, merge, dedupeKey, hiddenColumns.
+     * EDGE: missing fields use the defaults (trim/blank/dedupe/merge on, ignoreCase off, all columns).
+     * WHY: one default table keeps processTables deterministic for the smoke tests.
+     */
+    function normalizeOptions(options) {
+      const o = options || {};
+      return {
+        trim: o.trim !== false,
+        removeBlank: o.removeBlank !== false,
+        removeDuplicates: o.removeDuplicates !== false,
+        ignoreCase: o.ignoreCase === true,
+        merge: o.merge !== false,
+        dedupeKey: (o.dedupeKey === undefined || o.dedupeKey === null) ? ALL_COLUMNS : o.dedupeKey,
+        hiddenColumns: Array.isArray(o.hiddenColumns) ? o.hiddenColumns.slice() : []
+      };
+    }
+    /**
+     * Turn hidden column names or indexes into a map of hidden indexes.
+     * @param {Array<string|number>} hiddenColumns - header names or indexes chosen in the Columns panel.
+     * @param {string[]} headers - union headers.
+     * @returns {object} Map with each hidden column index set to true.
+     * EDGE: unknown names are ignored; name matching is case-insensitive after trimming.
+     * WHY: the spec lets hiddenColumns hold either header names or indexes.
+     */
+    function hiddenIndexMap(hiddenColumns, headers) {
+      const map = Object.create(null);
+      (hiddenColumns || []).forEach(function (h) {
+        if (typeof h === "number") {
+          if (h >= 0 && h < headers.length && Math.floor(h) === h) map[h] = true;
+          return;
+        }
+        const k = String(h === null || h === undefined ? "" : h).trim().toLowerCase();
+        for (let i = 0; i < headers.length; i++) {
+          if (String(headers[i]).trim().toLowerCase() === k) { map[i] = true; return; }
+        }
+      });
+      return map;
+    }
+
+    // [SEC:compute-merge]
+    /**
+     * Combine tables into one header list and aligned rows.
+     * @param {{name:string, headers:string[], rows:string[][]}[]} tables - tables in file order.
+     * @param {object} o - normalised options (uses merge).
+     * @returns {{headers:string[], rows:string[][], filesUsed:number, filesIgnored:number, mergeNote:string}} Merged data.
+     * EDGE: merge off ignores later files; merge on matches headers case-insensitively; missing cells become "".
+     * WHY: merge keeps first-seen column order and pads missing cells so every row has the union width.
+     */
+    function buildUnionRows(tables, o) {
+      if (!tables.length) return { headers: [], rows: [], filesUsed: 0, filesIgnored: 0, mergeNote: "" };
+      if (!o.merge) {
+        const first = tables[0];
+        const rows = first.rows.map(function (r) { return r.slice(0, first.headers.length); });
+        return {
+          headers: first.headers.slice(),
+          rows: rows,
+          filesUsed: 1,
+          filesIgnored: tables.length - 1,
+          mergeNote: MSG.mergeOff(first.name, tables.length - 1)
+        };
+      }
+      const headers = unionHeaders(tables, true);
+      const pos = Object.create(null);
+      headers.forEach(function (h, i) { pos[String(h).trim().toLowerCase()] = i; });
+      const rows = [];
+      tables.forEach(function (t) {
+        const map = t.headers.map(function (h) { return pos[String(h).trim().toLowerCase()]; });
+        t.rows.forEach(function (r) {
+          const out = [];
+          for (let k = 0; k < headers.length; k++) out.push("");
+          for (let j = 0; j < map.length; j++) {
+            if (map[j] === undefined) continue;
+            const v = j < r.length ? r[j] : "";
+            out[map[j]] = v === null || v === undefined ? "" : String(v);
+          }
+          rows.push(out);
+        });
+      });
+      const note = tables.length > 1 ? MSG.merged(tables.length, headers.length) : MSG.singleFile(tables[0].name);
+      return { headers: headers, rows: rows, filesUsed: tables.length, filesIgnored: 0, mergeNote: note };
+    }
+
+    // [SEC:compute-clean]
+    /**
+     * Trim cells, drop blank rows, drop duplicate rows and project visible columns.
+     * @param {string[]} headers - union headers.
+     * @param {string[][]} rows - merged rows.
+     * @param {object} o - normalised options.
+     * @param {object} hiddenMap - hidden column index map.
+     * @returns {{allRows:string[][], rows:string[][], rowsBefore:number, blankRemoved:number, duplicatesRemoved:number, columnsBefore:number, columnsAfter:number, visibleIndexes:number[]}} Cleaned data.
+     * EDGE: a hidden dedupe key falls back to all columns; a blank row has every cell empty; key parts are always trimmed.
+     * WHY: processing order is fixed by the spec: trim, blank, dedupe, then project visible columns.
+     */
+    function cleanRows(headers, rows, o, hiddenMap) {
+      const columnsBefore = headers.length;
+      let work = rows.map(function (r) {
+        const out = [];
+        for (let i = 0; i < columnsBefore; i++) {
+          const v = i < r.length && r[i] !== null && r[i] !== undefined ? String(r[i]) : "";
+          out.push(o.trim ? v.trim() : v);
+        }
+        return out;
+      });
+      const rowsBefore = work.length;
+      let blankRemoved = 0;
+      if (o.removeBlank) {
+        work = work.filter(function (r) {
+          const blank = r.every(function (c) { return c === ""; });
+          if (blank) blankRemoved += 1;
+          return !blank;
+        });
+      }
+      let duplicatesRemoved = 0;
+      if (o.removeDuplicates) {
+        let keyIndex = resolveKeyIndex(o.dedupeKey, headers);
+        if (keyIndex >= 0 && hiddenMap[keyIndex]) keyIndex = -1;
+        const seen = Object.create(null);
+        work = work.filter(function (r) {
+          const parts = keyIndex >= 0 ? [r[keyIndex]] : r;
+          const key = JSON.stringify(parts.map(function (p) {
+            let s = String(p === null || p === undefined ? "" : p).trim();
+            if (o.ignoreCase) s = s.toLowerCase();
+            return s;
+          }));
+          if (seen[key]) { duplicatesRemoved += 1; return false; }
+          seen[key] = true;
+          return true;
+        });
+      }
+      const visibleIndexes = [];
+      for (let i = 0; i < columnsBefore; i++) { if (!hiddenMap[i]) visibleIndexes.push(i); }
+      const projected = work.map(function (r) {
+        return visibleIndexes.map(function (i) { return r[i] === undefined ? "" : r[i]; });
+      });
+      return {
+        allRows: work,
+        rows: projected,
+        rowsBefore: rowsBefore,
+        blankRemoved: blankRemoved,
+        duplicatesRemoved: duplicatesRemoved,
+        columnsBefore: columnsBefore,
+        columnsAfter: visibleIndexes.length,
+        visibleIndexes: visibleIndexes
+      };
+    }
+
+    // [SEC:compute]
+    /**
+     * Run the full clean-and-merge pipeline on parsed tables.
+     * @param {{name:string, headers:string[], rows:string[][], warnings?:string[]}[]} tables - parsed tables in file order.
+     * @param {object} options - cleaning options (trim, removeBlank, removeDuplicates, ignoreCase, merge, dedupeKey, hiddenColumns).
+     * @returns {{headers:string[], outputHeaders:string[], columns:object[], rows:string[][], outputRows:string[][], stats:object, mergeNote:string, warnings:string[]}} Result.
+     * EDGE: no tables gives an empty result; all columns hidden gives empty outputHeaders; warnings are de-duplicated.
+     * WHY: pure function so the smoke tests can run without the DOM (spec build notes).
+     */
+    function processTables(tables, options) {
+      const o = normalizeOptions(options);
+      const list = Array.isArray(tables) ? tables : [];
+      const warnings = [];
+      list.forEach(function (t) {
+        (t.warnings || []).forEach(function (w) { if (warnings.indexOf(w) === -1) warnings.push(w); });
+      });
+      const merged = buildUnionRows(list, o);
+      const hiddenMap = hiddenIndexMap(o.hiddenColumns, merged.headers);
+      const cleaned = cleanRows(merged.headers, merged.rows, o, hiddenMap);
+      const outputHeaders = cleaned.visibleIndexes.map(function (i) { return merged.headers[i]; });
+      const columns = cleaned.visibleIndexes.map(function (i) { return { index: i, header: merged.headers[i] }; });
+      const stats = {
+        rowsBefore: cleaned.rowsBefore,
+        blankRemoved: cleaned.blankRemoved,
+        duplicatesRemoved: cleaned.duplicatesRemoved,
+        rowsAfter: cleaned.rows.length,
+        filesUsed: merged.filesUsed,
+        filesIgnored: merged.filesIgnored,
+        columnsBefore: cleaned.columnsBefore,
+        columnsAfter: cleaned.columnsAfter
+      };
+      return {
+        headers: merged.headers,
+        outputHeaders: outputHeaders,
+        columns: columns,
+        rows: cleaned.allRows,
+        outputRows: cleaned.rows,
+        stats: stats,
+        mergeNote: merged.mergeNote,
+        warnings: warnings
+      };
+    }
+
+    // [SEC:export]
+    /**
+     * Quote one CSV field per RFC 4180 when it holds a comma, quote or line break.
+     * @param {*} value - cell value (null/undefined become empty).
+     * @returns {string} Escaped field text.
+     * EDGE: embedded quotes are doubled; plain values pass through unchanged.
+     * WHY: RFC 4180 quoting keeps the download parseable by any spreadsheet.
+     */
+    function csvEscape(value) {
+      const s = value === null || value === undefined ? "" : String(value);
+      if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+    /**
+     * Build the full download text with BOM, CRLF records and visible columns only.
+     * @param {object} result - result from processTables.
+     * @returns {string} CSV text, or "" when no column is visible.
+     * EDGE: empty result or no outputHeaders returns ""; every record ends with CRLF.
+     * WHY: the spec fixes the BOM and CRLF so spreadsheet apps show accents correctly.
+     */
+    function buildCSVDownload(result) {
+      if (!result || !Array.isArray(result.outputHeaders) || result.outputHeaders.length === 0) return "";
+      const lines = [result.outputHeaders.map(csvEscape).join(",")];
+      (result.outputRows || []).forEach(function (r) { lines.push(r.map(csvEscape).join(",")); });
+      return CSV_BOM + lines.join("\r\n") + "\r\n";
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    /* [SEC:file-load] [SEC:render-*] [SEC:events-*] [SEC:export-download] all keep state in memory only. */
+    const state = {
+      tables: [],              // parsed tables in the order the files were added
+      hidden: [],              // header names whose column is unchecked
+      dedupeKey: ALL_COLUMNS,  // selected duplicate key (value of #dedupe-key)
+      loadToken: 0,            // bumps on Clear and Sample so stale file reads are ignored
+      lastResult: null,        // last result from processTables
+      timer: 0,                // pending debounce timer id for large input
+      columnsSignature: "",    // last rendered column list (avoids focus loss)
+      dedupeSignature: ""      // last built dedupe key options
+    };
+    const SAMPLE_FILES = [
+      {
+        name: "contacts-a.csv",
+        text: "email,name,company,notes\r\nAlice@Example.com,Alice Smith,Acme Co,\"VIP, quoted \"\"note\"\"\"\r\nbob@example.com,Bob Jones,Beta Ltd,\r\n\r\ncarol@example.com,Carol White,Acme Co,Partner\r\n , , , \r\nbob@example.com,Bob Jones,Beta Ltd,\r\n"
+      },
+      {
+        name: "contacts-b.csv",
+        text: "Email,name,company,notes,phone,country\r\ndave@example.com,Dave Brown,Delta Inc,Follow up,555-0102,USA\r\n\r\nerin@example.com,Erin Lee,Echo Co,New lead,555-0103,Canada\r\nfrank@example.com,Frank Green,Foxtrot,,555-0104,UK\r\ngrace@example.com,Grace Hall,Golf Co,Referral,555-0105,USA\r\n"
+      }
+    ];
+
+    // [SEC:helpers]
+    /**
+     * Get an element by id.
+     * @param {string} id - element id in this page.
+     * @returns {HTMLElement} The element.
+     * EDGE: returns null only when the markup is broken.
+     * WHY: one short helper keeps the event code readable.
+     */
+    function $(id) { return document.getElementById(id); }
+    /**
+     * Write the status line as plain text with a style class.
+     * @param {string} message - text to show.
+     * @param {string} kind - "" , "ok" or "err".
+     * @returns {void}
+     * EDGE: empty message clears the line.
+     * WHY: one helper keeps every status write plain-text and styled the same way.
+     */
+    function showStatus(message, kind) {
+      $("status-msg").textContent = message || "";
+      $("status-msg").className = "status " + (kind || "");
+    }
+    /**
+     * Add one option element to a select.
+     * @param {HTMLSelectElement} select - target select.
+     * @param {string} value - option value.
+     * @param {string} label - visible option text.
+     * @returns {void}
+     * EDGE: duplicates are prevented by the caller's signature check.
+     * WHY: textContent and value keep header text plain, never markup.
+     */
+    function appendOption(select, value, label) {
+      const opt = document.createElement("option");
+      opt.value = value;
+      opt.textContent = label;
+      select.appendChild(opt);
+    }
+
+    // [SEC:file-load]
+    /**
+     * Tell whether a picked file is accepted as CSV.
+     * @param {File} file - picked or dropped file.
+     * @returns {boolean} True for text/csv or a name ending in .csv.
+     * EDGE: an empty type is accepted only when the name ends in .csv (case-insensitive).
+     * WHY: the spec accepts text/csv or .csv and rejects other files with a message.
+     */
+    function isCsvFile(file) {
+      const name = String((file && file.name) || "").toLowerCase();
+      return (file && file.type === "text/csv") || name.slice(-4) === ".csv";
+    }
+    /**
+     * Read picked or dropped files and add each as a table.
+     * @param {FileList|File[]} fileList - files from the input or a drop.
+     * @returns {void}
+     * EDGE: non-CSV files and files over 50 MB are skipped with a message; a stale read after Clear or Sample is ignored.
+     * WHY: the load token stops a slow read from adding a file after the user cleared or reloaded the sample.
+     */
+    function addFiles(fileList) {
+      const files = [];
+      for (let i = 0; i < fileList.length; i++) files.push(fileList[i]);
+      if (!files.length) return;
+      const token = state.loadToken;
+      const errors = [];
+      const accepted = [];
+      files.forEach(function (f) {
+        if (!isCsvFile(f)) { errors.push(MSG.unsupportedFile(f.name)); return; }
+        if (f.size > MAX_FILE_BYTES) { errors.push(MSG.fileTooBig(f.name)); return; }
+        accepted.push(f);
+      });
+      if (!accepted.length) { showStatus(errors.join(" "), "err"); return; }
+      let chain = Promise.resolve();
+      accepted.forEach(function (f) {
+        chain = chain.then(function () {
+          return f.text().then(function (text) {
+            if (token !== state.loadToken) return;
+            state.tables.push(tableFromText(f.name, text));
+            renderFiles();
+            scheduleRecompute();
+          }, function () {
+            if (token !== state.loadToken) return;
+            errors.push(MSG.readFailed(f.name));
+          });
+        });
+      });
+      chain.then(function () {
+        if (token !== state.loadToken) return;
+        if (errors.length) showStatus(errors.concat(MSG.loaded(state.tables.length)).join(" "), "err");
+        else showStatus(MSG.loaded(state.tables.length), "ok");
+      });
+    }
+    /**
+     * Remove one loaded file by its position and recompute.
+     * @param {number} index - table index in state.tables.
+     * @returns {void}
+     * EDGE: an out-of-range index does nothing.
+     * WHY: the chip Remove button must drop the file and refresh the preview at once.
+     */
+    function removeTable(index) {
+      const removed = state.tables[index];
+      if (!removed) return;
+      state.tables.splice(index, 1);
+      renderFiles();
+      scheduleRecompute();
+      showStatus(MSG.removed(removed.name), "ok");
+    }
+    /**
+     * Put the checkboxes back to their spec defaults.
+     * @returns {void}
+     * EDGE: does not touch the loaded files.
+     * WHY: the sample set must be judged with the default options.
+     */
+    function setDefaultOptions() {
+      $("opt-trim").checked = true;
+      $("opt-blank").checked = true;
+      $("opt-dedupe").checked = true;
+      $("opt-ignore-case").checked = false;
+      $("opt-merge").checked = true;
+      $("dedupe-key").value = ALL_COLUMNS;
+    }
+    /**
+     * Load the two-file sample set and reset options and column choices.
+     * @returns {void}
+     * EDGE: invalidates pending file reads through the load token.
+     * WHY: the sample set must always give the documented sample result.
+     */
+    function loadSample() {
+      state.loadToken += 1;
+      state.hidden = [];
+      state.dedupeKey = ALL_COLUMNS;
+      setDefaultOptions();
+      state.tables = SAMPLE_FILES.map(function (f) { return tableFromText(f.name, f.text); });
+      renderFiles();
+      scheduleRecompute();
+      showStatus(MSG.sample, "ok");
+    }
+    /**
+     * Remove all files and reset the panel, preview and options to defaults.
+     * @returns {void}
+     * EDGE: cancels a pending large-input timer and invalidates pending reads.
+     * WHY: Clear must leave the page as fresh as a first load.
+     */
+    function clearAll() {
+      state.loadToken += 1;
+      if (state.timer) { clearTimeout(state.timer); state.timer = 0; }
+      $("busy-badge").hidden = true;
+      state.tables = [];
+      state.hidden = [];
+      state.dedupeKey = ALL_COLUMNS;
+      state.lastResult = null;
+      setDefaultOptions();
+      renderFiles();
+      recompute();
+      showStatus(MSG.cleared, "");
+      $("file-input").value = "";
+    }
+
+    // [SEC:render-files]
+    /**
+     * Draw the file chips with a Remove button for each loaded file.
+     * @returns {void}
+     * EDGE: an empty file list shows nothing.
+     * WHY: chips use textContent only, so file names can never inject markup.
+     */
+    function renderFiles() {
+      const list = $("files-list");
+      list.textContent = "";
+      state.tables.forEach(function (t, idx) {
+        const li = document.createElement("li");
+        li.className = "filechip";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = t.name;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "Remove";
+        btn.setAttribute("aria-label", "Remove " + t.name);
+        btn.addEventListener("click", function () { removeTable(idx); });
+        li.appendChild(nameSpan);
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+    }
+
+    // [SEC:render-columns]
+    /**
+     * Draw the column checkboxes, or sync them when the column list is unchanged.
+     * @param {string[]} union - union header names.
+     * @returns {void}
+     * EDGE: an empty list hides the checkboxes and shows the hint.
+     * WHY: rebuilding only on a new column list keeps keyboard focus on the checkbox just toggled.
+     */
+    function renderColumns(union) {
+      const signature = JSON.stringify(union);
+      if (signature === state.columnsSignature) { syncColumnChecks(); return; }
+      state.columnsSignature = signature;
+      const box = $("cols-list");
+      box.textContent = "";
+      $("cols-empty").hidden = union.length > 0;
+      union.forEach(function (h) {
+        const lab = document.createElement("label");
+        lab.className = "check";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = state.hidden.indexOf(h) === -1;
+        cb.setAttribute("data-col", h);
+        cb.addEventListener("change", onColumnChange);
+        const span = document.createElement("span");
+        span.textContent = h;
+        lab.appendChild(cb);
+        lab.appendChild(span);
+        box.appendChild(lab);
+      });
+    }
+    /**
+     * Copy the hidden-column state onto the existing checkboxes.
+     * @returns {void}
+     * EDGE: does nothing when no boxes are drawn yet.
+     * WHY: keeps checkboxes in step after a recompute without rebuilding them.
+     */
+    function syncColumnChecks() {
+      const boxes = $("cols-list").querySelectorAll("input[data-col]");
+      for (let i = 0; i < boxes.length; i++) {
+        boxes[i].checked = state.hidden.indexOf(boxes[i].getAttribute("data-col")) === -1;
+      }
+    }
+    /**
+     * Collect the unchecked column names and recompute.
+     * @returns {void}
+     * EDGE: no boxes gives an empty hidden list.
+     * WHY: the Columns panel is the only place that sets hidden columns.
+     */
+    function onColumnChange() {
+      const boxes = $("cols-list").querySelectorAll("input[data-col]");
+      const hidden = [];
+      for (let i = 0; i < boxes.length; i++) {
+        if (!boxes[i].checked) hidden.push(boxes[i].getAttribute("data-col"));
+      }
+      state.hidden = hidden;
+      scheduleRecompute();
+    }
+
+    // [SEC:render-dedupe]
+    /**
+     * Fill the duplicate key select with All columns plus each union header.
+     * @param {string[]} union - union header names.
+     * @returns {void}
+     * EDGE: keeps the selected key when it still exists, else falls back to All columns.
+     * WHY: options rebuild only when the header list changes, so an open select keeps focus and choice.
+     */
+    function syncDedupeKey(union) {
+      const sel = $("dedupe-key");
+      let keep = state.dedupeKey;
+      if (keep.indexOf(DEDUPE_COL_PREFIX) !== 0 || union.indexOf(keep.slice(DEDUPE_COL_PREFIX.length)) === -1) keep = ALL_COLUMNS;
+      const signature = JSON.stringify(union);
+      if (signature !== state.dedupeSignature) {
+        state.dedupeSignature = signature;
+        sel.textContent = "";
+        appendOption(sel, ALL_COLUMNS, MSG.allColumns);
+        union.forEach(function (h) { appendOption(sel, DEDUPE_COL_PREFIX + h, h); });
+      }
+      sel.value = keep;
+      state.dedupeKey = keep;
+    }
+
+    // [SEC:compute-ui]
+    /**
+     * Read the current controls into an options object.
+     * @returns {object} Options for processTables.
+     * EDGE: a missing select value falls back to All columns.
+     * WHY: one reader keeps the checkboxes, dedupe select and hidden columns in step with processTables.
+     */
+    function readOptions() {
+      const picked = $("dedupe-key").value || ALL_COLUMNS;
+      let dedupeKey = ALL_COLUMNS;
+      if (picked.indexOf(DEDUPE_COL_PREFIX) === 0) {
+        const at = unionHeaders(state.tables, $("opt-merge").checked).indexOf(picked.slice(DEDUPE_COL_PREFIX.length)); // exact lookup: a header named __all__ is not the All columns sentinel
+        if (at >= 0) dedupeKey = at;
+      }
+      return {
+        trim: $("opt-trim").checked,
+        removeBlank: $("opt-blank").checked,
+        removeDuplicates: $("opt-dedupe").checked,
+        ignoreCase: $("opt-ignore-case").checked,
+        merge: $("opt-merge").checked,
+        dedupeKey: dedupeKey,
+        hiddenColumns: state.hidden.slice()
+      };
+    }
+    /**
+     * Recompute the result from the loaded tables and refresh every panel.
+     * @returns {object} The result from processTables.
+     * EDGE: no files gives an empty result and disables the download.
+     * WHY: one refresh path keeps stats, columns, dedupe list, preview and download in step.
+     */
+    function recompute() {
+      const mergeOn = $("opt-merge").checked;
+      const union = unionHeaders(state.tables, mergeOn);
+      state.hidden = state.hidden.filter(function (h) { return union.indexOf(h) !== -1; });
+      renderColumns(union);
+      syncDedupeKey(union);
+      const result = processTables(state.tables, readOptions());
+      state.lastResult = result;
+      renderStats(result);
+      renderPreview(result);
+      renderWarnings(result);
+      updateDownload(result);
+      return result;
+    }
+
+    // [SEC:render-queue]
+    /**
+     * Count header plus data rows in all loaded tables.
+     * @returns {number} Total row count.
+     * EDGE: no tables gives 0.
+     * WHY: the 50,000-row threshold decides between instant and debounced recompute.
+     */
+    function totalTableRows() {
+      let n = 0;
+      state.tables.forEach(function (t) { n += t.rows.length + 1; });
+      return n;
+    }
+    /**
+     * Recompute now for small input, or after a short delay with a badge for large input.
+     * @returns {void}
+     * EDGE: a new call cancels the pending timer; the badge hides when the work finishes.
+     * WHY: the spec asks for a 200 ms debounce and a processing badge above 50,000 rows.
+     */
+    function scheduleRecompute() {
+      if (state.timer) { clearTimeout(state.timer); state.timer = 0; }
+      if (totalTableRows() >= LARGE_ROW_THRESHOLD) {
+        $("busy-badge").hidden = false;
+        state.timer = setTimeout(function () {
+          state.timer = 0;
+          try { recompute(); } finally { $("busy-badge").hidden = true; }
+        }, DEBOUNCE_MS);
+        return;
+      }
+      $("busy-badge").hidden = true;
+      recompute();
+    }
+
+    // [SEC:render-stats]
+    /**
+     * Write the stats cards and the merge note.
+     * @param {object} result - result from processTables.
+     * @returns {void}
+     * EDGE: an empty result shows zeros and an empty merge note.
+     * WHY: the spec lists exactly these eight stats plus the merge note.
+     */
+    function renderStats(result) {
+      const s = result.stats;
+      $("stat-rows-before").textContent = String(s.rowsBefore);
+      $("stat-blank-removed").textContent = String(s.blankRemoved);
+      $("stat-duplicates-removed").textContent = String(s.duplicatesRemoved);
+      $("stat-rows-after").textContent = String(s.rowsAfter);
+      $("stat-files-used").textContent = String(s.filesUsed);
+      $("stat-files-ignored").textContent = String(s.filesIgnored);
+      $("stat-columns-before").textContent = String(s.columnsBefore);
+      $("stat-columns-after").textContent = String(s.columnsAfter);
+      $("merge-note").textContent = result.mergeNote || "";
+    }
+
+    // [SEC:render-preview]
+    /**
+     * Draw the preview table with up to 25 rows and the preview note.
+     * @param {object} result - result from processTables.
+     * @returns {void}
+     * EDGE: no files shows the load hint; no visible columns shows the hidden-columns hint; no rows shows "No rows to preview."
+     * WHY: every cell is written with textContent, so CSV data is never treated as HTML.
+     */
+    function renderPreview(result) {
+      const head = $("preview-head");
+      const body = $("preview-body");
+      head.textContent = "";
+      body.textContent = "";
+      if (!result.outputHeaders.length) {
+        $("preview-note").textContent = state.tables.length ? MSG.noColumns : MSG.noFiles;
+        return;
+      }
+      const tr = document.createElement("tr");
+      result.outputHeaders.forEach(function (h) {
+        const th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = h;
+        tr.appendChild(th);
+      });
+      head.appendChild(tr);
+      const total = result.outputRows.length;
+      const shown = Math.min(PREVIEW_LIMIT, total);
+      for (let r = 0; r < shown; r++) {
+        const trRow = document.createElement("tr");
+        result.outputRows[r].forEach(function (v) {
+          const td = document.createElement("td");
+          td.textContent = v;
+          trRow.appendChild(td);
+        });
+        body.appendChild(trRow);
+      }
+      $("preview-note").textContent = total ? MSG.previewNote(shown, total) : MSG.previewNone;
+    }
+
+    // [SEC:render-warnings]
+    /**
+     * Show parse warnings (for example an unclosed quoted field) in the alert box.
+     * @param {object} result - result from processTables.
+     * @returns {void}
+     * EDGE: no warnings hides the alert box.
+     * WHY: the spec asks for inline warnings shown next to the result.
+     */
+    function renderWarnings(result) {
+      const box = $("warning-msg");
+      const list = result.warnings || [];
+      if (!list.length) { box.hidden = true; box.textContent = ""; return; }
+      box.hidden = false;
+      box.textContent = list.join(" ");
+    }
+
+    // [SEC:export-download]
+    /**
+     * Enable or disable the download button.
+     * @param {object} result - result from processTables.
+     * @returns {void}
+     * EDGE: disabled with no files or with every column hidden.
+     * WHY: the spec disables download when no column is visible.
+     */
+    function updateDownload(result) {
+      const ready = !!(result && state.tables.length && result.outputHeaders.length);
+      $("download-btn").disabled = !ready;
+    }
+    /**
+     * Build the CSV text and save it as cleaned.csv through a local Blob URL.
+     * @returns {void}
+     * EDGE: no visible columns shows a plain message; the URL is revoked after use.
+     * WHY: a Blob URL keeps the download local; the spec names cleaned.csv and the BOM.
+     */
+    function downloadCsv() {
+      const text = buildCSVDownload(state.lastResult);
+      if (!text) { showStatus(MSG.nothingToDownload, "err"); return; }
+      const blob = new Blob([text], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = DOWNLOAD_NAME;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showStatus(MSG.downloadReady, "ok");
+    }
+
+    // [SEC:events-options]
+    /**
+     * Event handler for any clean-up checkbox change -> recompute.
+     * @returns {void}
+     * EDGE: none.
+     * WHY: every checkbox takes effect at once, as the spec says.
+     */
+    function onOptionChange() { scheduleRecompute(); }
+    /**
+     * Event handler for #dedupe-key change -> store the chosen key and recompute.
+     * @returns {void}
+     * EDGE: an empty value falls back to All columns.
+     * WHY: the dedupe key must be in state before recompute reads the select again.
+     */
+    function onDedupeChange() {
+      state.dedupeKey = $("dedupe-key").value || ALL_COLUMNS;
+      scheduleRecompute();
+    }
+    /**
+     * Wire the checkboxes, dedupe select, file picker, drop box and buttons.
+     * @returns {void}
+     * EDGE: drop events are ignored when no files are present.
+     * WHY: one init keeps every event binding in one place for review.
+     */
+    function initEvents() {
+      ["opt-trim", "opt-blank", "opt-dedupe", "opt-ignore-case", "opt-merge"].forEach(function (id) {
+        $(id).addEventListener("change", onOptionChange);
+      });
+      $("dedupe-key").addEventListener("change", onDedupeChange);
+      $("file-input").addEventListener("change", function () {
+        const picked = this.files;
+        addFiles(picked);
+        this.value = "";
+      });
+      $("sample-btn").addEventListener("click", loadSample);
+      $("clear-btn").addEventListener("click", clearAll);
+      $("download-btn").addEventListener("click", downloadCsv);
+      const zone = $("drop-zone");
+      ["dragenter", "dragover"].forEach(function (evt) {
+        zone.addEventListener(evt, function (e) { e.preventDefault(); zone.classList.add("over"); });
+      });
+      ["dragleave", "drop"].forEach(function (evt) {
+        zone.addEventListener(evt, function (e) { e.preventDefault(); zone.classList.remove("over"); });
+      });
+      zone.addEventListener("drop", function (e) {
+        if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
+      });
+    }
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+
+    // [SEC:init]
+    /**
+     * Start the page: wire events and draw the empty state.
+     * @returns {void}
+     * EDGE: none.
+     * WHY: one entry point runs after the markup is parsed at the end of the body.
+     */
+    function initPage() {
+      initEvents();
+      recompute();
+      showStatus("", "");
+    }
+    initPage();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

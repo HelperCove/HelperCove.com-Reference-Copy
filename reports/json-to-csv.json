@@ -1,0 +1,120 @@
+{
+  "slug": "json-to-csv",
+  "name": "JSON to CSV",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2027-01-01",
+      "report": "reports/review/json-to-csv-build.md"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2027-01-01",
+      "report": "reports/review/json-to-csv-lead.md"
+    },
+    "security": {
+      "model": "Codex",
+      "date": "2027-01-01",
+      "report": "reports/review/json-to-csv-security.md"
+    },
+    "qa": {
+      "model": "Antigravity (Gemini)",
+      "date": "2027-01-01",
+      "report": "reports/review/json-to-csv-qa.md"
+    }
+  },
+  "findings": {
+    "total": 3,
+    "fixed": 3,
+    "accepted": 0,
+    "fix_rounds": 1
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "e193989ecdce3b4347cafaebfe55cb2e2e83efc67e4367c32eaf66aee0781161",
+  "final_signoff": "PENDING",
+  "batch": "batch-34",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 3",
+    "3_lead_fix": "OK (FIXED 3)",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "n/a",
+    "7_recheck": "n/a",
+    "8_pr": "pending",
+    "9_final": "pending",
+    "10_close": "pending"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1 / L3-2",
+      "severity": "Med",
+      "where": "[SEC:flatten] 327-356",
+      "change": "flattenRow uses null-prototype maps (out and wrap) so __proto__ stays a column",
+      "verified_by": "Node: [{\"__proto__\":7}] -> header __proto__, cell 7",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-2 / L3-3",
+      "severity": "Med",
+      "where": "[SEC:convert] 400-470",
+      "change": "Records pass through addLine, which tracks UTF-8 bytes and stops at MAX_OUTPUT before the full CSV is joined",
+      "verified_by": "Node: 6000 sparse rows -> Output is over 20 MB.; 4000 rows stays ok",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "S2-3 / L3-1",
+      "severity": "Med",
+      "where": "[SEC:file-read] 638-652; [SEC:events-input] 661-668",
+      "change": "File reject / too big / read error call renderInvalid; scheduleConvert clears state.csv and disables Copy/Download until the new conversion",
+      "verified_by": "Code read; Node tests do not cover DOM (Step 5 QA to confirm in browser)",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "4",
+      "step": 5,
+      "finding_id": "S2-1 / L3-2",
+      "severity": "Med",
+      "where": "[SEC:flatten] 327-356",
+      "change": "Confirmed closed in Playwright file:// browser test",
+      "verified_by": "Playwright: __proto__ primitive and object (flatten on/off) pass",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "5",
+      "step": 5,
+      "finding_id": "S2-2 / L3-3",
+      "severity": "Med",
+      "where": "[SEC:convert] 400-470",
+      "change": "Confirmed closed in Playwright file:// browser test",
+      "verified_by": "Playwright: 6000 sparse rows -> Output is over 20 MB., exports disabled",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "6",
+      "step": 5,
+      "finding_id": "S2-3 / L3-1",
+      "severity": "Med",
+      "where": "[SEC:file-read] 638-652; [SEC:events-input] 661-668",
+      "change": "Confirmed closed in Playwright file:// browser test",
+      "verified_by": "Playwright: typing disables exports during debounce; bad .csv file disables exports and clears output",
+      "round": 1,
+      "status": "Fixed"
+    }
+  ]
+}

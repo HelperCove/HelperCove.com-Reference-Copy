@@ -101,3 +101,5 @@ Next row: Step 8 PR review, then Step 9 Final Sign-off. Rows are appended in ste
 **Rubric Findings:** CSP/0-Net PASS (exact P2 line, 0 external requests/errors); Security PASS (Step 2 CLEAN, no regressions); Big 5 PASS (empty list, malformed `.hcmotion` rejected, comp values clamped and blank rejected, Unicode+markup as text only, blank text); A11y/Theme PASS (0 px overflow at 320/768/1280, light/dark toggle); Size PASS (158,426 B raw / 46,512 B gzip); Sync PASS (`--verify` OK, `sha256_dist` matches manifest); Redesign PASS (Design B shell, `tool hue-text`, `[data-web-only]` hidden on `file://`, 2 closed footer `<details>`, 0 `.ad-slot`).
 
 **Handoff Notes for Next Step:** Step 8 PR review and Step 9 Final Sign-off: QA is CLEAN with draft receipt `reports/motion-studio.json` ready.
+
+- **Re-sign-off (batch-39 CI fix, Freebuff (Buffy), 2027-01-02):** receipt `reports/motion-studio.json` `sha256_dist` `9af13c5b7863` -> `9f913099b15c`; reason: audit receipt header refresh in src/motion-studio.html after QA receipt (batch-39 CI failure); proof: `reports/review/fix-batch39-ci.md`. Status comes from `scripts/build_and_stamp.py`.

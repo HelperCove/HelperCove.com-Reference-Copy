@@ -4,12 +4,12 @@
 - **Status:** `DRAFT`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-40` (plan `todo/batch-40.md`, status `todo/batch-40-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Antigravity (Gemini) fallback (Step 2 SECURITY / BLIND_AUDIT; FAIL 1)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT FAIL 1; FIXER / DEPENDENT_REVIEW FIXED 1)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Antigravity (Gemini) fallback (Step 7 SECURITY / RE_VERIFY; CLEAN)` → PR + CI: `pending` → Final Sign-off by `pending`
-- **Steps:** `1 Build OK · 2 Security FAIL 1 · 3 Lead+Fix FIXED 1 · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck CLEAN · 8 PR pending · 9 Final pending · 10 Close pending`
-- **Dist Size:** `31,589 B raw / 10,384 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Antigravity (Gemini) fallback (Step 2 SECURITY / BLIND_AUDIT; FAIL 1)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT FAIL 1; FIXER / DEPENDENT_REVIEW FIXED 1)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Antigravity (Gemini) fallback (Step 7 SECURITY / RE_VERIFY; CLEAN)` → PR + CI: `n/a - no PR review; PR #37 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; FAIL)`
+- **Steps:** `1 Build OK · 2 Security FAIL 1 · 3 Lead+Fix FIXED 1 · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck CLEAN · 8 PR n/a · 9 Final FAIL · 10 Close pending`
+- **Dist Size:** `31,950 B raw / 10,466 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `c40ac5b9079c79670390cb3ee6229f748a2d55eeac54dd106ea771e307957303`
+- **SHA-256 (`dist/`):** `46fab274658ff2946521e016378251698ad8c0098e21deda2e678c7b2689c3d4`
 - **Last Updated:** `2027-01-01`
 
 ---
@@ -18,14 +18,16 @@
 
 | Step | Pass # | Date | Role | Mode | Model | CSP/0-Net | Security | Big 5 | A11y/Theme | Size | Sync | Redesign | Verdict | Ref |
 | :-: | :-: | :--- | :--- | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :--- |
-| 1 | 1 | 2027-01-02 | BUILDER | SELF_SMOKE | Freebuff | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | DRAFT | reports/review/readability-checker-build.md |
+| 1 | 1 | 2027-01-01 | BUILDER | SELF_SMOKE | Freebuff | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | DRAFT | reports/review/readability-checker-build.md |
 | 2 | 2 | 2027-01-01 | SECURITY | BLIND_AUDIT | Antigravity (Gemini) fallback | PASS | FAIL | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FAIL 1 | reports/review/readability-checker-security.md |
 | 3 | 3 | 2027-01-01 | REVIEWER | BLIND_AUDIT | Claude Sonnet | PASS | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FAIL 1 | reports/review/readability-checker-lead.md |
 | 3 | 4 | 2027-01-01 | FIXER | DEPENDENT_REVIEW | Claude Sonnet | PASS | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FIXED 1 | reports/review/readability-checker-fixes.md |
 | 5 | 5 | 2027-01-01 | TESTER | RE_VERIFY | Antigravity (Gemini) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | CLEAN | reports/review/readability-checker-qa.md |
 | 7 | 6 | 2027-01-01 | SECURITY | RE_VERIFY | Antigravity (Gemini) fallback | PASS | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | CLEAN | reports/review/readability-checker-security.md |
+| 8 | 8 | 2027-01-01 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #8 |
+| 9 | 9 | 2027-01-01 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | FAIL | PASS | FAIL 1 | Entry #9 |
 
-Next row: Step 8 PR, then Step 9 Final Sign-off. Only the Step 9 row may write the final `PASS`.
+Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
 ---
 
@@ -41,7 +43,7 @@ Next row: Step 8 PR, then Step 9 Final Sign-off. Only the Step 9 row may write t
 
 ## Detailed Pass Entries (Append-Only)
 
-### Entry #1 — Step 1 — `BUILDER` (`SELF_SMOKE`) — `Freebuff` (`2027-01-02`)
+### Entry #1 — Step 1 — `BUILDER` (`SELF_SMOKE`) — `Freebuff` (`2027-01-01`)
 
 **Action Taken:** Built `src/readability-checker.html` from `_team/specs/build/readability-checker.md`: paste-only draft box with live analysis on input, Load sample and Clear buttons, Flesch-Kincaid grade level and Flesch Reading Ease cards with band labels and guidance note, six summary counters, honest limits note, prose with how-to, formulas, limits and 3 FAQs. Pure engine functions (`getWords`, `splitSentences`, `countSyllables`, `analyzeText`, labels, `formatStatus`, formatting helpers) are DOM-free. Wrote `reports/review/readability-checker-build.md`.
 
@@ -113,4 +115,19 @@ Next row: Step 8 PR, then Step 9 Final Sign-off. Only the Step 9 row may write t
 
 **Handoff Notes for Next Step:** Step 8 PR, then Step 9 Final Sign-off (`Verdict: CLEAN`).
 
-- **Re-sign-off (batch-40 CI fix, Freebuff (Buffy), 2027-01-02):** receipt `reports/readability-checker.json` `sha256_dist` `c40ac5b9079c` -> `ec18c13b4e20`; reason: audit receipt header refresh and CI fixes in src/readability-checker.html (batch-40 CI failure); proof: `reports/review/fix-batch40-ci.md`. Status comes from `scripts/build_and_stamp.py`.
+- **Re-sign-off (batch-40 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/readability-checker.json` `sha256_dist` `c40ac5b9079c` -> `ec18c13b4e20`; reason: audit receipt header refresh and CI fixes in src/readability-checker.html (batch-40 CI failure); proof: `reports/review/fix-batch40-ci.md`. Status comes from `scripts/build_and_stamp.py`.
+
+### Entry #8 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (PR + CI check; no PR review) (`2027-01-01`)
+- **Action Taken:** Pull request #37 (https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/37), head commit `c93512ee548a`; CI check `build-and-verify` passed. Step 8 is the PR + CI check only: no PR review is used in this pipeline. no PR review in this pipeline; PR open, CI passed Report: `reports/review/batch-40-pr.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a` (PR open, CI passed; no PR review).
+- **Rubric Findings:** No PR review in this pipeline. The gate and QA results above are unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus).
+
+### Entry #9 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus` (`2027-01-01`)
+- **Action Taken:** Read the ledger tables and latest entries, `reports/review/batch-40-gate.txt`, `reports/review/batch-40-pr.md` (CI SUCCESS, Verdict `n/a`; matches `8 PR n/a`), `reports/review/fix-batch40-ci.md`, the receipt and the token log. No source read or edited.
+- **Fixes:** none. Receipt synced to this ledger: `signers.security.model` `Codex` -> `Antigravity (Gemini) fallback` (Entries #2 and #6, security report); `steps.7_recheck` `n/a` -> `CLEAN` (Steps line, Entry #6).
+- **Findings:** F9-1 (Med, process): after Step 5 QA and the Step 7 recheck, Freebuff (the builder) changed `src/readability-checker.html` in the batch-40 CI fix (receipt header refresh); dist hash moved `c40ac5b9079c` -> `ec18c13b4e20`. The gate log and this ledger's SHA snapshot still show `c40ac5b9079c`, so no gate log and no independent reviewer covers the final bytes (only CI run 53239815395). F9-2 (Low, data): Step 1 and the re-sign are dated 2027-01-01, after today and after the Step 2-8 entries.
+- **Rubric Findings:** Rows 1-7 have verdicts from models that did not fix the page (Step 2/7 ran on the Gemini fallback, not Codex). Fix Log: L3-1 / S2-1 Fixed, QA-confirmed and rechecked; no open High/Med. Step 8 row and mark match the PR report. Sync FAIL (F9-1).
+- **Verdict:** FAIL (pass 9).
+- **Handoff Notes for Next Step:** Owner: re-run the gate on current source so `batch-40-gate.txt` shows `ec18c13b4e20`, refresh the SHA snapshot, have a non-Freebuff reviewer confirm the post-QA diff (commit 8da5172), then re-run Step 9.

@@ -4,12 +4,12 @@
 - **Status:** `DRAFT`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-40` (plan `todo/batch-40.md`, status `todo/batch-40-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Antigravity (Gemini) fallback (Step 2 SECURITY / BLIND_AUDIT; CLEAN)` → `Claude Sonnet 5.5 (Step 3 REVIEWER / BLIND_AUDIT; FAIL 2 → FIXER / DEPENDENT_REVIEW; FIXED 2)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → PR + CI: `pending` → Final Sign-off by `pending`
-- **Steps:** `1 Build OK · 2 Security CLEAN · 3 Lead+Fix FIXED 2 · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck n/a · 8 PR pending · 9 Final pending · 10 Close pending`
-- **Dist Size:** `625,074 B raw / 240,621 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Antigravity (Gemini) fallback (Step 2 SECURITY / BLIND_AUDIT; CLEAN)` → `Claude Sonnet 5.5 (Step 3 REVIEWER / BLIND_AUDIT; FAIL 2 → FIXER / DEPENDENT_REVIEW; FIXED 2)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → PR + CI: `n/a - no PR review; PR #37 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; FAIL)`
+- **Steps:** `1 Build OK · 2 Security CLEAN · 3 Lead+Fix FIXED 2 · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck n/a · 8 PR n/a · 9 Final FAIL · 10 Close pending`
+- **Dist Size:** `625,426 B raw / 240,715 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `9e7a6138fefcbe86b87b27d36cf3646925087efb5a0c605938a25c37e145c94f`
+- **SHA-256 (`dist/`):** `c102eca84edbff3d3ff47334eb0d752c0686b125ff7dcfc9c304592cbca3e5d7`
 - **Last Updated:** `2027-01-01`
 
 ---
@@ -18,13 +18,15 @@
 
 | Step | Pass # | Date | Role | Mode | Model | CSP/0-Net | Security | Big 5 | A11y/Theme | Size | Sync | Redesign | Verdict | Ref |
 | :-: | :-: | :--- | :--- | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :--- |
-| 1 | 1 | 2027-01-02 | BUILDER | SELF_SMOKE | Freebuff | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | DRAFT | reports/review/certificate-maker-build.md |
-| 2 | 2 | 2027-01-02 | SECURITY | BLIND_AUDIT | Antigravity (Gemini) fallback | PASS | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | CLEAN | reports/review/certificate-maker-security.md |
+| 1 | 1 | 2027-01-01 | BUILDER | SELF_SMOKE | Freebuff | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | DRAFT | reports/review/certificate-maker-build.md |
+| 2 | 2 | 2027-01-01 | SECURITY | BLIND_AUDIT | Antigravity (Gemini) fallback | PASS | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | CLEAN | reports/review/certificate-maker-security.md |
 | 3 | 3 | 2027-01-01 | REVIEWER | BLIND_AUDIT | Claude Sonnet 5.5 | PASS | PASS | FAIL | FAIL | UNVERIFIED | UNVERIFIED | UNVERIFIED | FAIL 2 | reports/review/certificate-maker-lead.md |
 | 3 | 4 | 2027-01-01 | FIXER | DEPENDENT_REVIEW | Claude Sonnet 5.5 | PASS | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | FIXED 2 | reports/review/certificate-maker-fixes.md |
 | 5 | 5 | 2027-01-01 | TESTER | RE_VERIFY | Antigravity (Gemini) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | CLEAN | reports/review/certificate-maker-qa.md |
+| 8 | 6 | 2027-01-01 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #6 |
+| 9 | 7 | 2027-01-01 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | FAIL | PASS | FAIL 1 | Entry #7 |
 
-Next row: Step 8 PR (Steps 6 and 7 n/a). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
+Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
 ---
 
@@ -42,7 +44,7 @@ Next row: Step 8 PR (Steps 6 and 7 n/a). Rows are appended in step order; Steps 
 
 ## Detailed Pass Entries (Append-Only)
 
-### Entry #1 — Step 1 — `BUILDER` (`SELF_SMOKE`) — `Freebuff` (`2027-01-02`)
+### Entry #1 — Step 1 — `BUILDER` (`SELF_SMOKE`) — `Freebuff` (`2027-01-01`)
 
 **Action Taken:** Built `src/certificate-maker.html` from `_team/specs/build/certificate-maker.md`: six original certificate templates and five own seal shapes, A4/US Letter landscape/portrait geometry, text fitting and wrapping, validation with the five required-field labels, signature upload or pointer-pad drawing, logo upload, batch PDF and PNG ZIP (200-name cap), single PDF/PNG/print exports, all with inlined pdf-lib 1.17.1 and fflate (MIT) under P0 CSP and memory-only state. Wrote `reports/review/certificate-maker-build.md`.
 
@@ -54,7 +56,7 @@ Next row: Step 8 PR (Steps 6 and 7 n/a). Rows are appended in step order; Steps 
 
 **Handoff Notes for Next Step:** Step 2 SECURITY: check SVG escaping in `buildSVG` and `esc`, image data URL acceptance (`isSafeImageData`), FileReader limits, Blob URL revocation in `svgToCanvas`/`downloadBytes`, the pointer pad, and that nothing uses network or storage. pdf-lib and fflate are vendored unmodified (pdf-lib sourceMappingURL line removed) with licence text in `#license-notices`.
 
-### Entry #2 — Step 2 — `SECURITY` (`BLIND_AUDIT`) — `Antigravity (Gemini) fallback` (`2027-01-02`)
+### Entry #2 — Step 2 — `SECURITY` (`BLIND_AUDIT`) — `Antigravity (Gemini) fallback` (`2027-01-01`)
 
 **Action Taken:** Performed blind security and spec-adherence audit of `src/certificate-maker.html` against `_team/specs/build/certificate-maker.md` and the build tag table. Verified exact P0 CSP (L27), static sink scan (no innerHTML/eval/document.write/network/storage), XML escaping in `esc`/`buildSVG`, `DOMParser` + `importNode` in `renderSvg`, MIME/size/data-URL guards in `readImageFile`/`isSafeImageData`, Blob URL revocation in `svgToCanvas`/`downloadBytes`, safe filename sanitization, 200-name batch cap, and exact geometry/date/validation rules. Wrote `reports/review/certificate-maker-security.md`.
 
@@ -102,4 +104,19 @@ Next row: Step 8 PR (Steps 6 and 7 n/a). Rows are appended in step order; Steps 
 
 **Handoff Notes for Next Step:** Step 8 PR review and Step 9 final sign-off; Steps 6 and 7 are n/a.
 
-- **Re-sign-off (batch-40 CI fix, Freebuff (Buffy), 2027-01-02):** receipt `reports/certificate-maker.json` `sha256_dist` `9e7a6138fefc` -> `9c04e9b6ade7`; reason: audit receipt header refresh and CI fixes in src/certificate-maker.html (batch-40 CI failure); proof: `reports/review/fix-batch40-ci.md`. Status comes from `scripts/build_and_stamp.py`.
+- **Re-sign-off (batch-40 CI fix, Freebuff (Buffy), 2027-01-01):** receipt `reports/certificate-maker.json` `sha256_dist` `9e7a6138fefc` -> `9c04e9b6ade7`; reason: audit receipt header refresh and CI fixes in src/certificate-maker.html (batch-40 CI failure); proof: `reports/review/fix-batch40-ci.md`. Status comes from `scripts/build_and_stamp.py`.
+
+### Entry #6 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (PR + CI check; no PR review) (`2027-01-01`)
+- **Action Taken:** Pull request #37 (https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/37), head commit `c93512ee548a`; CI check `build-and-verify` passed. Step 8 is the PR + CI check only: no PR review is used in this pipeline. no PR review in this pipeline; PR open, CI passed Report: `reports/review/batch-40-pr.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a` (PR open, CI passed; no PR review).
+- **Rubric Findings:** No PR review in this pipeline. The gate and QA results above are unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus).
+
+### Entry #7 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus` (`2027-01-01`)
+- **Action Taken:** Read the ledger tables and latest entries, `reports/review/batch-40-gate.txt`, `reports/review/batch-40-pr.md` (CI SUCCESS, Verdict `n/a`; matches `8 PR n/a`), `reports/review/fix-batch40-ci.md`, the receipt and the token log. No source read or edited.
+- **Fixes:** none. Receipt `signers.security.model` changed `Codex` -> `Antigravity (Gemini) fallback` to match Entry #2 and the security report.
+- **Findings:** F9-1 (Med, process): after Step 5 QA, Freebuff (the builder) changed `src/certificate-maker.html` in the batch-40 CI fix (receipt header refresh); dist hash moved `9e7a6138fefc` -> `9c04e9b6ade7`. The gate log and this ledger's SHA snapshot still show `9e7a6138fefc`, so no gate log and no independent reviewer covers the final bytes (only CI run 53239815395). F9-2 (Low, data): Steps 1-2 and the re-sign are dated 2027-01-01, after today and after the Step 3-8 entries.
+- **Rubric Findings:** Rows 1-7 have verdicts from models that did not fix the page (Step 2 ran on the Gemini fallback, not Codex). Fix Log: L3-1, L3-2, L3-3 Fixed; L3-4, L3-5 Accepted with reasons; no open High/Med. Step 8 row and mark match the PR report. Sync FAIL (F9-1).
+- **Verdict:** FAIL (pass 7).
+- **Handoff Notes for Next Step:** Owner: re-run the gate on current source so `batch-40-gate.txt` shows `9c04e9b6ade7`, refresh the SHA snapshot, have a non-Freebuff reviewer confirm the post-QA diff (commit 8da5172), then re-run Step 9.

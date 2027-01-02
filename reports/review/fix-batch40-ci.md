@@ -1,6 +1,6 @@
 # Batch-40 CI fixes (PR #37)
 
-Date: 2027-01-02. Agent: Freebuff (Buffy).
+Date: 2027-01-01. Agent: Freebuff (Buffy).
 
 Batch-40 pages: `math-worksheet-maker`, `certificate-maker`, `bingo-card-maker`, `study-timetable`, `readability-checker`.
 

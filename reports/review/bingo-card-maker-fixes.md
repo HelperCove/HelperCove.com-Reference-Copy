@@ -1,0 +1,5 @@
+# bingo-card-maker — Step 3 fixes (FIXER / DEPENDENT_REVIEW, Claude Sonnet 5.5, 2027-01-01)
+
+- L3-1 + S2-1 (Med, `[SEC:serialize]`): `validCardShape(cards, settings, entries)` now requires each non-center cell to be in the validated entry list, at most 60 characters (`LIMITS.ENTRY_LEN`), not repeated inside the card; the free-center cell must be exactly `FREE`. `importJson` passes `v.entries`. Any failing card set is rebuilt from the validated settings. Node run on the changed code (temp script outside the repo): round trip of a 3×3 file keeps its cards; 100,000-character cell rebuilt; cell `zzz` not in entries rebuilt; `FREE` in a non-center cell rebuilt; duplicate cell in one card rebuilt; invalid JSON `{nope` rejected with the badJson message; numbers-mode file with no cards gives 2 generated cards. Fixed.
+- L3-2 (Low, `[SEC:validate]`): `Number(true)` and numeric strings are read as numbers for grid and card count. Result still has to pass validateSettings, so no bad state is reachable. Accepted, no change.
+- Shared changes needed: none. Not run: browser checks (Step 5 QA).

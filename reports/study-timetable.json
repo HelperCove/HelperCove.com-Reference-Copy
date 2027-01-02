@@ -1,0 +1,110 @@
+{
+  "slug": "study-timetable",
+  "name": "Study Timetable Maker",
+  "version": "v2.0.0",
+  "csp_profile": "P0",
+  "models_used": [],
+  "signers": {
+    "builder_annotator": {
+      "model": "Freebuff",
+      "date": "2027-01-02",
+      "report": "reports/review/study-timetable-build.md"
+    },
+    "lead": {
+      "model": "Claude Sonnet",
+      "date": "2027-01-01",
+      "report": "reports/review/study-timetable-lead.md"
+    },
+    "security": {
+      "model": "Antigravity (Gemini) fallback",
+      "date": "2027-01-02",
+      "report": "reports/review/study-timetable-security.md"
+    },
+    "qa": {
+      "model": "Antigravity (Gemini)",
+      "date": "2027-01-01",
+      "report": "reports/review/study-timetable-qa.md",
+      "verdict": "CLEAN"
+    }
+  },
+  "findings": {
+    "total": 5,
+    "fixed": 4,
+    "accepted": 1,
+    "fix_rounds": 1
+  },
+  "big_5_tests": "PASS",
+  "fallback_tests": "n/a",
+  "sha256_dist": "4d19360fe7870385a2d513fdb1333c205c92ddc748d15fcf20ce7529b9347b99",
+  "final_signoff": "PENDING",
+  "batch": "batch-40",
+  "steps": {
+    "1_build": "OK",
+    "2_security": "FAIL 3",
+    "3_lead_fix": "OK (FIXED 5)",
+    "4_gate": "OK",
+    "5_qa": "CLEAN",
+    "6_fix": "n/a",
+    "7_recheck": "n/a",
+    "8_pr": "pending",
+    "9_final": "pending",
+    "10_close": "pending"
+  },
+  "fix_log": [
+    {
+      "fix_id": "1",
+      "step": 3,
+      "finding_id": "S2-1",
+      "severity": "Med",
+      "where": "[SEC:json-backup] L1370-1410",
+      "change": "Lookup maps in importJson now Object.create(null); imported subject and session ids must match /^[a-z]+\\d{1,9}$/ or get a fresh id",
+      "verified_by": "Node: ids __proto__ and constructor replaced, name toString kept, round trip 45 = 45",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "2",
+      "step": 3,
+      "finding_id": "S2-2",
+      "severity": "Low",
+      "where": "[SEC:json-backup] L1364-1373",
+      "change": "Settings are applied field by field; a bad field keeps its default, valid fields stay",
+      "verified_by": "Node: restDay 3 kept while bufferDays 99 fell back to 1; sessionMinutes 5 fell back to 50",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "3",
+      "step": 3,
+      "finding_id": "S2-3",
+      "severity": "Low",
+      "where": "[SEC:export-files] L2135, [SEC:json-backup] L1396",
+      "change": "Added MAX_IMPORT_BYTES (5 MB) check before reading the file and MAX_SESSIONS (20000) cap in importJson, with message importTooBig",
+      "verified_by": "Node: 20005 sessions import as 20000 with a skipped warning; Chromium file:// rejected >5 MB upload",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "4",
+      "step": 3,
+      "finding_id": "L3-1",
+      "severity": "Low",
+      "where": "head title L28",
+      "change": "Title now ...with PDF Timetable, Offline as in the spec",
+      "verified_by": "Grep and QA check: exact match",
+      "round": 1,
+      "status": "Fixed"
+    },
+    {
+      "fix_id": "5",
+      "step": 3,
+      "finding_id": "L3-2",
+      "severity": "Low",
+      "where": "[SEC:scheduler] L1069",
+      "change": "None: todayCount reset per slot is kept because spec test 4 (two Math sessions first) needs it",
+      "verified_by": "Node: 45 sessions, Math 23 / History 22",
+      "round": 1,
+      "status": "Accepted"
+    }
+  ]
+}

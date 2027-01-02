@@ -1,0 +1,738 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Standard Deviation Calculator
+Tool Slug:        standard-deviation-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Population and sample variance / standard deviation (NIST/SEMATECH e-Handbook 1.3.5.6); built from C:/WEBSITES/_team/specs/build/standard-deviation-calculator.md
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:    from reports/standard-deviation-calculator.json (full review). Later re-sign-offs are listed there.
+  Builder+Annotator: Freebuff  2027-01-02  DRAFT  reports/review/standard-deviation-calculator-build.md
+  Lead:              Claude Sonnet  2027-01-02  FIXED 2  reports/review/standard-deviation-calculator-lead.md
+  Security:          Codex  2027-01-02  FAIL 1  reports/review/standard-deviation-calculator-security.md
+  QA:                Antigravity (Gemini)  2027-01-02  CLEAN  reports/review/standard-deviation-calculator-qa.md
+  Final sign-off:    Claude Opus  2027-01-02  PASS  audit/standard-deviation-calculator/AUDIT.md
+  Findings: 2 / fixed 2 / accepted 0    Fix rounds: 1    Big 5: PASS    Fallback: n/a
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Standard Deviation Calculator — Population &amp; Sample</title>
+  <meta name="description" content="Enter a list of numbers to get the mean, population and sample variance, and standard deviation, with the steps shown. Free, private, in your browser.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .stats{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0}
+    .stat{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;border-bottom:1px solid var(--line);padding:.4rem 0}
+    .stat dt{font-weight:700}
+    .stat dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .formula{margin:18px 0 0;padding:12px;border:2px dashed var(--line);border-radius:var(--r);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9rem;line-height:1.5}
+    .formula p{margin:0 0 .35rem;white-space:pre-wrap;overflow-wrap:anywhere}
+    .formula p:last-child{margin-bottom:0}
+    .results-title{font-size:1.15rem;margin-bottom:.6rem}
+    .need{color:var(--muted)}
+    @media(min-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<!-- Design B "Signs" page: hue-text (File & Text), slug standard-deviation-calculator -->
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="writing-tools.html" data-category>Writing and text</a></p>
+      <h1>Standard Deviation Calculator</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Enter a list of numbers to get the mean, variance and standard deviation, for a population or a sample.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="standard-deviation-calculator.html" download="helpercove-standard-deviation-calculator.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage two" aria-label="Tool workspace">
+        <div class="controls">
+          <label for="numbers-input">Numbers</label>
+          <textarea id="numbers-input" rows="5" spellcheck="false" autocomplete="off" aria-describedby="numbers-hint" placeholder="For example: 2, 4, 4, 4, 5, 5, 7, 9">2, 4, 4, 4, 5, 5, 7, 9</textarea>
+          <p class="note" id="numbers-hint">Separate numbers with commas, semicolons, spaces, tabs or new lines. Write 1000, not 1,000.</p>
+          <div class="actions">
+            <button id="copy-btn" type="button" class="btn-main" disabled>Copy summary</button>
+            <button id="reset-btn" type="button">Reset</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+        </div>
+        <div class="controls" role="region" aria-label="Results">
+          <h2 class="results-title">Results</h2>
+          <dl class="stats" id="stats-list">
+            <div class="stat"><dt>Count n</dt><dd id="out-n">—</dd></div>
+            <div class="stat"><dt>Sum</dt><dd id="out-sum">—</dd></div>
+            <div class="stat"><dt>Mean μ</dt><dd id="out-mean">—</dd></div>
+            <div class="stat"><dt>Σ(x − μ)²</dt><dd id="out-sumdev">—</dd></div>
+            <div class="stat"><dt>Population variance σ²</dt><dd id="out-popvar">—</dd></div>
+            <div class="stat"><dt>Population standard deviation σ</dt><dd id="out-popstd">—</dd></div>
+            <div class="stat"><dt>Sample variance s²</dt><dd id="out-samvar">—</dd></div>
+            <div class="stat"><dt>Sample standard deviation s</dt><dd id="out-samstd">—</dd></div>
+          </dl>
+          <div id="formula-box" class="formula" aria-label="Formula with your numbers" hidden></div>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="standard-deviation-calculator.html" download="helpercove-standard-deviation-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/standard-deviation-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <div class="prose">
+        <h2>How it works</h2>
+        <p>Paste your numbers and the tool finds the mean μ, the sum of squared deviations Σ(x − μ)², and then both versions of variance and standard deviation. The population version divides by n. The sample version divides by n − 1 (Bessel's correction) and needs at least 2 values. All steps are shown with your own numbers filled in.</p>
+        <table>
+          <thead><tr><th scope="col">Measure</th><th scope="col">Formula</th></tr></thead>
+          <tbody>
+            <tr><td>Mean</td><td>μ = (Σx) / n</td></tr>
+            <tr><td>Population variance</td><td>σ² = Σ(x − μ)² / n</td></tr>
+            <tr><td>Population standard deviation</td><td>σ = √σ²</td></tr>
+            <tr><td>Sample variance</td><td>s² = Σ(x − μ)² / (n − 1)</td></tr>
+            <tr><td>Sample standard deviation</td><td>s = √s²</td></tr>
+          </tbody>
+        </table>
+        <h2>Common questions</h2>
+        <h3>What is the difference between population and sample standard deviation?</h3>
+        <p>Population divides by n; sample divides by n − 1 (Bessel's correction) and is the usual choice for data you sampled from a larger group.</p>
+        <h3>How do I enter my data?</h3>
+        <p>Paste numbers separated by commas, spaces, semicolons or new lines. Do not use thousands separators: write 1000, not 1,000.</p>
+        <h3>What does standard deviation tell me?</h3>
+        <p>How far the values typically sit from the mean. A small value means the data is tightly clustered; a large value means it is spread out. Everything runs in your browser.</p>
+        <p>Limits: up to 100,000 values per list. Each number must be 1e12 or smaller in size and 20 characters or shorter, written without thousands separators. Display values are rounded: mean to 4 decimal places, variance, standard deviation and the squared-deviation sum to 6 decimal places. Nothing is uploaded and nothing is stored.</p>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/standard-deviation-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [LIMIT] Hard limits named once, used by parse and render.
+    const LIMITS = {
+      MAX_VALUES: 100000,   // values per dataset
+      MAX_TOKEN_LEN: 20,    // characters per number token
+      MAX_ABS: 1e12,        // largest allowed |x|
+      MEAN_DP: 4,           // decimal places for the mean
+      DP: 6,                // decimal places for variance, std dev and Σ(x − μ)²
+      FORMULA_TERMS: 8      // terms shown in the expanded formula before "…"
+    };
+    // [DECISION] Default dataset from the spec; Reset restores it.
+    const DEFAULT_INPUT = "2, 4, 4, 4, 5, 5, 7, 9";
+
+    // [SEC:messages]
+    // One object for every user-facing message (docs/01 rule 8).
+    const MSG = {
+      empty: "Enter at least one number to see the results.",
+      notNumber: function (pos, tok) { return "Value " + pos + " is not a number: '" + tok + "'"; },
+      tooLong: function (pos, tok) { return "Value " + pos + " is too long (20 characters max): '" + tok + "'"; },
+      tooBig: function (pos, tok) { return "Value " + pos + " is out of range (1e12 max): '" + tok + "'"; },
+      tooMany: "Input is limited to 100,000 values — nothing changed",
+      needTwo: "Need at least 2 values",
+      cleared: "Results cleared.",
+      updated: "Done. Processed on your device.",
+      reset: "Reset to the default numbers.",
+      copied: "Copied!",
+      copyFail: "Could not copy. Select the summary and copy it by hand.",
+      sampleFormula: "Sample variance and standard deviation: " + "Need at least 2 values",
+      invalidList: "Internal error: the dataset is not valid."
+    };
+
+    // [SEC:parse]
+    // [SECURITY] User text is split and checked against a strict number regex before Number().
+    /**
+     * Split raw text on commas, semicolons and whitespace and parse each token to a number.
+     * @param {string} raw - user text; blank tokens from trailing delimiters are ignored.
+     * @returns {{ok:boolean,values?:number[],error?:string}} Returns {ok:false,error} on bad input (never throws, never NaN).
+     * EDGE: >100,000 values, token >20 chars, non-number token, |x| > 1e12, empty text returns an empty list.
+     * WHY: the spec's strict token regex stops "0x10", "Infinity" and "1,000" from turning into numbers silently.
+     */
+    function parseDataset(raw) {
+      if (typeof raw !== "string") return { ok: false, error: MSG.empty };
+      const tokens = raw.split(/[\s,;]+/).filter(function (t) { return t.length > 0; });
+      if (tokens.length > LIMITS.MAX_VALUES) return { ok: false, error: MSG.tooMany };
+      const numRe = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;
+      const values = [];
+      for (let i = 0; i < tokens.length; i++) {
+        const tok = tokens[i];
+        const pos = i + 1;
+        if (tok.length > LIMITS.MAX_TOKEN_LEN) return { ok: false, error: MSG.tooLong(pos, tok) };
+        if (!numRe.test(tok)) return { ok: false, error: MSG.notNumber(pos, tok) };
+        const x = Number(tok);
+        if (!isFinite(x)) return { ok: false, error: MSG.notNumber(pos, tok) };
+        if (Math.abs(x) > LIMITS.MAX_ABS) return { ok: false, error: MSG.tooBig(pos, tok) };
+        values.push(x);
+      }
+      return { ok: true, values: values };
+    }
+
+    // [SEC:compute]
+    /**
+     * Clamp a tiny negative variance (float noise) to 0.
+     * @param {number} v - variance or squared-deviation sum.
+     * @returns {number} v, or 0 when v is negative but within rounding noise.
+     * EDGE: keeps large negative bugs visible only as 0 because variances cannot be negative.
+     * WHY: (Σx)²/n subtraction can leave -1e-16 for constant data; the spec asks to clamp it to 0.
+     */
+    function clampVariance(v) {
+      if (!(v > 0)) return 0;
+      return v;
+    }
+
+    /**
+     * Compute count, sum, mean, squared-deviation sum and population/sample variance and std dev.
+     * @param {number[]} list - finite numbers, 0 to 100,000 items.
+     * @returns {{ok:boolean,n?:number,sum?:number,mean?:number,sumSqDev?:number,popVar?:number,popStd?:number,sampleVar?:number|null,sampleStd?:number|null,error?:string}} stats, never NaN; sample fields null when n < 2.
+     * EDGE: n = 0 returns n 0; n = 1 gives population variance 0 and sample fields null; constant data gives 0.
+     * WHY: spec formulas: σ² = Σ(x − μ)²/n and s² = Σ(x − μ)²/(n − 1). [DECISION] The two-pass form (mean first, then Σ(x − μ)²) is used for every n: the identity Σx² − (Σx)²/n is algebraically equal but loses digits with large offsets, while two-pass stays exact for up to 100,000 values.
+     */
+    function stats(list) {
+      if (!Array.isArray(list)) return { ok: false, error: MSG.invalidList };
+      const n = list.length;
+      if (n === 0) return { ok: true, n: 0 };
+      if (n > LIMITS.MAX_VALUES) return { ok: false, error: MSG.tooMany };
+      let sum = 0;
+      for (let i = 0; i < n; i++) {
+        const x = list[i];
+        if (typeof x !== "number" || !isFinite(x) || Math.abs(x) > LIMITS.MAX_ABS) return { ok: false, error: MSG.invalidList };
+        sum += x;
+      }
+      const mean = sum / n;
+      // [PERF] Two-pass form up to 100,000 values: first the mean, then the squared deviations.
+      let sumSqDev = 0;
+      for (let i = 0; i < n; i++) {
+        const d = list[i] - mean;
+        sumSqDev += d * d;
+      }
+      sumSqDev = clampVariance(sumSqDev);
+      const popVar = sumSqDev / n;
+      const popStd = Math.sqrt(popVar);
+      let sampleVar = null;
+      let sampleStd = null;
+      if (n >= 2) {
+        sampleVar = sumSqDev / (n - 1);
+        sampleStd = Math.sqrt(sampleVar);
+      }
+      return { ok: true, n: n, sum: sum, mean: mean, sumSqDev: sumSqDev, popVar: popVar, popStd: popStd, sampleVar: sampleVar, sampleStd: sampleStd };
+    }
+
+    // [SEC:format]
+    /**
+     * Round half up (add 1e-9) to a fixed number of decimals and trim trailing zeros.
+     * @param {number} x - number to format.
+     * @param {number} dp - decimal places, 0 to 6.
+     * @returns {string} plain decimal text like "4.571429" or "5"; "—" for non-finite values.
+     * EDGE: negative zero shows as "0"; very large sums (>= 1e21) keep JS exponent text; non-numbers show "—".
+     * WHY: spec rounding rule (add 1e-9, trim trailing zeros); display only, the math stays in double precision.
+     */
+    function fmt(x, dp) {
+      if (typeof x !== "number" || !isFinite(x)) return "—";
+      const places = typeof dp === "number" ? dp : LIMITS.DP;
+      const p = Math.pow(10, places);
+      const sign = x < 0 ? -1 : 1;
+      const rounded = Math.round((Math.abs(x) + 1e-9) * p) / p;
+      let s = (sign * rounded).toFixed(places);
+      if (s.indexOf(".") !== -1) s = s.replace(/0+$/, "").replace(/\.$/, "");
+      if (s === "-0") s = "0";
+      return s;
+    }
+
+    /**
+     * Format one data value for the substituted formula.
+     * @param {number} x - data value.
+     * @returns {string} the value at its full parsed precision (no digit cap); data values are never rounded.
+     * EDGE: "-0" becomes "0"; tiny values like 1e-7 keep their digits (JS exponent text); non-finite shows "—".
+     * WHY: the formula should show the numbers the user typed; the 6 dp display rule is for results only.
+     */
+    function formatValue(x) {
+      if (typeof x !== "number" || !isFinite(x)) return "—";
+      if (x === 0) return "0";
+      return String(x);
+    }
+
+    /**
+     * Join the first few values (or terms) with " + ", adding "…" when the list is long.
+     * @param {string[]} terms - already formatted term strings.
+     * @param {string} sep - separator between terms, usually " + ".
+     * @returns {string} joined terms, cut after LIMITS.FORMULA_TERMS with " + …".
+     * EDGE: empty list returns ""; lists longer than the cap show the first cap plus a marker.
+     * WHY: keeps the written formula short for big datasets.
+     */
+    function joinTerms(terms, sep) {
+      if (terms.length === 0) return "";
+      if (terms.length <= LIMITS.FORMULA_TERMS) return terms.join(sep);
+      return terms.slice(0, LIMITS.FORMULA_TERMS).join(sep) + sep + "…";
+    }
+
+    // [SEC:formula]
+    /**
+     * Build the written formula lines with the user's numbers substituted.
+     * @param {object} s - stats result from stats(list) with n >= 1.
+     * @param {number[]} values - the parsed dataset.
+     * @returns {string[]} text lines: mean, squared deviations, population and sample formulas.
+     * EDGE: n = 1 shows the population lines and the "Need at least 2 values" sample line; long lists are cut by joinTerms.
+     * WHY: the spec asks for the formula written out with the numbers substituted.
+     */
+    function buildFormulaLines(s, values) {
+      const sumTerms = values.map(formatValue);
+      const devTerms = values.map(function (x) { return "(" + formatValue(x) + " − " + formatValue(s.mean) + ")²"; });
+      const lines = [];
+      lines.push("Mean: μ = (" + joinTerms(sumTerms, " + ") + ") / " + s.n + " = " + fmt(s.mean, LIMITS.MEAN_DP));
+      lines.push("Σ(x − μ)² = " + joinTerms(devTerms, " + ") + " = " + fmt(s.sumSqDev, LIMITS.DP));
+      lines.push("Population variance: σ² = Σ(x − μ)² / n = " + fmt(s.sumSqDev, LIMITS.DP) + " / " + s.n + " = " + fmt(s.popVar, LIMITS.DP));
+      lines.push("Population standard deviation: σ = √" + fmt(s.popVar, LIMITS.DP) + " = " + fmt(s.popStd, LIMITS.DP));
+      if (s.n >= 2) {
+        lines.push("Sample variance: s² = Σ(x − μ)² / (n − 1) = " + fmt(s.sumSqDev, LIMITS.DP) + " / " + (s.n - 1) + " = " + fmt(s.sampleVar, LIMITS.DP));
+        lines.push("Sample standard deviation: s = √" + fmt(s.sampleVar, LIMITS.DP) + " = " + fmt(s.sampleStd, LIMITS.DP));
+      } else {
+        lines.push(MSG.sampleFormula);
+      }
+      return lines;
+    }
+
+    // [SEC:summary]
+    /**
+     * Build the plain-text summary for the Copy summary button.
+     * @param {object} s - stats result from stats(list) with n >= 1.
+     * @param {number[]} values - the parsed dataset.
+     * @returns {string} multi-line summary: count, sum, rounded results and formula lines.
+     * EDGE: n = 1 puts "Need at least 2 values" on both sample rows; n = 0 returns "".
+     * WHY: one copyable text block with the results and the steps, as the spec asks.
+     */
+    function buildSummary(s, values) {
+      if (!s || !(s.n > 0)) return "";
+      const lines = [
+        "Standard deviation results (HelperCove)",
+        "Count n: " + s.n,
+        "Sum: " + fmt(s.sum, LIMITS.DP),
+        "Mean μ: " + fmt(s.mean, LIMITS.MEAN_DP),
+        "Σ(x − μ)²: " + fmt(s.sumSqDev, LIMITS.DP),
+        "Population variance σ²: " + fmt(s.popVar, LIMITS.DP),
+        "Population standard deviation σ: " + fmt(s.popStd, LIMITS.DP),
+        "Sample variance s²: " + (s.n >= 2 ? fmt(s.sampleVar, LIMITS.DP) : MSG.needTwo),
+        "Sample standard deviation s: " + (s.n >= 2 ? fmt(s.sampleStd, LIMITS.DP) : MSG.needTwo),
+        "",
+      ];
+      return lines.concat(buildFormulaLines(s, values)).join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    // Memory-only state: the last valid results, used by Copy summary. Nothing is stored.
+    const state = { lastResult: null, lastValues: [], lastFormula: [] };
+
+    // [SEC:dom]
+    /**
+     * Short DOM lookup by id.
+     * @param {string} id - element id in this page.
+     * @returns {HTMLElement|null} the element, or null when missing.
+     * EDGE: returns null instead of throwing.
+     * WHY: keeps the controller terse and safe if markup changes.
+     */
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    // [SEC:render]
+    /**
+     * Show a status message under the input card.
+     * @param {string} text - message text; empty clears the line.
+     * @param {string} kind - "ok", "err" or "" for neutral.
+     * @returns {void}
+     * EDGE: unknown kind falls back to neutral.
+     * WHY: all status output goes through one place with role=status.
+     */
+    function setStatus(text, kind) {
+      const el = $("status-msg");
+      if (!el) return;
+      el.textContent = text || "";
+      el.className = "status" + (kind ? " " + kind : "");
+    }
+
+    /**
+     * Write the result rows and formula lines into the DOM with textContent only.
+     * @param {object} s - stats result with n >= 1.
+     * @param {string[]} formulaLines - lines from buildFormulaLines.
+     * @returns {void}
+     * EDGE: n = 1 shows "Need at least 2 values" in both sample rows and marks them muted.
+     * WHY: textContent keeps pasted values from turning into markup.
+     */
+    function renderResults(s, formulaLines) {
+      $("out-n").textContent = String(s.n);
+      $("out-sum").textContent = fmt(s.sum, LIMITS.DP);
+      $("out-mean").textContent = fmt(s.mean, LIMITS.MEAN_DP);
+      $("out-sumdev").textContent = fmt(s.sumSqDev, LIMITS.DP);
+      $("out-popvar").textContent = fmt(s.popVar, LIMITS.DP);
+      $("out-popstd").textContent = fmt(s.popStd, LIMITS.DP);
+      const samVar = $("out-samvar");
+      const samStd = $("out-samstd");
+      if (s.n >= 2) {
+        samVar.textContent = fmt(s.sampleVar, LIMITS.DP);
+        samStd.textContent = fmt(s.sampleStd, LIMITS.DP);
+        samVar.className = "";
+        samStd.className = "";
+      } else {
+        samVar.textContent = MSG.needTwo;
+        samStd.textContent = MSG.needTwo;
+        samVar.className = "need";
+        samStd.className = "need";
+      }
+      const box = $("formula-box");
+      box.textContent = "";
+      for (let i = 0; i < formulaLines.length; i++) {
+        const p = document.createElement("p");
+        p.textContent = formulaLines[i];
+        box.appendChild(p);
+      }
+      box.hidden = false;
+    }
+
+    /**
+     * Show the empty prompt state: clear every result row and hide the formula.
+     * @returns {void}
+     * EDGE: safe to call when the DOM is already empty.
+     * WHY: an empty or invalid input must never leave stale numbers on screen.
+     */
+    function clearResults() {
+      const ids = ["out-n", "out-sum", "out-mean", "out-sumdev", "out-popvar", "out-popstd", "out-samvar", "out-samstd"];
+      for (let i = 0; i < ids.length; i++) {
+        const el = $(ids[i]);
+        el.textContent = "—";
+        el.className = "";
+      }
+      const box = $("formula-box");
+      box.textContent = "";
+      box.hidden = true;
+    }
+
+    // [SEC:events-input]
+    /* Event: #numbers-input input -> recalc -> bad input shows an error in #status-msg, empty shows the prompt. */
+    /**
+     * Recalculate from the input box, update results and the Copy button.
+     * @returns {void}
+     * EDGE: invalid input keeps the error message and clears the results; empty text shows the prompt; >100,000 values shows the limit message.
+     * WHY: one path handles load, typing and Reset so the screen always matches the input.
+     */
+    function recalc() {
+      const raw = $("numbers-input").value;
+      const parsed = parseDataset(raw);
+      if (!parsed.ok) {
+        state.lastResult = null;
+        state.lastValues = [];
+        state.lastFormula = [];
+        clearResults();
+        $("copy-btn").disabled = true;
+        setStatus(parsed.error, "err");
+        return;
+      }
+      if (parsed.values.length === 0) {
+        state.lastResult = null;
+        state.lastValues = [];
+        state.lastFormula = [];
+        clearResults();
+        $("copy-btn").disabled = true;
+        setStatus(MSG.empty, "");
+        return;
+      }
+      const s = stats(parsed.values);
+      if (!s.ok) {
+        state.lastResult = null;
+        state.lastValues = [];
+        state.lastFormula = [];
+        clearResults();
+        $("copy-btn").disabled = true;
+        setStatus(s.error, "err");
+        return;
+      }
+      const lines = buildFormulaLines(s, parsed.values);
+      state.lastResult = s;
+      state.lastValues = parsed.values;
+      state.lastFormula = lines;
+      renderResults(s, lines);
+      $("copy-btn").disabled = false;
+      setStatus(MSG.updated, "ok");
+    }
+
+    // [SEC:copy]
+    /**
+     * Copy text to the clipboard with an execCommand fallback.
+     * @param {string} text - text to copy.
+     * @returns {Promise<boolean>} true when the copy succeeded, false on failure.
+     * EDGE: no clipboard API, denied permission or old browser falls back to a temporary textarea.
+     * WHY: works from file:// and without clipboard permission, without any alert.
+     */
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallbackCopy(text); });
+      }
+      return Promise.resolve(fallbackCopy(text));
+    }
+
+    /**
+     * Legacy copy path: select a temporary off-screen textarea and run execCommand("copy").
+     * @param {string} text - text to copy.
+     * @returns {boolean} true when execCommand reports success.
+     * EDGE: returns false when execCommand is missing or throws.
+     * WHY: fallback for browsers or file:// pages that block the async clipboard API.
+     */
+    function fallbackCopy(text) {
+      let ok = false;
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      ta.style.top = "0";
+      document.body.appendChild(ta);
+      try {
+        ta.select();
+        ok = typeof document.execCommand === "function" && document.execCommand("copy");
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      return !!ok;
+    }
+
+    // [SEC:events-buttons]
+    /* Event: #copy-btn click -> copyText(buildSummary(...)) -> shows "Copied!" or the fallback message in #status-msg. */
+    /**
+     * Handle the Copy summary button: copy the current summary and show a status line.
+     * @returns {void}
+     * EDGE: does nothing when no valid result is shown; copy failure shows manual instructions.
+     * WHY: keeps the button handler small and testable.
+     */
+    function handleCopy() {
+      if (!state.lastResult) return;
+      const text = buildSummary(state.lastResult, state.lastValues);
+      if (!text) return;
+      copyText(text).then(function (ok) {
+        setStatus(ok ? MSG.copied : MSG.copyFail, ok ? "ok" : "err");
+      });
+    }
+
+    /* Event: #reset-btn click (or Escape outside a field) -> resetTool -> restores the default numbers and results. */
+    /**
+     * Restore the default numbers and recalculate.
+     * @returns {void}
+     * EDGE: keeps the theme as it is; puts focus back in the input box.
+     * WHY: Reset must return the page to its starting state without storing anything.
+     */
+    function resetTool() {
+      $("numbers-input").value = DEFAULT_INPUT;
+      recalc();
+      setStatus(MSG.reset, "");
+      $("numbers-input").focus();
+    }
+
+    // [SEC:init]
+    /**
+     * Wire the input, buttons and Escape key, then run the first calculation.
+     * @returns {void}
+     * EDGE: Escape inside the textarea is left to the browser; missing elements are skipped safely.
+     * WHY: one init block keeps the controller startup in one place.
+     */
+    function initTool() {
+      const input = $("numbers-input");
+      if (input) input.addEventListener("input", recalc);
+      const copyBtn = $("copy-btn");
+      if (copyBtn) copyBtn.addEventListener("click", handleCopy);
+      const resetBtn = $("reset-btn");
+      if (resetBtn) resetBtn.addEventListener("click", resetTool);
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape") return;
+        const t = e.target || document.activeElement;
+        const tag = t && t.tagName ? t.tagName : "";
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (t && t.isContentEditable)) return;
+        resetTool();
+      });
+      recalc();
+    }
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+
+    // Start the tool: theme and file-mode blocks above run first, then the controller wires events and calculates.
+    initTool();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

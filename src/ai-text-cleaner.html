@@ -1,0 +1,1098 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        AI Text Cleaner
+Tool Slug:        ai-text-cleaner
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Rule-based text cleanup pipeline; spec _team/specs/build/ai-text-cleaner.md (no AI model)
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:    from reports/ai-text-cleaner.json (full review). Later re-sign-offs are listed there.
+  Builder+Annotator: Freebuff  2027-01-02  DRAFT  reports/review/ai-text-cleaner-build.md
+  Lead:              Claude Sonnet  2027-01-02  CLEAN  reports/review/ai-text-cleaner-lead.md
+  Security:          Codex  2027-01-02  FAIL 4  reports/review/ai-text-cleaner-security.md
+  QA:                Antigravity (Gemini)  2027-01-02  CLEAN  reports/review/ai-text-cleaner-qa.md
+  Final sign-off:    Claude Opus  2027-01-02  PASS  audit/ai-text-cleaner/AUDIT.md
+  Findings: 5 / fixed 4 / accepted 1    Fix rounds: 1    Big 5: PASS    Fallback: n/a
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>AI Text Cleaner — Remove Hidden Characters, Markdown and Odd Spacing</title>
+  <meta name="description" content="Paste text from AI chat, PDFs or Markdown and get clean plain text: hidden characters removed, quotes and dashes fixed, broken lines rejoined. Free and private, in your browser.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .pane{margin-bottom:18px}
+    .pane:last-child{margin-bottom:0}
+    .counts{color:var(--muted);font-size:.92rem;margin:.35rem 0 0}
+    .rules{border:0;margin:18px 0 0;padding:0;display:grid;gap:2px 18px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+    .rules legend{font-weight:700;padding:0;margin-bottom:.35rem}
+    .rule{display:flex;align-items:center;gap:.55rem;min-height:44px;font-weight:600;margin:0;min-width:0}
+    .rule input{flex:none;width:1.15rem;height:1.15rem;margin:0;accent-color:var(--accent)}
+    .presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+    .presets .lab{margin:0}
+    .presets button{min-height:44px}
+    .badges{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:12px 0 0}
+    .badges li{border:2px solid var(--line);border-radius:28px;padding:.2rem .7rem;font-size:.9rem;font-weight:600}
+    .badges li.hidden{border-color:var(--warn);color:var(--warn)}
+    .badges li.ok{border-color:var(--ok);color:var(--ok)}
+    .token-preview{border:var(--bw) solid var(--line);border-radius:var(--r);padding:.6rem .7rem;margin-top:.35rem;white-space:pre-wrap;overflow-wrap:anywhere;max-height:13rem;overflow:auto;font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:.92rem}
+    .pane h2{font-size:1.15rem}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="writing-tools.html" data-category>Writing and text</a></p>
+      <h1>AI Text Cleaner</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Clean text copied from AI chat, PDFs or Markdown. Hidden characters, curly quotes and broken lines are fixed in your browser.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="ai-text-cleaner.html" download="helpercove-ai-text-cleaner.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage" aria-label="Tool workspace">
+        <div class="controls">
+          <div class="pane">
+            <label for="tool-input">Input text</label>
+            <textarea id="tool-input" rows="8" dir="auto" spellcheck="false" placeholder="Paste or type text here..."></textarea>
+            <p id="input-counts" class="counts">0 chars · 0 words · 0 lines</p>
+          </div>
+          <fieldset class="rules">
+            <legend>Cleaning rules</legend>
+            <label class="rule" for="rule-stripInvisible"><input type="checkbox" id="rule-stripInvisible" checked> Strip hidden &amp; zero-width chars</label>
+            <label class="rule" for="rule-fixPdfBreaks"><input type="checkbox" id="rule-fixPdfBreaks" checked> Fix PDF line breaks</label>
+            <label class="rule" for="rule-collapseSpaces"><input type="checkbox" id="rule-collapseSpaces" checked> Collapse extra spaces</label>
+            <label class="rule" for="rule-smartQuotes"><input type="checkbox" id="rule-smartQuotes" checked> Plain quotes and dashes</label>
+            <label class="rule" for="rule-stripMarkdown"><input type="checkbox" id="rule-stripMarkdown"> Strip Markdown</label>
+            <label class="rule" for="rule-stripHtml"><input type="checkbox" id="rule-stripHtml"> Strip HTML tags</label>
+            <label class="rule" for="rule-removeEmojis"><input type="checkbox" id="rule-removeEmojis"> Remove emoji</label>
+          </fieldset>
+          <div class="presets" role="group" aria-label="Presets">
+            <span class="lab">Preset:</span>
+            <button type="button" id="preset-clean" data-preset="Clean AI Text" aria-pressed="false">Clean AI Text</button>
+            <button type="button" id="preset-pdf" data-preset="Fix PDF Copy-Paste" aria-pressed="true">Fix PDF Copy-Paste</button>
+            <button type="button" id="preset-hidden" data-preset="Strip Hidden Unicode" aria-pressed="false">Strip Hidden Unicode</button>
+            <span id="preset-now" class="note" aria-live="polite">Fix PDF Copy-Paste</span>
+          </div>
+          <div class="actions">
+            <button type="button" id="paste-btn">Paste</button>
+            <button type="button" id="sample-btn">Load sample</button>
+            <button type="button" id="clear-btn">Clear</button>
+            <button type="button" id="reset-btn">Reset</button>
+          </div>
+          <p id="status-msg" class="status" role="status" aria-live="polite"></p>
+          <div class="pane" style="margin-top:1rem">
+            <label for="tool-output">Cleaned text</label>
+            <textarea id="tool-output" rows="8" dir="auto" readonly placeholder="Cleaned text appears here..."></textarea>
+            <p id="output-counts" class="counts">0 chars · 0 words · 0 lines</p>
+            <ul id="audit-badges" class="badges" aria-label="What changed"></ul>
+          </div>
+          <div class="actions">
+            <button type="button" id="copy-btn" class="btn-main" disabled>Copy</button>
+            <button type="button" id="download-btn" disabled>Download .txt</button>
+          </div>
+          <div class="pane" style="margin-top:1.25rem">
+            <h2>Hidden-character preview</h2>
+            <p class="note">Read-only. Shows the input with hidden characters and line breaks as tokens. This preview never changes the cleaned text.</p>
+            <div id="hidden-preview" class="token-preview" tabindex="0" role="region" aria-label="Hidden-character preview of the input"></div>
+            <p id="hidden-counts" class="counts">Hidden: 0 · Unusual spaces: 0 · Line breaks: 0</p>
+            <p id="hidden-note" class="note" hidden>Preview limited to the first 4,000 characters.</p>
+          </div>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="ai-text-cleaner.html" download="helpercove-ai-text-cleaner.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/ai-text-cleaner.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <div class="prose">
+        <h2>What it does</h2>
+        <p>Paste text copied from AI chat, PDFs, web pages or Markdown and get clean plain text: hidden and zero-width characters are removed, curly quotes and dashes become plain, broken PDF line breaks and hyphenated words are rejoined, Markdown or HTML is stripped, emoji can be removed, and extra spaces and blank lines are fixed. No upload, no account, no AI model.</p>
+        <h2>How it cleans</h2>
+        <p>The rules run in a fixed order: strip HTML tags, remove invisible and unusual characters, fix quotes and dashes, repair PDF line breaks, strip Markdown, remove emoji, then collapse extra spaces and blank lines. Every change is counted and listed as a badge under the cleaned text.</p>
+        <h2>Questions</h2>
+        <h3>Does this tool use AI?</h3>
+        <p>No. Every fix is a plain text rule such as removing zero-width characters or rejoining lines; nothing is uploaded, and your text never leaves your device.</p>
+        <h3>Which characters are hidden characters?</h3>
+        <p>Zero-width spaces, joiners, word joiners, byte-order marks, soft hyphens and unusual spaces like non-breaking spaces. The preview shows each one as a labelled token like [ZWSP] or [NBSP] so you can see what will change.</p>
+        <h3>Why did my paragraphs merge?</h3>
+        <p>"Fix PDF line breaks" joins single line breaks, which is right for text copied from a PDF. Turn it off to keep single line breaks as they are; blank lines are always kept.</p>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/ai-text-cleaner/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:limits]
+    // [LIMIT] Input cap 200,000 characters; preview scan cap 4,000 characters; live-clean debounce 150 ms.
+    const LIMITS = Object.freeze({ MAX_INPUT: 200000, PREVIEW_CHARS: 4000, DEBOUNCE_MS: 150 });
+
+    // [SEC:messages]
+    // [DECISION] Every user-facing string lives in one MSG object so reviewers see all copy together.
+    const MSG = Object.freeze({
+      limit: "Input is limited to 200,000 characters — nothing changed",
+      copied: "Copied!",
+      copyEmpty: "There is nothing to copy yet.",
+      copyBlocked: "Copy failed. Select the text and copy it.",
+      pasteBlocked: "Clipboard access was blocked. Paste with Ctrl+V instead.",
+      cleared: "Cleared.",
+      reset: "Reset to the default preset and sample.",
+      downloaded: "Downloaded helpercove-cleaned.txt.",
+      previewNote: "Preview limited to the first 4,000 characters.",
+      noChanges: "No changes needed",
+      custom: "Custom"
+    });
+
+    // [SEC:sample]
+    // [DECISION] The example text is the one in the build spec, escaped so the invisible characters survive copy and paste.
+    const DEFAULT_SAMPLE = "\u201CSmart   quotes\u201D and em\u2014dashes\u2026 stay\u00A0hidden\u200B in copied\u00AD text.\nThis line ends with a broken PDF\nline break, and a hyphen-\nated word split across lines.\n\n\nExtra    spaces\t\tand tabs\u200B appear here too.";
+
+    // [SEC:options]
+    // Rule order in the UI and defaults from the spec: first four on, last three off.
+    const OPTION_ORDER = Object.freeze(["stripInvisible", "fixPdfBreaks", "collapseSpaces", "smartQuotes", "stripMarkdown", "stripHtml", "removeEmojis"]);
+    const DEFAULT_OPTIONS = Object.freeze({ stripInvisible: true, fixPdfBreaks: true, collapseSpaces: true, smartQuotes: true, stripMarkdown: false, stripHtml: false, removeEmojis: false });
+
+    /**
+     * Fill missing rule switches with the spec defaults.
+     * @param {Object} [options] - partial or full switch map; non-boolean entries are ignored.
+     * @returns {Object} full copy of the seven rule switches.
+     * EDGE: null, undefined or non-object input returns the defaults.
+     * WHY: the pure pipeline must give the same result with or without a UI.
+     */
+    function normalizeOptions(options) {
+      const out = {};
+      const src = options && typeof options === "object" ? options : {};
+      OPTION_ORDER.forEach(function (key) {
+        out[key] = typeof src[key] === "boolean" ? src[key] : DEFAULT_OPTIONS[key];
+      });
+      return out;
+    }
+
+    // [SEC:presets]
+    // Preset switch sets from the spec. Fix PDF Copy-Paste is the default state.
+    const PRESETS = Object.freeze([
+      { name: "Clean AI Text", options: Object.freeze({ stripInvisible: true, fixPdfBreaks: true, collapseSpaces: true, smartQuotes: true, stripMarkdown: true, stripHtml: false, removeEmojis: false }) },
+      { name: "Fix PDF Copy-Paste", options: DEFAULT_OPTIONS },
+      { name: "Strip Hidden Unicode", options: Object.freeze({ stripInvisible: true, fixPdfBreaks: false, collapseSpaces: false, smartQuotes: false, stripMarkdown: false, stripHtml: false, removeEmojis: false }) }
+    ]);
+
+    /**
+     * Name the preset that matches a switch set.
+     * @param {Object} options - rule switches; missing keys use the defaults.
+     * @returns {string} preset name, or "Custom" when no preset matches.
+     * EDGE: an exact match on all seven switches is required.
+     * WHY: the page shows the current preset and "Custom" after a manual change.
+     */
+    function matchPreset(options) {
+      const o = normalizeOptions(options);
+      for (let i = 0; i < PRESETS.length; i++) {
+        const p = PRESETS[i].options;
+        let same = true;
+        for (let j = 0; j < OPTION_ORDER.length; j++) {
+          const k = OPTION_ORDER[j];
+          if (o[k] !== p[k]) { same = false; break; }
+        }
+        if (same) return PRESETS[i].name;
+      }
+      return MSG.custom;
+    }
+
+    // [SEC:html-strip]
+    // [SECURITY] Parses user HTML with DOMParser (script/style/noscript/template removed) or a regex fallback when no DOM exists.
+    // [DECISION] The spec test table lists htmlTags 3 for a 4-tag input; the rule "count <[^>]*> tags" counts 4, so the rule is kept and the difference is listed in the build report.
+    /**
+     * Count HTML tags and reduce markup to its visible text.
+     * @param {string} html - raw input text that may contain markup.
+     * @returns {{text:string,tags:number}} plain text and the number of <...> tag matches.
+     * EDGE: uses DOMParser when available, otherwise fallbackStripHtml; never throws on bad markup.
+     * WHY: the spec says parse with DOMParser (text/html), drop script/style/noscript/template and take body textContent.
+     */
+    function stripHtml(html) {
+      const tags = (String(html).match(/<[^>]*>/g) || []).length;
+      if (typeof DOMParser === "undefined") return fallbackStripHtml(html, tags);
+      const doc = new DOMParser().parseFromString(String(html), "text/html");
+      doc.querySelectorAll("script, style, noscript, template").forEach(function (el) { el.remove(); });
+      return { text: doc.body ? doc.body.textContent : "", tags: tags };
+    }
+
+    /**
+     * Strip markup without a DOM (Node tests and old browsers).
+     * @param {string} html - raw input text.
+     * @param {number} tags - tag count already taken from the raw text.
+     * @returns {{text:string,tags:number}} plain text with tags turned into spaces.
+     * EDGE: comments and the four raw-text elements are dropped with their content; entities are decoded.
+     * WHY: gives the same visible text as the DOM path for normal fragments: "Hello  world" becomes "Hello world".
+     */
+    function fallbackStripHtml(html, tags) {
+      let text = String(html).replace(/<!--[\s\S]*?-->/g, "");
+      text = text.replace(/<(script|style|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
+      text = text.replace(/([ \t\r\n]?)(?:<[^>]*>)+([ \t\r\n]?)/g, function (m, before, after) { return before || after ? before + after : " "; });
+      text = decodeEntities(text).trim();
+      return { text: text, tags: typeof tags === "number" ? tags : 0 };
+    }
+
+    // [SEC:entity-decode]
+    // [SECURITY] Decodes only the named entities and numeric references the spec lists; unknown entities stay as written.
+    const NAMED_ENTITIES = Object.freeze({ amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: "\u00A0", ndash: "\u2013", mdash: "\u2014", hellip: "\u2026", lsquo: "\u2018", rsquo: "\u2019", ldquo: "\u201C", rdquo: "\u201D" });
+
+    /**
+     * Decode the HTML entities named in the spec.
+     * @param {string} text - text with entities.
+     * @returns {string} text with known named and numeric entities decoded.
+     * EDGE: numeric references above U+10FFFF or NaN are left as written.
+     * WHY: the no-DOM fallback must match DOMParser output for common entities.
+     */
+    function decodeEntities(text) {
+      return String(text).replace(/&(#[xX][0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g, function (match, body) {
+        const lower = body.toLowerCase();
+        if (lower.charAt(0) === "#") {
+          const hex = lower.charAt(1) === "x";
+          const n = parseInt(lower.slice(hex ? 2 : 1), hex ? 16 : 10);
+          if (!isFinite(n) || n < 0 || n > 0x10FFFF) return match;
+          try { return String.fromCodePoint(n); } catch (err) { return match; }
+        }
+        return Object.prototype.hasOwnProperty.call(NAMED_ENTITIES, lower) ? NAMED_ENTITIES[lower] : match;
+      });
+    }
+
+    // [SEC:invisible]
+    // [SECURITY] Regex deletes the listed zero-width characters and replaces the listed unusual spaces; no other character changes.
+    const ZERO_WIDTH_RE = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+    const EXOTIC_SPACE_RE = /[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g;
+    // [DECISION] Unusual spaces count as replacements, not deletions, per spec.
+    /**
+     * Remove hidden zero-width characters and turn unusual spaces into normal spaces.
+     * @param {string} text - input text.
+     * @returns {{text:string,zeroWidth:number,exoticSpaces:number}} cleaned text and counts.
+     * EDGE: empty text returns empty with zero counts; consecutive characters each count.
+     * WHY: spec step 2, run before line-break repair so breaks that contain hidden characters still join.
+     */
+    function stripInvisibleChars(text) {
+      let zeroWidth = 0;
+      let exoticSpaces = 0;
+      const out = String(text).replace(ZERO_WIDTH_RE, function () { zeroWidth++; return ""; });
+      const final = out.replace(EXOTIC_SPACE_RE, function () { exoticSpaces++; return " "; });
+      return { text: final, zeroWidth: zeroWidth, exoticSpaces: exoticSpaces };
+    }
+
+    // [SEC:punctuation]
+    // [SECURITY] Literal regex replacements on user text only; replacement text is fixed.
+    /**
+     * Replace curly quotes, en/em dashes and ellipses with plain equivalents.
+     * @param {string} text - input text.
+     * @returns {{text:string,smartQuotes:number,dashes:number,ellipses:number}} plain punctuation text and counts.
+     * EDGE: a dash between two word characters becomes " - "; any other dash becomes "-".
+     * WHY: spec step 3; runs before PDF line-break repair so an em dash at a line end becomes "-".
+     */
+    function fixSmartPunctuation(text) {
+      let smartQuotes = 0;
+      let dashes = 0;
+      let ellipses = 0;
+      let out = String(text).replace(/[\u2018-\u201B]/g, function () { smartQuotes++; return "'"; });
+      out = out.replace(/[\u201C-\u201F]/g, function () { smartQuotes++; return "\""; });
+      out = out.replace(/(\w)[\u2013\u2014](?=\w)/g, function (m, a) { dashes++; return a + " - "; });
+      out = out.replace(/[\u2013\u2014]/g, function () { dashes++; return "-"; });
+      out = out.replace(/\u2026/g, function () { ellipses++; return "..."; });
+      return { text: out, smartQuotes: smartQuotes, dashes: dashes, ellipses: ellipses };
+    }
+
+    // [SEC:pdf-breaks]
+    // [SECURITY] Line splitting and joining with fixed output; no eval or HTML.
+    /**
+     * Join hyphenated words and single line breaks from copied PDF text.
+     * @param {string} text - input text.
+     * @returns {{text:string,breaks:number,hyphenRejoins:number}} repaired text and counts.
+     * EDGE: CRLF/CR become LF first; blank lines, list markers and numbered items keep their break.
+     * WHY: spec step 4: letter + "-" + newline + letter joins; other single newlines become one space.
+     */
+    function fixPdfBreaks(text) {
+      let hyphenRejoins = 0;
+      let breaks = 0;
+      let out = String(text).replace(/\r\n?/g, "\n");
+      out = out.replace(/([A-Za-z])-\n(?=[A-Za-z])/g, function (m, a) { hyphenRejoins++; return a; });
+      out = out.replace(/([^\n])\n(?!\n)(?![-*\u2022] |\d+\. )/g, function (m, a) { breaks++; return a + " "; });
+      return { text: out, breaks: breaks, hyphenRejoins: hyphenRejoins };
+    }
+
+    // [SEC:markdown]
+    // [SECURITY] Regex only; text is replaced in place with no HTML insertion.
+    /**
+     * Remove common Markdown markers and leave plain text.
+     * @param {string} text - input text.
+     * @returns {{text:string,markers:number}} plain text and count of removed markers.
+     * EDGE: unknown or nested markup may leave characters; lone backticks are removed.
+     * WHY: spec step 5 list of markers; each removal counts as one marker.
+     */
+    function stripMarkdown(text) {
+      let markers = 0;
+      let out = String(text);
+      out = out.replace(/^[ \t]*```[^\n]*\n?/gm, function () { markers++; return ""; });
+      out = out.replace(/^#{1,6} /gm, function () { markers++; return ""; });
+      out = out.replace(/^[*+-] /gm, function () { markers++; return ""; });
+      out = out.replace(/\[([^\]]*)\]\([^)]*\)/g, function (m, label) { markers++; return label; });
+      out = out.replace(/\*\*([^*]+)\*\*/g, function (m, inner) { markers++; return inner; });
+      out = out.replace(/\*([^*]+)\*/g, function (m, inner) { markers++; return inner; });
+      out = out.replace(/`([^`]+)`/g, function (m, inner) { markers++; return inner; });
+      out = out.replace(/`/g, function () { markers++; return ""; });
+      return { text: out, markers: markers };
+    }
+
+    // [SEC:emojis]
+    // [SECURITY] Unicode-property regex on user text; replacement is empty; ©, ® and ™ are kept.
+    const EMOJI_RE = /(?:\p{Extended_Pictographic}\uFE0F?[\u{1F3FB}-\u{1F3FF}]?(?:\u200D\p{Extended_Pictographic}\uFE0F?[\u{1F3FB}-\u{1F3FF}]?)*)|(?:[\u{1F1E6}-\u{1F1FF}]{2})|(?:[0-9#*]\uFE0F?\u20E3)/gu;
+    // [DECISION] ©, ® and ™ are Extended_Pictographic too, so a match made only of them (plus U+FE0F) is kept as the spec requires.
+    const KEEP_SYMBOL_RE = /^[\u00A9\u00AE\u2122\uFE0F]+$/;
+
+    /**
+     * Remove emoji sequences while keeping ©, ® and ™.
+     * @param {string} text - input text.
+     * @returns {{text:string,emojis:number}} text without emoji and count of removed sequences.
+     * EDGE: ZWJ sequences count once; skin tones and variation selectors stay with their base; symbol-only matches are kept.
+     * WHY: spec step 6 uses Extended_Pictographic, flag pairs and keycap sequences, and keeps ©, ® and ™.
+     */
+    function removeEmojis(text) {
+      let emojis = 0;
+      const out = String(text).replace(EMOJI_RE, function (m) {
+        if (KEEP_SYMBOL_RE.test(m)) return m;
+        emojis++;
+        return "";
+      });
+      return { text: out, emojis: emojis };
+    }
+
+    // [SEC:whitespace]
+    // [DECISION] Whole-text trim runs always, even with the collapse switch off, per spec.
+    /**
+     * Collapse extra spaces, trailing line spaces and blank-line gaps, then trim.
+     * @param {string} text - input text.
+     * @returns {{text:string,spacesCollapsed:number,trailingTrimmed:number,blankGaps:number}} cleaned text and counts.
+     * EDGE: only spaces/tabs collapse; newlines are handled by the blank-line rule.
+     * WHY: spec step 7 counts runs of 2+ spaces/tabs, lines with trailing space/tab, and 3+ newlines reduced to two.
+     */
+    function collapseWhitespace(text) {
+      let spacesCollapsed = 0;
+      let trailingTrimmed = 0;
+      let blankGaps = 0;
+      let out = String(text).replace(/[ \t]{2,}/g, function () { spacesCollapsed++; return " "; });
+      out = out.replace(/[ \t]+$/gm, function () { trailingTrimmed++; return ""; });
+      out = out.replace(/\n{3,}/g, function () { blankGaps++; return "\n\n"; });
+      return { text: out.trim(), spacesCollapsed: spacesCollapsed, trailingTrimmed: trailingTrimmed, blankGaps: blankGaps };
+    }
+
+    // [SEC:analyze]
+    // [DECISION] Pipeline order is fixed (HTML, invisible, punctuation, PDF breaks, Markdown, emoji, whitespace) and the final trim always runs.
+    /**
+     * Run the cleaning pipeline in the spec order and count every change.
+     * @param {string} rawText - user input; non-strings are treated as empty.
+     * @param {Object} [options] - rule switches; missing keys use the defaults.
+     * @returns {{text:string,changed:boolean,counts:Object}} cleaned text, change flag and count map.
+     * EDGE: empty input gives empty text with changed false; DOM is used only by the HTML rule.
+     * WHY: one pure function drives the page and the Node test table.
+     */
+    function analyzeText(rawText, options) {
+      const opts = normalizeOptions(options);
+      const input = typeof rawText === "string" ? rawText : "";
+      const counts = { zeroWidth: 0, exoticSpaces: 0, smartQuotes: 0, dashes: 0, ellipses: 0, hyphenRejoins: 0, pdfBreaks: 0, markdownMarkers: 0, htmlTags: 0, emojis: 0, spacesCollapsed: 0, trailingTrimmed: 0, blankGaps: 0 };
+      let text = input;
+      let r;
+      if (opts.stripHtml) { r = stripHtml(text); text = r.text; counts.htmlTags = r.tags; }
+      if (opts.stripInvisible) { r = stripInvisibleChars(text); text = r.text; counts.zeroWidth = r.zeroWidth; counts.exoticSpaces = r.exoticSpaces; }
+      if (opts.smartQuotes) { r = fixSmartPunctuation(text); text = r.text; counts.smartQuotes = r.smartQuotes; counts.dashes = r.dashes; counts.ellipses = r.ellipses; }
+      if (opts.fixPdfBreaks) { r = fixPdfBreaks(text); text = r.text; counts.pdfBreaks = r.breaks; counts.hyphenRejoins = r.hyphenRejoins; }
+      if (opts.stripMarkdown) { r = stripMarkdown(text); text = r.text; counts.markdownMarkers = r.markers; }
+      if (opts.removeEmojis) { r = removeEmojis(text); text = r.text; counts.emojis = r.emojis; }
+      if (opts.collapseSpaces) { r = collapseWhitespace(text); text = r.text; counts.spacesCollapsed = r.spacesCollapsed; counts.trailingTrimmed = r.trailingTrimmed; counts.blankGaps = r.blankGaps; }
+      text = text.trim();
+      return { text: text, changed: text !== input, counts: counts };
+    }
+
+    /**
+     * Return only the cleaned text.
+     * @param {string} rawText - user input.
+     * @param {Object} [options] - rule switches.
+     * @returns {string} cleaned text.
+     * EDGE: non-string input returns "".
+     * WHY: Copy and Download only need the text.
+     */
+    function cleanText(rawText, options) {
+      return analyzeText(rawText, options).text;
+    }
+
+    // [SEC:badges]
+    // Badge wording from the spec; {n} is the count, {s} adds an "s" unless the count is 1 and {es} adds "es" unless it is 1.
+    /**
+     * Turn counts into audit badges.
+     * @param {Object} counts - count map from analyzeText.
+     * @param {boolean} changed - true when output differs from input.
+     * @param {boolean} hasInput - true when the input has at least one character.
+     * @returns {Array<{text:string,tone:string}>} badge list in spec order; empty when there is no input.
+     * EDGE: input with no rule changes gives one "No changes needed" badge with tone ok.
+     * WHY: badges tell the user exactly what changed and hidden characters get the hidden tone.
+     */
+    function buildAuditBadges(counts, changed, hasInput) {
+      if (!hasInput) return [];
+      const c = counts || {};
+      const defs = [
+        ["zeroWidth", "Removed {n} invisible character{s}", "hidden"],
+        ["exoticSpaces", "Normalized {n} unusual space{s}", "hidden"],
+        ["smartQuotes", "Replaced {n} smart quote{s}", "fix"],
+        ["dashes", "Normalized {n} dash{es}", "fix"],
+        ["ellipses", "Expanded {n} ellipsis{es}", "fix"],
+        ["hyphenRejoins", "Rejoined {n} split word{s}", "fix"],
+        ["pdfBreaks", "Fixed {n} PDF line break{s}", "fix"],
+        ["markdownMarkers", "Removed {n} Markdown marker{s}", "fix"],
+        ["htmlTags", "Stripped {n} HTML tag{s}", "fix"],
+        ["emojis", "Removed {n} emoji{s}", "fix"],
+        ["spacesCollapsed", "Collapsed {n} extra-space run{s}", "fix"],
+        ["trailingTrimmed", "Trimmed {n} trailing-space line{s}", "fix"],
+        ["blankGaps", "Reduced {n} blank-line gap{s}", "fix"]
+      ];
+      const out = [];
+      defs.forEach(function (d) {
+        const n = Number(c[d[0]]) || 0;
+        if (n > 0) {
+          const text = d[1].replace("{n}", String(n)).replace("{s}", n === 1 ? "" : "s").replace("{es}", n === 1 ? "" : "es");
+          out.push({ text: text, tone: d[2] });
+        }
+      });
+      if (out.length === 0 && !changed) out.push({ text: MSG.noChanges, tone: "ok" });
+      return out;
+    }
+
+    // [SEC:hidden-scan]
+    // [LIMIT] Scans only the first 4,000 characters of the input.
+    // [DECISION] The preview never edits the clean output; it only rewrites hidden characters and line breaks as tokens.
+    const HIDDEN_TOKENS = Object.freeze({ "\u200B": "[ZWSP]", "\u200C": "[ZWNJ]", "\u200D": "[ZWJ]", "\u2060": "[WJ]", "\uFEFF": "[BOM]", "\u00AD": "[SHY]" });
+    const SPACE_TOKENS = Object.freeze({ "\u00A0": "[NBSP]", "\u2000": "[EN QUAD]", "\u2001": "[EM QUAD]", "\u2002": "[EN SP]", "\u2003": "[EM SP]", "\u2004": "[3-PER-EM]", "\u2005": "[4-PER-EM]", "\u2006": "[6-PER-EM]", "\u2007": "[FIG SP]", "\u2008": "[PUNC SP]", "\u2009": "[THIN SP]", "\u200A": "[HAIR SP]", "\u202F": "[NNBSP]", "\u205F": "[MMSP]", "\u3000": "[IDEO SP]" });
+    const LINE_BREAK_TOKEN = "[\u21B5]";
+
+    /**
+     * Build the read-only hidden-character preview for the first 4,000 characters.
+     * @param {string} rawText - user input; non-strings are treated as empty.
+     * @returns {{preview:string,hidden:number,spaces:number,breaks:number,truncated:boolean}} token text, counts and truncation flag.
+     * EDGE: CRLF counts as one line break; only the first 4,000 code points are scanned.
+     * WHY: spec lists the token names and says the preview shows hidden characters and line breaks without touching output.
+     */
+    function scanHidden(rawText) {
+      const chars = Array.from(typeof rawText === "string" ? rawText : "");
+      const truncated = chars.length > LIMITS.PREVIEW_CHARS;
+      const slice = truncated ? chars.slice(0, LIMITS.PREVIEW_CHARS) : chars;
+      let preview = "";
+      let hidden = 0;
+      let spaces = 0;
+      let breaks = 0;
+      for (let i = 0; i < slice.length; i++) {
+        const ch = slice[i];
+        if (ch === "\r") {
+          if (i + 1 < slice.length && slice[i + 1] === "\n") i++;
+          preview += LINE_BREAK_TOKEN;
+          breaks++;
+        } else if (ch === "\n") {
+          preview += LINE_BREAK_TOKEN;
+          breaks++;
+        } else if (Object.prototype.hasOwnProperty.call(HIDDEN_TOKENS, ch)) {
+          preview += HIDDEN_TOKENS[ch];
+          hidden++;
+        } else if (Object.prototype.hasOwnProperty.call(SPACE_TOKENS, ch)) {
+          preview += SPACE_TOKENS[ch];
+          spaces++;
+        } else {
+          preview += ch;
+        }
+      }
+      return { preview: preview, hidden: hidden, spaces: spaces, breaks: breaks, truncated: truncated };
+    }
+
+    // [SEC:counts]
+    /**
+     * Count characters as Unicode code points.
+     * @param {string} text - any text.
+     * @returns {number} number of code points; non-strings count as 0.
+     * EDGE: astral characters count as one, not two.
+     * WHY: spec says characters are counted via Array.from.
+     */
+    function countChars(text) {
+      return Array.from(typeof text === "string" ? text : "").length;
+    }
+
+    /**
+     * Count words separated by whitespace.
+     * @param {string} text - any text.
+     * @returns {number} word count; empty text is 0.
+     * EDGE: repeated spaces and line breaks do not count as words.
+     * WHY: the counter line under each pane shows words.
+     */
+    function countWords(text) {
+      const t = (typeof text === "string" ? text : "").trim();
+      return t ? t.split(/\s+/).length : 0;
+    }
+
+    /**
+     * Count lines in the text.
+     * @param {string} text - any text.
+     * @returns {number} line count; empty text is 0.
+     * EDGE: CRLF, CR and LF each end a line.
+     * WHY: the counter line under each pane shows lines.
+     */
+    function countLines(text) {
+      const t = typeof text === "string" ? text : "";
+      return t ? t.split(/\r\n|\r|\n/).length : 0;
+    }
+
+    /**
+     * Build the counter line text.
+     * @param {string} text - text to measure.
+     * @returns {string} text like "12 chars · 3 words · 2 lines".
+     * EDGE: empty text gives "0 chars · 0 words · 0 lines".
+     * WHY: one format is used under the input and output panes.
+     */
+    function formatCounts(text) {
+      return countChars(text) + " chars \u00B7 " + countWords(text) + " words \u00B7 " + countLines(text) + " lines";
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    // [DECISION] All state is in memory only: switches, last output and the debounce timer. Nothing is stored on the device.
+    const state = { options: normalizeOptions(DEFAULT_OPTIONS), timer: 0 };
+
+    // [SEC:dom-refs]
+    /**
+     * Find a page element by id.
+     * @param {string} id - element id.
+     * @returns {HTMLElement} the element, or null when the id is missing.
+     * EDGE: missing ids return null; ids match the markup in Zone 2.
+     * WHY: short helper keeps handlers readable.
+     */
+    function $(id) { return document.getElementById(id); }
+
+    /**
+     * Show a status message under the workspace.
+     * @param {string} message - text to show.
+     * @param {string} [kind] - "", "ok" or "err" for the style class.
+     * @returns {void}
+     * EDGE: an empty message clears the line.
+     * WHY: one live region is used for all feedback.
+     */
+    function setStatus(message, kind) {
+      const el = $("status-msg");
+      el.textContent = message;
+      el.className = "status" + (kind ? " " + kind : "");
+    }
+
+    /**
+     * Read the seven rule checkboxes into a switch map.
+     * @returns {Object} rule switches keyed by option name.
+     * EDGE: missing boxes fall back to the default value.
+     * WHY: keeps the checkbox ids in one place.
+     */
+    function readOptions() {
+      const out = {};
+      OPTION_ORDER.forEach(function (key) { const box = $("rule-" + key); out[key] = !!(box && box.checked); });
+      return normalizeOptions(out);
+    }
+
+    /**
+     * Write a switch map into the checkboxes.
+     * @param {Object} options - rule switches.
+     * @returns {void}
+     * EDGE: missing keys keep their default value.
+     * WHY: presets and reset set all boxes at once.
+     */
+    function writeOptions(options) {
+      const o = normalizeOptions(options);
+      OPTION_ORDER.forEach(function (key) { const box = $("rule-" + key); if (box) box.checked = o[key]; });
+    }
+
+    // [SEC:preset-ui]
+    /**
+     * Mark the matching preset button and show the preset name or "Custom".
+     * @returns {void}
+     * EDGE: a manual switch change that matches no preset shows "Custom".
+     * WHY: the spec asks for a visible Custom state when switches no longer match a preset.
+     */
+    function updatePresetUi() {
+      const name = matchPreset(state.options);
+      $("preset-now").textContent = name;
+      PRESETS.forEach(function (p) {
+        const btn = document.querySelector('[data-preset="' + p.name + '"]');
+        if (btn) btn.setAttribute("aria-pressed", p.name === name ? "true" : "false");
+      });
+    }
+
+    // [SEC:badge-render]
+    /**
+     * Show audit badges for the last run.
+     * @param {Array<{text:string,tone:string}>} badges - badge list from buildAuditBadges.
+     * @returns {void}
+     * EDGE: an empty list clears the badge row.
+     * WHY: textContent only; badge text is built from fixed templates and numbers.
+     */
+    function renderBadges(badges) {
+      const list = $("audit-badges");
+      list.textContent = "";
+      badges.forEach(function (b) {
+        const li = document.createElement("li");
+        li.textContent = b.text;
+        if (b.tone === "hidden" || b.tone === "ok") li.className = b.tone;
+        list.appendChild(li);
+      });
+    }
+
+    // [SEC:hidden-render]
+    /**
+     * Show the hidden-character preview and its token counts.
+     * @param {Object} scan - result of scanHidden.
+     * @returns {void}
+     * EDGE: truncated input shows the limit note.
+     * WHY: textContent keeps pasted markup inert in the preview.
+     */
+    function renderHidden(scan) {
+      $("hidden-preview").textContent = scan.preview;
+      $("hidden-counts").textContent = "Hidden: " + scan.hidden + " \u00B7 Unusual spaces: " + scan.spaces + " \u00B7 Line breaks: " + scan.breaks;
+      $("hidden-note").hidden = !scan.truncated;
+    }
+
+    // [SEC:run]
+    /**
+     * Clean the current input with the current switches and update every output area.
+     * @param {boolean} [keepStatus] - true to keep the current status line (used while typing).
+     * @returns {void}
+     * EDGE: input over 200,000 characters shows the limit message and leaves the previous output unchanged.
+     * WHY: one function runs on load, debounced typing, switch changes and presets.
+     */
+    function runClean(keepStatus) {
+      const raw = $("tool-input").value;
+      $("input-counts").textContent = formatCounts(raw);
+      if (countChars(raw) > LIMITS.MAX_INPUT) {
+        setStatus(MSG.limit, "err");
+        return;
+      }
+      const result = analyzeText(raw, state.options);
+      $("tool-output").value = result.text;
+      $("output-counts").textContent = formatCounts(result.text);
+      const hasInput = raw.length > 0;
+      renderBadges(buildAuditBadges(result.counts, result.changed, hasInput));
+      renderHidden(scanHidden(raw));
+      const empty = result.text.length === 0;
+      $("copy-btn").disabled = empty;
+      $("download-btn").disabled = empty;
+      updatePresetUi();
+      if (!keepStatus) setStatus("", "");
+    }
+
+    /**
+     * Update only the input counter line while typing.
+     * @returns {void}
+     * EDGE: does not clean the text; the debounce handler calls runClean.
+     * WHY: counters should follow keystrokes for immediate feedback.
+     */
+    function refreshInputCounts() {
+      $("input-counts").textContent = formatCounts($("tool-input").value);
+    }
+
+    // [SEC:actions]
+    /**
+     * Put text in the input and clean it at once.
+     * @param {string} text - text to place in the input.
+     * @returns {void}
+     * EDGE: text over the limit stays in the input and runClean shows the limit message.
+     * WHY: Load sample and Paste share this action.
+     */
+    function setInputText(text) {
+      $("tool-input").value = text;
+      runClean(false);
+    }
+
+    /**
+     * Element: #clear-btn click. Clears input, output, badges and preview; switches stay as they are.
+     * @returns {void}
+     * EDGE: output becomes empty so Copy and Download are disabled.
+     * WHY: Clear wipes text only; Reset restores the default preset and sample.
+     */
+    function clearAll() {
+      $("tool-input").value = "";
+      $("tool-output").value = "";
+      renderBadges([]);
+      renderHidden(scanHidden(""));
+      $("input-counts").textContent = formatCounts("");
+      $("output-counts").textContent = formatCounts("");
+      $("copy-btn").disabled = true;
+      $("download-btn").disabled = true;
+      setStatus(MSG.cleared, "");
+      $("tool-input").focus();
+    }
+
+    /**
+     * Element: #reset-btn click (also Escape outside text fields). Restores the default preset and sample.
+     * @returns {void}
+     * EDGE: always returns to Fix PDF Copy-Paste even after a custom switch change.
+     * WHY: spec says Reset restores the default preset and sample state.
+     */
+    function resetAll() {
+      state.options = normalizeOptions(DEFAULT_OPTIONS);
+      writeOptions(state.options);
+      $("tool-input").value = DEFAULT_SAMPLE;
+      runClean(false);
+      setStatus(MSG.reset, "ok");
+    }
+
+    /**
+     * Element: #sample-btn click. Calls setInputText with the spec sample text.
+     * @returns {void}
+     * EDGE: does not change the switches.
+     * WHY: Load sample refills the example without touching the preset.
+     */
+    function onLoadSample() {
+      setInputText(DEFAULT_SAMPLE);
+    }
+
+    /**
+     * Select the output textarea and copy it with execCommand, the documented fallback.
+     * @returns {void}
+     * EDGE: shows an inline error when the browser refuses execCommand.
+     * WHY: clipboard.writeText can be blocked on file:// pages.
+     */
+    function selectAndCopy() {
+      const area = $("tool-output");
+      area.focus();
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      setStatus(ok ? MSG.copied : MSG.copyBlocked, ok ? "ok" : "err");
+    }
+
+    /**
+     * Element: #copy-btn click. Copies the cleaned text with navigator.clipboard.writeText, else selectAndCopy.
+     * @returns {void}
+     * EDGE: empty output shows an inline message; a refused promise falls back to selectAndCopy.
+     * WHY: spec asks for writeText with a select + execCommand fallback and inline "Copied!".
+     */
+    function copyOutput() {
+      const text = $("tool-output").value;
+      if (!text) { setStatus(MSG.copyEmpty, "err"); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          setStatus(MSG.copied, "ok");
+        }).catch(function () {
+          selectAndCopy();
+        });
+      } else {
+        selectAndCopy();
+      }
+    }
+
+    /**
+     * Element: #download-btn click. Downloads the cleaned text as helpercove-cleaned.txt.
+     * @returns {void}
+     * EDGE: empty output does nothing; the object URL is revoked after the click.
+     * WHY: spec fixes the file name and the page must work from file://.
+     */
+    function downloadOutput() {
+      const text = $("tool-output").value;
+      if (!text) return;
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "helpercove-cleaned.txt";
+      a.hidden = true;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+      setStatus(MSG.downloaded, "ok");
+    }
+
+    // [SEC:events]
+    /**
+     * Element: #tool-input input. Calls refreshInputCounts now and runClean after 150 ms. On failure: none.
+     * @returns {void}
+     * EDGE: a new keystroke cancels the previous timer.
+     * WHY: spec asks for live cleaning with a 150 ms debounce.
+     */
+    function onInput() {
+      refreshInputCounts();
+      clearTimeout(state.timer);
+      state.timer = setTimeout(function () { runClean(true); }, LIMITS.DEBOUNCE_MS);
+    }
+
+    /**
+     * Element: the seven rule checkboxes change. Calls readOptions and runClean. On failure: none.
+     * @returns {void}
+     * EDGE: a manual change that matches no preset shows "Custom".
+     * WHY: switch changes must apply at once, without the typing debounce.
+     */
+    function onRuleChange() {
+      state.options = readOptions();
+      runClean(false);
+    }
+
+    /**
+     * Element: the three preset buttons click. Calls writeOptions and runClean. On failure: unknown preset name is ignored.
+     * @param {MouseEvent} event - click event on a preset button.
+     * @returns {void}
+     * EDGE: the button is read from data-preset, so the handler is shared.
+     * WHY: presets set the switches to a fixed combination per spec.
+     */
+    function onPresetClick(event) {
+      const btn = event.currentTarget;
+      const name = btn ? btn.getAttribute("data-preset") : "";
+      const preset = PRESETS.filter(function (p) { return p.name === name; })[0];
+      if (!preset) return;
+      state.options = normalizeOptions(preset.options);
+      writeOptions(state.options);
+      runClean(false);
+    }
+
+    /**
+     * Element: #paste-btn click. Calls navigator.clipboard.readText. On failure: shows MSG.pasteBlocked in #status-msg.
+     * @returns {void}
+     * EDGE: missing or blocked clipboard shows the inline message and changes nothing.
+     * WHY: spec says Paste reads the clipboard only when the browser allows it.
+     */
+    function pasteInput() {
+      if (!navigator.clipboard || !navigator.clipboard.readText) { setStatus(MSG.pasteBlocked, "err"); return; }
+      navigator.clipboard.readText().then(function (text) {
+        setInputText(typeof text === "string" ? text : "");
+      }).catch(function () {
+        setStatus(MSG.pasteBlocked, "err");
+      });
+    }
+
+    /**
+     * Element: document keydown. Calls resetAll when Escape is pressed outside a text field. On failure: none.
+     * @param {KeyboardEvent} event - key event.
+     * @returns {void}
+     * EDGE: Escape inside an input, textarea or select keeps its native behavior.
+     * WHY: matches the shared v2 keyboard pattern while protecting text editing.
+     */
+    function onEscape(event) {
+      if (event.key !== "Escape") return;
+      const target = event.target || document.activeElement;
+      const tag = target && target.tagName ? target.tagName : "";
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (target && target.isContentEditable)) return;
+      resetAll();
+    }
+
+    // [SEC:init]
+    /**
+     * Wire the switches, presets, buttons and keyboard, then load the sample.
+     * @returns {void}
+     * EDGE: runs after the markup exists because the script is at the end of body.
+     * WHY: one start point makes the initial state easy to review.
+     */
+    function init() {
+      writeOptions(state.options);
+      OPTION_ORDER.forEach(function (key) {
+        const box = $("rule-" + key);
+        if (box) box.addEventListener("change", onRuleChange);
+      });
+      document.querySelectorAll("[data-preset]").forEach(function (btn) {
+        btn.addEventListener("click", onPresetClick);
+      });
+      $("tool-input").addEventListener("input", onInput);
+      $("paste-btn").addEventListener("click", pasteInput);
+      $("sample-btn").addEventListener("click", onLoadSample);
+      $("clear-btn").addEventListener("click", clearAll);
+      $("reset-btn").addEventListener("click", resetAll);
+      $("copy-btn").addEventListener("click", copyOutput);
+      $("download-btn").addEventListener("click", downloadOutput);
+      document.addEventListener("keydown", onEscape);
+      $("tool-input").value = DEFAULT_SAMPLE;
+      runClean(false);
+    }
+    init();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

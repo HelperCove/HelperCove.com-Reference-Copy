@@ -1,0 +1,1030 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Roofing Calculator
+Tool Slug:        roofing-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Gable roof geometry: pitch factor sqrt(1 + (rise/12)^2); 1 roofing square = 100 ft^2; spec _team/specs/build/roofing-calculator.md
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:    from reports/roofing-calculator.json (full review). Later re-sign-offs are listed there.
+  Builder+Annotator: Freebuff  2027-01-02  not recorded  reports/review/roofing-calculator-build.md
+  Lead:              Claude Sonnet  2027-01-02  not recorded  reports/review/roofing-calculator-lead.md
+  Security:          Codex  2027-01-02  not recorded  reports/review/roofing-calculator-security.md
+  QA:                Antigravity (Gemini)  2027-01-02  CLEAN  reports/review/roofing-calculator-qa.md
+  Final sign-off:    Claude Opus  2027-01-02  PASS  audit/roofing-calculator/AUDIT.md
+  Findings: 2 / fixed 1 / accepted 1    Fix rounds: 1    Big 5: PASS    Fallback: n/a
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Roofing Calculator — Roof Area, Squares &amp; Shingle Bundles</title>
+  <meta name="description" content="Estimate roof area, roofing squares and shingle bundles from your home's footprint, roof pitch, overhangs and waste. Works in feet or metres. Free and private.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+@media(max-width:520px){.fields{grid-template-columns:minmax(0,1fr)}}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .results h2{margin-bottom:.25em}
+    .res{margin:12px 0 0}
+    .res-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+    .res-row dt{font-weight:600}
+    .res-row dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+    .res-row dd .note{font-weight:400;display:block}
+    .formulas{margin:6px 0 0;padding-left:1.2rem}
+    .formulas li{margin-bottom:8px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+    .hint{margin-top:-6px}
+    .unit-row{display:flex;flex-wrap:wrap;gap:8px}
+    .pitch-presets{margin-top:8px}
+    .prose ul{padding-left:1.2rem}
+    .prose li{margin-bottom:6px}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-home">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="home-health-tools.html" data-category>Home and health</a></p>
+      <h1>Roofing Calculator</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Estimate roof area, roofing squares, shingle bundles and cost from your home's footprint, roof pitch, overhangs and waste.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="roofing-calculator.html" download="helpercove-roofing-calculator.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage two" aria-label="Tool workspace">
+        <form class="controls" id="calc-form" novalidate aria-label="Roof details">
+          <fieldset>
+            <legend class="lab">Units</legend>
+            <div class="chips unit-row" role="group" aria-label="Units">
+              <button type="button" id="unit-imperial" class="unit-btn" data-units="imperial" aria-pressed="true">Feet (Imperial)</button>
+              <button type="button" id="unit-metric" class="unit-btn" data-units="metric" aria-pressed="false">Metres (Metric)</button>
+            </div>
+            <p class="note hint" id="unit-hint">Enter dimensions in feet.</p>
+          </fieldset>
+          <div class="fields" style="margin-top:14px">
+            <div>
+              <label for="len-input" id="len-label">Building length (ft)</label>
+              <input id="len-input" type="number" inputmode="decimal" step="any" min="0" value="40" autocomplete="off">
+            </div>
+            <div>
+              <label for="width-input" id="width-label">Building width (ft)</label>
+              <input id="width-input" type="number" inputmode="decimal" step="any" min="0" value="30" autocomplete="off">
+            </div>
+            <div>
+              <label for="eave-input" id="eave-label">Eave overhang (ft)</label>
+              <input id="eave-input" type="number" inputmode="decimal" step="any" min="0" value="1" autocomplete="off">
+            </div>
+            <div>
+              <label for="gable-input" id="gable-label">Gable-end overhang (ft)</label>
+              <input id="gable-input" type="number" inputmode="decimal" step="any" min="0" value="1" autocomplete="off">
+            </div>
+            <div class="full">
+              <label for="pitch-input">Roof pitch (rise per 12 run)</label>
+              <input id="pitch-input" type="number" inputmode="decimal" step="any" min="0" max="24" value="6" autocomplete="off">
+              <div class="chips pitch-presets" role="group" aria-label="Pitch presets">
+                <button type="button" class="pitch-preset" data-pitch="3" aria-pressed="false">3/12</button>
+                <button type="button" class="pitch-preset" data-pitch="4" aria-pressed="false">4/12</button>
+                <button type="button" class="pitch-preset" data-pitch="5" aria-pressed="false">5/12</button>
+                <button type="button" class="pitch-preset" data-pitch="6" aria-pressed="false">6/12</button>
+                <button type="button" class="pitch-preset" data-pitch="7" aria-pressed="false">7/12</button>
+                <button type="button" class="pitch-preset" data-pitch="8" aria-pressed="false">8/12</button>
+                <button type="button" class="pitch-preset" data-pitch="9" aria-pressed="false">9/12</button>
+                <button type="button" class="pitch-preset" data-pitch="10" aria-pressed="false">10/12</button>
+                <button type="button" class="pitch-preset" data-pitch="12" aria-pressed="false">12/12</button>
+              </div>
+            </div>
+            <div>
+              <label for="waste-input">Waste (%)</label>
+              <input id="waste-input" type="number" inputmode="decimal" step="any" min="0" max="50" value="10" autocomplete="off">
+            </div>
+            <div>
+              <label for="bundles-input">Bundles per square</label>
+              <input id="bundles-input" type="number" inputmode="decimal" step="any" min="1" max="10" value="3" autocomplete="off">
+            </div>
+            <div class="full">
+              <label for="price-input">Price per bundle ($, optional)</label>
+              <input id="price-input" type="number" inputmode="decimal" step="any" min="0" placeholder="Leave blank for no cost" autocomplete="off">
+            </div>
+          </div>
+          <div class="actions">
+            <button id="run-btn" type="submit" class="btn-main">Calculate roof</button>
+            <button id="reset-btn" type="button">Reset</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+        </form>
+        <section class="controls results" aria-label="Roof estimate">
+          <h2>Estimate</h2>
+          <p class="note">Simple gable roof: two equal slopes, ridge along the length.</p>
+          <dl class="res">
+            <div class="res-row"><dt>Pitch factor</dt><dd id="out-pf">—</dd></div>
+            <div class="res-row"><dt>Roof area</dt><dd><span id="out-area">—</span><span class="note" id="out-area-alt"></span></dd></div>
+            <div class="res-row"><dt>Squares (100 ft²)</dt><dd id="out-squares">—</dd></div>
+            <div class="res-row"><dt>Extra squares from waste</dt><dd id="out-waste">—</dd></div>
+            <div class="res-row"><dt>Squares with waste</dt><dd id="out-waste-squares">—</dd></div>
+            <div class="res-row"><dt>Bundles needed</dt><dd id="out-bundles">—</dd></div>
+            <div class="res-row" id="cost-row" hidden><dt>Estimated cost</dt><dd id="out-cost">—</dd></div>
+          </dl>
+          <div id="formula-wrap" hidden>
+            <h3 style="margin-top:18px">Formulas</h3>
+            <ul class="formulas" id="formula-list"></ul>
+          </div>
+          <div class="actions">
+            <button id="copy-btn" type="button" disabled>Copy summary</button>
+          </div>
+          <p id="copy-status" class="status" role="status" aria-live="polite"></p>
+        </section>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="roofing-calculator.html" download="helpercove-roofing-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/roofing-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <section class="prose" aria-label="About this tool">
+        <h2>How roof area is worked out</h2>
+        <p>This calculator estimates a simple gable roof: two equal rectangular slopes with the ridge along the building length. It adds the eave overhangs to the width and the gable-end overhangs to the length, then scales the flat footprint by the pitch factor. A 6/12 roof rises 6 inches for every 12 inches of run, so its sloped area is about 12% larger than the flat footprint.</p>
+        <p>The roof area is given in square feet and square metres. Roofing squares always use the trade definition: one square is 100 square feet of roof surface. Bundles per square are editable because shingle packaging varies; 3 bundles per square is the common figure for asphalt shingles.</p>
+        <h2>Formulas</h2>
+        <p>Pitch factor = √(1 + (rise ÷ 12)²). Area = (L + 2g) × (W + 2o) × pitch factor, where L is length, W is width, g is the gable-end overhang and o is the eave overhang. Squares = roof area in ft² ÷ 100. Squares with waste = squares × (1 + waste ÷ 100). Bundles = ceil(squares with waste × bundles per square). Estimated cost = bundles × price per bundle.</p>
+        <table>
+          <caption class="note" style="text-align:left;padding-bottom:6px">Default example: 40 × 30 ft, 6/12 pitch, 1 ft overhangs, 10% waste, 3 bundles per square</caption>
+          <thead><tr><th scope="col">Item</th><th scope="col">Value</th></tr></thead>
+          <tbody>
+            <tr><td>Pitch factor</td><td>1.118034</td></tr>
+            <tr><td>Roof area</td><td>1,502.64 ft² (139.60 m²)</td></tr>
+            <tr><td>Squares</td><td>15.03</td></tr>
+            <tr><td>Squares with waste</td><td>16.53</td></tr>
+            <tr><td>Bundles needed</td><td>50</td></tr>
+          </tbody>
+        </table>
+        <h2>Limits and notes</h2>
+        <ul>
+          <li>Only a simple two-slope gable roof is modelled. Measure each section of a complex roof separately.</li>
+          <li>A 0/12 pitch gives a pitch factor of 1. Flat-roof seams and membrane laps are not modelled.</li>
+          <li>Bundles are always rounded up, and bundles per square can be a decimal (for example 2.5).</li>
+          <li>This is an estimate, not a quote. Check shingle packaging and local prices before you buy.</li>
+        </ul>
+        <h2>Questions</h2>
+        <details><summary>How do I calculate roof area?</summary>
+          <p>Multiply the footprint (plus overhangs) by the pitch factor: the square root of 1 + (rise ÷ 12)².</p>
+        </details>
+        <details><summary>What is a roofing square?</summary>
+          <p>100 square feet of roof surface. Shingle bundles are usually sold three per square; check your product and edit the bundles-per-square box.</p>
+        </details>
+        <details><summary>Does this work for any roof shape?</summary>
+          <p>This version estimates a simple two-slope gable roof; complex roofs need each section measured separately.</p>
+        </details>
+      </section>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/roofing-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [LIMIT] Validation ranges and trade constants from the build spec (roofing-calculator.md).
+    const LIMITS = {
+      PITCH_MIN: 0,
+      PITCH_MAX: 24,
+      WASTE_MIN: 0,
+      WASTE_MAX: 50,
+      BUNDLES_MIN: 1,
+      BUNDLES_MAX: 10,
+      SQFT_PER_SQUARE: 100,
+      FT2_PER_M2: 10.763910416709722,
+      M2_PER_FT2: 0.09290304,
+      BUNDLE_EPSILON: 1e-9
+    };
+    // [DECISION] Named defaults: 40 x 30 ft footprint, 6/12 pitch, 1 ft overhangs, 10% waste, 3 bundles per square.
+    const DEFAULTS = {
+      units: "imperial",
+      length: "40",
+      width: "30",
+      eave: "1",
+      gable: "1",
+      pitch: "6",
+      waste: "10",
+      bundles: "3",
+      price: ""
+    };
+    // [DECISION] Pitch preset chips copy the spec list (3/12 to 10/12, then 12/12); the input still takes any 0-24 value.
+    const PITCH_PRESETS = [3, 4, 5, 6, 7, 8, 9, 10, 12];
+    // [DECISION] Labels and hints per unit system; typed numbers are kept as the chosen unit when units change.
+    const UNIT_INFO = {
+      imperial: { label: "ft", area: "ft²", altArea: "m²", word: "feet", hint: "Enter dimensions in feet." },
+      metric: { label: "m", area: "m²", altArea: "ft²", word: "metres", hint: "Enter dimensions in metres." }
+    };
+    // [SEC:messages]
+    // Every user-facing message lives here (doc 01 rule 8).
+    const MSG = {
+      LENGTH: "Enter a building length greater than 0.",
+      WIDTH: "Enter a building width greater than 0.",
+      EAVE: "Enter an eave overhang of 0 or more.",
+      GABLE: "Enter a gable-end overhang of 0 or more.",
+      PITCH: "Roof pitch must be between 0 and 24 (rise per 12 run).",
+      WASTE: "Waste must be between 0 and 50 percent.",
+      BUNDLES: "Bundles per square must be between 1 and 10.",
+      PRICE: "Price per bundle cannot be negative.",
+      TOO_LARGE: "These numbers are too large to calculate. Use smaller values.",
+      READY: "Estimate updated on your device.",
+      UNITS_CHANGED: "Units changed to {word}. Enter dimensions in {word} and press Calculate.",
+      RESET: "Reset to defaults (feet, 40 × 30 ft, 6/12 pitch).",
+      COPIED: "Copied!",
+      COPY_FAILED: "Copy failed. Select the summary text and copy it yourself."
+    };
+
+    // [SEC:parse]
+    /**
+     * Convert one form field to a finite number.
+     * @param {string} text - raw field text; empty or blank means missing.
+     * @returns {number} the number, or NaN when the field is empty or not a finite number.
+     * EDGE: "", " ", "abc", "1e400" and "-" all return NaN.
+     * WHY: one converter keeps every validation check on the same rule (Number() plus Number.isFinite).
+     */
+    function parseField(text) {
+      const t = String(text == null ? "" : text).trim();
+      if (!t) return NaN;
+      const n = Number(t);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    // [SEC:units]
+    /**
+     * Normalize a unit-system name.
+     * @param {string} units - "metric" or anything else for imperial.
+     * @returns {string} "metric" or "imperial".
+     * EDGE: missing, unknown or non-string values fall back to "imperial".
+     * WHY: state must always hold one of the two keys in UNIT_INFO.
+     */
+    function normalizeUnits(units) {
+      return units === "metric" ? "metric" : "imperial";
+    }
+
+    // [SEC:compute-pitch]
+    /**
+     * Compute the roof pitch factor for a rise per 12 run.
+     * @param {number} rise - roof rise per 12 units of run (0 to 24).
+     * @returns {number} pitch factor sqrt(1 + (rise/12)^2); 1 for a flat roof.
+     * EDGE: rise 0 gives exactly 1; decimals and 24 are allowed by validation.
+     * WHY: geometry of a sloped roof: slope length / run = sqrt(1 + (rise/run)^2) with run = 12.
+     */
+    function pitchFactor(rise) {
+      const r = rise / 12;
+      return Math.sqrt(1 + r * r);
+    }
+
+    // [SEC:validate]
+    /**
+     * Validate raw form text and return parsed values.
+     * @param {{units:string,length:string,width:string,eave:string,gable:string,pitch:string,waste:string,bundles:string,price:string}} raw - form text.
+     * @returns {{ok:boolean,errors:string[],values?:object,units?:string}} ok plus errors, or ok plus values and units.
+     * EDGE: blank, non-numeric, NaN, Infinity, negative overhangs, out-of-range pitch/waste/bundles and negative price all fail; blank price is allowed.
+     * WHY: all limits live in LIMITS and all messages in MSG so the page and the spec stay in step.
+     */
+    function validateInputs(raw) {
+      const errors = [];
+      const units = normalizeUnits(raw && raw.units);
+      const src = raw || {};
+      const length = parseField(src.length);
+      const width = parseField(src.width);
+      const eave = parseField(src.eave);
+      const gable = parseField(src.gable);
+      const pitch = parseField(src.pitch);
+      const waste = parseField(src.waste);
+      const bundles = parseField(src.bundles);
+      const priceText = String(src.price == null ? "" : src.price).trim();
+      const price = priceText === "" ? null : parseField(priceText);
+      if (!Number.isFinite(length) || length <= 0) errors.push(MSG.LENGTH);
+      if (!Number.isFinite(width) || width <= 0) errors.push(MSG.WIDTH);
+      if (!Number.isFinite(eave) || eave < 0) errors.push(MSG.EAVE);
+      if (!Number.isFinite(gable) || gable < 0) errors.push(MSG.GABLE);
+      if (!Number.isFinite(pitch) || pitch < LIMITS.PITCH_MIN || pitch > LIMITS.PITCH_MAX) errors.push(MSG.PITCH);
+      if (!Number.isFinite(waste) || waste < LIMITS.WASTE_MIN || waste > LIMITS.WASTE_MAX) errors.push(MSG.WASTE);
+      if (!Number.isFinite(bundles) || bundles < LIMITS.BUNDLES_MIN || bundles > LIMITS.BUNDLES_MAX) errors.push(MSG.BUNDLES);
+      if (price !== null && (!Number.isFinite(price) || price < 0)) errors.push(MSG.PRICE);
+      if (errors.length) return { ok: false, errors: errors };
+      return {
+        ok: true,
+        errors: [],
+        units: units,
+        values: {
+          length: length,
+          width: width,
+          eave: eave,
+          gable: gable,
+          pitch: pitch,
+          waste: waste,
+          bundlesPerSquare: bundles,
+          price: price
+        }
+      };
+    }
+
+    // [SEC:compute]
+    /**
+     * Compute roof area, squares, waste, bundles and optional cost for a gable roof.
+     * @param {object} values - validated numbers from validateInputs.
+     * @param {string} units - "imperial" (dimensions in ft) or "metric" (dimensions in m).
+     * @returns {object} pitchFactor, areaNative, areaNativeUnit, areaFt2, areaM2, areaAlt, areaAltUnit, squares, wasteFactor, squaresWithWaste, extraSquares, bundles, cost, price, values, units.
+     * EDGE: bundles always round up with a 1e-9 guard so float noise cannot add a bundle; price null means no cost.
+     * WHY: area = (L + 2g) x (W + 2o) x pitch factor; squares always use 100 ft² (US roofing convention), so metric areas convert with 1 ft = 0.3048 m.
+     */
+    function calculateRoof(values, units) {
+      const unitKey = normalizeUnits(units);
+      const factor = pitchFactor(values.pitch);
+      const fullLength = values.length + 2 * values.gable;
+      const fullWidth = values.width + 2 * values.eave;
+      const areaNative = fullLength * fullWidth * factor;
+      const areaFt2 = unitKey === "metric" ? areaNative * LIMITS.FT2_PER_M2 : areaNative;
+      const areaM2 = unitKey === "metric" ? areaNative : areaNative * LIMITS.M2_PER_FT2;
+      const squares = areaFt2 / LIMITS.SQFT_PER_SQUARE;
+      const wasteFactor = 1 + values.waste / 100;
+      const squaresWithWaste = squares * wasteFactor;
+      const extraSquares = squaresWithWaste - squares;
+      const bundles = Math.ceil(squaresWithWaste * values.bundlesPerSquare - LIMITS.BUNDLE_EPSILON);
+      const cost = values.price === null ? null : Math.round(bundles * values.price * 100) / 100;
+      const info = UNIT_INFO[unitKey];
+      return {
+        units: unitKey,
+        values: values,
+        pitchFactor: factor,
+        areaNative: areaNative,
+        areaNativeUnit: info.area,
+        areaFt2: areaFt2,
+        areaM2: areaM2,
+        areaAlt: unitKey === "metric" ? areaFt2 : areaM2,
+        areaAltUnit: info.altArea,
+        squares: squares,
+        wasteFactor: wasteFactor,
+        squaresWithWaste: squaresWithWaste,
+        extraSquares: extraSquares,
+        bundles: bundles,
+        cost: cost,
+        price: values.price
+      };
+    }
+
+    /**
+     * Check that every derived number of a result is finite.
+     * @param {object} res - result from calculateRoof.
+     * @returns {boolean} true when area, squares, waste, bundles and cost can be shown.
+     * EDGE: huge finite inputs (for example 1e308) overflow to Infinity or NaN; a null cost (no price) is fine.
+     * WHY: no invented size limits; the page only refuses results it cannot show truthfully.
+     */
+    function resultIsFinite(res) {
+      const nums = [res.pitchFactor, res.areaNative, res.areaFt2, res.areaM2, res.squares, res.squaresWithWaste, res.extraSquares, res.bundles];
+      if (res.cost !== null) nums.push(res.cost);
+      for (let i = 0; i < nums.length; i++) {
+        if (!Number.isFinite(nums[i])) return false;
+      }
+      return true;
+    }
+
+    // [SEC:format-area]
+    /**
+     * Format a non-negative number with fixed grouping and up to 2 decimals.
+     * @param {number} value - finite number to show (area, squares).
+     * @returns {string} formatted text such as "1,502.64".
+     * EDGE: huge values keep full digits with grouping; tiny values show "0.00".
+     * WHY: one fixed en-US formatter keeps results consistent with the worked examples.
+     */
+    function formatArea(value) {
+      return new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+    }
+
+    // [SEC:format-factor]
+    /**
+     * Format the pitch factor to 4-6 decimals (enough to show 1.118034 and 1.030776).
+     * @param {number} value - pitch factor (1 or more).
+     * @returns {string} formatted factor text.
+     * EDGE: whole values pad to 4 decimals, long values round to 6.
+     * WHY: 6 decimals keeps the formula line consistent with the shown area to 2 decimals.
+     */
+    function formatFactor(value) {
+      return new Intl.NumberFormat("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 6 }).format(value);
+    }
+
+    // [SEC:format-cost]
+    /**
+     * Format US dollars with 2 decimals.
+     * @param {number} value - cost in dollars.
+     * @returns {string} formatted text such as "$1,900.00".
+     * EDGE: large costs group thousands; fractions round to cents.
+     * WHY: the spec shows the cost in dollars to 2 decimals; the input is in dollars.
+     */
+    function formatCost(value) {
+      return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+    }
+
+    // [SEC:format-number]
+    /**
+     * Convert a typed number to short plain text for formula lines.
+     * @param {number} value - finite number from the form.
+     * @returns {string} String(value), e.g. "40" or "0.3".
+     * EDGE: very small or large values use JS exponent notation, which stays readable.
+     * WHY: formula lines must show the numbers the user typed, not rounded display values.
+     */
+    function trimNumber(value) {
+      return String(value);
+    }
+
+    // [SEC:formulas]
+    /**
+     * Build the human-readable formula lines for one result.
+     * @param {object} res - result from calculateRoof.
+     * @returns {string[]} text lines showing each step with the numbers used.
+     * EDGE: metric mode adds the ft² conversion line; the cost line appears only when a price was entered.
+     * WHY: the spec asks for formula lines so users can check the arithmetic themselves.
+     */
+    function buildFormulaLines(res) {
+      const v = res.values;
+      const info = UNIT_INFO[res.units];
+      const lines = [];
+      lines.push("Pitch factor = √(1 + (rise ÷ 12)²) = √(1 + (" + trimNumber(v.pitch) + " ÷ 12)²) = " + formatFactor(res.pitchFactor));
+      lines.push("Area = (L + 2g) × (W + 2o) × pitch factor = (" + trimNumber(v.length) + " + 2×" + trimNumber(v.gable) + ") × (" + trimNumber(v.width) + " + 2×" + trimNumber(v.eave) + ") × " + formatFactor(res.pitchFactor) + " = " + formatArea(res.areaNative) + " " + info.area);
+      if (res.units === "metric") {
+        lines.push("Area in ft² = " + formatArea(res.areaM2) + " m² × " + LIMITS.FT2_PER_M2 + " = " + formatArea(res.areaFt2) + " ft²");
+      }
+      lines.push("Squares = roof area (ft²) ÷ 100 = " + formatArea(res.areaFt2) + " ÷ 100 = " + formatArea(res.squares));
+      lines.push("Squares with waste = " + formatArea(res.squares) + " × (1 + " + trimNumber(v.waste) + " ÷ 100) = " + formatArea(res.squaresWithWaste));
+      lines.push("Bundles = ceil(squares with waste × bundles per square) = ceil(" + formatArea(res.squaresWithWaste) + " × " + trimNumber(v.bundlesPerSquare) + ") = " + res.bundles);
+      if (res.cost !== null) {
+        lines.push("Cost = " + res.bundles + " × " + formatCost(res.price) + " = " + formatCost(res.cost));
+      }
+      return lines;
+    }
+
+    // [SEC:summary]
+    /**
+     * Build the plain-text summary that Copy puts on the clipboard.
+     * @param {object} res - result from calculateRoof.
+     * @returns {string} multi-line summary of the estimate.
+     * EDGE: omits the cost line when no price was entered; includes the unit-system label.
+     * WHY: users paste this into notes or a quote; plain text with no markup works everywhere.
+     */
+    function buildSummary(res) {
+      const v = res.values;
+      const info = UNIT_INFO[res.units];
+      const lines = [];
+      lines.push("Roofing estimate (HelperCove)");
+      lines.push("Units: " + info.word + " (" + (res.units === "metric" ? "Metric" : "Imperial") + ")");
+      lines.push("Footprint: " + trimNumber(v.length) + " × " + trimNumber(v.width) + " " + info.label + "; eave overhang " + trimNumber(v.eave) + " " + info.label + "; gable-end overhang " + trimNumber(v.gable) + " " + info.label + "; pitch " + trimNumber(v.pitch) + "/12");
+      lines.push("Pitch factor: " + formatFactor(res.pitchFactor));
+      lines.push("Roof area: " + formatArea(res.areaNative) + " " + info.area + " (" + formatArea(res.areaAlt) + " " + info.altArea + ")");
+      lines.push("Squares (100 ft²): " + formatArea(res.squares));
+      lines.push("Waste " + trimNumber(v.waste) + "%: +" + formatArea(res.extraSquares) + " squares → " + formatArea(res.squaresWithWaste) + " squares with waste");
+      lines.push("Bundles per square: " + trimNumber(v.bundlesPerSquare) + " → " + res.bundles + " bundles");
+      if (res.cost !== null) {
+        lines.push("Estimated cost: " + formatCost(res.cost) + " (" + res.bundles + " bundles × " + formatCost(res.price) + ")");
+      }
+      lines.push("Simple gable roof estimate only; not a quote.");
+      return lines.join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    // Memory-only state: no storage, no URL changes; result is null while the estimate is cleared.
+    const $ = (id) => document.getElementById(id);
+    var state = { units: "imperial", result: null };
+
+    // [SEC:state-status]
+    /**
+     * Set the main status line under the form.
+     * @param {string} message - text to show; empty clears it.
+     * @param {string} kind - "ok", "err" or empty for neutral.
+     * @returns {void}
+     * EDGE: always replaces textContent, never appends.
+     * WHY: one place sets text and class so the live region stays consistent and safe.
+     */
+    function setStatus(message, kind) {
+      $("status-msg").textContent = message;
+      $("status-msg").className = "status" + (kind ? " " + kind : "");
+    }
+
+    // [SEC:state-copy-status]
+    /**
+     * Set the small status line under the Copy button.
+     * @param {string} message - text to show; empty clears it.
+     * @returns {void}
+     * EDGE: always replaces textContent.
+     * WHY: copy feedback must not overwrite the calculation status.
+     */
+    function setCopyStatus(message) {
+      $("copy-status").textContent = message;
+    }
+
+    // [SEC:unit-labels]
+    /**
+     * Update field labels, hint, unit toggles and preset button states for the current unit system.
+     * @returns {void}
+     * EDGE: keeps typed numbers as they are; only labels and the hint change.
+     * WHY: spec says a unit change re-labels the fields and clears the result until Calculate.
+     */
+    function updateUnitLabels() {
+      const info = UNIT_INFO[state.units];
+      $("len-label").textContent = "Building length (" + info.label + ")";
+      $("width-label").textContent = "Building width (" + info.label + ")";
+      $("eave-label").textContent = "Eave overhang (" + info.label + ")";
+      $("gable-label").textContent = "Gable-end overhang (" + info.label + ")";
+      $("unit-hint").textContent = info.hint;
+      $("unit-imperial").setAttribute("aria-pressed", state.units === "imperial" ? "true" : "false");
+      $("unit-metric").setAttribute("aria-pressed", state.units === "metric" ? "true" : "false");
+    }
+
+    // [SEC:presets]
+    /**
+     * Mark the pitch preset chip that matches the typed pitch value.
+     * @returns {void}
+     * EDGE: no chip is pressed when the pitch is blank, invalid or not in PITCH_PRESETS (such as 11 or 6.5).
+     * WHY: aria-pressed must reflect the current value after typing or loading a preset.
+     */
+    function updatePresetButtons() {
+      const current = parseField($("pitch-input").value);
+      const buttons = document.querySelectorAll(".pitch-preset");
+      for (let i = 0; i < buttons.length; i++) {
+        const preset = Number(buttons[i].getAttribute("data-pitch"));
+        const match = Number.isFinite(current) && Math.abs(current - preset) < 1e-9;
+        buttons[i].setAttribute("aria-pressed", match ? "true" : "false");
+      }
+    }
+
+    // [SEC:render-empty]
+    /**
+     * Clear the results panel and disable Copy while no valid estimate is shown.
+     * @returns {void}
+     * EDGE: hides the cost row and formula list; sets all values to an em dash.
+     * WHY: stale numbers must not stay on screen after an error or a unit change.
+     */
+    function clearResults() {
+      state.result = null;
+      $("out-pf").textContent = "—";
+      $("out-area").textContent = "—";
+      $("out-area-alt").textContent = "";
+      $("out-squares").textContent = "—";
+      $("out-waste").textContent = "—";
+      $("out-waste-squares").textContent = "—";
+      $("out-bundles").textContent = "—";
+      $("out-cost").textContent = "—";
+      $("cost-row").hidden = true;
+      $("formula-list").textContent = "";
+      $("formula-wrap").hidden = true;
+      $("copy-btn").disabled = true;
+      setCopyStatus("");
+    }
+
+    // [SEC:render]
+    /**
+     * Show one validated result in the results panel.
+     * @param {object} res - result from calculateRoof.
+     * @returns {void}
+     * EDGE: cost row appears only when price was entered; area shows the other unit as a note.
+     * WHY: textContent only (doc 01 rule 6): results are plain numbers and fixed text.
+     */
+    function renderResult(res) {
+      const info = UNIT_INFO[res.units];
+      state.result = res;
+      $("out-pf").textContent = formatFactor(res.pitchFactor);
+      $("out-area").textContent = formatArea(res.areaNative) + " " + info.area;
+      $("out-area-alt").textContent = "= " + formatArea(res.areaAlt) + " " + info.altArea;
+      $("out-squares").textContent = formatArea(res.squares);
+      $("out-waste").textContent = "+" + formatArea(res.extraSquares) + " squares";
+      $("out-waste-squares").textContent = formatArea(res.squaresWithWaste);
+      $("out-bundles").textContent = String(res.bundles);
+      const costRow = $("cost-row");
+      if (res.cost !== null) {
+        $("out-cost").textContent = formatCost(res.cost);
+        costRow.hidden = false;
+      } else {
+        $("out-cost").textContent = "—";
+        costRow.hidden = true;
+      }
+      const list = $("formula-list");
+      list.textContent = "";
+      const lines = buildFormulaLines(res);
+      for (let i = 0; i < lines.length; i++) {
+        const li = document.createElement("li");
+        li.textContent = lines[i];
+        list.appendChild(li);
+      }
+      $("formula-wrap").hidden = false;
+      $("copy-btn").disabled = false;
+      setCopyStatus("");
+    }
+
+    // [SEC:form-read]
+    /**
+     * Read the current form values as raw text.
+     * @returns {object} units and all field strings.
+     * EDGE: missing elements would throw; all ids are fixed in the markup.
+     * WHY: keeps form reading in one place so validation gets a plain object.
+     */
+    function readFormValues() {
+      return {
+        units: state.units,
+        length: $("len-input").value,
+        width: $("width-input").value,
+        eave: $("eave-input").value,
+        gable: $("gable-input").value,
+        pitch: $("pitch-input").value,
+        waste: $("waste-input").value,
+        bundles: $("bundles-input").value,
+        price: $("price-input").value
+      };
+    }
+
+    // [SEC:run]
+    /**
+     * Validate the form, compute the estimate and update the results panel.
+     * @returns {void}
+     * EDGE: on validation errors the results clear and all error messages show in the status line; never throws for bad input.
+     * WHY: one run path for Calculate, Reset, Enter and pitch preset clicks keeps output and status in step.
+     */
+    function runCalculate() {
+      const check = validateInputs(readFormValues());
+      if (!check.ok) {
+        clearResults();
+        setStatus(check.errors.join(" "), "err");
+        return;
+      }
+      const res = calculateRoof(check.values, check.units);
+      if (!resultIsFinite(res)) {
+        clearResults();
+        setStatus(MSG.TOO_LARGE, "err");
+        return;
+      }
+      renderResult(res);
+      setStatus(MSG.READY, "ok");
+    }
+
+    // [SEC:units-switch]
+    /**
+     * Switch the unit system, re-label the fields and clear the result until the next Calculate.
+     * @param {string} units - "imperial" or "metric".
+     * @param {boolean} silent - true when called from Reset (no status message, no clear).
+     * @returns {void}
+     * EDGE: clicking the unit already active does nothing; typed numbers are not converted.
+     * WHY: spec says a unit change re-labels fields and clears the result until Calculate.
+     */
+    function setUnits(units, silent) {
+      const next = normalizeUnits(units);
+      if (next === state.units) return;
+      state.units = next;
+      updateUnitLabels();
+      if (!silent) {
+        clearResults();
+        setStatus(MSG.UNITS_CHANGED.replace("{word}", UNIT_INFO[next].word), "");
+        updatePresetButtons();
+      }
+    }
+
+    // [SEC:presets-apply]
+    /**
+     * Copy a pitch preset value into the pitch box and recalculate.
+     * @param {number} pitch - preset rise per 12 run (3 to 12).
+     * @returns {void}
+     * EDGE: values outside 0-24 would be rejected by validation; presets are all valid.
+     * WHY: presets are a quick way to set the pitch; recalculating gives immediate feedback.
+     */
+    function applyPitchPreset(pitch) {
+      $("pitch-input").value = String(pitch);
+      updatePresetButtons();
+      runCalculate();
+    }
+
+    // [SEC:copy-clipboard]
+    /**
+     * Copy text with the async Clipboard API.
+     * @param {string} text - plain text to copy.
+     * @returns {Promise<boolean>} true when copied, false when the API is blocked or missing.
+     * EDGE: secure context or permission failures reject and return false.
+     * WHY: clipboard write needs a user click; the caller falls back to execCommand on false.
+     */
+    function copyWithClipboard(text) {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+        return Promise.resolve(false);
+      }
+      return navigator.clipboard.writeText(text).then(function () {
+        return true;
+      }, function () {
+        return false;
+      });
+    }
+
+    // [SECURITY]
+    /**
+     * Fallback copy using a temporary textarea and document.execCommand("copy").
+     * @param {string} text - plain text to copy.
+     * @returns {boolean} true when the browser reports a successful copy.
+     * EDGE: if execCommand is missing or returns false, nothing is copied and the caller shows a message.
+     * WHY: some browsers block the async clipboard on file:// or without permission; this keeps Copy usable.
+     */
+    function fallbackCopy(text) {
+      let ok = false;
+      try {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.left = "-9999px";
+        area.style.top = "0";
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        ok = typeof document.execCommand === "function" && document.execCommand("copy") === true;
+        document.body.removeChild(area);
+        $("copy-btn").focus();
+      } catch (err) {
+        ok = false;
+      }
+      return ok;
+    }
+
+    // [SEC:copy-summary]
+    /**
+     * Copy the current estimate summary and show feedback under the Copy button.
+     * @returns {void}
+     * EDGE: does nothing when no result exists; shows COPIED or COPY_FAILED.
+     * WHY: the summary is plain text built from numbers; it is copied, never placed into the page as HTML.
+     */
+    function copySummary() {
+      if (!state.result) return;
+      const text = buildSummary(state.result);
+      copyWithClipboard(text).then(function (ok) {
+        if (ok || fallbackCopy(text)) setCopyStatus(MSG.COPIED);
+        else setCopyStatus(MSG.COPY_FAILED);
+      });
+    }
+
+    // [SEC:reset]
+    /**
+     * Restore the default units and values and recalculate the default estimate.
+     * @returns {void}
+     * EDGE: always returns to imperial feet defaults (40 × 30 ft, 6/12, 1 ft overhangs, 10% waste, 3 bundles/square, blank price).
+     * WHY: spec lists these values as the reset state; recalculating shows the worked default example right away.
+     */
+    function resetAll() {
+      state.units = "imperial";
+      $("len-input").value = DEFAULTS.length;
+      $("width-input").value = DEFAULTS.width;
+      $("eave-input").value = DEFAULTS.eave;
+      $("gable-input").value = DEFAULTS.gable;
+      $("pitch-input").value = DEFAULTS.pitch;
+      $("waste-input").value = DEFAULTS.waste;
+      $("bundles-input").value = DEFAULTS.bundles;
+      $("price-input").value = DEFAULTS.price;
+      updateUnitLabels();
+      updatePresetButtons();
+      runCalculate();
+      setStatus(MSG.RESET, "");
+    }
+
+    // [SEC:events-form]
+    /**
+     * Wire form submit, Reset and Escape to their handlers.
+     * @returns {void}
+     * EDGE: Escape inside an input, textarea or select is left to the browser; elsewhere Escape resets.
+     * WHY: Enter in a field submits the form (Calculate); Escape is the keyboard shortcut for Reset.
+     */
+    function bindFormEvents() {
+      $("calc-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        runCalculate();
+      });
+      $("reset-btn").addEventListener("click", resetAll);
+      document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") return;
+        const target = event.target || document.activeElement;
+        const tag = target && target.tagName ? target.tagName : "";
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (target && target.isContentEditable)) return;
+        resetAll();
+      });
+    }
+
+    // [SEC:events-units]
+    /**
+     * Wire unit toggle and pitch preset buttons and copy button.
+     * @returns {void}
+     * EDGE: handler reads data-units or data-pitch from the clicked button, never from text.
+     * WHY: one listener per group is simpler than one per button and keeps ids stable.
+     */
+    function bindGroupEvents() {
+      document.querySelectorAll(".unit-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setUnits(btn.getAttribute("data-units"), false);
+        });
+      });
+      document.querySelectorAll(".pitch-preset").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applyPitchPreset(Number(btn.getAttribute("data-pitch")));
+        });
+      });
+      $("pitch-input").addEventListener("input", updatePresetButtons);
+      $("copy-btn").addEventListener("click", copySummary);
+    }
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+
+    // [SEC:init]
+    /**
+     * Start the page: wire events and show the default estimate.
+     * @returns {void}
+     * EDGE: runs once at script end; all elements exist because the script is after the markup.
+     * WHY: a ready result on load shows the defaults and proves the pipeline works without a click.
+     */
+    function init() {
+      bindFormEvents();
+      bindGroupEvents();
+      updateUnitLabels();
+      updatePresetButtons();
+      runCalculate();
+    }
+    init();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

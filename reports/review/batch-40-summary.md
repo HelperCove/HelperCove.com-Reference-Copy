@@ -13,7 +13,7 @@
 | study-timetable | 5 total / 4 fixed / 1 accepted | ? | ? | CLEAN | n/a (no PR review; PR #37 open, CI passed) | PASS (pass 10) | OK |
 | readability-checker | 1 total / 1 fixed / 0 accepted | ? | ? | CLEAN | n/a (no PR review; PR #37 open, CI passed) | PASS (pass 10) | OK |
 
-- Pushed: Reference `climb-200`; Download `main` (commit `a05d45bddb2b`)
+- Pushed: Reference `climb-200`; Download `main` (commit `951439feeead`) (Download already up to date)
 - PR: #37 https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/37 (PR review n/a; CI build-and-verify SUCCESS) — no PR review in this pipeline; PR open, CI passed
 
 ## Tokens (`reports/token-log.tsv`)

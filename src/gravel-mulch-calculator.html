@@ -1,0 +1,1613 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Gravel and Mulch Calculator
+Tool Slug:        gravel-mulch-calculator
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Spec C:\WEBSITES\_team\specs\build\gravel-mulch-calculator.md (doc-16 V2 list #55). Conversions: 1 ft = 0.3048 m; 1 in = 2.54 cm; 1 ft² = 0.09290304 m²; 1 ft³ = 0.028316846592 m³; 1 m³ = 35.31466672148859 ft³; 1 ft³ = 28.316846592 L; 1 yd³ = 27 ft³; 1 US short ton = 2,000 lb; π = Math.PI.
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:    from reports/gravel-mulch-calculator.json (full review). Later re-sign-offs are listed there.
+  Builder+Annotator: Freebuff  2027-01-02  DRAFT  reports/review/gravel-mulch-calculator-build.md
+  Lead:              Claude Sonnet  2027-01-02  FIXED 5  reports/review/gravel-mulch-calculator-lead.md
+  Security:          Codex  2027-01-02  FAIL 4  reports/review/gravel-mulch-calculator-security.md
+  QA:                Antigravity (Gemini)  2027-01-02  CLEAN  reports/review/gravel-mulch-calculator-qa.md
+  Final sign-off:    Claude Opus  2027-01-02  PASS  audit/gravel-mulch-calculator/AUDIT.md
+  Findings: 6 / fixed 5 / accepted 1    Fix rounds: 1    Big 5: PASS    Fallback: n/a
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Gravel and Mulch Calculator — Cubic Yards, Tons and Bags</title>
+  <meta name="description" content="Estimate gravel or mulch volume in cubic yards, cubic feet or litres, tons for gravel, bags to buy, and bag-versus-bulk cost with your own prices. Feet/inches or metric. Free and private.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(1.8rem,6.5vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+.contents-group{display:contents}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status{margin-top:.75rem;min-height:1.4em}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .type-trust,.support-note{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .result-col{display:grid;gap:16px;min-width:0}
+    .result-card{border:3px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+    .result-headline{font-weight:800;font-size:1.15rem;margin:.2rem 0}
+    .tiles{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+    .tile{border:2px solid var(--line);border-radius:var(--r);padding:10px;min-width:0}
+    .tile .tlab{display:block;color:var(--muted);font-size:.85rem}
+    .tile .tval{display:block;font-weight:800}
+    .warnbox{border:3px solid var(--warn);border-radius:var(--r);padding:12px 16px;min-width:0}
+    .warnbox h2{color:var(--warn);font-size:1.05rem;margin-bottom:.25rem}
+    .warnbox ul{margin:.25rem 0 0;padding-left:1.2rem;font-weight:700;color:var(--warn)}
+    .field-err{color:var(--err);font-weight:700;font-size:.9rem;margin:.25rem 0 0}
+    .field-err:empty{display:none}
+    .table-wrap{overflow-x:auto;max-width:100%}
+    table.details{width:100%;border-collapse:collapse;font-size:.95rem}
+    table.details th,table.details td{padding:.45rem .5rem .45rem 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+    table.details th{width:45%;font-weight:700}
+    .compare{border:3px solid var(--line);border-radius:var(--r);padding:12px 16px;min-width:0}
+    .compare h2{font-size:1.05rem;margin-bottom:.25rem}
+    .compare p{margin:0}
+    .result-col h2{font-size:1.15rem}
+    @media(max-width:560px){.fields{grid-template-columns:minmax(0,1fr)}}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-home">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="index.html#home" data-category>Home and project</a></p>
+      <h1>Gravel and Mulch Calculator</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Estimate gravel or mulch volume, weight, bags and bag-versus-bulk cost for a bed, path or driveway.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="gravel-mulch-calculator.html" download="helpercove-gravel-mulch-calculator.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage two" aria-label="Tool workspace">
+        <div class="controls">
+          <div class="fields">
+            <div class="field full">
+              <label for="material">Material</label>
+              <select id="material">
+                <option value="gravel" selected>Gravel</option>
+                <option value="mulch">Mulch</option>
+              </select>
+            </div>
+            <div id="gravelFields" class="contents-group">
+              <div class="field">
+                <label for="gravelType">Gravel type (starting density)</label>
+                <select id="gravelType">
+                  <option value="pea" selected>Pea gravel (about 3/8 in)</option>
+                  <option value="crushed">Crushed stone (No. 57 or similar)</option>
+                  <option value="river">River rock (1–3 in)</option>
+                  <option value="roadbase">Road base / crusher run</option>
+                  <option value="granite">Decomposed granite</option>
+                  <option value="sand">Sand (dry)</option>
+                  <option value="custom">Custom density</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="density">Density (lb/ft³)</label>
+                <input id="density" type="text" inputmode="decimal" value="100" autocomplete="off">
+                <p class="field-err" id="err-density" role="alert"></p>
+              </div>
+            </div>
+            <div id="mulchFields" class="contents-group" hidden>
+              <div class="field full">
+                <label for="mulchType">Mulch type</label>
+                <select id="mulchType">
+                  <option value="bark" selected>Bark mulch</option>
+                  <option value="wood">Wood chips</option>
+                  <option value="shredded">Shredded mulch</option>
+                  <option value="cedar">Cedar mulch</option>
+                  <option value="rubber">Rubber mulch</option>
+                </select>
+                <p class="note">Mulch types set the label only; mulch is measured by volume, not weight.</p>
+              </div>
+            </div>
+            <div class="field full">
+              <span class="lab" id="lab-units">Units</span>
+              <div class="chips" role="group" aria-labelledby="lab-units">
+                <button type="button" id="unitImperial" aria-pressed="true">Imperial (ft, in)</button>
+                <button type="button" id="unitMetric" aria-pressed="false">Metric (m, cm)</button>
+              </div>
+            </div>
+            <div class="field full">
+              <label for="shape">Bed shape</label>
+              <select id="shape">
+                <option value="rectangle" selected>Rectangle</option>
+                <option value="circle">Circle</option>
+                <option value="area">Direct area</option>
+              </select>
+            </div>
+            <div id="rectFields" class="contents-group">
+              <div class="field">
+                <label for="length" id="lab-length">Bed length (ft)</label>
+                <input id="length" type="text" inputmode="decimal" value="10" autocomplete="off">
+                <p class="field-err" id="err-length" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="width" id="lab-width">Bed width (ft)</label>
+                <input id="width" type="text" inputmode="decimal" value="20" autocomplete="off">
+                <p class="field-err" id="err-width" role="alert"></p>
+              </div>
+            </div>
+            <div id="circleFields" class="contents-group" hidden>
+              <div class="field full">
+                <label for="diameter" id="lab-diameter">Bed diameter (ft)</label>
+                <input id="diameter" type="text" inputmode="decimal" value="" autocomplete="off">
+                <p class="field-err" id="err-diameter" role="alert"></p>
+              </div>
+            </div>
+            <div id="areaFields" class="contents-group" hidden>
+              <div class="field full">
+                <label for="area" id="lab-area">Bed area (ft²)</label>
+                <input id="area" type="text" inputmode="decimal" value="" autocomplete="off">
+                <p class="field-err" id="err-area" role="alert"></p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="depth" id="lab-depth">Depth (in)</label>
+              <input id="depth" type="text" inputmode="decimal" value="3" autocomplete="off">
+              <p class="field-err" id="err-depth" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="waste">Extra allowance / waste (%)</label>
+              <input id="waste" type="text" inputmode="decimal" value="10" autocomplete="off">
+              <p class="field-err" id="err-waste" role="alert"></p>
+            </div>
+            <div class="field full">
+              <span class="lab">Depth presets</span>
+              <div class="chips" id="depthPresets"></div>
+            </div>
+            <div class="field">
+              <label for="bagYield" id="lab-bagYield">Bag yield (ft³ per bag)</label>
+              <input id="bagYield" type="text" inputmode="decimal" value="0.5" autocomplete="off">
+              <p class="field-err" id="err-bagYield" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="bagLabel">Bag label (optional)</label>
+              <input id="bagLabel" type="text" maxlength="30" placeholder="e.g. 50 lb bag" autocomplete="off">
+            </div>
+            <div class="field full">
+              <span class="lab">Bag presets</span>
+              <div class="chips" id="bagPresets"></div>
+              <p class="note">A 50 lb gravel bag is not always 0.5 ft³ — check the bag label.</p>
+            </div>
+            <div class="field">
+              <label for="bagPrice">Price per bag ($, optional)</label>
+              <input id="bagPrice" type="text" inputmode="decimal" placeholder="e.g. 6" autocomplete="off">
+              <p class="field-err" id="err-bagPrice" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="projectName">Project name (optional)</label>
+              <input id="projectName" type="text" maxlength="40" placeholder="Up to 40 characters" autocomplete="off">
+            </div>
+            <div id="gravelBulk" class="contents-group">
+              <div class="field full">
+                <h2 style="font-size:1.05rem;margin:.25rem 0 0">Bulk order (gravel, optional)</h2>
+                <p class="note" style="margin:0">Enter your own price per ton, delivery fee (0 for free delivery or pickup), minimum order, order increment and truck capacity.</p>
+              </div>
+              <div class="field">
+                <label for="bulkPriceTon">Price per ton ($)</label>
+                <input id="bulkPriceTon" type="text" inputmode="decimal" placeholder="e.g. 45" autocomplete="off">
+                <p class="field-err" id="err-bulkPriceTon" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="deliveryFee">Delivery fee ($, 0 for free)</label>
+                <input id="deliveryFee" type="text" inputmode="decimal" placeholder="e.g. 75 or 0" autocomplete="off">
+                <p class="field-err" id="err-deliveryFee" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="minOrder">Minimum order (tons, optional)</label>
+                <input id="minOrder" type="text" inputmode="decimal" placeholder="e.g. 3" autocomplete="off">
+                <p class="field-err" id="err-minOrder" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="increment">Order increment (tons, optional)</label>
+                <input id="increment" type="text" inputmode="decimal" placeholder="e.g. 0.5" autocomplete="off">
+                <p class="field-err" id="err-increment" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="truckCapacity">Truck capacity (tons, optional)</label>
+                <input id="truckCapacity" type="text" inputmode="decimal" placeholder="e.g. 10" autocomplete="off">
+                <p class="field-err" id="err-truckCapacity" role="alert"></p>
+              </div>
+            </div>
+            <div id="mulchBulk" class="contents-group" hidden>
+              <div class="field full">
+                <label for="mulchBulkPrice">Bulk mulch price per cubic yard ($, optional)</label>
+                <input id="mulchBulkPrice" type="text" inputmode="decimal" placeholder="e.g. 32" autocomplete="off">
+                <p class="field-err" id="err-mulchBulkPrice" role="alert"></p>
+              </div>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="copyBtn" type="button" class="btn-main">Copy summary</button>
+            <button id="resetBtn" type="button">Reset</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+        </div>
+        <div id="result-col" class="result-col">
+          <div id="result-card" class="result-card">
+            <h2>Estimate</h2>
+            <p id="result-empty" class="note">Enter the bed size, depth and a bag size to see the estimate.</p>
+            <div id="result-body" hidden>
+              <p id="result-headline" class="result-headline"></p>
+              <p id="result-volume" class="note"></p>
+              <div id="result-tiles" class="tiles"></div>
+            </div>
+          </div>
+          <div id="warning-box" class="warnbox" hidden>
+            <h2>Check these values</h2>
+            <ul id="warning-list"></ul>
+          </div>
+          <div id="detail-wrap" class="compare" hidden>
+            <h2>Details</h2>
+            <div class="table-wrap">
+              <table class="details">
+                <caption class="sr">Estimate details</caption>
+                <tbody id="detail-rows"></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="compare-box" class="compare" hidden>
+            <h2>Bags versus bulk</h2>
+            <p id="compare-text"></p>
+          </div>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="gravel-mulch-calculator.html" download="helpercove-gravel-mulch-calculator.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/gravel-mulch-calculator.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <div class="prose">
+        <h2>How this estimate works</h2>
+        <p>Multiply the bed area by the depth to get the volume. A rectangle uses length × width, a circle uses π × (diameter ÷ 2)², and a direct area uses the number you type. In Imperial units the depth is converted from inches to feet, the volume is shown in cubic feet and cubic yards, and cubic yards are cubic feet ÷ 27. In Metric units the depth is converted from centimetres to metres and the volume is shown in cubic metres and litres. One cubic metre is 1,000 litres.</p>
+        <p>Add your extra allowance (waste) as a percentage, then divide the volume with allowance by the bag yield on the bag label and round up to a whole bag. For gravel, weight is the volume with allowance in cubic feet × density in lb/ft³, and one US short ton is 2,000 lb. A bulk gravel order can apply a minimum order, round up to an order increment and count truckloads. The bag-versus-bulk comparison uses your own prices and whole cents.</p>
+        <p>The starting gravel densities are rough planning midpoints, not a product claim. The allowance is a planning buffer, not a compaction model. These are estimates only. Sales tax, labor, and equipment are not included.</p>
+        <h2>Questions</h2>
+        <details>
+          <summary>How much gravel or mulch do I need?</summary>
+          <p>Multiply the bed area by the depth in feet to get cubic feet, then divide by 27 for cubic yards. Add your waste allowance, then divide by the bag yield on the label and round up for whole bags.</p>
+        </details>
+        <details>
+          <summary>How many bags is a cubic yard?</summary>
+          <p>A cubic yard is 27 cubic feet, so 13.5 bags of 2 cubic feet (14 rounded up) or 54 bags of 0.5 cubic feet. A 50 lb gravel bag is not always 0.5 cubic feet, so check the label.</p>
+        </details>
+        <details>
+          <summary>How deep should it be?</summary>
+          <p>Mulch is often spread 2–4 inches deep and gravel paths 2–4 inches; this is a planning estimate, so check local advice and the product label for your project.</p>
+        </details>
+        <p class="note">Everything runs in your browser. No account, no upload, no tracking, and no network requests.</p>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/gravel-mulch-calculator/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants-limits]
+    // [LIMIT] Hard caps and warning thresholds (units noted on each key).
+    const LIMITS = {
+      MAX_DIM_FT: 1000000,      // blocking max for a bed length, width or diameter, in feet
+      WARN_DIM_FT: 1000,        // amber warning over this bed dimension, in feet
+      MAX_DEPTH_IN: 1200,       // blocking max depth, in inches (100 ft)
+      WARN_DEPTH_IN: 24,        // amber warning over this depth, in inches
+      WARN_MIN_DEPTH_IN: 0.5,   // amber warning under this depth, in inches
+      MAX_DENSITY: 500,         // blocking max density, in lb/ft³
+      WARN_DENSITY_LOW: 40,     // amber warning under this density, in lb/ft³
+      WARN_DENSITY_HIGH: 200,   // amber warning over this density, in lb/ft³
+      MIN_WASTE: 0,             // min allowance, percent
+      MAX_WASTE: 30,            // blocking max allowance, percent
+      WARN_WASTE: 50,           // amber warning over this allowance, percent (unreachable while the 30% cap holds)
+      MAX_BAG_FT3: 1000,        // blocking max bag yield, in ft³ per bag
+      WARN_BAGS: 10000,         // amber warning over this bag count
+      WARN_DEPTH_CM: 60,        // metric amber warning over this depth, in cm
+      WARN_MIN_DEPTH_CM: 1.27,  // metric amber warning under this depth, in cm
+      MAX_PROJECT: 40,          // max project name characters
+      EPS: 1e-9,                // round-up guard for whole bags, loads and increment steps
+      STEP_DECIMALS: 6          // decimals kept on rounded increment steps
+    };
+    // [SEC:constants-conv]
+    // Exact unit conversions from the build spec; do not round these constants.
+    const CONV = {
+      FT_TO_M: 0.3048,
+      IN_TO_CM: 2.54,
+      FT2_TO_M2: 0.09290304,
+      FT3_TO_M3: 0.028316846592,
+      M3_TO_FT3: 35.31466672148859,
+      FT3_TO_L: 28.316846592,
+      FT3_PER_YD3: 27,
+      LB_PER_TON: 2000
+    };
+    // [SEC:constants-materials]
+    // [DECISION] Gravel densities are rough planning midpoints, not a product claim; mulch types set the label only.
+    const MATERIALS = {
+      gravelTypes: [
+        { id: "pea", label: "Pea gravel (about 3/8 in)", density: 100 },
+        { id: "crushed", label: "Crushed stone (No. 57 or similar)", density: 100 },
+        { id: "river", label: "River rock (1–3 in)", density: 100 },
+        { id: "roadbase", label: "Road base / crusher run", density: 105 },
+        { id: "granite", label: "Decomposed granite", density: 100 },
+        { id: "sand", label: "Sand (dry)", density: 95 },
+        { id: "custom", label: "Custom density", density: null }
+      ],
+      mulchTypes: [
+        { id: "bark", label: "Bark mulch" },
+        { id: "wood", label: "Wood chips" },
+        { id: "shredded", label: "Shredded mulch" },
+        { id: "cedar", label: "Cedar mulch" },
+        { id: "rubber", label: "Rubber mulch" }
+      ]
+    };
+    // [SEC:constants-msg]
+    // All user-facing text lives in one object so reviewers see it together.
+    const MSG = {
+      errLength: "Bed length must be greater than 0.",
+      errWidth: "Bed width must be greater than 0.",
+      errDiameter: "Bed diameter must be greater than 0.",
+      errArea: "Bed area must be greater than 0.",
+      errLengthMax: "Bed length must be 1,000,000 ft or less.",
+      errWidthMax: "Bed width must be 1,000,000 ft or less.",
+      errDiameterMax: "Bed diameter must be 1,000,000 ft or less.",
+      errLengthMaxM: "Bed length must be 304,800 m or less.",
+      errWidthMaxM: "Bed width must be 304,800 m or less.",
+      errDiameterMaxM: "Bed diameter must be 304,800 m or less.",
+      errDepth: "Depth must be greater than 0.",
+      errDepthMax: "Depth must be 100 ft (1,200 in) or less.",
+      errDepthMaxM: "Depth must be 30.48 m (3,048 cm) or less.",
+      errWaste: "Waste must be between 0% and 30%.",
+      errBag: "Bag size must be greater than 0.",
+      errBagMax: "Bag yield must be 1,000 ft³ per bag or less. Check the bag label.",
+      errBagMaxM: "Bag yield must be 28,316.8 L per bag or less. Check the bag label.",
+      errTooBig: "These numbers are too large to calculate. Check the size, depth and bag yield.",
+      errBagPriceNum: "Price per bag must be a number.",
+      errBagPrice: "Price per bag must be 0 or more.",
+      errDensityZero: "Density must be more than 0 lb/ft³.",
+      errDensityMax: "Density must be 500 lb/ft³ or less. Common gravel is about 90–120 lb/ft³.",
+      errPriceTonNum: "Price per ton must be a number.",
+      errPriceTon: "Price per ton cannot be negative.",
+      errDeliveryNum: "Delivery fee must be a number.",
+      errDelivery: "Delivery fee cannot be negative.",
+      errMinNum: "Minimum order must be a number.",
+      errMin: "Minimum order cannot be negative.",
+      errIncNum: "Order increment must be a number.",
+      errInc: "Order increment must be more than 0 tons.",
+      errTruckNum: "Truck capacity must be a number.",
+      errTruck: "Truck capacity must be more than 0 tons.",
+      errMulchPriceNum: "Price per cubic yard must be a number.",
+      errMulchPrice: "Price per cubic yard cannot be negative.",
+      errProject: "Project name must be 40 characters or less.",
+      warnDepthHigh: "Depth is over 24 in (60 cm) — check your depth units.",
+      warnDepthLow: "Depth is under 1/2 in (1.27 cm) — check your depth units.",
+      warnBags: "Bag count is over 10,000 — check your depth units.",
+      warnWaste: "Extra allowance is over 50%.",
+      warnDim: "A bed dimension is over 1,000 ft — check your units.",
+      warnDensity: "Density is over 200 or under 40 lb/ft³ — check your units.",
+      compareNotReady: "Comparison not ready. Check or add: ",
+      compareBulk: "Bulk is cheaper by ",
+      compareBags: "Bags are cheaper by ",
+      compareSame: "Both options cost about the same.",
+      notEntered: "Not entered",
+      bagMissing: "price per bag",
+      tonMissing: "price per ton",
+      deliveryMissing: "delivery fee",
+      mulchMissing: "bulk price per cubic yard",
+      planningNote: "Estimates only. Sales tax, labor, and equipment are not included.",
+      copyDone: "Copied summary to the clipboard.",
+      copyFail: "Could not copy automatically. Select the estimate text and copy it.",
+      fixThenCopy: "Fix the highlighted fields, then copy again.",
+      resetDone: "Defaults restored. Enter the bed size to see an estimate.",
+      emptyResult: "Enter the bed size, depth and a bag size to see the estimate."
+    };
+
+    // [SECURITY]
+    // [SEC:parse-number]
+    /**
+     * Parse a typed number, allowing a leading $ and comma thousands separators only.
+     * @param {string} raw - text from an input, e.g. "12.5", "1,200", "$6".
+     * @returns {{ok:boolean,value:number}} ok:false on text that is not a valid number (never NaN).
+     * EDGE: "1,5" is rejected (bad grouping); negatives parse and are caught by validation.
+     * WHY: the spec says inputs are parsed as text so commas act only as thousands separators.
+     */
+    function parseNumber(raw) {
+      if (raw === null || raw === undefined) return { ok: false, value: 0 };
+      var t = String(raw).trim();
+      if (!t) return { ok: false, value: 0 };
+      if (t.charAt(0) === "$") t = t.slice(1).trim();
+      var sign = 1;
+      if (t.charAt(0) === "-") { sign = -1; t = t.slice(1); }
+      if (!/^(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/.test(t) && !/^\.\d+$/.test(t)) return { ok: false, value: 0 };
+      var n = Number(t.replace(/,/g, ""));
+      if (!isFinite(n)) return { ok: false, value: 0 };
+      return { ok: true, value: sign * n };
+    }
+    /**
+     * Parse an optional numeric field and say whether the visitor entered anything.
+     * @param {string} raw - text from an optional input.
+     * @returns {{entered:boolean,ok:boolean,value:number}} entered:false for blank text.
+     * EDGE: blank text is allowed (entered:false); bad text is entered with ok:false.
+     * WHY: optional prices, fees and limits need a separate empty state from zero.
+     */
+    function parseOptional(raw) {
+      if (raw === null || raw === undefined || String(raw).trim() === "") return { entered: false, ok: true, value: 0 };
+      var p = parseNumber(raw);
+      if (!p.ok) return { entered: true, ok: false, value: 0 };
+      return { entered: true, ok: true, value: p.value };
+    }
+
+    // [SEC:presets]
+    /**
+     * Find a gravel preset by id.
+     * @param {string} id - gravel type id from the select.
+     * @returns {object|null} preset row or null when unknown.
+     * EDGE: unknown id returns null.
+     * WHY: the density select and the custom flip both read the same table.
+     */
+    function findGravelType(id) {
+      for (var i = 0; i < MATERIALS.gravelTypes.length; i++) {
+        if (MATERIALS.gravelTypes[i].id === id) return MATERIALS.gravelTypes[i];
+      }
+      return null;
+    }
+    /**
+     * Find a mulch preset by id.
+     * @param {string} id - mulch type id from the select.
+     * @returns {object|null} preset row or null when unknown.
+     * EDGE: unknown id returns null.
+     * WHY: the summary prints the chosen mulch label.
+     */
+    function findMulchType(id) {
+      for (var i = 0; i < MATERIALS.mulchTypes.length; i++) {
+        if (MATERIALS.mulchTypes[i].id === id) return MATERIALS.mulchTypes[i];
+      }
+      return null;
+    }
+    /**
+     * Depth preset values for the current unit system.
+     * @param {string} units - "imperial" or "metric".
+     * @returns {Array<{value:number,label:string}>} preset depth values in in or cm.
+     * EDGE: any value other than "metric" returns the imperial presets.
+     * WHY: the spec switches 2, 3, 4 in to 5, 7.5, 10 cm when units change.
+     */
+    function depthPresets(units) {
+      if (units === "metric") return [{ value: 5, label: "5 cm" }, { value: 7.5, label: "7.5 cm" }, { value: 10, label: "10 cm" }];
+      return [{ value: 2, label: "2 in" }, { value: 3, label: "3 in" }, { value: 4, label: "4 in" }];
+    }
+    /**
+     * Bag yield presets for the material and unit system.
+     * @param {string} material - "gravel" or "mulch".
+     * @param {string} units - "imperial" or "metric".
+     * @returns {Array<{value:number,label:string}>} values in ft³ (imperial) or L (metric).
+     * EDGE: gravel has a single default preset; mulch switches 2/3/1 ft³ to 50/40 L.
+     * WHY: the spec lists mulch presets and the 0.5 ft³ gravel default.
+     */
+    function bagPresets(material, units) {
+      if (material === "mulch") {
+        return units === "metric"
+          ? [{ value: 50, label: "50 L" }, { value: 40, label: "40 L" }]
+          : [{ value: 2, label: "2 ft³" }, { value: 3, label: "3 ft³" }, { value: 1, label: "1 ft³" }];
+      }
+      return units === "metric"
+        ? [{ value: 0.5 * CONV.FT3_TO_L, label: "14.16 L (0.5 ft³)" }]
+        : [{ value: 0.5, label: "0.5 ft³" }];
+    }
+    /**
+     * Default bag yield text for a material and unit system.
+     * @param {string} material - "gravel" or "mulch".
+     * @param {string} units - "imperial" or "metric".
+     * @returns {string} default input text.
+     * EDGE: gravel default is 0.5 ft³; mulch is 2 ft³ (50 L metric).
+     * WHY: material switches fill the bag field only when the visitor did not edit it.
+     */
+    function defaultBagText(material, units) {
+      if (material === "mulch") return units === "metric" ? "50" : "2";
+      return units === "metric" ? String(0.5 * CONV.FT3_TO_L) : "0.5";
+    }
+
+    // [SEC:unit-convert]
+    /**
+     * Multiplier from one unit system to the other for a given field.
+     * @param {string} field - length|width|diameter|area|depth|bagYield.
+     * @param {string} from - "imperial" or "metric".
+     * @param {string} to - "imperial" or "metric".
+     * @returns {number} factor to multiply the value by.
+     * EDGE: same system returns 1; unknown field returns 1.
+     * WHY: one table keeps the exact spec conversions for both directions.
+     */
+    function unitFactor(field, from, to) {
+      if (from === to) return 1;
+      var fwd = 1;
+      if (field === "length" || field === "width" || field === "diameter") fwd = CONV.FT_TO_M;
+      else if (field === "area") fwd = CONV.FT2_TO_M2;
+      else if (field === "depth") fwd = CONV.IN_TO_CM;
+      else if (field === "bagYield") fwd = CONV.FT3_TO_L;
+      return from === "imperial" && to === "metric" ? fwd : 1 / fwd;
+    }
+    /**
+     * Convert one typed field value for a unit switch, keeping blank and bad text as typed.
+     * @param {string} raw - current input text.
+     * @param {string} field - field id (length, width, diameter, area, depth, bagYield).
+     * @param {string} from - old unit system.
+     * @param {string} to - new unit system.
+     * @returns {string} converted text, plain decimal (no exponent), 15 significant digits to drop float noise.
+     * EDGE: blank or unparseable text is returned unchanged.
+     * WHY: the spec says the unit switch converts the numeric fields exactly.
+     */
+    function convertValueForUnits(raw, field, from, to) {
+      if (from === to || String(raw === null || raw === undefined ? "" : raw).trim() === "") return String(raw === null || raw === undefined ? "" : raw);
+      var p = parseNumber(raw);
+      if (!p.ok) return String(raw);
+      var n = p.value * unitFactor(field, from, to);
+      var t = Number(n.toPrecision(15)).toString();
+      var m = /^(-?)(\d+)(?:\.(\d+))?e([+-]\d+)$/.exec(t);
+      if (!m) return t;
+      var digits = m[2] + (m[3] || ""), pos = m[2].length + Number(m[4]);
+      if (pos <= 0) return m[1] + "0." + new Array(1 - pos).join("0") + digits;
+      if (pos >= digits.length) return m[1] + digits + new Array(pos - digits.length + 1).join("0");
+      return m[1] + digits.slice(0, pos) + "." + digits.slice(pos);
+    }
+    // [SEC:round]
+    /**
+     * Round a value up to the next step, guarding exact multiples against float noise.
+     * @param {number} value - value to round up (tons).
+     * @param {number} step - positive step size (tons).
+     * @returns {number} rounded value kept to 6 decimals.
+     * EDGE: an exact multiple stays on that multiple thanks to the 1e-9 guard.
+     * WHY: the spec defines ceil(value/step - 1e-9) × step to 6 decimals.
+     */
+    function roundUpTo(value, step) {
+      var out = Math.ceil(value / step - LIMITS.EPS) * step;
+      return Number(out.toFixed(LIMITS.STEP_DECIMALS));
+    }
+
+    // [SECURITY]
+    // [SEC:compute]
+    /**
+     * Validate every input and compute the full gravel or mulch estimate.
+     * @param {object} state - raw string fields, material, units and shape from the form.
+     * @returns {object} {ok:false,errors} on blocking errors, else all values, bulk, comparison and warnings.
+     * EDGE: never returns NaN; blank optional fields stay "not entered"; invalid fields block stale results.
+     * WHY: formulas and constants follow the build spec (area × depth, round up bags, bulk order steps).
+     */
+    function compute(state) {
+      var errors = {};
+      var units = state.units === "metric" ? "metric" : "imperial";
+      var metric = units === "metric";
+      var material = state.material === "mulch" ? "mulch" : "gravel";
+      var shape = state.shape === "circle" ? "circle" : state.shape === "area" ? "area" : "rectangle";
+      var dimMax = metric ? LIMITS.MAX_DIM_FT * CONV.FT_TO_M : LIMITS.MAX_DIM_FT;
+      var length = null, width = null, diameter = null, areaIn = null;
+      if (shape === "rectangle") {
+        length = parseNumber(state.length);
+        if (!length.ok || length.value <= 0) errors.length = MSG.errLength;
+        else if (length.value > dimMax) errors.length = metric ? MSG.errLengthMaxM : MSG.errLengthMax;
+        width = parseNumber(state.width);
+        if (!width.ok || width.value <= 0) errors.width = MSG.errWidth;
+        else if (width.value > dimMax) errors.width = metric ? MSG.errWidthMaxM : MSG.errWidthMax;
+      } else if (shape === "circle") {
+        diameter = parseNumber(state.diameter);
+        if (!diameter.ok || diameter.value <= 0) errors.diameter = MSG.errDiameter;
+        else if (diameter.value > dimMax) errors.diameter = metric ? MSG.errDiameterMaxM : MSG.errDiameterMax;
+      } else {
+        areaIn = parseNumber(state.area);
+        if (!areaIn.ok || areaIn.value <= 0) errors.area = MSG.errArea;
+      }
+      var depth = parseNumber(state.depth);
+      if (!depth.ok || depth.value <= 0) errors.depth = MSG.errDepth;
+      else {
+        var maxDepth = metric ? LIMITS.MAX_DEPTH_IN * CONV.IN_TO_CM : LIMITS.MAX_DEPTH_IN;
+        if (depth.value > maxDepth) errors.depth = metric ? MSG.errDepthMaxM : MSG.errDepthMax;
+      }
+      var wt = parseOptional(state.waste);
+      var wasteVal = 0;
+      if (wt.entered) {
+        if (!wt.ok || wt.value < LIMITS.MIN_WASTE || wt.value > LIMITS.MAX_WASTE) errors.waste = MSG.errWaste;
+        else wasteVal = wt.value;
+      }
+      var bag = parseNumber(state.bagYield);
+      if (!bag.ok || bag.value <= 0) errors.bagYield = MSG.errBag;
+      else {
+        var maxBag = metric ? LIMITS.MAX_BAG_FT3 * CONV.FT3_TO_L : LIMITS.MAX_BAG_FT3;
+        if (bag.value > maxBag) errors.bagYield = metric ? MSG.errBagMaxM : MSG.errBagMax;
+      }
+      var bagPrice = parseOptional(state.bagPrice);
+      if (bagPrice.entered) {
+        if (!bagPrice.ok) errors.bagPrice = MSG.errBagPriceNum;
+        else if (bagPrice.value < 0) errors.bagPrice = MSG.errBagPrice;
+      }
+      var densityVal = null;
+      if (material === "gravel") {
+        var dens = parseNumber(state.density);
+        if (!dens.ok || dens.value <= 0) errors.density = MSG.errDensityZero;
+        else if (dens.value > LIMITS.MAX_DENSITY) errors.density = MSG.errDensityMax;
+        else densityVal = dens.value;
+      }
+      var priceTon = parseOptional(state.bulkPriceTon);
+      var delivery = parseOptional(state.deliveryFee);
+      var minOrder = parseOptional(state.minOrder);
+      var inc = parseOptional(state.increment);
+      var truck = parseOptional(state.truckCapacity);
+      var mulchPrice = parseOptional(state.mulchBulkPrice);
+      if (material === "gravel") {
+        if (priceTon.entered && !priceTon.ok) errors.bulkPriceTon = MSG.errPriceTonNum;
+        else if (priceTon.entered && priceTon.value < 0) errors.bulkPriceTon = MSG.errPriceTon;
+        if (delivery.entered && !delivery.ok) errors.deliveryFee = MSG.errDeliveryNum;
+        else if (delivery.entered && delivery.value < 0) errors.deliveryFee = MSG.errDelivery;
+        if (minOrder.entered && !minOrder.ok) errors.minOrder = MSG.errMinNum;
+        else if (minOrder.entered && minOrder.value < 0) errors.minOrder = MSG.errMin;
+        if (inc.entered && !inc.ok) errors.increment = MSG.errIncNum;
+        else if (inc.entered && inc.value <= 0) errors.increment = MSG.errInc;
+        if (truck.entered && !truck.ok) errors.truckCapacity = MSG.errTruckNum;
+        else if (truck.entered && truck.value <= 0) errors.truckCapacity = MSG.errTruck;
+      } else {
+        if (mulchPrice.entered && !mulchPrice.ok) errors.mulchBulkPrice = MSG.errMulchPriceNum;
+        else if (mulchPrice.entered && mulchPrice.value < 0) errors.mulchBulkPrice = MSG.errMulchPrice;
+      }
+      var project = String(state.project === null || state.project === undefined ? "" : state.project).trim();
+      if (project.length > LIMITS.MAX_PROJECT) errors.projectName = MSG.errProject;
+      if (Object.keys(errors).length) return { ok: false, errors: errors };
+
+      var factor = 1 + wasteVal / 100;
+      var areaFt2, areaM2, depthIn = null, depthCm = null, depthFt, depthM;
+      if (metric) {
+        depthCm = depth.value;
+        depthM = depthCm / 100;
+        if (shape === "rectangle") areaM2 = length.value * width.value;
+        else if (shape === "circle") areaM2 = Math.PI * Math.pow(diameter.value / 2, 2);
+        else areaM2 = areaIn.value;
+        areaFt2 = areaM2 / CONV.FT2_TO_M2;
+        depthFt = depthM / CONV.FT_TO_M;
+      } else {
+        depthIn = depth.value;
+        depthFt = depthIn / 12;
+        if (shape === "rectangle") areaFt2 = length.value * width.value;
+        else if (shape === "circle") areaFt2 = Math.PI * Math.pow(diameter.value / 2, 2);
+        else areaFt2 = areaIn.value;
+        areaM2 = areaFt2 * CONV.FT2_TO_M2;
+        depthM = depthIn * CONV.IN_TO_CM / 100;
+      }
+      var baseFt3, baseYd3, baseM3, baseL, withFt3, withYd3, withM3, withL;
+      if (metric) {
+        baseM3 = areaM2 * depthM;
+        baseL = baseM3 * 1000;
+        withM3 = baseM3 * factor;
+        withL = withM3 * 1000;
+        baseFt3 = baseM3 * CONV.M3_TO_FT3;
+        baseYd3 = baseFt3 / CONV.FT3_PER_YD3;
+        withFt3 = withM3 * CONV.M3_TO_FT3;
+        withYd3 = withFt3 / CONV.FT3_PER_YD3;
+      } else {
+        baseFt3 = areaFt2 * depthFt;
+        baseYd3 = baseFt3 / CONV.FT3_PER_YD3;
+        withFt3 = baseFt3 * factor;
+        withYd3 = withFt3 / CONV.FT3_PER_YD3;
+        baseM3 = baseFt3 * CONV.FT3_TO_M3;
+        baseL = baseM3 * 1000;
+        withM3 = withFt3 * CONV.FT3_TO_M3;
+        withL = withM3 * 1000;
+      }
+      var bagFt3, bagL, bags;
+      if (metric) {
+        bagL = bag.value;
+        bagFt3 = bagL / CONV.FT3_TO_L;
+        bags = Math.max(1, Math.ceil(withL / bagL - LIMITS.EPS));
+      } else {
+        bagFt3 = bag.value;
+        bagL = bagFt3 * CONV.FT3_TO_L;
+        bags = Math.max(1, Math.ceil(withFt3 / bagFt3 - LIMITS.EPS));
+      }
+      var weightLb = null, weightTons = null;
+      if (material === "gravel") {
+        weightLb = withFt3 * densityVal;
+        weightTons = weightLb / CONV.LB_PER_TON;
+      }
+      var bulk = null;
+      if (material === "gravel") {
+        var orderTons = weightTons;
+        var minApplied = false, incApplied = false;
+        if (minOrder.entered && minOrder.value > orderTons) { orderTons = minOrder.value; minApplied = true; }
+        if (inc.entered) {
+          var rounded = roundUpTo(orderTons, inc.value);
+          if (Math.abs(rounded - orderTons) > LIMITS.EPS) { incApplied = true; orderTons = rounded; }
+        }
+        orderTons = Number(orderTons.toFixed(LIMITS.STEP_DECIMALS));
+        var materialCost = priceTon.entered ? orderTons * priceTon.value : null;
+        var bulkTotal = priceTon.entered && delivery.entered ? materialCost + delivery.value : null;
+        var truckloads = truck.entered ? Math.max(1, Math.ceil(orderTons / truck.value - LIMITS.EPS)) : null;
+        bulk = { orderTons: orderTons, minApplied: minApplied, incApplied: incApplied, excessTons: orderTons - weightTons, materialCost: materialCost, bulkTotal: bulkTotal, truckloads: truckloads, priceTon: priceTon, delivery: delivery, used: priceTon.entered || delivery.entered || minOrder.entered || inc.entered || truck.entered };
+      }
+      var mulchBulkTotal = material === "mulch" && mulchPrice.entered ? withYd3 * mulchPrice.value : null;
+      var bagCost = bagPrice.entered ? bags * bagPrice.value : null;
+      var comparison = { ready: false, text: "", winner: "", saving: 0, missing: [] };
+      var missing = [];
+      if (!bagPrice.entered) missing.push(MSG.bagMissing);
+      if (material === "gravel") {
+        if (!priceTon.entered) missing.push(MSG.tonMissing);
+        if (!delivery.entered) missing.push(MSG.deliveryMissing);
+      } else if (!mulchPrice.entered) {
+        missing.push(MSG.mulchMissing);
+      }
+      if (missing.length) {
+        comparison.missing = missing;
+        comparison.text = MSG.compareNotReady + missing.join(", ") + ".";
+      } else {
+        var bagCents = Math.round(bagCost * 100);
+        var bulkCost = material === "gravel" ? bulk.bulkTotal : mulchBulkTotal;
+        var bulkCents = Math.round(bulkCost * 100);
+        comparison.ready = true;
+        if (bagCents === bulkCents) {
+          comparison.winner = "tie";
+          comparison.text = MSG.compareSame;
+        } else if (bagCents < bulkCents) {
+          comparison.winner = "bags";
+          comparison.saving = (bulkCents - bagCents) / 100;
+          comparison.text = MSG.compareBags + formatMoney(comparison.saving) + ".";
+        } else {
+          comparison.winner = "bulk";
+          comparison.saving = (bagCents - bulkCents) / 100;
+          comparison.text = MSG.compareBulk + formatMoney(comparison.saving) + ".";
+        }
+      }
+      var warnings = [];
+      var derived = [areaFt2, areaM2, baseFt3, baseM3, withFt3, withM3, withL, bagL, bags, bagCost, mulchBulkTotal, weightLb];
+      if (comparison.ready) derived.push(bagCents, bulkCents, Math.abs(bulkCents - bagCents));
+      if (bulk) derived.push(bulk.orderTons, bulk.excessTons, bulk.materialCost, bulk.bulkTotal, bulk.truckloads);
+      for (var di = 0; di < derived.length; di++) {
+        if (derived[di] !== null && !isFinite(derived[di])) {
+          return { ok: false, errors: { depth: MSG.errTooBig, bagYield: MSG.errTooBig } };
+        }
+      }
+      if (metric ? depthCm > LIMITS.WARN_DEPTH_CM : depthIn > LIMITS.WARN_DEPTH_IN) warnings.push(MSG.warnDepthHigh);
+      if (metric ? depthCm < LIMITS.WARN_MIN_DEPTH_CM : depthIn < LIMITS.WARN_MIN_DEPTH_IN) warnings.push(MSG.warnDepthLow);
+      if (bags > LIMITS.WARN_BAGS) warnings.push(MSG.warnBags);
+      if (wasteVal > LIMITS.WARN_WASTE) warnings.push(MSG.warnWaste);
+      var dimWarnMax = metric ? LIMITS.WARN_DIM_FT * CONV.FT_TO_M : LIMITS.WARN_DIM_FT;
+      var dimOver = false;
+      if (shape === "rectangle") dimOver = length.value > dimWarnMax || width.value > dimWarnMax;
+      else if (shape === "circle") dimOver = diameter.value > dimWarnMax;
+      if (dimOver) warnings.push(MSG.warnDim);
+      if (material === "gravel" && (densityVal > LIMITS.WARN_DENSITY_HIGH || densityVal < LIMITS.WARN_DENSITY_LOW)) warnings.push(MSG.warnDensity);
+      return {
+        ok: true, material: material, units: units, metric: metric, shape: shape,
+        lengthVal: length ? length.value : null, widthVal: width ? width.value : null,
+        diameterVal: diameter ? diameter.value : null, areaInVal: areaIn ? areaIn.value : null,
+        wasteVal: wasteVal, density: densityVal, areaFt2: areaFt2, areaM2: areaM2,
+        depthIn: depthIn, depthCm: depthCm, depthFt: depthFt, depthM: depthM,
+        baseFt3: baseFt3, baseYd3: baseYd3, baseM3: baseM3, baseL: baseL,
+        withFt3: withFt3, withYd3: withYd3, withM3: withM3, withL: withL,
+        bagFt3: bagFt3, bagL: bagL, bags: bags, weightLb: weightLb, weightTons: weightTons,
+        bagPrice: bagPrice, bagCost: bagCost, bulk: bulk, mulchPrice: mulchPrice, mulchBulkTotal: mulchBulkTotal,
+        comparison: comparison, warnings: warnings,
+        bagLabel: String(state.bagLabel === null || state.bagLabel === undefined ? "" : state.bagLabel).trim(),
+        project: project
+      };
+    }
+    // [SEC:format]
+    /**
+     * Format a finite number with US separators and at most maxDigits decimals.
+     * @param {number} n - value to format.
+     * @param {number} maxDigits - maximum fraction digits.
+     * @returns {string} formatted text, or empty text for a non-finite value.
+     * EDGE: non-numbers and non-finite values return "".
+     * WHY: the spec names Intl.NumberFormat('en-US') for display.
+     */
+    function formatNumber(n, maxDigits) {
+      if (typeof n !== "number" || !isFinite(n)) return "";
+      return new Intl.NumberFormat("en-US", { maximumFractionDigits: maxDigits, minimumFractionDigits: 0 }).format(n);
+    }
+    /**
+     * Format US dollars with exactly two cents digits.
+     * @param {number} n - dollar amount.
+     * @returns {string} currency text such as "$882.00".
+     * EDGE: non-finite values return "".
+     * WHY: prices and savings are shown to the cent.
+     */
+    function formatMoney(n) {
+      if (typeof n !== "number" || !isFinite(n)) return "";
+      return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+    }
+    /**
+     * Volume with allowance in the current system, with its second unit in brackets.
+     * @param {object} res - result from compute.
+     * @returns {string} e.g. "73.33 ft³ (2.72 yd³)" or "2.08 m³ (2,077 L)".
+     * EDGE: uses the padded result only; never called before a valid compute.
+     * WHY: Imperial shows ft³ and yd³, Metric shows m³ and litres per the spec.
+     */
+    function volumePrimary(res) {
+      return res.metric
+        ? formatNumber(res.withM3, 4) + " m³ (" + formatNumber(res.withL, 2) + " L)"
+        : formatNumber(res.withFt3, 2) + " ft³ (" + formatNumber(res.withYd3, 2) + " yd³)";
+    }
+    /**
+     * Volume with allowance in the other unit system.
+     * @param {object} res - result from compute.
+     * @returns {string} the cross-system volume text.
+     * EDGE: never NaN because compute blocks invalid inputs first.
+     * WHY: the spec says the other system is shown too.
+     */
+    function volumeCross(res) {
+      return res.metric
+        ? formatNumber(res.withFt3, 2) + " ft³ (" + formatNumber(res.withYd3, 2) + " yd³)"
+        : formatNumber(res.withM3, 4) + " m³ (" + formatNumber(res.withL, 2) + " L)";
+    }
+
+    // [SEC:describe]
+    /**
+     * Build the result headline and volume line.
+     * @param {object} state - form state (unused values kept for symmetry).
+     * @param {object} res - result from compute.
+     * @returns {{headline:string,volumeLine:string}} headline like "147 bags of 0.5 ft³ ..." and the volume line.
+     * EDGE: singular "bag" when the count is 1.
+     * WHY: the spec asks for a bag headline and the volume with the other system shown too.
+     */
+    function describeResult(state, res) {
+      var areaText = res.metric ? formatNumber(res.areaM2, 4) + " m²" : formatNumber(res.areaFt2, 4) + " ft²";
+      var bagText = res.metric ? formatNumber(res.bagL, 4) + " L per bag" : formatNumber(res.bagFt3, 4) + " ft³ per bag";
+      var unitWord = res.bags === 1 ? " bag" : " bags";
+      return {
+        headline: res.bags + unitWord + " of " + bagText + " needed for " + areaText,
+        volumeLine: "Volume with allowance: " + volumePrimary(res) + "; in the other system: " + volumeCross(res)
+      };
+    }
+    /**
+     * Build the detail table rows in the order the spec lists them.
+     * @param {object} state - form state.
+     * @param {object} res - result from compute.
+     * @returns {Array<{label:string,value:string}>} label/value rows, "Not entered" for blank optional fields.
+     * EDGE: mulch has no weight or tons; bulk rows fall back to "Not entered".
+     * WHY: the spec lists the exact detail rows so reviewers can map each one.
+     */
+    function breakdownRows(state, res) {
+      var rows = [];
+      var areaVal = res.metric ? formatNumber(res.areaM2, 4) + " m²" : formatNumber(res.areaFt2, 4) + " ft²";
+      var depthVal = res.metric ? formatNumber(res.depthCm, 4) + " cm" : formatNumber(res.depthIn, 4) + " in";
+      var volVal = res.metric
+        ? formatNumber(res.baseM3, 4) + " m³ (" + formatNumber(res.baseL, 2) + " L)"
+        : formatNumber(res.baseFt3, 4) + " ft³ (" + formatNumber(res.baseYd3, 3) + " yd³)";
+      var crossVal = res.metric
+        ? formatNumber(res.baseFt3, 4) + " ft³ (" + formatNumber(res.baseYd3, 3) + " yd³)"
+        : formatNumber(res.baseM3, 4) + " m³ (" + formatNumber(res.baseL, 2) + " L)";
+      var withVal = res.metric
+        ? formatNumber(res.withM3, 4) + " m³ (" + formatNumber(res.withL, 2) + " L)"
+        : formatNumber(res.withFt3, 4) + " ft³ (" + formatNumber(res.withYd3, 3) + " yd³)";
+      rows.push({ label: "Bed area", value: areaVal });
+      rows.push({ label: "Depth", value: depthVal });
+      rows.push({ label: "Volume", value: volVal });
+      rows.push({ label: "Cross-system volume", value: crossVal });
+      rows.push({ label: "Allowance", value: formatNumber(res.wasteVal, 2) + "%" });
+      rows.push({ label: "Volume with waste", value: withVal });
+      var bagUnit = res.metric ? "L" : "ft³";
+      var bagVal = formatNumber(res.metric ? res.bagL : res.bagFt3, 4) + " " + bagUnit + " per bag";
+      if (res.bagLabel) bagVal += " (" + res.bagLabel + ")";
+      rows.push({ label: "Bag yield", value: bagVal });
+      rows.push({ label: "Bags needed", value: String(res.bags) });
+      rows.push({ label: "Price per bag", value: res.bagPrice.entered ? formatMoney(res.bagPrice.value) : MSG.notEntered });
+      rows.push({ label: "Estimated cost", value: res.bagCost !== null ? formatMoney(res.bagCost) : MSG.notEntered });
+      rows.push({ label: "Weight", value: res.weightLb !== null ? formatNumber(res.weightLb, 1) + " lb (" + formatNumber(res.weightTons, 3) + " tons)" : MSG.notEntered });
+      var orderVal = MSG.notEntered;
+      if (res.bulk && res.bulk.used) {
+        orderVal = formatNumber(res.bulk.orderTons, 4) + " tons";
+        if (res.bulk.minApplied) orderVal += " (minimum applied)";
+        if (res.bulk.incApplied) orderVal += " (increment applied)";
+        if (res.bulk.excessTons > LIMITS.EPS) orderVal += "; excess " + formatNumber(res.bulk.excessTons, 3) + " tons";
+      }
+      rows.push({ label: "Bulk order tons", value: orderVal });
+      rows.push({ label: "Truckloads", value: res.bulk && res.bulk.truckloads !== null ? String(res.bulk.truckloads) : MSG.notEntered });
+      var bulkTotalVal = MSG.notEntered;
+      if (res.material === "gravel") {
+        if (res.bulk && res.bulk.bulkTotal !== null) bulkTotalVal = formatMoney(res.bulk.bulkTotal);
+      } else if (res.mulchBulkTotal !== null) {
+        bulkTotalVal = formatMoney(res.mulchBulkTotal);
+      }
+      rows.push({ label: "Bulk total", value: bulkTotalVal });
+      rows.push({ label: "Comparison result", value: res.comparison.text || MSG.compareNotReady.trim() });
+      return rows;
+    }
+
+    // [SEC:summary]
+    /**
+     * Build the plain-text copy summary for a valid estimate.
+     * @param {object} state - form state with the optional project name.
+     * @param {object} res - result from compute.
+     * @returns {string} multi-line plain text ending with the planning note.
+     * EDGE: blank project shows "Not named"; optional rows are omitted when not entered.
+     * WHY: the spec lists the lines and the closing planning note for the copied summary.
+     */
+    function summaryText(state, res) {
+      var lines = [];
+      var gType = findGravelType(state.gravelType);
+      var mType = findMulchType(state.mulchType);
+      var materialLabel = res.material === "gravel" ? (gType ? gType.label : "Custom density") : (mType ? mType.label : "Mulch");
+      var unitLen = res.metric ? " m" : " ft";
+      lines.push("Gravel and Mulch Calculator estimate");
+      lines.push("Project: " + (res.project || "Not named"));
+      lines.push("Material: " + (res.material === "gravel" ? "Gravel — " : "Mulch — ") + materialLabel);
+      var dims;
+      if (res.shape === "rectangle") dims = formatNumber(res.lengthVal, 4) + unitLen + " × " + formatNumber(res.widthVal, 4) + unitLen;
+      else if (res.shape === "circle") dims = "Circle, diameter " + formatNumber(res.diameterVal, 4) + unitLen;
+      else dims = "Area " + formatNumber(res.areaInVal, 4) + (res.metric ? " m²" : " ft²");
+      lines.push("Bed: " + dims + ", depth " + (res.metric ? formatNumber(res.depthCm, 4) + " cm" : formatNumber(res.depthIn, 4) + " in"));
+      lines.push("Bed area: " + (res.metric ? formatNumber(res.areaM2, 4) + " m²" : formatNumber(res.areaFt2, 4) + " ft²"));
+      lines.push("Allowance: " + formatNumber(res.wasteVal, 2) + "%");
+      lines.push("Volume before allowance: " + (res.metric ? formatNumber(res.baseM3, 4) + " m³ (" + formatNumber(res.baseL, 2) + " L)" : formatNumber(res.baseFt3, 4) + " ft³ (" + formatNumber(res.baseYd3, 3) + " yd³)"));
+      lines.push("Volume to order: " + volumePrimary(res));
+      lines.push("Volume in the other system: " + volumeCross(res));
+      if (res.weightLb !== null) lines.push("Weight: " + formatNumber(res.weightLb, 1) + " lb (" + formatNumber(res.weightTons, 3) + " US short tons)");
+      lines.push("Bags needed: " + res.bags + " of " + (res.metric ? formatNumber(res.bagL, 4) + " L" : formatNumber(res.bagFt3, 4) + " ft³") + " per bag");
+      if (res.bagPrice.entered) lines.push("Bag price: " + formatMoney(res.bagPrice.value) + "; estimated bag cost: " + (res.bagCost !== null ? formatMoney(res.bagCost) : MSG.notEntered));
+      if (res.bulk && res.bulk.used) {
+        var b = "Bulk order: " + formatNumber(res.bulk.orderTons, 4) + " tons";
+        if (res.bulk.minApplied) b += " (minimum applied)";
+        if (res.bulk.incApplied) b += " (increment applied)";
+        if (res.bulk.excessTons > LIMITS.EPS) b += "; excess " + formatNumber(res.bulk.excessTons, 3) + " tons";
+        lines.push(b);
+        if (res.bulk.truckloads !== null) lines.push("Truckloads: " + res.bulk.truckloads);
+        if (res.bulk.bulkTotal !== null) lines.push("Bulk total: " + formatMoney(res.bulk.bulkTotal));
+      }
+      if (res.material === "mulch" && res.mulchBulkTotal !== null) lines.push("Bulk mulch total: " + formatMoney(res.mulchBulkTotal));
+      lines.push("Comparison: " + res.comparison.text);
+      lines.push(MSG.planningNote);
+      return lines.join("\n");
+    }
+    /* ===== ZONE 3 END ===== */
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SECURITY]
+    // [SEC:controller-state]
+    (function () {
+      "use strict";
+      /**
+       * Look up an element by id.
+       * @param {string} id - element id.
+       * @returns {HTMLElement} the element.
+       * EDGE: only called with ids that exist in the page markup.
+       * WHY: short alias keeps the controller readable.
+       */
+      function $(id) { return document.getElementById(id); }
+      var state = { units: "imperial", wasteEdited: false, bagEdited: false };
+      var FIELD_IDS = ["length", "width", "diameter", "area", "depth", "waste", "bagYield", "bagPrice", "density", "bulkPriceTon", "deliveryFee", "minOrder", "increment", "truckCapacity", "mulchBulkPrice", "projectName"];
+
+      /**
+       * Read the current form values and flags into the plain state object for compute.
+       * @returns {object} raw string fields, material, units and shape.
+       * EDGE: hidden fields keep their old text; compute ignores fields that do not apply.
+       * WHY: compute stays pure and DOM-free so the test table runs without the page.
+       */
+      function readState() {
+        return {
+          material: $("material").value,
+          gravelType: $("gravelType").value,
+          mulchType: $("mulchType").value,
+          units: state.units,
+          shape: $("shape").value,
+          length: $("length").value,
+          width: $("width").value,
+          diameter: $("diameter").value,
+          area: $("area").value,
+          depth: $("depth").value,
+          waste: $("waste").value,
+          bagYield: $("bagYield").value,
+          bagLabel: $("bagLabel").value,
+          bagPrice: $("bagPrice").value,
+          density: $("density").value,
+          bulkPriceTon: $("bulkPriceTon").value,
+          deliveryFee: $("deliveryFee").value,
+          minOrder: $("minOrder").value,
+          increment: $("increment").value,
+          truckCapacity: $("truckCapacity").value,
+          mulchBulkPrice: $("mulchBulkPrice").value,
+          project: $("projectName").value
+        };
+      }
+
+      // [SEC:errors]
+      /**
+       * Clear every inline field error and aria-invalid mark.
+       * @returns {void}
+       * EDGE: missing nodes are skipped.
+       * WHY: each update clears old errors before writing new ones so stale text never stays.
+       */
+      function clearFieldErrors() {
+        FIELD_IDS.forEach(function (id) {
+          var p = $("err-" + id);
+          if (p) p.textContent = "";
+          var inp = $(id);
+          if (inp) inp.removeAttribute("aria-invalid");
+        });
+      }
+
+      /**
+       * Show blocking errors under their fields and mark the inputs invalid.
+       * @param {object} errors - map of field id to message from compute.
+       * @returns {void}
+       * EDGE: messages are written with textContent only.
+       * WHY: the spec wants blocking messages inline under the field.
+       */
+      function showFieldErrors(errors) {
+        clearFieldErrors();
+        Object.keys(errors).forEach(function (id) {
+          var p = $("err-" + id);
+          if (p) p.textContent = errors[id];
+          var inp = $(id);
+          if (inp) inp.setAttribute("aria-invalid", "true");
+        });
+      }
+
+      /**
+       * Write a line to the polite status region.
+       * @param {string} m - message text.
+       * @param {string} k - tone: "ok", "err" or empty.
+       * @returns {void}
+       * EDGE: message is plain text, never HTML.
+       * WHY: copy, reset and error states share one status line.
+       */
+      function setStatus(m, k) {
+        var el = $("status-msg");
+        el.textContent = m;
+        el.className = "status " + (k || "");
+      }
+
+      /**
+       * Hide all result boxes so no old estimate stays visible after an invalid field.
+       * @returns {void}
+       * EDGE: also empties tile, warning and detail nodes.
+       * WHY: the spec says inline errors replace stale results.
+       */
+      function clearResults() {
+        $("result-body").hidden = true;
+        $("result-empty").hidden = false;
+        $("result-headline").textContent = "";
+        $("result-volume").textContent = "";
+        $("result-tiles").textContent = "";
+        $("warning-list").textContent = "";
+        $("warning-box").hidden = true;
+        $("detail-rows").textContent = "";
+        $("detail-wrap").hidden = true;
+        $("compare-text").textContent = "";
+        $("compare-box").hidden = true;
+      }
+
+      // [SEC:render-result]
+      /**
+       * Build one stat tile with a label and a value, plain text only.
+       * @param {string} label - tile label.
+       * @param {string} value - tile value text.
+       * @returns {HTMLElement} the tile div.
+       * EDGE: both texts are set with textContent.
+       * WHY: the result card shows stat tiles per the spec.
+       */
+      function makeTile(label, value) {
+        var d = document.createElement("div");
+        d.className = "tile";
+        var l = document.createElement("span");
+        l.className = "tlab";
+        l.textContent = label;
+        var v = document.createElement("span");
+        v.className = "tval";
+        v.textContent = value;
+        d.appendChild(l);
+        d.appendChild(v);
+        return d;
+      }
+
+      /**
+       * Render the result card, warnings, details table and comparison from a valid compute result.
+       * @param {object} st - form state.
+       * @param {object} res - valid result from compute.
+       * @returns {void}
+       * EDGE: warnings may be empty; all text goes through textContent.
+       * WHY: one render path keeps the result areas in step with the inputs.
+       */
+      function renderResult(st, res) {
+        var desc = describeResult(st, res);
+        $("result-empty").hidden = true;
+        $("result-body").hidden = false;
+        $("result-headline").textContent = desc.headline;
+        $("result-volume").textContent = desc.volumeLine;
+        var tiles = $("result-tiles");
+        tiles.textContent = "";
+        var beforeVal = res.metric
+          ? formatNumber(res.baseM3, 4) + " m³ (" + formatNumber(res.baseL, 2) + " L)"
+          : formatNumber(res.baseFt3, 2) + " ft³ (" + formatNumber(res.baseYd3, 2) + " yd³)";
+        tiles.appendChild(makeTile("Volume before waste", beforeVal));
+        tiles.appendChild(makeTile("Volume with allowance", volumePrimary(res)));
+        if (res.weightLb !== null) tiles.appendChild(makeTile("Weight (gravel)", formatNumber(res.weightLb, 1) + " lb · " + formatNumber(res.weightTons, 3) + " tons"));
+        var bagText = res.metric ? formatNumber(res.bagL, 4) + " L per bag" : formatNumber(res.bagFt3, 4) + " ft³ per bag";
+        tiles.appendChild(makeTile("Bags", String(res.bags) + " × " + bagText));
+        var wl = $("warning-list");
+        wl.textContent = "";
+        if (res.warnings.length) {
+          res.warnings.forEach(function (w) {
+            var li = document.createElement("li");
+            li.textContent = w;
+            wl.appendChild(li);
+          });
+          $("warning-box").hidden = false;
+        } else {
+          $("warning-box").hidden = true;
+        }
+        var tb = $("detail-rows");
+        tb.textContent = "";
+        breakdownRows(st, res).forEach(function (r) {
+          var tr = document.createElement("tr");
+          var th = document.createElement("th");
+          th.scope = "row";
+          th.textContent = r.label;
+          var td = document.createElement("td");
+          td.textContent = r.value;
+          tr.appendChild(th);
+          tr.appendChild(td);
+          tb.appendChild(tr);
+        });
+        $("detail-wrap").hidden = false;
+        $("compare-text").textContent = res.comparison.text;
+        $("compare-box").hidden = false;
+      }
+
+      /**
+       * Recompute from the form and either render the estimate or show blocking errors.
+       * @returns {void}
+       * EDGE: invalid fields hide all results; valid fields clear old errors.
+       * WHY: live updates keep the estimate in step with typing.
+       */
+      function update() {
+        var st = readState();
+        var res = compute(st);
+        if (!res.ok) {
+          showFieldErrors(res.errors);
+          clearResults();
+          return;
+        }
+        clearFieldErrors();
+        renderResult(st, res);
+      }
+      // [SEC:material-ui]
+      /**
+       * Show the material-specific fields for gravel or mulch.
+       * @returns {void}
+       * EDGE: an unknown value falls back to the gravel fields.
+       * WHY: density and per-ton bulk fields apply to gravel only; mulch has one bulk price.
+       */
+      function syncMaterialUI() {
+        var material = $("material").value === "mulch" ? "mulch" : "gravel";
+        $("gravelFields").hidden = material !== "gravel";
+        $("mulchFields").hidden = material !== "mulch";
+        $("gravelBulk").hidden = material !== "gravel";
+        $("mulchBulk").hidden = material !== "mulch";
+      }
+
+      /**
+       * Show the dimension fields for the chosen shape.
+       * @returns {void}
+       * EDGE: an unknown value shows the rectangle fields.
+       * WHY: rectangle, circle and direct area each use different inputs.
+       */
+      function syncShapeUI() {
+        var shape = $("shape").value;
+        $("rectFields").hidden = shape !== "rectangle";
+        $("circleFields").hidden = shape !== "circle";
+        $("areaFields").hidden = shape !== "area";
+      }
+
+      /**
+       * Update the unit labels and the unit button pressed state.
+       * @returns {void}
+       * EDGE: any value other than metric shows the imperial labels.
+       * WHY: labels and buttons must always agree with the stored unit system.
+       */
+      function updateLabels() {
+        var m = state.units === "metric";
+        $("lab-length").textContent = m ? "Bed length (m)" : "Bed length (ft)";
+        $("lab-width").textContent = m ? "Bed width (m)" : "Bed width (ft)";
+        $("lab-diameter").textContent = m ? "Bed diameter (m)" : "Bed diameter (ft)";
+        $("lab-area").textContent = m ? "Bed area (m²)" : "Bed area (ft²)";
+        $("lab-depth").textContent = m ? "Depth (cm)" : "Depth (in)";
+        $("lab-bagYield").textContent = m ? "Bag yield (L per bag)" : "Bag yield (ft³ per bag)";
+        $("unitImperial").setAttribute("aria-pressed", m ? "false" : "true");
+        $("unitMetric").setAttribute("aria-pressed", m ? "true" : "false");
+      }
+
+      // [SEC:presets-ui]
+      /**
+       * Rebuild the depth and bag preset buttons for the current units and material.
+       * @returns {void}
+       * EDGE: typing a custom value leaves the preset buttons unselected; presets set exact values.
+       * WHY: the spec lists fixed depth and bag presets for each unit system.
+       */
+      function renderChips() {
+        var dp = $("depthPresets");
+        dp.textContent = "";
+        depthPresets(state.units).forEach(function (p) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = p.label;
+          b.addEventListener("click", function () { $("depth").value = String(p.value); update(); });
+          dp.appendChild(b);
+        });
+        var bp = $("bagPresets");
+        bp.textContent = "";
+        bagPresets($("material").value === "mulch" ? "mulch" : "gravel", state.units).forEach(function (p) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = p.label;
+          b.addEventListener("click", function () { $("bagYield").value = String(p.value); state.bagEdited = true; update(); });
+          bp.appendChild(b);
+        });
+      }
+
+      // [SEC:units-ui]
+      /**
+       * Switch the unit system and convert the typed numeric fields exactly.
+       * @param {string} units - "imperial" or "metric".
+       * @returns {void}
+       * EDGE: same units does nothing; blank or bad text stays as typed; the default bag preset switches to the new default (2 ft³ to 50 L).
+       * WHY: the spec says the unit switch converts the numeric fields exactly and switches the bag presets.
+       */
+      function setUnits(units) {
+        var to = units === "metric" ? "metric" : "imperial";
+        if (to === state.units) return;
+        var from = state.units;
+        var material = $("material").value === "mulch" ? "mulch" : "gravel";
+        var bagWasDefault = $("bagYield").value.trim() === defaultBagText(material, from);
+        ["length", "width", "diameter", "area", "depth"].forEach(function (id) {
+          var el = $(id);
+          el.value = convertValueForUnits(el.value, id, from, to);
+        });
+        if (bagWasDefault) $("bagYield").value = defaultBagText(material, to);
+        else $("bagYield").value = convertValueForUnits($("bagYield").value, "bagYield", from, to);
+        state.units = to;
+        updateLabels();
+        renderChips();
+        update();
+      }
+
+      /**
+       * Copy plain text with a hidden textarea fallback when the clipboard API is blocked.
+       * @param {string} text - plain summary text to copy.
+       * @returns {boolean} true when the fallback copy command reported success.
+       * EDGE: a browser that blocks execCommand returns false.
+       * WHY: the copied text is our own summary; nothing is fetched or stored.
+       */
+      function fallbackCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      // [SEC:events]
+      /**
+       * Event handler for #material change -> set waste and bag defaults when not edited, sync the UI, update.
+       * @returns {void}
+       * EDGE: edited waste or bag values are kept when the material changes.
+       * WHY: the spec sets 10% waste for gravel and 5% for mulch only when the field was not edited.
+       */
+      function onMaterialChange() {
+        var material = $("material").value === "mulch" ? "mulch" : "gravel";
+        if (!state.wasteEdited) $("waste").value = material === "mulch" ? "5" : "10";
+        if (!state.bagEdited) $("bagYield").value = defaultBagText(material, state.units);
+        syncMaterialUI();
+        renderChips();
+        update();
+      }
+
+      /**
+       * Event handler for #gravelType change -> fill density from the preset, or blank for custom, then update.
+       * @returns {void}
+       * EDGE: custom leaves density blank and shows the blocking density message until typed.
+       * WHY: the spec lists starting densities for each gravel type.
+       */
+      function onGravelTypeChange() {
+        var t = findGravelType($("gravelType").value);
+        $("density").value = t && t.density !== null ? String(t.density) : "";
+        update();
+      }
+
+      /**
+       * Event handler for #density input -> flip the type list to Custom when it differs from the preset, then update.
+       * @returns {void}
+       * EDGE: blank or bad text also flips the list to Custom.
+       * WHY: the spec says typing a density that differs from the selected preset shows Custom.
+       */
+      function onDensityInput() {
+        var p = parseNumber($("density").value);
+        var sel = findGravelType($("gravelType").value);
+        if (!sel || sel.density === null || !p.ok || p.value !== sel.density) $("gravelType").value = "custom";
+        update();
+      }
+
+      /**
+       * Event handler for #shape change -> show that shape's fields and update.
+       * @returns {void}
+       * EDGE: empty fields for the new shape show their blocking message.
+       * WHY: only the active shape's dimensions are read.
+       */
+      function onShapeChange() { syncShapeUI(); update(); }
+
+      /**
+       * Event handler for #waste input -> mark waste as edited and update.
+       * @returns {void}
+       * EDGE: marking edited stops later material switches from overwriting the value.
+       * WHY: the spec changes the waste default only when the field was not edited.
+       */
+      function onWasteInput() { state.wasteEdited = true; update(); }
+
+      /**
+       * Event handler for #bagYield input -> mark bag yield as edited and update.
+       * @returns {void}
+       * EDGE: marking edited stops later material switches from overwriting the value.
+       * WHY: the spec changes the bag default only when the field was not edited.
+       */
+      function onBagInput() { state.bagEdited = true; update(); }
+
+      // [SEC:copy]
+      /**
+       * Event handler for #copyBtn click -> validate, render and copy the plain summary text.
+       * @returns {void}
+       * EDGE: invalid fields show inline errors and copy nothing; blocked clipboard falls back to textarea copy.
+       * WHY: the spec asks for a plain-text estimate summary on the clipboard and no alerts.
+       */
+      function onCopyClick() {
+        var st = readState();
+        var res = compute(st);
+        if (!res.ok) {
+          showFieldErrors(res.errors);
+          clearResults();
+          setStatus(MSG.fixThenCopy, "err");
+          return;
+        }
+        clearFieldErrors();
+        renderResult(st, res);
+        var text = summaryText(st, res);
+        var done = function (ok) { setStatus(ok ? MSG.copyDone : MSG.copyFail, ok ? "ok" : "err"); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+        } else {
+          done(fallbackCopy(text));
+        }
+      }
+
+      // [SEC:reset]
+      /**
+       * Event handler for #resetBtn click -> restore the gravel defaults and clear the other fields.
+       * @returns {void}
+       * EDGE: empty dimension fields show no estimate until the visitor types a size.
+       * WHY: the spec says Reset restores material, allowance and clears all other fields.
+       */
+      function onResetClick() {
+        $("material").value = "gravel";
+        $("gravelType").value = "pea";
+        $("mulchType").value = "bark";
+        state.units = "imperial";
+        state.wasteEdited = false;
+        state.bagEdited = false;
+        $("shape").value = "rectangle";
+        ["length", "width", "diameter", "area", "depth", "bagYield", "bagLabel", "bagPrice", "density", "bulkPriceTon", "deliveryFee", "minOrder", "increment", "truckCapacity", "mulchBulkPrice", "projectName"].forEach(function (id) { $(id).value = ""; });
+        $("density").value = "100";
+        $("waste").value = "10";
+        updateLabels();
+        syncMaterialUI();
+        syncShapeUI();
+        renderChips();
+        clearFieldErrors();
+        clearResults();
+        setStatus(MSG.resetDone, "");
+        $("length").focus();
+      }
+
+      // [SEC:init]
+      /**
+       * Wire the form, chips and buttons, then show the first estimate.
+       * @returns {void}
+       * EDGE: runs after the DOM is parsed because the script sits at the end of body.
+       * WHY: one start point for labels, visibility and event listeners.
+       */
+      function init() {
+        updateLabels();
+        syncMaterialUI();
+        syncShapeUI();
+        renderChips();
+        $("material").addEventListener("change", onMaterialChange);
+        $("gravelType").addEventListener("change", onGravelTypeChange);
+        $("density").addEventListener("input", onDensityInput);
+        $("shape").addEventListener("change", onShapeChange);
+        $("mulchType").addEventListener("input", update);
+        ["length", "width", "diameter", "area", "depth", "bagLabel", "bagPrice", "bulkPriceTon", "deliveryFee", "minOrder", "increment", "truckCapacity", "mulchBulkPrice", "projectName"].forEach(function (id) { $(id).addEventListener("input", update); });
+        $("waste").addEventListener("input", onWasteInput);
+        $("bagYield").addEventListener("input", onBagInput);
+        $("unitImperial").addEventListener("click", function () { setUnits("imperial"); });
+        $("unitMetric").addEventListener("click", function () { setUnits("metric"); });
+        $("copyBtn").addEventListener("click", onCopyClick);
+        $("resetBtn").addEventListener("click", onResetClick);
+        $("result-empty").textContent = MSG.emptyResult;
+        update();
+      }
+      init();
+    })();
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

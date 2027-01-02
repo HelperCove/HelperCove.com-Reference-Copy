@@ -4,8 +4,8 @@
 - **Status:** `DRAFT`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-40` (plan `todo/batch-40.md`, status `todo/batch-40-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Antigravity (Gemini) fallback (Step 2 SECURITY / BLIND_AUDIT; CLEAN)` → `Claude Sonnet (Step 3 REVIEWER + FIXER; CLEAN)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → PR + CI: `n/a - no PR review; PR #37 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; FAIL)`
-- **Steps:** `1 Build OK · 2 Security CLEAN · 3 Lead+Fix CLEAN · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck n/a · 8 PR n/a · 9 Final FAIL · 10 Close pending`
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Antigravity (Gemini) fallback (Step 2 SECURITY / BLIND_AUDIT; CLEAN)` → `Claude Sonnet (Step 3 REVIEWER + FIXER; CLEAN)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → PR + CI: `n/a - no PR review; PR #37 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build OK · 2 Security CLEAN · 3 Lead+Fix CLEAN · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck n/a · 8 PR n/a · 9 Final PASS · 10 Close OK`
 - **Dist Size:** `637,522 B raw / 242,075 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
@@ -25,6 +25,7 @@
 | 5 | 5 | 2027-01-01 | TESTER | RE_VERIFY | Antigravity (Gemini) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | CLEAN | reports/review/math-worksheet-maker-qa.md |
 | 8 | 6 | 2027-01-01 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #6 |
 | 9 | 7 | 2027-01-01 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | FAIL | PASS | FAIL 1 | Entry #7 |
+| 9 | 8 | 2027-01-01 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #8 |
 
 Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
@@ -131,3 +132,11 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 **Rubric Findings:** Changed hunks only; titles 57 and 54 chars, match the specs; link matches `src/index.html`; CSP exact P0; no new sinks; `fill_receipt_headers.py --check` OK; gate log latest run 435 passed, GATE EXIT 0; `build_and_stamp.py --verify` OK; receipts validate.
 
 **Handoff Notes for Next Step:** Re-run Step 9 `FINAL_SIGNOFF` (Claude Opus). Gate log and ledger snapshots now match the final source.
+
+### Entry #8 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus` (`2027-01-01`)
+- **Action Taken:** Step 9 re-run after the F9-1 fix. Read the ledger tables and latest entries, `reports/review/batch-40-gate.txt`, `reports/review/batch-40-pr.md` (PR #37, head `773b120`, CI build-and-verify SUCCESS, Verdict `n/a`; matches `8 PR n/a`), `reports/review/batch-40-post-qa-review.md`, the receipt and the token log. No source read or edited.
+- **Fixes:** none
+- **Findings:** none open. F9-1 resolved: the gate log (latest run, 435 passed, GATE EXIT 0) shows `75787ad4d0ef`, which matches the SHA snapshot and the receipt `sha256_dist`; the post-QA diff (`8da5172`, `0eb02d4`) was reviewed by Antigravity (Gemini), not by the builder, verdict CLEAN. F9-2 resolved: batch-40 dates are normalized to 2027-01-01.
+- **Rubric Findings:** Rows 1-7 have verdicts from models that did not fix the page. Fix Log: L3-1 Accepted with reason; no open High/Med. Rechecks: Step 5 QA CLEAN plus the post-QA review. Step 8 row and mark match the PR report. Token log lines present for Steps 1-5 and the post-QA review. Steps line matches the entries.
+- **Verdict:** PASS (pass 8).
+- **Handoff Notes for Next Step:** Step 10 Close.

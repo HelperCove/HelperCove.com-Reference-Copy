@@ -1,0 +1,1592 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        SQL Formatter
+Tool Slug:        sql-formatter
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Own SQL tokenizer, formatter, linter and LCS line diff (spec: _team/specs/build/sql-formatter.md)
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (Step 1 BUILDER / SELF_SMOKE)  2027-01-02  reports/review/sql-formatter-build.md
+  Lead:      pending  2027-01-02  pending
+  Security:  pending  2027-01-02  pending
+  QA:        pending  2027-01-02  pending
+  Fix rounds: 0    Final sign-off: pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>SQL Formatter — Format, Lint and Diff SQL Offline</title>
+  <meta name="description" content="Format SQL for PostgreSQL, MySQL, SQLite or T-SQL with keyword casing, indent and comma style, lint dialect mistakes and see a line-by-line diff. Free and private, in your browser.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+@media(max-width:560px){.fields{grid-template-columns:minmax(0,1fr)}}
+.fields select{min-width:0;max-width:100%}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    #sql-input,#sql-output{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.92rem;line-height:1.5;white-space:pre;overflow:auto}
+    .panel{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:20px}
+    .panel h2{font-size:1.25rem;margin:0 0 .35rem}
+    .issues{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+    .issues li{display:flex;flex-wrap:wrap;gap:.15rem .5rem;align-items:baseline}
+    .issue-level{font-weight:700;text-transform:uppercase;font-size:.8rem;letter-spacing:.03em}
+    .issues .error .issue-level{color:var(--err)}
+    .issues .warning .issue-level{color:var(--warn)}
+    .issues .info .issue-level{color:var(--link)}
+    .diff{border:2px solid var(--line);border-radius:8px;padding:8px;max-height:420px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.9rem;line-height:1.45}
+    .diffline{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;min-height:1.45em}
+    .diffline.add{color:var(--ok)}
+    .diffline.del{color:var(--err)}
+    .diffline.same{color:var(--muted)}
+    .prose ol,.prose ul{padding-left:1.3rem}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="code-tools.html" data-category>Code and data</a></p>
+      <h1>SQL Formatter</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Format SQL for four dialects, lint common mistakes and see a line-by-line diff. No upload, no account.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="sql-formatter.html" download="helpercove-sql-formatter.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage" aria-label="Tool workspace">
+        <div class="controls">
+          <label for="sql-input">SQL</label>
+          <textarea id="sql-input" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste SQL here...">select u.id, u.name, count(o.id) as orders from users u left join orders o on o.user_id = u.id where u.active = true and u.created_at &gt;= '2026-01-01' group by u.id, u.name order by orders desc limit 20;</textarea>
+          <div class="fields" style="margin-top:14px">
+            <div>
+              <label for="opt-dialect">Dialect</label>
+              <select id="opt-dialect">
+                <option value="postgresql" selected>PostgreSQL</option>
+                <option value="mysql">MySQL</option>
+                <option value="sqlite">SQLite</option>
+                <option value="tsql">T-SQL</option>
+              </select>
+            </div>
+            <div>
+              <label for="opt-case">Keyword case</label>
+              <select id="opt-case">
+                <option value="upper" selected>Upper</option>
+                <option value="lower">Lower</option>
+                <option value="preserve">Preserve</option>
+              </select>
+            </div>
+            <div>
+              <label for="opt-indent">Indent</label>
+              <select id="opt-indent">
+                <option value="2" selected>2 spaces</option>
+                <option value="4">4 spaces</option>
+              </select>
+            </div>
+            <div>
+              <label for="opt-commas">Commas</label>
+              <select id="opt-commas">
+                <option value="trailing" selected>Trailing</option>
+                <option value="leading">Leading</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="format-btn" type="button" class="btn-main">Format</button>
+            <button id="copy-btn" type="button" disabled>Copy formatted SQL</button>
+            <button id="download-btn" type="button" disabled>Download formatted.sql</button>
+            <button id="clear-btn" type="button">Clear</button>
+            <button id="sample-btn" type="button">Load sample</button>
+            <button id="reset-btn" type="button">Reset</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+          <p id="sql-error" class="status err" role="alert" hidden></p>
+          <label for="sql-output" style="margin-top:1rem">Formatted SQL</label>
+          <textarea id="sql-output" rows="8" readonly spellcheck="false" placeholder="Formatted SQL appears here..."></textarea>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="lint-title">
+        <h2 id="lint-title">Lint</h2>
+        <p id="lint-summary" class="note" aria-live="polite">0 errors · 0 warnings · 0 info</p>
+        <ul id="lint-list" class="issues"></ul>
+      </section>
+      <section class="panel" aria-labelledby="diff-title">
+        <h2 id="diff-title">Diff</h2>
+        <p id="diff-summary" class="note">No changes</p>
+        <div id="diff-lines" class="diff" aria-label="Line diff" role="region"></div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="sql-formatter.html" download="helpercove-sql-formatter.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/sql-formatter.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+      <article class="prose">
+        <h2>What SQL Formatter does</h2>
+        <p>Paste SQL and get clean, readable layout in your browser. Choose PostgreSQL, MySQL, SQLite or T-SQL, pick the keyword case, 2- or 4-space indent, and trailing or leading commas. The formatter puts each clause on its own line, indents clause content, breaks list commas, starts AND and OR on new lines, and indents subqueries inside parentheses.</p>
+        <p>The linter checks dialect syntax: LIMIT in T-SQL, SELECT TOP outside T-SQL, ILIKE outside PostgreSQL, RETURNING or ON CONFLICT where they do not belong, :: casts outside PostgreSQL, and the wrong identifier quote style. It also warns about UPDATE or DELETE without WHERE, unbalanced parentheses, unterminated tokens and common keyword typos. The diff panel shows the original and the formatted SQL line by line with added and removed counts.</p>
+        <p>Everything runs on your device. There is no upload, no account, no network request and nothing stored. Comments are left out of the formatted output; the diff panel keeps the original text visible.</p>
+        <h2>How to use it</h2>
+        <ol>
+          <li>Paste or type your SQL in the SQL box. The default sample query is loaded on start.</li>
+          <li>Pick the dialect, keyword case, indent size and comma style. The result updates while you type and when an option changes.</li>
+          <li>Read the formatted SQL, the lint list and the diff. Copy the formatted SQL or download it as <code>formatted.sql</code>.</li>
+          <li>Use Clear to empty the boxes, Load sample to bring back the sample query, or Reset to restore the defaults.</li>
+        </ol>
+        <p>The input is limited to 200,000 characters. Larger input shows "Input is larger than 200,000 characters — nothing changed" and leaves the previous result in place.</p>
+        <h2>Frequently asked questions</h2>
+        <h3>Is my SQL sent to a server?</h3>
+        <p>No. Formatting, linting and the diff all run in your browser; your query never leaves your device.</p>
+        <h3>What does the linter check?</h3>
+        <p>It flags syntax that belongs to another dialect (for example LIMIT in T-SQL or ILIKE outside PostgreSQL), UPDATE or DELETE without WHERE, unbalanced parentheses, unterminated quotes or comments, and common keyword typos.</p>
+        <h3>Why are comments missing from the formatted output?</h3>
+        <p>The formatter lays out the query without comments so the structure is easy to read. Keep the original text from the diff panel if you need the comments.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/sql-formatter/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+// [SEC:messages]
+// [DECISION] All user-facing text lives in one frozen object so reviewers can check wording in one place.
+const MSG = Object.freeze({
+  tooLarge: "Input is larger than 200,000 characters — nothing changed",
+  tooDeep: "Subqueries are nested more than 50 levels deep — nothing changed",
+  diffApprox: "Input is too large for an exact line diff; unchanged lines in the changed block are shown as removed and added.",
+  formatted: "Formatted on your device.",
+  nothing: "Nothing to format.",
+  fixError: "Fix the error, then try again.",
+  copied: "Copied!",
+  copyFail: "Copy failed. Select the text and copy it.",
+  cleared: "Cleared.",
+  reset: "Reset to defaults.",
+  noChanges: "No changes",
+  zeroSummary: "0 errors · 0 warnings · 0 info",
+  emptyInput: "Invalid input.",
+  untStr: "Unterminated string literal",
+  untComment: "Unterminated block comment",
+  untQuoted: "Unterminated quoted identifier",
+  untDollar: "Unterminated dollar-quoted string",
+  badChar: "Unexpected character",
+  unmatchedClose1: "Unmatched closing parenthesis.",
+  unclosed1: "1 unclosed parenthesis.",
+  unmatchedClose: (n) => n + " unmatched closing parentheses.",
+  unclosed: (n) => n + " unclosed parentheses.",
+  summary: (e, w, i) => e + (e === 1 ? " error" : " errors") + " · " + w + (w === 1 ? " warning" : " warnings") + " · " + i + " info",
+  noWhere: (kw) => kw + " has no WHERE clause. It will affect every row in its table range.",
+  typo: (word, fix) => 'Possible typo "' + word + '" — did you mean ' + fix + "?",
+  backtick: (name, use) => "Backtick identifiers are not " + name + ". Use " + use + " instead.",
+  bracket: (name) => 'Bracket identifiers are not ' + name + '. Use "name" instead.',
+  limitTsql: "LIMIT is not T-SQL. Use TOP or OFFSET … FETCH instead.",
+  selectTop: (name) => "SELECT TOP is T-SQL only. Use LIMIT in " + name + ".",
+  ilike: (name) => "ILIKE is PostgreSQL only. Use LIKE with LOWER() in " + name + ".",
+  returning: (name) => "RETURNING is not supported in " + name + ".",
+  onConflict: (name) => "ON CONFLICT is not supported in " + name + ".",
+  cast: (name) => ":: casts are PostgreSQL only. Use CAST(x AS type) in " + name + ".",
+  hashInfo: (name) => "# starts a comment only in MySQL; it is not a comment in " + name + ".",
+  selectStar: "SELECT * reads every column."
+});
+
+// [SEC:limits]
+// [LIMIT] Input cap in characters (spec: 200,000).
+const MAX_INPUT = 200000;
+// [LIMIT] Live formatting debounce in milliseconds (spec: 300 ms).
+const DEBOUNCE_MS = 300;
+// [LIMIT] LCS table cap in cells; above this the middle block is shown as all removed then all added.
+const DIFF_CELL_LIMIT = 4000000;
+// [LIMIT] Deepest subquery nesting the formatter lays out (indent grows per level; bounds output size).
+const MAX_NESTING = 50;
+// [DECISION] Default sample is the one simple query named in the spec.
+const DEFAULT_SAMPLE = "select u.id, u.name, count(o.id) as orders from users u left join orders o on o.user_id = u.id where u.active = true and u.created_at >= '2026-01-01' group by u.id, u.name order by orders desc limit 20;";
+
+// [SEC:keywords]
+// [DECISION] Fixed keyword list from the spec; BY is included so GROUP BY and ORDER BY phrases match, and FOR so the spec phrase FOR UPDATE can merge.
+const KEYWORDS = new Set(("SELECT FROM WHERE AND OR NOT IN IS NULL LIKE ILIKE BETWEEN EXISTS CASE WHEN THEN ELSE END AS ON USING JOIN INNER LEFT RIGHT FULL OUTER CROSS NATURAL UNION ALL DISTINCT GROUP BY ORDER HAVING LIMIT OFFSET INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE VIEW INDEX ALTER DROP PRIMARY KEY FOREIGN REFERENCES UNIQUE CHECK DEFAULT CONSTRAINT INT INTEGER BIGINT SMALLINT TEXT VARCHAR CHAR DATE TIMESTAMP BOOLEAN NUMERIC DECIMAL FLOAT REAL JSON JSONB SERIAL WITH RECURSIVE RETURNING CONFLICT DO NOTHING OVER PARTITION ROWS RANGE PRECEDING FOLLOWING UNBOUNDED CURRENT ROW ASC DESC NULLS FIRST LAST CAST TRUE FALSE IF BEGIN COMMIT ROLLBACK TRANSACTION GRANT REVOKE TRUNCATE EXPLAIN ANALYZE TOP PERCENT MERGE MATCHED LATERAL FETCH NEXT ONLY INTERSECT EXCEPT WINDOW FILTER WITHIN ESCAPE COLLATE ANY SOME FOR").split(" "));
+// [SEC:phrases]
+// [DECISION] Phrase list is ordered longest first so LEFT OUTER JOIN wins over LEFT JOIN.
+const PHRASES = ["LEFT OUTER JOIN", "RIGHT OUTER JOIN", "FULL OUTER JOIN", "LEFT JOIN", "RIGHT JOIN", "FULL JOIN", "INNER JOIN", "CROSS JOIN", "NATURAL JOIN", "GROUP BY", "ORDER BY", "UNION ALL", "INSERT INTO", "DELETE FROM", "ON CONFLICT", "FOR UPDATE"];
+const CLAUSE_HEADS = new Set(["SELECT", "FROM", "WHERE", "GROUP BY", "ORDER BY", "HAVING", "LIMIT", "OFFSET", "RETURNING", "SET", "VALUES", "WINDOW", "INSERT INTO", "INSERT", "UPDATE", "DELETE FROM", "DELETE", "WITH", "UNION", "UNION ALL", "INTERSECT", "EXCEPT", "ON CONFLICT", "FOR UPDATE"]);
+const LIST_HEADS = new Set(["SELECT", "FROM", "GROUP BY", "ORDER BY", "SET", "VALUES", "RETURNING"]);
+const JOIN_HEADS = new Set(["JOIN", "INNER JOIN", "LEFT JOIN", "RIGHT JOIN", "FULL JOIN", "CROSS JOIN", "NATURAL JOIN", "LEFT OUTER JOIN", "RIGHT OUTER JOIN", "FULL OUTER JOIN"]);
+// [SEC:typos]
+// [DECISION] Fixed typo map from the spec; each hit is one warning.
+const TYPO_MAP = Object.freeze({ SELCT: "SELECT", FORM: "FROM", WEHRE: "WHERE", UPADTE: "UPDATE", UPDTAE: "UPDATE", DELTE: "DELETE", INSRT: "INSERT", JION: "JOIN", GROPU: "GROUP", ODRER: "ORDER", HVAING: "HAVING", LIMT: "LIMIT", VALUSE: "VALUES", TABEL: "TABLE" });
+
+// [SEC:options]
+const DIALECTS = ["postgresql", "mysql", "sqlite", "tsql"];
+const DIALECT_NAMES = Object.freeze({ postgresql: "PostgreSQL", mysql: "MySQL", sqlite: "SQLite", tsql: "T-SQL" });
+const DEFAULT_OPTIONS = Object.freeze({ dialect: "postgresql", keywordCase: "upper", indent: 2, commas: "trailing" });
+/**
+ * Fill missing or unknown options with the spec defaults.
+ * @param {Object} options - dialect, keywordCase, indent, commas (any may be missing).
+ * @returns {{dialect:string,keywordCase:string,indent:number,commas:string}} normalized options.
+ * EDGE: indent accepts only 2 or 4; commas accepts only trailing or leading.
+ * WHY: every pure function works on one safe option shape.
+ */
+function normalizeOptions(options) {
+  const raw = options && typeof options === "object" ? options : {};
+  return {
+    dialect: DIALECTS.indexOf(raw.dialect) >= 0 ? raw.dialect : DEFAULT_OPTIONS.dialect,
+    keywordCase: raw.keywordCase === "lower" || raw.keywordCase === "preserve" ? raw.keywordCase : DEFAULT_OPTIONS.keywordCase,
+    indent: Number(raw.indent) === 4 ? 4 : DEFAULT_OPTIONS.indent,
+    commas: raw.commas === "leading" ? "leading" : DEFAULT_OPTIONS.commas
+  };
+}
+
+// [SEC:token-error]
+/**
+ * Build a tokenizer error that carries its 1-based line and column.
+ * @param {string} message - plain error text.
+ * @param {number} line - 1-based line of the token start.
+ * @param {number} col - 1-based column of the token start.
+ * @returns {Error} error with message "message at line L, column C".
+ * EDGE: only called for unterminated tokens and unexpected characters.
+ * WHY: the lint panel needs the exact spot; the spec fixes the wording.
+ */
+function tokenError(message, line, col) {
+  return new Error(message + " at line " + line + ", column " + col);
+}
+
+// [SEC:scan-comments]
+/**
+ * Find the end index of a block comment that starts at start.
+ * @param {string} sql - full SQL text.
+ * @param {number} start - index of the opening slash.
+ * @param {boolean} nested - true to allow nested comments (PostgreSQL).
+ * @returns {number} index after the closing star-slash, or -1 when unterminated.
+ * EDGE: nested markers inside a plain comment close it at the first star-slash.
+ * WHY: only PostgreSQL allows nested block comments (spec).
+ */
+function scanBlockCommentEnd(sql, start, nested) {
+  let depth = 1;
+  let k = start + 2;
+  while (k < sql.length) {
+    if (nested && sql[k] === "/" && sql[k + 1] === "*") { depth++; k += 2; continue; }
+    if (sql[k] === "*" && sql[k + 1] === "/") {
+      depth--;
+      k += 2;
+      if (depth === 0) return k;
+      continue;
+    }
+    k++;
+  }
+  return -1;
+}
+
+// [SEC:scan-strings]
+/**
+ * Find the end index of a single-quoted string whose opening quote is at quoteIndex.
+ * @param {string} sql - full SQL text.
+ * @param {number} quoteIndex - index of the opening single quote.
+ * @param {boolean} backslashEscapes - true for MySQL, where backslash escapes the next character.
+ * @returns {number} index after the closing quote, or -1 when unterminated.
+ * EDGE: doubled quotes are one literal quote; a MySQL backslash at end of input stays unterminated.
+ * WHY: MySQL is the only supported dialect with backslash escapes (spec).
+ */
+function scanStringEnd(sql, quoteIndex, backslashEscapes) {
+  let k = quoteIndex + 1;
+  while (k < sql.length) {
+    const c = sql[k];
+    if (backslashEscapes && c === "\\") { k += 2; continue; }
+    if (c === "'") {
+      if (sql[k + 1] === "'") { k += 2; continue; }
+      return k + 1;
+    }
+    k++;
+  }
+  return -1;
+}
+
+// [SEC:scan-quotes]
+/**
+ * Find the end index of a quoted identifier (double quote, backtick or bracket).
+ * @param {string} sql - full SQL text.
+ * @param {number} start - index of the opening quote character.
+ * @param {string} close - closing character (", ` or ]).
+ * @returns {number} index after the closing character, or -1 when unterminated.
+ * EDGE: a doubled closing character is an escaped literal character.
+ * WHY: all three identifier quote styles are tokenized so the linter can warn about the wrong dialect style.
+ */
+function scanQuotedEnd(sql, start, close) {
+  let k = start + 1;
+  while (k < sql.length) {
+    if (sql[k] === close) {
+      if (sql[k + 1] === close) { k += 2; continue; }
+      return k + 1;
+    }
+    k++;
+  }
+  return -1;
+}
+
+// [SEC:scan-dollar]
+/**
+ * Match a PostgreSQL dollar-quote delimiter at index i.
+ * @param {string} sql - full SQL text.
+ * @param {number} i - index of the dollar sign.
+ * @returns {string} delimiter such as "$$" or "$tag$", or "" when the text is not a delimiter.
+ * EDGE: the tag must start with a letter or underscore; an empty tag ($$) is allowed.
+ * WHY: PostgreSQL dollar-quoted strings need a matching closing tag (spec).
+ */
+function dollarDelimiterAt(sql, i) {
+  const m = /^\$([A-Za-z_][A-Za-z0-9_]*)?\$/.exec(sql.slice(i));
+  return m ? m[0] : "";
+}
+// [SEC:tokenize]
+// [SECURITY] Parses untrusted SQL text as data only; never evaluates it.
+/**
+ * Split SQL into tokens with 1-based line and column positions.
+ * @param {string} sql - SQL text (caller enforces MAX_INPUT).
+ * @param {string} dialect - one of DIALECTS.
+ * @returns {Array<Object>} tokens {type, value, line, col, kw?, hash?}; type: word, number, string, quoted, punct, op, comment.
+ * EDGE: throws a positioned error for unterminated tokens and unexpected characters.
+ * WHY: tokens are the shared input for the formatter, linter and diff.
+ */
+function tokenize(sql, dialect) {
+  if (typeof sql !== "string") throw tokenError(MSG.emptyInput, 1, 1);
+  const d = DIALECTS.indexOf(dialect) >= 0 ? dialect : "postgresql";
+  const tokens = [];
+  const n = sql.length;
+  let i = 0;
+  let line = 1;
+  let col = 1;
+  /**
+   * Move the cursor to end and update line and column.
+   * @param {number} end - absolute index to move to.
+   * @returns {void}
+   * EDGE: counts each newline as a line and resets column to 1.
+   * WHY: token positions and error positions need exact 1-based line and column.
+   */
+  function advance(end) {
+    for (let k = i; k < end; k++) {
+      if (sql[k] === "\n") { line++; col = 1; } else { col++; }
+    }
+    i = end;
+  }
+  while (i < n) {
+    const ch = sql[i];
+    if (ch === " " || ch === "\t" || ch === "\n" || ch === "\r") { advance(i + 1); continue; }
+    const start = i;
+    const startLine = line;
+    const startCol = col;
+    // [SEC:token-comments]
+    if (ch === "-" && sql[i + 1] === "-") {
+      let e = sql.indexOf("\n", i);
+      if (e < 0) e = n;
+      tokens.push({ type: "comment", value: sql.slice(start, e), line: startLine, col: startCol });
+      advance(e);
+      continue;
+    }
+    if (ch === "#" && d === "mysql") {
+      let e = sql.indexOf("\n", i);
+      if (e < 0) e = n;
+      tokens.push({ type: "comment", value: sql.slice(start, e), line: startLine, col: startCol, hash: true });
+      advance(e);
+      continue;
+    }
+    if (ch === "/" && sql[i + 1] === "*") {
+      const e = scanBlockCommentEnd(sql, i, d === "postgresql");
+      if (e < 0) throw tokenError(MSG.untComment, startLine, startCol);
+      tokens.push({ type: "comment", value: sql.slice(start, e), line: startLine, col: startCol });
+      advance(e);
+      continue;
+    }
+    // [SEC:token-literals]
+    if (ch === "$" && d === "postgresql") {
+      const delim = dollarDelimiterAt(sql, i);
+      if (delim) {
+        const closeAt = sql.indexOf(delim, i + delim.length);
+        if (closeAt < 0) throw tokenError(MSG.untDollar, startLine, startCol);
+        const e = closeAt + delim.length;
+        tokens.push({ type: "string", value: sql.slice(start, e), line: startLine, col: startCol });
+        advance(e);
+        continue;
+      }
+    }
+    const strPrefix = (d === "postgresql" && (ch === "E" || ch === "e") && sql[i + 1] === "'") ||
+      (d === "tsql" && (ch === "N" || ch === "n") && sql[i + 1] === "'");
+    if (ch === "'" || strPrefix) {
+      const q = strPrefix ? i + 1 : i;
+      const e = scanStringEnd(sql, q, d === "mysql");
+      if (e < 0) throw tokenError(MSG.untStr, startLine, startCol);
+      tokens.push({ type: "string", value: sql.slice(start, e), line: startLine, col: startCol });
+      advance(e);
+      continue;
+    }
+    if (ch === '"' || ch === "`" || ch === "[") {
+      const close = ch === "[" ? "]" : ch;
+      const e = scanQuotedEnd(sql, i, close);
+      if (e < 0) throw tokenError(MSG.untQuoted, startLine, startCol);
+      tokens.push({ type: "quoted", value: sql.slice(start, e), line: startLine, col: startCol });
+      advance(e);
+      continue;
+    }
+    if (/[0-9]/.test(ch) || (ch === "." && /[0-9]/.test(sql[i + 1] || ""))) {
+      const m = /^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/.exec(sql.slice(i));
+      const e = i + m[0].length;
+      tokens.push({ type: "number", value: m[0], line: startLine, col: startCol });
+      advance(e);
+      continue;
+    }
+    // [SEC:token-hash]
+    if (ch === "#" && d !== "mysql") {
+      if (sql.slice(i, i + 3) === "#>>" || sql.slice(i, i + 2) === "#>") {
+        const op = sql.slice(i, i + 3) === "#>>" ? "#>>" : "#>";
+        tokens.push({ type: "op", value: op, line: startLine, col: startCol });
+        advance(i + op.length);
+        continue;
+      }
+      if (d === "tsql" && i + 1 < n && /[A-Za-z0-9_$#@]/.test(sql[i + 1])) {
+        let e = i + 1;
+        while (e < n && /[A-Za-z0-9_$#@]/.test(sql[e])) e++;
+        tokens.push({ type: "word", value: sql.slice(start, e), line: startLine, col: startCol });
+        advance(e);
+        continue;
+      }
+      // [DECISION] Comment-like "# text" lines outside MySQL stay comment tokens so the linter can show its info rule.
+      if (i + 1 >= n || /[ \t\r\n]/.test(sql[i + 1])) {
+        let e = sql.indexOf("\n", i);
+        if (e < 0) e = n;
+        tokens.push({ type: "comment", value: sql.slice(start, e), line: startLine, col: startCol, hash: true });
+        advance(e);
+        continue;
+      }
+      throw tokenError(MSG.badChar + ' "#"', startLine, startCol);
+    }
+    // [SEC:token-words]
+    if (/[A-Za-z_]/.test(ch) || (d === "tsql" && (ch === "@" || ch === "#"))) {
+      let e = i + 1;
+      while (e < n && /[A-Za-z0-9_$#@]/.test(sql[e])) e++;
+      const value = sql.slice(start, e);
+      const upper = value.toUpperCase();
+      const tok = { type: "word", value: value, line: startLine, col: startCol };
+      if (KEYWORDS.has(upper)) tok.kw = upper;
+      tokens.push(tok);
+      advance(e);
+      continue;
+    }
+    // [SEC:token-symbols]
+    if (ch === "," || ch === ";" || ch === "(" || ch === ")" || ch === ".") {
+      tokens.push({ type: "punct", value: ch, line: startLine, col: startCol });
+      advance(i + 1);
+      continue;
+    }
+    if ("+-*/%<>=!~|&^?:".indexOf(ch) >= 0) {
+      let e = i + 1;
+      while (e < n && "+-*/%<>=!~|&^?:".indexOf(sql[e]) >= 0) e++;
+      tokens.push({ type: "op", value: sql.slice(start, e), line: startLine, col: startCol });
+      advance(e);
+      continue;
+    }
+    throw tokenError(MSG.badChar + ' "' + ch + '"', startLine, startCol);
+  }
+  return tokens;
+}
+
+// [SEC:format-merge]
+/**
+ * Merge adjacent keyword words into spec phrases such as "GROUP BY" or "LEFT JOIN".
+ * @param {Array<Object>} tokens - tokens without comments.
+ * @returns {Array<Object>} tokens with kw set to the canonical phrase and value kept as written.
+ * EDGE: tries the longest phrase first so LEFT OUTER JOIN wins over LEFT JOIN.
+ * WHY: clause heads and join heads are multi-word units in the formatter (spec).
+ */
+function mergePhrases(tokens) {
+  const out = [];
+  for (let k = 0; k < tokens.length; k++) {
+    const tok = tokens[k];
+    let matched = null;
+    if (tok.type === "word" && tok.kw) {
+      for (let p = 0; p < PHRASES.length; p++) {
+        const words = PHRASES[p].split(" ");
+        if (k + words.length > tokens.length) continue;
+        let ok = true;
+        for (let w = 0; w < words.length; w++) {
+          const t = tokens[k + w];
+          if (!(t.type === "word" && t.kw === words[w])) { ok = false; break; }
+        }
+        if (ok) { matched = PHRASES[p]; break; }
+      }
+    }
+    if (matched) {
+      const len = matched.split(" ").length;
+      let value = tokens[k].value;
+      for (let w = 1; w < len; w++) value += " " + tokens[k + w].value;
+      out.push({ type: "word", value: value, kw: matched, line: tok.line, col: tok.col });
+      k += len - 1;
+    } else {
+      out.push(tok);
+    }
+  }
+  return out;
+}
+// [SEC:format-case]
+/**
+ * Apply the chosen keyword case to a keyword token.
+ * @param {Object} tok - token with kw; other tokens return their value unchanged.
+ * @param {string} keywordCase - upper | lower | preserve.
+ * @returns {string} display text for the token.
+ * EDGE: preserve keeps the original spelling even for merged phrases.
+ * WHY: keyword case must never change identifiers, strings or numbers (spec).
+ */
+function keywordText(tok, keywordCase) {
+  if (!tok.kw) return tok.value;
+  if (keywordCase === "upper") return tok.kw;
+  if (keywordCase === "lower") return tok.kw.toLowerCase();
+  return tok.value;
+}
+
+// [SEC:format-space]
+/**
+ * Decide whether the next token needs a space after the previous token.
+ * @param {Object|null} prev - previous token on the same line (may carry unary).
+ * @param {Object} tok - token about to be written.
+ * @returns {boolean} true when a space goes between them.
+ * EDGE: tight operators (::, ->, ->>), dot, comma, semicolon, closing paren and calls have no space.
+ * WHY: keeps function calls, qualified names and casts readable exactly as the spec lists.
+ */
+function needsSpace(prev, tok) {
+  if (!prev) return false;
+  if (prev.unary) return false;
+  const pv = prev.value;
+  const tv = tok.value;
+  if (tok.type === "punct" && (tv === "," || tv === ";" || tv === ")" || tv === ".")) return false;
+  if (tok.type === "punct" && tv === "(") {
+    if (prev.type === "quoted") return false;
+    if (prev.type === "word" && !prev.kw) return false;
+    return true;
+  }
+  if (prev.type === "punct" && (pv === "." || pv === "(")) return false;
+  if (prev.type === "op" && (pv === "::" || pv === "->" || pv === "->>")) return false;
+  if (tok.type === "op" && (tv === "::" || tv === "->" || tv === "->>")) return false;
+  return true;
+}
+
+/**
+ * Tell whether an operator is a unary sign at this spot.
+ * @param {Object|null} prev - previous token on the same line.
+ * @param {Object} tok - token to check.
+ * @returns {boolean} true for + or - after nothing, an operator, "(" or ",".
+ * EDGE: only + and - can be unary in this formatter.
+ * WHY: avoids printing "- 5" for negative numbers.
+ */
+function isUnaryAt(prev, tok) {
+  if (!(tok.type === "op" && (tok.value === "-" || tok.value === "+"))) return false;
+  if (!prev) return true;
+  if (prev.type === "op") return true;
+  if (prev.type === "punct" && (prev.value === "(" || prev.value === ",")) return true;
+  return false;
+}
+
+// [SEC:format-sql]
+/**
+ * Format SQL text for the chosen dialect, casing, indent and comma style.
+ * @param {string} sql - SQL text.
+ * @param {Object} options - dialect, keywordCase, indent, commas (normalized inside).
+ * @returns {{ok:boolean, value?:string, error?:string}} formatted text ending in one newline, or {ok:false, error}.
+ * EDGE: empty or comment-only input returns an empty string; comments are dropped; tokenizer errors return {ok:false}.
+ * WHY: follows the spec layout (clause heads, joins, list commas, AND/OR, subquery blocks) with text-only logic.
+ */
+function formatSQL(sql, options) {
+  const o = normalizeOptions(options);
+  let raw;
+  try { raw = tokenize(sql, o.dialect); } catch (e) { return { ok: false, error: e.message }; }
+  const filtered = [];
+  for (let k = 0; k < raw.length; k++) if (raw[k].type !== "comment") filtered.push(raw[k]);
+  const toks = mergePhrases(filtered);
+  if (toks.length === 0) return { ok: true, value: "" };
+  const lines = [];
+  let cur = null;
+  let clause = null;
+  let stmtBase = 0;
+  let inlineDepth = 0;
+  let pendingComma = false;
+  let betweenPending = 0;
+  let needBlank = false;
+  const stack = [];
+  const unit = o.indent;
+
+  /**
+   * Render one line record into its final text.
+   * @param {{level:number, body:string}} ln - line record.
+   * @returns {string} indented line or an empty string for a blank line.
+   * EDGE: empty body means a blank separator line with no spaces.
+   * WHY: keeps indentation in one place.
+   */
+  function renderLine(ln) { return ln.body === "" ? "" : " ".repeat(ln.level * unit) + ln.body; }
+
+  /**
+   * Start a new line at a given indent level.
+   * @param {number} level - indent level (not spaces).
+   * @param {string} body - initial text on the line (may be empty).
+   * @param {Object|null} last - token already written on the line, or null.
+   * @returns {Object} the new line record.
+   * EDGE: replaces the current line pointer.
+   * WHY: every line starts through here so levels stay consistent.
+   */
+  function startLine(level, body, last) {
+    const ln = { level: level, body: body, last: last || null };
+    lines.push(ln);
+    cur = ln;
+    return ln;
+  }
+
+  /**
+   * Append a token's text to the current line with the right spacing.
+   * @param {Object} tok - token being written.
+   * @param {string} text - display text for the token.
+   * @returns {void}
+   * EDGE: creates a line first when none is open.
+   * WHY: all inline spacing goes through needsSpace.
+   */
+  function add(tok, text) {
+    if (!cur) startLine(clause ? clause.content : stmtBase, "", null);
+    tok.unary = isUnaryAt(cur.last, tok);
+    const sp = cur.last !== null && needsSpace(cur.last, tok);
+    cur.body += (sp ? " " : "") + text;
+    cur.last = tok;
+  }
+
+  /**
+   * Open the clause content line when it is not open yet.
+   * @returns {void}
+   * EDGE: handles a pending leading comma and an unopened line.
+   * WHY: content tokens and inline parens share the same start rule.
+   */
+  function ensureContent() {
+    if (pendingComma) {
+      startLine(clause ? clause.content : stmtBase, ", ", null);
+      pendingComma = false;
+    } else if (clause && !clause.hasItem) {
+      clause.hasItem = true;
+      startLine(clause.content, "", null);
+    } else if (!cur) {
+      startLine(clause ? clause.content : stmtBase, "", null);
+    }
+  }
+
+  let idx = 0;
+  while (idx < toks.length) {
+    const tok = toks[idx];
+    const kw = tok.kw || null;
+    const txt = keywordText(tok, o.keywordCase);
+    if (needBlank) {
+      lines.push({ level: 0, body: "", last: null });
+      needBlank = false;
+    }
+    // [SEC:format-clauses]
+    // Clause words inside expression parentheses (OVER (ORDER BY x), EXTRACT(year FROM d)) stay inline.
+    if (kw && CLAUSE_HEADS.has(kw) && inlineDepth === 0) {
+      startLine(stmtBase, txt, tok);
+      let extra = 0;
+      if (kw === "SELECT" && idx + 1 < toks.length && toks[idx + 1].kw &&
+          (toks[idx + 1].kw === "DISTINCT" || toks[idx + 1].kw === "ALL")) {
+        const t2 = toks[idx + 1];
+        cur.body += " " + keywordText(t2, o.keywordCase);
+        cur.last = t2;
+        extra = 1;
+      }
+      clause = { head: kw, base: stmtBase, content: stmtBase + 1, list: LIST_HEADS.has(kw), hasItem: false, join: false };
+      inlineDepth = 0;
+      betweenPending = 0;
+      pendingComma = false;
+      idx += 1 + extra;
+      continue;
+    }
+    if (kw && JOIN_HEADS.has(kw)) {
+      const base = clause ? clause.base : stmtBase;
+      startLine(base + 1, txt, tok);
+      clause = { head: kw, base: base, content: base + 2, list: false, hasItem: false, join: true };
+      inlineDepth = 0;
+      betweenPending = 0;
+      pendingComma = false;
+      idx++;
+      continue;
+    }
+    if (clause && clause.join && (kw === "ON" || kw === "USING")) {
+      startLine(clause.base + 2, txt, tok);
+      clause.hasItem = true;
+      inlineDepth = 0;
+      betweenPending = 0;
+      idx++;
+      continue;
+    }
+    // [SEC:format-breaks]
+    if ((kw === "AND" || kw === "OR") && clause && clause.hasItem && inlineDepth === 0) {
+      if (kw === "AND" && betweenPending > 0) {
+        betweenPending--;
+      } else {
+        startLine(clause.content, txt, tok);
+        idx++;
+        continue;
+      }
+    }
+    if (kw === "BETWEEN") betweenPending++;
+    if (tok.type === "punct" && tok.value === "," && clause && clause.list && clause.hasItem && inlineDepth === 0) {
+      if (o.commas === "leading") {
+        cur = null;
+        pendingComma = true;
+      } else {
+        cur.body += ",";
+        cur.last = tok;
+        cur = null;
+      }
+      idx++;
+      continue;
+    }
+    if (tok.type === "punct" && tok.value === ";") {
+      if (cur) { cur.body += ";"; cur.last = tok; } else startLine(stmtBase, ";", tok);
+      cur = null;
+      clause = null;
+      inlineDepth = 0;
+      stmtBase = 0;
+      betweenPending = 0;
+      needBlank = idx + 1 < toks.length;
+      idx++;
+      continue;
+    }
+    // [SEC:format-subquery]
+    const nextTok = idx + 1 < toks.length ? toks[idx + 1] : null;
+    if (tok.type === "punct" && tok.value === "(" && nextTok && nextTok.kw &&
+        (nextTok.kw === "SELECT" || nextTok.kw === "WITH")) {
+      if (stack.length >= MAX_NESTING) return { ok: false, error: MSG.tooDeep };
+      let openIndent;
+      if (clause) {
+        if (!clause.hasItem || pendingComma) {
+          startLine(clause.content, pendingComma ? ", " : "", null);
+          clause.hasItem = true;
+          pendingComma = false;
+        } else if (!cur) {
+          startLine(clause.content, "", null);
+        }
+        openIndent = clause.content;
+      } else {
+        if (!cur) startLine(stmtBase, "", null);
+        openIndent = cur.level;
+      }
+      add(tok, "(");
+      cur = null;
+      stack.push({ stmtBase: stmtBase, clause: clause, inlineDepth: inlineDepth, openIndent: openIndent, betweenPending: betweenPending });
+      stmtBase = openIndent + 1;
+      clause = null;
+      inlineDepth = 0;
+      betweenPending = 0;
+      pendingComma = false;
+      idx++;
+      continue;
+    }
+    if (tok.type === "punct" && tok.value === ")" && stack.length > 0 && inlineDepth === 0) {
+      const st = stack.pop();
+      cur = null;
+      startLine(st.openIndent, ")", tok);
+      stmtBase = st.stmtBase;
+      clause = st.clause;
+      inlineDepth = st.inlineDepth;
+      betweenPending = st.betweenPending;
+      pendingComma = false;
+      idx++;
+      continue;
+    }
+    if (tok.type === "punct" && tok.value === "(") {
+      ensureContent();
+      add(tok, "(");
+      inlineDepth++;
+      idx++;
+      continue;
+    }
+    if (tok.type === "punct" && tok.value === ")") {
+      if (inlineDepth > 0) inlineDepth--;
+      ensureContent();
+      add(tok, ")");
+      idx++;
+      continue;
+    }
+    ensureContent();
+    add(tok, txt);
+    idx++;
+  }
+  while (lines.length > 0 && lines[lines.length - 1].body === "") lines.pop();
+  const out = [];
+  for (let k = 0; k < lines.length; k++) out.push(renderLine(lines[k]));
+  return { ok: true, value: out.join("\n") + "\n" };
+}
+// [SEC:lint-summary]
+/**
+ * Count issues by level and return the summary line.
+ * @param {Array<{level:string}>} issues - issue list.
+ * @returns {string} summary such as "1 error · 0 warnings · 2 info".
+ * EDGE: zero issues gives "0 errors · 0 warnings · 0 info".
+ * WHY: the lint panel needs one summary line (spec format).
+ */
+function summarizeIssues(issues) {
+  let e = 0;
+  let w = 0;
+  let info = 0;
+  for (let k = 0; k < issues.length; k++) {
+    const lv = issues[k].level;
+    if (lv === "error") e++;
+    else if (lv === "warning") w++;
+    else info++;
+  }
+  return MSG.summary(e, w, info);
+}
+
+// [SEC:lint-parens]
+/**
+ * Check parentheses balance over visible tokens.
+ * @param {Array<Object>} visible - tokens without comments.
+ * @returns {Array<{level:string,message:string}>} error issues for unmatched ")" and unclosed "(".
+ * EDGE: reports unmatched closings before unclosed openings; singular wording for one.
+ * WHY: unbalanced parentheses must stop formatting in the pipeline (spec).
+ */
+function checkParentheses(visible) {
+  const out = [];
+  let depth = 0;
+  let unmatched = 0;
+  for (let k = 0; k < visible.length; k++) {
+    const t = visible[k];
+    if (t.type !== "punct") continue;
+    if (t.value === "(") depth++;
+    else if (t.value === ")") { if (depth > 0) depth--; else unmatched++; }
+  }
+  if (unmatched > 0) out.push({ level: "error", message: unmatched === 1 ? MSG.unmatchedClose1 : MSG.unmatchedClose(unmatched) });
+  if (depth > 0) out.push({ level: "error", message: depth === 1 ? MSG.unclosed1 : MSG.unclosed(depth) });
+  return out;
+}
+
+// [SEC:lint-tokens]
+/**
+ * Check per-token dialect rules, typos and SELECT *.
+ * @param {Array<Object>} visible - tokens without comments.
+ * @param {string} dialect - normalized dialect id.
+ * @returns {Array<Object>} issues in token order.
+ * EDGE: SELECT * is reported once; each typo occurrence is reported.
+ * WHY: most lint rules are local to one token or a two-token phrase (spec).
+ */
+function lintTokenRules(visible, dialect) {
+  const out = [];
+  const name = DIALECT_NAMES[dialect];
+  let starReported = false;
+  for (let k = 0; k < visible.length; k++) {
+    const t = visible[k];
+    const kw = t.kw || null;
+    const next = visible[k + 1] || null;
+    if (t.type === "quoted" && t.value.charAt(0) === "`" && (dialect === "postgresql" || dialect === "tsql")) {
+      out.push({ level: "warning", message: MSG.backtick(name, dialect === "tsql" ? "[name]" : '"name"') });
+    }
+    if (t.type === "quoted" && t.value.charAt(0) === "[" && (dialect === "postgresql" || dialect === "mysql")) {
+      out.push({ level: "warning", message: MSG.bracket(name) });
+    }
+    if (kw === "LIMIT" && dialect === "tsql") out.push({ level: "warning", message: MSG.limitTsql });
+    if (kw === "SELECT" && dialect !== "tsql") {
+      let j = k + 1;
+      if (visible[j] && visible[j].kw && (visible[j].kw === "DISTINCT" || visible[j].kw === "ALL")) j++;
+      if (visible[j] && visible[j].kw === "TOP") out.push({ level: "warning", message: MSG.selectTop(name) });
+      if (visible[j] && visible[j].type === "op" && visible[j].value === "*" && !starReported) {
+        starReported = true;
+        out.push({ level: "info", message: MSG.selectStar });
+      }
+    }
+    if (kw === "ILIKE" && dialect !== "postgresql") out.push({ level: "warning", message: MSG.ilike(name) });
+    if (kw === "RETURNING" && (dialect === "mysql" || dialect === "tsql")) out.push({ level: "warning", message: MSG.returning(name) });
+    if (kw === "ON" && next && next.kw === "CONFLICT" && (dialect === "mysql" || dialect === "tsql")) {
+      out.push({ level: "warning", message: MSG.onConflict(name) });
+    }
+    if (t.type === "op" && t.value === "::" && dialect !== "postgresql") {
+      out.push({ level: "warning", message: MSG.cast(name) });
+    }
+    if (t.type === "word" && !kw) {
+      const fix = TYPO_MAP[t.value.toUpperCase()];
+      if (fix) out.push({ level: "warning", message: MSG.typo(t.value, fix) });
+    }
+  }
+  return out;
+}
+
+// [SEC:lint-statements]
+const NEW_STATEMENT_VERBS = new Set(["SELECT", "INSERT", "UPDATE", "DELETE", "CREATE", "ALTER", "DROP", "TRUNCATE", "MERGE"]);
+// Words after which UPDATE/DELETE is part of the same statement (FOR UPDATE, ON DELETE, ON DUPLICATE KEY UPDATE, WHEN MATCHED THEN UPDATE, triggers).
+const STATEMENT_GLUE = new Set(["FOR", "DO", "ON", "KEY", "THEN", "AFTER", "BEFORE", "OR", "OF"]);
+// Statements whose body may name UPDATE/DELETE as privileges, trigger events or merge actions.
+const NO_SPLIT_HEADS = new Set(["CREATE", "ALTER", "GRANT", "REVOKE", "MERGE"]);
+/**
+ * Warn about top-level UPDATE or DELETE statements with no WHERE clause.
+ * @param {Array<Object>} visible - tokens without comments.
+ * @returns {Array<Object>} warning issues in statement order.
+ * EDGE: a WHERE inside parentheses does not count for the top-level statement.
+ * WHY: such a statement would affect every row (spec warning text).
+ */
+function lintStatementRules(visible) {
+  const out = [];
+  let depth = 0;
+  let head = "";
+  let pending = null;
+  const flush = () => { if (pending) { out.push({ level: "warning", message: MSG.noWhere(pending) }); pending = null; } };
+  for (let k = 0; k < visible.length; k++) {
+    const t = visible[k];
+    if (t.type === "punct") {
+      if (t.value === "(") depth++;
+      else if (t.value === ")") { if (depth > 0) depth--; }
+      else if (t.value === ";" && depth === 0) { flush(); head = ""; }
+      continue;
+    }
+    if (depth !== 0) continue;
+    if (head === "") { head = t.kw || "?"; if (t.kw === "UPDATE" || t.kw === "DELETE") pending = t.kw; continue; }
+    if (!t.kw) continue;
+    if (NEW_STATEMENT_VERBS.has(t.kw)) {
+      // Any top-level statement verb starts a new statement, whether or not the last one had a WHERE.
+      const prev = visible[k - 1];
+      const glued = (prev.kw && STATEMENT_GLUE.has(prev.kw)) || (prev.type === "punct" && prev.value === ",");
+      const inside = NO_SPLIT_HEADS.has(head) && (t.kw === "UPDATE" || t.kw === "DELETE");
+      if (!glued && !inside) {
+        flush();
+        head = t.kw;
+        if (t.kw === "UPDATE" || t.kw === "DELETE") pending = t.kw;
+        continue;
+      }
+    }
+    if (t.kw === "WHERE") pending = null;
+  }
+  flush();
+  return out;
+}
+
+// [SEC:lint-sql]
+/**
+ * Lint SQL for dialect mistakes, unbalanced parentheses, missing WHERE and keyword typos.
+ * @param {string} sql - SQL text.
+ * @param {Object} options - dialect etc. (normalized inside).
+ * @returns {{issues:Array<Object>, summary:string}} issues and summary line.
+ * EDGE: a tokenizer error returns one error issue; empty input returns no issues.
+ * WHY: the lint panel and the formatter gate use this one result (spec).
+ */
+function lintSQL(sql, options) {
+  const o = normalizeOptions(options);
+  const issues = [];
+  if (typeof sql !== "string") {
+    issues.push({ level: "error", message: MSG.emptyInput });
+    return { issues: issues, summary: summarizeIssues(issues) };
+  }
+  let tokens;
+  try {
+    tokens = tokenize(sql, o.dialect);
+  } catch (e) {
+    issues.push({ level: "error", message: e.message });
+    return { issues: issues, summary: summarizeIssues(issues) };
+  }
+  const visible = [];
+  for (let k = 0; k < tokens.length; k++) {
+    const t = tokens[k];
+    if (t.type !== "comment") visible.push(t);
+    else if (t.hash && o.dialect !== "mysql") issues.push({ level: "info", message: MSG.hashInfo(DIALECT_NAMES[o.dialect]) });
+  }
+  const parens = checkParentheses(visible);
+  for (let k = 0; k < parens.length; k++) issues.push(parens[k]);
+  const tokenIssues = lintTokenRules(visible, o.dialect);
+  for (let k = 0; k < tokenIssues.length; k++) issues.push(tokenIssues[k]);
+  const stmtIssues = lintStatementRules(visible);
+  for (let k = 0; k < stmtIssues.length; k++) issues.push(stmtIssues[k]);
+  return { issues: issues, summary: summarizeIssues(issues) };
+}
+
+// [SEC:diff-lines]
+/**
+ * Normalize text into lines for the diff.
+ * @param {string} text - text to split.
+ * @returns {Array<string>} lines without CR, trailing blank lines dropped.
+ * EDGE: CRLF and lone CR become LF; an empty string gives no lines.
+ * WHY: trailing newline differences must not look like changes (spec).
+ */
+function diffLines(text) {
+  const lines = String(text).replace(/\r\n?/g, "\n").split("\n");
+  while (lines.length > 0 && lines[lines.length - 1] === "") lines.pop();
+  return lines;
+}
+
+// [SEC:line-diff]
+/**
+ * Compute a line-by-line LCS diff between two texts.
+ * @param {string} before - original text.
+ * @param {string} after - formatted text.
+ * @returns {{lines:Array<{type:string,text:string}>, added:number, removed:number}} ordered diff lines and counts.
+ * EDGE: above DIFF_CELL_LIMIT the middle block is shown as all removed then all added.
+ * WHY: the diff panel shows + added, − removed and unchanged lines (spec).
+ */
+function lineDiff(before, after) {
+  const a = diffLines(before);
+  const b = diffLines(after);
+  const out = [];
+  let added = 0;
+  let removed = 0;
+  let pre = 0;
+  while (pre < a.length && pre < b.length && a[pre] === b[pre]) {
+    out.push({ type: "same", text: a[pre] });
+    pre++;
+  }
+  let endA = a.length;
+  let endB = b.length;
+  while (endA > pre && endB > pre && a[endA - 1] === b[endB - 1]) { endA--; endB--; }
+  const midA = a.slice(pre, endA);
+  const midB = b.slice(pre, endB);
+  const n = midA.length;
+  const m = midB.length;
+  let approximate = false;
+  if (n * m > DIFF_CELL_LIMIT) {
+    approximate = true;
+    for (let x = 0; x < n; x++) { out.push({ type: "del", text: midA[x] }); removed++; }
+    for (let y = 0; y < m; y++) { out.push({ type: "add", text: midB[y] }); added++; }
+  } else if (n > 0 || m > 0) {
+    const dp = [];
+    for (let x = 0; x <= n; x++) dp.push(new Uint32Array(m + 1));
+    for (let x = n - 1; x >= 0; x--) {
+      for (let y = m - 1; y >= 0; y--) {
+        dp[x][y] = midA[x] === midB[y] ? dp[x + 1][y + 1] + 1 : Math.max(dp[x + 1][y], dp[x][y + 1]);
+      }
+    }
+    let x = 0;
+    let y = 0;
+    while (x < n && y < m) {
+      if (midA[x] === midB[y]) { out.push({ type: "same", text: midA[x] }); x++; y++; }
+      else if (dp[x + 1][y] >= dp[x][y + 1]) { out.push({ type: "del", text: midA[x] }); x++; removed++; }
+      else { out.push({ type: "add", text: midB[y] }); y++; added++; }
+    }
+    while (x < n) { out.push({ type: "del", text: midA[x] }); x++; removed++; }
+    while (y < m) { out.push({ type: "add", text: midB[y] }); y++; added++; }
+  }
+  for (let k = endA; k < a.length; k++) out.push({ type: "same", text: a[k] });
+  return { lines: out, added: added, removed: removed, approximate: approximate };
+}
+
+// [SEC:process]
+/**
+ * Run lint, format and diff for one SQL input.
+ * @param {string} sql - SQL text (max 200,000 characters).
+ * @param {Object} options - dialect, keywordCase, indent, commas.
+ * @returns {{ok:boolean, error?:string, lint?:Object, formatted?:string, diff?:Object}} result; errors keep the old output.
+ * EDGE: oversize input returns the limit message; tokenizer or parenthesis errors stop formatting.
+ * WHY: one pure entry point keeps the UI controller simple and testable.
+ */
+function process(sql, options) {
+  const o = normalizeOptions(options);
+  if (typeof sql !== "string") return { ok: false, error: MSG.emptyInput };
+  if (sql.length > MAX_INPUT) return { ok: false, error: MSG.tooLarge };
+  const lint = lintSQL(sql, o);
+  for (let k = 0; k < lint.issues.length; k++) {
+    if (lint.issues[k].level === "error") return { ok: false, error: lint.issues[k].message, lint: lint };
+  }
+  const fmt = formatSQL(sql, o);
+  if (!fmt.ok) return { ok: false, error: fmt.error, lint: lint };
+  return { ok: true, formatted: fmt.value, lint: lint, diff: lineDiff(sql, fmt.value) };
+}
+
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+// [SEC:dom-refs]
+/**
+ * Find one element by id.
+ * @param {string} id - element id.
+ * @returns {HTMLElement} the element.
+ * EDGE: returns null when the id is missing; callers run only after DOM ready.
+ * WHY: short lookup used by every handler.
+ */
+function byId(id) { return document.getElementById(id); }
+
+// [SEC:state]
+// [DECISION] Only the last formatted text is kept in memory; no storage is used.
+let lastOutput = "";
+let timerId = null;
+
+// [SEC:read-options]
+/**
+ * Read the four option selects from the page.
+ * @returns {{dialect:string,keywordCase:string,indent:number,commas:string}} normalized options.
+ * EDGE: unknown values fall back to the defaults inside normalizeOptions.
+ * WHY: one place maps select values to the pure logic options.
+ */
+function readOptions() {
+  return normalizeOptions({
+    dialect: byId("opt-dialect").value,
+    keywordCase: byId("opt-case").value,
+    indent: Number(byId("opt-indent").value),
+    commas: byId("opt-commas").value
+  });
+}
+
+// [SEC:render-status]
+/**
+ * Show a message in the inline status line.
+ * @param {string} text - message to show.
+ * @param {string} kind - "ok", "err" or "".
+ * @returns {void}
+ * EDGE: empty text clears the line.
+ * WHY: screen readers get the message through the live region.
+ */
+function setStatus(text, kind) {
+  const el = byId("status-msg");
+  el.textContent = text;
+  el.className = "status " + (kind || "");
+}
+
+/**
+ * Show or clear the inline error line.
+ * @param {string} text - error text, or "" to hide it.
+ * @returns {void}
+ * EDGE: uses hidden so screen readers skip the line when there is no error.
+ * WHY: tokenizer and parenthesis errors show the exact position here (spec).
+ */
+function showError(text) {
+  const el = byId("sql-error");
+  el.textContent = text;
+  el.hidden = !text;
+}
+
+// [SEC:render-lint]
+// [SECURITY] Issue text comes from user SQL; written with textContent only.
+/**
+ * Render lint issues and the summary into the lint panel.
+ * @param {{issues:Array<Object>, summary:string}} lint - lint result.
+ * @returns {void}
+ * EDGE: clears the old list before adding new items.
+ * WHY: issue text is written with textContent only (never HTML).
+ */
+function renderLint(lint) {
+  byId("lint-summary").textContent = lint.summary;
+  const list = byId("lint-list");
+  list.textContent = "";
+  for (let k = 0; k < lint.issues.length; k++) {
+    const issue = lint.issues[k];
+    const li = document.createElement("li");
+    li.className = "issue " + issue.level;
+    const lv = document.createElement("span");
+    lv.className = "issue-level";
+    lv.textContent = issue.level;
+    const msg = document.createElement("span");
+    msg.className = "issue-msg";
+    msg.textContent = issue.message;
+    li.appendChild(lv);
+    li.appendChild(msg);
+    list.appendChild(li);
+  }
+}
+
+// [SEC:render-diff]
+// [SECURITY] Diff text comes from user SQL; written with textContent only.
+/**
+ * Render the line diff and its counts into the diff panel.
+ * @param {{lines:Array<Object>, added:number, removed:number}} diff - diff result.
+ * @returns {void}
+ * EDGE: zero added and removed shows "No changes".
+ * WHY: + marks added lines, − marks removed lines (spec wording).
+ */
+function renderDiff(diff) {
+  const box = byId("diff-lines");
+  box.textContent = "";
+  const changed = diff.added > 0 || diff.removed > 0;
+  const counts = changed ? diff.added + " added, " + diff.removed + " removed" : MSG.noChanges;
+  byId("diff-summary").textContent = diff.approximate ? counts + ". " + MSG.diffApprox : counts;
+  for (let k = 0; k < diff.lines.length; k++) {
+    const item = diff.lines[k];
+    const row = document.createElement("div");
+    row.className = "diffline " + item.type;
+    const mark = item.type === "add" ? "+ " : item.type === "del" ? "− " : "  ";
+    row.textContent = mark + item.text;
+    box.appendChild(row);
+  }
+}
+
+// [SEC:render-buttons]
+/**
+ * Enable Copy and Download only when formatted output exists.
+ * @returns {void}
+ * EDGE: disabled buttons show the dashed style from the shared CSS.
+ * WHY: copying or downloading an empty result is pointless (spec).
+ */
+function updateButtons() {
+  byId("copy-btn").disabled = !lastOutput;
+  byId("download-btn").disabled = !lastOutput;
+}
+
+// [SEC:run]
+/**
+ * Read the input and options, then update output, lint and diff.
+ * @returns {void}
+ * EDGE: oversize input shows the limit message; other errors keep the old output and diff.
+ * WHY: live formatting, button clicks and option changes all call this one function.
+ */
+function runFormatter() {
+  const sql = byId("sql-input").value;
+  if (sql.length > MAX_INPUT) {
+    showError(MSG.tooLarge);
+    setStatus(MSG.fixError, "err");
+    return;
+  }
+  const res = process(sql, readOptions());
+  if (!res.ok) {
+    renderLint(res.lint);
+    showError(res.error || "");
+    setStatus(MSG.fixError, "err");
+    return;
+  }
+  showError("");
+  renderLint(res.lint);
+  lastOutput = res.formatted;
+  byId("sql-output").value = res.formatted;
+  renderDiff(res.diff);
+  updateButtons();
+  setStatus(res.formatted ? MSG.formatted : MSG.nothing, res.formatted ? "ok" : "");
+}
+
+// [SEC:events]
+/**
+ * Debounce live formatting while the user types.
+ * @returns {void}
+ * EDGE: only the last input event inside DEBOUNCE_MS triggers a run.
+ * WHY: spec asks for live formatting with a 300 ms debounce.
+ */
+function scheduleRun() {
+  if (timerId !== null) clearTimeout(timerId);
+  timerId = setTimeout(runFormatter, DEBOUNCE_MS);
+}
+
+/**
+ * Clear input, output, lint and diff, then focus the input.
+ * @returns {void}
+ * EDGE: resets lastOutput so Copy and Download disable.
+ * WHY: spec lists a Clear button.
+ */
+function doClear() {
+  if (timerId !== null) { clearTimeout(timerId); timerId = null; }
+  byId("sql-input").value = "";
+  byId("sql-output").value = "";
+  lastOutput = "";
+  renderLint({ issues: [], summary: MSG.zeroSummary });
+  renderDiff({ lines: [], added: 0, removed: 0 });
+  showError("");
+  updateButtons();
+  setStatus(MSG.cleared, "");
+  byId("sql-input").focus();
+}
+
+/**
+ * Put the default sample query in the input and format it.
+ * @returns {void}
+ * EDGE: uses DEFAULT_SAMPLE from the spec.
+ * WHY: the spec lists a Load sample button.
+ */
+function doSample() {
+  byId("sql-input").value = DEFAULT_SAMPLE;
+  runFormatter();
+}
+
+/**
+ * Restore default options and the sample query.
+ * @returns {void}
+ * EDGE: clears any pending debounce timer first.
+ * WHY: Reset restores the default preset and sample state (spec).
+ */
+function doReset() {
+  if (timerId !== null) { clearTimeout(timerId); timerId = null; }
+  byId("opt-dialect").value = DEFAULT_OPTIONS.dialect;
+  byId("opt-case").value = DEFAULT_OPTIONS.keywordCase;
+  byId("opt-indent").value = String(DEFAULT_OPTIONS.indent);
+  byId("opt-commas").value = DEFAULT_OPTIONS.commas;
+  byId("sql-input").value = DEFAULT_SAMPLE;
+  runFormatter();
+  setStatus(MSG.reset, "ok");
+}
+
+// [SEC:copy]
+// [SECURITY] Writes to the clipboard only after a user click.
+/**
+ * Show the copied message after a successful clipboard write.
+ * @returns {void}
+ * EDGE: only called from doCopy.
+ * WHY: named callback keeps textContent updates in one place.
+ */
+function copyOk() {
+  setStatus(MSG.copied, "ok");
+}
+
+/**
+ * Copy the output with a temporary selection when the clipboard API is blocked.
+ * @returns {void}
+ * EDGE: reports failure inline; never alerts.
+ * WHY: the page must still copy when clipboard permissions are denied.
+ */
+function copyFallback() {
+  const out = byId("sql-output");
+  out.focus();
+  out.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  setStatus(ok ? MSG.copied : MSG.copyFail, ok ? "ok" : "err");
+}
+
+/**
+ * Copy the formatted SQL using the clipboard API with a select fallback.
+ * @returns {void}
+ * EDGE: does nothing when the output is empty.
+ * WHY: spec lists a Copy formatted SQL button.
+ */
+function doCopy() {
+  if (!lastOutput) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lastOutput).then(copyOk, copyFallback);
+  } else {
+    copyFallback();
+  }
+}
+
+// [SEC:download]
+// [SECURITY] Local Blob download with a fixed file name; no network call.
+/**
+ * Download the formatted SQL as formatted.sql.
+ * @returns {void}
+ * EDGE: revokes the object URL after the click; no network request.
+ * WHY: Blob URLs keep the file on the device (spec file name).
+ */
+function doDownload() {
+  if (!lastOutput) return;
+  const blob = new Blob([lastOutput], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "formatted.sql";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+// [SEC:theme]
+/**
+ * Apply a theme to the page and sync the toggle label.
+ * @param {"light"|"dark"} theme - theme to apply.
+ * @returns {void}
+ * EDGE: any value other than "dark" is treated as light for the label.
+ * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+ */
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+  document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+}
+
+/**
+ * Pick the first theme from the system setting and follow later system changes until the user toggles.
+ * @returns {void}
+ * EDGE: without matchMedia the page starts light; old browsers use addListener.
+ * WHY: the theme stays in memory only, so the page stores nothing on the device.
+ */
+function initTheme() {
+  let choice = null;
+  const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  applyTheme(mq && mq.matches ? "dark" : "light");
+  if (mq) {
+    /**
+     * Handler for the system color-scheme change -> applyTheme unless the user toggled.
+     * @param {MediaQueryListEvent} ev - media query change event.
+     * @returns {void}
+     * EDGE: ignored after a manual toggle (choice is set).
+     * WHY: follows the system until the user picks a theme for this visit.
+     */
+    const followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+    if (mq.addEventListener) mq.addEventListener("change", followSystem);
+    else if (mq.addListener) mq.addListener(followSystem);
+  }
+  /**
+   * Handler for #themeBtn click -> flips between light and dark for this page view.
+   * @returns {void}
+   * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+   * WHY: users can override the system theme without any storage.
+   */
+  const toggle = function () {
+    const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    choice = current === "dark" ? "light" : "dark";
+    applyTheme(choice);
+  };
+  document.getElementById("themeBtn").addEventListener("click", toggle);
+}
+
+// [SEC:web-only]
+/**
+ * Hide site-only links and controls when the page runs as a saved file from disk.
+ * @returns {void}
+ * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+ * WHY: a downloaded copy has no index.html page and nothing to download.
+ */
+function hideWebOnlyOnFile() {
+  if (location.protocol !== "file:") return;
+  document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+  document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+}
+
+// [SEC:init]
+/**
+ * Reset the tool on Escape when focus is not in a field.
+ * @param {KeyboardEvent} e - keydown event.
+ * @returns {void}
+ * EDGE: ignored while typing in an input, textarea or select.
+ * WHY: matches the shared template keyboard shortcut.
+ */
+function onEscape(e) {
+  if (e.key !== "Escape") return;
+  const t = e.target || document.activeElement;
+  const tag = t && t.tagName ? t.tagName : "";
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (t && t.isContentEditable)) return;
+  doReset();
+}
+
+/**
+ * Wire the page controls and run the formatter on the default sample.
+ * @returns {void}
+ * EDGE: runs after the script at the end of body, so all elements exist.
+ * WHY: sets defaults from the HTML and shows a formatted result on load.
+ */
+function init() {
+  byId("format-btn").addEventListener("click", runFormatter);
+  byId("sql-input").addEventListener("input", scheduleRun);
+  byId("copy-btn").addEventListener("click", doCopy);
+  byId("download-btn").addEventListener("click", doDownload);
+  byId("clear-btn").addEventListener("click", doClear);
+  byId("sample-btn").addEventListener("click", doSample);
+  byId("reset-btn").addEventListener("click", doReset);
+  const optIds = ["opt-dialect", "opt-case", "opt-indent", "opt-commas"];
+  for (let k = 0; k < optIds.length; k++) byId(optIds[k]).addEventListener("change", runFormatter);
+  document.addEventListener("keydown", onEscape);
+  initTheme();
+  hideWebOnlyOnFile();
+  renderLint({ issues: [], summary: MSG.zeroSummary });
+  renderDiff({ lines: [], added: 0, removed: 0 });
+  updateButtons();
+  runFormatter();
+}
+
+init();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

@@ -1,0 +1,1161 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        JWT Decoder
+Tool Slug:        jwt-decoder
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   RFC 7519 (JWT), RFC 7515 (JWS), HMAC via WebCrypto SubtleCrypto
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:
+  Builder+Annotator: Freebuff Desktop (freebuff) 2027-01-02 reports/review/jwt-decoder-build.md
+  Lead:      pending  pending  pending  findings 0 / fixed 0 / accepted 0
+  Security:  pending  pending  pending  rounds 0
+  QA:        pending  pending  pending  Big5 pending  Fallback n/a
+  Fix rounds: 0    Final sign-off: pending pending
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>JWT Decoder — Inspect Header, Payload &amp; Claims Locally</title>
+  <meta name="description" content="Paste a JSON Web Token to decode its header and payload, read expiry and issued-at claims, and verify an HMAC signature with your secret. Nothing leaves your browser.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.05rem;flex:1 1 180px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(1.9rem,6.5vw,2.8rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.note{color:var(--muted);font-size:.92rem}
+.status{margin-top:.75rem;min-height:1.4em}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.fun-fact,.support-note{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .section{margin-top:22px;padding-top:16px;border-top:2px solid var(--line)}
+    .section:first-child{margin-top:0;padding-top:0;border-top:0}
+    .section h2{font-size:1.15rem;margin-bottom:.6rem}
+    .banner{font-weight:700;border:var(--bw) solid var(--line);border-radius:var(--r);padding:.6rem .8rem;margin:0 0 10px;overflow-wrap:anywhere}
+    .banner.ok{color:var(--ok);border-color:var(--ok)}
+    .banner.err{color:var(--err);border-color:var(--err)}
+    .json{background:var(--bg);color:var(--ink);border:var(--bw) solid var(--line);border-radius:var(--r);padding:12px;overflow-x:auto;font:0.88rem/1.45 ui-monospace,Consolas,"Courier New",monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;min-height:2.5rem}
+    .copy-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:.3rem}
+    .copy-row button{min-height:44px;padding:.35rem .8rem;font-size:.92rem}
+    .claims-wrap{overflow-x:auto;max-width:100%;border:var(--bw) solid var(--line);border-radius:var(--r)}
+    .claims-wrap table{width:100%;border-collapse:collapse;font-size:.9rem;table-layout:fixed}
+    .claims-wrap th,.claims-wrap td{padding:.45rem .5rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+    .claims-wrap tr:last-child td{border-bottom:0}
+    .claims-wrap th{font-weight:800}
+    .claims-wrap col.c-name{width:18%}
+    .claims-wrap col.c-val{width:34%}
+    .claims-wrap col.c-date{width:28%}
+    .claims-wrap col.c-state{width:20%}
+    .empty-note{margin:0;color:var(--muted)}
+    .verify-badge{font-weight:800;padding:.35rem .75rem;border:var(--bw) solid var(--line);border-radius:28px;display:inline-block;margin:.4rem 0;overflow-wrap:anywhere}
+    .verify-badge.ok{color:var(--ok);border-color:var(--ok)}
+    .verify-badge.err{color:var(--err);border-color:var(--err)}
+    .sig-out{margin:0 0 8px}
+    .kv-label{font-weight:700;margin:.5rem 0 .15rem}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="writing-tools.html" data-category>Writing and text</a></p>
+      <h1>JWT Decoder</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Decode a JSON Web Token, read its claims and check an HMAC signature without sending anything anywhere.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="jwt-decoder.html" download="helpercove-jwt-decoder.html">Save offline copy</a></p>
+      <p class="note type-trust">Paste freely—your token and secret stay on this screen and are never tracked or saved.</p>
+      <section class="stage two" aria-label="Tool workspace">
+        <div class="controls">
+          <div class="section">
+            <label for="token-input">JSON Web Token</label>
+            <textarea id="token-input" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="eyJhbGci..."></textarea>
+            <div class="actions">
+              <button id="decode-btn" type="button" class="btn-main">Decode token</button>
+              <button id="demo-btn" type="button">Load demo token</button>
+              <button id="clear-btn" type="button">Clear</button>
+            </div>
+            <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+          </div>
+          <div class="section" aria-live="polite">
+            <p id="expiry-banner" class="banner">No exp claim</p>
+            <p id="verify-banner" class="banner">Decoded locally — signature not verified</p>
+          </div>
+          <div class="section">
+            <h2>Claims</h2>
+            <div id="claims-wrap" class="claims-wrap">
+              <table aria-label="Registered JWT claims">
+                <colgroup><col class="c-name"><col class="c-val"><col class="c-date"><col class="c-state"></colgroup>
+                <thead><tr><th scope="col">Claim</th><th scope="col">Value</th><th scope="col">Local time</th><th scope="col">Status</th></tr></thead>
+                <tbody id="claims-body"></tbody>
+              </table>
+            </div>
+            <p id="claims-empty" class="empty-note">Decode a token to see its registered claims (iss, sub, aud, exp, nbf, iat, jti).</p>
+          </div>
+          <div class="section">
+            <h2>Verify HMAC signature</h2>
+            <p class="note">Optional. The algorithm is read from the token header (HS256, HS384 or HS512). The secret is not stored or logged.</p>
+            <label for="secret-input">HMAC secret</label>
+            <input id="secret-input" type="password" autocomplete="off" spellcheck="false" placeholder="Type the secret used to sign this token">
+            <div class="actions">
+              <button id="verify-btn" type="button">Verify signature</button>
+            </div>
+            <p id="verify-badge" class="verify-badge" role="status" aria-live="polite">Not verified</p>
+            <p id="verify-note" class="note" aria-live="polite">Enter a secret to verify the HMAC signature.</p>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="section">
+            <div class="copy-row">
+              <h2 id="header-label">Header</h2>
+              <button id="copy-header-btn" type="button" disabled>Copy header</button>
+            </div>
+            <pre id="header-json" class="json" aria-labelledby="header-label" tabindex="0">{}</pre>
+          </div>
+          <div class="section">
+            <div class="copy-row">
+              <h2 id="payload-label">Payload</h2>
+              <button id="copy-payload-btn" type="button" disabled>Copy payload</button>
+            </div>
+            <pre id="payload-json" class="json" aria-labelledby="payload-label" tabindex="0">{}</pre>
+            <p id="copy-status" class="status" role="status" aria-live="polite"></p>
+          </div>
+          <div class="section">
+            <h2>Signature</h2>
+            <p class="kv-label">Hex</p>
+            <pre id="sig-hex" class="json" tabindex="0">—</pre>
+            <p class="kv-label">Base64url</p>
+            <pre id="sig-b64" class="json" tabindex="0">—</pre>
+          </div>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="jwt-decoder.html" download="helpercove-jwt-decoder.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/jwt-decoder.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+
+      <div class="prose">
+        <h2>About this JWT decoder</h2>
+        <p>A JSON Web Token (JWT) has three parts separated by dots: a header, a payload and a signature. All three parts are plain base64url text, so anyone can read them. This page decodes the header and payload, shows the registered claims in a table, and checks the time claims against your device clock. The token is never uploaded, and the page stores nothing in your browser.</p>
+        <p>The signature is only checked when you type the shared HMAC secret. Verification supports HS256, HS384 and HS512 and uses the WebCrypto engine built into your browser. RSA and ECDSA signatures (RS, ES, PS algorithms) and tokens with <code>alg: none</code> cannot be verified here. Decoding does not prove a token is trusted: this tool does not check the issuer, the audience or any server rule.</p>
+        <h2>How to use it</h2>
+        <p>Paste a token (a leading <code>Bearer </code> and extra spaces are removed) and the header, payload, claims and signature appear at once. To verify the signature, type the secret and press Verify signature. Use Copy header or Copy payload to copy the pretty-printed JSON. Clear removes the token, the secret and all results.</p>
+        <table>
+          <thead><tr><th scope="col">Algorithm</th><th scope="col">Decode</th><th scope="col">Verify here</th></tr></thead>
+          <tbody>
+            <tr><td>HS256, HS384, HS512</td><td>Yes</td><td>Yes, with your secret</td></tr>
+            <tr><td>RS, ES, PS (RSA / ECDSA)</td><td>Yes</td><td>No</td></tr>
+            <tr><td>none</td><td>Yes</td><td>No, never treated as valid</td></tr>
+          </tbody>
+        </table>
+        <h2>Questions</h2>
+        <details>
+          <summary>Is my token or secret sent to a server?</summary>
+          <p>No. Decoding and HMAC verification run in your browser; the secret is never stored.</p>
+        </details>
+        <details>
+          <summary>Does a decoded token mean it is valid?</summary>
+          <p>No. Decoding only reads the data; the signature is verified only if you enter the HMAC secret, and the tool does not check issuer or audience rules.</p>
+        </details>
+        <details>
+          <summary>Which algorithms are supported?</summary>
+          <p>Decoding works for any JWT; signature verification supports HS256, HS384 and HS512. RSA and ECDSA verification is not included yet.</p>
+        </details>
+      </div>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/jwt-decoder/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [LIMIT] Token text is capped at 16 KB so a huge paste cannot freeze the page.
+    const LIMITS = Object.freeze({
+      TOKEN_MAX: 16384,
+      DEBOUNCE_MS: 200,
+      CLOCK_SKEW_SEC: 300,
+      FAR_FUTURE_SEC: 100 * 365.25 * 86400,
+      MAX_DATE_SEC: 253402300799
+    });
+    // [DECISION] Named hash map and demo token; the demo is the public sample from the spec tests.
+    const HMAC_HASHES = Object.freeze({ HS256: "SHA-256", HS384: "SHA-384", HS512: "SHA-512" });
+    const DEMO_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c";
+    const CLAIM_NAMES = Object.freeze(["iss", "sub", "aud", "exp", "nbf", "iat", "jti"]);
+    // [SEC:messages] Every user-facing string lives here; keep texts exact to the spec.
+    const MSG = Object.freeze({
+      empty: "Paste a JSON Web Token to decode it locally.",
+      tooLong: "Token is too long. The limit is 16 KB.",
+      threeParts: "A JWT needs three parts separated by dots",
+      headerBad: "Header is not valid base64url JSON",
+      payloadBad: "Payload is not valid base64url JSON",
+      decoded: "Decoded locally. Your token never left this page.",
+      cleared: "Cleared.",
+      copied: "Copied!",
+      copyFailed: "Copy failed. Select the text and copy it yourself.",
+      sigValid: "Signature valid for this secret",
+      sigInvalid: "Signature does NOT match this secret",
+      sigNotVerified: "Not verified",
+      bannerNotVerified: "Decoded locally — signature not verified",
+      bannerValid: "Decoded locally — signature verified for this secret",
+      bannerInvalid: "Decoded locally — signature does NOT match this secret",
+      hmacOnly: "Only HMAC (HS256/384/512) signatures can be verified here",
+      algNone: "This token uses alg \"none\". Its signature is empty and cannot be verified.",
+      sigEmpty: "The signature part is empty, so there is nothing to verify.",
+      sigBadB64: "The signature part is not valid base64url.",
+      verifyDisabled: "Enter a secret to verify the HMAC signature.",
+      noCrypto: "HMAC verification needs WebCrypto, which this browser does not provide.",
+      verifyError: "The signature could not be checked in this browser.",
+      noExp: "No exp claim",
+      farFuture: "Expires far in the future",
+      farFutureDate: "far future",
+      noDate: "—",
+      noValue: "—",
+      emptySig: "(empty)",
+      badSig: "(not valid base64url)",
+      checking: "Checking…",
+      hmacMatch: "HMAC-{0} signature matches this secret.",
+      secretNoMatch: "The secret does not match the key that signed this token.",
+      expiredAgo: "Expired {0} ago",
+      expiresIn: "Expires in {0}",
+      stExpired: "expired",
+      stValidIn: "valid (in {0})",
+      stValidFar: "valid (far future)",
+      stValid: "valid",
+      stNotYet: "not yet valid",
+      stWarn: "warning (issued in the future)"
+    });
+    /**
+     * Fill the {0} slot of a MSG template.
+     * @param {string} tpl - template text from MSG.
+     * @param {string} v - value for the slot.
+     * @returns {string} filled text.
+     * EDGE: a template without {0} is returned unchanged.
+     * WHY: keeps dynamic wording inside the single MSG object.
+     */
+    function fillMsg(tpl, v) {
+      return tpl.replace("{0}", v);
+    }
+
+    // [SEC:encoding]
+    /**
+     * Convert text to UTF-8 bytes.
+     * @param {string} text - any string.
+     * @returns {Uint8Array} UTF-8 bytes.
+     * EDGE: lone surrogates are replaced with U+FFFD by TextEncoder.
+     * WHY: HMAC signing input and the secret must be hashed as UTF-8 bytes (RFC 7515).
+     */
+    function utf8Encode(text) {
+      return new TextEncoder().encode(String(text));
+    }
+
+    /**
+     * Decode UTF-8 bytes to text, refusing malformed byte sequences.
+     * @param {Uint8Array} bytes - raw bytes.
+     * @returns {{ok:boolean,text:string}} ok:false when the bytes are not valid UTF-8.
+     * EDGE: empty array returns an empty string; invalid sequences return ok:false.
+     * WHY: fatal mode keeps bad tokens from showing garbled claims.
+     */
+    function utf8Decode(bytes) {
+      try {
+        return { ok: true, text: new TextDecoder("utf-8", { fatal: true }).decode(bytes) };
+      } catch (e) {
+        return { ok: false, text: "" };
+      }
+    }
+
+    /**
+     * Decode one base64url segment into bytes.
+     * @param {string} part - base64url text (padding with "=" is tolerated).
+     * @returns {{ok:boolean,bytes:Uint8Array|null}} ok:false for bad characters or length.
+     * EDGE: empty string gives zero bytes; trailing "=" is removed before re-padding.
+     * WHY: JWTs use base64url without padding (RFC 7515 section 2), while atob needs padding.
+     */
+    function base64UrlToBytes(part) {
+      if (typeof part !== "string") return { ok: false, bytes: null };
+      var clean = part.replace(/=+$/g, "").replace(/-/g, "+").replace(/_/g, "/");
+      if (!/^[A-Za-z0-9+/]*$/.test(clean)) return { ok: false, bytes: null };
+      if (clean.length % 4 === 1) return { ok: false, bytes: null };
+      while (clean.length % 4 !== 0) clean += "=";
+      try {
+        var bin = atob(clean);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return { ok: true, bytes: bytes };
+      } catch (e) {
+        return { ok: false, bytes: null };
+      }
+    }
+
+    // [SEC:base64url]
+    /**
+     * Encode bytes as unpadded base64url text.
+     * @param {Uint8Array} bytes - raw bytes.
+     * @returns {string} base64url text without "=" padding.
+     * EDGE: empty array returns an empty string.
+     * WHY: signature output follows the JWT base64url format.
+     */
+    function bytesToBase64Url(bytes) {
+      var bin = "";
+      for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+    }
+
+    /**
+     * Encode bytes as lowercase hex text.
+     * @param {Uint8Array} bytes - raw bytes.
+     * @returns {string} two hex digits per byte, no separators.
+     * EDGE: empty array returns an empty string.
+     * WHY: reviewers asked for the raw signature bytes as hex; hex is easier to compare than base64url.
+     */
+    function bytesToHex(bytes) {
+      var out = "";
+      for (var i = 0; i < bytes.length; i++) {
+        var h = bytes[i].toString(16);
+        out += h.length === 1 ? "0" + h : h;
+      }
+      return out;
+    }
+
+    // [SEC:parse-token]
+    // [SECURITY] Pasted token text is normalized and parsed here with atob and JSON.parse only; no eval.
+    /**
+     * Remove spaces and an optional leading "Bearer " prefix from pasted token text.
+     * @param {string} raw - pasted text.
+     * @returns {string} token text without whitespace.
+     * EDGE: non-string returns an empty string; "bearer" in any case is stripped.
+     * WHY: tokens are often copied from an Authorization header.
+     */
+    function normalizeToken(raw) {
+      if (typeof raw !== "string") return "";
+      var t = raw.trim();
+      if (/^bearer\s+/i.test(t)) t = t.replace(/^bearer\s+/i, "");
+      return t.replace(/\s+/g, "");
+    }
+
+    /**
+     * Decode one JWT segment as base64url JSON and require a JSON object.
+     * @param {string} part - base64url segment.
+     * @returns {{ok:boolean,value:object|null}} ok:false on bad base64, UTF-8 or JSON, or non-object JSON.
+     * EDGE: arrays, null and primitives are rejected; duplicate keys follow JSON.parse.
+     * WHY: RFC 7519 says both header and payload are JSON objects.
+     */
+    function decodeJsonPart(part) {
+      var dec = base64UrlToBytes(part);
+      if (!dec.ok) return { ok: false, value: null };
+      var txt = utf8Decode(dec.bytes);
+      if (!txt.ok) return { ok: false, value: null };
+      try {
+        var val = JSON.parse(txt.text);
+        if (val === null || typeof val !== "object" || Array.isArray(val)) return { ok: false, value: null };
+        return { ok: true, value: val };
+      } catch (e) {
+        return { ok: false, value: null };
+      }
+    }
+
+    // [SEC:decode-jwt]
+    /**
+     * Decode a full JWT into header, payload and signature bytes.
+     * @param {string} raw - pasted token text (max LIMITS.TOKEN_MAX characters after whitespace removal).
+     * @returns {{ok:boolean,error?:string,header?:object,payload?:object}} {ok:false,error} on bad input; never throws.
+     * EDGE: empty input prompt; wrong part count error; alg none accepted with empty signature; bad signature base64 marks signatureBytes null.
+     * WHY: one pure entry point keeps the three spec error texts together and testable without a DOM.
+     */
+    function decodeJwt(raw) {
+      if (typeof raw !== "string") return { ok: false, error: MSG.empty };
+      var token = normalizeToken(raw);
+      if (!token) return { ok: false, error: MSG.empty };
+      if (token.length > LIMITS.TOKEN_MAX) return { ok: false, error: MSG.tooLong };
+      var parts = token.split(".");
+      if (parts.length !== 3) return { ok: false, error: MSG.threeParts };
+      var header = decodeJsonPart(parts[0]);
+      if (!header.ok) return { ok: false, error: MSG.headerBad };
+      var payload = decodeJsonPart(parts[1]);
+      if (!payload.ok) return { ok: false, error: MSG.payloadBad };
+      var sig = parts[2] ? base64UrlToBytes(parts[2]) : { ok: true, bytes: new Uint8Array(0) };
+      return {
+        ok: true,
+        token: token,
+        header: header.value,
+        payload: payload.value,
+        headerB64: parts[0],
+        payloadB64: parts[1],
+        signatureB64: parts[2],
+        signatureOk: sig.ok,
+        signatureBytes: sig.ok ? sig.bytes : null,
+        headerJson: JSON.stringify(header.value, null, 2),
+        payloadJson: JSON.stringify(payload.value, null, 2),
+        signingInput: parts[0] + "." + parts[1]
+      };
+    }
+
+    // [SEC:claims-status]
+    /**
+     * Check the time claims of a payload against a given time.
+     * @param {object} payload - decoded JWT payload.
+     * @param {number} nowSec - current time in seconds since the Unix epoch.
+     * @returns {string} "expired" | "not yet valid" | "warning" | "valid".
+     * EDGE: missing or non-numeric time claims are ignored; exp wins over nbf; iat more than 300 s ahead gives "warning".
+     * WHY: claim rules come from the spec and RFC 7519 section 4.1; skew is 300 s.
+     */
+    function claimStatus(payload, nowSec) {
+      var p = payload && typeof payload === "object" ? payload : {};
+      var now = typeof nowSec === "number" && isFinite(nowSec) ? nowSec : Math.floor(Date.now() / 1000);
+      if (typeof p.exp === "number" && isFinite(p.exp) && p.exp <= now) return "expired";
+      if (typeof p.nbf === "number" && isFinite(p.nbf) && p.nbf > now) return "not yet valid";
+      if (typeof p.iat === "number" && isFinite(p.iat) && p.iat > now + LIMITS.CLOCK_SKEW_SEC) return "warning";
+      return "valid";
+    }
+
+    /**
+     * Format a non-negative time span in plain words.
+     * @param {number} seconds - span in seconds; sign is ignored.
+     * @returns {string} "N seconds/minutes/hours/days" with singular forms.
+     * EDGE: values under 60 s show seconds; days are not split into weeks.
+     * WHY: expiry messages read like "Expires in 2 hours" and "Expired 3 days ago".
+     */
+    function formatSpan(seconds) {
+      var s = Math.floor(Math.abs(seconds));
+      if (s < 60) return s + (s === 1 ? " second" : " seconds");
+      var mins = Math.floor(s / 60);
+      if (mins < 60) return mins + (mins === 1 ? " minute" : " minutes");
+      var hours = Math.floor(mins / 60);
+      if (hours < 24) return hours + (hours === 1 ? " hour" : " hours");
+      var days = Math.floor(hours / 24);
+      return days + (days === 1 ? " day" : " days");
+    }
+
+    /**
+     * Format a numeric date claim as local date and time.
+     * @param {number} seconds - seconds since the Unix epoch.
+     * @returns {string} local date/time text, or "far future"/"—" for invalid or huge values.
+     * EDGE: milliseconds values become huge years and show "far future"; NaN shows "—".
+     * WHY: spec asks for local date/time and caps huge dates at "far future".
+     */
+    function formatLocalDate(seconds) {
+      if (typeof seconds !== "number" || !isFinite(seconds)) return MSG.noDate;
+      if (seconds > LIMITS.MAX_DATE_SEC || seconds < -LIMITS.MAX_DATE_SEC) return MSG.farFutureDate;
+      try {
+        var d = new Date(seconds * 1000);
+        if (isNaN(d.getTime())) return MSG.farFutureDate;
+        return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "medium" }).format(d);
+      } catch (e) {
+        return MSG.farFutureDate;
+      }
+    }
+
+    /**
+     * Build the expiry banner text from the exp claim.
+     * @param {object} payload - decoded JWT payload.
+     * @param {number} nowSec - current time in seconds.
+     * @returns {string} "No exp claim", "Expired N ago", "Expires in N", or "Expires far in the future".
+     * EDGE: non-numeric or missing exp shows "No exp claim"; exp equal to now counts as expired.
+     * WHY: the spec fixes these three banner forms and a "far future" guard for millisecond values.
+     */
+    function expiryBanner(payload, nowSec) {
+      var p = payload && typeof payload === "object" ? payload : {};
+      var now = typeof nowSec === "number" && isFinite(nowSec) ? nowSec : Math.floor(Date.now() / 1000);
+      if (typeof p.exp !== "number" || !isFinite(p.exp)) return MSG.noExp;
+      var diff = p.exp - now;
+      if (diff > LIMITS.FAR_FUTURE_SEC) return MSG.farFuture;
+      if (diff <= 0) return fillMsg(MSG.expiredAgo, formatSpan(-diff));
+      return fillMsg(MSG.expiresIn, formatSpan(diff));
+    }
+
+    // [SEC:claims-table]
+    // [SECURITY] Claim values are untrusted text and reach the DOM only through textContent.
+    /**
+     * Show a claim value as plain text.
+     * @param {*} value - any JSON value.
+     * @returns {string} text for the table.
+     * EDGE: objects and arrays are compact JSON; null shows "null".
+     * WHY: table cells use textContent only, so every value becomes a string first.
+     */
+    function formatClaimValue(value) {
+      if (value === null) return "null";
+      if (typeof value === "object") return JSON.stringify(value);
+      return String(value);
+    }
+
+    /**
+     * Build rows for the registered claim table.
+     * @param {object} payload - decoded JWT payload.
+     * @param {number} nowSec - current time in seconds.
+     * @returns {Array<{name:string,raw:string,local:string,status:string}>} one row per registered claim present.
+     * EDGE: unknown claims are ignored; numeric time claims get local date and status; others show "—".
+     * WHY: the spec lists exactly iss, sub, aud, exp, nbf, iat and jti.
+     */
+    function buildClaimRows(payload, nowSec) {
+      var p = payload && typeof payload === "object" ? payload : {};
+      var now = typeof nowSec === "number" && isFinite(nowSec) ? nowSec : Math.floor(Date.now() / 1000);
+      var rows = [];
+      for (var i = 0; i < CLAIM_NAMES.length; i++) {
+        var name = CLAIM_NAMES[i];
+        if (!Object.prototype.hasOwnProperty.call(p, name)) continue;
+        var v = p[name];
+        var local = MSG.noDate;
+        var status = MSG.noDate;
+        var isTime = (name === "exp" || name === "nbf" || name === "iat");
+        if (isTime && typeof v === "number" && isFinite(v)) {
+          local = formatLocalDate(v);
+          var state = claimStatus({ exp: name === "exp" ? v : undefined, nbf: name === "nbf" ? v : undefined, iat: name === "iat" ? v : undefined }, now);
+          if (name === "exp") {
+            status = state === "expired" ? MSG.stExpired : (v - now > LIMITS.FAR_FUTURE_SEC ? MSG.stValidFar : fillMsg(MSG.stValidIn, formatSpan(v - now)));
+          } else if (name === "nbf") {
+            status = state === "not yet valid" ? MSG.stNotYet : MSG.stValid;
+          } else {
+            status = state === "warning" ? MSG.stWarn : MSG.stValid;
+          }
+        }
+        rows.push({ name: name, raw: formatClaimValue(v), local: local, status: status });
+      }
+      return rows;
+    }
+
+    // [SEC:signature]
+    /**
+     * Show signature bytes as hex text.
+     * @param {Uint8Array|null} bytes - signature bytes, or null when the base64url was bad.
+     * @param {boolean} signatureOk - false when the signature part was not valid base64url.
+     * @returns {string} hex text, "(empty)" or "(not valid base64url)".
+     * EDGE: empty signature shows "(empty)"; bad base64 shows a clear marker.
+     * WHY: users compare raw signature bytes; a missing value must not look like an empty valid one.
+     */
+    function signatureHexText(bytes, signatureOk) {
+      if (signatureOk === false) return MSG.badSig;
+      if (!bytes || bytes.length === 0) return MSG.emptySig;
+      return bytesToHex(bytes);
+    }
+
+    /**
+     * Decide whether HMAC verification can run for this token and secret.
+     * @param {object} header - decoded header.
+     * @param {string} secret - typed secret; empty string means no secret.
+     * @param {Uint8Array|null} signatureBytes - decoded signature bytes.
+     * @param {boolean} signatureOk - false when the signature part was not valid base64url.
+     * @returns {{available:boolean,reason:string}} available true when verification may run.
+     * EDGE: alg none, non-HS alg, bad or empty signature and empty secret each return a clear reason.
+     * WHY: verification must never claim success for alg none or unsupported algorithms.
+     */
+    function verifyAvailability(header, secret, signatureBytes, signatureOk) {
+      var h = header && typeof header === "object" ? header : {};
+      var alg = typeof h.alg === "string" ? h.alg : "";
+      if (alg === "none") return { available: false, reason: MSG.algNone };
+      if (!Object.prototype.hasOwnProperty.call(HMAC_HASHES, alg)) return { available: false, reason: MSG.hmacOnly };
+      if (signatureOk === false) return { available: false, reason: MSG.sigBadB64 };
+      if (!signatureBytes || signatureBytes.length === 0) return { available: false, reason: MSG.sigEmpty };
+      if (typeof secret !== "string" || secret.length === 0) return { available: false, reason: MSG.verifyDisabled };
+      return { available: true, reason: "" };
+    }
+
+    /**
+     * Verify an HMAC JWT signature with WebCrypto.
+     * @param {string} alg - header algorithm: HS256, HS384 or HS512.
+     * @param {string} secret - shared secret text (UTF-8).
+     * @param {string} signingInput - "header.payload" text.
+     * @param {Uint8Array} signatureBytes - raw signature bytes from the token.
+     * @returns {Promise<{ok:boolean,valid:boolean,error:string}>} valid is true only when the signature matches.
+     * EDGE: unsupported alg, empty signature, missing WebCrypto and browser errors all return ok:false.
+     * WHY: WebCrypto verify is constant-time and avoids hand-written crypto (RFC 7518 section 3.2).
+     */
+    async function hmacVerify(alg, secret, signingInput, signatureBytes) {
+      if (!Object.prototype.hasOwnProperty.call(HMAC_HASHES, alg)) return { ok: false, valid: false, error: MSG.hmacOnly };
+      if (typeof crypto === "undefined" || !crypto.subtle) return { ok: false, valid: false, error: MSG.noCrypto };
+      if (!(signatureBytes instanceof Uint8Array) || signatureBytes.length === 0) return { ok: false, valid: false, error: MSG.sigEmpty };
+      try {
+        var key = await crypto.subtle.importKey("raw", utf8Encode(secret), { name: "HMAC", hash: HMAC_HASHES[alg] }, false, ["verify"]);
+        var valid = await crypto.subtle.verify("HMAC", key, signatureBytes, utf8Encode(signingInput));
+        return { ok: true, valid: valid === true, error: "" };
+      } catch (e) {
+        return { ok: false, valid: false, error: MSG.verifyError };
+      }
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:dom-helpers]
+    /**
+     * Find one element by id.
+     * @param {string} id - element id.
+     * @returns {HTMLElement} the element.
+     * EDGE: callers only pass ids that exist in the markup.
+     * WHY: one short helper keeps the controller readable.
+     */
+    function byId(id) {
+      return document.getElementById(id);
+    }
+
+    /**
+     * Write text into an element safely.
+     * @param {string} id - element id.
+     * @param {string} text - text to show.
+     * @returns {void}
+     * EDGE: text is always assigned through textContent, never as HTML.
+     * WHY: token claims are untrusted input.
+     */
+    function setText(id, text) {
+      byId(id).textContent = text;
+    }
+
+    /**
+     * Show a message in the main status line.
+     * @param {string} text - message text.
+     * @param {string} kind - "" | "ok" | "err".
+     * @returns {void}
+     * EDGE: empty kind clears the colour class.
+     * WHY: errors and success share one live region.
+     */
+    function setStatus(text, kind) {
+      var el = byId("status-msg");
+      el.textContent = text;
+      el.className = "status" + (kind ? " " + kind : "");
+    }
+
+    /**
+     * Set the expiry banner text and tone.
+     * @param {string} text - banner text.
+     * @param {string} kind - "" | "ok" | "err".
+     * @returns {void}
+     * EDGE: expired gets the error tone; valid and no-exp keep the neutral tone.
+     * WHY: colour must follow the text, so both update in one place.
+     */
+    function setExpiryBanner(text, kind) {
+      var el = byId("expiry-banner");
+      el.textContent = text;
+      el.className = "banner" + (kind ? " " + kind : "");
+    }
+
+    /**
+     * Set the signature status banner and badge.
+     * @param {string} bannerText - top banner text.
+     * @param {string} badgeText - verification badge text.
+     * @param {string} kind - "" | "ok" | "err".
+     * @returns {void}
+     * EDGE: kind "" shows the neutral not-verified look.
+     * WHY: both status areas always agree with each other.
+     */
+    function setVerifyState(bannerText, badgeText, kind) {
+      var banner = byId("verify-banner");
+      var badge = byId("verify-badge");
+      banner.textContent = bannerText;
+      banner.className = "banner" + (kind ? " " + kind : "");
+      badge.textContent = badgeText;
+      badge.className = "verify-badge" + (kind ? " " + kind : "");
+    }
+
+    // [SEC:render-claims]
+    /**
+     * Draw the registered claims table with textContent only.
+     * @param {Array<{name:string,raw:string,local:string,status:string}>} rows - claim rows.
+     * @returns {void}
+     * EDGE: zero rows hides the table and shows the empty note.
+     * WHY: claims can contain any text, so every cell uses textContent.
+     */
+    function renderClaims(rows) {
+      var body = byId("claims-body");
+      while (body.firstChild) body.removeChild(body.firstChild);
+      if (!rows.length) {
+        byId("claims-wrap").hidden = true;
+        byId("claims-empty").hidden = false;
+        return;
+      }
+      byId("claims-wrap").hidden = false;
+      byId("claims-empty").hidden = true;
+      for (var i = 0; i < rows.length; i++) {
+        var tr = document.createElement("tr");
+        var cells = [rows[i].name, rows[i].raw, rows[i].local, rows[i].status];
+        for (var c = 0; c < cells.length; c++) {
+          var td = document.createElement("td");
+          td.textContent = cells[c];
+          tr.appendChild(td);
+        }
+        body.appendChild(tr);
+      }
+    }
+
+    // [SEC:render]
+    /**
+     * Clear decoded outputs and show an error in the status line.
+     * @param {string} message - error text from MSG.
+     * @returns {void}
+     * EDGE: resets banners, signature boxes, claim table and copy buttons.
+     * WHY: one place clears every output so no old token data stays on screen.
+     */
+    function clearOutputs(message) {
+      byId("header-json").textContent = "{}";
+      byId("payload-json").textContent = "{}";
+      byId("sig-hex").textContent = MSG.noValue;
+      byId("sig-b64").textContent = MSG.noValue;
+      byId("copy-header-btn").disabled = true;
+      byId("copy-payload-btn").disabled = true;
+      byId("claims-wrap").hidden = true;
+      byId("claims-empty").hidden = false;
+      setExpiryBanner(MSG.noExp, "");
+      setVerifyState(MSG.bannerNotVerified, MSG.sigNotVerified, "");
+      setText("verify-note", MSG.verifyDisabled);
+      decodeState.current = null;
+      if (message) setStatus(message, "err");
+    }
+
+    // [SEC:state]
+    // [DECISION] Memory-only state: the decoded token and a sequence number to drop stale async results.
+    const decodeState = { current: null, seq: 0, decodeTimer: 0, verifyTimer: 0 };
+
+    /**
+     * Decode the current token text and draw all results.
+     * @param {string} raw - textarea text.
+     * @returns {void}
+     * EDGE: errors clear outputs; a valid token with an empty secret stays "not verified".
+     * WHY: decoding is live and local; verification runs separately because it is async.
+     */
+    function decodeAndRender(raw) {
+      decodeState.seq += 1;
+      var res = decodeJwt(raw);
+      if (!res.ok) {
+        clearOutputs(res.error);
+        return;
+      }
+      decodeState.current = res;
+      byId("header-json").textContent = res.headerJson;
+      byId("payload-json").textContent = res.payloadJson;
+      byId("sig-hex").textContent = signatureHexText(res.signatureBytes, res.signatureOk);
+      byId("sig-b64").textContent = res.signatureB64 ? res.signatureB64 : MSG.emptySig;
+      byId("copy-header-btn").disabled = false;
+      byId("copy-payload-btn").disabled = false;
+      var now = Math.floor(Date.now() / 1000);
+      var rows = buildClaimRows(res.payload, now);
+      renderClaims(rows);
+      var banner = expiryBanner(res.payload, now);
+      setExpiryBanner(banner, banner.indexOf(MSG.expiredAgo.split("{0}")[0]) === 0 ? "err" : "");
+      setVerifyState(MSG.bannerNotVerified, MSG.sigNotVerified, "");
+      setStatus(MSG.decoded, "ok");
+      applyVerification();
+    }
+
+    // [SEC:verify-ui]
+    /**
+     * Check whether verification can run and show the reason when it cannot.
+     * @returns {void}
+     * EDGE: no decoded token shows the not-verified banner; unsupported alg explains why.
+     * WHY: users must see "unavailable" instead of a misleading "valid" for alg none.
+     */
+    function applyVerification() {
+      decodeState.seq += 1;
+      var cur = decodeState.current;
+      if (!cur) {
+        setVerifyState(MSG.bannerNotVerified, MSG.sigNotVerified, "");
+        setText("verify-note", MSG.verifyDisabled);
+        return;
+      }
+      var secret = byId("secret-input").value;
+      var av = verifyAvailability(cur.header, secret, cur.signatureBytes, cur.signatureOk);
+      if (!av.available) {
+        setVerifyState(MSG.bannerNotVerified, MSG.sigNotVerified, "");
+        setText("verify-note", av.reason);
+        return;
+      }
+      runVerify();
+    }
+
+    /**
+     * Run HMAC verification for the current token and secret, then update the badge.
+     * @returns {Promise<void>} resolves after the UI shows the result.
+     * EDGE: stale results are dropped by sequence number; errors show a clear note.
+     * WHY: WebCrypto verify is async and must not race a newer token or secret.
+     */
+    async function runVerify() {
+      var cur = decodeState.current;
+      if (!cur) return;
+      var secret = byId("secret-input").value;
+      var av = verifyAvailability(cur.header, secret, cur.signatureBytes, cur.signatureOk);
+      if (!av.available) {
+        setVerifyState(MSG.bannerNotVerified, MSG.sigNotVerified, "");
+        setText("verify-note", av.reason);
+        return;
+      }
+      var seq = decodeState.seq;
+      setText("verify-note", MSG.checking);
+      var out = await hmacVerify(cur.header.alg, secret, cur.signingInput, cur.signatureBytes);
+      if (seq !== decodeState.seq || cur !== decodeState.current || secret !== byId("secret-input").value) return;
+      if (!out.ok) {
+        setVerifyState(MSG.bannerNotVerified, MSG.sigNotVerified, "");
+        setText("verify-note", out.error);
+        return;
+      }
+      if (out.valid) {
+        setVerifyState(MSG.bannerValid, MSG.sigValid, "ok");
+        setText("verify-note", fillMsg(MSG.hmacMatch, cur.header.alg.slice(2)));
+      } else {
+        setVerifyState(MSG.bannerInvalid, MSG.sigInvalid, "err");
+        setText("verify-note", MSG.secretNoMatch);
+      }
+    }
+
+    // [SEC:copy]
+    // [SECURITY] Only decoded header or payload JSON is copied; the secret is never copied or stored.
+    /**
+     * Copy text to the clipboard with a fallback for older browsers.
+     * @param {string} text - text to copy.
+     * @returns {Promise<void>} resolves after the status line updates.
+     * EDGE: falls back to a hidden textarea and execCommand("copy"); failure shows a message.
+     * WHY: no alerts, and the page must work from file:// where clipboard API may be blocked.
+     */
+    async function copyText(text) {
+      var ok = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        }
+      } catch (e) {
+        ok = false;
+      }
+      if (!ok) {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          ok = document.execCommand("copy") === true;
+          document.body.removeChild(ta);
+        } catch (e2) {
+          ok = false;
+        }
+      }
+      setText("copy-status", ok ? MSG.copied : MSG.copyFailed);
+      byId("copy-status").className = "status" + (ok ? " ok" : " err");
+    }
+
+    /**
+     * Handle a copy button click for the header or payload JSON.
+     * @param {"header"|"payload"} which - which block to copy.
+     * @returns {void}
+     * EDGE: does nothing when no token is decoded.
+     * WHY: one handler avoids duplicating the copy logic.
+     */
+    function onCopyClick(which) {
+      var cur = decodeState.current;
+      if (!cur) return;
+      copyText(which === "header" ? cur.headerJson : cur.payloadJson);
+    }
+
+    /**
+     * Debounce token decoding so typing does not decode on every keystroke.
+     * @returns {void}
+     * EDGE: only the last call within 200 ms runs.
+     * WHY: live decode with 200 ms debounce is allowed by the spec and stays local.
+     */
+    function scheduleDecode() {
+      decodeState.seq += 1;
+      decodeState.current = null;
+      setVerifyState(MSG.bannerNotVerified, MSG.sigNotVerified, "");
+      window.clearTimeout(decodeState.decodeTimer);
+      decodeState.decodeTimer = window.setTimeout(function () { decodeAndRender(byId("token-input").value); }, LIMITS.DEBOUNCE_MS);
+    }
+
+    /**
+     * Debounce HMAC verification while the secret is typed.
+     * @returns {void}
+     * EDGE: only the last call within 200 ms runs; an empty secret shows the disabled note.
+     * WHY: avoids many WebCrypto calls on each keystroke.
+     */
+    function scheduleVerify() {
+      decodeState.seq += 1;
+      setVerifyState(MSG.bannerNotVerified, MSG.sigNotVerified, "");
+      window.clearTimeout(decodeState.verifyTimer);
+      decodeState.verifyTimer = window.setTimeout(function () { applyVerification(); }, LIMITS.DEBOUNCE_MS);
+    }
+
+    // [SEC:events]
+    /**
+     * Run decoding immediately from the token textarea (Decode button).
+     * @returns {void}
+     * EDGE: empty textarea shows the empty prompt.
+     * WHY: the button gives an explicit action next to live decoding.
+     */
+    function onDecodeClick() {
+      window.clearTimeout(decodeState.decodeTimer);
+      decodeAndRender(byId("token-input").value);
+    }
+
+    /**
+     * Load the public demo token and decode it.
+     * @returns {void}
+     * EDGE: replaces any current token text; the secret field is left as typed.
+     * WHY: lets users try the page without a real token.
+     */
+    function onDemoClick() {
+      byId("token-input").value = DEMO_TOKEN;
+      onDecodeClick();
+    }
+
+    /**
+     * Clear the token, secret and all outputs.
+     * @returns {void}
+     * EDGE: focus returns to the token textarea; copy status is cleared too.
+     * WHY: one reset path keeps token and secret from lingering on screen.
+     */
+    function onClearClick() {
+      window.clearTimeout(decodeState.decodeTimer);
+      window.clearTimeout(decodeState.verifyTimer);
+      byId("token-input").value = "";
+      byId("secret-input").value = "";
+      setText("copy-status", "");
+      byId("copy-status").className = "status";
+      clearOutputs("");
+      setStatus(MSG.cleared, "");
+      byId("token-input").focus();
+    }
+
+    /**
+     * Handle verify button click -> immediate verification.
+     * @returns {void}
+     * EDGE: no token shows the empty prompt in the status line.
+     * WHY: explicit verify action for users who prefer a button.
+     */
+    function onVerifyClick() {
+      window.clearTimeout(decodeState.verifyTimer);
+      if (!decodeState.current) {
+        setStatus(decodeJwt(byId("token-input").value).error || MSG.empty, "err");
+        return;
+      }
+      applyVerification();
+    }
+
+    // [SEC:keyboard]
+    /**
+     * Handle Escape key outside text fields -> clear all.
+     * @param {KeyboardEvent} e - keydown event.
+     * @returns {void}
+     * EDGE: ignored while typing in an input or textarea so Escape does not erase a paste.
+     * WHY: matches the shared HelperCove keyboard pattern.
+     */
+    function onKeydown(e) {
+      if (e.key !== "Escape") return;
+      var t = e.target || document.activeElement;
+      var tag = t && t.tagName ? t.tagName : "";
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (t && t.isContentEditable)) return;
+      onClearClick();
+    }
+
+    // [SEC:init]
+    /**
+     * Wire all controls, copy buttons and live listeners.
+     * @returns {void}
+     * EDGE: handlers are attached once on load.
+     * WHY: one init block shows every event hook for reviewers.
+     */
+    function initEvents() {
+      var tokenEl = byId("token-input");
+      var secretEl = byId("secret-input");
+      tokenEl.addEventListener("input", scheduleDecode);
+      secretEl.addEventListener("input", scheduleVerify);
+      byId("decode-btn").addEventListener("click", onDecodeClick);
+      byId("demo-btn").addEventListener("click", onDemoClick);
+      byId("clear-btn").addEventListener("click", onClearClick);
+      byId("verify-btn").addEventListener("click", onVerifyClick);
+      byId("copy-header-btn").addEventListener("click", function () { onCopyClick("header"); });
+      byId("copy-payload-btn").addEventListener("click", function () { onCopyClick("payload"); });
+      document.addEventListener("keydown", onKeydown);
+    }
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    function initTheme() {
+      var choice = null;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @param {MouseEvent} event - click event (unused).
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: users can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    }
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    }
+
+    /**
+     * Start the page: wire events, theme, file-only links and the empty state.
+     * @returns {void}
+     * EDGE: runs once after the script at the end of body.
+     * WHY: one entry point keeps startup order simple.
+     */
+    function init() {
+      initTheme();
+      hideWebOnlyOnFile();
+      initEvents();
+      clearOutputs("");
+      setStatus("", "");
+    }
+    init();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

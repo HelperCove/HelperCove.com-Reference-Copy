@@ -6,7 +6,7 @@
 - **Batch:** `batch-42` (plan `todo/batch-42.md`, status `todo/batch-42-STATUS.md`)
 - **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 3)` → `Claude Sonnet (Step 3 REVIEWER + FIXER; FIXED 3)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; FAIL 2)` → `Codex (Step 7 SECURITY / RE_VERIFY round 2; CLEAN)` → PR + CI: `pending` → Final Sign-off by `pending`
 - **Steps:** `1 Build OK · 2 Security FAIL 3 · 3 Lead+Fix FIXED 3 · 4 Gate OK · 5 QA CLEAN · 6 Fix FIXED 2 · 7 Recheck CLEAN · 8 PR pending · 9 Final pending · 10 Close pending`
-- **Dist Size:** `41,818 B raw / 12,134 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
+- **Dist Size:** `42,098 B raw / 12,204 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `OK (exact P0 meta line; no network calls)`
 - **Redesign (Design B "Signs"):** `OK (shell order, hue-home, light/dark, 2 closed footer details)`
 - **SHA-256 (`dist/`):** `—`

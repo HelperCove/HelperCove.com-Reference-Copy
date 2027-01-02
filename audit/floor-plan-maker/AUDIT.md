@@ -6,10 +6,10 @@
 - **Batch:** `batch-42` (plan `todo/batch-42.md`, status `todo/batch-42-STATUS.md`)
 - **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE)` → `Codex (Step 2 SECURITY / BLIND_AUDIT; FAIL 7)` → `Claude Sonnet (Step 3 REVIEWER + FIXER; FIXED 9)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → `Codex (Step 7 SECURITY / RE_VERIFY; CLEAN)` → PR + CI: `pending` → Final Sign-off by `pending`
 - **Steps:** `1 Build OK · 2 Security FAIL 7 · 3 Lead+Fix FIXED 9 · 4 Gate OK · 5 QA CLEAN · 6 Fix FIXED 1 (receipt) · 7 Recheck CLEAN · 8 PR pending · 9 Final pending · 10 Close pending`
-- **Dist Size:** `626,768 B raw / 234,200 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
+- **Dist Size:** `627,293 B raw / 234,352 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P0`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `c5e863b15aed83c8af8df065f94e7bf2f54c9658c0b26e529c699735b1a29c53`
+- **SHA-256 (`dist/`):** `4691e1e7d72483b17eb6d48a3a1385227c0290e9a499f3dbdb98d09cd0a591d8`
 - **Last Updated:** `2027-01-02` (Step 7 SECURITY / RE_VERIFY; round 1)
 
 ---
@@ -121,3 +121,10 @@ Next row: Step 8 PR review, then Step 9 Final Sign-off. Rows are appended in ste
 - **Handoff Notes for Next Step:** Step 7 recheck of the receipt (gate), then Step 8 PR review and Step 9 Final Sign-off.
 
 - **Re-sign-off (batch-42 CI fix, Freebuff (Buffy), 2027-01-02):** receipt `reports/floor-plan-maker.json` `sha256_dist` `c5e863b15aed` -> `d0f82dd71d97`; reason: audit receipt header refresh and CI fixes in src/floor-plan-maker.html (batch-42 CI failure); proof: `reports/review/fix-batch42-ci.md`. Status comes from `scripts/build_and_stamp.py`.
+
+### Post-QA fix review — Step 8 CI (T53 escape guard) — `Freebuff (Buffy)` (`2027-01-02`)
+
+- **Action Taken:** PR #39 CI failed on `scripts/test_T53_escape_guard.py` at the Escape branch of `onKeyDown`. Added an explicit field guard inside the Escape branch (`escTag` and `/^(INPUT|TEXTAREA|SELECT)$/.test(escTag)` return) before the drag/selected reset; the earlier `if (typing) return;` already skipped fields, so behavior is unchanged. Gate rerun: 455 passed, `GATE EXIT 0`; ledger snapshot, receipt re-sign, headers, README counts (197 tools, 169 PASSING, 28 unsigned, 213 pages), status page and verify refreshed.
+- **Fixes:** T53 escape guard CI failure fixed (2 lines, [SEC:keyboard]).
+- **Findings:** none open; independent post-QA review by Gemini: CLEAN (`reports/review/batch-42-post-qa-review.md`; change list `reports/review/batch-42-post-qa-fix.md`).
+- **Handoff Notes for Next Step:** Step 9 Final Sign-off: recheck the post-QA change and gate log before PASS.

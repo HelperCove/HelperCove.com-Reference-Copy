@@ -91,3 +91,5 @@ Next row: Step 8 `PR_REVIEWER` / `BLIND_AUDIT`. Only the Step 9 row may write th
 - **Findings:** none new. Verdict: CLEAN.
 - **Rubric Findings:** Security PASS for the changed blocks by static inspection: subscript table has 62 slots with x at slot 49 (U+2093) and y at slot 50 null; hiddenNote states the fewer-than-half threshold. Changes add no executable sink, network or storage API. Other rubric dimensions and runtime behavior not rerun.
 - **Handoff Notes for Next Step:** Proceed to Step 8 PR review. No receipt-only finding was presented, so receipt validation was not applicable. Source unchanged.
+
+- **Re-sign-off (batch-41 CI fix, Freebuff (Buffy), 2027-01-02):** receipt `reports/fancy-text-generator.json` `sha256_dist` `e105eb3739b1` -> `61a3827c62e0`; reason: audit receipt header refresh and CI fixes in src/fancy-text-generator.html (batch-41 CI failure); proof: `reports/review/fix-batch40-ci.md`. Status comes from `scripts/build_and_stamp.py`.

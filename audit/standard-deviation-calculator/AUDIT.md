@@ -132,3 +132,5 @@ Next row: Step 8 PR, then Step 9 Final. Rows are appended in step order; Steps 6
 - **Findings:** S2-1 / L3-1 closed as Fixed; scoped verdict CLEAN (Fix Log #9).
 - **Rubric Findings:** Node executed the actual changed devTerms statement with the unchanged previously reviewed formatValue helper. Four assertions passed: constant 123456789.123456 values subtract the identical mean; 1e-7 and 2e-7 retain mean 1.5e-7; 1,2,4 retain mean 2.3333333333333335; default values retain mean 5. Other rubric checks not rerun.
 - **Handoff Notes for Next Step:** No remaining blocker from S2-1 / L3-1. Runner must handle gate/stamp and subsequent PR/final steps; this recheck did not rerun them.
+
+- **Re-sign-off (batch-41 CI fix, Freebuff (Buffy), 2027-01-02):** receipt `reports/standard-deviation-calculator.json` `sha256_dist` `edc36b0db469` -> `0fbe208b5ea1`; reason: audit receipt header refresh and CI fixes in src/standard-deviation-calculator.html (batch-41 CI failure); proof: `reports/review/fix-batch40-ci.md`. Status comes from `scripts/build_and_stamp.py`.

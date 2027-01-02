@@ -85,3 +85,5 @@ Next row: Step 8 PR + CI. Rows are appended in step order; Steps 6 and 7 rows ex
 - Verification: Node executed current calculateRoof(), resultIsFinite() and runCalculate() with form/validation/render/status stubs. Defaults return 50 bundles; price 38 returns cost 1900. Length=width=1e308 and price=1e308 both clear results, skip rendering and select MSG.TOO_LARGE with err status. All 18 Infinity/NaN checks across nine guarded derived fields pass.
 - Scope: Focused arithmetic/controller recheck only; no browser, full gate or unrelated audit repeated. Existing clearResults() behavior retained from prior audit; receipt-only verification not applicable.
 - Handoff Notes for Next Step: Step 8 PR + CI; security finding S2-1 is Fixed, with no remaining blocker in this recheck.
+
+- **Re-sign-off (batch-41 CI fix, Freebuff (Buffy), 2027-01-02):** receipt `reports/roofing-calculator.json` `sha256_dist` `bac0ea571b0c` -> `2d969d7c86cf`; reason: audit receipt header refresh and CI fixes in src/roofing-calculator.html (batch-41 CI failure); proof: `reports/review/fix-batch40-ci.md`. Status comes from `scripts/build_and_stamp.py`.

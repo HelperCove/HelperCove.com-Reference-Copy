@@ -175,3 +175,5 @@ Next row: Step 8 `PR_REVIEWER` (PR + CI). Only Step 9 may write final PASS.
 **Rubric Findings:** (1e-305,1,0) now solves with finite roots and vertex. Both original cap cases and (1e-300,1,0) solve; plain-digit summaries contain no exponent corruption or non-finite values. (1e-320,1,1) remains blocked. Threshold, half-up, negative-zero and coefficient-precision checks pass; default and large-coefficient complex controls pass. Browser, CSP and full-suite checks not rerun.
 
 **Handoff Notes for Next Step:** Proceed to Step 8 PR review and CI; this verdict covers the scoped security recheck only.
+
+- **Re-sign-off (batch-41 CI fix, Freebuff (Buffy), 2027-01-02):** receipt `reports/quadratic-formula-calculator.json` `sha256_dist` `0366d92ed5a8` -> `fcd36106725d`; reason: audit receipt header refresh and CI fixes in src/quadratic-formula-calculator.html (batch-41 CI failure); proof: `reports/review/fix-batch40-ci.md`. Status comes from `scripts/build_and_stamp.py`.

@@ -118,3 +118,5 @@ Next row: Step 8 PR, then Step 9 Final. Rows are appended in step order; Steps 6
 **Rubric Findings:** CSP/0-Net PASS (P0 meta unchanged); Security PASS (S2-1, S2-2, S2-3 all verified fixed, no new sinks).
 
 **Handoff Notes for Next Step:** Step 8 PR and Step 9 Final Sign-off: all security findings are closed (`CLEAN`).
+
+- **Re-sign-off (batch-40 CI fix, Freebuff (Buffy), 2027-01-02):** receipt `reports/study-timetable.json` `sha256_dist` `4d19360fe787` -> `b8f78e5fff2a`; reason: audit receipt header refresh and CI fixes in src/study-timetable.html (batch-40 CI failure); proof: `reports/review/fix-batch40-ci.md`. Status comes from `scripts/build_and_stamp.py`.

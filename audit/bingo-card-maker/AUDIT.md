@@ -112,3 +112,5 @@ Next row: Step 8 `PR` / Step 9 `FINAL` (pending). Rows are appended in step orde
 **Rubric Findings:** CSP/0-Net PASS; Security PASS (`validCardShape` uses `Object.create(null)` maps and enforces string type, `<= LIMITS.ENTRY_LEN` 60, `v.entries` membership, per-card uniqueness, and `FREE` only at free center; `importJson` passes `v.entries` and rebuilds cards on failure).
 
 **Handoff Notes for Next Step:** Ready for Step 8 PR + CI and Step 9 Final Sign-off.
+
+- **Re-sign-off (batch-40 CI fix, Freebuff (Buffy), 2027-01-02):** receipt `reports/bingo-card-maker.json` `sha256_dist` `f510df5d55a1` -> `4c2166ec929b`; reason: audit receipt header refresh and CI fixes in src/bingo-card-maker.html (batch-40 CI failure); proof: `reports/review/fix-batch40-ci.md`. Status comes from `scripts/build_and_stamp.py`.

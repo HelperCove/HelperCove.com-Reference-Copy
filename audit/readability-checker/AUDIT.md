@@ -112,3 +112,5 @@ Next row: Step 8 PR, then Step 9 Final Sign-off. Only the Step 9 row may write t
 **Rubric Findings:** CSP/0-Net PASS; Security PASS (`MSG.gradePrefix` in frozen `MSG`, `textContent`-only render in `[SEC:render]` L649, no new sinks or regressions).
 
 **Handoff Notes for Next Step:** Step 8 PR, then Step 9 Final Sign-off (`Verdict: CLEAN`).
+
+- **Re-sign-off (batch-40 CI fix, Freebuff (Buffy), 2027-01-02):** receipt `reports/readability-checker.json` `sha256_dist` `c40ac5b9079c` -> `ec18c13b4e20`; reason: audit receipt header refresh and CI fixes in src/readability-checker.html (batch-40 CI failure); proof: `reports/review/fix-batch40-ci.md`. Status comes from `scripts/build_and_stamp.py`.

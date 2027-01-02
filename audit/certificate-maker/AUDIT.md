@@ -101,3 +101,5 @@ Next row: Step 8 PR (Steps 6 and 7 n/a). Rows are appended in step order; Steps 
 **Rubric Findings:** CSP/0-Net PASS (0 external requests, 0 storage); Security PASS (escaping, bad-file rejection); Big 5 PASS (spec test cases, empty/invalid/reset/batch); A11y/Theme PASS (dark theme, `aria-invalid`, 0 sideways scroll at 320/768/1280 px); Size PASS (625,074 B raw / 240,621 B gzip); Sync PASS (`build_and_stamp.py --verify` OK); Redesign PASS (Design B shell, `body.tool.hue-text`, 2 closed footer `<details>`, `file://` hides `[data-web-only]`).
 
 **Handoff Notes for Next Step:** Step 8 PR review and Step 9 final sign-off; Steps 6 and 7 are n/a.
+
+- **Re-sign-off (batch-40 CI fix, Freebuff (Buffy), 2027-01-02):** receipt `reports/certificate-maker.json` `sha256_dist` `9e7a6138fefc` -> `9c04e9b6ade7`; reason: audit receipt header refresh and CI fixes in src/certificate-maker.html (batch-40 CI failure); proof: `reports/review/fix-batch40-ci.md`. Status comes from `scripts/build_and_stamp.py`.

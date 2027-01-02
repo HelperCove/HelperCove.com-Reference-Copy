@@ -99,3 +99,5 @@ Next row: Step 8 `PR` / `CI` (pending). Rows are appended in step order; Steps 6
 **Rubric Findings:** All 7 rubric rows PASS. Drafted `reports/math-worksheet-maker.json` (`final_signoff: PENDING`).
 
 **Handoff Notes for Next Step:** Ready for Step 8 PR + CI and Step 9 Final Sign-off.
+
+- **Re-sign-off (batch-40 CI fix, Freebuff (Buffy), 2027-01-02):** receipt `reports/math-worksheet-maker.json` `sha256_dist` `c3dadefeec80` -> `7ecb038ebe34`; reason: audit receipt header refresh and CI fixes in src/math-worksheet-maker.html (batch-40 CI failure); proof: `reports/review/fix-batch40-ci.md`. Status comes from `scripts/build_and_stamp.py`.

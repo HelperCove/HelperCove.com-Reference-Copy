@@ -120,3 +120,16 @@ Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended i
 - **Rubric Findings:** Rows 1-7 have verdicts from models that did not fix the page (Step 2 ran on the Gemini fallback, not Codex). Fix Log: L3-1, L3-2, L3-3 Fixed; L3-4, L3-5 Accepted with reasons; no open High/Med. Step 8 row and mark match the PR report. Sync FAIL (F9-1).
 - **Verdict:** FAIL (pass 7).
 - **Handoff Notes for Next Step:** Owner: re-run the gate on current source so `batch-40-gate.txt` shows `9c04e9b6ade7`, refresh the SHA snapshot, have a non-Freebuff reviewer confirm the post-QA diff (commit 8da5172), then re-run Step 9.
+
+
+### Post-QA fix review — independent reviewer `Antigravity (Gemini)` (`2027-01-01`)
+
+**Action Taken:** Independent review (Step 9 finding F9-1) of all post-QA source changes in `src/certificate-maker.html` (`8da5172~1..HEAD`: receipt header refresh, the shortened `<title>` where needed, the `bingo-card-maker` category link to `writing-tools.html`, and the date text change 2027-01-02 -> 2027-01-01). Wrote `reports/review/batch-40-post-qa-review.md`.
+
+**Fixes:** none
+
+**Findings:** none. Verdict CLEAN.
+
+**Rubric Findings:** Changed hunks only; titles 57 and 54 chars, match the specs; link matches `src/index.html`; CSP exact P0; no new sinks; `fill_receipt_headers.py --check` OK; gate log latest run 435 passed, GATE EXIT 0; `build_and_stamp.py --verify` OK; receipts validate.
+
+**Handoff Notes for Next Step:** Re-run Step 9 `FINAL_SIGNOFF` (Claude Opus). Gate log and ledger snapshots now match the final source.

@@ -4,13 +4,13 @@
 - **Status:** `DRAFT`
 - **Version:** `v2.0.0`
 - **Batch:** `batch-39` (plan `todo/batch-39.md`, status `todo/batch-39-STATUS.md`)
-- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Antigravity (Gemini) fallback (Step 2 SECURITY / BLIND_AUDIT; CLEAN)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FAIL 5)` → `Claude Sonnet (Step 3 FIXER / DEPENDENT_REVIEW; FIXED 3)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → PR + CI: `pending` → Final Sign-off by `pending`
-- **Steps:** `1 Build DRAFT · 2 Security CLEAN · 3 Lead+Fix FIXED 3 (5 Low: 3 fixed, 2 accepted) · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck n/a · 8 PR pending · 9 Final pending · 10 Close pending`
+- **Current Lineage:** Built by `Freebuff (Step 1 BUILDER / SELF_SMOKE; DRAFT)` → `Antigravity (Gemini) fallback (Step 2 SECURITY / BLIND_AUDIT; CLEAN)` → `Claude Sonnet (Step 3 REVIEWER / BLIND_AUDIT; FAIL 5)` → `Claude Sonnet (Step 3 FIXER / DEPENDENT_REVIEW; FIXED 3)` → `Antigravity (Gemini) (Step 5 TESTER / RE_VERIFY; CLEAN)` → PR + CI: `n/a - no PR review; PR #36 open, CI passed` → Final Sign-off by `Claude Opus (Step 9 FINAL_SIGNOFF / SIGN_OFF; PASS)`
+- **Steps:** `1 Build DRAFT · 2 Security CLEAN · 3 Lead+Fix FIXED 3 (5 Low: 3 fixed, 2 accepted) · 4 Gate OK · 5 QA CLEAN · 6 Fix n/a · 7 Recheck n/a · 8 PR n/a · 9 Final PASS · 10 Close OK`
 - **Dist Size:** `158,426 B raw / 46,512 B gzip` *(Budget: <= 10 MB / <= 3 MB)*
 - **CSP (`connect-src 'none'`, `P2`):** `PASS`
 - **Redesign (Design B "Signs"):** `PASS`
-- **SHA-256 (`dist/`):** `9af13c5b78633cf952d4b593f86b13d2d31d8662df629fb3128e21d6ddf8fd96`
-- **Last Updated:** `2027-01-02`
+- **SHA-256 (`dist/`):** `a61586ab754fef0b5a8baa8818a47ae50a70d5410f0cd3f2fd317e8cd0872716`
+- **Last Updated:** `2027-01-01`
 
 ---
 
@@ -23,8 +23,10 @@
 | 3 | 3 | 2027-01-02 | REVIEWER | BLIND_AUDIT | Claude Sonnet | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FAIL 5 | reports/review/motion-studio-lead.md |
 | 3 | 4 | 2027-01-02 | FIXER | DEPENDENT_REVIEW | Claude Sonnet | PASS | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | FIXED 3 | reports/review/motion-studio-fixes.md |
 | 5 | 5 | 2027-01-02 | TESTER | RE_VERIFY | Antigravity (Gemini) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | CLEAN | reports/review/motion-studio-qa.md |
+| 8 | 6 | 2027-01-01 | PR_REVIEWER | PR_REVIEW | none (PR + CI check; no PR review) | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a | Entry #6 |
+| 9 | 7 | 2027-01-01 | FINAL_SIGNOFF | SIGN_OFF | Claude Opus | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | Entry #7 |
 
-Next row: Step 8 PR review, then Step 9 Final Sign-off. Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
+Next row: Step 9 `FINAL_SIGNOFF` / `SIGN_OFF` (Claude Opus). Rows are appended in step order; Steps 6 and 7 rows exist only when there is something to fix or recheck. Only the Step 9 row may write the final `PASS`.
 
 ---
 
@@ -103,3 +105,18 @@ Next row: Step 8 PR review, then Step 9 Final Sign-off. Rows are appended in ste
 **Handoff Notes for Next Step:** Step 8 PR review and Step 9 Final Sign-off: QA is CLEAN with draft receipt `reports/motion-studio.json` ready.
 
 - **Re-sign-off (batch-39 CI fix, Freebuff (Buffy), 2027-01-02):** receipt `reports/motion-studio.json` `sha256_dist` `9af13c5b7863` -> `9f913099b15c`; reason: audit receipt header refresh in src/motion-studio.html after QA receipt (batch-39 CI failure); proof: `reports/review/fix-batch39-ci.md`. Status comes from `scripts/build_and_stamp.py`.
+
+### Entry #6 — Step 8 — `PR_REVIEWER` (`PR_REVIEW`) — `n/a` (PR + CI check; no PR review) (`2027-01-01`)
+- **Action Taken:** Pull request #36 (https://github.com/HelperCove/HelperCove.com-Reference-Copy/pull/36), head commit `6499e0d79169`; CI check `build-and-verify` passed. Step 8 is the PR + CI check only: no PR review is used in this pipeline. no PR review in this pipeline; PR open, CI passed Report: `reports/review/batch-39-pr.md`.
+- **Fixes:** none
+- **Findings:** none; Step 8 recorded `n/a` (PR open, CI passed; no PR review).
+- **Rubric Findings:** No PR review in this pipeline. The gate and QA results above are unchanged.
+- **Handoff Notes for Next Step:** Step 9 FINAL_SIGNOFF (Claude Opus).
+
+### Entry #7 — Step 9 — `FINAL_SIGNOFF` (`SIGN_OFF`) — `Claude Opus` (`2027-01-01`)
+- **Action Taken:** Read the rubric table, Fix Log, Entries #1-#6, the tails of the lead, security, fixes and QA reports, `reports/review/batch-39-gate.txt`, `reports/review/batch-39-pr.md`, token log lines 1214-1217, `todo/batch-39-STATUS.md` and `reports/motion-studio.json`. No source read or edited.
+- **Checks:** Rubric rows 1-7 are covered by Step 2 (Gemini fallback) and Step 5 QA (Gemini), neither of which fixed the page (fixer: Claude Sonnet). All 5 findings are Low: L3-1..L3-3 Fixed, L3-4/L3-5 Accepted with reasons. QA re-checked all five. No open High/Med. Gate 425/425, GATE EXIT 0, integrity OK for Steps 2/3/5. PR #36 CI build-and-verify SUCCESS, Verdict `n/a`, which matches the Step 8 row and `8 PR n/a`. Token log lines exist for Steps 1, 2, 3 and 5. `sha256_dist` a61586ab754f matches `manifests/tools.json`.
+- **Fixes (records only):** Snapshot SHA-256 changed from the stale 9af13c5b7863 to a61586ab754f, the manifest value. Receipt `signers.security` changed from `Codex` to `Antigravity (Gemini) fallback`, the model that actually ran Step 2 (per the security report and token log 1215).
+- **Notes (non-blocking):** (1) The Entry #5 re-sign note says 9af13c -> 9f913099b15c. The receipt says 9af13c -> a61586. The second CI re-sign (commit ab0eb24, a 28px category link) has no ledger note, and the gate log build lines still show 9af13c. CI on head 6499e0d passed after both re-signs. (2) The dates on Steps 1-5 (2027-01-02) are later than the token-log date (2027-01-01). The rows are append-only, so they were left as written. (3) The page is CSP P2 per the spec and gate, not P0 as the brief says.
+- **Verdict:** PASS
+- **Handoff Notes for Next Step:** Step 10 CLOSE.

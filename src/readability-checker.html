@@ -1,0 +1,804 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Readability Checker
+Tool Slug:        readability-checker
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Flesch-Kincaid Grade Level (Kincaid et al. 1975) and Flesch
+                  Reading Ease (Flesch 1948); local syllable heuristic with a
+                  built-in exception table; word and sentence splitting rules
+                  from the build spec.
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:    from reports/readability-checker.json (full review). Later re-sign-offs are listed there.
+  Builder+Annotator: Freebuff  2027-01-01  not recorded  reports/review/readability-checker-build.md
+  Lead:              Claude Sonnet  2027-01-01  not recorded  reports/review/readability-checker-lead.md
+  Security:          Antigravity (Gemini) fallback  2027-01-01  not recorded  reports/review/readability-checker-security.md
+  QA:                Antigravity (Gemini)  2027-01-01  CLEAN  reports/review/readability-checker-qa.md
+  Final sign-off:    Claude Opus  2027-01-01  PASS  audit/readability-checker/AUDIT.md
+  Findings: 1 / fixed 1 / accepted 0    Fix rounds: 1    Big 5: PASS    Fallback: n/a
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Readability Checker — Flesch-Kincaid Grade and Reading Ease, Offline</title>
+  <meta name="description" content="Paste text and get Flesch-Kincaid grade level, Flesch Reading Ease, average sentence length, syllables per word and long-word share. Runs in your browser; nothing is uploaded or stored.">
+  <style>
+/* ===== ZONE 2 START: CSS ===== */
+    /* Shared Design B "Signs" CSS (from template-master; tokens only) */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    #draft-input{min-height:190px;resize:vertical;line-height:1.5}
+    .results{display:grid;gap:16px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
+    @media(min-width:760px){.results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .cards{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    @media(max-width:520px){.cards{grid-template-columns:minmax(0,1fr)}}
+    .card{border:3px solid var(--line);border-radius:var(--r);padding:14px 16px;min-width:0}
+    .card h2{margin:0 0 .2em;font-size:1rem}
+    .big{font:900 clamp(2rem,8vw,2.6rem)/1.05 var(--display);margin:.1em 0 .15em;overflow-wrap:anywhere}
+    .big small{font:700 .95rem/1.2 var(--body);color:var(--muted)}
+    .band-label{display:inline-block;font-weight:800;border:var(--bw) solid var(--line);border-radius:28px;padding:.15rem .65rem;font-size:.88rem}
+    .guidance{margin:8px 0 0;font-size:.95rem}
+    .stats{border:3px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:0}
+    .stats h2{margin:0 0 8px;font-size:1rem}
+    .stat-grid{display:grid;gap:10px 18px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+    @media(max-width:520px){.stat-grid{grid-template-columns:minmax(0,1fr)}}
+    .stat-grid div{min-width:0}
+    .stat-grid dt{font-weight:700;color:var(--muted);font-size:.88rem;margin:0}
+    .stat-grid dd{margin:0;font-weight:800;font-size:1.08rem;overflow-wrap:anywhere}
+    .limits-note{margin-top:16px;max-width:72ch}
+    .prose h2{margin-top:26px}
+    .prose ul,.prose ol{padding-left:1.25rem}
+    .prose li{margin-bottom:.35rem}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="writing-tools.html" data-category>Writing and text</a></p>
+      <h1>Readability Checker</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Paste a draft to see its Flesch-Kincaid grade level, Flesch Reading Ease and word statistics. Nothing is uploaded or stored.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="readability-checker.html" download="helpercove-readability-checker.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="controls" aria-label="Readability workspace">
+        <label for="draft-input">Draft text</label>
+        <textarea id="draft-input" rows="8" spellcheck="true" placeholder="Paste a draft to see reading grade level and reading ease."></textarea>
+        <div class="actions">
+          <button id="sample-btn" type="button" class="btn-main">Load sample</button>
+          <button id="clear-btn" type="button">Clear</button>
+        </div>
+        <p id="cap-note" class="note warn" hidden>Text is longer than 200,000 characters — only the first 200,000 are analyzed</p>
+        <div id="status-msg" class="status" role="status" aria-live="polite">No words analyzed yet.</div>
+
+        <div class="results" aria-label="Readability results">
+          <div class="cards">
+            <div class="card">
+              <h2 id="grade-heading">Flesch-Kincaid grade</h2>
+              <p class="big" id="grade-value" aria-labelledby="grade-heading">—</p>
+              <p><span class="band-label" id="grade-band">Paste a draft</span></p>
+            </div>
+            <div class="card">
+              <h2 id="ease-heading">Flesch Reading Ease</h2>
+              <p class="big" id="ease-value" aria-labelledby="ease-heading">—</p>
+              <p><span class="band-label" id="ease-band">0–100</span></p>
+            </div>
+          </div>
+          <p class="guidance" id="guidance-note">Paste a draft to see reading grade level and reading ease.</p>
+          <div class="stats">
+            <h2>Summary</h2>
+            <dl class="stat-grid">
+              <div><dt>Words</dt><dd id="stat-words">0 words</dd></div>
+              <div><dt>Sentences</dt><dd id="stat-sentences">0 sentences</dd></div>
+              <div><dt>Estimated syllables</dt><dd id="stat-syllables">0 syllables</dd></div>
+              <div><dt>Average sentence length</dt><dd id="stat-avg-sentence">—</dd></div>
+              <div><dt>Average syllables per word</dt><dd id="stat-avg-syllables">—</dd></div>
+              <div><dt>Long words (3+ syllables)</dt><dd id="stat-long-share">—</dd></div>
+            </dl>
+          </div>
+        </div>
+        <p class="note limits-note">Readability formulas are statistical estimates of surface text structure (sentence length and syllable density), not a measure of domain depth, accuracy or writing quality. Syllable counts are estimates from a local heuristic, not a dictionary.</p>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="readability-checker.html" download="helpercove-readability-checker.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/readability-checker.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+
+      <div class="prose">
+        <h2>How to use Readability Checker</h2>
+        <ol>
+          <li>Paste your draft into the text box above. Results update as you type.</li>
+          <li>Read the Flesch-Kincaid grade level and the Flesch Reading Ease score, with a plain-English band label for each.</li>
+          <li>Check the summary: words, sentences, estimated syllables, average sentence length, syllables per word and the share of long words.</li>
+          <li>Edit and watch the numbers change, or press Clear to start again.</li>
+        </ol>
+        <h2>What the numbers mean</h2>
+        <ul>
+          <li><strong>Flesch-Kincaid grade level</strong> = 0.39 × (words ÷ sentences) + 11.8 × (syllables ÷ words) − 15.59. Lower is easier to read.</li>
+          <li><strong>Flesch Reading Ease</strong> = 206.835 − 1.015 × (words ÷ sentences) − 84.6 × (syllables ÷ words). Higher is easier to read; the display is clamped to 0–100.</li>
+          <li><strong>Long words</strong> are words with 3 or more estimated syllables. Their share is shown as a whole percent.</li>
+        </ul>
+        <p class="boundary">These are guides, not rules. Readability formulas are statistical estimates of surface text structure (sentence length and syllable density), not a measure of domain depth, accuracy or writing quality. Texts under 20 words are marked as less reliable.</p>
+        <h2>Frequently asked questions</h2>
+        <details><summary>What does this readability checker measure?</summary><p>It estimates reading grade level with the Flesch-Kincaid Grade Level formula and reading ease with the Flesch Reading Ease formula. It also shows word count, sentence count, estimated syllables, average words per sentence, average syllables per word and the share of long words (3 or more syllables).</p></details>
+        <details><summary>How are syllables counted?</summary><p>With a local heuristic: vowel groups, a few silent-ending adjustments and a short list of common exceptions. It is an estimate, not a dictionary lookup.</p></details>
+        <details><summary>Why does the tool warn about short texts, and does my draft leave my device?</summary><p>Readability formulas are less reliable under about 20 words, so short texts are marked as less reliable. All counting and formulas run in this browser tab; your draft is never uploaded, saved or sent anywhere.</p></details>
+      </div>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/readability-checker/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:limits]
+    // [LIMIT] Longest draft that is analyzed; the rest is ignored and the page says so.
+    const MAX_CHARS = 200000;
+    /** @type {string} Default five-sentence sample for Load sample and the spec tests. */
+    const SAMPLE_TEXT = "Clear writing helps readers follow your ideas. Short sentences keep the pace steady. Longer sentences can add detail, but they should stay easy to scan. Choose simple words when a plain option exists. Read your draft aloud to catch difficult passages.";
+    // [SEC:syllable-exceptions]
+    // [DECISION] 85 common words whose vowel-group count is wrong for a plain heuristic; spec list copied faithfully plus common extras.
+    const SYLLABLE_EXCEPTIONS = Object.freeze({
+      people: 2, business: 2, every: 2, science: 2, idea: 3, area: 3, create: 2, poem: 2,
+      being: 2, doing: 2, going: 2, comfortable: 4, interesting: 4, different: 3, family: 3,
+      favorite: 3, chocolate: 3, vegetable: 3, beautiful: 3, camera: 3, really: 3, queue: 1,
+      fire: 1, hour: 1, our: 1, quiet: 2, real: 1, species: 2, series: 2, readability: 5,
+      calculator: 4, online: 2, free: 1, grade: 1, language: 2, example: 3, simple: 2,
+      table: 2, apple: 2, single: 2, little: 2, password: 2, average: 3, sentences: 2,
+      words: 1, syllables: 3, sentence: 2, readable: 3, reading: 2,
+      text: 1, check: 1, checker: 2, writer: 2, writing: 2, letter: 2, number: 2,
+      paper: 2, water: 2, trouble: 2, double: 2, clothes: 1, though: 1,
+      through: 1, enough: 2, laugh: 1, friend: 1, said: 1, says: 1, great: 1, bread: 1,
+      weather: 2, ready: 2, already: 3, always: 2, never: 2, only: 2, open: 2, over: 2,
+      under: 2, after: 2, again: 2, around: 2, away: 2, before: 2, because: 2
+    });
+    // [SEC:abbreviations]
+    // [ASSUME] Abbreviation lists are lowercase and cover the cases named in the build spec; a trailing dot after these does not end a sentence.
+    const ALWAYS_ABBREVIATIONS = Object.freeze(["mr", "mrs", "ms", "dr", "prof", "sr", "jr", "st", "vs", "fig", "no", "vol", "e.g", "i.e"]);
+    const END_ABBREVIATIONS = Object.freeze(["etc", "inc", "ltd", "co", "corp", "a.m", "p.m", "u.s", "u.k", "ph.d"]);
+    // [SEC:word-pattern]
+    // [SECURITY] Word token regex: Unicode letters/digits, apostrophes, hyphens, dotted forms (U.S, e.g) and numbers with decimal/thousands separators.
+    const WORD_RE = /(?:\p{L}\.)+\p{L}*|\p{L}[\p{L}\p{N}'’-]*|\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/gu;
+    // [SEC:pattern-mask]
+    // [SECURITY] Angle-bracket spans are masked before counting so markup like <b>Hello</b> counts as the plain word "Hello", never as HTML.
+    const TAG_MASK_RE = /<[^>]*>/g;
+    // [SEC:messages]
+    // [DECISION] One object holds every user-facing string so wording is reviewed in one place.
+    const MSG = Object.freeze({
+      placeholderGrade: "—",
+      placeholderBand: "Paste a draft",
+      placeholderEaseBand: "0–100",
+      placeholderNote: "Paste a draft to see reading grade level and reading ease.",
+      noWordsStatus: "No words analyzed yet.",
+      shortNote: "Short text: scores are less reliable under 20 words.",
+      shortStatus: "Short text: {words}, {sentences}. Scores are less reliable under 20 words.",
+      fullStatus: "{words}, {sentences}. Grade {grade}. Reading ease {ease}.",
+      capNote: "Text is longer than 200,000 characters — only the first 200,000 are analyzed",
+      gradeWord: "word",
+      gradeWords: "words",
+      gradeSentence: "sentence",
+      gradeSentences: "sentences",
+      gradeSyllable: "syllable",
+      gradeSyllables: "syllables",
+      easeSuffix: " / 100",
+      gradePrefix: "Grade ",
+      bandVeryEasy: "Very easy",
+      bandElementary: "Elementary",
+      bandMiddle: "Middle school",
+      bandHigh: "High school",
+      bandCollege: "College",
+      bandGraduate: "College graduate",
+      easeVeryEasy: "Very easy",
+      easeEasy: "Easy",
+      easeFairlyEasy: "Fairly easy",
+      easePlain: "Plain English",
+      easeFairlyDifficult: "Fairly difficult",
+      easeDifficult: "Difficult",
+      easeVeryDifficult: "Very difficult",
+      noteShort: "Short text: scores are less reliable under 20 words.",
+      noteVeryEasy: "Very easy to read. Good for broad audiences and quick scans.",
+      notePlain: "Plain English. A good target for general audiences.",
+      noteFairlyDense: "Fairly dense. Some readers may need to slow down.",
+      noteDense: "Dense. Best for readers with subject knowledge.",
+      noteVeryDense: "Very dense. Consider shorter sentences and simpler words."
+    });
+    // [SEC:words]
+    /**
+     * Extract word tokens from draft text for counting and syllable estimates.
+     * @param {string} text - raw draft text.
+     * @returns {string[]} word tokens in order. Returns [] for non-string or empty input.
+     * EDGE: markup tags masked; dotted forms, hyphenated words, apostrophes and numbers with separators stay one token.
+     * WHY: word rule from the build spec so decimals like 3.50 count once and tags like <b> are not words.
+     */
+    function getWords(text) {
+      if (typeof text !== "string" || !text) return [];
+      const clean = text.replace(TAG_MASK_RE, " ");
+      return clean.match(WORD_RE) || [];
+    }
+
+    // [SEC:token-before]
+    /**
+     * Read the lowercase word or dotted abbreviation that ends right before a period.
+     * @param {string} text - paragraph text.
+     * @param {number} index - position of the period in text.
+     * @returns {string} token without trailing dots, lowercase.
+     * EDGE: returns "" when no letters or dots precede the period.
+     * WHY: abbreviation and single-letter initial checks need the token before the period.
+     */
+    function tokenBefore(text, index) {
+      let j = index;
+      while (j > 0 && /[A-Za-z.]/.test(text.charAt(j - 1))) j -= 1;
+      return text.slice(j, index).replace(/\.+$/, "").toLowerCase();
+    }
+
+    // [SEC:sentence-boundary]
+    /**
+     * Decide whether punctuation at index i ends a sentence in the paragraph.
+     * @param {string} para - trimmed paragraph text.
+     * @param {number} i - index of the punctuation character.
+     * @param {number} end - paragraph length.
+     * @returns {boolean} true when this punctuation ends a sentence.
+     * EDGE: keeps decimals, ellipses, always-abbreviations, end-abbreviations before non-capitals and single initials inside a sentence.
+     * WHY: spec sentence rule; abbreviations such as Dr. and 3.50 must not add sentence breaks.
+     */
+    function isBoundary(para, i, end) {
+      const ch = para.charAt(i);
+      if (ch === "!" || ch === "?") {
+        let k = i;
+        while (k < end && /[!?.]/.test(para.charAt(k))) k += 1;
+        while (k < end && /["'”’)\]]/.test(para.charAt(k))) k += 1;
+        return k >= end || /\s/.test(para.charAt(k));
+      }
+      if (ch !== ".") return false;
+      const prev = i > 0 ? para.charAt(i - 1) : "";
+      const next = i + 1 < end ? para.charAt(i + 1) : "";
+      if (/\d/.test(prev) && /\d/.test(next)) return false;
+      if (prev === "." || next === ".") return false;
+      const token = tokenBefore(para, i);
+      if (ALWAYS_ABBREVIATIONS.includes(token)) return false;
+      if (END_ABBREVIATIONS.includes(token)) {
+        let k = i + 1;
+        while (k < end && /\s/.test(para.charAt(k))) k += 1;
+        if (k >= end || !/\p{Lu}/u.test(para.charAt(k))) return false;
+        return true;
+      }
+      if (/^[a-z]$/.test(token)) return false;
+      let k = i + 1;
+      while (k < end && /["'”’)\]]/.test(para.charAt(k))) k += 1;
+      return k >= end || /\s/.test(para.charAt(k));
+    }
+
+    // [SEC:sentences]
+    /**
+     * Split text into sentences using the spec paragraph and punctuation rules.
+     * @param {string} text - raw draft text.
+     * @returns {string[]} sentences that contain at least one word. Returns [] for non-string or empty input.
+     * EDGE: paragraphs split on blank lines; trailing text without final punctuation counts; wordless fragments dropped.
+     * WHY: sentence count feeds both readability formulas, so it follows the spec rules exactly.
+     */
+    function splitSentences(text) {
+      if (typeof text !== "string" || !text) return [];
+      const out = [];
+      const paras = text.split(/\n\s*\n/);
+      for (const para of paras) {
+        const trimmed = para.trim();
+        if (!trimmed) continue;
+        let start = 0;
+        for (let i = 0; i < trimmed.length; i += 1) {
+          if (/[.!?]/.test(trimmed.charAt(i)) && isBoundary(trimmed, i, trimmed.length)) {
+            let k = i + 1;
+            while (k < trimmed.length && /[!?.]/.test(trimmed.charAt(k))) k += 1;
+            while (k < trimmed.length && /["'”’)\]]/.test(trimmed.charAt(k))) k += 1;
+            const seg = trimmed.slice(start, k).trim();
+            if (getWords(seg).length > 0) out.push(seg);
+            start = k;
+            i = k - 1;
+          }
+        }
+        const tail = trimmed.slice(start).trim();
+        if (tail && getWords(tail).length > 0) out.push(tail);
+      }
+      return out;
+    }
+
+    // [SEC:syllables]
+    /**
+     * Estimate syllables in one word with the spec heuristic and exception table.
+     * @param {string} word - word token.
+     * @returns {number} estimated syllables, minimum 1 for a non-empty word.
+     * EDGE: hyphenated words sum their parts; non-English tokens give 1; silent e/ed/es adjusted; map exceptions win.
+     * WHY: syllable estimate feeds both formulas; local heuristic avoids any dictionary or network request.
+     */
+    function countSyllables(word) {
+      const raw = String(word || "").toLowerCase().replace(/[\u2019']/g, "");
+      if (!raw) return 0;
+      if (raw.includes("-")) {
+        return raw.split("-").filter(Boolean).reduce((sum, part) => sum + countSyllables(part), 0) || 1;
+      }
+      if (!/[a-z]/.test(raw)) return 1;
+      const clean = raw.replace(/[^a-z]/g, "");
+      if (!clean) return 1;
+      if (Object.prototype.hasOwnProperty.call(SYLLABLE_EXCEPTIONS, clean)) return SYLLABLE_EXCEPTIONS[clean];
+      const groups = clean.match(/[aeiouy]+/g);
+      let n = groups ? groups.length : 0;
+      if (n === 0) return 1;
+      if (n > 1) {
+        if (clean.length > 2 && /e$/.test(clean) && !/le$/.test(clean)) n -= 1;
+        else if (clean.length > 3 && /ed$/.test(clean) && !/(ted|ded)$/.test(clean)) n -= 1;
+        else if (clean.length > 3 && /es$/.test(clean) && !/(ses|xes|zes|ches|shes)$/.test(clean)) n -= 1;
+      }
+      return Math.max(1, n);
+    }
+
+    // [SEC:analyze]
+    /**
+     * Analyze draft text and compute counts, averages and both readability scores.
+     * @param {string} text - raw draft text (any length).
+     * @returns {object} counts, averages, clamped grade and ease, shortText and overCap flags. Never NaN or Infinity.
+     * EDGE: text over MAX_CHARS is cut to the first 200,000 characters and overCap is true; empty or punctuation-only text gives zeros.
+     * WHY: one pure entry point for the formulas (Flesch 1948; Kincaid et al. 1975) so Node tests and the page share it.
+     */
+    function analyzeText(text) {
+      const raw = typeof text === "string" ? text : "";
+      const overCap = raw.length > MAX_CHARS;
+      const usable = overCap ? raw.slice(0, MAX_CHARS) : raw;
+      const words = getWords(usable);
+      const sentences = splitSentences(usable);
+      const wordCount = words.length;
+      const sentenceCount = sentences.length;
+      let syllables = 0;
+      let longWords = 0;
+      for (const w of words) {
+        const n = countSyllables(w);
+        syllables += n;
+        if (n >= 3) longWords += 1;
+      }
+      const hasBoth = wordCount > 0 && sentenceCount > 0;
+      let gradeRaw = 0;
+      let easeRaw = 0;
+      let grade = 0;
+      let ease = 0;
+      if (hasBoth) {
+        const wps = wordCount / sentenceCount;
+        const spw = syllables / wordCount;
+        gradeRaw = 0.39 * wps + 11.8 * spw - 15.59;
+        easeRaw = 206.835 - 1.015 * wps - 84.6 * spw;
+        grade = Math.max(0, gradeRaw);
+        ease = Math.min(100, Math.max(0, easeRaw));
+      }
+      return {
+        overCap,
+        wordCount,
+        sentenceCount,
+        syllableCount: syllables,
+        longWords,
+        avgWordsPerSentence: sentenceCount > 0 ? wordCount / sentenceCount : 0,
+        avgSyllablesPerWord: wordCount > 0 ? syllables / wordCount : 0,
+        longWordShare: wordCount > 0 ? longWords / wordCount : 0,
+        grade,
+        ease,
+        gradeRaw,
+        easeRaw,
+        hasBoth,
+        shortText: wordCount > 0 && wordCount < 20
+      };
+    }
+
+    // [SEC:format]
+    /**
+     * Round a non-negative number to fixed decimals and trim trailing zeros.
+     * @param {number} n - value to format.
+     * @param {number} decimals - decimal places (0 to 3).
+     * @returns {string} formatted number, for example 4 or 4.3. Returns "—" for non-finite input.
+     * EDGE: non-finite values return the placeholder so NaN never reaches the page.
+     * WHY: spec display rule: 4.0 shows as 4 and 78.8 stays 78.8.
+     */
+    function fmtFixed(n, decimals) {
+      if (typeof n !== "number" || !isFinite(n)) return MSG.placeholderGrade;
+      const f = Math.pow(10, decimals);
+      return String(Math.round(n * f) / f);
+    }
+    /**
+     * Format a value with singular or plural unit text.
+     * @param {number} n - value to format.
+     * @param {number} decimals - decimal places.
+     * @param {string} one - unit text for a displayed value of 1.
+     * @param {string} many - unit text otherwise.
+     * @returns {string} value plus unit, for example "4.3 words" or "1 word".
+     * EDGE: non-finite values give the placeholder.
+     * WHY: spec summary counters and status line need singular units for 1.
+     */
+    function fmtUnit(n, decimals, one, many) {
+      const s = fmtFixed(n, decimals);
+      if (s === MSG.placeholderGrade) return s;
+      return s + " " + (s === "1" ? one : many);
+    }
+    /**
+     * Format an integer count with thousands separators.
+     * @param {number} n - non-negative integer count.
+     * @returns {string} grouped count, for example "8,200".
+     * EDGE: non-finite or negative input becomes "0".
+     * WHY: long drafts read better with grouped digits, as in the spec test case.
+     */
+    function fmtCount(n) {
+      if (typeof n !== "number" || !isFinite(n) || n < 0) return "0";
+      return Math.round(n).toLocaleString("en-US");
+    }
+
+    // [SEC:grade-band]
+    /**
+     * Map a displayed grade level to its band label.
+     * @param {number} wordCount - number of words analyzed.
+     * @param {number} grade - displayed Flesch-Kincaid grade (clamped at 0).
+     * @returns {string} band label from MSG.
+     * EDGE: no words gives the placeholder band "Paste a draft".
+     * WHY: spec grade band thresholds 1, 6, 9, 13 and 16.
+     */
+    function gradeBandLabel(wordCount, grade) {
+      if (!wordCount) return MSG.placeholderBand;
+      if (grade < 1) return MSG.bandVeryEasy;
+      if (grade < 6) return MSG.bandElementary;
+      if (grade < 9) return MSG.bandMiddle;
+      if (grade < 13) return MSG.bandHigh;
+      if (grade < 16) return MSG.bandCollege;
+      return MSG.bandGraduate;
+    }
+    // [SEC:ease-band]
+    /**
+     * Map a displayed reading ease score to its band label.
+     * @param {number} wordCount - number of words analyzed.
+     * @param {number} ease - displayed Flesch Reading Ease (clamped to 0-100).
+     * @returns {string} band label from MSG.
+     * EDGE: no words gives the scale placeholder "0–100".
+     * WHY: spec reading ease band thresholds 90, 80, 70, 60, 50 and 30.
+     */
+    function readingEaseLabel(wordCount, ease) {
+      if (!wordCount) return MSG.placeholderEaseBand;
+      if (ease >= 90) return MSG.easeVeryEasy;
+      if (ease >= 80) return MSG.easeEasy;
+      if (ease >= 70) return MSG.easeFairlyEasy;
+      if (ease >= 60) return MSG.easePlain;
+      if (ease >= 50) return MSG.easeFairlyDifficult;
+      if (ease >= 30) return MSG.easeDifficult;
+      return MSG.easeVeryDifficult;
+    }
+    // [SEC:guidance-note]
+    /**
+     * Pick the short guidance sentence for the current draft.
+     * @param {number} wordCount - number of words analyzed.
+     * @param {number} grade - displayed Flesch-Kincaid grade.
+     * @returns {string} guidance text from MSG.
+     * EDGE: no words gives the placeholder note; under 20 words gives the short-text note.
+     * WHY: spec guidance wording and thresholds 6, 9, 12 and 16.
+     */
+    function gradeNoteFor(wordCount, grade) {
+      if (!wordCount) return MSG.placeholderNote;
+      if (wordCount < 20) return MSG.noteShort;
+      if (grade <= 6) return MSG.noteVeryEasy;
+      if (grade <= 9) return MSG.notePlain;
+      if (grade <= 12) return MSG.noteFairlyDense;
+      if (grade <= 16) return MSG.noteDense;
+      return MSG.noteVeryDense;
+    }
+
+    // [SEC:status]
+    /**
+     * Build the status line text for an analysis result.
+     * @param {object} a - result from analyzeText.
+     * @returns {string} status line for the live region.
+     * EDGE: zero words gives "No words analyzed yet."; short texts get the short-text warning; singular units are kept.
+     * WHY: spec status wording shown after every edit.
+     */
+    function formatStatus(a) {
+      if (!a || !a.wordCount) return MSG.noWordsStatus;
+      const w = fmtCount(a.wordCount) + " " + (a.wordCount === 1 ? MSG.gradeWord : MSG.gradeWords);
+      const s = fmtCount(a.sentenceCount) + " " + (a.sentenceCount === 1 ? MSG.gradeSentence : MSG.gradeSentences);
+      if (a.shortText) {
+        return MSG.shortStatus.replace("{words}", w).replace("{sentences}", s);
+      }
+      return MSG.fullStatus.replace("{words}", w).replace("{sentences}", s)
+        .replace("{grade}", fmtFixed(a.grade, 1)).replace("{ease}", fmtFixed(a.ease, 1));
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:state]
+    // [DECISION] Draft text and results live in page memory only: no autosave, no browser storage, no network.
+    const els = {
+      input: document.getElementById("draft-input"),
+      capNote: document.getElementById("cap-note"),
+      status: document.getElementById("status-msg"),
+      gradeValue: document.getElementById("grade-value"),
+      gradeBand: document.getElementById("grade-band"),
+      easeValue: document.getElementById("ease-value"),
+      easeBand: document.getElementById("ease-band"),
+      guidance: document.getElementById("guidance-note"),
+      statWords: document.getElementById("stat-words"),
+      statSentences: document.getElementById("stat-sentences"),
+      statSyllables: document.getElementById("stat-syllables"),
+      statAvgSentence: document.getElementById("stat-avg-sentence"),
+      statAvgSyllables: document.getElementById("stat-avg-syllables"),
+      statLongShare: document.getElementById("stat-long-share")
+    };
+
+    // [SEC:render]
+    /**
+     * Show an analysis result in the cards, summary and live status line.
+     * @param {object} a - result from analyzeText.
+     * @returns {void}
+     * EDGE: no words shows dashes, the placeholder bands and the no-words status, never NaN.
+     * WHY: one render function keeps every result field in sync with textContent only.
+     */
+    function renderResult(a) {
+      const has = a.wordCount > 0 && a.sentenceCount > 0;
+      els.gradeValue.textContent = has ? MSG.gradePrefix + fmtFixed(a.grade, 1) : MSG.placeholderGrade;
+      els.gradeBand.textContent = gradeBandLabel(a.wordCount, a.grade);
+      els.easeValue.textContent = has ? fmtFixed(a.ease, 1) + MSG.easeSuffix : MSG.placeholderGrade;
+      els.easeBand.textContent = readingEaseLabel(a.wordCount, a.ease);
+      els.guidance.textContent = gradeNoteFor(a.wordCount, a.grade);
+      els.statWords.textContent = fmtCount(a.wordCount) + " " + (a.wordCount === 1 ? MSG.gradeWord : MSG.gradeWords);
+      els.statSentences.textContent = fmtCount(a.sentenceCount) + " " + (a.sentenceCount === 1 ? MSG.gradeSentence : MSG.gradeSentences);
+      els.statSyllables.textContent = fmtCount(a.syllableCount) + " " + (a.syllableCount === 1 ? MSG.gradeSyllable : MSG.gradeSyllables);
+      if (a.wordCount > 0) {
+        els.statAvgSentence.textContent = fmtUnit(a.avgWordsPerSentence, 1, MSG.gradeWord, MSG.gradeWords);
+        els.statAvgSyllables.textContent = fmtUnit(a.avgSyllablesPerWord, 2, MSG.gradeSyllable, MSG.gradeSyllables);
+        els.statLongShare.textContent = Math.round(a.longWordShare * 100) + "%";
+      } else {
+        els.statAvgSentence.textContent = MSG.placeholderGrade;
+        els.statAvgSyllables.textContent = MSG.placeholderGrade;
+        els.statLongShare.textContent = MSG.placeholderGrade;
+      }
+      els.capNote.hidden = !a.overCap;
+      els.status.textContent = formatStatus(a);
+      els.status.className = "status";
+    }
+
+    // [SEC:refresh]
+    /**
+     * Read the draft box, analyze it and repaint the results.
+     * @returns {void}
+     * EDGE: empty, whitespace-only and punctuation-only drafts give the placeholder state.
+     * WHY: called on every input event so results are always current without a button.
+     */
+    function refresh() {
+      renderResult(analyzeText(els.input.value));
+    }
+
+    // [SEC:events-input]
+    /**
+     * Event handler for the draft textarea input event -> analyzeText -> renderResult.
+     * @returns {void}
+     * EDGE: no errors shown because every text is valid input; long text shows the 200,000-character note.
+     * WHY: live update as the visitor types or pastes.
+     */
+    function onDraftInput() {
+      refresh();
+    }
+
+    // [SEC:events-actions]
+    /**
+     * Event handler for #sample-btn click -> loads SAMPLE_TEXT -> analyzeText -> renderResult.
+     * @returns {void}
+     * EDGE: replaces any current draft; never fails because SAMPLE_TEXT is a fixed string.
+     * WHY: one click shows the full worked example from the build spec.
+     */
+    function onSampleClick() {
+      els.input.value = SAMPLE_TEXT;
+      refresh();
+      els.input.focus();
+    }
+    /**
+     * Event handler for #clear-btn click or Escape outside the textarea -> clears the draft -> analyzeText -> placeholder state.
+     * @returns {void}
+     * EDGE: nothing to clear is still valid and resets the results.
+     * WHY: lets the visitor reset the whole tool to its empty state.
+     */
+    function onClearClick() {
+      els.input.value = "";
+      refresh();
+      els.input.focus();
+    }
+    /**
+     * Event handler for document keydown -> clears only when Escape is pressed outside a typing field.
+     * @param {KeyboardEvent} e - keydown event.
+     * @returns {void}
+     * EDGE: Escape inside the textarea is ignored so a visitor does not lose a draft by accident.
+     * WHY: keyboard reset shortcut from the Design B shell, without breaking text editing.
+     */
+    function onDocumentKeydown(e) {
+      if (e.key !== "Escape") return;
+      const target = e.target || document.activeElement;
+      const tag = target && target.tagName ? target.tagName : "";
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (target && target.isContentEditable)) return;
+      onClearClick();
+    }
+
+    // [SEC:theme]
+    /**
+     * Apply a theme to the page and sync the toggle label.
+     * @param {"light"|"dark"} theme - theme to apply.
+     * @returns {void}
+     * EDGE: any value other than "dark" is treated as light for the label.
+     * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+     */
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    // [SEC:init-theme]
+    /**
+     * Pick the first theme from the system setting and follow later system changes until the user toggles.
+     * @returns {void}
+     * EDGE: without matchMedia the page starts light; old browsers use addListener.
+     * WHY: the theme stays in memory only, so the page stores nothing on the device.
+     */
+    (function initTheme() {
+      let choice = null;
+      const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      applyTheme(mq && mq.matches ? "dark" : "light");
+      if (mq) {
+        /**
+         * Event handler for the system color-scheme MediaQueryList change -> applyTheme unless the user toggled.
+         * @param {MediaQueryListEvent} ev - media query change event.
+         * @returns {void}
+         * EDGE: ignored after a manual toggle (choice is set).
+         * WHY: follows the system until the user picks a theme for this visit.
+         */
+        const followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", followSystem);
+        else if (mq.addListener) mq.addListener(followSystem);
+      }
+      /**
+       * Event handler for #themeBtn click -> flips between light and dark for this page view.
+       * @returns {void}
+       * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+       * WHY: visitors can override the system theme without any storage.
+       */
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        choice = current === "dark" ? "light" : "dark";
+        applyTheme(choice);
+      });
+    })();
+
+    // [SEC:web-only]
+    /**
+     * Hide site-only links and controls when the page runs as a saved file from disk.
+     * @returns {void}
+     * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+     * WHY: a downloaded copy has no index.html page and nothing to download.
+     */
+    (function hideWebOnlyOnFile() {
+      if (location.protocol !== "file:") return;
+      document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+    })();
+
+    // [SEC:events-init]
+    // Wire the live analysis, the two buttons, Escape and the footer ledger/theme controls once.
+    els.input.addEventListener("input", onDraftInput);
+    document.getElementById("sample-btn").addEventListener("click", onSampleClick);
+    document.getElementById("clear-btn").addEventListener("click", onClearClick);
+    document.addEventListener("keydown", onDocumentKeydown);
+    refresh();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

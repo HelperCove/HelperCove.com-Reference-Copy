@@ -1,0 +1,1957 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Calendar Maker
+Tool Slug:        calendar-maker
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Gregorian calendar and ISO week rules; static holiday tables 2026-2028 from U.S. OPM, GOV.UK, Canada.ca/CRA and Fair Work Ombudsman
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:    from reports/calendar-maker.json (full review). Later re-sign-offs are listed there.
+  Builder+Annotator: Freebuff  2027-01-01  DRAFT  reports/review/calendar-maker-build.md
+  Lead:              Claude Sonnet  2027-01-01  FIXED 1  reports/review/calendar-maker-lead.md
+  Security:          Codex  2027-01-01  FAIL 1  reports/review/calendar-maker-security.md
+  QA:                Antigravity (Gemini)  2027-01-01  CLEAN  reports/review/calendar-maker-qa.md
+  Final sign-off:    Claude Opus  2027-01-01  PASS  audit/calendar-maker/AUDIT.md
+  Findings: 5 / fixed 1 / accepted 4    Fix rounds: 1    Big 5: PASS    Fallback: n/a
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Calendar Maker — Printable Calendars and Planners, Free and Offline</title>
+  <meta name="description" content="Make a printable monthly, yearly, weekly, daily, habit, meal or chore calendar with your own events, then print or save as PDF. Runs in your browser; nothing is uploaded or stored.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-pdf{--hue:var(--c-pdf);--on-hue:var(--on-pdf)}
+.hue-img{--hue:var(--c-img);--on-hue:var(--on-img)}
+.hue-av{--hue:var(--c-av);--on-hue:var(--on-av)}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+.hue-money{--hue:var(--c-money);--on-hue:var(--on-money)}
+.hue-work{--hue:var(--c-work);--on-hue:var(--on-work)}
+.hue-home{--hue:var(--c-home);--on-hue:var(--on-home)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.hue-money .actions .btn-main{border-color:var(--line)}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields>*{min-width:0}
+.fields .full{grid-column:1/-1}
+@media(max-width:520px){.fields{grid-template-columns:minmax(0,1fr)}}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:56px;padding-inline:.6rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.drop-trust,.boundary,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .card{margin-top:20px}
+    .checks{display:flex;flex-wrap:wrap;gap:8px 18px}
+    .checks label{display:inline-flex;align-items:center;gap:6px;font-weight:600;margin:0;min-height:44px}
+    .sheet-wrap{margin-top:12px;border:3px solid var(--line);border-radius:var(--r);padding:10px;background:var(--bg)}
+    .sheet{background:#fff;color:#111;border:1px solid #555;padding:5%;width:100%;aspect-ratio:210/297;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.25;display:flex;flex-direction:column;overflow:hidden;gap:6px}
+    .sheet.orient-landscape{aspect-ratio:297/210}
+    .sheet.font-compact{font-size:10px}
+    .sheet.font-large{font-size:14px}
+    .sheet .sheet-head{border-bottom:2px solid #111;padding-bottom:3px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+    .sheet .sheet-title{margin:0;font-size:1.5em;font-weight:800;color:#111}
+    .sheet .sheet-sub{margin:0;font-size:.74em;color:#333}
+    .sheet .sheet-foot{margin-top:auto;border-top:1px solid #777;padding-top:2px;font-size:.62em;color:#333;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .sheet table{width:100%;border-collapse:collapse;table-layout:fixed}
+    .sheet th,.sheet td{border:1px solid #888;padding:2px;vertical-align:top;font-size:.72em;overflow:hidden}
+    .sheet th{background:#f2f2f2;color:#111}
+    .cal{height:100%}
+    .cal th{font-size:.66em;text-transform:uppercase;letter-spacing:.02em;text-align:left}
+    .cal .out{color:#666;background:#fafafa}
+    .cal .weekend{background:#f2f2f2}
+    .cal-day{font-weight:700;font-size:1.05em}
+    .cal-hol{color:#a8201a;font-size:.82em;line-height:1.1}
+    .cal-custom{color:#005d66;font-size:.82em;font-style:italic;line-height:1.15}
+    .cal-ev{display:flex;align-items:center;gap:2px;font-size:.84em;line-height:1.15}
+    .cal-more{font-size:.76em;color:#333}
+    .ev-chip{display:inline-block;width:.7em;height:.7em;border:1px solid #111;flex:0 0 auto}
+    .ev-blue{background:#0849b8}
+    .ev-green{background:#0d6330}
+    .ev-amber{background:#9c3d00}
+    .ev-red{background:#a8201a}
+    .ev-purple{background:#6b2d8b}
+    .ev-teal{background:#005d66}
+    .cal-wrap{flex:1;min-height:0;display:flex}
+    .month-body{display:flex;gap:8px;flex:1;min-height:0}
+    .month-body.plain{display:block}
+    .side{display:flex;flex-direction:column;gap:6px;width:30%;flex:0 0 auto}
+    .side h3,.legend h3,.notes h3{margin:0 0 2px;font-size:.78em;font-weight:800;color:#111}
+    .legend-list{list-style:none;margin:0;padding:0;font-size:.7em}
+    .legend-list li{display:flex;gap:3px;align-items:center;margin-bottom:1px}
+    .notes-lines{flex:1;display:flex;flex-direction:column;gap:9px;padding-top:2px}
+    .notes-lines div{border-bottom:1px solid #999;height:0}
+    .mini-row{display:flex;gap:8px}
+    .mini{flex:1;min-width:0}
+    .mini h3{margin:0 0 2px;font-size:.76em;font-weight:800;color:#111}
+    .mini table th,.mini table td{padding:1px;text-align:center;font-size:.62em;border:1px solid #bbb;overflow:hidden}
+    .mini table .out{color:#888;background:#fafafa}
+    .mini table .hol{color:#a8201a;font-weight:800}
+    .mini table .has-ev{font-weight:800;text-decoration:underline}
+    .mini mn{display:block}
+    .year-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:1;align-content:start}
+    .sheet.orient-landscape .year-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .week-table td{height:88px}
+    .day-lines{list-style:none;margin:0;padding:0;font-size:.8em}
+    .day-lines li{border-bottom:1px solid #bbb;padding:2px 0;display:flex;gap:3px;align-items:center}
+    .daily-notes{flex:1;display:flex;flex-direction:column}
+    .habit-table th,.habit-table td{padding:1px;font-size:.56em;text-align:center}
+    .habit-table th.hname,.habit-table td.hname{text-align:left;width:18%;font-size:.68em;font-weight:700}
+    .habit-table .wk{background:#e8e8e8;color:#111}
+    .habit-table .hol{color:#a8201a;font-weight:800}
+    .habit-table td.box{height:11px}
+    .habit-table .has-mark{border-bottom:2px solid #111}
+    .meal-table td{height:50px}
+    .chore-table td{height:46px}
+    .notes-page{flex:1;display:flex;flex-direction:column}
+    .notes-page .notes-lines{gap:16px;margin-top:6px}
+    .theme-bold .sheet-head{border-bottom-width:4px}
+    .theme-bold .cal th,.theme-bold .meal-table th,.theme-bold .chore-table th,.theme-bold .week-table th{background:#111;color:#fff}
+    .theme-pastel .cal th,.theme-pastel .meal-table th,.theme-pastel .chore-table th{background:#e6efe6}
+    .theme-pastel .sheet-head{border-bottom-color:#005d66}
+    .theme-pastel .cal .weekend{background:#f3f0e4}
+    .theme-ink .cal th,.theme-ink .cal .weekend,.theme-ink .mini table th,.theme-ink .habit-table .wk,.theme-ink .meal-table th,.theme-ink .chore-table th,.theme-ink .cal .out{background:#fff;color:#111}
+    .theme-ink .sheet-head{border-bottom-color:#000}
+    .item-list{list-style:none;margin:10px 0 0;padding:0}
+    .item-list li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:6px 0}
+    .item-list .grow{flex:1 1 180px;min-width:0}
+    .item-list button{padding:.3rem .8rem;min-height:40px}
+    .print-host{display:none}
+    @media print{
+      html,body{background:#fff!important;color:#111!important;margin:0!important;padding:0!important}
+      body > *{display:none!important}
+      body > #printHost{display:block!important}
+      #sheet{display:flex!important;position:static!important;margin:0!important;border:0!important;width:var(--print-w,210mm)!important;height:var(--print-h,297mm)!important;aspect-ratio:auto!important;font-size:var(--print-fs,9pt)!important;padding:8mm!important;overflow:hidden!important}
+    }
+    /* ===== ZONE 2 END ===== */
+  </style>
+  <style id="pageStyle">@page { size: 210mm 297mm; margin: 0; }</style>
+</head>
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="writing-tools.html" data-category>Writing and text</a></p>
+      <h1>Calendar Maker</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Make a printable monthly, yearly, weekly, daily, habit, meal or chore calendar with your own events, then print or save as PDF.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="calendar-maker.html" download="helpercove-calendar-maker.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage" aria-label="Tool workspace">
+        <div class="controls">
+          <h2>Planner options</h2>
+          <div class="fields">
+            <div><label for="typeSel">Planner type</label><select id="typeSel">
+              <option value="monthly" selected>Monthly calendar</option>
+              <option value="yearly">Yearly overview (12 mini months)</option>
+              <option value="weekly">Weekly planner</option>
+              <option value="daily">Daily planner</option>
+              <option value="habit">Habit tracker</option>
+              <option value="meal">Meal planner</option>
+              <option value="chore">Chore chart</option>
+              <option value="todo">To-do and notes page</option>
+            </select></div>
+            <div><label for="yearIn">Year (2020–2040)</label><input type="number" id="yearIn" min="2020" max="2040" step="1" value="2026" inputmode="numeric"></div>
+            <div><label for="monthSel">Month</label><select id="monthSel">
+              <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+              <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+              <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+              <option value="10">October</option><option value="11">November</option><option value="12" selected>December</option>
+            </select></div>
+            <div><label for="anchorIn">Anchor date (weekly, daily, meal, chore)</label><input type="date" id="anchorIn" value="2026-12-18"></div>
+            <div><label for="weekStartSel">Week starts on</label><select id="weekStartSel">
+              <option value="monday" selected>Monday</option><option value="sunday">Sunday</option>
+            </select></div>
+            <div><label for="paperSel">Paper</label><select id="paperSel">
+              <option value="a4" selected>A4 (210 × 297 mm)</option><option value="letter">Letter (8.5 × 11 in)</option>
+            </select></div>
+            <div><label for="orientSel">Orientation</label><select id="orientSel">
+              <option value="portrait" selected>Portrait</option><option value="landscape">Landscape</option>
+            </select></div>
+            <div><label for="themeSel">Theme</label><select id="themeSel">
+              <option value="minimal" selected>Minimal thin lines</option><option value="bold">Bold header</option>
+              <option value="pastel">Soft pastel</option><option value="ink">Ink-saver white background</option>
+            </select></div>
+            <div><label for="fontSel">Font size</label><select id="fontSel">
+              <option value="compact">Compact</option><option value="normal" selected>Normal</option><option value="large">Large</option>
+            </select></div>
+            <div><label for="holidaySel">Holiday set</label><select id="holidaySel">
+              <option value="off" selected>Off</option><option value="us">United States (federal)</option>
+              <option value="uk">United Kingdom (England and Wales)</option><option value="ca">Canada (federal statutory)</option>
+              <option value="au">Australia (national and common)</option>
+            </select></div>
+            <div class="full"><span class="lab">Layout toggles</span>
+              <div class="checks">
+                <label for="weekNoChk"><input type="checkbox" id="weekNoChk"> Week numbers</label>
+                <label for="miniChk"><input type="checkbox" id="miniChk" checked> Mini months</label>
+                <label for="notesChk"><input type="checkbox" id="notesChk" checked> Notes sidebar</label>
+                <label for="legendChk"><input type="checkbox" id="legendChk" checked> Event legend</label>
+              </div>
+            </div>
+            <div id="habitFields" class="full" hidden>
+              <div><label for="habitTitleIn">Habit tracker title</label><input type="text" id="habitTitleIn" maxlength="60" value="Habit Tracker"></div>
+              <div style="margin-top:10px"><label for="habitsIn">Habits (one per line, max 12, 36 characters each)</label><textarea id="habitsIn" rows="3" placeholder="Exercise&#10;Drink water&#10;Read"></textarea></div>
+            </div>
+            <div id="choreFields" class="full" hidden>
+              <div><label for="choreTitleIn">Chore chart title</label><input type="text" id="choreTitleIn" maxlength="60" value="Chore Chart"></div>
+              <div style="margin-top:10px"><label for="choresIn">Chores (one per line, max 8, 30 characters each)</label><textarea id="choresIn" rows="3" placeholder="Dishes&#10;Vacuum&#10;Laundry"></textarea></div>
+            </div>
+            <div id="notesFields" class="full" hidden>
+              <div><label for="notesTitleIn">Notes page title</label><input type="text" id="notesTitleIn" maxlength="60" value="My Notes"></div>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="printBtn" type="button" class="btn-main">Print / Save as PDF</button>
+            <button id="resetBtn" type="button">Reset options</button>
+          </div>
+          <div id="statusMsg" class="status" role="status" aria-live="polite"></div>
+          <p id="holidayNote" class="note"></p>
+          <ul id="warnList" class="note" aria-label="Warnings"></ul>
+        </div>
+      </section>
+      <section class="controls card" aria-label="Events">
+        <h2>Events <span class="note" id="eventYearLbl"></span></h2>
+        <p class="note">Events and custom dates stay in memory for this session only, per year. They clear when you refresh or close the page.</p>
+        <div class="fields">
+          <div><label for="eventDate">Event date</label><input type="date" id="eventDate" value="2026-12-25"></div>
+          <div><label for="eventText">Event text (max 60 characters)</label><input type="text" id="eventText" maxlength="60" placeholder="Dinner"></div>
+          <div><label for="eventColor">Event colour</label><select id="eventColor">
+            <option value="blue" selected>Blue</option><option value="green">Green</option><option value="amber">Amber</option>
+            <option value="red">Red</option><option value="purple">Purple</option><option value="teal">Teal</option>
+          </select></div>
+        </div>
+        <div class="actions">
+          <button id="eventAddBtn" type="button">Add event</button>
+          <button id="eventCancelBtn" type="button" hidden>Cancel edit</button>
+        </div>
+        <ul id="eventList" class="item-list" aria-label="Events for this year"></ul>
+      </section>
+      <section class="controls card" aria-label="Custom dates">
+        <h2>Custom dates <span class="note" id="customYearLbl"></span></h2>
+        <div class="fields">
+          <div><label for="customDate">Custom date</label><input type="date" id="customDate" value="2026-12-18"></div>
+          <div><label for="customLabel">Label (max 40 characters)</label><input type="text" id="customLabel" maxlength="40" placeholder="Birthday"></div>
+        </div>
+        <div class="actions">
+          <button id="customAddBtn" type="button">Add custom date</button>
+        </div>
+        <ul id="customList" class="item-list" aria-label="Custom dates for this year"></ul>
+      </section>
+      <section class="controls card" aria-label="Calendar preview">
+        <h2>Preview</h2>
+        <p class="note">The sheet below is the exact page that prints at A4 or Letter size. Choose Print / Save as PDF to keep it.</p>
+        <div class="sheet-wrap">
+          <div id="sheet" class="sheet"></div>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="calendar-maker.html" download="helpercove-calendar-maker.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/calendar-maker.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+      <div class="prose">
+        <h2>How this calendar maker works</h2>
+        <p>Pick a planner type, year and month, then choose the paper, theme and holiday set. Your sheet updates as you change the options. Add events and custom dates for the year; they appear on the right days in the preview. Use Print / Save as PDF to save one page at the exact paper size.</p>
+        <p>Holiday tables cover 2026–2028 only, for the United States (federal), the United Kingdom (England and Wales), Canada (federal statutory) and Australia (national and common). They are copied from the official sources named under the preview. Regional holidays vary; check local rules. For any other year the page shows a no-data note and marks no holidays.</p>
+        <p>Calendar dates follow the Gregorian calendar and UTC dates, so month grids, leap years and ISO week numbers do not shift with daylight saving time. The page keeps events and custom dates in memory only: nothing is saved, uploaded or stored, and they clear when you refresh or close the page.</p>
+        <h2>Questions</h2>
+        <details><summary>How do I save my calendar as a PDF?</summary><p>Use Print / Save as PDF and choose "Save as PDF" in the print dialog. The page is set to the exact A4 or Letter size and one page per planner.</p></details>
+        <details><summary>Are holidays available for other years or countries?</summary><p>Only verified tables for US, UK, Canada and Australia for 2026–2028 are included. For any other year the page says no holiday data is available. Regional holidays vary.</p></details>
+        <details><summary>Are my events saved?</summary><p>They stay in memory for this session only, per year. They clear when you refresh or close the page. Print or save the sheet to keep it.</p></details>
+        <p class="boundary">Planning only: the printable sheets are for personal planning. Check official sources and local rules for holiday dates, work schedules and school terms.</p>
+      </div>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/calendar-maker/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+// [SEC:constants]
+// [LIMIT] Hard caps from the build spec (year range, text lengths, per-year counts, legend sizes).
+const LIMITS = { MIN_YEAR: 2020, MAX_YEAR: 2040, MIN_MONTH: 1, MAX_MONTH: 12, MAX_EVENT_TEXT: 60, MAX_LABEL: 40, MAX_LINE_ITEM: 36, MAX_EVENTS_PER_YEAR: 200, MAX_CUSTOM_PER_YEAR: 100, MAX_LEGEND: 24, MAX_MONTH_EVENTS: 3, MAX_MONTH_CUSTOM: 2, MAX_WEEK_EVENTS: 8, MAX_WEEK_CUSTOM: 3, MAX_DAY_LINES: 12, MAX_HABITS: 12, MAX_CHORES: 8, MAX_CHORE_TEXT: 30, MAX_NOTES_LINES: 16, NOTES_SIDEBAR_LINES: 10 };
+// [DECISION] All user-facing JS text lives in MSG so reviewers find every message in one place.
+const MSG = {
+  typeFallback: "Unknown planner type. Showing the monthly calendar.",
+  yearClamp: "Year must be between 2020 and 2040. The nearest allowed year is used.",
+  monthFallback: "Month must be 1 to 12. Using December.",
+  anchorFallback: "Anchor date is not a valid date. Using 2026-12-18.",
+  weekFallback: "Unknown week start. Using Monday.",
+  paperFallback: "Unknown paper size. Using A4.",
+  orientFallback: "Unknown orientation. Using portrait.",
+  themeFallback: "Unknown theme. Using Minimal.",
+  fontFallback: "Unknown font size. Using Normal.",
+  holidayFallback: "Unknown holiday set. Holidays are off.",
+  eventCap: "Only 200 events are kept per year.",
+  customCap: "Only 100 custom dates are kept per year.",
+  holidayNone: "No holiday data for this year. Holiday tables cover 2026–2028.",
+  badEventDate: "Enter a valid event date (YYYY-MM-DD).",
+  badEventText: "Enter event text (max 60 characters).",
+  eventAdded: "Event added: ",
+  eventUpdated: "Event updated: ",
+  eventDeleted: "Event deleted.",
+  eventEditing: "Editing event. Change the fields and choose Update event.",
+  eventCanceled: "Edit canceled.",
+  badCustomDate: "Enter a valid custom date (YYYY-MM-DD).",
+  badCustomLabel: "Enter a custom label (max 40 characters).",
+  customAdded: "Custom date added: ",
+  customDeleted: "Custom date deleted.",
+  resetDone: "Options reset to defaults. Events and custom dates are kept.",
+  printNote: "Print dialog opened. Choose Save as PDF to keep the sheet.",
+  dayEmpty: "No events, custom dates or holidays for this day.",
+  legendTitle: "Events",
+  blankChore: "Chore",
+  moreEvents: " more events",
+  moreCustom: " more",
+  notesHead: "Notes",
+  onThisDay: "On this day",
+  mealCol: "Meal",
+  choreCol: "Chore",
+  wkCol: "Wk",
+  addEvent: "Add event",
+  updateEvent: "Update event",
+  editBtn: "Edit",
+  deleteBtn: "Delete",
+  sheetFoot: "For planning only. Check official sources and local rules."
+};
+const TYPES = ["monthly", "yearly", "weekly", "daily", "habit", "meal", "chore", "todo"];
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const COLOR_KEYS = ["blue", "green", "amber", "red", "purple", "teal"];
+const COLOR_LABELS = { blue: "Blue", green: "Green", amber: "Amber", red: "Red", purple: "Purple", teal: "Teal" };
+const FONT_SCALES = { compact: 0.85, normal: 1, large: 1.15 };
+const PRINT_FONTS = { compact: "8pt", normal: "9pt", large: "10.5pt" };
+const PAPER_SIZES = { a4: { w: 210, h: 297, label: "A4 (210 × 297 mm)" }, letter: { w: 215.9, h: 279.4, label: "Letter (8.5 × 11 in)" } };
+const HOLIDAY_SETS = ["off", "us", "uk", "ca", "au"];
+const DEFAULT_SETTINGS = {
+  type: "monthly", year: 2026, month: 12, anchorDate: "2026-12-18", weekStart: "monday",
+  paper: "a4", orientation: "portrait", theme: "minimal", fontSize: "normal",
+  weekNumbers: false, miniMonths: true, notesSidebar: true, eventLegend: true, holidaySet: "off",
+  habitTitle: "Habit Tracker", habits: [], choreTitle: "Chore Chart", chores: [], notesTitle: "My Notes"
+};
+// [SEC:holiday-tables]
+// [DECISION] Static verified holiday tables cover 2026-2028 only. Actual dates and observed/substitute days are listed; no lunar or regional dates are guessed.
+// Sources by set: US = U.S. OPM federal holidays; UK = GOV.UK England and Wales bank holidays;
+// CA = Canada.ca / CRA federal statutory holidays; AU = Fair Work Ombudsman national and common holidays.
+const HOLIDAY_SOURCES = {
+  us: "United States federal holidays, source: U.S. OPM. Observed dates follow the OPM schedule.",
+  uk: "England and Wales bank holidays, source: GOV.UK. Substitute days follow GOV.UK.",
+  ca: "Canada federal statutory holidays, source: Canada.ca / CRA. Provinces and territories vary.",
+  au: "Australia national and common holidays, source: Fair Work Ombudsman. State and territory dates vary."
+};
+const HOLIDAYS = {
+  us: {
+    2026: { "2026-01-01": "New Year's Day", "2026-01-19": "Birthday of Martin Luther King, Jr.", "2026-02-16": "Washington's Birthday", "2026-05-25": "Memorial Day", "2026-06-19": "Juneteenth National Independence Day", "2026-07-03": "Independence Day (observed)", "2026-07-04": "Independence Day", "2026-09-07": "Labor Day", "2026-10-12": "Columbus Day", "2026-11-11": "Veterans Day", "2026-11-26": "Thanksgiving Day", "2026-12-25": "Christmas Day" },
+    2027: { "2027-01-01": "New Year's Day", "2027-01-18": "Birthday of Martin Luther King, Jr.", "2027-02-15": "Washington's Birthday", "2027-05-31": "Memorial Day", "2027-06-18": "Juneteenth National Independence Day (observed)", "2027-06-19": "Juneteenth National Independence Day", "2027-07-04": "Independence Day", "2027-07-05": "Independence Day (observed)", "2027-09-06": "Labor Day", "2027-10-11": "Columbus Day", "2027-11-11": "Veterans Day", "2027-11-25": "Thanksgiving Day", "2027-12-24": "Christmas Day (observed)", "2027-12-25": "Christmas Day", "2027-12-31": "New Year's Day (observed)" },
+    2028: { "2028-01-01": "New Year's Day", "2028-01-17": "Birthday of Martin Luther King, Jr.", "2028-02-21": "Washington's Birthday", "2028-05-29": "Memorial Day", "2028-06-19": "Juneteenth National Independence Day", "2028-07-04": "Independence Day", "2028-09-04": "Labor Day", "2028-10-09": "Columbus Day", "2028-11-10": "Veterans Day (observed)", "2028-11-11": "Veterans Day", "2028-11-23": "Thanksgiving Day", "2028-12-25": "Christmas Day" }
+  },
+  uk: {
+    2026: { "2026-01-01": "New Year's Day", "2026-04-03": "Good Friday", "2026-04-06": "Easter Monday", "2026-05-04": "Early May bank holiday", "2026-05-25": "Spring bank holiday", "2026-08-31": "Summer bank holiday", "2026-12-25": "Christmas Day", "2026-12-28": "Boxing Day (substitute day)" },
+    2027: { "2027-01-01": "New Year's Day", "2027-03-26": "Good Friday", "2027-03-29": "Easter Monday", "2027-05-03": "Early May bank holiday", "2027-05-31": "Spring bank holiday", "2027-08-30": "Summer bank holiday", "2027-12-27": "Christmas Day (substitute day)", "2027-12-28": "Boxing Day (substitute day)" },
+    2028: { "2028-01-03": "New Year's Day (substitute day)", "2028-04-14": "Good Friday", "2028-04-17": "Easter Monday", "2028-05-01": "Early May bank holiday", "2028-05-29": "Spring bank holiday", "2028-08-28": "Summer bank holiday", "2028-12-25": "Christmas Day", "2028-12-26": "Boxing Day" }
+  },
+  ca: {
+    2026: { "2026-01-01": "New Year's Day", "2026-04-03": "Good Friday", "2026-04-06": "Easter Monday", "2026-05-18": "Victoria Day", "2026-07-01": "Canada Day", "2026-09-07": "Labour Day", "2026-09-30": "National Day for Truth and Reconciliation", "2026-10-12": "Thanksgiving Day", "2026-11-11": "Remembrance Day", "2026-12-25": "Christmas Day", "2026-12-26": "Boxing Day", "2026-12-28": "Boxing Day (observed)" },
+    2027: { "2027-01-01": "New Year's Day", "2027-03-26": "Good Friday", "2027-03-29": "Easter Monday", "2027-05-24": "Victoria Day", "2027-07-01": "Canada Day", "2027-09-06": "Labour Day", "2027-09-30": "National Day for Truth and Reconciliation", "2027-10-11": "Thanksgiving Day", "2027-11-11": "Remembrance Day", "2027-12-25": "Christmas Day", "2027-12-26": "Boxing Day", "2027-12-27": "Christmas Day (observed)", "2027-12-28": "Boxing Day (observed)" },
+    2028: { "2028-01-01": "New Year's Day", "2028-01-03": "New Year's Day (observed)", "2028-04-14": "Good Friday", "2028-04-17": "Easter Monday", "2028-05-22": "Victoria Day", "2028-07-01": "Canada Day", "2028-07-03": "Canada Day (observed)", "2028-09-04": "Labour Day", "2028-09-30": "National Day for Truth and Reconciliation", "2028-10-02": "National Day for Truth and Reconciliation (observed)", "2028-10-09": "Thanksgiving Day", "2028-11-11": "Remembrance Day", "2028-11-13": "Remembrance Day (observed)", "2028-12-25": "Christmas Day", "2028-12-26": "Boxing Day" }
+  },
+  au: {
+    2026: { "2026-01-01": "New Year's Day", "2026-01-26": "Australia Day", "2026-04-03": "Good Friday", "2026-04-06": "Easter Monday", "2026-04-25": "Anzac Day", "2026-04-27": "Anzac Day (additional day)", "2026-06-08": "King's Birthday", "2026-12-25": "Christmas Day", "2026-12-26": "Boxing Day", "2026-12-28": "Boxing Day (additional day)" },
+    2027: { "2027-01-01": "New Year's Day", "2027-01-26": "Australia Day", "2027-03-26": "Good Friday", "2027-03-29": "Easter Monday", "2027-04-25": "Anzac Day", "2027-04-26": "Anzac Day (additional day)", "2027-06-14": "King's Birthday", "2027-12-25": "Christmas Day", "2027-12-26": "Boxing Day", "2027-12-27": "Christmas Day (additional day)", "2027-12-28": "Boxing Day (additional day)" },
+    2028: { "2028-01-01": "New Year's Day", "2028-01-03": "New Year's Day (additional day)", "2028-01-26": "Australia Day", "2028-04-14": "Good Friday", "2028-04-17": "Easter Monday", "2028-04-25": "Anzac Day", "2028-06-12": "King's Birthday", "2028-12-25": "Christmas Day", "2028-12-26": "Boxing Day" }
+  }
+};
+// [SEC:date-parse]
+/**
+ * Check a YYYY-MM-DD string and return its calendar parts.
+ * @param {string} str - date text in YYYY-MM-DD form.
+ * @returns {{y:number,m:number,d:number}|null} Parts, or null when the text is not a real date.
+ * EDGE: rejects 2026-02-30, wrong padding, non-strings and years outside 1900-2200.
+ * WHY: strict UTC ISO dates avoid daylight-saving shifts in every later calculation.
+ */
+function parseDate(str) {
+  if (typeof str !== "string") return null;
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str.trim());
+  if (!m) return null;
+  var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  if (y < 1900 || y > 2200) return null;
+  if (mo < 1 || mo > 12) return null;
+  if (d < 1 || d > daysInMonth(y, mo)) return null;
+  return { y: y, m: mo, d: d };
+}
+/**
+ * Tell whether a year is a leap year by the Gregorian rule.
+ * @param {number} y - full year (1900-2200).
+ * @returns {boolean} True for leap years (divisible by 4, not 100 unless 400).
+ * EDGE: 2000 is a leap year; 1900 and 2100 are not.
+ * WHY: the Gregorian rule fixes February length and yearly grids.
+ */
+function isLeapYear(y) {
+  return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+}
+/**
+ * Number of days in a month.
+ * @param {number} y - full year.
+ * @param {number} m - month 1-12.
+ * @returns {number} 28 to 31.
+ * EDGE: February follows the Gregorian leap-year rule; out-of-range months give 0.
+ * WHY: one place owns month lengths for grids, clamps and test cases.
+ */
+function daysInMonth(y, m) {
+  if (m < 1 || m > 12) return 0;
+  var lens = [31, isLeapYear(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return lens[m - 1];
+}
+/**
+ * Pad a number to two digits.
+ * @param {number} n - value 0-99.
+ * @returns {string} Two-character text.
+ * EDGE: values over 99 are returned as-is.
+ * WHY: keeps ISO strings fixed width for strict parsing.
+ */
+function pad2(n) {
+  return (n < 10 ? "0" : "") + String(n);
+}
+/**
+ * Build a YYYY-MM-DD string from parts.
+ * @param {number} y - year.
+ * @param {number} m - month 1-12.
+ * @param {number} d - day 1-31.
+ * @returns {string} ISO date text.
+ * EDGE: no validation; callers pass real dates.
+ * WHY: every lookup key and print title uses one ISO format.
+ */
+function toISO(y, m, d) {
+  return String(y) + "-" + pad2(m) + "-" + pad2(d);
+}
+// [SEC:date-math]
+/**
+ * Add whole days to a date using UTC arithmetic.
+ * @param {number} y - year.
+ * @param {number} m - month 1-12.
+ * @param {number} d - day 1-31.
+ * @param {number} n - days to add (may be negative).
+ * @returns {{y:number,m:number,d:number}} New date parts.
+ * EDGE: crosses month and year borders; UTC avoids DST jumps.
+ * WHY: grid lead/trail cells and week starts are day offsets from an anchor.
+ */
+function addDays(y, m, d, n) {
+  var t = Date.UTC(y, m - 1, d) + n * 86400000;
+  var dt = new Date(t);
+  return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+}
+/**
+ * Weekday of a date.
+ * @param {number} y - year.
+ * @param {number} m - month 1-12.
+ * @param {number} d - day 1-31.
+ * @returns {number} 0 = Sunday to 6 = Saturday.
+ * EDGE: uses UTC so local time zones never shift the weekday.
+ * WHY: grids and week alignment need one weekday index.
+ */
+function dayOfWeek(y, m, d) {
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+/**
+ * ISO 8601 week number (Monday-based) for a date.
+ * @param {number} y - year.
+ * @param {number} m - month 1-12.
+ * @param {number} d - day 1-31.
+ * @returns {number} 1 to 53.
+ * EDGE: week belongs to the year of its Thursday, so early January can be week 52/53.
+ * WHY: weekly month rows show ISO week numbers per the spec.
+ */
+function isoWeekNumber(y, m, d) {
+  var t = Date.UTC(y, m - 1, d);
+  var day = new Date(t).getUTCDay() || 7;
+  var thu = new Date(t + (4 - day) * 86400000);
+  var y0 = thu.getUTCFullYear();
+  var start = Date.UTC(y0, 0, 1);
+  return Math.floor((thu.getTime() - start) / 86400000 / 7) + 1;
+}
+/**
+ * Format a date in long form for sheet titles.
+ * @param {number} y - year.
+ * @param {number} m - month 1-12.
+ * @param {number} d - day 1-31.
+ * @returns {string} Example: "Friday, December 25, 2026".
+ * EDGE: month names are English constants; no Intl data needed.
+ * WHY: daily planner titles must match the spec example exactly.
+ */
+function formatLongDate(y, m, d) {
+  return DAY_NAMES[dayOfWeek(y, m, d)] + ", " + MONTH_NAMES[m - 1] + " " + d + ", " + y;
+}
+/**
+ * Short weekday labels in the chosen week order.
+ * @param {string} weekStart - "monday" or "sunday".
+ * @returns {string[]} Seven short labels starting on the chosen day.
+ * EDGE: unknown values fall back to Monday order.
+ * WHY: table headers and habit letters share one order.
+ */
+function weekdayShort(weekStart) {
+  return weekStart === "sunday" ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+}
+/**
+ * Offset from the first day of a week to a weekday index.
+ * @param {number} dow - weekday 0 (Sunday) to 6 (Saturday).
+ * @param {string} weekStart - "monday" or "sunday".
+ * @returns {number} 0 to 6 column index.
+ * EDGE: Monday start maps Sunday to column 6.
+ * WHY: month grids and week starts both use this alignment.
+ */
+function weekColumn(dow, weekStart) {
+  return weekStart === "sunday" ? dow : (dow + 6) % 7;
+}
+// [SEC:normalize-settings]
+/**
+ * Coerce one value to an integer within range.
+ * @param {*} raw - user or stored value.
+ * @param {number} min - lowest allowed value.
+ * @param {number} max - highest allowed value.
+ * @param {number} fallback - value used when the input is not a number.
+ * @returns {number} Integer clamped to range.
+ * EDGE: NaN and non-numeric text use the fallback; decimals are cut toward zero.
+ * WHY: every numeric option must be finite and in range before building sheets.
+ */
+function clampInt(raw, min, max, fallback) {
+  var n = typeof raw === "number" ? raw : Number(String(raw == null ? "" : raw).trim());
+  if (!isFinite(n)) return fallback;
+  n = Math.trunc(n);
+  if (n < min) return min;
+  if (n > max) return max;
+  return n;
+}
+/**
+ * Clean a list of short line items (habits or chores).
+ * @param {*} raw - string with one item per line, or array of strings.
+ * @param {number} maxItems - maximum rows to keep.
+ * @param {number} maxLen - maximum characters per item.
+ * @returns {string[]} Trimmed, non-empty, capped items.
+ * EDGE: blank lines, non-strings and extra-long text are trimmed or cut.
+ * WHY: habit and chore lists share the same per-item limits.
+ */
+function normalizeItems(raw, maxItems, maxLen) {
+  var list = Array.isArray(raw) ? raw : String(raw == null ? "" : raw).split(/\r?\n/);
+  var out = [];
+  for (var i = 0; i < list.length && out.length < maxItems; i++) {
+    var t = String(list[i] == null ? "" : list[i]).trim().slice(0, maxLen);
+    if (t) out.push(t);
+  }
+  return out;
+}
+/**
+ * Validate and clamp all planner settings, collecting warnings.
+ * @param {Object} raw - option values from the form or a test call.
+ * @returns {{settings:Object,warnings:string[]}} Normalized settings plus clamp notes.
+ * EDGE: type bogus -> monthly; year 2019 -> 2020; year 2041 -> 2040; month 13 -> 12; bad anchor -> 2026-12-18.
+ * WHY: the preview and renderer never see out-of-range options.
+ */
+function normalizeSettings(raw) {
+  var r = raw && typeof raw === "object" ? raw : {};
+  var warnings = [];
+  var s = {};
+  s.type = TYPES.indexOf(r.type) >= 0 ? r.type : "monthly";
+  if (s.type !== r.type && r.type !== undefined) warnings.push(MSG.typeFallback);
+  var yrRaw = r.year == null ? "" : String(r.year).trim();
+  var yr = yrRaw === "" ? DEFAULT_SETTINGS.year : Number(yrRaw);
+  if (!isFinite(yr)) yr = DEFAULT_SETTINGS.year;
+  yr = Math.trunc(yr);
+  if (yr < LIMITS.MIN_YEAR) { yr = LIMITS.MIN_YEAR; warnings.push(MSG.yearClamp); }
+  if (yr > LIMITS.MAX_YEAR) { yr = LIMITS.MAX_YEAR; warnings.push(MSG.yearClamp); }
+  s.year = yr;
+  var moRaw = r.month == null ? "" : String(r.month).trim();
+  var mo = moRaw === "" ? DEFAULT_SETTINGS.month : Number(moRaw);
+  if (!isFinite(mo) || Math.trunc(mo) < 1 || Math.trunc(mo) > 12) { mo = DEFAULT_SETTINGS.month; warnings.push(MSG.monthFallback); }
+  s.month = Math.trunc(mo);
+  var ad = parseDate(r.anchorDate);
+  if (!ad) { ad = parseDate(DEFAULT_SETTINGS.anchorDate); if (r.anchorDate !== undefined) warnings.push(MSG.anchorFallback); }
+  s.anchorDate = toISO(ad.y, ad.m, ad.d);
+  s.weekStart = (r.weekStart === "monday" || r.weekStart === "sunday") ? r.weekStart : "monday";
+  if (r.weekStart !== undefined && s.weekStart !== r.weekStart) warnings.push(MSG.weekFallback);
+  s.paper = (r.paper === "a4" || r.paper === "letter") ? r.paper : "a4";
+  if (r.paper !== undefined && s.paper !== r.paper) warnings.push(MSG.paperFallback);
+  s.orientation = (r.orientation === "portrait" || r.orientation === "landscape") ? r.orientation : "portrait";
+  if (r.orientation !== undefined && s.orientation !== r.orientation) warnings.push(MSG.orientFallback);
+  s.theme = (r.theme === "minimal" || r.theme === "bold" || r.theme === "pastel" || r.theme === "ink") ? r.theme : "minimal";
+  if (r.theme !== undefined && s.theme !== r.theme) warnings.push(MSG.themeFallback);
+  s.fontSize = (r.fontSize === "compact" || r.fontSize === "normal" || r.fontSize === "large") ? r.fontSize : "normal";
+  if (r.fontSize !== undefined && s.fontSize !== r.fontSize) warnings.push(MSG.fontFallback);
+  s.weekNumbers = r.weekNumbers === true;
+  s.miniMonths = r.miniMonths === undefined ? true : r.miniMonths === true;
+  s.notesSidebar = r.notesSidebar === undefined ? true : r.notesSidebar === true;
+  s.eventLegend = r.eventLegend === undefined ? true : r.eventLegend === true;
+  s.holidaySet = HOLIDAY_SETS.indexOf(r.holidaySet) >= 0 ? r.holidaySet : "off";
+  if (r.holidaySet !== undefined && r.holidaySet !== "off" && s.holidaySet !== r.holidaySet) warnings.push(MSG.holidayFallback);
+  s.habitTitle = String(r.habitTitle == null ? "" : r.habitTitle).trim().slice(0, 60) || DEFAULT_SETTINGS.habitTitle;
+  s.habits = normalizeItems(r.habits, LIMITS.MAX_HABITS, LIMITS.MAX_LINE_ITEM);
+  s.choreTitle = String(r.choreTitle == null ? "" : r.choreTitle).trim().slice(0, 60) || DEFAULT_SETTINGS.choreTitle;
+  s.chores = normalizeItems(r.chores, LIMITS.MAX_CHORES, LIMITS.MAX_CHORE_TEXT);
+  s.notesTitle = String(r.notesTitle == null ? "" : r.notesTitle).trim().slice(0, 60) || DEFAULT_SETTINGS.notesTitle;
+  return { settings: s, warnings: warnings };
+}
+// [SEC:normalize-events]
+/**
+ * Clean the event list for one year and apply the per-year cap.
+ * @param {Array} list - items with date, text and colour.
+ * @param {number} [year] - keep only events in this year (optional).
+ * @returns {{events:Array,warnings:string[]}} Clean events: id, date, text, color.
+ * EDGE: bad dates and blank text are dropped; text is cut to 60 chars; unknown colours become blue; over 200 is cut.
+ * WHY: events reach the DOM and legend only through this whitelist.
+ */
+function normalizeEvents(list, year) {
+  var out = [];
+  var warnings = [];
+  if (!Array.isArray(list)) return { events: out, warnings: warnings };
+  for (var i = 0; i < list.length; i++) {
+    var it = list[i];
+    if (!it || typeof it !== "object") continue;
+    var dt = parseDate(it.date);
+    if (!dt) continue;
+    if (year && dt.y !== year) continue;
+    var text = String(it.text == null ? "" : it.text).trim().slice(0, LIMITS.MAX_EVENT_TEXT);
+    if (!text) continue;
+    var color = COLOR_KEYS.indexOf(it.color) >= 0 ? it.color : "blue";
+    out.push({ id: it.id == null ? 0 : it.id, date: toISO(dt.y, dt.m, dt.d), text: text, color: color });
+  }
+  if (out.length > LIMITS.MAX_EVENTS_PER_YEAR) {
+    out.length = LIMITS.MAX_EVENTS_PER_YEAR;
+    warnings.push(MSG.eventCap);
+  }
+  return { events: out, warnings: warnings };
+}
+/**
+ * Clean the custom-date list for one year and apply the per-year cap.
+ * @param {Array} list - items with date and label.
+ * @param {number} [year] - keep only dates in this year (optional).
+ * @returns {{custom:Array,warnings:string[]}} Clean custom dates: id, date, label.
+ * EDGE: bad dates and blank labels are dropped; labels are cut to 40 chars; over 100 is cut.
+ * WHY: custom labels are user text and must be trimmed before placing them on a sheet.
+ */
+function normalizeCustom(list, year) {
+  var out = [];
+  var warnings = [];
+  if (!Array.isArray(list)) return { custom: out, warnings: warnings };
+  for (var i = 0; i < list.length; i++) {
+    var it = list[i];
+    if (!it || typeof it !== "object") continue;
+    var dt = parseDate(it.date);
+    if (!dt) continue;
+    if (year && dt.y !== year) continue;
+    var label = String(it.label == null ? "" : it.label).trim().slice(0, LIMITS.MAX_LABEL);
+    if (!label) continue;
+    out.push({ id: it.id == null ? 0 : it.id, date: toISO(dt.y, dt.m, dt.d), label: label });
+  }
+  if (out.length > LIMITS.MAX_CUSTOM_PER_YEAR) {
+    out.length = LIMITS.MAX_CUSTOM_PER_YEAR;
+    warnings.push(MSG.customCap);
+  }
+  return { custom: out, warnings: warnings };
+}
+// [SEC:holiday-lookup]
+/**
+ * Holiday name for one date in the chosen set.
+ * @param {string} set - "off", "us", "uk", "ca" or "au".
+ * @param {string} iso - ISO date YYYY-MM-DD.
+ * @returns {string} Holiday name, or "" when none or no table.
+ * EDGE: years outside 2026-2028 have no table and return "".
+ * WHY: all holiday marks and the holiday note use this single lookup.
+ */
+function holidayName(set, iso) {
+  if (!HOLIDAY_SETS.includes(set) || set === "off") return "";
+  var y = Number(String(iso).slice(0, 4));
+  var table = HOLIDAYS[set] && HOLIDAYS[set][y];
+  if (!table) return "";
+  return table[iso] || "";
+}
+/**
+ * Note shown under the preview that names the holiday source and coverage.
+ * @param {string} set - holiday set id.
+ * @param {number} year - year shown on the sheet.
+ * @returns {string} Source and coverage note, the no-data message, or "" when off.
+ * EDGE: any other year returns the fixed no-data message from the spec.
+ * WHY: the page must state coverage and that local dates vary.
+ */
+function holidayNote(set, year) {
+  if (!HOLIDAY_SETS.includes(set) || set === "off") return "";
+  if (!HOLIDAYS[set][year]) return MSG.holidayNone;
+  return HOLIDAY_SOURCES[set] + " Holiday tables cover 2026–2028.";
+}
+/**
+ * Group events or custom dates by ISO date.
+ * @param {Array} list - items with a date property.
+ * @returns {Object} Map ISO date -> array of items.
+ * EDGE: missing dates are ignored.
+ * WHY: month cells and day columns look up items by date in O(1).
+ */
+function groupByDate(list) {
+  var map = {};
+  for (var i = 0; i < list.length; i++) {
+    var it = list[i];
+    if (!it || !it.date) continue;
+    if (!map[it.date]) map[it.date] = [];
+    map[it.date].push(it);
+  }
+  return map;
+}
+/**
+ * Sort a copy of items by date then text.
+ * @param {Array} list - event items.
+ * @returns {Array} Sorted copy.
+ * EDGE: items without text sort as empty strings.
+ * WHY: legends and event lists must show a stable order.
+ */
+function sortedEvents(list) {
+  return list.slice().sort(function (a, b) {
+    if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+    var ta = String(a.text || ""), tb = String(b.text || "");
+    return ta < tb ? -1 : ta > tb ? 1 : 0;
+  });
+}
+// [SEC:build-monthly]
+/**
+ * Build one mini-month grid (day cells only) for side panels and yearly view.
+ * @param {number} y - year.
+ * @param {number} m - month 1-12.
+ * @param {string} weekStart - "monday" or "sunday".
+ * @param {string} holidaySet - holiday set id.
+ * @param {Object} evMap - date map of events.
+ * @returns {{year:number,month:number,name:string,weekdayLabels:string[],weeks:Array}} Mini month data.
+ * EDGE: lead and trail cells are marked inMonth false; event dots show the first event colour.
+ * WHY: mini months and the yearly overview use the same month math.
+ */
+function buildMiniMonth(y, m, weekStart, holidaySet, evMap) {
+  var dim = daysInMonth(y, m);
+  var offset = weekColumn(dayOfWeek(y, m, 1), weekStart);
+  var first = addDays(y, m, 1, -offset);
+  var total = Math.ceil((offset + dim) / 7) * 7;
+  var weeks = [];
+  for (var r = 0; r < total / 7; r++) {
+    var cells = [];
+    for (var c = 0; c < 7; c++) {
+      var dt = addDays(first.y, first.m, first.d, r * 7 + c);
+      var iso = toISO(dt.y, dt.m, dt.d);
+      var evs = evMap[iso] || [];
+      cells.push({ day: dt.d, iso: iso, inMonth: dt.y === y && dt.m === m, holiday: holidayName(holidaySet, iso), hasEvent: evs.length > 0, eventColor: evs.length ? evs[0].color : "" });
+    }
+    weeks.push(cells);
+  }
+  return { year: y, month: m, name: MONTH_NAMES[m - 1] + " " + y, weekdayLabels: weekdayShort(weekStart), weeks: weeks };
+}
+/**
+ * Build the monthly calendar data.
+ * @param {Object} s - normalized settings.
+ * @param {Array} events - clean events.
+ * @param {Array} custom - clean custom dates.
+ * @returns {Object} Month title, weekday labels, week rows, mini months and notes line count.
+ * EDGE: cells show at most 3 events and 2 custom labels; extras are counted for "+N more".
+ * WHY: the renderer only draws what this pure builder returns.
+ */
+function buildMonthlyData(s, events, custom) {
+  var dim = daysInMonth(s.year, s.month);
+  var offset = weekColumn(dayOfWeek(s.year, s.month, 1), s.weekStart);
+  var first = addDays(s.year, s.month, 1, -offset);
+  var total = Math.ceil((offset + dim) / 7) * 7;
+  var evMap = groupByDate(events), cuMap = groupByDate(custom);
+  var weeks = [];
+  for (var r = 0; r < total / 7; r++) {
+    var days = [];
+    for (var c = 0; c < 7; c++) {
+      var dt = addDays(first.y, first.m, first.d, r * 7 + c);
+      var iso = toISO(dt.y, dt.m, dt.d);
+      var dow = dayOfWeek(dt.y, dt.m, dt.d);
+      var allEv = evMap[iso] || [];
+      var allCu = cuMap[iso] || [];
+      days.push({
+        iso: iso, day: dt.d, inMonth: dt.y === s.year && dt.m === s.month,
+        weekend: dow === 0 || dow === 6, holiday: holidayName(s.holidaySet, iso),
+        events: allEv.slice(0, LIMITS.MAX_MONTH_EVENTS), moreEvents: Math.max(0, allEv.length - LIMITS.MAX_MONTH_EVENTS),
+        custom: allCu.slice(0, LIMITS.MAX_MONTH_CUSTOM).map(function (x) { return x.label; }),
+        moreCustom: Math.max(0, allCu.length - LIMITS.MAX_MONTH_CUSTOM)
+      });
+    }
+    var fd = days[0];
+    weeks.push({ weekNo: isoWeekNumber(fd.iso.slice(0, 4) * 1, fd.iso.slice(5, 7) * 1, fd.iso.slice(8, 10) * 1), days: days });
+  }
+  var prev = addDays(s.year, s.month, 1, -1);
+  var next = addDays(s.year, s.month, daysInMonth(s.year, s.month), 1);
+  var miniMonths = [buildMiniMonth(prev.y, prev.m, s.weekStart, s.holidaySet, evMap), buildMiniMonth(next.y, next.m, s.weekStart, s.holidaySet, evMap)];
+  return {
+    kind: "monthly", year: s.year, month: s.month, monthName: MONTH_NAMES[s.month - 1],
+    title: MONTH_NAMES[s.month - 1] + " " + s.year, weekdayLabels: weekdayShort(s.weekStart),
+    weeks: weeks, weekCount: weeks.length, dayCount: dim, leadDay: first.d, leadMonth: MONTH_NAMES[first.m - 1],
+    miniMonths: miniMonths, noteLines: LIMITS.NOTES_SIDEBAR_LINES
+  };
+}
+// [SEC:build-yearly]
+/**
+ * Build the yearly overview data (12 mini months).
+ * @param {Object} s - normalized settings.
+ * @param {Array} events - clean events.
+ * @param {Array} custom - clean custom dates (unused marks kept for signature parity).
+ * @returns {Object} Year title and 12 month grids with event dots and holiday marks.
+ * EDGE: February length follows leap years (2028 has 29 days, 2027 has 28).
+ * WHY: the yearly sheet is exactly 12 buildMiniMonth grids.
+ */
+function buildYearlyData(s, events) {
+  var evMap = groupByDate(events);
+  var months = [];
+  for (var m = 1; m <= 12; m++) months.push(buildMiniMonth(s.year, m, s.weekStart, s.holidaySet, evMap));
+  return { kind: "yearly", year: s.year, title: String(s.year), months: months };
+}
+// [SEC:build-weekly]
+/**
+ * First day of the week that holds the anchor date.
+ * @param {string} anchorDate - ISO date text.
+ * @param {string} weekStart - "monday" or "sunday".
+ * @returns {{y:number,m:number,d:number}} Week start date parts.
+ * EDGE: bad anchor text falls back to 2026-12-18.
+ * WHY: weekly, meal and chore sheets all begin on this day.
+ */
+function weekStartOf(anchorDate, weekStart) {
+  var a = parseDate(anchorDate) || parseDate(DEFAULT_SETTINGS.anchorDate);
+  var offset = weekColumn(dayOfWeek(a.y, a.m, a.d), weekStart);
+  return addDays(a.y, a.m, a.d, -offset);
+}
+/**
+ * Build the seven day rows for a week.
+ * @param {Object} start - week start parts.
+ * @param {Object} s - normalized settings.
+ * @param {Array} events - clean events.
+ * @param {Array} custom - clean custom dates.
+ * @returns {Array} Seven day objects with holiday, events and custom labels.
+ * EDGE: each day shows up to 8 events and 3 custom labels; extras are counted.
+ * WHY: weekly, meal and chore views share the same seven-day list.
+ */
+function buildWeekDays(start, s, events, custom) {
+  var evMap = groupByDate(events), cuMap = groupByDate(custom);
+  var days = [];
+  for (var i = 0; i < 7; i++) {
+    var dt = addDays(start.y, start.m, start.d, i);
+    var iso = toISO(dt.y, dt.m, dt.d);
+    var allEv = evMap[iso] || [];
+    var allCu = cuMap[iso] || [];
+    days.push({
+      iso: iso, dow: dayOfWeek(dt.y, dt.m, dt.d), day: dt.d, month: dt.m, year: dt.y,
+      weekday: weekdayShort(s.weekStart)[i], weekdayLong: DAY_NAMES[dayOfWeek(dt.y, dt.m, dt.d)],
+      holiday: holidayName(s.holidaySet, iso), weekend: dayOfWeek(dt.y, dt.m, dt.d) === 0 || dayOfWeek(dt.y, dt.m, dt.d) === 6,
+      events: allEv.slice(0, LIMITS.MAX_WEEK_EVENTS), moreEvents: Math.max(0, allEv.length - LIMITS.MAX_WEEK_EVENTS),
+      custom: allCu.slice(0, LIMITS.MAX_WEEK_CUSTOM).map(function (x) { return x.label; }),
+      moreCustom: Math.max(0, allCu.length - LIMITS.MAX_WEEK_CUSTOM)
+    });
+  }
+  return days;
+}
+/**
+ * Build the weekly planner data.
+ * @param {Object} s - normalized settings.
+ * @param {Array} events - clean events.
+ * @param {Array} custom - clean custom dates.
+ * @returns {Object} Week title, start date, seven days and notes line count.
+ * EDGE: anchor 2026-12-18 with Monday start gives Mon Dec 14 to Sun Dec 20, 2026.
+ * WHY: the weekly sheet and print title depend on the resolved week start.
+ */
+function buildWeeklyData(s, events, custom) {
+  var start = weekStartOf(s.anchorDate, s.weekStart);
+  var days = buildWeekDays(start, s, events, custom);
+  var end = days[6];
+  return {
+    kind: "weekly", startISO: toISO(start.y, start.m, start.d), days: days,
+    title: "Week of " + formatLongDate(start.y, start.m, start.d).replace(/^[A-Za-z]+, /, ""),
+    range: MONTH_NAMES[start.m - 1] + " " + start.d + " – " + MONTH_NAMES[end.month - 1] + " " + end.day + ", " + end.year,
+    noteLines: LIMITS.NOTES_SIDEBAR_LINES
+  };
+}
+// [SEC:build-daily]
+/**
+ * Build the daily planner data.
+ * @param {Object} s - normalized settings.
+ * @param {Array} events - clean events.
+ * @param {Array} custom - clean custom dates.
+ * @returns {Object} Date title, "On this day" lines and more count.
+ * EDGE: lines combine holiday, custom labels and events, capped at 12 lines.
+ * WHY: the daily sheet lists one day's items in one place.
+ */
+function buildDailyData(s, events, custom) {
+  var a = parseDate(s.anchorDate) || parseDate(DEFAULT_SETTINGS.anchorDate);
+  var iso = toISO(a.y, a.m, a.d);
+  var evMap = groupByDate(events), cuMap = groupByDate(custom);
+  var lines = [];
+  var hol = holidayName(s.holidaySet, iso);
+  if (hol) lines.push({ text: hol, color: "", tag: "Holiday" });
+  var cus = (cuMap[iso] || []);
+  for (var i = 0; i < cus.length; i++) lines.push({ text: cus[i].label, color: "", tag: "Custom" });
+  var evs = sortedEvents(evMap[iso] || []);
+  for (var j = 0; j < evs.length; j++) lines.push({ text: evs[j].text, color: evs[j].color, tag: "Event" });
+  var more = Math.max(0, lines.length - LIMITS.MAX_DAY_LINES);
+  return {
+    kind: "daily", iso: iso, year: a.y, month: a.m, day: a.d,
+    title: formatLongDate(a.y, a.m, a.d), lines: lines.slice(0, LIMITS.MAX_DAY_LINES), more: more
+  };
+}
+// [SEC:build-habit]
+/**
+ * Build the habit tracker data for the selected month.
+ * @param {Object} s - normalized settings.
+ * @param {Array} events - clean events.
+ * @param {Array} custom - clean custom dates.
+ * @returns {Object} Title, habits and one column per day of the month.
+ * EDGE: day columns equal the month length (29 for Feb 2028, 28 for Feb 2027).
+ * WHY: habit columns and header marks follow the real month length.
+ */
+function buildHabitData(s, events, custom) {
+  var dim = daysInMonth(s.year, s.month);
+  var evMap = groupByDate(events), cuMap = groupByDate(custom);
+  var letters = weekdayShort(s.weekStart);
+  var days = [];
+  for (var d = 1; d <= dim; d++) {
+    var iso = toISO(s.year, s.month, d);
+    var dow = dayOfWeek(s.year, s.month, d);
+    days.push({ day: d, iso: iso, letter: DAY_NAMES[dow].slice(0, 1), weekend: dow === 0 || dow === 6, holiday: holidayName(s.holidaySet, iso), hasEvent: (evMap[iso] || []).length > 0, hasCustom: (cuMap[iso] || []).length > 0 });
+  }
+  return {
+    kind: "habit", title: s.habitTitle || DEFAULT_SETTINGS.habitTitle, year: s.year, month: s.month,
+    monthName: MONTH_NAMES[s.month - 1], dayCount: dim, days: days, habits: s.habits.slice(0, LIMITS.MAX_HABITS),
+    weekdayLetters: letters
+  };
+}
+// [SEC:build-meal]
+/**
+ * Build the meal planner data (7 days x 4 meals).
+ * @param {Object} s - normalized settings.
+ * @param {Array} events - clean events.
+ * @param {Array} custom - clean custom dates.
+ * @returns {Object} Week days, meal row names and title.
+ * EDGE: holidays are marked on the day headers; grid cells stay blank for writing.
+ * WHY: the meal sheet is a printable blank weekly grid.
+ */
+function buildMealData(s, events, custom) {
+  var start = weekStartOf(s.anchorDate, s.weekStart);
+  var days = buildWeekDays(start, s, events, custom);
+  return {
+    kind: "meal", startISO: toISO(start.y, start.m, start.d), days: days,
+    meals: ["Breakfast", "Lunch", "Dinner", "Snack"],
+    title: "Meal Planner", range: "Week of " + MONTH_NAMES[start.m - 1] + " " + start.d + ", " + start.y
+  };
+}
+// [SEC:build-chore]
+/**
+ * Build the chore chart data.
+ * @param {Object} s - normalized settings.
+ * @param {Array} events - clean events.
+ * @param {Array} custom - clean custom dates.
+ * @returns {Object} Title, week days and chore rows.
+ * EDGE: up to 8 chores, each cut to 30 chars; blank rows fill the grid when none are given.
+ * WHY: the chore sheet is a weekly grid built from the same seven-day list.
+ */
+function buildChoreData(s, events, custom) {
+  var start = weekStartOf(s.anchorDate, s.weekStart);
+  var days = buildWeekDays(start, s, events, custom);
+  var chores = s.chores.slice(0, LIMITS.MAX_CHORES);
+  return {
+    kind: "chore", startISO: toISO(start.y, start.m, start.d), days: days, chores: chores, emptyRows: Math.max(0, 5 - chores.length),
+    title: s.choreTitle || DEFAULT_SETTINGS.choreTitle, range: "Week of " + MONTH_NAMES[start.m - 1] + " " + start.d + ", " + start.y
+  };
+}
+// [SEC:build-todo]
+/**
+ * Build the to-do and notes page data.
+ * @param {Object} s - normalized settings.
+ * @returns {Object} Title, month label and ruled line count.
+ * EDGE: title falls back to "My Notes" when blank.
+ * WHY: the notes sheet is a simple titled ruled page.
+ */
+function buildTodoData(s) {
+  return { kind: "todo", title: s.notesTitle || DEFAULT_SETTINGS.notesTitle, monthName: MONTH_NAMES[s.month - 1] + " " + s.year, lines: LIMITS.MAX_NOTES_LINES };
+}
+/**
+ * Build the event legend for the current view.
+ * @param {string} type - planner type.
+ * @param {Object} s - normalized settings.
+ * @param {Array} events - clean events.
+ * @param {Object} data - built view data.
+ * @returns {{items:Array,more:number}} Up to 24 legend items and the count cut off.
+ * EDGE: over 24 items are cut and counted for "+N more events".
+ * WHY: the legend lists only events visible in the current view.
+ */
+function buildLegend(type, s, events, data) {
+  var from = "", to = "";
+  if (type === "yearly") { from = toISO(s.year, 1, 1); to = toISO(s.year, 12, 31); }
+  else if (type === "weekly" || type === "meal" || type === "chore") {
+    var sd = parseDate(data.startISO); from = data.startISO; to = toISO(addDays(sd.y, sd.m, sd.d, 6).y, addDays(sd.y, sd.m, sd.d, 6).m, addDays(sd.y, sd.m, sd.d, 6).d);
+  }
+  else if (type === "daily") { from = data.iso; to = data.iso; }
+  else {
+    var dim = daysInMonth(s.year, s.month);
+    from = toISO(s.year, s.month, 1); to = toISO(s.year, s.month, dim);
+  }
+  var items = sortedEvents(events.filter(function (e) { return e.date >= from && e.date <= to; }));
+  var more = Math.max(0, items.length - LIMITS.MAX_LEGEND);
+  return { items: items.slice(0, LIMITS.MAX_LEGEND), more: more };
+}
+// [SEC:build-preview]
+/**
+ * Build everything the page needs for one preview and print.
+ * @param {Object} rawSettings - option values.
+ * @param {Array} rawEvents - event objects.
+ * @param {Array} rawCustom - custom date objects.
+ * @returns {Object} {ok,type,fileName:...} with data, warnings, legend, page sizes and print font.
+ * EDGE: all clamps and caps are applied here; the function never throws on bad input.
+ * WHY: one pure entry point lets reviewers test the whole planner without the DOM.
+ */
+function buildPreview(rawSettings, rawEvents, rawCustom) {
+  var ns = normalizeSettings(rawSettings);
+  var s = ns.settings;
+  var warnings = ns.warnings.slice();
+  // Weekly, daily, meal and chore sheets follow the anchor date, so use the anchor week's years (not the Year field).
+  var anchorType = s.type === "weekly" || s.type === "daily" || s.type === "meal" || s.type === "chore";
+  var viewYear = s.year, spanYears = null;
+  if (anchorType) {
+    var wkA = s.type === "daily" ? parseDate(s.anchorDate) : weekStartOf(s.anchorDate, s.weekStart);
+    var wkB = s.type === "daily" ? wkA : addDays(wkA.y, wkA.m, wkA.d, 6);
+    viewYear = wkA.y;
+    spanYears = [wkA.y, wkB.y];
+  }
+  var inSpan = function (list) {
+    if (!spanYears || !Array.isArray(list)) return list;
+    return list.filter(function (it) {
+      var p = it && typeof it === "object" ? parseDate(it.date) : null;
+      return p !== null && spanYears.indexOf(p.y) >= 0;
+    });
+  };
+  var evr = normalizeEvents(inSpan(rawEvents), spanYears ? undefined : s.year);
+  var cur = normalizeCustom(inSpan(rawCustom), spanYears ? undefined : s.year);
+  warnings = warnings.concat(evr.warnings, cur.warnings);
+  var events = evr.events, custom = cur.custom;
+  var data, fileName, sheetTitle;
+  if (s.type === "monthly") { data = buildMonthlyData(s, events, custom); fileName = "helpercove-calendar-" + s.year + "-" + pad2(s.month); sheetTitle = data.title; }
+  else if (s.type === "yearly") { data = buildYearlyData(s, events); fileName = "helpercove-calendar-" + s.year; sheetTitle = data.title + " Calendar"; }
+  else if (s.type === "weekly") { data = buildWeeklyData(s, events, custom); fileName = "helpercove-calendar-" + data.startISO; sheetTitle = data.title; }
+  else if (s.type === "daily") { data = buildDailyData(s, events, custom); fileName = "helpercove-calendar-" + data.iso; sheetTitle = data.title; }
+  else if (s.type === "habit") { data = buildHabitData(s, events, custom); fileName = "helpercove-calendar-" + s.year + "-" + pad2(s.month); sheetTitle = data.title; }
+  else if (s.type === "meal") { data = buildMealData(s, events, custom); fileName = "helpercove-calendar-" + data.startISO; sheetTitle = data.title; }
+  else if (s.type === "chore") { data = buildChoreData(s, events, custom); fileName = "helpercove-calendar-" + data.startISO; sheetTitle = data.title; }
+  else { data = buildTodoData(s); fileName = "helpercove-calendar-" + s.year + "-" + pad2(s.month); sheetTitle = data.title; }
+  var hnote = holidayNote(s.holidaySet, viewYear);
+  if (s.holidaySet !== "off" && !HOLIDAYS[s.holidaySet][viewYear]) warnings.push(MSG.holidayNone);
+  var paper = PAPER_SIZES[s.paper];
+  var land = s.orientation === "landscape";
+  var legend = buildLegend(s.type, s, events, data);
+  return {
+    ok: true, type: s.type, settings: s, fileName: fileName, sheetTitle: sheetTitle,
+    size: paper.label, paper: s.paper, orientation: s.orientation,
+    pageW: land ? paper.h : paper.w, pageH: land ? paper.w : paper.h,
+    theme: s.theme, fontClass: s.fontSize, fontScale: FONT_SCALES[s.fontSize], printFont: PRINT_FONTS[s.fontSize],
+    holiday: s.holidaySet, holidayNote: hnote, data: data, legend: legend, warnings: warnings,
+    eventCount: events.length, customCount: custom.length
+  };
+}
+    /* ===== ZONE 3 END ===== */
+    /* ===== ZONE 4 START: DOM Controller ===== */
+// [SEC:state]
+// [DECISION] Session memory only: events and custom dates live in this JS object and clear when the page is refreshed or closed.
+const state = { events: [], custom: [], editId: null, nextId: 1 };
+const BASE_TITLE = document.title;
+/**
+ * Find one element by id.
+ * @param {string} id - element id.
+ * @returns {HTMLElement} The element.
+ * EDGE: returns null when the id is missing; callers use known ids only.
+ * WHY: one lookup helper keeps the controller short.
+ */
+function $(id) {
+  return document.getElementById(id);
+}
+/**
+ * Create an element with an optional class and text.
+ * @param {string} tag - element tag name.
+ * @param {string} [cls] - class attribute text.
+ * @param {string} [text] - textContent value.
+ * @returns {HTMLElement} The new element.
+ * EDGE: text is always set with textContent, never as markup.
+ * WHY: all sheet content is built from nodes so user text can never inject HTML.
+ */
+function el(tag, cls, text) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined && text !== null) n.textContent = String(text);
+  return n;
+}
+/**
+ * Show a message in the tool status line.
+ * @param {string} msg - message text.
+ * @param {string} [kind] - "ok", "err" or empty.
+ * @returns {void}
+ * EDGE: an empty message clears the line.
+ * WHY: every action reports through one aria-live region.
+ */
+function setStatus(msg, kind) {
+  var node = $("statusMsg");
+  node.textContent = msg || "";
+  node.className = "status " + (kind || "");
+}
+// [SECURITY] event text, labels and option values are trimmed and validated before use; output reaches the page only through textContent.
+// [SEC:events-form]
+/**
+ * Read all option controls into a plain object.
+ * @returns {Object} Raw settings for buildPreview.
+ * EDGE: numbers stay as text; normalizeSettings parses and clamps them.
+ * WHY: the form and the pure builder share one settings shape.
+ */
+function readSettings() {
+  return {
+    type: $("typeSel").value, year: $("yearIn").value, month: $("monthSel").value,
+    anchorDate: $("anchorIn").value, weekStart: $("weekStartSel").value,
+    paper: $("paperSel").value, orientation: $("orientSel").value,
+    theme: $("themeSel").value, fontSize: $("fontSel").value,
+    weekNumbers: $("weekNoChk").checked, miniMonths: $("miniChk").checked,
+    notesSidebar: $("notesChk").checked, eventLegend: $("legendChk").checked,
+    holidaySet: $("holidaySel").value, habitTitle: $("habitTitleIn").value,
+    habits: $("habitsIn").value.split(/\r?\n/), choreTitle: $("choreTitleIn").value,
+    chores: $("choresIn").value.split(/\r?\n/), notesTitle: $("notesTitleIn").value
+  };
+}
+/**
+ * Show or hide the extra fields for the chosen planner type.
+ * @param {string} type - normalized planner type.
+ * @returns {void}
+ * EDGE: other types hide all three field groups.
+ * WHY: habit, chore and notes options only apply to their own planner.
+ */
+function updateTypeFields(type) {
+  $("habitFields").hidden = type !== "habit";
+  $("choreFields").hidden = type !== "chore";
+  $("notesFields").hidden = type !== "todo";
+}
+/**
+ * Fill the holiday note and the warnings list under the options.
+ * @param {Object} pv - preview object.
+ * @returns {void}
+ * EDGE: an empty warning list clears the element.
+ * WHY: coverage text and clamp notes must match the current preview.
+ */
+function fillNotes(pv) {
+  $("holidayNote").textContent = pv.holidayNote || "";
+  var list = $("warnList");
+  while (list.firstChild) list.removeChild(list.firstChild);
+  for (var i = 0; i < pv.warnings.length; i++) list.appendChild(el("li", "warn", pv.warnings[i]));
+}
+/**
+ * Rebuild the preview sheet, notes, lists and status.
+ * @param {string} [message] - optional status text to show.
+ * @param {string} [kind] - "ok" or "err".
+ * @returns {Object} The preview object that was drawn.
+ * EDGE: runs after every option, event or custom-date change.
+ * WHY: one render path keeps the preview, notes and lists in sync with memory state.
+ */
+function renderAll(message, kind) {
+  var pv = buildPreview(readSettings(), state.events, state.custom);
+  updateTypeFields(pv.type);
+  $("eventYearLbl").textContent = "(showing " + pv.settings.year + ")";
+  $("customYearLbl").textContent = "(showing " + pv.settings.year + ")";
+  fillNotes(pv);
+  drawSheet(pv);
+  renderEventList(pv.settings.year);
+  renderCustomList(pv.settings.year);
+  if (message) setStatus(message, kind || "ok");
+  return pv;
+}
+/**
+ * Draw the full preview sheet for one preview object.
+ * @param {Object} pv - preview object from buildPreview.
+ * @returns {void}
+ * EDGE: the sheet keeps fixed white paper colours in both page themes.
+ * WHY: the same node tree is the on-screen preview and the printed page.
+ */
+function drawSheet(pv) {
+  var sheet = $("sheet");
+  sheet.className = "sheet theme-" + pv.theme + " font-" + pv.fontClass + (pv.orientation === "landscape" ? " orient-landscape" : "");
+  sheet.style.setProperty("--print-w", pv.pageW + "mm");
+  sheet.style.setProperty("--print-h", pv.pageH + "mm");
+  sheet.style.setProperty("--print-fs", pv.printFont);
+  while (sheet.firstChild) sheet.removeChild(sheet.firstChild);
+  var head = el("div", "sheet-head");
+  head.appendChild(el("h2", "sheet-title", pv.sheetTitle));
+  head.appendChild(el("p", "sheet-sub", TYPE_NAMES[pv.type] + " · " + pv.size + " · " + pv.orientation));
+  sheet.appendChild(head);
+  if (pv.type === "monthly") renderMonthlySheet(sheet, pv);
+  else if (pv.type === "yearly") renderYearlySheet(sheet, pv);
+  else if (pv.type === "weekly") renderWeeklySheet(sheet, pv);
+  else if (pv.type === "daily") renderDailySheet(sheet, pv);
+  else if (pv.type === "habit") renderHabitSheet(sheet, pv);
+  else if (pv.type === "meal") renderMealSheet(sheet, pv);
+  else if (pv.type === "chore") renderChoreSheet(sheet, pv);
+  else renderTodoSheet(sheet, pv);
+  var foot = el("div", "sheet-foot");
+  foot.appendChild(el("span", "", MSG.sheetFoot));
+  foot.appendChild(el("span", "", pv.size + " · " + pv.orientation));
+  sheet.appendChild(foot);
+}
+const TYPE_NAMES = { monthly: "Monthly calendar", yearly: "Yearly overview", weekly: "Weekly planner", daily: "Daily planner", habit: "Habit tracker", meal: "Meal planner", chore: "Chore chart", todo: "Notes page" };
+// [SECURITY] all sheet content is created with el() and textContent; user text is never parsed as markup.
+// [SEC:render-sheet]
+/**
+ * Build one mini-month block for side panels and the yearly grid.
+ * @param {Object} mm - mini month data from buildMiniMonth.
+ * @returns {HTMLElement} A .mini block with a small table.
+ * EDGE: out-of-month cells are blank and grey; holidays are red; event days are underlined.
+ * WHY: mini months and the yearly overview share one small grid.
+ */
+function renderMini(mm) {
+  var box = el("div", "mini");
+  box.appendChild(el("h3", "", mm.name));
+  var table = el("table");
+  var thead = el("thead"), htr = el("tr");
+  for (var h = 0; h < mm.weekdayLabels.length; h++) htr.appendChild(el("th", "", mm.weekdayLabels[h]));
+  thead.appendChild(htr);
+  table.appendChild(thead);
+  var tbody = el("tbody");
+  for (var r = 0; r < mm.weeks.length; r++) {
+    var tr = el("tr");
+    for (var c = 0; c < 7; c++) {
+      var cell = mm.weeks[r][c];
+      var td = el("td");
+      if (!cell.inMonth) { td.className = "out"; td.textContent = ""; }
+      else {
+        td.textContent = String(cell.day);
+        if (cell.holiday) { td.className = "hol"; td.title = cell.holiday; }
+        if (cell.hasEvent) td.className = (td.className ? td.className + " " : "") + "has-ev";
+      }
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  box.appendChild(table);
+  return box;
+}
+/**
+ * Build the event legend block for the current view.
+ * @param {Object} legend - legend object from buildPreview.
+ * @returns {HTMLElement} A .legend block with up to 24 rows.
+ * EDGE: extra events show as one "+N more events" row.
+ * WHY: coloured chips match the event markers on the sheet.
+ */
+function renderLegend(legend) {
+  var box = el("div", "legend");
+  box.appendChild(el("h3", "", MSG.legendTitle));
+  var ul = el("ul", "legend-list");
+  for (var i = 0; i < legend.items.length; i++) {
+    var it = legend.items[i];
+    var li = el("li");
+    li.appendChild(el("span", "ev-chip ev-" + it.color));
+    li.appendChild(el("span", "", it.date.slice(5) + " " + it.text));
+    ul.appendChild(li);
+  }
+  if (legend.more > 0) ul.appendChild(el("li", "cal-more", "+" + legend.more + MSG.moreEvents));
+  box.appendChild(ul);
+  return box;
+}
+/**
+ * Build a block of blank ruled note lines.
+ * @param {number} count - number of lines.
+ * @returns {HTMLElement} A .notes block with ruled divs.
+ * EDGE: count 0 returns an empty block.
+ * WHY: monthly and weekly sheets share the same notes sidebar.
+ */
+function renderNotes(count) {
+  var box = el("div", "notes");
+  box.appendChild(el("h3", "", MSG.notesHead));
+  var lines = el("div", "notes-lines");
+  for (var i = 0; i < count; i++) lines.appendChild(el("div"));
+  box.appendChild(lines);
+  return box;
+}
+/**
+ * Build the coloured event rows for one month cell or week day.
+ * @param {HTMLElement} parent - element to append rows to.
+ * @param {Array} events - event items (text, color).
+ * @param {number} more - count of hidden events.
+ * @returns {void}
+ * EDGE: each row shows a colour chip plus text; hidden count adds one "+N more" row.
+ * WHY: month cells and week columns show events the same way.
+ */
+function appendEventRows(parent, events, more) {
+  for (var i = 0; i < events.length; i++) {
+    var row = el("div", "cal-ev");
+    row.appendChild(el("span", "ev-chip ev-" + events[i].color));
+    row.appendChild(el("span", "", events[i].text));
+    parent.appendChild(row);
+  }
+  if (more > 0) parent.appendChild(el("div", "cal-more", "+" + more + MSG.moreEvents));
+}
+/**
+ * Draw the monthly calendar body (mini months, grid, sidebar).
+ * @param {HTMLElement} sheet - sheet root.
+ * @param {Object} pv - preview object.
+ * @returns {void}
+ * EDGE: week-number column only shows when the option is on; sidebar hides when both options are off.
+ * WHY: the monthly sheet is the default planner and follows the spec layout.
+ */
+function renderMonthlySheet(sheet, pv) {
+  var s = pv.settings, d = pv.data;
+  if (s.miniMonths) {
+    var row = el("div", "mini-row");
+    row.appendChild(renderMini(d.miniMonths[0]));
+    row.appendChild(renderMini(d.miniMonths[1]));
+    sheet.appendChild(row);
+  }
+  var body = el("div", "month-body" + ((s.notesSidebar || s.eventLegend) ? "" : " plain"));
+  var wrap = el("div", "cal-wrap");
+  var table = el("table", "cal");
+  var thead = el("thead"), htr = el("tr");
+  if (s.weekNumbers) htr.appendChild(el("th", "", MSG.wkCol));
+  for (var i = 0; i < d.weekdayLabels.length; i++) htr.appendChild(el("th", "", d.weekdayLabels[i]));
+  thead.appendChild(htr);
+  table.appendChild(thead);
+  var tbody = el("tbody");
+  for (var r = 0; r < d.weeks.length; r++) {
+    var w = d.weeks[r], tr = el("tr");
+    if (s.weekNumbers) tr.appendChild(el("th", "", String(w.weekNo)));
+    for (var c = 0; c < 7; c++) {
+      var cell = w.days[c];
+      var td = el("td", (cell.inMonth ? "" : "out ") + (cell.weekend ? "weekend" : ""));
+      td.appendChild(el("div", "cal-day", String(cell.day)));
+      if (cell.holiday) td.appendChild(el("div", "cal-hol", cell.holiday));
+      for (var k = 0; k < cell.custom.length; k++) td.appendChild(el("div", "cal-custom", cell.custom[k]));
+      appendEventRows(td, cell.events, cell.moreEvents);
+      if (cell.moreCustom > 0) td.appendChild(el("div", "cal-more", "+" + cell.moreCustom + MSG.moreCustom));
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+  body.appendChild(wrap);
+  if (s.notesSidebar || s.eventLegend) {
+    var side = el("aside", "side");
+    if (s.eventLegend) side.appendChild(renderLegend(pv.legend));
+    if (s.notesSidebar) side.appendChild(renderNotes(d.noteLines));
+    body.appendChild(side);
+  }
+  sheet.appendChild(body);
+}
+/**
+ * Draw the yearly overview body (12 mini months).
+ * @param {HTMLElement} sheet - sheet root.
+ * @param {Object} pv - preview object.
+ * @returns {void}
+ * EDGE: landscape uses four columns, portrait three.
+ * WHY: the yearly sheet is 12 mini months with holiday and event marks.
+ */
+function renderYearlySheet(sheet, pv) {
+  var grid = el("div", "year-grid");
+  for (var i = 0; i < pv.data.months.length; i++) grid.appendChild(renderMini(pv.data.months[i]));
+  sheet.appendChild(grid);
+}
+/**
+ * Draw the weekly planner body.
+ * @param {HTMLElement} sheet - sheet root.
+ * @param {Object} pv - preview object.
+ * @returns {void}
+ * EDGE: up to 8 events and 3 custom labels per day, plus overflow counts.
+ * WHY: the weekly sheet lists each day's events and leaves room for notes.
+ */
+function renderWeeklySheet(sheet, pv) {
+  var d = pv.data, days = d.days;
+  sheet.appendChild(el("p", "sheet-sub", d.range));
+  var table = el("table", "week-table");
+  var thead = el("thead"), htr = el("tr");
+  for (var i = 0; i < days.length; i++) {
+    var th = el("th");
+    th.appendChild(el("div", "", days[i].weekday + " " + days[i].day));
+    if (days[i].holiday) th.appendChild(el("div", "cal-hol", days[i].holiday));
+    htr.appendChild(th);
+  }
+  thead.appendChild(htr);
+  table.appendChild(thead);
+  var tbody = el("tbody"), tr = el("tr");
+  for (var j = 0; j < days.length; j++) {
+    var td = el("td", days[j].weekend ? "weekend" : "");
+    for (var k = 0; k < days[j].custom.length; k++) td.appendChild(el("div", "cal-custom", days[j].custom[k]));
+    if (days[j].moreCustom > 0) td.appendChild(el("div", "cal-more", "+" + days[j].moreCustom + MSG.moreCustom));
+    appendEventRows(td, days[j].events, days[j].moreEvents);
+    tr.appendChild(td);
+  }
+  tbody.appendChild(tr);
+  table.appendChild(tbody);
+  sheet.appendChild(table);
+  if (pv.settings.notesSidebar) sheet.appendChild(renderNotes(d.noteLines));
+  if (pv.settings.eventLegend) sheet.appendChild(renderLegend(pv.legend));
+}
+/**
+ * Draw the daily planner body.
+ * @param {HTMLElement} sheet - sheet root.
+ * @param {Object} pv - preview object.
+ * @returns {void}
+ * EDGE: lines combine holiday, custom labels and events, capped at 12 plus a "+N more" line.
+ * WHY: the daily page lists one day's items and leaves ruled notes space.
+ */
+function renderDailySheet(sheet, pv) {
+  var d = pv.data;
+  sheet.appendChild(el("h3", "", MSG.onThisDay));
+  var ul = el("ul", "day-lines");
+  for (var i = 0; i < d.lines.length; i++) {
+    var li = el("li");
+    if (d.lines[i].color) li.appendChild(el("span", "ev-chip ev-" + d.lines[i].color));
+    li.appendChild(el("span", "", d.lines[i].text));
+    ul.appendChild(li);
+  }
+  if (d.lines.length === 0) ul.appendChild(el("li", "cal-more", MSG.dayEmpty));
+  if (d.more > 0) ul.appendChild(el("li", "cal-more", "+" + d.more + MSG.moreEvents));
+  sheet.appendChild(ul);
+  sheet.appendChild(renderNotes(6));
+}
+/**
+ * Draw the habit tracker body.
+ * @param {HTMLElement} sheet - sheet root.
+ * @param {Object} pv - preview object.
+ * @returns {void}
+ * EDGE: one column per day of the month; holiday, weekend, event and custom marks sit in the header.
+ * WHY: the tracker grid must match the real month length (29 for Feb 2028).
+ */
+function renderHabitSheet(sheet, pv) {
+  var d = pv.data;
+  var table = el("table", "habit-table");
+  var thead = el("thead"), htr = el("tr");
+  htr.appendChild(el("th", "hname", d.title));
+  for (var i = 0; i < d.days.length; i++) {
+    var day = d.days[i];
+    var cls = (day.weekend ? "wk " : "") + (day.holiday ? "hol" : "");
+    var th = el("th", cls.trim());
+    if (day.holiday) th.title = day.holiday;
+    th.appendChild(el("div", "", String(day.day)));
+    th.appendChild(el("div", "", day.letter));
+    if (day.hasEvent || day.hasCustom) th.appendChild(el("div", "", "•"));
+    htr.appendChild(th);
+  }
+  thead.appendChild(htr);
+  table.appendChild(thead);
+  var tbody = el("tbody");
+  var rows = d.habits.length ? d.habits : ["", "", "", "", "", ""];
+  for (var r = 0; r < rows.length; r++) {
+    var tr = el("tr");
+    tr.appendChild(el("td", "hname", rows[r] || " "));
+    for (var c = 0; c < d.days.length; c++) tr.appendChild(el("td", "box"));
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  sheet.appendChild(table);
+}
+/**
+ * Draw the meal planner body.
+ * @param {HTMLElement} sheet - sheet root.
+ * @param {Object} pv - preview object.
+ * @returns {void}
+ * EDGE: zero requests; blank cells for writing; holidays shown on day headers.
+ * WHY: the meal sheet is a printable 7-day by 4-meal grid.
+ */
+function renderMealSheet(sheet, pv) {
+  var d = pv.data;
+  sheet.appendChild(el("p", "sheet-sub", d.range));
+  var table = el("table", "meal-table");
+  var thead = el("thead"), htr = el("tr");
+  htr.appendChild(el("th", "", MSG.mealCol));
+  for (var i = 0; i < d.days.length; i++) {
+    var th = el("th");
+    th.appendChild(el("div", "", d.days[i].weekday + " " + d.days[i].day));
+    if (d.days[i].holiday) th.appendChild(el("div", "cal-hol", d.days[i].holiday));
+    htr.appendChild(th);
+  }
+  thead.appendChild(htr);
+  table.appendChild(thead);
+  var tbody = el("tbody");
+  for (var m = 0; m < d.meals.length; m++) {
+    var tr = el("tr");
+    var rowHead = el("th");
+    rowHead.setAttribute("scope", "row");
+    rowHead.textContent = d.meals[m];
+    tr.appendChild(rowHead);
+    for (var c = 0; c < 7; c++) tr.appendChild(el("td"));
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  sheet.appendChild(table);
+}
+/**
+ * Draw the chore chart body.
+ * @param {HTMLElement} sheet - sheet root.
+ * @param {Object} pv - preview object.
+ * @returns {void}
+ * EDGE: named chores fill rows first; blank rows are labelled "Chore N".
+ * WHY: the chore sheet is a 7-day grid with up to 8 chore rows.
+ */
+function renderChoreSheet(sheet, pv) {
+  var d = pv.data;
+  sheet.appendChild(el("p", "sheet-sub", d.range));
+  var table = el("table", "chore-table");
+  var thead = el("thead"), htr = el("tr");
+  htr.appendChild(el("th", "", MSG.choreCol));
+  for (var i = 0; i < d.days.length; i++) {
+    var th = el("th");
+    th.appendChild(el("div", "", d.days[i].weekday + " " + d.days[i].day));
+    if (d.days[i].holiday) th.appendChild(el("div", "cal-hol", d.days[i].holiday));
+    htr.appendChild(th);
+  }
+  thead.appendChild(htr);
+  table.appendChild(thead);
+  var tbody = el("tbody");
+  for (var r = 0; r < d.chores.length; r++) tbody.appendChild(choreRow(d.chores[r]));
+  for (var e = 0; e < d.emptyRows; e++) tbody.appendChild(choreRow(MSG.blankChore + " " + (d.chores.length + e + 1)));
+  table.appendChild(tbody);
+  sheet.appendChild(table);
+}
+/**
+ * Build one chore table row with a label and seven empty tick cells.
+ * @param {string} label - chore name or blank row label.
+ * @returns {HTMLElement} A table row.
+ * EDGE: label text is set with textContent.
+ * WHY: named and blank chore rows share the same cell layout.
+ */
+function choreRow(label) {
+  var tr = el("tr");
+  var th = el("th");
+  th.setAttribute("scope", "row");
+  th.textContent = label;
+  tr.appendChild(th);
+  for (var c = 0; c < 7; c++) tr.appendChild(el("td"));
+  return tr;
+}
+/**
+ * Draw the to-do and notes page body.
+ * @param {HTMLElement} sheet - sheet root.
+ * @param {Object} pv - preview object.
+ * @returns {void}
+ * EDGE: always draws the fixed ruled line count from the spec.
+ * WHY: the notes sheet is a simple titled ruled page.
+ */
+function renderTodoSheet(sheet, pv) {
+  var d = pv.data;
+  var box = el("div", "notes-page");
+  box.appendChild(el("p", "sheet-sub", d.monthName));
+  var lines = el("div", "notes-lines");
+  for (var i = 0; i < d.lines; i++) lines.appendChild(el("div"));
+  box.appendChild(lines);
+  sheet.appendChild(box);
+}
+// [SEC:events-list]
+/**
+ * Draw the events list for one year with Edit and Delete buttons.
+ * @param {number} year - year to show.
+ * @returns {void}
+ * EDGE: empty list leaves the element empty; items are sorted by date.
+ * WHY: users edit and delete in-memory events from one list.
+ */
+function renderEventList(year) {
+  var ul = $("eventList");
+  while (ul.firstChild) ul.removeChild(ul.firstChild);
+  var list = sortedEvents(state.events.filter(function (e) { return e.date.slice(0, 4) === String(year); }));
+  for (var i = 0; i < list.length; i++) {
+    (function (item) {
+      var li = el("li");
+      li.appendChild(el("span", "ev-chip ev-" + item.color));
+      li.appendChild(el("span", "grow", item.date + " · " + item.text));
+      var edit = el("button", "", MSG.editBtn);
+      edit.type = "button";
+      edit.setAttribute("aria-label", "Edit event " + item.text + " on " + item.date);
+      edit.addEventListener("click", function () { startEditEvent(item.id); });
+      var del = el("button", "", MSG.deleteBtn);
+      del.type = "button";
+      del.setAttribute("aria-label", "Delete event " + item.text + " on " + item.date);
+      del.addEventListener("click", function () { deleteEvent(item.id); });
+      li.appendChild(edit);
+      li.appendChild(del);
+      ul.appendChild(li);
+    })(list[i]);
+  }
+}
+/**
+ * Draw the custom-date list for one year with Delete buttons.
+ * @param {number} year - year to show.
+ * @returns {void}
+ * EDGE: items are sorted by date then label.
+ * WHY: users manage in-memory custom dates from one list.
+ */
+function renderCustomList(year) {
+  var ul = $("customList");
+  while (ul.firstChild) ul.removeChild(ul.firstChild);
+  var list = state.custom.filter(function (c) { return c.date.slice(0, 4) === String(year); }).sort(function (a, b) {
+    return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.label < b.label ? -1 : a.label > b.label ? 1 : 0);
+  });
+  for (var i = 0; i < list.length; i++) {
+    (function (item) {
+      var li = el("li");
+      li.appendChild(el("span", "grow", item.date + " · " + item.label));
+      var del = el("button", "", MSG.deleteBtn);
+      del.type = "button";
+      del.setAttribute("aria-label", "Delete custom date " + item.label + " on " + item.date);
+      del.addEventListener("click", function () { deleteCustomDate(item.id); });
+      li.appendChild(del);
+      ul.appendChild(li);
+    })(list[i]);
+  }
+}
+/**
+ * Add a new event or save the event being edited.
+ * @returns {void}
+ * EDGE: bad date or blank text shows an error; a new event over 200 in its year is refused.
+ * WHY: the form works for both adding and editing with one button.
+ */
+function addOrUpdateEvent() {
+  var dt = parseDate($("eventDate").value);
+  if (!dt) { setStatus(MSG.badEventDate, "err"); $("eventDate").focus(); return; }
+  var text = $("eventText").value.trim().slice(0, LIMITS.MAX_EVENT_TEXT);
+  if (!text) { setStatus(MSG.badEventText, "err"); $("eventText").focus(); return; }
+  var date = toISO(dt.y, dt.m, dt.d);
+  var color = COLOR_KEYS.indexOf($("eventColor").value) >= 0 ? $("eventColor").value : "blue";
+  if (state.editId !== null) {
+    for (var i = 0; i < state.events.length; i++) {
+      if (state.events[i].id === state.editId) { state.events[i].date = date; state.events[i].text = text; state.events[i].color = color; break; }
+    }
+    state.editId = null;
+    $("eventAddBtn").textContent = MSG.addEvent;
+    $("eventCancelBtn").hidden = true;
+    $("eventText").value = "";
+    renderAll(MSG.eventUpdated + text + " (" + date + ")", "ok");
+    return;
+  }
+  var count = state.events.filter(function (e) { return e.date.slice(0, 4) === String(dt.y); }).length;
+  if (count >= LIMITS.MAX_EVENTS_PER_YEAR) { setStatus(MSG.eventCap, "err"); return; }
+  state.events.push({ id: state.nextId++, date: date, text: text, color: color });
+  $("eventText").value = "";
+  renderAll(MSG.eventAdded + text + " (" + date + ")", "ok");
+}
+/**
+ * Load one event into the form for editing.
+ * @param {number} id - event id.
+ * @returns {void}
+ * EDGE: an unknown id is ignored.
+ * WHY: editing reuses the same form and button.
+ */
+function startEditEvent(id) {
+  for (var i = 0; i < state.events.length; i++) {
+    var e = state.events[i];
+    if (e.id === id) {
+      state.editId = id;
+      $("eventDate").value = e.date;
+      $("eventText").value = e.text;
+      $("eventColor").value = e.color;
+      $("eventAddBtn").textContent = MSG.updateEvent;
+      $("eventCancelBtn").hidden = false;
+      setStatus(MSG.eventEditing, "ok");
+      $("eventText").focus();
+      return;
+    }
+  }
+}
+/**
+ * Leave edit mode and clear the event form.
+ * @returns {void}
+ * EDGE: clears the text field and restores the Add button label.
+ * WHY: users can stop editing without changing the event.
+ */
+function cancelEditEvent() {
+  state.editId = null;
+  $("eventAddBtn").textContent = "Add event";
+  $("eventCancelBtn").hidden = true;
+  $("eventText").value = "";
+  setStatus(MSG.eventCanceled, "ok");
+}
+/**
+ * Delete one event by id.
+ * @param {number} id - event id.
+ * @returns {void}
+ * EDGE: deleting the event being edited leaves edit mode.
+ * WHY: in-memory events can be removed from the list.
+ */
+function deleteEvent(id) {
+  state.events = state.events.filter(function (e) { return e.id !== id; });
+  if (state.editId === id) cancelEditEvent();
+  renderAll(MSG.eventDeleted, "ok");
+}
+/**
+ * Add a custom date from the form.
+ * @returns {void}
+ * EDGE: bad date or blank label shows an error; over 100 in its year is refused.
+ * WHY: custom labels appear on the sheet beside events.
+ */
+function addCustomDate() {
+  var dt = parseDate($("customDate").value);
+  if (!dt) { setStatus(MSG.badCustomDate, "err"); $("customDate").focus(); return; }
+  var label = $("customLabel").value.trim().slice(0, LIMITS.MAX_LABEL);
+  if (!label) { setStatus(MSG.badCustomLabel, "err"); $("customLabel").focus(); return; }
+  var date = toISO(dt.y, dt.m, dt.d);
+  var count = state.custom.filter(function (c) { return c.date.slice(0, 4) === String(dt.y); }).length;
+  if (count >= LIMITS.MAX_CUSTOM_PER_YEAR) { setStatus(MSG.customCap, "err"); return; }
+  state.custom.push({ id: state.nextId++, date: date, label: label });
+  $("customLabel").value = "";
+  renderAll(MSG.customAdded + label + " (" + date + ")", "ok");
+}
+/**
+ * Delete one custom date by id.
+ * @param {number} id - custom date id.
+ * @returns {void}
+ * EDGE: unknown ids are ignored.
+ * WHY: users can remove custom labels they no longer want.
+ */
+function deleteCustomDate(id) {
+  state.custom = state.custom.filter(function (c) { return c.id !== id; });
+  renderAll(MSG.customDeleted, "ok");
+}
+// [SECURITY] printing only moves the existing sheet node and sets an @page rule from fixed paper constants.
+// [SEC:print]
+/**
+ * Set the print title and @page rule, then open the browser print dialog.
+ * @returns {void}
+ * EDGE: the page title is restored after printing or after 1.5 seconds.
+ * WHY: one sheet prints at the exact paper size with no browser header or URL.
+ */
+function doPrint() {
+  var pv = buildPreview(readSettings(), state.events, state.custom);
+  document.title = pv.fileName;
+  $("pageStyle").textContent = "@page { size: " + pv.pageW + "mm " + pv.pageH + "mm; margin: 0; }";
+  var sheet = $("sheet"), home = $("sheetWrap");
+  var host = el("div");
+  host.id = "printHost";
+  host.className = "print-host";
+  host.appendChild(sheet);
+  document.body.appendChild(host);
+  var restored = false;
+  /**
+   * Move the sheet back into the page and restore the normal tab title after printing.
+   * @returns {void}
+   * EDGE: runs at most once per print call; the temporary print host is removed.
+   * WHY: print CSS can then hide every other body child so exactly one sheet prints.
+   */
+  var restore = function () {
+    if (restored) return;
+    restored = true;
+    document.title = BASE_TITLE;
+    if (home) home.insertBefore(sheet, home.firstChild);
+    if (host.parentNode) host.parentNode.removeChild(host);
+  };
+  window.addEventListener("afterprint", restore);
+  window.print();
+  window.setTimeout(restore, 1500);
+  setStatus(MSG.printNote, "ok");
+}
+/**
+ * Reset all option controls to the spec defaults, keeping events and custom dates.
+ * @returns {void}
+ * EDGE: habit/chore title fields reset to "Habit Tracker" and "Chore Chart".
+ * WHY: a clean start for options must not silently delete the user's events.
+ */
+function resetOptions() {
+  $("typeSel").value = DEFAULT_SETTINGS.type;
+  $("yearIn").value = String(DEFAULT_SETTINGS.year);
+  $("monthSel").value = String(DEFAULT_SETTINGS.month);
+  $("anchorIn").value = DEFAULT_SETTINGS.anchorDate;
+  $("weekStartSel").value = DEFAULT_SETTINGS.weekStart;
+  $("paperSel").value = DEFAULT_SETTINGS.paper;
+  $("orientSel").value = DEFAULT_SETTINGS.orientation;
+  $("themeSel").value = DEFAULT_SETTINGS.theme;
+  $("fontSel").value = DEFAULT_SETTINGS.fontSize;
+  $("weekNoChk").checked = DEFAULT_SETTINGS.weekNumbers;
+  $("miniChk").checked = DEFAULT_SETTINGS.miniMonths;
+  $("notesChk").checked = DEFAULT_SETTINGS.notesSidebar;
+  $("legendChk").checked = DEFAULT_SETTINGS.eventLegend;
+  $("holidaySel").value = DEFAULT_SETTINGS.holidaySet;
+  $("habitTitleIn").value = DEFAULT_SETTINGS.habitTitle;
+  $("habitsIn").value = "";
+  $("choreTitleIn").value = DEFAULT_SETTINGS.choreTitle;
+  $("choresIn").value = "";
+  $("notesTitleIn").value = DEFAULT_SETTINGS.notesTitle;
+  state.editId = null;
+  $("eventAddBtn").textContent = "Add event";
+  $("eventCancelBtn").hidden = true;
+  renderAll(MSG.resetDone, "ok");
+}
+// [SEC:theme]
+/**
+ * Apply a theme to the page and sync the toggle label.
+ * @param {"light"|"dark"} theme - theme to apply.
+ * @returns {void}
+ * EDGE: any value other than "dark" is treated as light for the label.
+ * WHY: one function sets the attribute and label so they never disagree. Memory only, no storage.
+ */
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+  document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+}
+/**
+ * Start the page in the system theme and follow system changes until the user toggles.
+ * @returns {void}
+ * EDGE: without matchMedia the page starts light; old browsers use addListener.
+ * WHY: the theme stays in memory only, so the page stores nothing on the device.
+ */
+(function initTheme() {
+  var choice = null;
+  var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  applyTheme(mq && mq.matches ? "dark" : "light");
+  if (mq) {
+    /**
+     * Follow a system colour-scheme change until the user picks a theme.
+     * @param {MediaQueryListEvent} ev - media query change event.
+     * @returns {void}
+     * EDGE: ignored after a manual toggle (choice is set).
+     * WHY: the page matches the system until the user overrides it for this visit.
+     */
+    var followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+    if (mq.addEventListener) mq.addEventListener("change", followSystem);
+    else if (mq.addListener) mq.addListener(followSystem);
+  }
+  /**
+   * Flip the page theme for this visit when the theme button is clicked.
+   * @returns {void}
+   * EDGE: toggling twice returns to the starting theme; nothing is saved across reloads.
+   * WHY: users can override the system theme without any storage.
+   */
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    choice = current === "dark" ? "light" : "dark";
+    applyTheme(choice);
+  });
+})();
+// [SEC:web-only]
+/**
+ * Hide site-only links and controls when the page runs as a saved file from disk.
+ * @returns {void}
+ * EDGE: brand and category links also lose href, because those pages do not exist next to a saved copy.
+ * WHY: a downloaded copy has no index.html page and nothing to download.
+ */
+(function hideWebOnlyOnFile() {
+  if (location.protocol !== "file:") return;
+  document.querySelectorAll("[data-web-only]").forEach(function (n) { n.hidden = true; });
+  document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+})();
+/**
+ * Wire the option controls, event and custom-date forms, and action buttons.
+ * @returns {void}
+ * EDGE: every control re-renders the preview on input or change.
+ * WHY: the page needs no form submit and makes no requests.
+ */
+(function initController() {
+  var optionIds = ["typeSel", "yearIn", "monthSel", "anchorIn", "weekStartSel", "paperSel", "orientSel", "themeSel", "fontSel", "holidaySel", "weekNoChk", "miniChk", "notesChk", "legendChk", "habitTitleIn", "habitsIn", "choreTitleIn", "choresIn", "notesTitleIn"];
+  for (var i = 0; i < optionIds.length; i++) {
+    $(optionIds[i]).addEventListener("input", function () { renderAll(); });
+    $(optionIds[i]).addEventListener("change", function () { renderAll(); });
+  }
+  $("printBtn").addEventListener("click", doPrint);
+  $("resetBtn").addEventListener("click", resetOptions);
+  $("eventAddBtn").addEventListener("click", addOrUpdateEvent);
+  $("eventCancelBtn").addEventListener("click", cancelEditEvent);
+  $("customAddBtn").addEventListener("click", addCustomDate);
+  $("eventText").addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); addOrUpdateEvent(); } });
+  $("customLabel").addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); addCustomDate(); } });
+  renderAll();
+})();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

@@ -1,0 +1,1456 @@
+<!--
+================================================================================
+ZONE 1: METADATA & AUDIT RECEIPT (HelperCove v2)
+Tool Name:        Chart Maker
+Tool Slug:        chart-maker
+Version:          2.0.0
+License:          GNU AGPL-3.0 (Public Utility - Zero Ads, Zero Tracking)
+Formula/Source:   Build spec _team/specs/build/chart-maker.md (doc-16 V2 list #42). Own delimited-text
+                  parser, number parser, nice-tick algorithm (1/2/5 x 10^n) and SVG chart renderer.
+CSP profile:      P0 (connect-src 'none')
+Model(s):         none
+Audit Receipt:    from reports/chart-maker.json (full review). Later re-sign-offs are listed there.
+  Builder+Annotator: Freebuff  2027-01-01  DRAFT  reports/review/chart-maker-build.md
+  Lead:              Claude Sonnet  2027-01-01  FIXED 2  reports/review/chart-maker-lead.md
+  Security:          Antigravity (Gemini) fallback  2027-01-01  FAIL 1  reports/review/chart-maker-security.md
+  QA:                Antigravity (Gemini)  2027-01-01  CLEAN  reports/review/chart-maker-qa.md
+  Final sign-off:    Claude Opus  2027-01-01  PASS  audit/chart-maker/AUDIT.md
+  Findings: 4 / fixed 2 / accepted 2    Fix rounds: 1    Big 5: PASS    Fallback: n/a
+SHA-256 (dist):   PENDING_STAMP
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'none';">
+  <title>Chart Maker — CSV to Bar, Line, Pie and Scatter Charts, Offline</title>
+  <meta name="description" content="Paste or open CSV/TSV data and make a bar, line, pie, donut or scatter chart in your browser. Download SVG, PNG or the plotted CSV. Nothing is uploaded or stored.">
+  <style>
+    /* ===== ZONE 2 START: CSS (system fonts, high contrast) ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--muted:#404040;--line:#111111;--link:#0849b8;--accent:#111111;--on-accent:#ffffff;--focus:#0849b8;--logo-wave:#ffffff;--ok:#0d6330;--err:#a8201a;--warn:#9c3d00;--c-pdf:#a8201a;--on-pdf:#ffffff;--c-img:#0849b8;--on-img:#ffffff;--c-av:#0d6330;--on-av:#ffffff;--c-text:#1f1f1f;--on-text:#ffffff;--c-money:#ffc21a;--on-money:#000000;--c-work:#9c3d00;--on-work:#ffffff;--c-home:#005d66;--on-home:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ffffff;--muted:#cccccc;--line:#ffffff;--link:#93bbff;--accent:#ffffff;--on-accent:#000000;--focus:#ffc21a;--logo-wave:#000000;--ok:#74dd93;--err:#ff9a92;--warn:#ffc21a;--c-pdf:#ff9a92;--on-pdf:#000000;--c-img:#93bbff;--on-img:#000000;--c-av:#74dd93;--on-av:#000000;--c-text:#e8e8e8;--on-text:#000000;--c-money:#ffc21a;--on-money:#000000;--c-work:#ffa566;--on-work:#000000;--c-home:#63d6e0;--on-home:#000000}
+:root{--body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r:14px;--bw:2px;--max:1120px}
+.hue-text{--hue:var(--c-text);--on-hue:var(--on-text)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:.18em}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.02em}
+h2{font-weight:800}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);min-height:44px}
+input,select,textarea{padding:.45rem .7rem;width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+button,.pill{cursor:pointer;padding:.5rem 1rem;font-weight:700;border-radius:28px}
+button:disabled{cursor:not-allowed;border-style:dashed;background:var(--bg);color:var(--muted);border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;border:var(--bw) solid var(--line);color:var(--ink);text-decoration:none}
+.btn-main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.actions .btn-main{background:var(--hue);color:var(--on-hue);border-color:var(--hue);min-height:56px;font-size:1.1rem;flex:1 1 220px}
+.actions .btn-main:disabled{background:var(--bg);color:var(--muted);border-color:var(--muted)}
+button:hover,.pill:hover,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-90px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:.6rem 1rem;z-index:9;font-weight:700}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding-inline:16px}
+.head{border-bottom:2px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:.5rem .9rem;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;min-height:44px;gap:.55rem;font:800 1.3rem/1 var(--display);color:inherit;text-decoration:none;margin-right:auto}
+.head nav a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:420px){.head .wrap{gap:8px}.brand{font-size:1.1rem;gap:.35rem}.brand svg{width:26px;height:26px}.head button{padding-inline:.6rem}.head nav a{font-size:.92rem}}
+.band{background:var(--hue);color:var(--on-hue);padding-block:24px;margin-bottom:24px}
+.band h1{margin:0 0 .2em;font-size:clamp(2rem,7vw,3rem)}
+.band p{margin:0;font-size:1.1rem}
+.band a{color:inherit;font-weight:700;display:inline-block;min-height:28px;line-height:28px}
+.band :focus-visible{outline-color:var(--on-hue)}
+.controls{border:3px solid var(--line);border-radius:var(--r);padding:16px}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+label,.lab{display:block;font-weight:700;margin-bottom:.25rem}
+.note{color:var(--muted);font-size:.92rem}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+.keep{border:3px solid var(--line);border-radius:var(--r);padding:16px;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.keep p{margin:0}
+.keep h2{margin:0;font-size:1.2rem}
+.get{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.inspect{font-size:.85rem}
+.prose{max-width:68ch;margin-top:32px}
+.prose table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--line)}
+details{border:var(--bw) solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:.75rem .9rem;font-weight:700;min-height:44px}
+details>p{margin:0;padding:0 .9rem .9rem;max-width:68ch}
+.foot{margin-top:40px;padding-block:24px 32px;border-top:var(--bw) solid var(--line)}
+.sites{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0 0 14px;padding:0;list-style:none}
+.sites a{display:inline-block;padding:.35rem 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+    /* Page-specific CSS (shared variables only) */
+    .status{margin-top:.75rem;min-height:1.4em}
+    .signoff{font-weight:600;margin:0 0 12px;max-width:72ch}
+    .band .trust{font-size:1rem;font-weight:600;margin:0 0 .5rem}
+    .trust-line,.type-trust,.fun-fact,.support-note,.signoff{font-size:.95rem;margin:0 0 12px}
+    .save-row{margin:0 0 14px}
+    .fun-fact{margin-top:18px}
+    .support-note{border-top:2px solid var(--line);padding-top:14px;margin-top:24px;max-width:68ch}
+    .field-row{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+    .field-row>*{min-width:0}
+    .field-row .full{grid-column:1/-1}
+    @media(max-width:560px){.field-row{grid-template-columns:minmax(0,1fr)}}
+    textarea#data-input{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92rem;min-height:160px;white-space:pre;overflow:auto}
+    .checks{display:flex;flex-wrap:wrap;gap:4px 14px;padding:4px 0}
+    .checks label{display:inline-flex;align-items:center;gap:6px;font-weight:600;margin:0;min-height:44px;cursor:pointer}
+    .checks input{flex:0 0 auto}
+    .chart-box{border:3px solid var(--line);border-radius:var(--r);padding:10px;background:#ffffff}
+    #chart-host{width:100%;min-height:120px}
+    #chart-host svg{width:100%;height:auto;display:block}
+    .err-box{border:3px solid var(--err);border-radius:var(--r);padding:12px;color:var(--err);font-weight:700}
+    .warn-list{margin:.4rem 0 0;padding-left:1.2rem;color:var(--warn);font-weight:600}
+    .export-row{display:flex;flex-wrap:wrap;gap:10px}
+    .table-wrap{overflow:auto;max-width:100%;max-height:280px;border:2px solid var(--line);border-radius:var(--r)}
+    .table-wrap table{border-collapse:collapse;font-size:.9rem;min-width:100%}
+    .table-wrap th,.table-wrap td{padding:.35rem .6rem;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:left;white-space:nowrap}
+    .table-wrap th{font-weight:700}
+    .skipped-list{margin:.4rem 0 0;padding-left:1.2rem}
+    /* ===== ZONE 2 END ===== */
+  </style>
+</head>
+<body class="tool hue-text">
+  <!-- ===== ZONE 2 START: Markup ===== -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head"><div class="wrap">
+    <a class="brand" href="index.html" data-home><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="M7 21c3-8 7-8 9-2s6 6 9-3" fill="none" stroke="var(--logo-wave)" stroke-width="3" stroke-linecap="round"/></svg><span>HelperCove</span></a>
+    <nav aria-label="Site" data-web-only><a href="index.html">All tools</a></nav>
+    <button type="button" id="themeBtn" aria-label="Switch to dark theme"><span id="themeLabel">Dark</span></button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="band"><div class="wrap">
+      <p><a href="writing-tools.html" data-category>Writing and text</a></p>
+      <h1>Chart Maker</h1>
+      <p class="trust">Runs right in your browser—your files and browsing stay private, with zero tracking.</p>
+      <p>Turn CSV, TSV or pasted table data into a clean bar, line, pie, donut or scatter chart. Export SVG, PNG or the plotted CSV.</p>
+    </div></div>
+    <div class="wrap">
+      <p class="save-row" data-web-only><a class="pill" href="chart-maker.html" download="helpercove-chart-maker.html">Save offline copy</a></p>
+      <p class="note type-trust">Type freely—everything stays on your screen and is never tracked or saved.</p>
+      <section class="stage" aria-label="Tool workspace">
+        <div class="controls">
+          <h2>Data</h2>
+          <label for="data-input">Data (CSV, TSV, or pasted table)</label>
+          <textarea id="data-input" rows="8" spellcheck="false" autocomplete="off" placeholder="Month,Sales&#10;Jan,100&#10;Feb,150">Month,Sales
+Jan,100
+Feb,150
+Mar,120
+Apr,180</textarea>
+          <label for="file-input" style="margin-top:12px">Upload CSV, TSV, or TXT (2,000 row limit)</label>
+          <input id="file-input" type="file" accept=".csv,.tsv,.txt">
+          <p class="note">XLSX is not read directly. Save your spreadsheet as CSV or paste the cells.</p>
+          <div class="field-row">
+            <div>
+              <label for="sep-select">Separator</label>
+              <select id="sep-select">
+                <option value="auto" selected>Auto</option>
+                <option value="comma">Comma</option>
+                <option value="semicolon">Semicolon</option>
+                <option value="tab">Tab</option>
+                <option value="pipe">Pipe</option>
+              </select>
+            </div>
+            <div>
+              <!-- [ASSUME] Header select adds an Auto choice next to Yes/No; Auto detects a header when the first row has a text cell and another row follows. -->
+          <label for="header-select">First row is a header</label>
+              <select id="header-select">
+                <option value="yes" selected>Yes</option>
+                <option value="no">No</option>
+                <option value="auto">Auto</option>
+              </select>
+            </div>
+            <div>
+              <label for="cat-select">Category (X) column</label>
+              <select id="cat-select"></select>
+            </div>
+            <div>
+              <label for="type-select">Chart type</label>
+              <select id="type-select">
+                <option value="bar" selected>Bar (grouped)</option>
+                <option value="bar-stacked">Bar (stacked)</option>
+                <option value="bar-horizontal">Bar (horizontal)</option>
+                <option value="line">Line</option>
+                <option value="pie">Pie</option>
+                <option value="donut">Donut</option>
+                <option value="scatter">Scatter</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <span class="lab" id="series-label">Value columns (1–4 series)</span>
+            <div id="series-box" class="checks" role="group" aria-labelledby="series-label"></div>
+          </div>
+          <div class="field-row">
+            <div class="full">
+              <label for="title-input">Title</label>
+              <input id="title-input" type="text" value="Sample chart" autocomplete="off">
+            </div>
+            <div>
+              <label for="xlabel-input">X axis label</label>
+              <input id="xlabel-input" type="text" value="" autocomplete="off">
+            </div>
+            <div>
+              <label for="ylabel-input">Y axis label</label>
+              <input id="ylabel-input" type="text" value="" autocomplete="off">
+            </div>
+            <div>
+              <label for="palette-select">Colors</label>
+              <select id="palette-select">
+                <option value="default" selected>Default</option>
+                <option value="cool">Cool</option>
+                <option value="warm">Warm</option>
+                <option value="gray">Grayscale</option>
+              </select>
+            </div>
+            <div>
+              <label for="sort-select">Sort categories</label>
+              <select id="sort-select">
+                <option value="keep" selected>Keep data order</option>
+                <option value="desc">Highest to lowest</option>
+                <option value="asc">Lowest to highest</option>
+              </select>
+            </div>
+            <div class="full">
+              <label for="format-select">Value format</label>
+              <select id="format-select">
+                <option value="plain" selected>Plain (1200)</option>
+                <option value="thousands">Thousands separator (1,200)</option>
+                <option value="currency">Currency symbol ($1,200.00)</option>
+                <option value="percent">Percent sign (1,200%)</option>
+              </select>
+            </div>
+          </div>
+          <div class="checks" role="group" aria-label="Chart options">
+            <label><input id="legend-check" type="checkbox" checked> Legend</label>
+            <label><input id="grid-check" type="checkbox" checked> Gridlines</label>
+            <label><input id="values-check" type="checkbox"> Show values on bars/points</label>
+          </div>
+          <div class="actions">
+            <button id="run-btn" type="button" class="btn-main">Generate chart</button>
+            <button id="reset-btn" type="button">Reset sample</button>
+          </div>
+          <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="controls" aria-label="Chart preview and downloads">
+          <h2>Chart</h2>
+          <div id="warnings" aria-live="polite"></div>
+          <div id="chart-error" class="err-box" role="alert" hidden></div>
+          <div class="chart-box" id="chart-wrap">
+            <div id="chart-host" aria-live="polite"></div>
+          </div>
+          <div class="export-row" style="margin-top:14px">
+            <button id="export-svg" type="button">Export SVG</button>
+            <button id="export-png1" type="button">Export PNG 1×</button>
+            <button id="export-png2" type="button">Export PNG 2×</button>
+            <button id="export-csv" type="button">Download plotted CSV</button>
+          </div>
+          <div id="export-status" class="status" role="status" aria-live="polite"></div>
+          <h2 style="margin-top:20px">Parsed data</h2>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Parsed data table">
+            <table id="data-table"><thead></thead><tbody></tbody></table>
+          </div>
+          <p class="note" id="parse-summary"></p>
+          <h2 style="margin-top:20px">Skipped rows</h2>
+          <ul id="skipped-list" class="skipped-list"></ul>
+          <p class="note" id="skipped-empty">No rows were skipped.</p>
+        </div>
+      </section>
+      <div class="keep" data-web-only>
+        <div>
+          <h2>Keep a copy</h2>
+          <p>One file. Works without internet.</p>
+          <p class="note">Running v2.0.0 — check helpercove.com for updates.</p>
+        </div>
+        <div class="get">
+          <a class="pill" href="chart-maker.html" download="helpercove-chart-maker.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>Download this tool</a>
+          <a class="inspect" href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/src/chart-maker.html" rel="noopener noreferrer">Inspect Annotated Source</a>
+        </div>
+      </div>
+      <p class="note fun-fact">Fun fact: Once this page loads, you can even turn off your Wi-Fi—the tool will keep working right on your device.</p>
+      <p class="support-note" data-web-only>Glad we could help. HelperCove is free and ad-free—if it saved you some time today, you can <a href="sponsors.html">chip in to help keep the lights on</a>.</p>
+
+      <div class="prose">
+        <h2>How it works</h2>
+        <p>Paste CSV, TSV or table cells, or open a text file. The page reads the text on your device, detects the separator, parses the numbers and draws the chart as SVG. Nothing is uploaded, stored or sent anywhere.</p>
+        <p>The chart draws exactly the numbers in the data. It makes no statistical claims and does not estimate missing values: a row with a missing or non-numeric value in a selected column is skipped and listed below the chart.</p>
+        <h2>Chart types</h2>
+        <table>
+          <thead><tr><th>Type</th><th>Best for</th></tr></thead>
+          <tbody>
+            <tr><td>Bar (grouped)</td><td>Comparing up to 4 series across categories. Starts at zero; negative values go below zero.</td></tr>
+            <tr><td>Bar (stacked)</td><td>Showing how parts add up to a total. Positive values stack above zero and negative values below.</td></tr>
+            <tr><td>Bar (horizontal)</td><td>Long category names and ranked lists.</td></tr>
+            <tr><td>Line</td><td>Trends over time or ordered categories. Starts at zero.</td></tr>
+            <tr><td>Pie / Donut</td><td>Shares of one whole. Values must be zero or positive.</td></tr>
+            <tr><td>Scatter</td><td>Two numeric columns as X and Y points.</td></tr>
+          </tbody>
+        </table>
+        <h2>Questions</h2>
+        <details>
+          <summary>Can I open an Excel file?</summary>
+          <p>No. This tool reads CSV, TSV, TXT or pasted cells; save your spreadsheet as CSV or paste the cells. No spreadsheet library is bundled, so nothing is uploaded and no file leaves your device.</p>
+        </details>
+        <details>
+          <summary>Which chart types are available?</summary>
+          <p>Bar (grouped, stacked, horizontal), line, pie, donut and scatter. Bar and line charts start at zero and allow negative values; pie and donut need zero or positive values.</p>
+        </details>
+        <details>
+          <summary>What do the exports contain?</summary>
+          <p>SVG is the exact chart; PNG is 760×460 (1×) or 1520×920 (2×); the CSV holds the plotted valid rows and selected columns only. None of them has a watermark or site name.</p>
+        </details>
+        <h2>Limits</h2>
+        <p>Up to 2,000 data rows, 4 value series, 12 pie or donut slices in the legend, and 500 points in the line and scatter preview (the plotted CSV keeps every valid row). Charts show some category-label skipping above 30 categories on bar and line charts.</p>
+      </div>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap">
+    <p class="signoff">HelperCove — Private, browser-based tools made to help. Your files and browsing always stay yours.</p>
+    <ul class="sites" aria-label="Site pages" data-web-only>
+      <li><a href="about.html">About</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sponsors.html">Sponsors</a></li>
+    </ul>
+    <p><a href="https://github.com/HelperCove/HelperCove.com-Reference-Copy/blob/main/audit/chart-maker/AUDIT.md" rel="noopener noreferrer">View Audit Ledger</a></p>
+    <details><summary>Verify privacy</summary>
+      <p>Press F12 &rarr; Network &rarr; run the tool &rarr; confirm 0 requests. The browser itself blocks any network call (connect-src 'none'). You can disconnect Wi-Fi and it still works.</p>
+    </details>
+    <details><summary>Support HelperCove (optional, no ads)</summary>
+      <p>Free public utility software. Support is optional: GitHub Sponsors or Ko-fi. No popups, no account walls.</p>
+    </details>
+  </div></footer>
+  <!-- ===== ZONE 2 END ===== -->
+  <script>
+    "use strict";
+    /* ===== ZONE 3 START: Pure Logic Engine ===== */
+    // [SEC:constants]
+    // [DECISION] No storage in v2: chart state lives in page memory only, matching the spec (no 200,000-character saved state).
+    // [LIMIT] Hard caps from the spec: data rows, value series, category warning, pie legend slices, preview points.
+    const LIMITS = { MAX_ROWS: 2000, MAX_SERIES: 4, MAX_CAT_WARN: 30, MAX_PIE_SLICES: 12, MAX_POINTS_WARN: 500 };
+    const SAMPLE_DATA = "Month,Sales\nJan,100\nFeb,150\nMar,120\nApr,180";
+    const PALETTES = {
+      default: ["#2563eb", "#dc2626", "#16a34a", "#d97706"],
+      cool: ["#0e7490", "#0369a1", "#1d4ed8", "#0f766e"],
+      warm: ["#dc2626", "#ea580c", "#d97706", "#9a3412"],
+      gray: ["#111111", "#525252", "#7a7a7a", "#a3a3a3"]
+    };
+    const CHART_TYPES = { bar: "Bar", "bar-stacked": "Stacked bar", "bar-horizontal": "Horizontal bar", line: "Line", pie: "Pie", donut: "Donut", scatter: "Scatter" };
+    const SEP_CHARS = { comma: ",", semicolon: ";", tab: "\t", pipe: "|" };
+    const SEP_NAMES = { ",": "comma", "\t": "tab", ";": "semicolon", "|": "pipe" };
+    // [SEC:messages] Every text string the page shows from JS lives in this one object.
+    const MSG = {
+      emptyData: "No data found. Paste CSV/TSV data or upload a file.",
+      noNumeric: "No numeric column found in the data.",
+      noValidRows: "No valid rows to plot. Check the values in the selected columns.",
+      noSeries: "Choose at least one numeric column to plot (maximum 4).",
+      tooManySeries: "Choose at most 4 value columns.",
+      pieValues: "Pie and donut charts need zero or positive values, with a total above zero.",
+      scatterPoints: "Scatter needs at least 2 valid points with numeric X and Y values.",
+      fileEmpty: "The file is empty. Choose a CSV, TSV, or TXT file with data.",
+      fileUnreadable: "Could not read that file. Paste the data into the box instead.",
+      pieMultiSeries: "Pie and donut charts use one series; the other selected series are ignored.",
+      catWarn: "More than 30 categories: some category labels are hidden.",
+      pointsWarn: "More than 500 points: the preview uses 500 evenly spaced points (first and last kept); the plotted CSV keeps every valid row.",
+      pngUnavailable: "PNG export is not available in this browser — use Export SVG.",
+      renderError: "Could not draw the chart. Check the data and try again.",
+      resetDone: "Restored the sample data.",
+      chartUpdated: "Chart updated on your device.",
+      rowLimit: function (n) { return "This data has " + n + " data rows. The limit is 2000 rows. Remove rows or split the file."; },
+      pieLegendWarn: function (n) { return "Legend shows the 12 largest slices of " + n + "."; },
+      skipLine: function (line, col, raw) { return "Line " + line + ": " + col + " \"" + raw + "\" is not a number"; },
+      savedSvg: function (name) { return "Saved " + name + "."; },
+      savedCsv: function (name) { return "Saved " + name + "."; },
+      savedPng: function (name, w, h) { return "Saved " + name + " (" + w + " × " + h + " px)."; },
+      parseSummary: function (rows, cols, sepName, header) { return rows + " data " + (rows === 1 ? "row" : "rows") + ", " + cols + " " + (cols === 1 ? "column" : "columns") + ". Separator: " + sepName + ". Header: " + (header ? "yes" : "no") + "."; }
+    };
+
+    // [SEC:escape]
+    // [SECURITY] Every user string reaches the SVG only through esc(); all five XML special characters are replaced.
+    /**
+     * Escape text for XML content and attribute values.
+     * @param {string} s - raw text (user data allowed).
+     * @returns {string} text with & < > " ' replaced by XML entities.
+     * EDGE: null or undefined becomes an empty string; XML-illegal control characters (U+0000-0008, 000B, 000C, 000E-001F, FFFE, FFFF) are dropped.
+     * WHY: every user string in the SVG passes through this one function before it enters SVG text.
+     */
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+    }
+
+    // [SEC:parse-delimiter]
+    // [SECURITY] Scans untrusted text with a single bounded loop over the first six non-empty lines; no regex backtracking.
+    /**
+     * Guess the separator from the first six non-empty lines outside quotes.
+     * @param {string} text - raw delimited text.
+     * @returns {string} one of comma, tab, semicolon or pipe; a tie returns comma.
+     * EDGE: empty text, quoted separators, doubled quotes inside quotes.
+     * WHY: a simple score over the first six lines matches the spec and avoids a wrong guess from later data.
+     */
+    function detectDelimiter(text) {
+      const cands = [",", "\t", ";", "|"];
+      const scores = [0, 0, 0, 0];
+      const lines = String(text == null ? "" : text).replace(/^\uFEFF/, "").split(/\r\n|\n|\r/);
+      let used = 0;
+      for (let li = 0; li < lines.length && used < 6; li++) {
+        const line = lines[li];
+        if (!line.trim()) continue;
+        used++;
+        let inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === "\"") { if (inQ && line[i + 1] === "\"") { i++; continue; } inQ = !inQ; continue; }
+          if (inQ) continue;
+          for (let c = 0; c < cands.length; c++) if (ch === cands[c]) scores[c]++;
+        }
+      }
+      let best = 0;
+      for (let c = 1; c < cands.length; c++) if (scores[c] > scores[best]) best = c;
+      return cands[best];
+    }
+
+    // [SEC:parse-delimited]
+    /**
+     * Split delimited text into rows of cells in one pass.
+     * @param {string} text - raw delimited text.
+     * @param {string} delim - one separator character.
+     * @returns {{line:number, cells:string[]}[]} rows with 1-based source line numbers.
+     * EDGE: quoted fields keep separators and newlines; "" becomes "; CRLF and LF; BOM stripped; blank lines dropped.
+     * WHY: own parser so no spreadsheet library or network call is needed.
+     */
+    function parseDelimited(text, delim) {
+      const src = String(text == null ? "" : text).replace(/^\uFEFF/, "");
+      const rows = [];
+      let cells = [], field = "", inQ = false, line = 1, rowLine = 1, hasDelim = false;
+      const pushRow = function () {
+        cells.push(field); field = "";
+        const blank = !hasDelim && cells.length === 1 && cells[0].trim() === "";
+        if (!blank) rows.push({ line: rowLine, cells: cells.slice() });
+        cells = []; hasDelim = false;
+      };
+      for (let i = 0; i < src.length; i++) {
+        const ch = src[i];
+        if (inQ) {
+          if (ch === "\"") { if (src[i + 1] === "\"") { field += "\""; i++; } else inQ = false; }
+          else { field += ch; if (ch === "\n") line++; }
+          continue;
+        }
+        if (ch === "\"" && field === "") { inQ = true; continue; }
+        if (ch === delim) { cells.push(field); field = ""; hasDelim = true; continue; }
+        if (ch === "\n" || ch === "\r") {
+          if (ch === "\r" && src[i + 1] === "\n") i++;
+          pushRow(); line++; rowLine = line;
+          continue;
+        }
+        field += ch;
+      }
+      pushRow();
+      return rows;
+    }
+
+    // [SEC:parse-number]
+    // [SECURITY] Finite check plus a strict numeric pattern reject NaN, Infinity and text; no eval.
+    /**
+     * Parse one table cell as a number.
+     * @param {string|number} raw - cell text; may have a currency symbol, thousands commas, parentheses or a trailing %.
+     * @returns {number|null} finite number, or null when the cell is not numeric.
+     * EDGE: "$1,200.50" -> 1200.5; "(50)" -> -50; "50%" -> 50 (not divided); "1e3" -> 1000; NaN/Infinity and "abc" -> null.
+     * WHY: one number rule for every chart keeps row skipping and totals predictable.
+     */
+    function parseNumber(raw) {
+      if (typeof raw === "number") return isFinite(raw) ? raw : null;
+      let s = String(raw == null ? "" : raw).trim();
+      if (!s) return null;
+      let parenNeg = false;
+      if (s.length > 2 && s[0] === "(" && s[s.length - 1] === ")") { parenNeg = true; s = s.slice(1, -1).trim(); }
+      s = s.replace(/^[$€£¥]\s*/, "");
+      let sign = 1;
+      if (s[0] === "+" || s[0] === "-") { if (s[0] === "-") sign = -1; s = s.slice(1).trim(); }
+      s = s.replace(/^[$€£¥]\s*/, "");
+      if (s[s.length - 1] === "%") s = s.slice(0, -1).trim();
+      s = s.replace(/,/g, "");
+      if (!/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) return null;
+      const v = Number(s);
+      if (!isFinite(v)) return null;
+      return (parenNeg ? -1 : 1) * sign * v;
+    }
+
+    // [SEC:parse-table]
+    /**
+     * Parse text into column names and data rows, applying separator and header choices.
+     * @param {string} text - raw data text (CSV, TSV or pasted cells).
+     * @param {string} sepMode - "auto", "comma", "semicolon", "tab" or "pipe".
+     * @param {string} headerMode - "yes", "no" or "auto".
+     * @returns {{ok:boolean, error?:string, delimiter?:string, columns?:string[], rows?:{line:number,cells:string[]}[], header?:boolean}}
+     * EDGE: empty text, over 2000 rows, short rows padded with "", blank header names fall back to Column N.
+     * WHY: all column and header rules are in this one function so the preview and the chart never disagree.
+     */
+    function parseTable(text, sepMode, headerMode) {
+      const raw = String(text == null ? "" : text).replace(/^\uFEFF/, "");
+      if (!raw.trim()) return { ok: false, error: MSG.emptyData };
+      const delimiter = sepMode === "auto" ? detectDelimiter(raw) : (SEP_CHARS[sepMode] || ",");
+      const lines = parseDelimited(raw, delimiter);
+      if (!lines.length) return { ok: false, error: MSG.emptyData };
+      let maxCols = 0;
+      for (const r of lines) if (r.cells.length > maxCols) maxCols = r.cells.length;
+      maxCols = Math.max(1, maxCols);
+      let header = false;
+      if (headerMode === "yes") header = true;
+      else if (headerMode === "auto") header = lines.length > 1 && lines[0].cells.some(function (c) { return c.trim() !== "" && parseNumber(c) === null; });
+      const first = header ? lines[0] : null;
+      const columns = [];
+      for (let i = 0; i < maxCols; i++) {
+        const name = first && first.cells[i] != null ? String(first.cells[i]).trim() : "";
+        columns.push(name || ("Column " + (i + 1)));
+      }
+      const dataLines = header ? lines.slice(1) : lines;
+      // [LIMIT] Spec cap: 2,000 data rows; the count excludes the header row.
+      if (dataLines.length > LIMITS.MAX_ROWS) return { ok: false, error: MSG.rowLimit(dataLines.length) };
+      const rows = dataLines.map(function (r) {
+        const cells = r.cells.slice();
+        while (cells.length < maxCols) cells.push("");
+        return { line: r.line, cells: cells };
+      });
+      return { ok: true, delimiter: delimiter, columns: columns, rows: rows, header: header };
+    }
+
+    // [SEC:ticks]
+    /**
+     * Build axis tick values that cover the full range with a 1/2/5 x 10^n step.
+     * @param {number} min - lowest value in the data domain.
+     * @param {number} max - highest value in the data domain.
+     * @returns {{step:number, ticks:number[]}} step size and ascending tick values (about 5 steps).
+     * EDGE: min === max expands the range; reversed inputs are swapped; non-finite returns 0..1.
+     * WHY: fixed 1/2/5 steps give readable labels: 0-150 -> step 50; 0-1 -> step 0.2.
+     */
+    function niceTicks(min, max) {
+      let lo = Number(min), hi = Number(max);
+      if (!isFinite(lo) || !isFinite(hi)) return { step: 1, ticks: [0, 1] };
+      if (lo > hi) { const t = lo; lo = hi; hi = t; }
+      if (lo === hi) {
+        if (lo === 0) { lo = 0; hi = 1; }
+        else { const pad = Math.abs(lo) * 0.05; lo -= pad; hi += pad; }
+      }
+      const range = hi - lo;
+      const raw = range / 5;
+      const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+      const norm = raw / mag;
+      let step;
+      if (norm <= 1) step = 1; else if (norm <= 2) step = 2; else if (norm <= 5) step = 5; else step = 10;
+      step *= mag;
+      const start = Math.floor(lo / step + 1e-9);
+      const end = Math.ceil(hi / step - 1e-9);
+      const ticks = [];
+      for (let i = start; i <= end; i++) ticks.push(Number((i * step).toPrecision(12)));
+      if (ticks.length < 2) {
+        ticks.length = 0;
+        ticks.push(Number((start * step).toPrecision(12)), Number(((start + 1) * step).toPrecision(12)));
+      }
+      return { step: Number(step.toPrecision(12)), ticks: ticks };
+    }
+
+    // [SEC:format-value]
+    /**
+     * Format a value for labels and ticks.
+     * @param {number} value - finite number to show.
+     * @param {string} mode - "plain", "thousands", "currency" or "percent".
+     * @returns {string} formatted text; a negative currency puts the sign before "$".
+     * EDGE: non-finite returns ""; -0 shows as 0; plain/thousands/percent trim trailing zeros up to 2 decimals; currency always keeps 2.
+     * WHY: four fixed formats keep labels predictable and testable without locale-dependent output.
+     */
+    function formatValue(value, mode) {
+      if (typeof value !== "number" || !isFinite(value)) return "";
+      const v = Object.is(value, -0) ? 0 : value;
+      const neg = v < 0;
+      const abs = Math.abs(v);
+      const fixed = abs.toFixed(2);
+      const parts = fixed.split(".");
+      const intWithSep = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      if (mode === "currency") return (neg ? "-$" : "$") + intWithSep + "." + parts[1];
+      let trimmed = fixed.replace(/0+$/, "").replace(/\.$/, "");
+      if (abs > 0 && abs < 0.005) trimmed = String(abs);
+      let body = trimmed;
+      if (mode === "thousands" || mode === "percent") {
+        const bp = body.split(".");
+        bp[0] = bp[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        body = bp.join(".");
+      }
+      if (mode === "percent") body += "%";
+      return (neg ? "-" : "") + body;
+    }
+
+    // [SEC:spread]
+    /**
+     * Pick evenly spaced array indexes, always keeping the first and the last.
+     * @param {number} n - array length (>= 1).
+     * @param {number} maxN - maximum indexes to return (>= 2).
+     * @returns {number[]} ascending indexes with no duplicates for n >= 2.
+     * EDGE: n <= maxN returns every index; n = 1 returns [0].
+     * WHY: the 500-point preview cap keeps the shape of long series without losing the ends.
+     */
+    function spreadIndexes(n, maxN) {
+      if (n <= maxN) { const all = []; for (let i = 0; i < n; i++) all.push(i); return all; }
+      const out = [];
+      for (let i = 0; i < maxN; i++) out.push(Math.round(i * (n - 1) / (maxN - 1)));
+      return out;
+    }
+    // [SEC:compute]
+    // [LIMIT] At most 4 value series (error), and the preview is capped at 500 line/scatter points while the CSV keeps every row.
+    // [ASSUME] Pie and donut charts use the first selected series; extra selected series trigger a warning and are ignored.
+    /**
+     * Build every chart data set from a parsed table and settings.
+     * @param {object} parsed - result of parseTable ({columns, rows}).
+     * @param {object} cfg - {categoryIndex, seriesIndexes, type, sort, palette, valueFormat, showValues, legend, grid, title, xLabel, yLabel}.
+     * @returns {object} {ok:false,error} on bad input, else chart data (categories, series, ticks, slices, points, warnings, skipped, csv).
+     * EDGE: missing rows, negative values, too many categories/points/slices, scatter with fewer than 2 valid points.
+     * WHY: one pure function feeds the SVG, the CSV export and the views, so every output matches the same numbers.
+     */
+    function buildChart(parsed, cfg) {
+      const type = cfg.type || "bar";
+      const warnings = [], skipped = [];
+      if (!parsed || !parsed.rows) return { ok: false, error: MSG.emptyData };
+      const columns = parsed.columns, rows = parsed.rows;
+      const seriesIdx = (cfg.seriesIndexes || []).filter(function (i) { return i >= 0 && i < columns.length; });
+      if (!seriesIdx.length) return { ok: false, error: MSG.noSeries };
+      if (seriesIdx.length > LIMITS.MAX_SERIES) return { ok: false, error: MSG.tooManySeries };
+      const palette = PALETTES[cfg.palette] || PALETTES.default;
+      const catIndex = (cfg.categoryIndex >= 0 && cfg.categoryIndex < columns.length) ? cfg.categoryIndex : 0;
+      const isScatter = type === "scatter";
+      const isPie = type === "pie" || type === "donut";
+
+      if (isScatter) {
+        const yIdx = seriesIdx[0];
+        const points = [];
+        for (const r of rows) {
+          const rawX = r.cells[catIndex], rawY = r.cells[yIdx];
+          const x = parseNumber(rawX), y = parseNumber(rawY);
+          if (x === null) { skipped.push({ line: r.line, text: MSG.skipLine(r.line, columns[catIndex], rawX) }); continue; }
+          if (y === null) { skipped.push({ line: r.line, text: MSG.skipLine(r.line, columns[yIdx], rawY) }); continue; }
+          points.push({ x: x, y: y, line: r.line });
+        }
+        if (points.length < 2) return { ok: false, error: MSG.scatterPoints };
+        let xMin = points[0].x, xMax = points[0].x, yMin = points[0].y, yMax = points[0].y;
+        for (const p of points) { if (p.x < xMin) xMin = p.x; if (p.x > xMax) xMax = p.x; if (p.y < yMin) yMin = p.y; if (p.y > yMax) yMax = p.y; }
+        let previewPoints = points;
+        if (points.length > LIMITS.MAX_POINTS_WARN) {
+          warnings.push(MSG.pointsWarn);
+          previewPoints = spreadIndexes(points.length, LIMITS.MAX_POINTS_WARN).map(function (i) { return points[i]; });
+        }
+        const csvRows = points.map(function (p) { return [p.x, p.y]; });
+        return {
+          ok: true, type: type, categories: columns.slice(),
+          series: [{ name: columns[yIdx], color: palette[0], values: points.map(function (p) { return p.y; }) }],
+          xName: columns[catIndex], yName: columns[yIdx], points: points, previewPoints: previewPoints,
+          xTicks: niceTicks(xMin, xMax).ticks, yTicks: niceTicks(yMin, yMax).ticks,
+          warnings: warnings, skipped: skipped,
+          csv: { columns: [columns[catIndex], columns[yIdx]], rows: csvRows }
+        };
+      }
+
+      if (isPie && seriesIdx.length > 1) warnings.push(MSG.pieMultiSeries);
+      const cats = [];
+      for (const r of rows) {
+        const nums = [];
+        let bad = null;
+        for (let si = 0; si < seriesIdx.length; si++) {
+          const ci = seriesIdx[si];
+          const n = parseNumber(r.cells[ci]);
+          if (n === null) { bad = { col: columns[ci], raw: r.cells[ci] }; break; }
+          nums.push(n);
+        }
+        if (bad) { skipped.push({ line: r.line, text: MSG.skipLine(r.line, bad.col, bad.raw) }); continue; }
+        const rawCat = String(r.cells[catIndex] == null ? "" : r.cells[catIndex]);
+        cats.push({ label: rawCat.trim() || ("Row " + r.line), raw: rawCat, nums: nums, idx: cats.length });
+      }
+      if (!cats.length) return { ok: false, error: MSG.noValidRows };
+      if (cfg.sort === "desc" || cfg.sort === "asc") {
+        for (const c of cats) c.total = c.nums.reduce(function (a, b) { return a + b; }, 0);
+        cats.sort(function (a, b) {
+          const d = cfg.sort === "desc" ? (b.total - a.total) : (a.total - b.total);
+          return d !== 0 ? d : (a.idx - b.idx);
+        });
+      }
+      const csvRows = cats.map(function (c) { return [c.raw].concat(c.nums); });
+
+      if (isPie) {
+        const vals = cats.map(function (c) { return c.nums[0]; });
+        let total = 0;
+        for (const v of vals) { if (v < 0) return { ok: false, error: MSG.pieValues }; total += v; }
+        if (!(total > 0)) return { ok: false, error: MSG.pieValues };
+        if (cats.length > LIMITS.MAX_PIE_SLICES) warnings.push(MSG.pieLegendWarn(cats.length));
+        const slices = [];
+        let acc = 0;
+        for (let i = 0; i < cats.length; i++) {
+          const share = vals[i] / total;
+          const start = -90 + acc * 360;
+          acc += share;
+          const end = i === cats.length - 1 ? 270 : -90 + acc * 360;
+          slices.push({ label: cats[i].label, value: vals[i], share: share, start: start, end: end, color: palette[i % palette.length] });
+        }
+        const order = cats.map(function (c, i) { return i; }).sort(function (a, b) { return (vals[b] - vals[a]) || (a - b); });
+        const legendItems = order.slice(0, LIMITS.MAX_PIE_SLICES).map(function (i) {
+          return { label: cats[i].label, value: vals[i], color: palette[i % palette.length] };
+        });
+        return {
+          ok: true, type: type, categories: cats.map(function (c) { return c.label; }),
+          series: [{ name: columns[seriesIdx[0]], color: palette[0], values: vals }],
+          slices: slices, legendItems: legendItems, warnings: warnings, skipped: skipped,
+          csv: { columns: [columns[catIndex], columns[seriesIdx[0]]], rows: csvRows }
+        };
+      }
+
+      const categories = cats.map(function (c) { return c.label; });
+      const series = seriesIdx.map(function (ci, si) {
+        return { name: columns[ci], color: palette[si % palette.length], values: cats.map(function (c) { return c.nums[si]; }) };
+      });
+      const stacked = type === "bar-stacked";
+      let lo = 0, hi = 0;
+      if (stacked) {
+        for (const c of cats) {
+          let pos = 0, neg = 0;
+          for (const v of c.nums) { if (v >= 0) pos += v; else neg += v; }
+          if (pos > hi) hi = pos;
+          if (neg < lo) lo = neg;
+        }
+      } else {
+        for (const s of series) for (const v of s.values) { if (v < lo) lo = v; if (v > hi) hi = v; }
+      }
+      const yTicks = niceTicks(lo, hi).ticks;
+      if (cats.length > LIMITS.MAX_CAT_WARN) warnings.push(MSG.catWarn);
+      let previewCats = categories, previewSeries = series;
+      if (type === "line" && cats.length > LIMITS.MAX_POINTS_WARN) {
+        warnings.push(MSG.pointsWarn);
+        const pick = spreadIndexes(cats.length, LIMITS.MAX_POINTS_WARN);
+        previewCats = pick.map(function (i) { return categories[i]; });
+        previewSeries = series.map(function (s) {
+          return { name: s.name, color: s.color, values: pick.map(function (i) { return s.values[i]; }) };
+        });
+      }
+      return {
+        ok: true, type: type, categories: categories, series: series, stacked: stacked,
+        preview: { categories: previewCats, series: previewSeries }, yTicks: yTicks,
+        warnings: warnings, skipped: skipped,
+        csv: { columns: [columns[catIndex]].concat(seriesIdx.map(function (ci) { return columns[ci]; })), rows: csvRows }
+      };
+    }
+
+    // [SEC:csv-export]
+    // [SECURITY] Text cells that start with = + - @ get a leading apostrophe so spreadsheet apps never run them as formulas.
+    /**
+     * Format one CSV cell, quoting text cells and blocking formula starts.
+     * @param {string|number} cell - cell value; strings are treated as text.
+     * @param {boolean} isText - true for text cells (category names and header names).
+     * @returns {string} CSV cell text.
+     * EDGE: text starting with = + - @ gets a leading apostrophe; commas, quotes and newlines are quoted with doubled quotes; numbers stay plain.
+     * WHY: spreadsheet apps must not run user text as a formula, and numeric columns stay numbers so they can be charted again.
+     */
+    function csvCell(cell, isText) {
+      let s = String(cell == null ? "" : cell);
+      if (isText && /^[=+\-@]/.test(s)) s = "'" + s;
+      if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+    /**
+     * Build CSV text for the plotted (valid) rows only.
+     * @param {{columns:string[], rows:Array<Array<string|number>>}} csv - header names and plotted rows.
+     * @returns {string} CSV text with a trailing newline.
+     * EDGE: no rows still returns the header line; numeric cells keep their sign with no apostrophe.
+     * WHY: the downloaded CSV matches exactly what the chart drew.
+     */
+    function rowsToCsv(csv) {
+      const lines = [csv.columns.map(function (c) { return csvCell(c, true); }).join(",")];
+      for (const r of csv.rows) {
+        lines.push(r.map(function (cell) { return csvCell(cell, typeof cell === "string"); }).join(","));
+      }
+      return lines.join("\n") + "\n";
+    }
+
+    // [SEC:file-name]
+    /**
+     * Build the local date stamp used in export file names.
+     * @param {Date} d - date to stamp; defaults to now.
+     * @returns {string} YYYYMMDD in local time.
+     * EDGE: single-digit months and days are padded with a leading zero.
+     * WHY: the spec names exports with the local date, not a UTC date.
+     */
+    function fileStamp(d) {
+      const dt = d instanceof Date ? d : new Date();
+      const y = dt.getFullYear(), m = String(dt.getMonth() + 1).padStart(2, "0"), day = String(dt.getDate()).padStart(2, "0");
+      return String(y) + m + day;
+    }
+
+    // [SEC:render-svg]
+    // [SECURITY] Builds SVG as text with esc() on every user string; insertion happens only via DOMParser and importNode in Zone 4.
+    // [DECISION] The legend is one row at y=52; items that do not fit past the right margin are skipped rather than overlapping the plot.
+    // [DECISION] The category-label step widens from 46 px and the 30-category warning cap so labels never overlap sideways.
+    /**
+     * Render chart data to one self-contained SVG text string.
+     * @param {object} chart - result of buildChart.
+     * @param {object} cfg - {title, xLabel, yLabel, legend, grid, valueFormat, showValues}.
+     * @returns {string} SVG XML text (760x460 viewBox) with every user string XML-escaped.
+     * EDGE: many categories or points, negative values, long labels, empty title, single slice pie.
+     * WHY: SVG text parsed with DOMParser is the only path into the page; no HTML markup assignment and no chart library.
+     */
+    function buildSvg(chart, cfg) {
+      const W = 760, H = 460;
+      const type = chart.type;
+      const horizontal = type === "bar-horizontal";
+      const isPie = type === "pie" || type === "donut";
+      const isScatter = type === "scatter";
+      const M = { top: 64, right: 24, bottom: 76, left: horizontal ? 104 : 72 };
+      const pw = W - M.left - M.right, ph = H - M.top - M.bottom;
+      const font = 'font-family="Segoe UI, system-ui, sans-serif"';
+      const fmt = function (v) { return formatValue(v, cfg.valueFormat); };
+      const titleText = (cfg.title && String(cfg.title).trim()) || "Chart";
+      const typeName = CHART_TYPES[type] || "Chart";
+      const aria = titleText + " — " + typeName + " chart";
+      const out = [];
+      out.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(aria) + '">');
+      out.push("<title>" + esc(aria) + "</title>");
+      out.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff"/>');
+      out.push('<text x="24" y="28" ' + font + ' font-size="18" font-weight="700" fill="#111111">' + esc(titleText) + "</text>");
+
+      const legendItems = isPie ? chart.legendItems : chart.series.map(function (s) { return { label: s.name, color: s.color }; });
+      if (cfg.legend) {
+        let lx = M.left;
+        const maxX = W - M.right;
+        for (const it of legendItems) {
+          const label = String(it.label);
+          const tw = 12 + 6 + label.length * 6.6 + 18;
+          if (lx + tw > maxX && lx > M.left) continue;
+          out.push('<rect x="' + lx.toFixed(1) + '" y="41" width="12" height="12" fill="' + esc(it.color) + '"/>');
+          out.push('<text x="' + (lx + 18).toFixed(1) + '" y="52" ' + font + ' font-size="12" fill="#111111">' + esc(label) + "</text>");
+          lx += tw;
+        }
+      }
+
+      const shortLabel = function (s, n) {
+        const t = String(s);
+        return t.length > n ? t.slice(0, n - 1) + "..." : t;
+      };
+      const drawXLabel = function () {
+        if (cfg.xLabel && String(cfg.xLabel).trim()) {
+          out.push('<text x="' + (M.left + pw / 2).toFixed(1) + '" y="' + (H - 14) + '" text-anchor="middle" ' + font + ' font-size="12" fill="#111111">' + esc(cfg.xLabel) + "</text>");
+        }
+      };
+      const drawYLabel = function () {
+        if (!horizontal && cfg.yLabel && String(cfg.yLabel).trim()) {
+          out.push('<text transform="translate(16,' + (M.top + ph / 2).toFixed(1) + ') rotate(-90)" text-anchor="middle" ' + font + ' font-size="12" fill="#111111">' + esc(cfg.yLabel) + "</text>");
+        }
+      };
+
+      if (isPie) {
+        const cx = M.left + pw / 2, cy = M.top + ph / 2;
+        const R = Math.min(pw, ph) / 2 - 14;
+        const inner = type === "donut" ? R * 0.55 : 0;
+        /** Pick dark or light text for a slice color so values stay readable. */
+        const inkFor = function (hex) {
+          const h = String(hex).replace("#", "");
+          if (h.length !== 6) return "#111111";
+          const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+          return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? "#111111" : "#ffffff";
+        };
+        const pt = function (r, ang) { const a = ang * Math.PI / 180; return (cx + r * Math.cos(a)).toFixed(2) + " " + (cy + r * Math.sin(a)).toFixed(2); };
+        for (const sl of chart.slices) {
+          const large = (sl.end - sl.start) > 180 ? 1 : 0;
+          let d;
+          if (sl.share >= 0.9999) {
+            d = "M " + cx + " " + (cy - R) + " A " + R + " " + R + " 0 1 1 " + cx + " " + (cy + R) + " A " + R + " " + R + " 0 1 1 " + cx + " " + (cy - R) + " Z";
+            if (inner > 0) d += " M " + cx + " " + (cy - inner) + " A " + inner + " " + inner + " 0 1 0 " + cx + " " + (cy + inner) + " A " + inner + " " + inner + " 0 1 0 " + cx + " " + (cy - inner) + " Z";
+          } else {
+            const p0 = pt(R, sl.start), p1 = pt(R, sl.end);
+            d = "M " + cx + " " + cy + " L " + p0 + " A " + R + " " + R + " 0 " + large + " 1 " + p1 + " Z";
+            if (inner > 0) {
+              const i0 = pt(inner, sl.start), i1 = pt(inner, sl.end);
+              d = "M " + p0 + " A " + R + " " + R + " 0 " + large + " 1 " + p1 + " L " + i1 + " A " + inner + " " + inner + " 0 " + large + " 0 " + i0 + " Z";
+            }
+          }
+          out.push('<path d="' + d + '" fill="' + esc(sl.color) + '" stroke="#ffffff" stroke-width="1"/>');
+          if (cfg.showValues && sl.share >= 0.06) {
+            const mid = (sl.start + sl.end) / 2;
+            const rr = inner > 0 ? (R + inner) / 2 : R * 0.68;
+            out.push('<text x="' + (cx + rr * Math.cos(mid * Math.PI / 180)).toFixed(1) + '" y="' + (cy + rr * Math.sin(mid * Math.PI / 180) + 4).toFixed(1) + '" text-anchor="middle" ' + font + ' font-size="11" font-weight="700" fill="' + inkFor(sl.color) + '">' + esc(fmt(sl.value)) + "</text>");
+          }
+        }
+        return out.join("\n") + "\n</svg>";
+      }
+
+      if (isScatter) {
+        const xt = chart.xTicks, yt = chart.yTicks;
+        const xLo = xt[0], xHi = xt[xt.length - 1], yLo = yt[0], yHi = yt[yt.length - 1];
+        const sx = function (x) { return M.left + pw * (x - xLo) / (xHi - xLo); };
+        const sy = function (y) { return M.top + ph * (yHi - y) / (yHi - yLo); };
+        for (const t of yt) {
+          const y = sy(t);
+          if (cfg.grid) out.push('<line x1="' + M.left + '" y1="' + y.toFixed(1) + '" x2="' + (M.left + pw) + '" y2="' + y.toFixed(1) + '" stroke="#dddddd" stroke-width="1"/>');
+          out.push('<text x="' + (M.left - 6) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" ' + font + ' font-size="11" fill="#555555">' + esc(fmt(t)) + "</text>");
+        }
+        for (const t of xt) {
+          const x = sx(t);
+          if (cfg.grid) out.push('<line x1="' + x.toFixed(1) + '" y1="' + M.top + '" x2="' + x.toFixed(1) + '" y2="' + (M.top + ph) + '" stroke="#dddddd" stroke-width="1"/>');
+          out.push('<text x="' + x.toFixed(1) + '" y="' + (M.top + ph + 18) + '" text-anchor="middle" ' + font + ' font-size="11" fill="#555555">' + esc(fmt(t)) + "</text>");
+        }
+        out.push('<line x1="' + M.left + '" y1="' + M.top + '" x2="' + M.left + '" y2="' + (M.top + ph) + '" stroke="#555555" stroke-width="1.5"/>');
+        out.push('<line x1="' + M.left + '" y1="' + (M.top + ph) + '" x2="' + (M.left + pw) + '" y2="' + (M.top + ph) + '" stroke="#555555" stroke-width="1.5"/>');
+        const color = chart.series[0].color;
+        for (const p of chart.previewPoints) {
+          const px = sx(p.x), py = sy(p.y);
+          out.push('<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4" fill="' + esc(color) + '"/>');
+          if (cfg.showValues && chart.previewPoints.length <= 30) {
+            out.push('<text x="' + (px + 7).toFixed(1) + '" y="' + (py - 6).toFixed(1) + '" ' + font + ' font-size="10" fill="#111111">' + esc(fmt(p.y)) + "</text>");
+          }
+        }
+        drawXLabel(); drawYLabel();
+        return out.join("\n") + "\n</svg>";
+      }
+
+      const ticks = chart.yTicks;
+      const vLo = ticks[0], vHi = ticks[ticks.length - 1];
+      const cats = (type === "line" && chart.preview) ? chart.preview.categories : chart.categories;
+      const series = (type === "line" && chart.preview) ? chart.preview.series : chart.series;
+      const n = cats.length;
+
+      if (horizontal) {
+        const sx = function (v) { return M.left + pw * (v - vLo) / (vHi - vLo); };
+        for (const t of ticks) {
+          const x = sx(t);
+          if (cfg.grid && t !== 0) out.push('<line x1="' + x.toFixed(1) + '" y1="' + M.top + '" x2="' + x.toFixed(1) + '" y2="' + (M.top + ph) + '" stroke="#dddddd" stroke-width="1"/>');
+          out.push('<text x="' + x.toFixed(1) + '" y="' + (M.top + ph + 18) + '" text-anchor="middle" ' + font + ' font-size="11" fill="#555555">' + esc(fmt(t)) + "</text>");
+        }
+        out.push('<line x1="' + M.left + '" y1="' + M.top + '" x2="' + M.left + '" y2="' + (M.top + ph) + '" stroke="#555555" stroke-width="1.5"/>');
+        out.push('<line x1="' + M.left + '" y1="' + (M.top + ph) + '" x2="' + (M.left + pw) + '" y2="' + (M.top + ph) + '" stroke="#555555" stroke-width="1.5"/>');
+        if (vLo < 0 && vHi > 0) out.push('<line x1="' + sx(0).toFixed(1) + '" y1="' + M.top + '" x2="' + sx(0).toFixed(1) + '" y2="' + (M.top + ph) + '" stroke="#555555" stroke-width="1.5"/>');
+        const bandH = ph / n;
+        const groupH = bandH * 0.7;
+        const barH = groupH / series.length;
+        for (let i = 0; i < n; i++) {
+          out.push('<text x="' + (M.left - 8) + '" y="' + (M.top + bandH * i + bandH / 2 + 4).toFixed(1) + '" text-anchor="end" ' + font + ' font-size="11" fill="#111111">' + esc(shortLabel(cats[i], 13)) + "</text>");
+          for (let si = 0; si < series.length; si++) {
+            const v = series[si].values[i];
+            const x0 = sx(0), x1 = sx(v);
+            const bx = Math.min(x0, x1), bw = Math.abs(x1 - x0);
+            const by = M.top + bandH * i + bandH * 0.15 + si * barH;
+            out.push('<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0.5, barH - 1).toFixed(1) + '" fill="' + esc(series[si].color) + '"/>');
+            if (cfg.showValues && n <= 40) {
+              const tx = v >= 0 ? (x1 + 4) : (x1 - 4);
+              out.push('<text x="' + tx.toFixed(1) + '" y="' + (by + barH / 2 + 4).toFixed(1) + '" text-anchor="' + (v >= 0 ? "start" : "end") + '" ' + font + ' font-size="10" fill="#111111">' + esc(fmt(v)) + "</text>");
+            }
+          }
+        }
+        drawXLabel();
+        return out.join("\n") + "\n</svg>";
+      }
+
+      const sy = function (v) { return M.top + ph * (vHi - v) / (vHi - vLo); };
+      const band = pw / n;
+      const labelStep = Math.max(1, Math.ceil(46 / band), n > LIMITS.MAX_CAT_WARN ? Math.ceil(n / LIMITS.MAX_CAT_WARN) : 1);
+      const catX = function (i) { return M.left + band * i + band / 2; };
+      const lineN = n;
+      const lineX = function (i) { return lineN <= 1 ? M.left + pw / 2 : M.left + pw * i / (lineN - 1); };
+      for (const t of ticks) {
+        const y = sy(t);
+        if (cfg.grid && t !== 0) out.push('<line x1="' + M.left + '" y1="' + y.toFixed(1) + '" x2="' + (M.left + pw) + '" y2="' + y.toFixed(1) + '" stroke="#dddddd" stroke-width="1"/>');
+        out.push('<text x="' + (M.left - 6) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" ' + font + ' font-size="11" fill="#555555">' + esc(fmt(t)) + "</text>");
+      }
+      out.push('<line x1="' + M.left + '" y1="' + M.top + '" x2="' + M.left + '" y2="' + (M.top + ph) + '" stroke="#555555" stroke-width="1.5"/>');
+      out.push('<line x1="' + M.left + '" y1="' + (M.top + ph) + '" x2="' + (M.left + pw) + '" y2="' + (M.top + ph) + '" stroke="#555555" stroke-width="1.5"/>');
+      if (vLo < 0 && vHi > 0) out.push('<line x1="' + M.left + '" y1="' + sy(0).toFixed(1) + '" x2="' + (M.left + pw) + '" y2="' + sy(0).toFixed(1) + '" stroke="#555555" stroke-width="1.5"/>');
+
+      if (type === "line") {
+        const step = Math.max(1, Math.ceil(46 / (pw / Math.max(1, n - 1))), n > LIMITS.MAX_CAT_WARN ? Math.ceil(n / LIMITS.MAX_CAT_WARN) : 1);
+        for (let i = 0; i < n; i += step) {
+          out.push('<text x="' + lineX(i).toFixed(1) + '" y="' + (M.top + ph + 18) + '" text-anchor="middle" ' + font + ' font-size="11" fill="#111111">' + esc(shortLabel(cats[i], 12)) + "</text>");
+        }
+        for (const s of series) {
+          const pts = s.values.map(function (v, i) { return lineX(i).toFixed(1) + "," + sy(v).toFixed(1); }).join(" ");
+          out.push('<polyline points="' + pts + '" fill="none" stroke="' + esc(s.color) + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>');
+          if (n <= 120) {
+            for (let i = 0; i < n; i++) out.push('<circle cx="' + lineX(i).toFixed(1) + '" cy="' + sy(s.values[i]).toFixed(1) + '" r="3" fill="' + esc(s.color) + '"/>');
+          }
+          if (cfg.showValues && n <= 30) {
+            for (let i = 0; i < n; i++) out.push('<text x="' + lineX(i).toFixed(1) + '" y="' + (sy(s.values[i]) - 7).toFixed(1) + '" text-anchor="middle" ' + font + ' font-size="10" fill="#111111">' + esc(fmt(s.values[i])) + "</text>");
+          }
+        }
+        drawXLabel(); drawYLabel();
+        return out.join("\n") + "\n</svg>";
+      }
+
+      for (let i = 0; i < n; i += labelStep) {
+        out.push('<text x="' + catX(i).toFixed(1) + '" y="' + (M.top + ph + 18) + '" text-anchor="middle" ' + font + ' font-size="11" fill="#111111">' + esc(shortLabel(cats[i], 12)) + "</text>");
+      }
+      if (chart.stacked) {
+        const barW = band * 0.7;
+        for (let i = 0; i < n; i++) {
+          const bx = M.left + band * i + band * 0.15;
+          let pos = 0, neg = 0;
+          for (let si = 0; si < series.length; si++) {
+            const v = series[si].values[i];
+            let y0, y1;
+            if (v >= 0) { y0 = sy(pos); pos += v; y1 = sy(pos); }
+            else { y0 = sy(neg); neg += v; y1 = sy(neg); }
+            const y = Math.min(y0, y1), h = Math.abs(y1 - y0);
+            out.push('<rect x="' + bx.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(0.5, h).toFixed(1) + '" fill="' + esc(series[si].color) + '"/>');
+            if (cfg.showValues && n <= 40) {
+              const ty = v >= 0 ? (y - 3) : (y + h + 11);
+              out.push('<text x="' + (bx + barW / 2).toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="middle" ' + font + ' font-size="10" fill="#111111">' + esc(fmt(v)) + "</text>");
+            }
+          }
+        }
+      } else {
+        const barW = (band * 0.7) / series.length;
+        for (let i = 0; i < n; i++) {
+          for (let si = 0; si < series.length; si++) {
+            const v = series[si].values[i];
+            const bx = M.left + band * i + band * 0.15 + si * barW;
+            const y0 = sy(0), y1 = sy(v);
+            const y = Math.min(y0, y1), h = Math.abs(y1 - y0);
+            out.push('<rect x="' + bx.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(0.5, barW - 1).toFixed(1) + '" height="' + Math.max(0.5, h).toFixed(1) + '" fill="' + esc(series[si].color) + '"/>');
+            if (cfg.showValues && n <= 40) {
+              const ty = v >= 0 ? (y - 3) : (y + h + 11);
+              out.push('<text x="' + (bx + barW / 2).toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="middle" ' + font + ' font-size="10" fill="#111111">' + esc(fmt(v)) + "</text>");
+            }
+          }
+        }
+      }
+      drawXLabel(); drawYLabel();
+      return out.join("\n") + "\n</svg>";
+    }
+    /* ===== ZONE 3 END ===== */
+
+    /* ===== ZONE 4 START: DOM Controller ===== */
+    // [SEC:controller]
+    (function () {
+      /** Get an element by id. */
+      const $ = function (id) { return document.getElementById(id); };
+      const state = { svg: "", csv: "", hasChart: false };
+      let lastSig = "";
+      let timer = 0;
+
+      /** Show a status line under the controls. */
+      const showStatus = function (text, kind) {
+        const el = $("status-msg");
+        el.textContent = text || "";
+        el.className = "status " + (kind || "");
+      };
+      /** Show or clear the chart error box and disable exports when there is no chart. */
+      const showError = function (text) {
+        const box = $("chart-error");
+        if (text) { box.textContent = text; box.hidden = false; } else { box.textContent = ""; box.hidden = true; }
+        const off = !!text || !state.hasChart;
+        ["export-svg", "export-png1", "export-png2", "export-csv"].forEach(function (id) { $(id).disabled = off; });
+      };
+      /** Read the chart settings from the form controls. */
+      const readConfig = function () {
+        const seriesIndexes = [];
+        $("series-box").querySelectorAll("input[type=checkbox]").forEach(function (cb) {
+          if (cb.checked && !cb.disabled) seriesIndexes.push(Number(cb.value));
+        });
+        return {
+          categoryIndex: Number($("cat-select").value || 0),
+          seriesIndexes: seriesIndexes,
+          type: $("type-select").value,
+          sort: $("sort-select").value,
+          palette: $("palette-select").value,
+          valueFormat: $("format-select").value,
+          title: $("title-input").value,
+          xLabel: $("xlabel-input").value,
+          yLabel: $("ylabel-input").value,
+          legend: $("legend-check").checked,
+          grid: $("grid-check").checked,
+          showValues: $("values-check").checked
+        };
+      };
+      /** Return true for each column that has at least one numeric cell. */
+      const numericFlags = function (parsed) {
+        return parsed.columns.map(function (_, ci) {
+          return parsed.rows.some(function (r) { return parseNumber(r.cells[ci]) !== null; });
+        });
+      };
+      /**
+       * Fill the value-column checkbox list for the current category column.
+       * @param {object} parsed - parsed table.
+       * @param {number} catIdx - selected category column index.
+       * @param {number[]} keep - column indexes to keep checked; empty means pick numeric defaults.
+       * @returns {void}
+       * EDGE: non-numeric columns are disabled; at most 4 columns checked by default.
+       * WHY: series choices must follow the columns and never include the category column.
+       */
+      const buildSeriesBoxes = function (parsed, catIdx, keep) {
+        const box = $("series-box");
+        const numeric = numericFlags(parsed);
+        box.replaceChildren();
+        let checked = keep.filter(function (i) { return i !== catIdx && i >= 0 && i < parsed.columns.length && numeric[i]; });
+        if (!checked.length) {
+          for (let ci = 0; ci < parsed.columns.length; ci++) {
+            if (ci !== catIdx && numeric[ci] && checked.length < LIMITS.MAX_SERIES) checked.push(ci);
+          }
+        }
+        parsed.columns.forEach(function (name, ci) {
+          if (ci === catIdx) return;
+          const lab = document.createElement("label");
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.value = String(ci);
+          cb.checked = checked.indexOf(ci) >= 0;
+          cb.disabled = !numeric[ci];
+          cb.addEventListener("change", onSeriesChange);
+          lab.appendChild(cb);
+          lab.appendChild(document.createTextNode(name));
+          box.appendChild(lab);
+        });
+      };
+      /** Rebuild category and series controls when the column set changes. */
+      const syncColumnControls = function (parsed) {
+        const sig = parsed.columns.join("\u0001");
+        if (sig === lastSig) return;
+        lastSig = sig;
+        const numeric = numericFlags(parsed);
+        let defCat = 0;
+        for (let ci = 0; ci < parsed.columns.length; ci++) { if (!numeric[ci]) { defCat = ci; break; } }
+        const sel = $("cat-select");
+        sel.replaceChildren();
+        parsed.columns.forEach(function (name, ci) {
+          const o = document.createElement("option");
+          o.value = String(ci);
+          o.textContent = name;
+          sel.appendChild(o);
+        });
+        sel.value = String(defCat);
+        buildSeriesBoxes(parsed, defCat, []);
+      };
+      /** Event handler for a series checkbox change: cap at 4, then redraw. */
+      const onSeriesChange = function (ev) {
+        const box = $("series-box");
+        const count = box.querySelectorAll("input[type=checkbox]:checked").length;
+        if (count > LIMITS.MAX_SERIES) {
+          ev.target.checked = false;
+          showStatus(MSG.tooManySeries, "err");
+          return;
+        }
+        showStatus("", "");
+        render();
+      };
+      /** Event handler for category column change: rebuild series boxes without that column, then redraw. */
+      const onCatChange = function () {
+        const parsed = state.parsed;
+        if (!parsed) return;
+        const keep = [];
+        $("series-box").querySelectorAll("input[type=checkbox]").forEach(function (cb) { if (cb.checked) keep.push(Number(cb.value)); });
+        buildSeriesBoxes(parsed, Number($("cat-select").value || 0), keep);
+        render();
+      };
+      /** Draw the parsed data table preview. */
+      const renderTable = function (parsed) {
+        const thead = $("data-table").querySelector("thead");
+        const tbody = $("data-table").querySelector("tbody");
+        thead.replaceChildren();
+        tbody.replaceChildren();
+        if (!parsed) { $("parse-summary").textContent = ""; return; }
+        const hr = document.createElement("tr");
+        parsed.columns.forEach(function (name) {
+          const th = document.createElement("th");
+          th.scope = "col";
+          th.textContent = name;
+          hr.appendChild(th);
+        });
+        thead.appendChild(hr);
+        parsed.rows.forEach(function (r) {
+          const tr = document.createElement("tr");
+          r.cells.forEach(function (cell) {
+            const td = document.createElement("td");
+            td.textContent = cell;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        $("parse-summary").textContent = MSG.parseSummary(parsed.rows.length, parsed.columns.length, SEP_NAMES[parsed.delimiter] || "comma", parsed.header);
+      };
+      /** Draw the skipped-row list. */
+      const renderSkipped = function (skipped) {
+        const ul = $("skipped-list");
+        ul.replaceChildren();
+        skipped.forEach(function (s) {
+          const li = document.createElement("li");
+          li.textContent = s.text;
+          ul.appendChild(li);
+        });
+        $("skipped-empty").hidden = skipped.length > 0;
+      };
+      /** Draw the warning lines above the chart. */
+      const renderWarnings = function (warnings) {
+        const host = $("warnings");
+        host.replaceChildren();
+        if (!warnings.length) return;
+        const ul = document.createElement("ul");
+        ul.className = "warn-list";
+        warnings.forEach(function (w) {
+          const li = document.createElement("li");
+          li.textContent = w;
+          ul.appendChild(li);
+        });
+        host.appendChild(ul);
+      };
+      // [SEC:render-svg-insert]
+      // [SECURITY] Detects a parsererror element before importing; user text is never assigned as HTML.
+      /**
+       * Insert an SVG string into the preview using DOMParser and importNode only.
+       * @param {string} svgText - SVG XML text from buildSvg.
+       * @returns {boolean} true when the SVG parsed and was inserted.
+       * EDGE: a parse error leaves the preview empty and shows the render error message.
+       * WHY: parsing XML and importing a node never evaluates user text as HTML.
+       */
+      const insertSvg = function (svgText) {
+        const doc = new DOMParser().parseFromString(svgText, "image/svg+xml");
+        if (!doc || !doc.documentElement || doc.documentElement.nodeName !== "svg" || doc.querySelector("parsererror")) return false;
+        const node = document.importNode(doc.documentElement, true);
+        $("chart-host").replaceChildren(node);
+        return true;
+      };
+      /** Clear the preview and exports after an error. */
+      const fail = function (text) {
+        state.hasChart = false;
+        state.svg = "";
+        state.csv = "";
+        $("chart-host").replaceChildren();
+        $("export-status").textContent = "";
+        showError(text || MSG.renderError);
+      };
+      // [SEC:controller-render]
+      /**
+       * Parse the data box, rebuild controls and redraw the chart, table and lists.
+       * @returns {void}
+       * EDGE: parse or chart errors show an error box and disable exports; old chart is cleared.
+       * WHY: one redraw path runs on load, on every control change and on Reset.
+       */
+      const render = function () {
+        const parsed = parseTable($("data-input").value, $("sep-select").value, $("header-select").value);
+        if (!parsed.ok) {
+          state.parsed = null;
+          lastSig = "";
+          renderTable(null);
+          renderSkipped([]);
+          renderWarnings([]);
+          fail(parsed.error);
+          return;
+        }
+        state.parsed = parsed;
+        syncColumnControls(parsed);
+        const numeric = numericFlags(parsed);
+        renderTable(parsed);
+        if (!numeric.some(function (v) { return v; })) {
+          renderSkipped([]);
+          renderWarnings([]);
+          fail(MSG.noNumeric);
+          return;
+        }
+        const cfg = readConfig();
+        const chart = buildChart(parsed, cfg);
+        if (!chart.ok) {
+          renderSkipped([]);
+          renderWarnings([]);
+          fail(chart.error);
+          return;
+        }
+        const svgText = buildSvg(chart, cfg);
+        state.svg = svgText;
+        state.csv = rowsToCsv(chart.csv);
+        state.hasChart = true;
+        renderWarnings(chart.warnings);
+        renderSkipped(chart.skipped);
+        if (!insertSvg(svgText)) { fail(MSG.renderError); return; }
+        showError("");
+      };
+      /** Debounced redraw for typing in the data box. */
+      const scheduleRender = function () {
+        clearTimeout(timer);
+        timer = setTimeout(render, 120);
+      };
+      /** Download a Blob under a file name. */
+      const download = function (name, blob) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      };
+      // [SEC:export]
+      /** Export the exact SVG text as a file. */
+      const exportSvg = function () {
+        if (!state.svg) return;
+        const name = "helpercove-chart-" + fileStamp(new Date()) + ".svg";
+        download(name, new Blob([state.svg], { type: "image/svg+xml;charset=utf-8" }));
+        $("export-status").textContent = MSG.savedSvg(name);
+        $("export-status").className = "status ok";
+      };
+      /** Export the plotted CSV text as a file. */
+      const exportCsv = function () {
+        if (!state.csv) return;
+        const name = "helpercove-chart-" + fileStamp(new Date()) + ".csv";
+        download(name, new Blob([state.csv], { type: "text/csv;charset=utf-8" }));
+        $("export-status").textContent = MSG.savedCsv(name);
+        $("export-status").className = "status ok";
+      };
+      /**
+       * Draw the SVG into a canvas and save it as a PNG at 1x or 2x.
+       * @param {number} scale - 1 or 2.
+       * @returns {void}
+       * EDGE: if the image cannot be decoded or toBlob is missing, shows the SVG-only message.
+       * WHY: PNG export uses only a data URL image and an offscreen canvas, with no network request.
+       */
+      const exportPng = function (scale) {
+        if (!state.svg) return;
+        const failPng = function () {
+          $("export-status").textContent = MSG.pngUnavailable;
+          $("export-status").className = "status err";
+        };
+        const canvas = document.createElement("canvas");
+        canvas.width = 760 * scale;
+        canvas.height = 460 * scale;
+        if (!canvas.getContext || !canvas.toBlob) { failPng(); return; }
+        const ctx = canvas.getContext("2d");
+        if (!ctx) { failPng(); return; }
+        const img = new Image();
+        img.onload = function () {
+          ctx.setTransform(scale, 0, 0, scale, 0, 0);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, 760, 460);
+          ctx.drawImage(img, 0, 0, 760, 460);
+          canvas.toBlob(function (blob) {
+            if (!blob) { failPng(); return; }
+            const name = "helpercove-chart-" + fileStamp(new Date()) + ".png";
+            download(name, blob);
+            $("export-status").textContent = MSG.savedPng(name, 760 * scale, 460 * scale);
+            $("export-status").className = "status ok";
+          }, "image/png");
+        };
+        img.onerror = failPng;
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(state.svg);
+      };
+      // [SEC:file-read]
+      // [SECURITY] FileReader reads text on the device only; the file input accepts .csv, .tsv and .txt and uploads nothing.
+      /**
+       * Read a chosen text file locally and put it in the data box.
+       * @param {Event} ev - change event from the file input.
+       * @returns {void}
+       * EDGE: empty or unreadable files show a clear message and keep the old data.
+       * WHY: FileReader reads text on the device only; the file is never uploaded.
+       */
+      const onFile = function (ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          const text = String(reader.result == null ? "" : reader.result);
+          if (!text.trim()) {
+            showStatus(MSG.fileEmpty, "err");
+            return;
+          }
+          $("data-input").value = text;
+          lastSig = "";
+          state.parsed = null;
+          render();
+          showStatus(MSG.chartUpdated, "ok");
+        };
+        reader.onerror = function () { showStatus(MSG.fileUnreadable, "err"); };
+        reader.readAsText(file);
+      };
+      /** Restore sample data and all default settings, then redraw. */
+      const resetAll = function () {
+        $("data-input").value = SAMPLE_DATA;
+        $("file-input").value = "";
+        $("sep-select").value = "auto";
+        $("header-select").value = "yes";
+        $("type-select").value = "bar";
+        $("title-input").value = "Sample chart";
+        $("xlabel-input").value = "";
+        $("ylabel-input").value = "";
+        $("palette-select").value = "default";
+        $("sort-select").value = "keep";
+        $("format-select").value = "plain";
+        $("legend-check").checked = true;
+        $("grid-check").checked = true;
+        $("values-check").checked = false;
+        $("export-status").textContent = "";
+        lastSig = "";
+        state.parsed = null;
+        render();
+        showStatus(MSG.resetDone, "ok");
+        $("data-input").focus();
+      };
+
+      // [SEC:events]
+      $("run-btn").addEventListener("click", function () { render(); showStatus(MSG.chartUpdated, "ok"); });
+      $("reset-btn").addEventListener("click", resetAll);
+      $("data-input").addEventListener("input", scheduleRender);
+      $("file-input").addEventListener("change", onFile);
+      $("cat-select").addEventListener("change", onCatChange);
+      ["sep-select", "header-select", "type-select", "title-input", "xlabel-input", "ylabel-input", "palette-select", "sort-select", "format-select", "legend-check", "grid-check", "values-check"].forEach(function (id) {
+        $(id).addEventListener("change", render);
+        if ($(id).tagName === "INPUT" && $(id).type === "text") $(id).addEventListener("input", scheduleRender);
+      });
+      $("export-svg").addEventListener("click", exportSvg);
+      $("export-png1").addEventListener("click", function () { exportPng(1); });
+      $("export-png2").addEventListener("click", function () { exportPng(2); });
+      $("export-csv").addEventListener("click", exportCsv);
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape") return;
+        const t = e.target || document.activeElement;
+        const tag = t && t.tagName ? t.tagName : "";
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (t && t.isContentEditable)) return;
+        $("reset-btn").click();
+      });
+
+      // [SEC:theme]
+      /** Apply a theme to the page and sync the toggle label (memory only, no storage). */
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        document.getElementById("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+        document.getElementById("themeLabel").textContent = theme === "dark" ? "Light" : "Dark";
+      }
+      /** Start on the system theme and follow system changes until the user toggles. */
+      (function initTheme() {
+        let choice = null;
+        const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+        applyTheme(mq && mq.matches ? "dark" : "light");
+        if (mq) {
+          const followSystem = function (ev) { if (!choice) applyTheme(ev.matches ? "dark" : "light"); };
+          if (mq.addEventListener) mq.addEventListener("change", followSystem);
+          else if (mq.addListener) mq.addListener(followSystem);
+        }
+        document.getElementById("themeBtn").addEventListener("click", function () {
+          const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+          choice = current === "dark" ? "light" : "dark";
+          applyTheme(choice);
+        });
+      })();
+      // [SEC:web-only]
+      /** Hide site-only links and controls when the page runs as a saved file from disk. */
+      (function hideWebOnlyOnFile() {
+        if (location.protocol !== "file:") return;
+        document.querySelectorAll("[data-web-only]").forEach(function (el) { el.hidden = true; });
+        document.querySelectorAll(".brand, a[data-category]").forEach(function (a) { a.removeAttribute("href"); });
+      })();
+
+      render();
+    })();
+    /* ===== ZONE 4 END ===== */
+  </script>
+</body>
+</html>

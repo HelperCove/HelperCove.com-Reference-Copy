@@ -117,3 +117,5 @@ Next row: Step 8 `PR_REVIEWER` / `DEPENDENT_REVIEW`. Only the Step 9 row may wri
 - **Findings:** none remaining in this recheck. S2-1 rejects gravel/mulch cents overflow and original area/tiny-bag overflow with inline errors. S2-3 preserves 1e-22 inch conversion and its reverse as parseable plain decimal text; signs and positive exponents also checked.
 - **Rubric Findings:** Security PASS for scoped recheck; other columns UNVERIFIED this pass. Verdict CLEAN. Default 110 bags and worked example 147 bags, bulk total $255, saving $627 remain correct.
 - **Handoff Notes for Next Step:** Step 8 PR review. Earlier findings and dispositions remain recorded; this pass closes the two reopened security findings. Last Updated remains 2027-01-02 (same-day recheck).
+
+- **Re-sign-off (batch-42 CI fix, Freebuff (Buffy), 2027-01-02):** receipt `reports/gravel-mulch-calculator.json` `sha256_dist` `0ff8ed78e8a5` -> `3fafd653ce9f`; reason: audit receipt header refresh and CI fixes in src/gravel-mulch-calculator.html (batch-42 CI failure); proof: `reports/review/fix-batch42-ci.md`. Status comes from `scripts/build_and_stamp.py`.

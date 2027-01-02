@@ -109,3 +109,5 @@ Next row: Step 8 PR review. Rows are appended in step order; Steps 6 and 7 rows 
 - **Findings:** Residual S2-1 closed. No new finding in the changed block. Prior Fixed/Accepted dispositions remain unchanged. Verdict CLEAN.
 - **Rubric Findings:** Security PASS for this scoped static recheck; other rubric fields UNVERIFIED. Receipt-only condition does not apply; receipt validator not run.
 - **Handoff Notes for Next Step:** Proceed to Step 8 PR review; this recheck is not a full-page, runtime or final sign-off pass.
+
+- **Re-sign-off (batch-42 CI fix, Freebuff (Buffy), 2027-01-02):** receipt `reports/jwt-decoder.json` `sha256_dist` `65c521c4738c` -> `96c9781c8ebf`; reason: audit receipt header refresh and CI fixes in src/jwt-decoder.html (batch-42 CI failure); proof: `reports/review/fix-batch42-ci.md`. Status comes from `scripts/build_and_stamp.py`.

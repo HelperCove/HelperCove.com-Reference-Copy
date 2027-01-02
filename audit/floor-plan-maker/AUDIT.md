@@ -119,3 +119,5 @@ Next row: Step 8 PR review, then Step 9 Final Sign-off. Rows are appended in ste
 - **Findings:** none remaining in scope.
 - **Validation:** Node regex check: all 10 `steps.*` values match `^(pending|OK|n/a|CLEAN|FAIL [0-9]+)( .*)?$`. The finding has no numeric examples.
 - **Handoff Notes for Next Step:** Step 7 recheck of the receipt (gate), then Step 8 PR review and Step 9 Final Sign-off.
+
+- **Re-sign-off (batch-42 CI fix, Freebuff (Buffy), 2027-01-02):** receipt `reports/floor-plan-maker.json` `sha256_dist` `c5e863b15aed` -> `d0f82dd71d97`; reason: audit receipt header refresh and CI fixes in src/floor-plan-maker.html (batch-42 CI failure); proof: `reports/review/fix-batch42-ci.md`. Status comes from `scripts/build_and_stamp.py`.
